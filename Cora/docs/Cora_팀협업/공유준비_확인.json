@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-06",
+  "drive_root": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora",
+  "team_folder": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유",
+  "renamed": {
+    "Cora_팀협업": "00_Cora_팀공유",
+    "개발자_제출": "10_개발자_제출"
+  },
+  "created_inboxes": [
+    "11_유경_제출",
+    "12_회의와결정"
+  ],
+  "student_original_files": 11,
+  "student_hashes_unchanged": true,
+  "source_119_ledger_sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+  "source_119_ledger_unchanged": true,
+  "symlinks_preserved": true,
+  "team_guides_mirror_equal": true,
+  "cloud_account": "brlim@hanyang.ac.kr logged out",
+  "cloud_sync_acl_and_url": "unverified",
+  "actual_invitations": 0,
+  "product_tests_or_live_calls_this_change": 0,
+  "assignment_rows": 8,
+  "status": "collaboration_setup_not_release_completion"
+}
