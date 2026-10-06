@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-06",
+  "plan": "04_빠른출시_분담과운영.md",
+  "capacity": {
+    "founder": "substantial availability per user",
+    "developer": "10h/week adjustable assumption",
+    "student": "5–7h/week"
+  },
+  "stages": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "parallel": [
+    "S2 implementation",
+    "S3 preparation"
+  ],
+  "assignment_rows": 11,
+  "protected_ledger_hashes": {
+    "Cora/docs/Cora_집중구현_2026-09-30/기능별_개발원장.csv": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+    "Cora/docs/Cora_출시집중_2026-10-04/03_실행백로그.csv": "f765ae26caa2291c7e67e3604e2de6e736d6a95d221fd930fde6d0069a39d3dc",
+    "Cora/docs/Cora_출시집중_2026-10-04/04_출시시험표.csv": "58ff712abeda6beeea7a7ae7dc665bdcc98568898d792bb7d76fc64a5d689e4e",
+    "Cora/docs/Cora_출시집중_2026-10-04/09_발견문제와_수정추적.csv": "866ce827641a724e554a5e287c4b00441735afa6eff88d4e6b1c3e674e3e8d64"
+  },
+  "student_original_files": 11,
+  "student_hashes_unchanged": true,
+  "missing_document_links": [],
+  "mirrors_equal": true,
+  "symlinks_preserved": true,
+  "product_completion_status_changed": false,
+  "app_tests_or_live_calls_this_change": 0,
+  "release_split": "proposal only; not deployed or feature-gated",
+  "cloud_acl_and_invites": "unchanged/pending"
+}

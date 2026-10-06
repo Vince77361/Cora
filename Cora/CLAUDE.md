@@ -1,3 +1,6 @@
+## 2026-10-06 user capacity and staged launch allocation
+User now plans ample founder/AI implementation time, developer about10h/week as an adjustable planning assumption, student5–7h/week (supersedes4–5h). Use stages and acceptance criteria, not fixed weekly dates. Read docs/Cora_팀협업/04_빠른출시_분담과운영.md: S1 blockers, S2 core creation/review/export, S3 operational verification (S2/S3 parallel), S4 first agency, S5 real Instagram operation. D15 and core workflow/quality take priority over automatic L19/L20 suggestions. Founder/AI continue main implementation; developer independently checks concrete authorization/recovery/cost/deployment risks; student evaluates outputs and repeats fixes with same inputs. Limited creation pilot versus automatic-operation release is a proposal, not an implemented/approved mode or relaxed completion criteria. Preserve source ledgers, paused automation, runtime data and independent clones.
+
 ## 사용자 재확인: 독립 Cora 저장소만 사용 (2026-10-06)
 
 Cora는 brhyu614/Cora 비공개 독립 저장소이며 fork가 아니다. 새코드/commit/push/PR은 이 저장소에서만 관리한다. Rita-agent를 개발 대상·통합 대상·동시 저장 대상으로 사용하지 않는다. 옛 Rita 언급은 출처/이력이며 개발자가 그 저장소로 들어가 작업해야 한다는 뜻이 아니다. 작업 checkout은 work/cora-source/Cora/다.
