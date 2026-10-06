@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-06",
+  "repository": "https://github.com/brhyu614/Cora",
+  "visibility": "PRIVATE",
+  "source_commit": "5b185cd6860cd3d640e067bb829adf064f3bc570",
+  "imported_tracked_cora_files": 933,
+  "independent_remote_clone": true,
+  "unit": {
+    "total": 571,
+    "passed": 570,
+    "failed": 0,
+    "skipped": 1
+  },
+  "typecheck": "passed",
+  "dependency_source": "lock-identical existing cache",
+  "fresh_dependency_install": false,
+  "build_browser_rerun": false,
+  "real_provider_calls": 0,
+  "runtime_database_copied_or_opened": false,
+  "contributor_invites_sent": false,
+  "branch_protection_configured": false,
+  "default_branch": "main",
+  "founder_branch": "cora/founder-work"
+}
