@@ -1,3 +1,6 @@
+## 2026-10-06 developer identity
+Developer: 이유비 (not 정오). Google sharing email supplied by user: vince77361@hanyang.ac.kr. Preserve generic folder names/roles where useful; use 이유비 in assigned work. Identity confirmation is not a completed invitation. School Drive browser login, GitHub account identification and actual access/invitation verification remain pending.
+
 ## 2026-10-06 user capacity and staged launch allocation
 User now plans ample founder/AI implementation time, developer about10h/week as an adjustable planning assumption, student5–7h/week (supersedes4–5h). Use stages and acceptance criteria, not fixed weekly dates. Read docs/Cora_팀협업/04_빠른출시_분담과운영.md: S1 blockers, S2 core creation/review/export, S3 operational verification (S2/S3 parallel), S4 first agency, S5 real Instagram operation. D15 and core workflow/quality take priority over automatic L19/L20 suggestions. Founder/AI continue main implementation; developer independently checks concrete authorization/recovery/cost/deployment risks; student evaluates outputs and repeats fixes with same inputs. Limited creation pilot versus automatic-operation release is a proposal, not an implemented/approved mode or relaxed completion criteria. Preserve source ledgers, paused automation, runtime data and independent clones.
 
