@@ -1,3 +1,7 @@
+## 사용자 재확인: 독립 Cora 저장소만 사용 (2026-10-06)
+
+Cora는 brhyu614/Cora 비공개 독립 저장소이며 fork가 아니다. 새코드/commit/push/PR은 이 저장소에서만 관리한다. Rita-agent를 개발 대상·통합 대상·동시 저장 대상으로 사용하지 않는다. 옛 Rita 언급은 출처/이력이며 개발자가 그 저장소로 들어가 작업해야 한다는 뜻이 아니다. 작업 checkout은 work/cora-source/Cora/다.
+
 ## 2026-10-06 개인 계정 Cora 저장소로 개발 기준 전환
 
 사용자는 brhyu614 계정에서 개발자와 함께 작업하는 형태를 요청했다. 현재 개발 기준은 **https://github.com/brhyu614/Cora (비공개)**, 통합 main·각자 작업 브랜치·main 대상PR이다. 교수/AI의 활성 checkout은 **work/cora-source/Cora/**다. HYU-BDML/Rita-agent의5b185cd Cora933개 추적 파일을 가져왔고 소스 원본은 수정하지 않았다. 기존 Rita checkout/PR5는 이력으로 보존하며 두 저장소에 동시에 개발하지 않는다. 아래 과거 Rita 브랜치/절대경로 지시보다 이 최신 지시가 우선한다. 학생 제출·원본119원장·집중출시 범위·API비용·실제 게시 승인 조건은 유지한다.
