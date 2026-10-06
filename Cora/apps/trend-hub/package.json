@@ -1,0 +1,36 @@
+{
+  "name": "trend-hub",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start",
+    "start:local": "next start -p 3100",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "dev:cora": "node scripts/run-local.mjs",
+    "test:cora:browser": "node scripts/cora-proof.mjs",
+    "cora:database": "tsx scripts/cora-database.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.124.0",
+    "html-to-image": "^1.11.13",
+    "next": "15.5.26",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.7",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.5.1",
+    "tailwindcss": "3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

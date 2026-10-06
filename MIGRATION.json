@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-06",
+  "source_repository": "https://github.com/HYU-BDML/Rita-agent",
+  "source_commit": "5b185cd6860cd3d640e067bb829adf064f3bc570",
+  "source_subtree": "Cora/",
+  "destination_repository": "https://github.com/brhyu614/Cora",
+  "visibility": "private",
+  "imported_tracked_files": 933,
+  "source_code_modified": false,
+  "history_preserved_at_source": true,
+  "runtime_data_or_credentials_copied": false,
+  "layout": "Cora subtree retained to preserve relative integration paths"
+}
