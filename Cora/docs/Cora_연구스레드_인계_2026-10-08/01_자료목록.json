@@ -1,0 +1,251 @@
+{
+  "files": [
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/00_공동연구_데이터설계.md",
+      "bytes": 42615,
+      "sha256": "4bb63e3caae4b724045f4c8aee36ce301095dd64b2c29ba47ab280b4aba3234e"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/01_표본설계.csv",
+      "bytes": 4162,
+      "sha256": "ad2fdbec60cd69eef6083627010f1879ec1e7d02056b8b64629528c43317c3ee"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/02_공통데이터사전.csv",
+      "bytes": 11383,
+      "sha256": "abc4f1af51b563aeed88018630a91627b1b9eb4fc87adf621ecc9e9d5b5befdd"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/03_실행체크리스트.csv",
+      "bytes": 2700,
+      "sha256": "22030f2e626199f6310d83712a4d5359c5cf59032ae08ca5bd009c6e76f47a25"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/04_출처와_확인범위.md",
+      "bytes": 4976,
+      "sha256": "413a1bc7b239cbba0658acdab544f71a3f9534c7bfc3c6938d8115a3c354a31d"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구와_콘텐츠엔진_2026-10-05/generate_design_tables.py",
+      "bytes": 14611,
+      "sha256": "a5c47d06c133b89dcbe903feecd9e2834a81fd71af05ec51efffac1f6cee3969"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/00_학생실행계획.md",
+      "bytes": 30166,
+      "sha256": "7c1b8114ef5ddba7241d72422afaa913602c0325e98ea86fd2c3cc496acb6d42"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/01_콘텐츠20요소_코드북.csv",
+      "bytes": 3882,
+      "sha256": "61a731926441523d2ced3cc024b4218d3b723d0b062b36bdd217bc21106194ff"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/02_양식사용법.md",
+      "bytes": 3982,
+      "sha256": "1830d928f37278fe325a713d2f70388705aed416ba21deec283bce2672cc2898"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/account_events.csv",
+      "bytes": 232,
+      "sha256": "e8df1bfb0a51903bc733dcbdae469623fd0f8e9d5624a59f46214b6f606fdb81"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/accounts_frame.csv",
+      "bytes": 319,
+      "sha256": "23bc1aa6e8a70426ad723a3890e86592ccbc3afaaeaee13f5c4a8327b5b8c2da"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/analysis_log.csv",
+      "bytes": 299,
+      "sha256": "22fc2131817c1f6fe04813e194f9491e1584e354f123af63901d6d40244bddba"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/content_annotations.csv",
+      "bytes": 270,
+      "sha256": "e2c5b657695b37df4db1d27d5d7cc063870979f4e8d3ab666eaca3255765e488"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/creator_decisions.csv",
+      "bytes": 286,
+      "sha256": "ce2eb870537eb191f44f9aa0d32654a51d6b87d8581aac8efb8ef4d92d09b6e7"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/discovery_log.csv",
+      "bytes": 139,
+      "sha256": "e5e2098978737a44459f4039ac7f1852e393a7d555ec0a9768f3bcef58419288"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/metric_snapshots.csv",
+      "bytes": 279,
+      "sha256": "9578ce4f559f270d6a713a2de06d5d32511c6fced0033b8923b3f6afb6ff6cb1"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/periods.csv",
+      "bytes": 151,
+      "sha256": "02849a050890fd3bee937b6cd99397f884a8e1ce7dda7b6ce6b27e955d9b63b7"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/posts_index.csv",
+      "bytes": 333,
+      "sha256": "ed0df469fb257bed6ad6eccd5f51ef8bf7c4e7e19adf3cd9fb9cd797536c04f8"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/rights_register.csv",
+      "bytes": 254,
+      "sha256": "b2bcb98306b1faffb764073d29056d9d1a79f02fc9101848be1aba1589d16d77"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/03_빈양식/sampling_changes.csv",
+      "bytes": 175,
+      "sha256": "416b82ed47ffafc74496b7f9717b8bb5c810a39ee419cdf23e42be4f607e93ee"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/04_수집단계_체크리스트.csv",
+      "bytes": 1401,
+      "sha256": "c32cacb00705e9b80ca693ab8e5c142a1e0d15132c21adba3c17390572172172"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/05_추출도구_검수.json",
+      "bytes": 3692,
+      "sha256": "9887e0a4d8190a4836a6fd1a83e3d456decb9ad22e05ca625960223e7cd5a69b"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_연구수집_학생실행계획_2026-10-07/06_추출도구_위치.md",
+      "bytes": 892,
+      "sha256": "ce0353115af4a9b8068a48b5b74cd6efcaf330accac2775b1c7ed263f5c70d66"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/00_학생에게_계정리스트만_요청.md",
+      "bytes": 9241,
+      "sha256": "59f8f0a6f02659412039c7573576696f9c7276743eefd651299fb6fafe3f0225"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/01_계정후보_작성양식.xlsx",
+      "bytes": 16589,
+      "sha256": "868243399e66b89e830954bc342ac768627dee74852781252ed5b07454b8791b"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/02_검색계획_테마별.csv",
+      "bytes": 7716,
+      "sha256": "baf8bcb3c75539618e64539c903e1031e276d4f5f02445e79db5fe808155eacf"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/03_교수AI_수집도구_사용법.md",
+      "bytes": 9604,
+      "sha256": "2f47ee211d4439cc6e7ed9de5b28ad1c0e882af4d735b78b9d67a98f685d346c"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/04_학생에게_전달할메시지.md",
+      "bytes": 1485,
+      "sha256": "faff9abb7562904491605a567e5deb170c123b563d35cd15d1466b11a627ab3d"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/Cora_계정리스트_학생가이드_2026-10-08/05_검수결과.json",
+      "bytes": 1285,
+      "sha256": "6572c529a4a1ba83ace41658c48d3ca8a68cd8275db38315af8167625cd640ee"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/blank_workbook_validation/valid_candidates.csv",
+      "bytes": 230,
+      "sha256": "252557db046bdd766968cf962576086465fc4a98bb73e0a7e86383cfa0593d97"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/blank_workbook_validation/validation.json",
+      "bytes": 356,
+      "sha256": "567a5b21847b79ef9ffb7b3520a4f18548dbb6c2e6cd5abe02bbec075dc9035c"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/build_account_workbook.mjs",
+      "bytes": 7361,
+      "sha256": "f13fc7d338745285c4bc3f034cf1499c02e81cc5c8bfdc9a913c93610448bf4b"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/candidate_left.png",
+      "bytes": 15424,
+      "sha256": "fdf8c6294b0064687a196521454ec96eddab9f188a53769d623133d35e0c29d9"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/candidate_right.png",
+      "bytes": 18106,
+      "sha256": "f5b8af42f707badf4859128c03d809430bf7fa6ecdcc89fff11a8b41b5a0e7f8"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/export_inspect.ndjson",
+      "bytes": 25618,
+      "sha256": "87cebcb950bd3ba916cfb460b49db656a0e2dcbdf219a114a47619498a909edd"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/instructions.png",
+      "bytes": 206920,
+      "sha256": "9b7418de0f0dca1c0419363479d3125fddbdac0da7a459e419b65ea6cc9a4255"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/make_research_docs.py",
+      "bytes": 14854,
+      "sha256": "0f182f4d3d39eaed39bf1bfeb7a925990608250ee22597351912ce57efc5a28c"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/pr_body.md",
+      "bytes": 4305,
+      "sha256": "7f9d5e4d9554ae84809d7530489dd1dcf4440a11ce2b0abce5fae79afb6d9267"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/search_left.png",
+      "bytes": 11391,
+      "sha256": "4a5a737075136a454db1a90a37b62de123cd403853e691b9e6039eafce33c095"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/search_right.png",
+      "bytes": 10775,
+      "sha256": "34688087c849aa15d0cd6c4c38ecea010f5824f3d4f0d443486c3c65456bb4a1"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/synthetic_candidate.csv",
+      "bytes": 86,
+      "sha256": "e78282c73f76c4e893b68ac3bdba8b12e52f3ac9d7753f3a8e6df1ae3626a341"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/verification.json",
+      "bytes": 1285,
+      "sha256": "6572c529a4a1ba83ace41658c48d3ca8a68cd8275db38315af8167625cd640ee"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/workbook_errors.ndjson",
+      "bytes": 60,
+      "sha256": "acc0111e19cf44d2753fc9ecd164bf1b27fbd65597463a25cf48bd1c65e90146"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/research_account_list_2026-10-08/workbook_inspect.ndjson",
+      "bytes": 3560,
+      "sha256": "55c10d3f8b4e786925ae7e1fa70532db67e82ead39b799461d26697c44de32b8"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/scripts/research_sampling/sample_research.py",
+      "bytes": 6540,
+      "sha256": "75be65eb45d7f83b52cf6a6656260baa73d7195dc6d0e439fd7686e60aef56b5"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/scripts/research_sampling/test_sample_research.py",
+      "bytes": 5098,
+      "sha256": "d3a03ff820b64f61690c03aebd0ee24ada0d4f2b5f93a7c0f1bf27def334f834"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/scripts/research_collector/account_list.py",
+      "bytes": 9532,
+      "sha256": "d8ebdcd1e174a1f52020ce5190ab46062d46820af101b15b792ccb228ddfe0a8"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/scripts/research_collector/test_research_collector.py",
+      "bytes": 8063,
+      "sha256": "f857a9eee52a22e0fb412ddd75e88c7e8ccccac1fa681fe88a2af42d4416d174"
+    },
+    {
+      "path": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/scripts/research_collector/youtube_collector.py",
+      "bytes": 14084,
+      "sha256": "f2c0bc7b2d226e7ae511ea67c5aa12ada66200b23732ae7ce674e6a73b839c8e"
+    }
+  ],
+  "destination_thread_id": "01a11710-9174-7d10-af39-bb3dcc1ef00b",
+  "physical_files_relocated": false
+}
