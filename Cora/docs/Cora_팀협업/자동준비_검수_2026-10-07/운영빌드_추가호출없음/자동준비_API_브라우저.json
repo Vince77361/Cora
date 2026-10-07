@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "name": "resumed synthetic batch from prior successful cheap call",
+      "passed": true
+    },
+    {
+      "name": "prior third real response failed; existing content and scoped memory preserved",
+      "passed": true
+    },
+    {
+      "name": "daily reservation limit, foreign access, CSRF, unknown posting action and repeat key reject new calls",
+      "passed": true
+    },
+    {
+      "name": "hold, exclude, archive controls and filters persist without extra generation",
+      "passed": true
+    },
+    {
+      "name": "reload preserves batch, feedback and edits; mobile has no overflow or browser error",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "actualCallsAttempted": 3,
+  "newCallsThisRun": 0,
+  "clientId": "495b5640-6957-4616-b5c4-043c6c04d58c",
+  "model": "cora_test/deepseek-flash",
+  "actualMeta": 0,
+  "actualSNS": 0,
+  "externalMessages": 0,
+  "syntheticOnly": true
+}

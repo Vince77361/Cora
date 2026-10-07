@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "name": "resumed synthetic batch from prior successful cheap call",
+      "passed": true
+    },
+    {
+      "name": "prior third real response failed; existing content and scoped memory preserved",
+      "passed": true
+    },
+    {
+      "name": "daily reservation limit, foreign access, CSRF, unknown posting action and repeat key reject new calls",
+      "passed": true
+    },
+    {
+      "name": "reload preserves batch, feedback and edits; mobile has no overflow or browser error",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Event'\n+ ]\n- []\n"
+    }
+  ],
+  "errors": [
+    "Event"
+  ],
+  "actualCallsAttempted": 3,
+  "clientId": "495b5640-6957-4616-b5c4-043c6c04d58c",
+  "model": "cora_test/deepseek-flash",
+  "actualMeta": 0,
+  "actualSNS": 0,
+  "externalMessages": 0,
+  "syntheticOnly": true
+}

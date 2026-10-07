@@ -7,6 +7,7 @@ import {InstagramConnections} from './instagram-connect';
 import {ClientAccounts} from './client-accounts';
 import {LibraryStore} from './library';
 import {AdCreativeStore} from './ad-creative';
+import {PreparationStore} from './preparation';
 import {WeeklyStore} from './weekly';
 import {DraftRecovery} from './recovery';
 
@@ -52,7 +53,7 @@ export function backupDatabase(source:string,target:string){
 export function migrateDatabase(file:string){
  const s=new CoraStore(file);try{
   const ig=s.module('instagram',db=>new InstagramConnections(db,{},async()=>{throw new Error('Network forbidden during migration.');}));
-  s.module('client-accounts',db=>new ClientAccounts(db,s,ig));s.module('recovery',db=>new DraftRecovery(db));s.module('library',db=>new LibraryStore(db));s.module('ad-creative',db=>new AdCreativeStore(db));s.module('weekly',db=>new WeeklyStore(db));
+  s.module('client-accounts',db=>new ClientAccounts(db,s,ig));s.module('recovery',db=>new DraftRecovery(db));s.module('library',db=>new LibraryStore(db));s.module('ad-creative',db=>new AdCreativeStore(db));s.module('weekly',db=>new WeeklyStore(db));s.module('preparation',db=>new PreparationStore(db));
  }finally{s.close();}
 }
 function preserved(source:string,target:string){

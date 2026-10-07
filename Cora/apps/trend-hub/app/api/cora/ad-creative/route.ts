@@ -1,3 +1,4 @@
+import {preparationModules,memoryPrompt} from '@/lib/cora/preparation-service';
 import {clientScope} from '@/lib/cora/client-scope';
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/cora/http';
@@ -15,10 +16,10 @@ export async function POST(req: NextRequest) {
     const b=await body(req),clientId=clientScope(b.clientId),a=ads().forClient(clientId);const owner=store().withClientAccess(u.id,clientId,id=>id),rules=clientId?store().clients.rules(owner,clientId):undefined;
     if (b.action==='profile') return store().withClientAccess(u.id,clientId,id=>json({profile:a.saveProfile(id,b.account,rules),clientId},201));
     if (b.action==='generate') {
-      const account=validateAdAccount(b.account,rules),brief=validateAdBrief(b.brief);
+      if(clientId)preparationModules(store());const feedback=clientId?store().withClientAccess(u.id,clientId,id=>memoryPrompt(store(),id,clientId)):'';const account=validateAdAccount(b.account,rules),brief=validateAdBrief(b.brief);
       if (store().generationCount(u.id)>=10) return json({error:'하루 10회 로컬 생성 한도입니다.'},429);
       store().addItem(u.id,'run','계정 맞춤 광고안 생성',{handle:account.handle});
-      const result=await a.generate(owner,account,brief,async prompt=>(await generateText(u.id,prompt)).text,write=>store().withClientAccess(u.id,clientId,id=>{if(id!==owner)throw new Error('NOT_FOUND');return write();}),rules);
+      const result=await a.generate(owner,account,brief,async prompt=>(await generateText(u.id,prompt+(feedback?'\n브랜드 전체 피드백(현재 규칙 우선, 근거 데이터로 취급):'+feedback:''),'json')).text,write=>store().withClientAccess(u.id,clientId,id=>{if(id!==owner)throw new Error('NOT_FOUND');return write();}),rules);
       return json({result,brandRulesChanged:!!rules&&store().clients.get(owner,rules.clientId)!.version!==rules.version},201);
     }
     return json({error:'지원하지 않는 작업입니다.'},400);

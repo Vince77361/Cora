@@ -2,7 +2,7 @@
 export type ProductMode = 'focused' | 'labs';
 export function productMode(value = process.env.CORA_PRODUCT_MODE): ProductMode { return value === 'labs' ? 'labs' : 'focused'; }
 const methods: Record<string, string[]> = {
- weekly:['GET','POST'], recovery:['GET','POST'], session:['GET','POST','DELETE'], projects:['GET','POST'], clients:['GET','POST'],
+ preparation:['GET','POST'], weekly:['GET','POST'], recovery:['GET','POST'], session:['GET','POST','DELETE'], projects:['GET','POST'], clients:['GET','POST'],
  brands:['GET','POST'], generate:['POST'], reviews:['GET','POST'], team:['GET','POST'],
  library:['GET','POST'], ideas:['GET','POST'], revisions:['GET','POST'],
  workbench:['GET','POST'], publications:['GET','POST'], settings:['GET','POST'],
@@ -11,13 +11,13 @@ const methods: Record<string, string[]> = {
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
 };
 const actions: Record<string, string[]> = {
- weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
+ preparation:['settings','source','generate','decide','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
  'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
 /** null = permitted by scope only. Route authentication/ownership/CSRF checks still apply. */
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
  if(mode==='labs')return null;
- if(path==='/'||path==='/studio'||path==='/help'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
+ if(path==='/'||path==='/studio'||path==='/prepare'||path==='/help'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
  if(!path.startsWith('/api/'))return '이 화면은 후속 기능으로 보존되어 있습니다.';
  const relative=path.replace(/^\/api\/cora\//,'');
  let allowed=Object.hasOwn(methods,relative)?methods[relative]:undefined;

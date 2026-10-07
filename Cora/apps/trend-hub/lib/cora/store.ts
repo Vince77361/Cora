@@ -110,12 +110,12 @@ export class CoraStore {
   }
   /** Synchronous only: resolve current grant while holding the same write lock as the mutation.
    * Never hold this transaction across a network/LLM await. Missing scope means own legacy rows only. */
-  withClientAccess<T>(actorId:string,clientId:string|null,fn:(ownerId:string,saveDraft:(draft:Draft)=>Project)=>T):T {
+  withClientAccess<T>(actorId:string,clientId:string|null,fn:(ownerId:string,saveDraft:(draft:Draft)=>Project,updateDraft:(id:string,draft:Draft,version:number)=>Project)=>T):T {
     return this.atomic(()=>{
       const c=clientId?this.accessibleClient(actorId,clientId):null;
       if(clientId&&!c)throw new Error('NOT_FOUND');
       const owner=c?this.clients.owner(c.id)!:actorId;let active=true;let result:T;
-      try{result=fn(owner,draft=>{if(!active)throw new Error('EXPIRED_TRANSACTION');if((draft.clientId??null)!==clientId)throw new Error('NOT_FOUND');return this.writeDraft(owner,validateDraft(draft))!;});}finally{active=false;}
+      try{result=fn(owner,draft=>{if(!active)throw new Error('EXPIRED_TRANSACTION');if((draft.clientId??null)!==clientId)throw new Error('NOT_FOUND');return this.writeDraft(owner,validateDraft(draft))!;},(id,draft,version)=>{if(!active)throw new Error('EXPIRED_TRANSACTION');const old=this.get(owner,id);if(!old||(old.clientId??null)!==clientId||(draft.clientId??null)!==clientId)throw new Error('NOT_FOUND');return this.writeDraft(owner,validateDraft(draft),id,version)!;});}finally{active=false;}
       if(result&&typeof (result as {then?:unknown}).then==='function')throw new Error('ASYNC_TRANSACTION');
       if(clientId&&!this.accessibleClient(actorId,clientId))throw new Error('NOT_FOUND');
       return result;
