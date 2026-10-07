@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "step": "third real generation succeeded, complete persisted batch and scoped memory",
+      "passed": true
+    },
+    {
+      "step": "unsaved brand, production, source, caption and feedback survive reload through server recovery",
+      "passed": true
+    },
+    {
+      "step": "saving one section preserves unsaved changes in the other sections",
+      "passed": true
+    },
+    {
+      "step": "version comparison is read-only, restoring creates an editable draft and a new version",
+      "passed": true
+    },
+    {
+      "step": "exact candidate opens full design editor and PNG download",
+      "passed": true
+    },
+    {
+      "step": "other-client approval excluded from selected-client publication screen",
+      "passed": true
+    },
+    {
+      "step": "client-granted reviewer approves the exact saved version; publication preparation never posts",
+      "passed": true
+    },
+    {
+      "step": "same-client destination ads",
+      "passed": true
+    },
+    {
+      "step": "same-client destination performance",
+      "passed": true
+    },
+    {
+      "step": "same-client destination connections",
+      "passed": true
+    },
+    {
+      "step": "same-client destination reviews",
+      "passed": true
+    },
+    {
+      "step": "same-client destination publications",
+      "passed": true
+    },
+    {
+      "step": "same-client destination settings",
+      "passed": true
+    },
+    {
+      "step": "CSV diagnosis saves real supplied metrics and exposes limits",
+      "passed": true
+    },
+    {
+      "step": "account changed in another tab rejects account-bound client creation and preparation reads",
+      "passed": true
+    },
+    {
+      "step": "mobile layout and browser errors",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "actualAI": 0,
+  "actualSNS": 0,
+  "syntheticOnly": true,
+  "clientId": "3d17bc80-d939-4697-90d0-585e4caf2252",
+  "projectId": "bca8b1c6-1181-4d5c-bff7-c8a4f8e9ae97"
+}

@@ -11,7 +11,7 @@ import {backupDatabase,restoreDatabase} from '../lib/cora/database-backup';
 import {releaseDenial} from '../lib/cora/release';
 const input={name:'합성 북랩',audience:'실무자',goal:'원문 안내',voice:'담백',visualRules:'여백',pillars:'독서',avoid:'무조건 성장',accent:'#205b4a'};
 function setup(file=':memory:'){const s=new CoraStore(file),owner=s.signup('owner@prep.test','synthetic-password'),ed=s.signup('ed@prep.test','synthetic-password'),other=s.signup('other@prep.test','synthetic-password'),a=s.clients.save(owner.id,input),b=s.clients.save(other.id,input);preparationModules(s);const settings={...defaults,material:'책을 함께 읽고 실무에 적용하는 합성 브랜드입니다. 이번 자료는 독서모임 소개입니다.',count:2,slideCount:3,dailyCallLimit:10};preparationAction(s,owner.id,{action:'settings',clientId:a.id,version:0,settings});return {s,owner,ed,other,a,b,settings};}
-const data={candidates:Array.from({length:2},(_,i)=>({title:'독서 소재 '+i,reason:'제공 자료의 독서 주제에 맞는 편집 제안',sourceIds:['brief'],slides:Array.from({length:3},(_,j)=>({headline:'독서 제목 '+j,body:'독서 자료를 실무에 적용합니다.'})),caption:'독서 모임 소개'}))};
+const data={candidates:Array.from({length:2},(_,i)=>({title:'독서 소재 '+i,reason:'제공 자료의 독서 주제에 맞는 편집 제안',sourceIds:['brief'],slides:Array.from({length:3},(_,j)=>({headline:'독서 제목 '+i+'-'+j,body:i+'편 독서 자료를 실무에 적용합니다.'})),caption:'독서 모임 소개'}))};
 const fake:PrepGenerator=async()=>({text:JSON.stringify(data),provider:'contract',model:'fixture',cost:null});
 const state=(f:ReturnType<typeof setup>)=>preparationState(f.s,f.owner.id,f.a.id);
 const action=(f:ReturnType<typeof setup>,v:Record<string,unknown>)=>preparationAction(f.s,f.owner.id,{...v,clientId:f.a.id});

@@ -1,0 +1,30 @@
+{
+  "tests": {
+    "total": 598,
+    "passed": 597,
+    "failed": 0,
+    "skipped": 1
+  },
+  "productionBuild": true,
+  "newBrowserChecks": 6,
+  "regressionBrowserChecks": 16,
+  "interactiveChecklistChecks": 6,
+  "browserErrors": 0,
+  "actualAIThisImprovementRun": 0,
+  "earlierRealAI": "3 cheap successful calls are historical evidence in team local-integration report; changed prompt/duplicate guard did not get a new live provider check",
+  "actualSNS": 0,
+  "competitorMatchedExecution": false,
+  "competitiveSuperiority": "not established",
+  "duplicateGuard": "normalized identical titles or complete slide text within same batch; not semantic/topic duplication detection",
+  "original119LedgerChanged": false,
+  "sourceSHA256": {
+    "Cora/apps/trend-hub/components/cora/preparation-workspace.tsx": "0de97aeccf708761850c38cd779d468b5ea3520adb1f086ef1ff8b7984b745ed",
+    "Cora/apps/trend-hub/lib/cora/preparation-service.ts": "514f3b86182b609a33c0284f2ec1a9dcd58545a7c5713f6c282176b79144f7be",
+    "Cora/apps/trend-hub/tests/cora-preparation.test.ts": "f65be573d1372b413957601f05efeaf2484a5f0cbe1a5b0b8d5f350dbb345686",
+    "Cora/apps/trend-hub/components/cora/preparation-preview.tsx": "ef06fb20f964b37dd47f746a51e5ea213bb360757edcbb85021447d2342d9839",
+    "Cora/apps/trend-hub/lib/cora/preparation-readiness.ts": "60ede8024bdf6ed46e9ba17d92a892462429ce7aea4f235d7386cde9b2dc071f",
+    "Cora/apps/trend-hub/scripts/cora-inbox-benchmark-proof.mjs": "53100406bccc7ed5f4b25a9fd37d7884dee16fb418f9d5080e6abc5f972ba6d5",
+    "Cora/apps/trend-hub/tests/cora-preparation-duplicate.test.ts": "dbe490fb7de886dd5df1e28eea9d22404504132cfea9fb7233d91119e6b3f686",
+    "Cora/apps/trend-hub/tests/cora-preparation-readiness.test.ts": "db2e5619bbc4a9d30665d300b009b80f1a58effbcb429cc285c1a8fd073f85ee"
+  }
+}

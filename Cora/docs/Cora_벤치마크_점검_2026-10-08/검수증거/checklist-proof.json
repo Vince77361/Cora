@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "40 criteria load; untested competitor cannot be rated",
+    "Feedback survives reload; HTML notes are displayed as plain text",
+    "Changing competitor clears old comparison evidence",
+    "Feedback export contains validated portable data",
+    "Import restores valid feedback and rejects invalid files without replacing it",
+    "Filter/mobile work; zero external requests and zero browser errors"
+  ],
+  "errors": [],
+  "externalRequests": 0
+}

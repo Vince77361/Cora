@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "step": "Full carousel can be read in inbox without editing or generating",
+      "passed": true
+    },
+    {
+      "step": "Caption, audience, goal and actual saved source snapshot are visible before selection",
+      "passed": true
+    },
+    {
+      "step": "Unsaved brand explains why generation is disabled",
+      "passed": true
+    },
+    {
+      "step": "Missing facts have a visible remedy and block empty generation",
+      "passed": true
+    },
+    {
+      "step": "Inventory gives a remedy; changing current facts does not rewrite the generation snapshot",
+      "passed": true
+    },
+    {
+      "step": "Mobile preview has no horizontal overflow or browser errors",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "actualAI": 0,
+  "actualSNS": 0,
+  "competitorActualUse": false
+}
