@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-07",
+  "status": "design_and_offline_tool_only",
+  "test_exit_code": 0,
+  "test_output": "test_account_strata_reserves_and_probability (test_sample_research.SamplingTests) ... ok\ntest_cli_refuses_empty_template_and_produces_no_output (test_sample_research.SamplingTests) ... ok\ntest_cli_writes_all_rows_and_refuses_overwrite (test_sample_research.SamplingTests) ... ok\ntest_input_order_does_not_change_account_draw (test_sample_research.SamplingTests) ... ok\ntest_invalid_probability_duplicate_and_version_rejected (test_sample_research.SamplingTests) ... ok\ntest_naive_datetime_or_wrong_utc_month_rejected (test_sample_research.SamplingTests) ... ok\ntest_outcome_does_not_change_selection (test_sample_research.SamplingTests) ... ok\ntest_post_counts_probability_and_complete_order (test_sample_research.SamplingTests) ... ok\ntest_post_draw_input_order_invariance (test_sample_research.SamplingTests) ... ok\ntest_small_cells_and_excluded_rows_preserved (test_sample_research.SamplingTests) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.098s\n\nOK\n",
+  "codebook_features": 20,
+  "empty_templates": 11,
+  "checks": [
+    "seed_reproducibility",
+    "input_order_invariance",
+    "stratum_counts",
+    "frame_conditional_probability",
+    "outcome_independent_selection",
+    "full_timeline_preserved",
+    "ineligible_pending_preserved",
+    "invalid_scope_and_times_rejected",
+    "exclusive_output",
+    "empty_template_rejected"
+  ],
+  "actual_accounts_collected": 0,
+  "actual_posts_collected": 0,
+  "paid_ai_calls": 0,
+  "external_api_calls": 0,
+  "training_runs": 0,
+  "original_research_files_changed": false,
+  "files_sha256": {
+    "04_수집단계_체크리스트.csv": "c32cacb00705e9b80ca693ab8e5c142a1e0d15132c21adba3c17390572172172",
+    "01_콘텐츠20요소_코드북.csv": "61a731926441523d2ced3cc024b4218d3b723d0b062b36bdd217bc21106194ff",
+    "06_추출도구_위치.md": "ce0353115af4a9b8068a48b5b74cd6efcaf330accac2775b1c7ed263f5c70d66",
+    "00_학생실행계획.md": "7c1b8114ef5ddba7241d72422afaa913602c0325e98ea86fd2c3cc496acb6d42",
+    "02_양식사용법.md": "1830d928f37278fe325a713d2f70388705aed416ba21deec283bce2672cc2898",
+    "03_빈양식/accounts_frame.csv": "23bc1aa6e8a70426ad723a3890e86592ccbc3afaaeaee13f5c4a8327b5b8c2da",
+    "03_빈양식/analysis_log.csv": "22fc2131817c1f6fe04813e194f9491e1584e354f123af63901d6d40244bddba",
+    "03_빈양식/rights_register.csv": "b2bcb98306b1faffb764073d29056d9d1a79f02fc9101848be1aba1589d16d77",
+    "03_빈양식/sampling_changes.csv": "416b82ed47ffafc74496b7f9717b8bb5c810a39ee419cdf23e42be4f607e93ee",
+    "03_빈양식/content_annotations.csv": "e2c5b657695b37df4db1d27d5d7cc063870979f4e8d3ab666eaca3255765e488",
+    "03_빈양식/creator_decisions.csv": "ce2eb870537eb191f44f9aa0d32654a51d6b87d8581aac8efb8ef4d92d09b6e7",
+    "03_빈양식/account_events.csv": "e8df1bfb0a51903bc733dcbdae469623fd0f8e9d5624a59f46214b6f606fdb81",
+    "03_빈양식/posts_index.csv": "ed0df469fb257bed6ad6eccd5f51ef8bf7c4e7e19adf3cd9fb9cd797536c04f8",
+    "03_빈양식/discovery_log.csv": "e5e2098978737a44459f4039ac7f1852e393a7d555ec0a9768f3bcef58419288",
+    "03_빈양식/periods.csv": "02849a050890fd3bee937b6cd99397f884a8e1ce7dda7b6ce6b27e955d9b63b7",
+    "03_빈양식/metric_snapshots.csv": "9578ce4f559f270d6a713a2de06d5d32511c6fced0033b8923b3f6afb6ff6cb1"
+  },
+  "limitations": [
+    "No API collector or RAG/ML engine implemented",
+    "No permission/period/frame completeness validation by sampler",
+    "Unknown discovery and nonresponse probabilities are not corrected",
+    "Study numbers and schedules remain proposals"
+  ]
+}
