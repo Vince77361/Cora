@@ -1,11 +1,11 @@
 'use client';
 import{useEffect,useState}from'react';import type{Project}from'@/lib/cora/model';import{artwork}from'@/lib/cora/artwork';import s from'./workbench.module.css';
-type Review={brand?:string;title?:string;id:string;project_id:string;owner_id:string;reviewer_id:string;version:number;current_version:number;status:string;effectiveStatus:string;comment:string;owner_email:string;reviewer_email:string;snapshot?:Project};
+type Review={client_id?:string|null;brand?:string;title?:string;id:string;project_id:string;owner_id:string;reviewer_id:string;version:number;current_version:number;status:string;effectiveStatus:string;comment:string;owner_email:string;reviewer_email:string;snapshot?:Project};
 const labels:Record<string,string>={pending:'검토 대기',approved:'이 버전 승인',changes_requested:'수정 요청',stale:'새 버전 · 재검토 필요',cancelled:'공유 회수'};
-export function ReviewInbox({userId}:{userId:string}){
+export function ReviewInbox({userId,clientId=''}:{userId:string;clientId?:string}){
  const[items,setItems]=useState<Review[]>([]),[selected,setSelected]=useState<Review|null>(null),[comment,setComment]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function api(data?:Record<string,unknown>,id?:string){const r=await fetch('/api/cora/reviews'+(id?'?id='+encodeURIComponent(id):''),{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:undefined,body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw new Error(v.error);return v;}
- async function refresh(){setItems((await api()).reviews);}
+ async function refresh(){setItems((await api()).reviews.filter((r:Review)=>!clientId||r.client_id===clientId));}
  async function run(f:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  useEffect(()=>{void refresh().catch(e=>setError(e.message));},[]);
  async function open(id:string){setSelected(null);const r=(await api(undefined,id)).review;setSelected(r);setComment(r.comment);}

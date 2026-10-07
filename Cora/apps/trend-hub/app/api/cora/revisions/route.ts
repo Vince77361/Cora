@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 const NOT_FOUND = { error: '작업 또는 버전을 찾을 수 없습니다.' };
 export function GET(req: NextRequest) {
   const u = user(req); if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
+  const expected=req.nextUrl.searchParams.get('actorId');if(expected&&expected!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
   const projectId = req.nextUrl.searchParams.get('projectId') ?? '';
   try { return json({ revisions: listRevisions(store(), u.id, projectId) }); }
   catch { return json(NOT_FOUND, 404); }
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return json({ error: '허용되지 않은 요청입니다.' }, 403);
   const u = user(req); if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
   try {
-    const b = await body(req);
+    const b = await body(req);if(b.actorId!==undefined&&b.actorId!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
     if (b?.action !== 'restore') return json({ error: '지원하지 않는 요청입니다.' }, 400);
     return json(restoreRevision(store(), u.id, String(b.projectId ?? ''), b.version, b.currentVersion));
   } catch (e) {

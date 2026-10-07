@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "first-release home opens preparation workspace and authenticates with normal UI",
+      "passed": true
+    },
+    {
+      "name": "brand and production setup are persisted independently with explicit facts",
+      "passed": true
+    },
+    {
+      "name": "real cheap AI curates and saves complete card and caption batch",
+      "passed": true
+    },
+    {
+      "name": "named candidate selection and manual edit preserve other cards and saved version",
+      "passed": true
+    },
+    {
+      "name": "real partial AI revision changes first card only and stores brand-wide feedback",
+      "passed": true
+    },
+    {
+      "name": "content-only feedback stays local, next real batch receives persistent brand memory",
+      "passed": true
+    },
+    {
+      "name": "daily reservation limit, foreign access, CSRF, unknown posting action and repeat key reject new calls",
+      "passed": true
+    },
+    {
+      "name": "hold, exclude, archive controls and filters persist without extra generation",
+      "passed": true
+    },
+    {
+      "name": "reload preserves batch, feedback and edits; mobile has no overflow or browser error",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "actualCallsAttempted": 3,
+  "newCallsThisRun": 3,
+  "clientId": "3d17bc80-d939-4697-90d0-585e4caf2252",
+  "model": "cora_test/deepseek-flash",
+  "actualMeta": 0,
+  "actualSNS": 0,
+  "externalMessages": 0,
+  "syntheticOnly": true
+}

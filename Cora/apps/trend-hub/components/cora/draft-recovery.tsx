@@ -53,13 +53,14 @@ export function useDraftRecovery(actor:string|null,payload:RecoveryPayload|null,
  function attach(key:string){if(consumed.current?.actor===actor)consumed.current.key=key;}
  return {attach,status,problem,drafts:drafts.filter(d=>d.id!==slot.current?.id),checkpoint,saved,load,discard,refresh};
 }
-export function RecoveryPanel({recovery,busy,onRestore}:{recovery:ReturnType<typeof useDraftRecovery>;busy:boolean;onRestore:(id:string,asNew:boolean)=>void}){
+export function RecoveryPanel({recovery,busy,onRestore,kinds=['cards','brief']}:{recovery:ReturnType<typeof useDraftRecovery>;busy:boolean;onRestore:(id:string,asNew:boolean)=>void;kinds?:RecoverySummary['kind'][]}){
  const [error,setError]=useState('');
+ const drafts=recovery.drafts.filter(d=>kinds.includes(d.kind));
  return <section className={[styles.panel,styles.recoveryPanel].join(' ')} aria-label="미저장 초안 복구">
   <p role="status">{recovery.status||'복구함 · 서버에 확인된 초안만 복구할 수 있습니다.'}</p>
   <small>입력 후 잠시 뒤 복구용으로 보관합니다. 마지막 보관 표시 전에는 새로고침하지 마세요. 30일간 복구 가능 · 정식 저장·승인과는 별개입니다.</small>
   {(recovery.problem||error)&&<p role="alert">{recovery.problem||error}</p>}
   <div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={()=>{setError('');void recovery.checkpoint().catch(e=>setError(e.message));}}>지금 초안 보관</button><button className={styles.textButton} disabled={busy} onClick={()=>void recovery.refresh().catch(e=>setError(e.message))}>복구함 새로고침</button></div>
-  {recovery.drafts.length>0&&<details><summary>복구 가능한 초안 {recovery.drafts.length}개</summary>{recovery.drafts.map(d=><div key={d.id} className={styles.panel}><b>{d.brand||'브랜드 미입력'} · {d.title}</b><p>{new Date(d.updatedAt).toLocaleString('ko-KR')}</p><div className={styles.actions}><button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,false)}>초안 복구</button>{d.kind==='cards'&&<button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,true)}>새 사본으로 복구</button>}<button disabled={busy} className={styles.textButton} onClick={()=>{if(!window.confirm('이 복구 초안만 버릴까요? 정식 저장본은 유지됩니다.'))return;void recovery.discard(d).catch(e=>setError(e.message));}}>복구 초안 버리기</button></div></div>)}</details>}
+  {drafts.length>0&&<details><summary>복구 가능한 초안 {drafts.length}개</summary>{drafts.map(d=><div key={d.id} className={styles.panel}><b>{d.brand||'브랜드 미입력'} · {d.title}</b><p>{new Date(d.updatedAt).toLocaleString('ko-KR')}</p><div className={styles.actions}><button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,false)}>초안 복구</button>{d.kind==='cards'&&<button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,true)}>새 사본으로 복구</button>}<button disabled={busy} className={styles.textButton} onClick={()=>{if(!window.confirm('이 복구 초안만 버릴까요? 정식 저장본은 유지됩니다.'))return;void recovery.discard(d).catch(e=>setError(e.message));}}>복구 초안 버리기</button></div></div>)}</details>}
  </section>;
 }

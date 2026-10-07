@@ -1,0 +1,123 @@
+
+> trend-hub@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.26
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.1s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/15) ...
+   Generating static pages (3/15) 
+   Generating static pages (7/15) 
+   Generating static pages (11/15) 
+ ✓ Generating static pages (15/15)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                   Size  First Load JS
+┌ ƒ /                                        168 B         106 kB
+├ ○ /_not-found                              995 B         104 kB
+├ ○ /api-docs                                320 B         103 kB
+├ ƒ /api/archive                             320 B         103 kB
+├ ƒ /api/attach                              320 B         103 kB
+├ ƒ /api/brief                               320 B         103 kB
+├ ƒ /api/cora/account                        320 B         103 kB
+├ ƒ /api/cora/ad-creative                    320 B         103 kB
+├ ƒ /api/cora/apikeys                        320 B         103 kB
+├ ƒ /api/cora/billing                        320 B         103 kB
+├ ƒ /api/cora/brands                         320 B         103 kB
+├ ƒ /api/cora/client-accounts                320 B         103 kB
+├ ƒ /api/cora/clients                        320 B         103 kB
+├ ƒ /api/cora/connect/instagram              320 B         103 kB
+├ ƒ /api/cora/connect/instagram/callback     320 B         103 kB
+├ ƒ /api/cora/contact                        320 B         103 kB
+├ ƒ /api/cora/content-list                   320 B         103 kB
+├ ƒ /api/cora/export-svg                     320 B         103 kB
+├ ƒ /api/cora/generate                       320 B         103 kB
+├ ƒ /api/cora/ideas                          320 B         103 kB
+├ ƒ /api/cora/import                         320 B         103 kB
+├ ƒ /api/cora/integrations                   320 B         103 kB
+├ ƒ /api/cora/library                        320 B         103 kB
+├ ƒ /api/cora/linkpage                       320 B         103 kB
+├ ƒ /api/cora/loop                           320 B         103 kB
+├ ƒ /api/cora/ops-analytics                  320 B         103 kB
+├ ƒ /api/cora/ops-calendar                   320 B         103 kB
+├ ƒ /api/cora/ops-insights                   320 B         103 kB
+├ ƒ /api/cora/ops-recipes                    320 B         103 kB
+├ ƒ /api/cora/ops-report                     320 B         103 kB
+├ ƒ /api/cora/ops-threads                    320 B         103 kB
+├ ƒ /api/cora/platform-design                320 B         103 kB
+├ ƒ /api/cora/platform-knowledge             320 B         103 kB
+├ ƒ /api/cora/platform-reference             320 B         103 kB
+├ ƒ /api/cora/platform-referral              320 B         103 kB
+├ ƒ /api/cora/platform-script                320 B         103 kB
+├ ƒ /api/cora/platform-style                 320 B         103 kB
+├ ƒ /api/cora/preparation                    320 B         103 kB
+├ ƒ /api/cora/projects                       320 B         103 kB
+├ ƒ /api/cora/projects/[id]                  320 B         103 kB
+├ ƒ /api/cora/publications                   320 B         103 kB
+├ ƒ /api/cora/publications/simulation        320 B         103 kB
+├ ƒ /api/cora/recovery                       320 B         103 kB
+├ ƒ /api/cora/reviews                        320 B         103 kB
+├ ƒ /api/cora/revisions                      320 B         103 kB
+├ ƒ /api/cora/scheduler                      320 B         103 kB
+├ ƒ /api/cora/session                        320 B         103 kB
+├ ƒ /api/cora/settings                       320 B         103 kB
+├ ƒ /api/cora/team                           320 B         103 kB
+├ ƒ /api/cora/video                          320 B         103 kB
+├ ƒ /api/cora/video-audio                    320 B         103 kB
+├ ƒ /api/cora/video-audio/[id]               320 B         103 kB
+├ ƒ /api/cora/video-clips                    320 B         103 kB
+├ ƒ /api/cora/video-clips/[id]               320 B         103 kB
+├ ƒ /api/cora/video-motion                   320 B         103 kB
+├ ƒ /api/cora/video-narration                320 B         103 kB
+├ ƒ /api/cora/video-shorts                   320 B         103 kB
+├ ƒ /api/cora/video-sources                  320 B         103 kB
+├ ƒ /api/cora/video-sources/[id]             320 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/chunk       320 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/complete    320 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/srt         320 B         103 kB
+├ ƒ /api/cora/video-templates                320 B         103 kB
+├ ƒ /api/cora/video-templates/[id]           320 B         103 kB
+├ ƒ /api/cora/video-templates/[id]/apply     320 B         103 kB
+├ ƒ /api/cora/video/[id]                     320 B         103 kB
+├ ƒ /api/cora/weekly                         320 B         103 kB
+├ ƒ /api/cora/workbench                      320 B         103 kB
+├ ƒ /api/cron/discover                       320 B         103 kB
+├ ƒ /api/cron/track                          320 B         103 kB
+├ ƒ /api/discover                            320 B         103 kB
+├ ƒ /api/produce                             320 B         103 kB
+├ ƒ /api/renormalize                         320 B         103 kB
+├ ƒ /api/review                              320 B         103 kB
+├ ƒ /api/schedule                            320 B         103 kB
+├ ƒ /api/tracking                            320 B         103 kB
+├ ƒ /api/v1/platform-assets                  320 B         103 kB
+├ ƒ /api/v1/platform-project                 320 B         103 kB
+├ ƒ /api/v1/projects                         320 B         103 kB
+├ ƒ /candidates/[id]                       12.2 kB         118 kB
+├ ƒ /characters                              128 B         111 kB
+├ ƒ /explore                                 128 B         111 kB
+├ ƒ /grammars                              5.16 kB         111 kB
+├ ƒ /grammars/[id]                           168 B         106 kB
+├ ○ /help                                    165 B         107 kB
+├ ƒ /issues                                  126 B         111 kB
+├ ƒ /l/[slug]                                320 B         103 kB
+├ ƒ /l/[slug]/click                          320 B         103 kB
+├ ƒ /library                               1.57 kB         108 kB
+├ ƒ /memes                                   128 B         111 kB
+├ ○ /prepare                               12.4 kB         115 kB
+├ ƒ /runs                                  1.08 kB         107 kB
+├ ƒ /settings                              2.79 kB         109 kB
+├ ƒ /settings/tracking                     2.76 kB         109 kB
+└ ƒ /studio                                78.3 kB         185 kB
++ First Load JS shared by all               103 kB
+  ├ chunks/1255-0f12d1d68e0b5948.js        46.4 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js    54.2 kB
+  └ other shared chunks (total)            1.94 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

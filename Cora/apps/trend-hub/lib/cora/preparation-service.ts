@@ -15,7 +15,7 @@ export function preparationModules(s:CoraStore){return {p:s.module('preparation'
 export function memoryPrompt(s:CoraStore,owner:string,client:string){const {p}=preparationModules(s);return JSON.stringify(p.memory(owner,client).filter(x=>x.active&&x.scope==='brand').map(x=>({target:x.target,note:x.note})));}
 export function preparationState(s:CoraStore,actor:string,client:string,now=Date.now()){
  const {p,w}=preparationModules(s);
- return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);return {client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:p.items(owner,client).map(i=>({...i,project:i.projectId?s.get(owner,i.projectId):null})),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
+ return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);return {client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:p.items(owner,client).map(i=>{const project=i.projectId?s.get(owner,i.projectId):null;return {...i,project:project?.clientId===client?project:null};}),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
 }
 /** Every input is scoped server-side. Editors may change content, never recurring spend or brand-wide memory. */
 export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Date.now()){
@@ -30,7 +30,7 @@ export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Dat
   if(b.action==='decide'){p.decide(owner,client,str(b.itemId,80,'후보'),integer(b.version,1,1000000),b.status);return {ok:true};}
   if(b.action==='pause'){if(actor!==owner)throw new Error('소유자만 자동 제작을 중지할 수 있습니다.');p.pause(owner,client,now);return {profile:p.profile(owner,client)};}
   if(b.action==='forget'){if(actor!==owner)throw new Error('소유자만 브랜드 기억을 해제할 수 있습니다.');p.forget(owner,client,str(b.memoryId,80,'피드백'));return {ok:true};}
-  const item=p.item(owner,client,str(b.itemId,80,'후보')),project=item?.projectId?s.get(owner,item.projectId):null;if(!project)throw new Error('NOT_FOUND');
+  const item=p.item(owner,client,str(b.itemId,80,'후보')),project=item?.projectId?s.get(owner,item.projectId):null;if(!project||project.clientId!==client)throw new Error('NOT_FOUND');
   if(b.action==='edit'){
    const version=integer(b.version,1,1000000);if(!record(b.patch)||Object.keys(b.patch).some(k=>!['slides','caption','idea'].includes(k)))throw new Error('편집 범위를 확인해 주세요.');
    if(b.patch.slides!==undefined&&(!Array.isArray(b.patch.slides)||b.patch.slides.length!==project.slides.length||b.patch.slides.some((x,i)=>!record(x)||x.id!==project.slides[i].id||Object.keys(x).some(k=>!['id','headline','body'].includes(k)))))throw new Error('카드 ID와 장수는 유지해 주세요.');
@@ -93,7 +93,7 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   p.expire(owner,client,now());const prior=p.run(owner,client,key);if(prior)return {prior};
   if(scope==='brand'&&owner!==actor)throw new Error('소유자만 브랜드 전체 기억을 추가할 수 있습니다.');
   if(scope==='brand'&&p.memory(owner,client).filter(x=>x.active&&x.scope==='brand').length>=20)throw new Error('브랜드 기억20개 한도입니다.');
-  const item=p.item(owner,client,str(input.itemId,80,'후보')),project=item?.projectId?s.get(owner,item.projectId):null;if(!project)throw new Error('NOT_FOUND');if(project.version!==integer(input.version,1,1000000))throw new Error('CONFLICT');budget(s,p,owner,client,now());
+  const item=p.item(owner,client,str(input.itemId,80,'후보')),project=item?.projectId?s.get(owner,item.projectId):null;if(!project||project.clientId!==client)throw new Error('NOT_FOUND');if(project.version!==integer(input.version,1,1000000))throw new Error('CONFLICT');budget(s,p,owner,client,now());
   const rules=s.clients.rules(owner,client),memory=p.memoryVersion(owner,client),profileVersion=p.profile(owner,client).version;
   const history=p.memory(owner,client).filter(x=>x.active&&(x.scope==='brand'||x.projectId===project.id)).map(x=>({scope:x.scope,target:x.target,note:x.note}));
   const prompt=`다음 콘텐츠 ID ${project.id}의 ${target}만 수정하세요. 다른 후보나 다른 범위를 바꾸지 마세요. 제공 사실 외 수치/주장을 만들지 마세요. ${target==='caption'?'JSON: {"caption":"게시 캡션"}':target==='headline'?'JSON: {"headline":"첫 카드 제목 80자 이내"}':target==='first'?'JSON: {"headline":"첫 카드 제목 80자 이내","body":"첫 카드 본문 500자 이내"}':`JSON: {"bodies":[${project.slides.slice(1).map(()=>'"수정된 본문 500자 이내"').join(',')}]}. 첫 카드를 제외한 나머지 본문만 카드 순서대로.`} JSON만 출력.\n${brandRulesPrompt(rules)}\n피드백 이력:${JSON.stringify(history)}\n이번 요청:${JSON.stringify(note)}\n<content>${JSON.stringify(project)}</content>`;

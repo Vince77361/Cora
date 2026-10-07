@@ -1,0 +1,71 @@
+{
+  "scope": "Focused local integration; not all119 completion, customer launch approval or growth/quality evidence",
+  "tests": {
+    "total": 591,
+    "passed": 590,
+    "skipped": 1,
+    "failed": 0
+  },
+  "productionBuild": true,
+  "realAI": {
+    "model": "cora_test/deepseek-flash",
+    "calls": 3,
+    "firstBatch": true,
+    "firstCardRevision": true,
+    "nextBatch": true,
+    "preparedProjects": 4,
+    "moneyCost": null,
+    "cacheHit": null,
+    "retry": 0,
+    "qualityFallback": 0
+  },
+  "browser": {
+    "realChecks": 9,
+    "additionalUnpaidChecks": 16,
+    "errors": 0,
+    "mobileOverflow": false
+  },
+  "zip": {
+    "pngs": 4,
+    "crcValid": true
+  },
+  "privacy": [
+    "revoked client grant",
+    "account change expected actor mismatch",
+    "historical revision reassignment",
+    "former preparation inbox/read/edit/feedback/AI/backlog reassignment"
+  ],
+  "actualSNS": 0,
+  "externalMessages": 0,
+  "payments": 0,
+  "deployments": 0,
+  "sourceSHA256": {
+    "Cora/apps/trend-hub/app/api/cora/clients/route.ts": "00c1cba1f956507486b950b72e3354525caa449b05b326bf3bdc846fba73f166",
+    "Cora/apps/trend-hub/app/api/cora/preparation/route.ts": "a625cff8d642b8f55b627ab7f487d672f4270739f66b038c37df3b7b3eb5f348",
+    "Cora/apps/trend-hub/app/api/cora/revisions/route.ts": "70d0de2cfd4369c624e7fcbe778651026b7377f5a6362fa37c1c357497bcde78",
+    "Cora/apps/trend-hub/components/cora/draft-recovery.tsx": "8dae62c482ab86b45bd4694c9dcc0f2684e4b047d11566a41a4b531b37a1eaa8",
+    "Cora/apps/trend-hub/components/cora/preparation-workspace.tsx": "652d9d2486523b2910eb8647307ff0bfb908f55322982b6764a912a18f5a2602",
+    "Cora/apps/trend-hub/components/cora/publications.tsx": "63337d82bd22966b4a1e2f08e30577064d037a3871848afc588574cdf6dd6b85",
+    "Cora/apps/trend-hub/components/cora/reviews.tsx": "3190b7df65cb26644dad4c88edb1d3f80f6f16a011e68e0180a806961e6155fc",
+    "Cora/apps/trend-hub/components/cora/studio.tsx": "5e60c715cb037a8641d5a83744276f71b33ff21e5ddcfeb6ce0518e016bb247e",
+    "Cora/apps/trend-hub/lib/cora/editor/revisions.ts": "a7a23ff3320caa1b4a52eab32296fae662f5e5e4578a7a36750d54add088f6e9",
+    "Cora/apps/trend-hub/lib/cora/preparation-service.ts": "b951011bdbe4376c4c3d76dd577236d7ca0d862156c638caf03bef38d19ef60a",
+    "Cora/apps/trend-hub/lib/cora/preparation.ts": "25a119a827fa7e085ba09ab236f818a34f24bb3fe8f2b4d575a52d506da1405f",
+    "Cora/apps/trend-hub/lib/cora/recovery-model.ts": "b573dc3f05ec011e1a02e1e47998e04926a304958743349f594d49407570111e",
+    "Cora/apps/trend-hub/lib/cora/recovery.ts": "f1002e528d254ad272c86d77a4e7d41d962aee542ef6cb68e84186bc48631cb4",
+    "Cora/apps/trend-hub/scripts/run-local.mjs": "72785753a927542d7b9f821e8ee5ecb9e098cef39a06ff303a053fe20ddf7c22",
+    "Cora/apps/trend-hub/components/cora/preparation-versions.tsx": "b8c552d0d702fface907d02e2114dc5a77aa2991fd29108e302bc1a1952a87ee",
+    "Cora/apps/trend-hub/lib/cora/workspace-links.ts": "c11d7ad3d0d4b9371f5d89a27c347c59d243fa526f32f07a26480e4ad82a1111",
+    "Cora/apps/trend-hub/scripts/cora-preparation-recovery-proof.mjs": "de2ddf58c3e8562aad737b1713b5ac8b6e99e4d9098791c84622ba24c695db2f",
+    "Cora/apps/trend-hub/scripts/start-cora-local.sh": "315b5c836fd5889773471b3e51d74697e79c9e6be699b958c2c2ef0a06a1e09e",
+    "Cora/apps/trend-hub/tests/cora-preparation-recovery.test.ts": "b9ac991123354c073e96772931400087167f6cd9e2eebfbdfe2e97c074ff924a"
+  },
+  "remaining": [
+    "human content quality",
+    "real account insights/publishing and media hosting",
+    "fresh-source acquisition",
+    "research/RAG/fine-tuning engine",
+    "customer-facing authentication/security/distributed monetary budgets",
+    "preserved expanded modules"
+  ]
+}

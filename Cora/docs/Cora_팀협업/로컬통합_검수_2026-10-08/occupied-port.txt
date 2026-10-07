@@ -1,0 +1,9 @@
+file:///Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My%20Drive/%E1%84%87%E1%85%B5%E1%84%8C%E1%85%B3%E1%84%85%E1%85%A2%E1%86%B8_2026Fall%20%E1%84%8B%E1%85%A6%E1%84%8B%E1%85%B5%E1%84%8C%E1%85%A5%E1%86%AB%E1%84%90%E1%85%B3%E1%84%8B%E1%85%AF%E1%86%A8%E1%84%89%E1%85%B3/Prof.Lim/Cora/work/cora-source/Cora/apps/trend-hub/scripts/run-local.mjs:15
+if(occupied)throw new Error(`포트 ${port}에서 이미 실행 중입니다. http://127.0.0.1:${port}/prepare 를 확인하거나 CORA_PORT로 다른 포트를 선택하세요. 기존 프로세스와 빌드는 변경하지 않았습니다.`);
+                  ^
+
+Error: 포트 3210에서 이미 실행 중입니다. http://127.0.0.1:3210/prepare 를 확인하거나 CORA_PORT로 다른 포트를 선택하세요. 기존 프로세스와 빌드는 변경하지 않았습니다.
+    at file:///Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My%20Drive/%E1%84%87%E1%85%B5%E1%84%8C%E1%85%B3%E1%84%85%E1%85%A2%E1%86%B8_2026Fall%20%E1%84%8B%E1%85%A6%E1%84%8B%E1%85%B5%E1%84%8C%E1%85%A5%E1%86%AB%E1%84%90%E1%85%B3%E1%84%8B%E1%85%AF%E1%86%A8%E1%84%89%E1%85%B3/Prof.Lim/Cora/work/cora-source/Cora/apps/trend-hub/scripts/run-local.mjs:15:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.19.0

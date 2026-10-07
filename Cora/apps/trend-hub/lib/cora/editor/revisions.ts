@@ -2,6 +2,9 @@ import type { CoraStore } from '../store';
 import { validateDraft, type Draft } from '../model';
 
 export interface RevisionSummary { version: number; created: string; slideCount: number; captionPreview: string; current: boolean }
+type AccessibleProject=NonNullable<ReturnType<CoraStore['getAccessible']>>;
+/** A client-scoped editor must not read another client's historical snapshot after reassignment. */
+function allowed(project:AccessibleProject,draft:Draft){return project.access==='owner'||(draft.clientId===project.clientId&&(!!draft.clientId||draft.brief.brand===project.brief.brand));}
 type Row = { version: number; created: string; body: string };
 /** Read-only access to the revisions table, opened once through store().module() because store.ts is not edited. */
 export const revisionsReader = (s: CoraStore) => s.module('revisions-reader', db => ({
@@ -13,7 +16,7 @@ export const revisionsReader = (s: CoraStore) => s.module('revisions-reader', db
 export function listRevisions(s: CoraStore, userId: string, projectId: string): RevisionSummary[] {
   const project = typeof projectId === 'string' ? s.getAccessible(userId, projectId) : null;
   if (!project) throw new Error('NOT_FOUND');
-  return revisionsReader(s).list(projectId).map(r => {
+  return revisionsReader(s).list(projectId).filter(r=>{try{return allowed(project,JSON.parse(r.body) as Draft);}catch{return project.access==='owner';}}).map(r => {
     let slideCount = 0, caption = '';
     try { const b = JSON.parse(r.body) as Draft; slideCount = b.slides.length; caption = b.caption; } catch { /* unreadable body is listed without details */ }
     return { version: Number(r.version), created: String(r.created), slideCount, captionPreview: Array.from(caption).slice(0, 60).join(''), current: Number(r.version) === project.version };
@@ -31,5 +34,6 @@ export function restoreRevision(s: CoraStore, userId: string, projectId: string,
   const row = revisionsReader(s).get(projectId, version);
   if (!row) throw new Error('NOT_FOUND');
   const draft = validateDraft(JSON.parse(row.body));
+  if(!allowed(project,draft))throw new Error('NOT_FOUND');
   return { draft: { ...draft, workStatus: 'draft' }, restoredVersion: version };
 }
