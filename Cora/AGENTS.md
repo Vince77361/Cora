@@ -68,3 +68,6 @@ Codeb7d2a95: docs/Cora_출시집중_2026-10-04/15_근거소재_주간묶음_검�
 
 ## 2026-10-06 current team sharing
 Team original: docs/Cora_팀협업/00_함께_시작하기.md; Drive mirror: outputs/00_Cora_팀공유/. Active source is brhyu614/Cora only; separate clones/task branches and main PRs. Developers/students submit to numbered inboxes, not the shared .git/SQLite. First parallel assignments in 03_첫병행작업.csv are proposals, not product completion. Preserve original student submissions, feature ledger, symlinks and paused automation. School browser account brlim@hanyang.ac.kr is verified, and developer 이유비/vince77361@hanyang.ac.kr is identified. Selected folder names/URLs and current school-link Editor access were observed; no new invitation or permission change has been submitted. Full sync and inherited permission sources remain unverified. Below dated implementation/PR notes are historical; current personal Cora source/PR rules supersede them.
+
+## 이유비에게 전달하는 말투
+사용자는 이유비에게 항상 반말을 쓰도록 명시했다. 유비에게 보내는 메시지와 직접 과제 지시문은 반말로 작성한다. 다른 수신자의 말투는 이 규칙으로 바꾸지 않는다.
