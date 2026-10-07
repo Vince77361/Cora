@@ -8,3 +8,6 @@ Read Cora/AGENTS.md, Cora/CLAUDE.md and Cora/docs/Cora_공동작업/00_시작과
 The user requested a personal-account collaboration repository. The active repository is brhyu614/Cora (private). HYU-BDML/Rita-agent is preserved upstream history, not a second active write target. Changes remain in Cora/ except repository-level entry/metadata. Preserve sibling projects at the upstream repository.
 
 Each human or AI uses an independent checkout and task branch; PRs target main. Never have concurrent writers in this checkout, force push main, edit shared SQLite or commit secrets/customer assets/runtime data. Original119-feature completion criteria and focused release boundaries remain. Plans can improve based on evidence.
+
+## 사용자 공통 선호: 임의 작업 시간 지정 금지 (2026-10-07)
+사용자가 특별히 요청하지 않으면 모든 대화·과제·메시지·계획에 임의의 소요 시간, “약 N분 안에서”, “N시간 정도”, 시간 배분, 시간 상한 또는 새 마감을 붙이지 않는다. 학생뿐 아니라 모든 수신자와 작업에 적용한다. 범위·목적·근거·완료 기준으로 안내한다. 사용자가 직접 정한 일정/가용시간과 이미 수행된 시험의 실제 측정치는 보존하되 과제 제한으로 재해석하지 않는다. 과거 문서의 임의 시간 가정은 현재 지시가 아니다.

@@ -1,0 +1,17 @@
+{
+  "questions": 12,
+  "subquestions": 83,
+  "local_links": "pass",
+  "mirrors": "byte-identical",
+  "symlinks": "preserved",
+  "global_and_project_preference": "recorded",
+  "app_changes": 0,
+  "product_ledger_changes": 0,
+  "existing_student_inbox_files_modified": 0,
+  "ai_conditions_received": 2,
+  "synthetic_only": true,
+  "media_input_checks": 0,
+  "social_api_requests": 0,
+  "public_posts": 0,
+  "boundary_check": "Only Cora design documentation and synthetic probe; no customer/runtime or student originals edited."
+}
