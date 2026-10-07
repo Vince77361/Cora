@@ -1,0 +1,3 @@
+'use client';
+import { usePathname } from 'next/navigation';
+export function LegacyShell({ children, legacy }: {children: React.ReactNode; legacy: React.ReactNode}) { const path=usePathname();return path==='/prepare'||path?.startsWith('/studio') ? <><nav className="flex gap-5 border-b bg-white px-6 py-3 text-sm"><a href="/prepare">Cora · 자동 준비와 결과함</a><a href="/studio">제작·검토 작업실</a></nav>{children}</> : <>{legacy}</>; }
