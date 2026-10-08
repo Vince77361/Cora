@@ -1,0 +1,10 @@
+﻿id,기능,참고,사업가치_가설,담당_기존분담,선택제안,입력,출력_제안,검증할것,공식URL,증거수준,비교결론
+BX01,브랜드 규칙과 적용 미리보기,Jasper,반복 수정 감소,교수님+AI,공통 핵심,브리프/사실/말투/금지 표현,확정 버전과 위반 표시,브랜드 위반;큰 수정 비율,https://help.jasper.ai/hc/en-us/articles/55085106001051-Brand-Voice,공식 설명 확인;직접 성능 비교 전,미검증
+BX02,서로 다른 초안 묶음과 결과함,Predis,반복 제작과 선택 부담 감소,교수님+AI,공통 핵심,확정 브리프/자료/예산,방향이 다른 후보와 편집 진입,채택률;의미 중복;채택당 비용,https://predis.ai/social-media-agency-tool/,공식 설명 확인;직접 성능 비교 전,미검증
+BX03,부분 수정과 편집 가능한 카드,Mirr/Predis,수정 부담 감소,이유비,공통 핵심,카드 프로젝트/변경 범위,범위 밖 변경 없는 새 버전,저장 렌더 일치;범위 밖 변경,https://predis.ai/,공식 설명 확인;직접 성능 비교 전,미검증
+BX04,원본 영상 구간과 자막 편집,OpusClip/Mirr,긴 원본 재활용,이유비,원본 보유 고객,허가 원본/브리프,구간/자막/레이아웃/영상,의미 보존;오탈자;렌더 일치,https://help.opus.pro/docs/article/trim-extend-the-video,공식 설명 확인;직접 성능 비교 전,미검증
+BX05,버전 승인과 예약 결과,Hootsuite,납품 실수와 조율 부담 감소,공동 연결,공통 운영,projectVersion/권한/연결계정,승인 버전/실행 영수증,오래된 승인 차단;중복 실행,https://www.hootsuite.com/plans,공식 설명 확인;직접 성능 비교 전,미검증
+BX06,상품 사실 확인 후 소재 변형,VCAT,상품 캠페인 반복 제작,교수님+AI/이유비,상품 고객 선택,상품 URL/이미지/사실,확인된 사실/여러 비율 소재,허위 할인;가격 일치;채택당 비용,https://guide.vcat.ai/ko/generate-video/url/recommend-template.md,공식 설명 확인;직접 성능 비교 전,미검증
+BX07,동급 비교와 다음 행동 리포트,Socialinsider/Metricool,진단에서 실제 제작 선택 연결,교수님+AI,승인 큰 방향,계정 자료/기간/비교 그룹,출처 있는 진단/레퍼런스,결측;계산 일치;비교 적합,https://howto.socialinsider.io/en/articles/9329352-how-to-use-the-benchmarks-feature,공식 설명 확인;직접 성능 비교 전,미검증
+BX08,성과 자료로 기존 콘텐츠 재제작,Hootsuite/Cora 방향,다음 묶음 반복 가치,교수님+AI,공통 핵심,확인한 성과/선택 수정 기록,반영 근거 있는 새 후보,근거 추적;다음 묶음 사용,https://www.hootsuite.com/newsroom/press-releases/hootsuite-launches-owlywriter-ai,공식 설명 확인;직접 성능 비교 전,미검증
+BX09,바이럴 점수,OpusClip,선택 우선순위 도움 가설,교수님+AI,예측 구현 보류,후보/관찰 반응,검증 전에는 설명 가능한 체크,예측 보정;순위 정확도 미검증,https://help.opus.pro/docs/article/virality-score,공식 설명 확인;직접 성능 비교 전,미검증

@@ -1,0 +1,45 @@
+{
+  "saved_kst": "2026-10-09T08:31:14+09:00",
+  "status": "proposal; comparison tests not run",
+  "csv_rows": {
+    "features": 9,
+    "sources": 16,
+    "tests": 14
+  },
+  "mirror_checks": [
+    {
+      "file": "docs/Cora_팀협업/20_기능조합_벤치마크와_사업가치_2026-10-09.md",
+      "mirror_identical": true,
+      "sha256": "081857dd5db6640654824cae0fa243f80efa8c144b89aa11cd40829d97fa2cdc"
+    },
+    {
+      "file": "docs/Cora_팀협업/00_함께_시작하기.md",
+      "mirror_identical": true,
+      "sha256": "d500ef990c53381ea693195cf0b6a933d4be43f07446a32961109d923f60fc2c"
+    },
+    {
+      "file": "docs/Cora_공동작업/00_시작과_현재상태.md",
+      "mirror_identical": true,
+      "sha256": "ab6883c1fd7fcf660702c40ef759237da30271c0e889646ad3ee4dfeaecada5c"
+    },
+    {
+      "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/02_공식출처.csv",
+      "mirror_identical": true,
+      "sha256": "f30ac3b881c0072bb4e3f9d81a23794f641da8b9fe37b8afeac5a0d15f3b1c6f"
+    },
+    {
+      "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/03_비교시험표.csv",
+      "mirror_identical": true,
+      "sha256": "dd629a3eb927b0406dc1a9bffdfa35ec8e5a04208da9c3a4290fb2d678fd1059"
+    },
+    {
+      "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/01_기능선택원장.csv",
+      "mirror_identical": true,
+      "sha256": "99213bcabab1cac07f18d22b7cd72f39dcffc2565c0c62e6302ec940d6cf5079"
+    }
+  ],
+  "app_changes": false,
+  "actual_AI": 0,
+  "actual_posts": 0,
+  "subscriptions": 0
+}
