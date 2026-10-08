@@ -25,21 +25,22 @@
     {
       "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/02_공식출처.csv",
       "mirror_identical": true,
-      "sha256": "f30ac3b881c0072bb4e3f9d81a23794f641da8b9fe37b8afeac5a0d15f3b1c6f"
+      "sha256": "982ca750a987433b1807623595a8d519fef67bb3b506c78c838ec12e950c2df1"
     },
     {
       "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/03_비교시험표.csv",
       "mirror_identical": true,
-      "sha256": "dd629a3eb927b0406dc1a9bffdfa35ec8e5a04208da9c3a4290fb2d678fd1059"
+      "sha256": "baf3af9cf5e5ec7e46e4d128f290473728d9a5e15dc56b1f3fd1fed3e1756e89"
     },
     {
       "file": "docs/Cora_팀협업/기능조합_벤치마크_2026-10-09/01_기능선택원장.csv",
       "mirror_identical": true,
-      "sha256": "99213bcabab1cac07f18d22b7cd72f39dcffc2565c0c62e6302ec940d6cf5079"
+      "sha256": "cc8e695c2cbadac5d803c46d23e64ca6a3608eea5259e9b23a1ce28594cf2d6d"
     }
   ],
   "app_changes": false,
   "actual_AI": 0,
   "actual_posts": 0,
-  "subscriptions": 0
+  "subscriptions": 0,
+  "csv_line_endings": "LF; UTF-8 BOM retained for Korean Excel"
 }
