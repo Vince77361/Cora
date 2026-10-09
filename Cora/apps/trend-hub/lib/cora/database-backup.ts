@@ -9,6 +9,7 @@ import {LibraryStore} from './library';
 import {AdCreativeStore} from './ad-creative';
 import {PreparationStore} from './preparation';
 import {WeeklyStore} from './weekly';
+import {strategyRecoveryModule} from './strategy-recovery';
 import {StrategyStore} from './strategy';
 import {DraftRecovery} from './recovery';
 
@@ -53,7 +54,7 @@ export function backupDatabase(source:string,target:string){
 /** Offline bootstrap only. Constructors migrate schemas without starting workers or contacting providers. */
 export function migrateDatabase(file:string){
  const s=new CoraStore(file);try{
-  s.module('strategy',db=>new StrategyStore(db));
+  s.module('strategy',db=>new StrategyStore(db));strategyRecoveryModule(s);
   const ig=s.module('instagram',db=>new InstagramConnections(db,{},async()=>{throw new Error('Network forbidden during migration.');}));
   s.module('client-accounts',db=>new ClientAccounts(db,s,ig));s.module('recovery',db=>new DraftRecovery(db));s.module('library',db=>new LibraryStore(db));s.module('ad-creative',db=>new AdCreativeStore(db));s.module('weekly',db=>new WeeklyStore(db));s.module('preparation',db=>new PreparationStore(db));
  }finally{s.close();}
