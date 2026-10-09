@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cora · 유경 사용과 개선</title>
+<style>body{margin:0;background:#f3f6f5;color:#18352c;font:16px/1.65 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:24px}section{background:white;border:1px solid #d2dfd9;border-radius:14px;padding:20px;margin:16px 0}h1{font-size:28px}label{display:block;margin:12px 0}input,select,textarea,button{font:inherit;box-sizing:border-box;max-width:100%}input,select,textarea{display:block;width:100%;padding:10px;border:1px solid #789889;border-radius:6px}textarea{min-height:85px}button,a.button{padding:9px 14px;border:1px solid #416452;border-radius:7px;background:#edf5f0;color:#18352c;cursor:pointer;display:inline-block;margin:4px}small{color:#526d60}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.record{border:1px solid #d2dfd9;border-radius:8px;margin:12px 0;padding:14px;overflow-wrap:anywhere;white-space:pre-wrap}#notice{position:sticky;top:0;padding:8px;background:#fff6d9;min-height:24px}details summary{cursor:pointer}a{color:#13583c}@media(max-width:600px){main{padding:12px}.grid{grid-template-columns:1fr}section{padding:14px}}</style>
+<main><h1>Cora를 사용하고 직접 개선하기</h1><p>2026-10-10 · 최신 사용 기준: <b>cora/founder-work</b> · S14 제품 기준 439f870</p>
+<p id="notice" role="status" aria-live="polite">브라우저 임시 저장입니다. 교수님에게 자동 전송되지 않습니다.</p>
+<section><h2>시작하기</h2><p>같은 폴더의 <b>00_사용과수정_안내.md</b>에서 실행·Git 수정 절차를 확인하세요. 이 HTML은 피드백 기록판이며 Cora 앱이 아닙니다.</p>
+<p><a class="button" href="http://127.0.0.1:3210/workspace" target="_blank" rel="noreferrer">내 컴퓨터의 Cora 열기</a> <a class="button" href="https://github.com/brhyu614/Cora" target="_blank" rel="noreferrer">GitHub 저장소</a></p>
+<p>localhost는 이 컴퓨터에서 실행한 Cora만 엽니다. 교수님 PC로 접속하는 주소가 아닙니다. GitHub는 초대 수락 후 열립니다.</p>
+<details><summary>무엇을 해보나요?</summary><ol><li>합성 고객사 “BDM Lab 사용검수”를 만드세요. 대상 독자는 다음 SNS 소재·콘텐츠를 정하기 어려운 운영자, 목적은 유용한 교육 콘텐츠를 통해 개발 중인 Cora를 알리는 것입니다.</li><li>브랜드/말투/사실 자료를 입력하고 목표·컨셉 질문→브리프를 확인하세요. 입력을 어떻게 반영했나요?</li><li>AI 환경이 준비된 경우 기획 후보→선택/수정→카드/캡션으로 이어가세요. 설정이 없으면 미실행으로 표시하세요.</li><li>저장/재열기/고객사 전환/검색/복구를 확인하세요. 다른 고객사 자료가 섞이나요?</li><li>콘텐츠는 실제 문장 전후와 이유, 사용성은 클릭·입력·기대/실제를 기록하세요. 못 사용한 기능은 미실행으로 남겨 주세요.</li><li>바꾸고 싶은 것은 자기 Git 브랜치에서 고쳐 PR로 제출할 수 있습니다. 교수님 Drive checkout/DB를 직접 함께 수정하지 않습니다.</li></ol><p>실계정 인사이트 수집·영상 연결·공동 배포는 준비/검수 대기입니다. 성장·바이럴·경쟁사 우위는 확인되지 않았습니다. 공개 게시·DM·결제는 이 사용 검수에서 하지 않습니다.</p></details></section>
+<section><h2>사용 환경</h2><div class="grid"><label>기록자<input data-meta="tester" placeholder="조유경"></label><label>사용 버전 / 커밋<input data-meta="commit" placeholder="git rev-parse --short HEAD"></label><label>컴퓨터·브라우저<input data-meta="environment" placeholder="Mac / Chrome · 화면 크기"></label><label>AI·계정 연결 준비 상태<input data-meta="readiness" placeholder="AI 미설정 / Instagram 미연결 등"></label></div></section>
+<section><h2>하나의 문제·사례를 남기기</h2><p>화면/실제 문장 → 문제 → 원하는 대안 → 이유 → 확인 방법으로 기록하세요.</p>
+<div class="grid"><label>종류<select data-field="kind"><option>사용성 문제</option><option>콘텐츠 품질</option><option>오류·저장·복구</option><option>개선 제안</option></select></label>
+<label>상태<select data-field="status"><option>발견</option><option>수정 중</option><option>재검수 필요</option><option>해결 확인</option><option>미실행·설정 필요</option></select></label></div>
+<label>제목<input data-field="title" maxlength="160" placeholder="무엇이 불편하거나 부족한가요?"></label>
+<label>화면·메뉴 / 고객사·콘텐츠 구분<input data-field="screen" maxlength="500" placeholder="합성 고객사와 메뉴 이름"></label>
+<label>입력과 클릭 순서<textarea data-field="steps" placeholder="같은 문제를 다시 볼 수 있는 순서"></textarea></label>
+<div class="grid"><label>기대했던 결과<textarea data-field="expected"></textarea></label><label>실제 결과·수정 전 문장<textarea data-field="actual"></textarea></label></div>
+<label>원하는 대안·수정 후 문장<textarea data-field="alternative"></textarea></label>
+<label>왜 이 대안이 더 좋은가요? / 근거<textarea data-field="reason"></textarea></label>
+<label>고친 뒤 무엇을 확인해야 하나요? / 재시험 결과<textarea data-field="verification"></textarea></label>
+<label>캡처·결과물 파일명 / GitHub issue·PR 링크<input data-field="attachments" maxlength="1000" placeholder="파일은 따로 공유 폴더에 넣습니다. 첨부 자동 업로드 아님"></label>
+<p>비밀번호·키·토큰·실제 고객 개인정보를 입력하지 마세요.</p>
+<button id="save" type="button">사례 저장 / 수정 저장</button><button id="new" type="button">저장한 사례를 두고 새 사례 작성</button></section>
+<section><h2>기록·제출</h2><p>기록과 작성 중 입력을 JSON으로 백업하세요. 교수님은 이 파일을 가져와 확인할 수 있습니다. 실제 학생 응답은 Git에 넣지 않습니다.</p>
+<button id="json" type="button">피드백 JSON 내려받기</button><button id="md" type="button">읽기용 보고서 내려받기</button>
+<button id="copyjson" type="button">다운로드가 막히면 JSON 복사용 보기</button><label>백업 JSON 텍스트 · 복사해 .json 파일로 저장<textarea id="jsontext" readonly placeholder="복사용 보기 버튼을 누르세요."></textarea></label><label>JSON 가져오기 · 현재 기록 보존, 다른 ID의 사례 추가<input id="import" type="file" accept=".json,application/json"></label>
+<p>제출 위치: <b>Cora/outputs/00_Cora_팀공유/11_유경_제출/사용과개선_시험날짜/</b></p>
+<p>JSON·보고서·캡처·결과물을 직접 넣어 주세요. 내려받기만으로 Drive 제출되지 않습니다.</p><div id="records"></div></section>
+</main><script>
+'use strict';
+const key='cora-yukyung-review-20261010-v1',fields=[...document.querySelectorAll('[data-field]')],meta=[...document.querySelectorAll('[data-meta]')],notice=document.getElementById('notice');
+const fieldNames=fields.map(x=>x.dataset.field),metaNames=meta.map(x=>x.dataset.meta);
+let state={schema:'cora-use-feedback-v1',meta:{},draft:{},editingId:null,records:[]};
+const say=m=>notice.textContent=m;
+function clean(v,names){const out={};for(const n of names)out[n]=typeof v?.[n]==='string'?v[n].slice(0,10000):'';return out;}
+function validate(v){if(!v||v.schema!==state.schema||!Array.isArray(v.records)||v.records.length>500)throw Error('이 기록판의 JSON이 아닙니다.');const rows=v.records.map(r=>{if(typeof r.id!=='string'||r.id.length>100||typeof r.savedAt!=='string')throw Error('사례 형식을 확인해 주세요.');return {...clean(r,fieldNames),id:r.id,savedAt:r.savedAt.slice(0,50)};});return {schema:state.schema,meta:clean(v.meta,metaNames),draft:clean(v.draft,fieldNames),editingId:typeof v.editingId==='string'?v.editingId:null,records:rows};}
+function capture(){state.meta=Object.fromEntries(meta.map(x=>[x.dataset.meta,x.value]));state.draft=Object.fromEntries(fields.map(x=>[x.dataset.field,x.value]));}
+function persist(){capture();try{localStorage.setItem(key,JSON.stringify(state));say('이 브라우저에 임시 저장됨 · JSON을 내려받아 직접 제출하세요.');}catch{say('브라우저 임시 저장에 실패했어요. 창을 닫기 전에 JSON을 내려받으세요.');}}
+function apply(){meta.forEach(x=>x.value=state.meta[x.dataset.meta]||'');fields.forEach(x=>{const v=state.draft[x.dataset.field];x.value=v||(x.tagName==='SELECT'?x.options[0].value:'');});render();}
+function render(){const box=document.getElementById('records');box.replaceChildren();const info=document.createElement('p');info.textContent='저장한 사례 '+state.records.length+'개';box.append(info);for(const r of state.records){const d=document.createElement('div');d.className='record';const t=document.createElement('strong');t.textContent=r.title+' · '+r.status;d.append(t);const p=document.createElement('p');p.textContent=r.screen+'\n실제: '+r.actual+'\n대안: '+r.alternative+'\n확인: '+r.verification;d.append(p);const b=document.createElement('button');b.textContent='이 사례 수정';b.onclick=()=>{state.editingId=r.id;state.draft=clean(r,fieldNames);apply();persist();};d.append(b);box.append(d);}}
+document.getElementById('save').onclick=()=>{capture();if(!state.draft.title.trim()){say('사례 제목을 입력하세요.');return;}const r={...state.draft,id:state.editingId||crypto.randomUUID(),savedAt:new Date().toISOString()};const i=state.records.findIndex(x=>x.id===r.id);if(i>=0)state.records[i]=r;else state.records.push(r);state.editingId=r.id;persist();render();};
+document.getElementById('new').onclick=()=>{capture();const existing=state.records.find(r=>r.id===state.editingId);if(state.draft.title.trim()&&(!existing||fieldNames.some(n=>state.draft[n]!==existing[n]))){say('작성 중 사례를 먼저 저장해 주세요.');return;}state.editingId=null;state.draft={};fields.forEach(x=>{x.value=x.tagName==='SELECT'?x.options[0].value:'';});persist();};
+[...fields,...meta].forEach(x=>x.addEventListener('input',persist));
+const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
+function download(body,type,ext){const u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download='Cora_사용피드백_'+stamp()+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('파일 내려받기를 요청했어요. 공유 폴더에 직접 넣어야 제출됩니다.');}
+document.getElementById('json').onclick=()=>{capture();download(JSON.stringify(state,null,2),'application/json','.json');};
+document.getElementById('copyjson').onclick=()=>{capture();const t=document.getElementById('jsontext');t.value=JSON.stringify(state,null,2);t.select();say('선택된 JSON을 복사해 .json 파일로 저장한 뒤 제출하세요. 자동 전송하지 않습니다.');};
+document.getElementById('md').onclick=()=>{capture();let s='# Cora 사용 피드백\n\n'+metaNames.map(n=>n+': '+state.meta[n]).join('\n')+'\n\n';for(const r of state.records)s+='## '+r.title+'\n\n'+fieldNames.map(n=>n+': '+r[n]).join('\n\n')+'\n\n';s+='## 작성 중 입력\n\n'+fieldNames.map(n=>n+': '+state.draft[n]).join('\n\n');download(s,'text/markdown;charset=utf-8','.md');};
+document.getElementById('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>6000000)throw Error('JSON이 너무 커요.');const v=validate(JSON.parse(await f.text()));capture();const seen=new Set(state.records.map(r=>r.id));for(const r of v.records)if(!seen.has(r.id)){state.records.push(r);seen.add(r.id);}if(!state.draft.title?.trim()&&!state.editingId){state.draft=v.draft;state.editingId=v.editingId;}for(const n of metaNames)if(!state.meta[n])state.meta[n]=v.meta[n];apply();persist();say('가져온 기록을 추가했어요. 같은 ID의 현재 사례와 작성 중 입력은 덮어쓰지 않습니다.');}catch(e){say(e.message||'JSON을 읽지 못했어요.');}e.target.value='';};
+try{const v=localStorage.getItem(key);if(v){state=validate(JSON.parse(v));apply();say('이 브라우저의 임시 기록을 복구했어요. JSON 제출은 별도입니다.');}else render();}catch{say('임시 기록을 읽지 못했어요. 백업 JSON이 있으면 가져와 주세요.');render();}
+</script></html>
