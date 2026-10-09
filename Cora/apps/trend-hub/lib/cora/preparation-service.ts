@@ -20,7 +20,7 @@ export function memoryPrompt(s:CoraStore,owner:string,client:string){const {p}=p
 export function preparationState(s:CoraStore,actor:string,client:string,now=Date.now(),itemId?:string){
  if(itemId!==undefined)str(itemId,80,'후보');
  const {p,w}=preparationModules(s);
- return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);const items=p.items(owner,client),focus=itemId?p.item(owner,client,itemId):null;if(itemId&&!focus)throw new Error('NOT_FOUND');if(focus&&!items.some(i=>i.id===focus.id))items.push(focus);return {strategyBrief:strategyModule(s).briefs(owner,client)[0]??null,client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:items.map(i=>{const project=i.projectId?s.get(owner,i.projectId):null;return {...i,project:project?.clientId===client?project:null};}),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
+ return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);const items=p.items(owner,client),focus=itemId?p.item(owner,client,itemId):null;if(itemId&&!focus)throw new Error('NOT_FOUND');if(focus&&!items.some(i=>i.id===focus.id))items.push(focus);return {strategyBrief:strategyModule(s).briefs(owner,client)[0]??null,client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:items.map(i=>{const project=i.projectId?s.get(owner,i.projectId):null;return {...i,project:project?.clientId===client?project:null};}),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner,now),runningCount:p.activeCount(owner,client),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
 }
 /** Every input is scoped server-side. Editors may change content, never recurring spend or brand-wide memory. */
 export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Date.now()){
@@ -56,7 +56,7 @@ function sourcesFor(w:WeeklyStore,owner:string,client:string,settings:ReturnType
  if(!sources.length||sources.every(x=>x.text.trim().length<10))throw new Error('사실 자료를 입력하거나 저장한 소재를 선택해 주세요.');
  if(sources.reduce((total,x)=>total+x.title.length+x.text.length+4,0)>20000)throw new Error('선택 자료를 줄여 주세요. 묶음 원문은20000자 이내입니다.');return sources;
 }
-function budget(s:CoraStore,p:PreparationStore,owner:string,client:string,now:number){const profile=p.profile(owner,client);if(p.callCount(owner,client,now)>=profile.settings.dailyCallLimit||s.generationCount(owner)>=10)throw new Error('CALL_LIMIT');if(p.runs(owner,client).some(x=>x.state==='running'))throw new Error('BUSY');}
+function budget(s:CoraStore,p:PreparationStore,owner:string,client:string,now:number){const profile=p.profile(owner,client);if(p.callCount(owner,client,now)>=profile.settings.dailyCallLimit||s.generationCount(owner,now)>=10)throw new Error('CALL_LIMIT');if(p.activeCount(owner,client)>0)throw new Error('BUSY');}
 /** Reserve before the sole provider call. No retry or fallback; saving a whole batch is atomic. */
 export async function prepareBatch(s:CoraStore,actor:string,client:string,key:string,deps:PrepDeps,scheduled=false,selection?:CampaignSelection){
  str(key,100,'실행 ID');const {p,w}=preparationModules(s),campaign=campaignModule(s),now=deps.now??Date.now;

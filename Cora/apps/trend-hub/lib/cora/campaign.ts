@@ -120,7 +120,7 @@ export async function proposeCampaign(s:CoraStore,actor:string,client:string,inp
     const facts=brief.knowledge.filter(k=>sourceIds.includes(k.id));if(facts.length!==sourceIds.length)throw new Error('확정 브리프의 출처만 선택해 주세요.');
     const editorialFeedback=feedbackSnapshot(m,owner,client,brief,feedback);
     if(p.callCount(owner,client,Date.now())>=profile.settings.dailyCallLimit||s.generationCount(owner)>=10)throw new Error('CALL_LIMIT');
-    if(p.runs(owner,client).some(r=>r.state==='running'))throw new Error('BUSY');
+    if(p.activeCount(owner,client)>0)throw new Error('BUSY');
     const run=p.reserve(owner,client,key,'batch',{campaignProposal:true,briefId:brief.id,brandVersion:rules.version,profileVersion:profile.version,count,sourceIds,feedbackRefs:feedback,editorialFeedback},Date.now());
     s.addScopedItem(owner,client,'run','다음 콘텐츠 기획 AI 후보',{campaignProposalRun:run.id});
     return {owner,brief,rules,profile,facts,editorialFeedback,run};

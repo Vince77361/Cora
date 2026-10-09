@@ -12,7 +12,7 @@ import {preparationReadiness} from '@/lib/cora/preparation-readiness';
 import {PreparationResults} from './preparation-results';
 import type {WeeklySource} from '@/lib/cora/weekly-model';
 type Item=PreparationItem&{project:Project|null};
-type State={strategyBrief:import('@/lib/cora/strategy-model').StrategyBrief|null;client:AccessibleClient;profile:Profile;sources:WeeklySource[];items:Item[];memory:Memory[];runs:PreparationRun[];backlog:number;calls:number;globalCalls:number;automaticEnabled:boolean};
+type State={strategyBrief:import('@/lib/cora/strategy-model').StrategyBrief|null;client:AccessibleClient;profile:Profile;sources:WeeklySource[];items:Item[];memory:Memory[];runs:PreparationRun[];backlog:number;calls:number;globalCalls:number;runningCount:number;automaticEnabled:boolean};
 const statusLabels:Record<string,string>={pending:'새 후보',selected:'선택',held:'보류',excluded:'제외',archived:'보관 완료'};
 const targetLabels:Record<string,string>={headline:'첫 카드 제목',first:'첫 카드',body:'본문',caption:'캡션'};
 const blank:ClientInput={name:'',audience:'',goal:'',voice:'',visualRules:'',pillars:'',avoid:'',accent:'#205b4a',ruleEvidence:'',changeNote:''};
@@ -29,7 +29,7 @@ export function PreparationWorkspace(){
  const settingsDirty=JSON.stringify(settings)!==JSON.stringify(state?.profile.settings??defaults);
  const contentDirty=!!editing&&JSON.stringify(draftOnly(editing))!==JSON.stringify(current?.project?draftOnly(current.project):null);
  const dirty=brandDirty||settingsDirty||contentDirty;
- const readiness=state?preparationReadiness({settings:{...state.profile.settings,material:state.profile.settings.material||state.strategyBrief?.knowledge.map(k=>k.text).join('\n')||''},sources:state.sources,backlog:state.backlog,calls:state.calls,globalCalls:state.globalCalls,running:state.runs.some(r=>r.state==='running'),unsaved:{brand:brandDirty,settings:settingsDirty,content:contentDirty}}):[];
+ const readiness=state?preparationReadiness({settings:{...state.profile.settings,material:state.profile.settings.material||state.strategyBrief?.knowledge.map(k=>k.text).join('\n')||''},sources:state.sources,backlog:state.backlog,calls:state.calls,globalCalls:state.globalCalls,running:state.runningCount>0,unsaved:{brand:brandDirty,settings:settingsDirty,content:contentDirty}}):[];
  const recoveryDirty=dirty||!!note||Object.values(source).some(Boolean);
  const payload:PreparationRecovery={kind:'preparation',...(clientId?{clientId}:{}),brand:brandInput(client),brandVersion:clientVersion,profileVersion,settings,source,edit:editing&&current?{itemId:current.id,projectId:editing.id,version:editing.version,draft:draftOnly(editing)}:null,note,target,scope};
  const recoveryKey='preparation:'+clientId;

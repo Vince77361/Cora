@@ -2,6 +2,7 @@ import type {CoraStore} from './store';
 import {campaignModule} from './campaign';
 import {preparationModules} from './preparation-service';
 import type {PreparationRun} from './preparation';
+import {operationSnapshot} from './operations-status';
 const states=['running','succeeded','failed','unknown'] as const;
 const numeric=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0?Number(v):null;
 const identifier=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(v)?v:null;
@@ -31,7 +32,7 @@ export function executionHistory(s:CoraStore,actor:string,client:string,input:{b
    const proposals=planIds.map(id=>campaign.get(owner,client,id)).filter(v=>v!==null).map(v=>({id:v!.id,version:1,title:campaign.history(owner,client,v!.id).find(x=>x.version===1)?.plan.title??'저장한 기획'}));
    return {id:r.id,kind:r.data.campaignProposal===true?'기획 후보':r.kind==='revision'?'부분 수정':'카드·캡션 제작',state:r.state,createdAt:r.createdAt,finishedAt:r.finishedAt,status:executionStatus(r),brandVersion:numeric(r.data.brandVersion),profileVersion:Number.isSafeInteger(r.data.profileVersion)?Number(r.data.profileVersion):null,briefId:identifier(r.data.strategyBriefId??r.data.briefId),campaign:selected?{id:selected.id,version:selected.version,title:selected.plan.title}:null,results,proposals,resultVersion:numeric(r.data.resultVersion),inputProjectVersion:numeric(r.data.projectVersion),provider:typeof r.data.provider==='string'?r.data.provider.slice(0,80):null,model:typeof r.data.model==='string'?r.data.model.slice(0,120):null,cost:typeof r.data.cost==='number'&&Number.isFinite(r.data.cost)&&r.data.cost>=0?r.data.cost:null};
   });
-  return {runs,next:page.next,notice:'기획 후보·카드/캡션 제작·부분 수정 기록입니다. 공개 게시 승인이나 성공을 뜻하지 않습니다. 비용 누락은 무료가 아니며 재시도하지 않습니다.'};
+  return {runs,next:page.next,operations:operationSnapshot(s,p,owner,client,now),notice:'기획 후보·카드/캡션 제작·부분 수정 기록입니다. 공개 게시 승인이나 성공을 뜻하지 않습니다. 비용 누락은 무료가 아니며 재시도하지 않습니다.'};
  });
 }
 export type ExecutionHistory=ReturnType<typeof executionHistory>;
