@@ -1,0 +1,40 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import type {ResultLibrary as Results} from '@/lib/cora/result-library';
+import {PreparationPreview} from './preparation-preview';
+type Item=Results['items'][number];
+const labels:Record<string,string>={pending:'새 후보',selected:'선택',held:'보류',excluded:'제외',archived:'보관 완료'};
+export function PreparationResults({actorId,clientId,busy,dirty,selected,refreshKey,onChoose,onDecide}:{actorId:string;clientId:string;busy:boolean;dirty:boolean;selected:string;refreshKey:string;onChoose:(item:Item)=>void;onDecide:(item:Item,status:string)=>void}){
+ const [query,setQuery]=useState(''),[search,setSearch]=useState(''),[status,setStatus]=useState('pending'),[availability,setAvailability]=useState('all'),[data,setData]=useState<Results|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState('');const seq=useRef(0);
+ const params=(before?:string)=>new URLSearchParams({actorId,clientId,q:search,status,availability,...(before?{before}:{})});
+ async function read(before?:string){
+  const turn=++seq.current;setLoading(true);setError('');
+  try{const r=await fetch('/api/cora/results?'+params(before),{cache:'no-store'}),v=await r.json();if(!r.ok)throw new Error(v.error??'결과를 읽지 못했습니다.');if(turn===seq.current)setData(old=>before?{...v,items:[...(old?.items??[]),...v.items]}:v);}
+  catch(e){if(turn===seq.current)setError(e instanceof Error?e.message:'결과를 읽지 못했습니다.');}
+  finally{if(turn===seq.current)setLoading(false);}
+ }
+ useEffect(()=>{setData(null);void read();return()=>{seq.current++;};},[actorId,clientId,search,status,availability,refreshKey]);
+ const matching=data?.counts.reduce((sum,c)=>sum+c.count,0)??0;
+ return <section aria-label="콘텐츠 결과함"><h2>3. 콘텐츠 결과함</h2>
+ <form className="mb-3 flex flex-wrap items-end gap-3" onSubmit={e=>{e.preventDefault();if(query.trim()===search)void read();else setSearch(query.trim());}}>
+ <label className="grid gap-1">제목·카드·캡션·추천 이유 검색<input aria-label="결과함 검색어" maxLength={160} value={query} onChange={e=>setQuery(e.target.value)}/></label><button disabled={loading}>검색</button>
+ <label className="grid gap-1">후보 상태<select aria-label="후보 필터" value={status} disabled={loading} onChange={e=>setStatus(e.target.value)}><option value="all">전체 후보</option>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+ <label className="grid gap-1">콘텐츠 접근<select aria-label="콘텐츠 접근 필터" value={availability} disabled={loading} onChange={e=>setAvailability(e.target.value)}><option value="all">전체</option><option value="available">열 수 있는 콘텐츠</option><option value="unavailable">삭제·이동 등으로 열 수 없음</option></select></label></form>
+ <p className="mb-3 text-sm">{data?.notice}</p>
+ {data&&<p className="mb-3 text-sm">검색·접근 조건 일치 {matching}개 · {Object.entries(labels).map(([id,label])=>label+' '+(data.counts.find(c=>c.status===id)?.count??0)).join(' / ')} · 상태 필터 전 집계</p>}
+ <div className="mb-3 flex flex-wrap gap-3"><button disabled={loading} onClick={()=>void read()}>결과함 목록 새로고침</button><a href={'/api/cora/results?'+params()+'&download=1'}>현재 검색 첫 페이지 JSON 내보내기</a><a href={'/workspace?'+new URLSearchParams({clientId,tab:'executions'})}>실행 기록·실패 상태 확인 →</a></div>
+ <p className="mb-4 text-sm text-slate-600">선택·보류·제외는 후보 정리입니다. 고객 승인·게시 성공을 뜻하지 않습니다. 제외·보관 완료는 재고에서 빠집니다. 저장된 현재 콘텐츠로 열고 사실과 브랜드 적합성을 확인하세요.</p>
+ {error&&<p role="alert">{error}</p>}{loading&&<p role="status">결과함 확인 중…</p>}
+ <div className="grid gap-4 sm:grid-cols-2">{data?.items.map(item=><article key={item.id} className={'rounded-xl border p-4 '+(selected===item.id?'border-emerald-700 bg-emerald-50':'border-slate-200')}>
+ <p className="mb-2 text-xs text-slate-500">{labels[item.status]} · 원문 {item.sourceIds.length}개 · {item.createdAt}</p>
+ {item.project?<PreparationPreview key={item.project.id+':'+item.project.version} project={item.project}/>:<p className="my-4 rounded-lg bg-slate-50 p-4 text-sm">삭제 또는 고객사 이동 등으로 이 결과함에서 열 수 없는 콘텐츠입니다.</p>}
+ <h3 className="font-semibold">{item.project?.idea??item.title}</h3><p className="my-2 text-sm">{item.reason}</p>
+ {item.project&&<p className="mb-2 text-sm">현재 콘텐츠 v{item.project.version} · {item.project.workStatus==='ready'?'내 검토 완료':item.project.workStatus==='review'?'검토 필요':'작성 중'}</p>}
+ <div className="flex flex-wrap gap-2"><button disabled={busy||!item.project} onClick={()=>onChoose(item)}>내용·편집 열기</button>{[['selected','선택'],['held','보류'],['excluded','제외'],['archived','보관 완료']].map(([value,label])=><button key={value} disabled={busy||dirty} onClick={()=>onDecide(item,value)}>{label}</button>)}</div>
+ {item.run&&<a className="mt-3 inline-block text-sm" href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,id:item.run.id,download:'1'})}>이 제작 실행 기록 JSON</a>}
+ {item.run?.campaign&&<a className="mt-3 block text-sm" href={'/workspace?'+new URLSearchParams({clientId,tab:'campaign',planId:item.run.campaign.id,planVersion:String(item.run.campaign.version)})}>제작 당시 기획 v{item.run.campaign.version} 열기 →</a>}
+ </article>)}</div>
+ {data?.items.length===0&&<p className="py-8 text-slate-500">검색·상태·접근 조건에 맞는 후보가 없습니다. 검색어를 지우거나 전체 후보로 바꿔 보세요. 저장한 후보가 없다면 사실 자료로 다음 묶음을 준비하세요.</p>}
+ {data?.next&&<button className="mt-4" disabled={loading} onClick={()=>void read(data.next!)}>이전 콘텐츠 더 보기</button>}
+ </section>;
+}

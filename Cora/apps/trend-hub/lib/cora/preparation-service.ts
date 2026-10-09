@@ -17,9 +17,10 @@ const parse=(s:string)=>{try{return JSON.parse(s.replace(/^```(?:json)?\s*/i,'')
 const comparable=(s:string)=>s.normalize('NFC').toLocaleLowerCase('ko-KR').replace(/[\p{P}\p{Z}\s]+/gu,'');
 export function preparationModules(s:CoraStore){strategyModule(s);return {p:s.module('preparation',db=>new PreparationStore(db)),w:s.module('weekly',db=>new WeeklyStore(db))};}
 export function memoryPrompt(s:CoraStore,owner:string,client:string){const {p}=preparationModules(s);return JSON.stringify(p.memory(owner,client).filter(x=>x.active&&x.scope==='brand').map(x=>({target:x.target,note:x.note})));}
-export function preparationState(s:CoraStore,actor:string,client:string,now=Date.now()){
+export function preparationState(s:CoraStore,actor:string,client:string,now=Date.now(),itemId?:string){
+ if(itemId!==undefined)str(itemId,80,'후보');
  const {p,w}=preparationModules(s);
- return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);return {strategyBrief:strategyModule(s).briefs(owner,client)[0]??null,client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:p.items(owner,client).map(i=>{const project=i.projectId?s.get(owner,i.projectId):null;return {...i,project:project?.clientId===client?project:null};}),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
+ return s.withClientAccess(actor,client,owner=>{p.expire(owner,client,now);const items=p.items(owner,client),focus=itemId?p.item(owner,client,itemId):null;if(itemId&&!focus)throw new Error('NOT_FOUND');if(focus&&!items.some(i=>i.id===focus.id))items.push(focus);return {strategyBrief:strategyModule(s).briefs(owner,client)[0]??null,client:s.accessibleClient(actor,client),profile:p.profile(owner,client),sources:w.sources(owner,client),items:items.map(i=>{const project=i.projectId?s.get(owner,i.projectId):null;return {...i,project:project?.clientId===client?project:null};}),memory:p.memory(owner,client),runs:p.runs(owner,client),backlog:p.backlog(owner,client),calls:p.callCount(owner,client,now),globalCalls:s.generationCount(owner),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'};});
 }
 /** Every input is scoped server-side. Editors may change content, never recurring spend or brand-wide memory. */
 export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Date.now()){
