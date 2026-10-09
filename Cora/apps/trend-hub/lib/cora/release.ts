@@ -11,7 +11,7 @@ const methods: Record<string, string[]> = {
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
 };
 const actions: Record<string, string[]> = {
- strategy:['save','confirm','propose','curate','checkpoint'], preparation:['settings','source','generate','decide','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
+ strategy:['save','confirm','propose','curate','checkpoint','chat','chat-apply','chat-dismiss'], preparation:['settings','source','generate','decide','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
  'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
 /** null = permitted by scope only. Route authentication/ownership/CSRF checks still apply. */
