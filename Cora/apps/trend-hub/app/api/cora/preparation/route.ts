@@ -8,6 +8,6 @@ function fail(e:unknown){const m=e instanceof Error?e.message:'제작 요청을 
 export function GET(req:NextRequest){const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);const expected=req.nextUrl.searchParams.get('actorId');if(expected&&expected!==u.id)return json({error:'로그인 사용자가 바뀌었습니다. 다시 로그인해 주세요.'},409);try{return json(preparationState(store(),u.id,req.nextUrl.searchParams.get('clientId')??''));}catch(e){return fail(e);}}
 export async function POST(req:NextRequest){if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  try{const b=await body(req);if(b.actorId!==undefined&&b.actorId!==u.id)return json({error:'로그인 사용자가 바뀌었습니다. 다시 로그인해 주세요.'},409);if(!b||typeof b.clientId!=='string')throw new Error('고객사를 선택해 주세요.');const s=store(),deps={generate:(owner:string,prompt:string)=>generateText(owner,prompt,'json')};
- if(b.action==='generate')return json(await prepareBatch(s,u.id,b.clientId,b.requestKey,deps));
+ if(b.action==='generate')return json(await prepareBatch(s,u.id,b.clientId,b.requestKey,deps,false,b.campaign===undefined?undefined:b.campaign));
  if(b.action==='revise')return json(await revisePrepared(s,u.id,b.clientId,b,deps));
  return json(preparationAction(s,u.id,b));}catch(e){return fail(e);}}

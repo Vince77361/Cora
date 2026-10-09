@@ -1,5 +1,5 @@
 import {questions,diagnose,type StrategyDraft,type StrategyBrief,type Proposal} from './strategy-model';
-export type NextTask={id:string;title:string;reason:string;target:'concept'|'knowledge'|'account'|'brief'|'prepare'|'recovery';required:boolean;question?:number};
+export type NextTask={id:string;title:string;reason:string;target:'concept'|'knowledge'|'account'|'brief'|'prepare'|'campaign'|'recovery';required:boolean;question?:number};
 /** Operational prerequisites, not a growth prediction or an AI judgement. Never fetches or mutates. */
 export function strategyNext(input:{draft:StrategyDraft;profileVersion:number;brandVersion:number;proposal:Proposal|null;brief:StrategyBrief|undefined;unsaved:boolean;recovery:boolean}):NextTask[]{
  const out:NextTask[]=[];
@@ -12,7 +12,7 @@ export function strategyNext(input:{draft:StrategyDraft;profileVersion:number;br
  const current=!!input.brief&&input.brief.profileVersion===input.profileVersion&&input.brief.brandVersion===input.brandVersion&&JSON.stringify(input.brief.proposal)===JSON.stringify(input.proposal);
  if(!missing.length&&facts.length&&!input.unsaved&&!input.recovery){
   if(!current)out.push({id:'brief',title:input.brief?'바뀐 방향으로 브리프 다시 확정':'첫 운영 브리프 검토·확정',reason:input.brief?'현재 자료·운영 방향·브랜드 규칙 또는 시리즈가 이전 확정본과 다릅니다. 이전 콘텐츠와 브리프는 그대로 보존됩니다.':'운영 목표와 확인한 자료를 제작에 사용할 한 버전으로 확정하세요. AI 시리즈 제안 없이도 확정할 수 있습니다.',target:'brief',required:true});
-  else out.push({id:'prepare',title:'확정한 방향으로 콘텐츠 준비',reason:`브리프 v${input.brief!.version}과 현재 브랜드 규칙이 일치합니다. 제작량·예산을 검토하고 첫 묶음을 요청하세요. 자동 실행은 별도로 켜야 합니다.`,target:'prepare',required:false});
+  else out.push({id:'prepare',title:'만들 콘텐츠의 기획 선택',reason:`브리프 v${input.brief!.version}과 현재 브랜드 규칙이 일치합니다. 독자 질문·구성·출처를 다듬고 선택한 기획 버전으로 제작하세요. 반복 제작 설정과 자동 실행은 별개입니다.`,target:'campaign',required:false});
  }
  if(facts.length&&!input.proposal&&!input.unsaved&&!input.recovery)out.push({id:'series',title:'자료를 콘텐츠 시리즈로 연결하기',reason:'선택한 원문과 운영 답변으로 시리즈 후보를 요청하고 제목·형식·이유를 수정할 수 있습니다. 생성에는 공통 호출 한도가 적용됩니다.',target:'concept',required:false});
  const snap=input.draft.snapshots[0];
