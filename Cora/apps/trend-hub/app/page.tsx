@@ -33,7 +33,7 @@ export const dynamic = 'force-dynamic';
  * 닿아서 그보다 오래된 주가 무조건 낮게 나오고, 그리면 무엇이든 전부 상승으로 보인다.
  */
 export default async function Home() {
-  if(productMode()==='focused')redirect('/prepare');
+  if(productMode()==='focused')redirect('/workspace');
   const [candidates, posts, runs] = await Promise.all([listCandidates(), listPosts(), listRuns()]);
   /* 신선도의 기준일은 마지막으로 본 날이다. 오늘로 재면 수집이 멈춘 동안 값이 내려간다. */
   const asOf = runs[0]?.at ?? new Date().toISOString();

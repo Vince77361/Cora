@@ -12,7 +12,7 @@ if(Number(process.versions.node.split('.')[0])<22)throw new Error('Node.js 22.13
 const port=process.env.CORA_PORT||'3210';
 if(!/^\d+$/.test(port)||Number(port)<1||Number(port)>65535)throw new Error('CORA_PORT는 1–65535 숫자여야 합니다.');
 const occupied=await new Promise(resolve=>{const socket=createConnection({host:'127.0.0.1',port:Number(port)});socket.once('connect',()=>{socket.destroy();resolve(true);});socket.once('error',()=>{socket.destroy();resolve(false);});socket.setTimeout(3000,()=>{socket.destroy();resolve(true);});});
-if(occupied)throw new Error(`포트 ${port}에서 이미 실행 중입니다. http://127.0.0.1:${port}/prepare 를 확인하거나 CORA_PORT로 다른 포트를 선택하세요. 기존 프로세스와 빌드는 변경하지 않았습니다.`);
+if(occupied)throw new Error(`포트 ${port}에서 이미 실행 중입니다. http://127.0.0.1:${port}/workspace 를 확인하거나 CORA_PORT로 다른 포트를 선택하세요. 기존 프로세스와 빌드는 변경하지 않았습니다.`);
 const runtime=path.join(tmpdir(),'cora-local-'+createHash('sha256').update(source).digest('hex').slice(0,12));
 await mkdir(runtime,{recursive:true});
 const excluded=new Set(['node_modules','.next','data','.git','.env.local']);
@@ -41,7 +41,7 @@ if(!existsSync(stamp)||(await readFile(stamp,'utf8'))!==fingerprint||!existsSync
 async function readEnv(file,only){try{const out={};for(const line of (await readFile(file,'utf8')).split(/\r?\n/)){const m=/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*)\s*$/.exec(line);if(!m||(only&&!only.includes(m[1])))continue;out[m[1]]=m[2].replace(/^(['"])(.*)\1$/,'$2');}return out;}catch{return {};}}
 const home=process.env.HOME||'';const secrets={...(await readEnv(path.join(home,'.config','llmgw','.env'),['YOUTUBE_API_KEY','APIFY_API_TOKEN'])),...(await readEnv(path.join(home,'.config','cora','secrets.env')))};
 console.log(`외부 연결 설정 ${Object.keys(secrets).length}개를 읽었습니다(값은 표시하지 않음).`);
-console.log(`\nCora: http://127.0.0.1:${port}/prepare\n이 컴퓨터에서만 열리는 개발용 작업실입니다.\n`);
+console.log(`\nCora: http://127.0.0.1:${port}/workspace\n이 컴퓨터에서만 열리는 개발용 작업실입니다.\n`);
 const env={...secrets,...process.env,CORA_DATA_DIR:process.env.CORA_DATA_DIR||path.join(source,'data','cora'),CORA_ORIGIN:process.env.CORA_ORIGIN||secrets.CORA_ORIGIN||`http://127.0.0.1:${port}`};
 const production=process.env.CORA_LOCAL_MODE==='production';
 if(production)await run(process.execPath,['node_modules/next/dist/bin/next','build'],env);
