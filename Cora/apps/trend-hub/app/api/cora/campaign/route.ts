@@ -1,7 +1,7 @@
-import {NextRequest} from 'next/server';
+import {NextRequest,NextResponse} from 'next/server';
 import {body,json,sameOrigin,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
-import {campaignAction,campaignState,proposeCampaign} from '@/lib/cora/campaign';
+import {campaignAction,campaignState,campaignExport,proposeCampaign} from '@/lib/cora/campaign';
 import {generateText} from '@/lib/cora/gateway';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -14,7 +14,16 @@ function fail(e:unknown) {
 export function GET(req:NextRequest) {
   const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
   if(req.nextUrl.searchParams.get('actorId')!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
-  try{return json(campaignState(store(),u.id,req.nextUrl.searchParams.get('clientId')??'',req.nextUrl.searchParams.get('history')??undefined));}catch(e){return fail(e);}
+  try{
+    const raw=req.nextUrl.searchParams.get('version');
+    if(raw!==null&&(!/^[1-9]\d*$/.test(raw)||!Number.isSafeInteger(Number(raw))))throw new Error('기획 버전을 확인해 주세요.');
+    if(req.nextUrl.searchParams.get('download')==='1'){
+      const id=req.nextUrl.searchParams.get('history');if(!id||!raw)throw new Error('내보낼 기획과 버전을 선택해 주세요.');
+      const v=campaignExport(store(),u.id,req.nextUrl.searchParams.get('clientId')??'',id,Number(raw));
+      return new NextResponse(JSON.stringify(v,null,2),{headers:{'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','Content-Disposition':`attachment; filename="cora-content-plan-${v.request.id}-v${v.request.version}.json"`}});
+    }
+    return json(campaignState(store(),u.id,req.nextUrl.searchParams.get('clientId')??'',req.nextUrl.searchParams.get('history')??undefined,raw===null?undefined:Number(raw)));
+  }catch(e){return fail(e);}
 }
 export async function POST(req:NextRequest) {
   if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);

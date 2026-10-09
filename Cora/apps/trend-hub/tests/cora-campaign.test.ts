@@ -7,7 +7,7 @@ import {CoraStore} from '../lib/cora/store';
 import {AccountService} from '../lib/cora/account';
 import {strategyAction,strategyState} from '../lib/cora/strategy';
 import {emptyStrategy,blankAnswers} from '../lib/cora/strategy-model';
-import {campaignAction,campaignState,proposeCampaign} from '../lib/cora/campaign';
+import {campaignAction,campaignState,campaignExport,proposeCampaign} from '../lib/cora/campaign';
 import {planSeed} from '../lib/cora/campaign-model';
 import {preparationState,prepareBatch} from '../lib/cora/preparation-service';
 import {backupDatabase,restoreDatabase} from '../lib/cora/database-backup';
@@ -86,4 +86,50 @@ test('proposal limits and wrong sources/owners are rejected before provider or r
     const prep=preparationState(f.s,f.owner.id,f.c.id);assert.equal(prep.runs.length,0);
     const input={requestKey:'failure1',briefId:f.brief.id,count:1,sourceIds:['fact']};for(let i=0;i<3;i++)await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{...input,requestKey:'failure'+i},generate));assert.equal(calls,3);await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{...input,requestKey:'limited'},generate),/CALL_LIMIT/);assert.equal(calls,3);
   }finally{f.s.close();}
+});
+
+test('versioned plan view returns immutable past request, not the latest edited plan',()=>{
+  const f=fixture();try{const selected=f.select();campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:selected.id,version:2,plan:{...f.plan,title:'새 제목'},stage:'held',decision:'자료 추가'});
+    const past=campaignState(f.s,f.owner.id,f.c.id,selected.id,2);assert.equal(past.view?.plan.title,f.plan.title);assert.equal(past.view?.stage,'selected');assert.equal(past.entries[0].version,3);
+    assert.throws(()=>campaignState(f.s,f.other.id,f.c.id,selected.id,2),/NOT_FOUND/);
+    assert.throws(()=>campaignState(f.s,f.owner.id,f.c.id,selected.id,9),/NOT_FOUND/);
+    assert.throws(()=>campaignState(f.s,f.owner.id,f.c.id,selected.id,0),/버전/);
+  }finally{f.s.close();}
+});
+test('production export preserves exact historical version and only its selected facts',()=>{
+  const f=fixture();try{const selected=f.select();campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:selected.id,version:2,plan:{...f.plan,title:'수정 제목'},stage:'excluded',decision:'현재 사용하지 않는다'});
+    const v=campaignExport(f.s,f.owner.id,f.c.id,selected.id,2);assert.equal(v.format,'cora-production-request-v1');assert.equal(v.request.version,2);assert.equal(v.request.stage,'selected');assert.equal(v.request.plan.title,f.plan.title);assert.deepEqual(v.brief.knowledge.map(k=>k.id),['fact']);assert.equal(v.brief.snapshot,null);assert.doesNotMatch(JSON.stringify(v),/UNSELECTED_SECRET_SOURCE/);assert.throws(()=>campaignExport(f.s,f.other.id,f.c.id,selected.id,2),/NOT_FOUND/);
+  }finally{f.s.close();}
+});
+test('only explicitly selected feedback is scoped, snapshotted and replayed without a new call',async()=>{
+  const f=fixture();try{const selected=f.select();const second=campaignAction(f.s,f.owner.id,f.c.id,{action:'create',requestKey:'secret',briefId:f.brief.id,plan:{...f.plan,title:'UNSELECTED_FEEDBACK'}}).entry;
+    campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:second.id,version:1,plan:second.plan,stage:'excluded',decision:'UNSELECTED_FEEDBACK_REASON'});
+    const profileBefore=preparationState(f.s,f.owner.id,f.c.id).profile;let calls=0,prompt='';
+    const input={requestKey:'reviewed',briefId:f.brief.id,count:1,sourceIds:['fact'],feedback:[{id:selected.id,version:2}]};
+    const generate=async(_o:string,p:string)=>{calls++;prompt=p;return {provider:'fixture',model:'fixture',cost:null,text:JSON.stringify({plans:[{...f.plan,title:'새로운 적용 질문'}]})};};
+    const out=await proposeCampaign(f.s,f.owner.id,f.c.id,input,generate);assert.match(prompt,/reviewed-editorial-feedback/);assert.match(prompt,/원문에 근거해서 독자 질문/);assert.doesNotMatch(prompt,/UNSELECTED_FEEDBACK/);assert.doesNotMatch(prompt,/UNSELECTED_SECRET_SOURCE/);
+    assert.deepEqual(out.run?.data.feedbackRefs,input.feedback);assert.equal((out.run?.data.editorialFeedback as {title:string}[])[0].title,f.plan.title);assert.deepEqual(preparationState(f.s,f.owner.id,f.c.id).profile,profileBefore);
+    const replay=await proposeCampaign(f.s,f.owner.id,f.c.id,input,generate);assert.equal(replay.reused,true);assert.equal(calls,1);
+    await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{...input,feedback:[]},generate),/CONFLICT/);assert.equal(calls,1);
+  }finally{f.s.close();}
+});
+test('feedback opt-in omitted keeps original proposal behavior and sends no decision text',async()=>{
+  const f=fixture();try{f.select();let prompt='';await proposeCampaign(f.s,f.owner.id,f.c.id,{requestKey:'no-feedback',briefId:f.brief.id,count:1,sourceIds:['fact']},async(_o,p)=>{prompt=p;return {provider:'fixture',model:'fixture',cost:null,text:JSON.stringify({plans:[f.plan]})};});assert.match(prompt,/<reviewed-editorial-feedback>\[\]<\/reviewed-editorial-feedback>/);assert.doesNotMatch(prompt,/원문에 근거해서 독자 질문에 답할 수 있다/);}finally{f.s.close();}
+});
+test('invalid, duplicate, foreign, undecided and stale feedback fail before reserving a call',async()=>{
+  const f=fixture();try{const selected=f.select();let calls=0;const gen=async()=>{calls++;return {provider:'fixture',model:'fixture',cost:null,text:'{}'};};const base={briefId:f.brief.id,count:1,sourceIds:['fact']};
+    for(const [i,feedback] of [null,{},[false],[{id:'foreign',version:1}],[{id:selected.id,version:1}],[{id:selected.id,version:2},{id:selected.id,version:2}],Array.from({length:6},(_,i)=>({id:'id'+i,version:1}))].entries())await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{...base,requestKey:'bad-feedback'+i,feedback},gen));
+    const v=campaignAction(f.s,f.owner.id,f.c.id,{action:'create',requestKey:'undecided',briefId:f.brief.id,plan:{...f.plan,title:'미결정'}}).entry;
+    await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{...base,requestKey:'undecided',feedback:[{id:v.id,version:1}]},gen),/이유/);
+    assert.equal(calls,0);assert.equal(preparationState(f.s,f.owner.id,f.c.id).runs.length,0);
+  }finally{f.s.close();}
+});
+test('feedback edited while provider runs rejects new candidates atomically with audit snapshot',async()=>{
+  const f=fixture();try{const selected=f.select();await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{requestKey:'feedback-changed',briefId:f.brief.id,count:1,sourceIds:['fact'],feedback:[{id:selected.id,version:2}]},async()=>{
+    campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:selected.id,version:2,plan:f.plan,stage:'excluded',decision:'선택 이유를 바꾸었다'});
+    return {provider:'fixture',model:'fixture',cost:null,text:JSON.stringify({plans:[f.plan]})};
+  }),/CONFLICT/);assert.equal(campaignState(f.s,f.owner.id,f.c.id).entries.length,1);const run=preparationState(f.s,f.owner.id,f.c.id).runs[0];assert.equal(run.state,'failed');assert.equal((run.data.editorialFeedback as {stage:string}[])[0].stage,'selected');}finally{f.s.close();}
+});
+test('previous brief feedback is never copied into a new confirmed direction',async()=>{
+  const f=fixture();try{const selected=f.select();strategyAction(f.s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...f.draft,answers:{...f.draft.answers,promise:'새 방향'}}});strategyAction(f.s,f.owner.id,f.c.id,{action:'confirm',version:2,brandVersion:f.c.version});const brief=strategyState(f.s,f.owner.id,f.c.id).briefs[0];let calls=0;await assert.rejects(proposeCampaign(f.s,f.owner.id,f.c.id,{requestKey:'old-feedback',briefId:brief.id,count:1,sourceIds:['fact'],feedback:[{id:selected.id,version:2}]},async()=>{calls++;return {provider:'fixture',model:'fixture',cost:null,text:'{}'};}),/STALE_CONTEXT/);assert.equal(calls,0);}finally{f.s.close();}
 });
