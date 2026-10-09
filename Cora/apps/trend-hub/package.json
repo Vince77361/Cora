@@ -11,7 +11,8 @@
     "test": "tsx --test tests/*.test.ts",
     "dev:cora": "node scripts/run-local.mjs",
     "test:cora:browser": "node scripts/cora-proof.mjs",
-    "cora:database": "tsx scripts/cora-database.ts"
+    "cora:database": "tsx scripts/cora-database.ts",
+    "cora:instagram:check": "tsx scripts/check-instagram-setup.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
