@@ -1,0 +1,389 @@
+- region "Notifications alt+T"
+- alert
+- button "C Cora 기능 관찰용":
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link "New task":
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link "Agents":
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link "Customize":
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link "Library":
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link "Pages":
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button "Search chats":
+- searchbox "Search chats"
+- button "Filter by tags":
+- link "Advisor Agent More actions":
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button "More actions":
+- link "Welcome More actions":
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button "More actions":
+- button "Try key features 0/4" [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button "Create your first Agent":
+    - generic: Create your first Agent
+  - button "Connect an integration":
+    - generic: Connect an integration
+  - link "Explore playbooks":
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button "Account and team":
+  - generic: B
+- button "Help & support":
+- button "Send feedback":
+- button "Notifications":
+- button "Upgrade"
+- banner:
+  - button "Open sidebar":
+  - button "3,494":
+    - generic: 3,494
+  - link "Guide":
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading "Customize" [level=1]
+  - tablist "Customize sections":
+    - tab "Integrations" [selected]
+    - tab "Skills"
+  - button "Search integrations":
+  - searchbox "Search integrations"
+  - button "Filter":
+  - button "Connect":
+    - text: Connect
+  - tablist "Integration categories":
+    - tab "All" [selected]
+    - tab "Social & content"
+    - tab "Ads"
+    - tab "Communication"
+    - tab "Productivity"
+    - tab "Sales"
+    - tab "Data & analytics"
+    - tab "Developer"
+  - heading "Installed" [level=2]
+  - generic: 14 built-in tools
+  - text: Premium
+  - strong: 0/5
+  - text: Standard
+  - strong: 0/10
+  - button "Semrush Built-in Research keywords, backlinks, and competitors":
+    - generic: Semrush
+    - generic: Built-in
+    - generic: Research keywords, backlinks, and competitors
+  - button "X API Built-in Search posts and follow conversations on X":
+    - generic: X API
+    - generic: Built-in
+    - generic: Search posts and follow conversations on X
+  - button "YouTube Data API Built-in Look up videos, channels, and audience stats":
+    - generic: YouTube Data API
+    - generic: Built-in
+    - generic: Look up videos, channels, and audience stats
+  - button "Grok Built-in Track real-time topics and sentiment on X":
+    - generic: Grok
+    - generic: Built-in
+    - generic: Track real-time topics and sentiment on X
+  - button "Social Data Built-in Research public posts, profiles, comments, and trends across X, Instagram, TikTok, YouTube, Facebook, LinkedIn, Threads, Reddit, and Pinterest":
+    - generic: Social Data
+    - generic: Built-in
+    - generic: Research public posts, profiles, comments, and trends across X, Instagram, TikTok, YouTube, Facebook, LinkedIn, Threads, Reddit, and Pinterest
+  - button "Influencer Data Built-in Search 340+ million public profiles and pull profile, audience, and post data":
+    - generic: Influencer Data
+    - generic: Built-in
+    - generic: Search 340+ million public profiles and pull profile, audience, and post data
+  - button "Podcast Index Built-in Discover podcasts and episodes worth pitching":
+    - generic: Podcast Index
+    - generic: Built-in
+    - generic: Discover podcasts and episodes worth pitching
+  - button "Pexels Built-in Find free stock photos and videos":
+    - generic: Pexels
+    - generic: Built-in
+    - generic: Find free stock photos and videos
+  - button "Pixabay Built-in Find free images, illustrations, and videos":
+    - generic: Pixabay
+    - generic: Built-in
+    - generic: Find free images, illustrations, and videos
+  - button "Ads Data Built-in Research the ads other brands are running in the Meta, Google, TikTok, and LinkedIn ad libraries (read-only)":
+    - generic: Ads Data
+    - generic: Built-in
+    - generic: Research the ads other brands are running in the Meta, Google, TikTok, and LinkedIn ad libraries (read-only)
+  - button "Apollo Built-in Find prospect and company data for outreach":
+    - generic: Apollo
+    - generic: Built-in
+    - generic: Find prospect and company data for outreach
+  - button "People Data Labs Built-in Enrich people and company profiles":
+    - generic: People Data Labs
+    - generic: Built-in
+    - generic: Enrich people and company profiles
+  - button "Hunter Built-in Find and verify professional email addresses":
+    - generic: Hunter
+    - generic: Built-in
+    - generic: Find and verify professional email addresses
+  - button "Prospeo Built-in Find verified emails and contact details for leads":
+    - generic: Prospeo
+    - generic: Built-in
+    - generic: Find verified emails and contact details for leads
+  - heading "For You" [level=2]
+  - button "YouTube_Logo YouTube Premium Publish videos and understand your channel performance":
+    - img "YouTube_Logo"
+    - generic: YouTube
+    - generic: Premium
+    - generic: Publish videos and understand your channel performance
+  - button "Gmail Gmail Find email context and draft replies in your voice":
+    - img "Gmail"
+    - generic: Gmail
+    - generic: Find email context and draft replies in your voice
+  - heading "Social & content" [level=2]
+  - button "X_Logo X Premium Publish posts and follow your audience engagement":
+    - img "X_Logo"
+    - generic: X
+    - generic: Premium
+    - generic: Publish posts and follow your audience engagement
+  - button "Facebook_Logo Facebook Premium Manage your page and publish approved content":
+    - img "Facebook_Logo"
+    - generic: Facebook
+    - generic: Premium
+    - generic: Manage your page and publish approved content
+  - button "Instagram_Logo Instagram Premium Plan posts and understand your audience":
+    - img "Instagram_Logo"
+    - generic: Instagram
+    - generic: Premium
+    - generic: Plan posts and understand your audience
+  - button "Instagram_Logo Instagram (Facebook Login) Premium Publish and analyze Instagram through your Facebook Page":
+    - img "Instagram_Logo"
+    - generic: Instagram (Facebook Login)
+    - generic: Premium
+    - generic: Publish and analyze Instagram through your Facebook Page
+  - button "Threads Threads Premium Publish updates and join relevant conversations":
+    - img "Threads"
+    - generic: Threads
+    - generic: Premium
+    - generic: Publish updates and join relevant conversations
+  - button "TikTok_Logo TikTok Premium Publish videos and learn what resonates with your audience":
+    - img "TikTok_Logo"
+    - generic: TikTok
+    - generic: Premium
+    - generic: Publish videos and learn what resonates with your audience
+  - button "WordPress.com WordPress.com Premium Publish articles and keep your hosted site in sync":
+    - img "WordPress.com"
+    - generic: WordPress.com
+    - generic: Premium
+    - generic: Publish articles and keep your hosted site in sync
+  - button "WordPress.org WordPress.org Premium Publish articles to your self-hosted WordPress site":
+    - img "WordPress.org"
+    - generic: WordPress.org
+    - generic: Premium
+    - generic: Publish articles to your self-hosted WordPress site
+  - button "Substack Substack Premium Work with your publication and newsletter content":
+    - img "Substack"
+    - generic: Substack
+    - generic: Premium
+    - generic: Work with your publication and newsletter content
+  - button "LinkedIn_Logo LinkedIn Personal Premium Publish posts and review engagement on your personal profile":
+    - img "LinkedIn_Logo"
+    - generic: LinkedIn Personal
+    - generic: Premium
+    - generic: Publish posts and review engagement on your personal profile
+  - button "Pinterest_Logo Pinterest Premium Plan and publish pins that bring people to your brand":
+    - img "Pinterest_Logo"
+    - generic: Pinterest
+    - generic: Premium
+    - generic: Plan and publish pins that bring people to your brand
+  - button "Bluesky_Logo Bluesky Premium Publish posts and follow relevant conversations":
+    - img "Bluesky_Logo"
+    - generic: Bluesky
+    - generic: Premium
+    - generic: Publish posts and follow relevant conversations
+  - button "Mastodon_Logo Mastodon Premium Share updates with your community across the fediverse":
+    - img "Mastodon_Logo"
+    - generic: Mastodon
+    - generic: Premium
+    - generic: Share updates with your community across the fediverse
+  - button "Blog Blog Premium Bring your blog articles into your marketing context":
+    - img "Blog"
+    - generic: Blog
+    - generic: Premium
+    - generic: Bring your blog articles into your marketing context
+  - button "Note Note Premium Use your Note articles as content and brand context":
+    - img "Note"
+    - generic: Note
+    - generic: Premium
+    - generic: Use your Note articles as content and brand context
+  - heading "Communication" [level=2]
+  - button "Slack_Mark Slack Find team context and share updates in your channels":
+    - img "Slack_Mark"
+    - generic: Slack
+    - generic: Find team context and share updates in your channels
+  - button "Telegram_Logo Telegram Beta Send requests and receive agent results in Telegram":
+    - img "Telegram_Logo"
+    - generic: Telegram
+    - generic: Beta
+    - generic: Send requests and receive agent results in Telegram
+  - button "Line_Logo LINE — NoimosAI Bot Beta Send requests to NoimosAI and receive results in LINE":
+    - img "Line_Logo"
+    - generic: LINE — NoimosAI Bot
+    - generic: Beta
+    - generic: Send requests to NoimosAI and receive results in LINE
+  - button "WhatsApp WhatsApp Beta Reach customers through WhatsApp business messaging":
+    - img "WhatsApp"
+    - generic: WhatsApp
+    - generic: Beta
+    - generic: Reach customers through WhatsApp business messaging
+  - button "Discord_Logo Discord Beta Work with community conversations and share updates":
+    - img "Discord_Logo"
+    - generic: Discord
+    - generic: Beta
+    - generic: Work with community conversations and share updates
+  - heading "Productivity" [level=2]
+  - button "Google Drive Google Drive Find and use context from your documents and files":
+    - img "Google Drive"
+    - generic: Google Drive
+    - generic: Find and use context from your documents and files
+  - button "Google Calendar Google Calendar Use calendars and events to plan your work":
+    - img "Google Calendar"
+    - generic: Google Calendar
+    - generic: Use calendars and events to plan your work
+  - button "Notion_Logo Notion Find context in your pages and databases":
+    - img "Notion_Logo"
+    - generic: Notion
+    - generic: Find context in your pages and databases
+  - heading "Sales" [level=2]
+  - button "Stripe Stripe Premium Beta Use payments and subscription data in your analysis":
+    - img "Stripe"
+    - generic: Stripe
+    - generic: Premium
+    - generic: Beta
+    - generic: Use payments and subscription data in your analysis
+  - heading "Data & analytics" [level=2]
+  - button "Google Analytics Google Analytics Premium Understand website traffic, events, and conversions":
+    - img "Google Analytics"
+    - generic: Google Analytics
+    - generic: Premium
+    - generic: Understand website traffic, events, and conversions
+  - button "Google Search Console Google Search Console Premium Track search visibility, queries, and page performance":
+    - img "Google Search Console"
+    - generic: Google Search Console
+    - generic: Premium
+    - generic: Track search visibility, queries, and page performance
+  - button "BigQuery BigQuery Explore datasets and answer questions with your data":
+    - img "BigQuery"
+    - generic: BigQuery
+    - generic: Explore datasets and answer questions with your data
+  - button "Snowflake Snowflake Query and analyze selected warehouse data":
+    - img "Snowflake"
+    - generic: Snowflake
+    - generic: Query and analyze selected warehouse data
+  - button "PostgreSQL PostgreSQL Read tables and query your PostgreSQL database":
+    - img "PostgreSQL"
+    - generic: PostgreSQL
+    - generic: Read tables and query your PostgreSQL database
+  - button "Amazon Redshift Amazon Redshift Analyze business data from your Redshift warehouse":
+    - img "Amazon Redshift"
+    - generic: Amazon Redshift
+    - generic: Analyze business data from your Redshift warehouse
+  - button "MySQL MySQL Read tables and query your MySQL database":
+    - img "MySQL"
+    - generic: MySQL
+    - generic: Read tables and query your MySQL database
+  - button "Microsoft SQL Server Microsoft SQL Server Explore tables and query your SQL Server data":
+    - img "Microsoft SQL Server"
+    - generic: Microsoft SQL Server
+    - generic: Explore tables and query your SQL Server data
+  - button "Supabase Supabase Read tables and query your Supabase database":
+    - img "Supabase"
+    - generic: Supabase
+    - generic: Read tables and query your Supabase database
+  - button "Oracle Database Oracle Database Read selected tables from your Oracle database":
+    - img "Oracle Database"
+    - generic: Oracle Database
+    - generic: Read selected tables from your Oracle database
+  - button "Databricks Databricks Explore lakehouse tables and analytics data":
+    - img "Databricks"
+    - generic: Databricks
+    - generic: Explore lakehouse tables and analytics data
+  - button "REST API Read business data from a REST API endpoint":
+    - generic: REST API
+    - generic: Read business data from a REST API endpoint
+  - button "ClickHouse ClickHouse Analyze event and analytics data in ClickHouse":
+    - img "ClickHouse"
+    - generic: ClickHouse
+    - generic: Analyze event and analytics data in ClickHouse
+  - button "Trino Trino Query data across connected catalogs with Trino":
+    - img "Trino"
+    - generic: Trino
+    - generic: Query data across connected catalogs with Trino
+  - button "Elasticsearch Elasticsearch Search and analyze indexed documents":
+    - img "Elasticsearch"
+    - generic: Elasticsearch
+    - generic: Search and analyze indexed documents
+  - button "MongoDB MongoDB Read documents and explore your MongoDB collections":
+    - img "MongoDB"
+    - generic: MongoDB
+    - generic: Read documents and explore your MongoDB collections
+  - button "Object storage Use files and datasets from object storage":
+    - generic: Object storage
+    - generic: Use files and datasets from object storage
+  - button "Google Sheets Google Sheets Read spreadsheets and work with structured business data":
+    - img "Google Sheets"
+    - generic: Google Sheets
+    - generic: Read spreadsheets and work with structured business data
+  - button "Neon Query your serverless PostgreSQL data":
+    - generic: Neon
+    - generic: Query your serverless PostgreSQL data
+  - button "CockroachDB Explore tables in your distributed SQL database":
+    - generic: CockroachDB
+    - generic: Explore tables in your distributed SQL database
+  - button "Timescale Analyze time-series data in your PostgreSQL database":
+    - generic: Timescale
+    - generic: Analyze time-series data in your PostgreSQL database
+  - button "AlloyDB for PostgreSQL Read and query your AlloyDB database":
+    - generic: AlloyDB for PostgreSQL
+    - generic: Read and query your AlloyDB database
+  - button "YugabyteDB Explore your distributed PostgreSQL-compatible data":
+    - generic: YugabyteDB
+    - generic: Explore your distributed PostgreSQL-compatible data
+  - button "Materialize Query continuously updated views of your data":
+    - generic: Materialize
+    - generic: Query continuously updated views of your data
+  - button "Amazon Aurora PostgreSQL Read tables in your Aurora PostgreSQL database":
+    - generic: Amazon Aurora PostgreSQL
+    - generic: Read tables in your Aurora PostgreSQL database
+  - button "MariaDB Read and query tables in your MariaDB database":
+    - generic: MariaDB
+    - generic: Read and query tables in your MariaDB database
+  - button "PlanetScale Explore data in your PlanetScale database":
+    - generic: PlanetScale
+    - generic: Explore data in your PlanetScale database
+  - button "Amazon Aurora MySQL Read tables in your Aurora MySQL database":
+    - generic: Amazon Aurora MySQL
+    - generic: Read tables in your Aurora MySQL database
+  - button "Azure SQL Database Query business data from your Azure SQL database":
+    - generic: Azure SQL Database
+    - generic: Query business data from your Azure SQL database
+  - button "Azure Synapse Analytics Explore and analyze data in your Synapse warehouse":
+    - generic: Azure Synapse Analytics
+    - generic: Explore and analyze data in your Synapse warehouse
+  - heading "Developer" [level=2]
+  - button "GitHub_Logo GitHub Beta Work with repositories, issues, and pull requests":
+    - img "GitHub_Logo"
+    - generic: GitHub
+    - generic: Beta
+    - generic: Work with repositories, issues, and pull requests
+  - button "Supabase_Logo Supabase Beta Work with your Supabase project and database":
+    - img "Supabase_Logo"
+    - generic: Supabase
+    - generic: Beta
+    - generic: Work with your Supabase project and database

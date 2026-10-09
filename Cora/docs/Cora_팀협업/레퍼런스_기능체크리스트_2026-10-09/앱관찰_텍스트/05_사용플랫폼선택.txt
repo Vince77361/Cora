@@ -1,0 +1,27 @@
+- region "Notifications alt+T"
+- alert
+- main:
+  - img "NoimosAI"
+  - generic: STEP
+  - generic: 4/5
+  - heading "Which apps do you use, or plan to use?" [level=2]
+  - paragraph: This helps me decide what to suggest first. Connect them for personalized suggestions.
+  - button "Instagram"
+  - button "Threads"
+  - button "TikTok"
+  - button "YouTube" [active]
+  - button "Other"
+  - paragraph: Connect for better, personalized output
+  - paragraph: We only access what’s needed. Nothing is posted or sent without your approval, and you can disconnect anytime.
+  - generic: Instagram
+  - button "Connect"
+  - generic: TikTok
+  - button "Connect"
+  - generic: YouTube
+  - button "Connect"
+  - button "Back":
+    - text: Back
+  - button "Next":
+    - text: Next
+  - combobox:
+    - generic: English

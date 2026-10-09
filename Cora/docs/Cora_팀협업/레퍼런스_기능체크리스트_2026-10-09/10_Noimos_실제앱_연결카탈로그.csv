@@ -1,0 +1,73 @@
+﻿목록ID,이름,유형/요금 표시,앱 설명(원문),관찰 증거,실제 연결,기능 검수,주의
+NC001,Semrush,Built-in,"Research keywords, backlinks, and competitors",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC002,X API,Built-in,Search posts and follow conversations on X,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC003,YouTube Data API,Built-in,"Look up videos, channels, and audience stats",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC004,Grok,Built-in,Track real-time topics and sentiment on X,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC005,Social Data,Built-in,"Research public posts, profiles, comments, and trends across X, Instagram, TikTok, YouTube, Facebook, LinkedIn, Threads, Reddit, and Pinterest",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC006,Influencer Data,Built-in,"Search 340+ million public profiles and pull profile, audience, and post data",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC007,Podcast Index,Built-in,Discover podcasts and episodes worth pitching,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC008,Pexels,Built-in,Find free stock photos and videos,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC009,Pixabay,Built-in,"Find free images, illustrations, and videos",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC010,Ads Data,Built-in,"Research the ads other brands are running in the Meta, Google, TikTok, and LinkedIn ad libraries (read-only)",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC011,Apollo,Built-in,Find prospect and company data for outreach,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC012,People Data Labs,Built-in,Enrich people and company profiles,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC013,Hunter,Built-in,Find and verify professional email addresses,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC014,Prospeo,Built-in,Find verified emails and contact details for leads,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC015,YouTube,Premium,Publish videos and understand your channel performance,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC016,Gmail,별도 표시 없음,Find email context and draft replies in your voice,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC017,X,Premium,Publish posts and follow your audience engagement,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC018,Facebook,Premium,Manage your page and publish approved content,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC019,Instagram,Premium,Plan posts and understand your audience,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC020,Instagram (Facebook Login),Premium,Publish and analyze Instagram through your Facebook Page,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC021,Threads,Premium,Publish updates and join relevant conversations,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC022,TikTok,Premium,Publish videos and learn what resonates with your audience,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC023,WordPress.com,Premium,Publish articles and keep your hosted site in sync,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC024,WordPress.org,Premium,Publish articles to your self-hosted WordPress site,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC025,Substack,Premium,Work with your publication and newsletter content,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC026,LinkedIn Personal,Premium,Publish posts and review engagement on your personal profile,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC027,Pinterest,Premium,Plan and publish pins that bring people to your brand,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC028,Bluesky,Premium,Publish posts and follow relevant conversations,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC029,Mastodon,Premium,Share updates with your community across the fediverse,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC030,Blog,Premium,Bring your blog articles into your marketing context,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC031,Note,Premium,Use your Note articles as content and brand context,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC032,Slack,별도 표시 없음,Find team context and share updates in your channels,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC033,Telegram,Beta,Send requests and receive agent results in Telegram,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC034,LINE — NoimosAI Bot,Beta,Send requests to NoimosAI and receive results in LINE,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC035,WhatsApp,Beta,Reach customers through WhatsApp business messaging,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC036,Discord,Beta,Work with community conversations and share updates,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC037,Google Drive,별도 표시 없음,Find and use context from your documents and files,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC038,Google Calendar,별도 표시 없음,Use calendars and events to plan your work,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC039,Notion,별도 표시 없음,Find context in your pages and databases,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC040,Stripe,"Premium, Beta",Use payments and subscription data in your analysis,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC041,Google Analytics,Premium,"Understand website traffic, events, and conversions",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC042,Google Search Console,Premium,"Track search visibility, queries, and page performance",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC043,BigQuery,별도 표시 없음,Explore datasets and answer questions with your data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC044,Snowflake,별도 표시 없음,Query and analyze selected warehouse data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC045,PostgreSQL,별도 표시 없음,Read tables and query your PostgreSQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC046,Amazon Redshift,별도 표시 없음,Analyze business data from your Redshift warehouse,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC047,MySQL,별도 표시 없음,Read tables and query your MySQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC048,Microsoft SQL Server,별도 표시 없음,Explore tables and query your SQL Server data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC049,Supabase,별도 표시 없음,Read tables and query your Supabase database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC050,Oracle Database,별도 표시 없음,Read selected tables from your Oracle database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC051,Databricks,별도 표시 없음,Explore lakehouse tables and analytics data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC052,REST API,별도 표시 없음,Read business data from a REST API endpoint,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC053,ClickHouse,별도 표시 없음,Analyze event and analytics data in ClickHouse,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC054,Trino,별도 표시 없음,Query data across connected catalogs with Trino,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC055,Elasticsearch,별도 표시 없음,Search and analyze indexed documents,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC056,MongoDB,별도 표시 없음,Read documents and explore your MongoDB collections,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC057,Object storage,별도 표시 없음,Use files and datasets from object storage,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC058,Google Sheets,별도 표시 없음,Read spreadsheets and work with structured business data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC059,Neon,별도 표시 없음,Query your serverless PostgreSQL data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC060,CockroachDB,별도 표시 없음,Explore tables in your distributed SQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC061,Timescale,별도 표시 없음,Analyze time-series data in your PostgreSQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC062,AlloyDB for PostgreSQL,별도 표시 없음,Read and query your AlloyDB database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC063,YugabyteDB,별도 표시 없음,Explore your distributed PostgreSQL-compatible data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC064,Materialize,별도 표시 없음,Query continuously updated views of your data,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC065,Amazon Aurora PostgreSQL,별도 표시 없음,Read tables in your Aurora PostgreSQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC066,MariaDB,별도 표시 없음,Read and query tables in your MariaDB database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC067,PlanetScale,별도 표시 없음,Explore data in your PlanetScale database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC068,Amazon Aurora MySQL,별도 표시 없음,Read tables in your Aurora MySQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC069,Azure SQL Database,별도 표시 없음,Query business data from your Azure SQL database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC070,Azure Synapse Analytics,별도 표시 없음,Explore and analyze data in your Synapse warehouse,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC071,GitHub,Beta,"Work with repositories, issues, and pull requests",15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.
+NC072,Supabase,Beta,Work with your Supabase project and database,15_연결카탈로그.txt,미실행,미검수,카탈로그 표시만 확인. 데이터 공급사·API 필드·권한·비용·구현은 별도 검수.

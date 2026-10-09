@@ -1,0 +1,17 @@
+- region "Notifications alt+T"
+- alert
+- main:
+  - img "NoimosAI"
+  - generic: Before we start
+  - heading "Do you have an idea yet?" [level=2]
+  - paragraph: I’ll either shape the idea you have or ask a few questions to narrow down a direction.
+  - button "I have an idea" [active]:
+    - generic: I have an idea
+  - button "I don’t have an idea yet":
+    - generic: I don’t have an idea yet
+  - button "Back":
+    - text: Back
+  - button "Next":
+    - text: Next
+  - combobox:
+    - generic: English

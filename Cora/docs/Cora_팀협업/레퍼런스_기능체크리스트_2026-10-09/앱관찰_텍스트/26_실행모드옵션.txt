@@ -1,0 +1,92 @@
+- region "Notifications alt+T"
+- button "C Cora 기능 관찰용":
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link "New task":
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link "Agents":
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link "Customize":
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link "Library":
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link "Pages":
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button "Search chats":
+- searchbox "Search chats"
+- button "Filter by tags":
+- link "Advisor Agent More actions":
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button "More actions":
+- link "Welcome More actions":
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button "More actions":
+- button "Try key features 0/4" [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button "Create your first Agent":
+    - generic: Create your first Agent
+  - button "Connect an integration":
+    - generic: Connect an integration
+  - link "Explore playbooks":
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button "Account and team":
+  - generic: B
+- button "Help & support":
+- button "Send feedback":
+- button "Notifications":
+- button "Upgrade"
+- banner:
+  - button "Open sidebar":
+  - button "3,494":
+    - generic: 3,494
+  - link "Guide":
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading "What would you like to grow?" [level=1]
+  - textbox:
+    - paragraph
+  - generic: Ask NoimosAI to build a lead generation
+  - button "Open quick actions":
+  - button "Standard" [expanded]:
+    - generic: Standard
+  - button "Integrations":
+    - generic: "0"
+  - button "Approval mode":
+    - generic: Ask for key decisions
+  - button:
+  - region "Set up for better, more personalized results":
+    - heading "Set up for better, more personalized results" [level=2]
+    - button "Dismiss setup":
+    - button "Tell us your website link":
+      - generic: Tell us your website link
+    - button "Connect your apps for personalized results":
+      - generic: Connect your apps for personalized results
+    - button "Audit your website and social accounts for better results":
+      - generic: Audit your website and social accounts for better results
+    - button "Get timely advice from Advisor Agent":
+      - generic: Get timely advice from Advisor Agent
+- alert
+- dialog:
+  - generic: Mode
+  - menuitemradio "Lite Answers quickly" [active]:
+    - generic: Lite
+    - generic: Answers quickly
+  - menuitemradio "Standard Solves complex tasks" [checked]:
+    - generic: Standard
+    - generic: Solves complex tasks
+  - menuitemradio "Pro Maximizes output quality":
+    - generic: Pro
+    - generic: Maximizes output quality

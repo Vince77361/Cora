@@ -1,0 +1,361 @@
+- region "Notifications alt+T"
+- alert
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Customize
+  - tablist:
+    - tab [selected]: Integrations
+    - tab: Skills
+  - button:
+  - button:
+  - button:
+    - text: Connect
+  - tablist:
+    - tab [selected]: All
+    - tab: Social & content
+    - tab: Ads
+    - tab: Communication
+    - tab: Productivity
+    - tab: Sales
+    - tab: Data & analytics
+    - tab: Developer
+  - heading [level=2]: Installed
+  - generic: 14 built-in tools
+  - text: Premium
+  - strong: 0/5
+  - text: Standard
+  - strong: 0/10
+  - button:
+    - generic: Semrush
+    - generic: Built-in
+    - generic: Research keywords, backlinks, and competitors
+  - button:
+    - generic: X API
+    - generic: Built-in
+    - generic: Search posts and follow conversations on X
+  - button:
+    - generic: YouTube Data API
+    - generic: Built-in
+    - generic: Look up videos, channels, and audience stats
+  - button:
+    - generic: Grok
+    - generic: Built-in
+    - generic: Track real-time topics and sentiment on X
+  - button:
+    - generic: Social Data
+    - generic: Built-in
+    - generic: Research public posts, profiles, comments, and trends across X, Instagram, TikTok, YouTube, Facebook, LinkedIn, Threads, Reddit, and Pinterest
+  - button:
+    - generic: Influencer Data
+    - generic: Built-in
+    - generic: Search 340+ million public profiles and pull profile, audience, and post data
+  - button:
+    - generic: Podcast Index
+    - generic: Built-in
+    - generic: Discover podcasts and episodes worth pitching
+  - button:
+    - generic: Pexels
+    - generic: Built-in
+    - generic: Find free stock photos and videos
+  - button:
+    - generic: Pixabay
+    - generic: Built-in
+    - generic: Find free images, illustrations, and videos
+  - button:
+    - generic: Ads Data
+    - generic: Built-in
+    - generic: Research the ads other brands are running in the Meta, Google, TikTok, and LinkedIn ad libraries (read-only)
+  - button:
+    - generic: Apollo
+    - generic: Built-in
+    - generic: Find prospect and company data for outreach
+  - button:
+    - generic: People Data Labs
+    - generic: Built-in
+    - generic: Enrich people and company profiles
+  - button:
+    - generic: Hunter
+    - generic: Built-in
+    - generic: Find and verify professional email addresses
+  - button:
+    - generic: Prospeo
+    - generic: Built-in
+    - generic: Find verified emails and contact details for leads
+  - heading [level=2]: For You
+  - button:
+    - generic: YouTube
+    - generic: Premium
+    - generic: Publish videos and understand your channel performance
+  - button:
+    - generic: Gmail
+    - generic: Find email context and draft replies in your voice
+  - heading [level=2]: Social & content
+  - button:
+    - generic: X
+    - generic: Premium
+    - generic: Publish posts and follow your audience engagement
+  - button:
+    - generic: Facebook
+    - generic: Premium
+    - generic: Manage your page and publish approved content
+  - button:
+    - generic: Instagram
+    - generic: Premium
+    - generic: Plan posts and understand your audience
+  - button:
+    - generic: Instagram (Facebook Login)
+    - generic: Premium
+    - generic: Publish and analyze Instagram through your Facebook Page
+  - button:
+    - generic: Threads
+    - generic: Premium
+    - generic: Publish updates and join relevant conversations
+  - button:
+    - generic: TikTok
+    - generic: Premium
+    - generic: Publish videos and learn what resonates with your audience
+  - button:
+    - generic: WordPress.com
+    - generic: Premium
+    - generic: Publish articles and keep your hosted site in sync
+  - button:
+    - generic: WordPress.org
+    - generic: Premium
+    - generic: Publish articles to your self-hosted WordPress site
+  - button:
+    - generic: Substack
+    - generic: Premium
+    - generic: Work with your publication and newsletter content
+  - button:
+    - generic: LinkedIn Personal
+    - generic: Premium
+    - generic: Publish posts and review engagement on your personal profile
+  - button:
+    - generic: Pinterest
+    - generic: Premium
+    - generic: Plan and publish pins that bring people to your brand
+  - button:
+    - generic: Bluesky
+    - generic: Premium
+    - generic: Publish posts and follow relevant conversations
+  - button:
+    - generic: Mastodon
+    - generic: Premium
+    - generic: Share updates with your community across the fediverse
+  - button:
+    - generic: Blog
+    - generic: Premium
+    - generic: Bring your blog articles into your marketing context
+  - button:
+    - generic: Note
+    - generic: Premium
+    - generic: Use your Note articles as content and brand context
+  - heading [level=2]: Communication
+  - button:
+    - generic: Slack
+    - generic: Find team context and share updates in your channels
+  - button:
+    - generic: Telegram
+    - generic: Beta
+    - generic: Send requests and receive agent results in Telegram
+  - button:
+    - generic: LINE — NoimosAI Bot
+    - generic: Beta
+    - generic: Send requests to NoimosAI and receive results in LINE
+  - button:
+    - generic: WhatsApp
+    - generic: Beta
+    - generic: Reach customers through WhatsApp business messaging
+  - button:
+    - generic: Discord
+    - generic: Beta
+    - generic: Work with community conversations and share updates
+  - heading [level=2]: Productivity
+  - button:
+    - generic: Google Drive
+    - generic: Find and use context from your documents and files
+  - button:
+    - generic: Google Calendar
+    - generic: Use calendars and events to plan your work
+  - button:
+    - generic: Notion
+    - generic: Find context in your pages and databases
+  - heading [level=2]: Sales
+  - button:
+    - generic: Stripe
+    - generic: Premium
+    - generic: Beta
+    - generic: Use payments and subscription data in your analysis
+  - heading [level=2]: Data & analytics
+  - button:
+    - generic: Google Analytics
+    - generic: Premium
+    - generic: Understand website traffic, events, and conversions
+  - button:
+    - generic: Google Search Console
+    - generic: Premium
+    - generic: Track search visibility, queries, and page performance
+  - button:
+    - generic: BigQuery
+    - generic: Explore datasets and answer questions with your data
+  - button:
+    - generic: Snowflake
+    - generic: Query and analyze selected warehouse data
+  - button:
+    - generic: PostgreSQL
+    - generic: Read tables and query your PostgreSQL database
+  - button:
+    - generic: Amazon Redshift
+    - generic: Analyze business data from your Redshift warehouse
+  - button:
+    - generic: MySQL
+    - generic: Read tables and query your MySQL database
+  - button:
+    - generic: Microsoft SQL Server
+    - generic: Explore tables and query your SQL Server data
+  - button:
+    - generic: Supabase
+    - generic: Read tables and query your Supabase database
+  - button:
+    - generic: Oracle Database
+    - generic: Read selected tables from your Oracle database
+  - button:
+    - generic: Databricks
+    - generic: Explore lakehouse tables and analytics data
+  - button:
+    - generic: REST API
+    - generic: Read business data from a REST API endpoint
+  - button:
+    - generic: ClickHouse
+    - generic: Analyze event and analytics data in ClickHouse
+  - button:
+    - generic: Trino
+    - generic: Query data across connected catalogs with Trino
+  - button:
+    - generic: Elasticsearch
+    - generic: Search and analyze indexed documents
+  - button:
+    - generic: MongoDB
+    - generic: Read documents and explore your MongoDB collections
+  - button:
+    - generic: Object storage
+    - generic: Use files and datasets from object storage
+  - button:
+    - generic: Google Sheets
+    - generic: Read spreadsheets and work with structured business data
+  - button:
+    - generic: Neon
+    - generic: Query your serverless PostgreSQL data
+  - button:
+    - generic: CockroachDB
+    - generic: Explore tables in your distributed SQL database
+  - button:
+    - generic: Timescale
+    - generic: Analyze time-series data in your PostgreSQL database
+  - button:
+    - generic: AlloyDB for PostgreSQL
+    - generic: Read and query your AlloyDB database
+  - button:
+    - generic: YugabyteDB
+    - generic: Explore your distributed PostgreSQL-compatible data
+  - button:
+    - generic: Materialize
+    - generic: Query continuously updated views of your data
+  - button:
+    - generic: Amazon Aurora PostgreSQL
+    - generic: Read tables in your Aurora PostgreSQL database
+  - button:
+    - generic: MariaDB
+    - generic: Read and query tables in your MariaDB database
+  - button:
+    - generic: PlanetScale
+    - generic: Explore data in your PlanetScale database
+  - button:
+    - generic: Amazon Aurora MySQL
+    - generic: Read tables in your Aurora MySQL database
+  - button:
+    - generic: Azure SQL Database
+    - generic: Query business data from your Azure SQL database
+  - button:
+    - generic: Azure Synapse Analytics
+    - generic: Explore and analyze data in your Synapse warehouse
+  - heading [level=2]: Developer
+  - button:
+    - generic: GitHub
+    - generic: Beta
+    - generic: Work with repositories, issues, and pull requests
+  - button:
+    - generic: Supabase
+    - generic: Beta
+    - generic: Work with your Supabase project and database
+- dialog "Influencer Data":
+  - heading "Influencer Data" [level=2]
+  - button "Close" [active]:
+  - generic: Influencer Data
+  - generic: Built-in
+  - generic: Search 340+ million public profiles and pull profile, audience, and post data
+  - button "Try it out":
+    - text: Try it out
+  - heading "Example prompts" [level=3]
+  - button "Review my Influencer Data performance and suggest three next steps.":
+    - generic: Review my Influencer Data performance and suggest three next steps.
+  - button "Use my Influencer Data content to plan next week’s campaign.":
+    - generic: Use my Influencer Data content to plan next week’s campaign.
+  - heading "Information" [level=3]
+  - term: Category
+  - definition: Social & content
+  - term: Type
+  - definition: Built-in

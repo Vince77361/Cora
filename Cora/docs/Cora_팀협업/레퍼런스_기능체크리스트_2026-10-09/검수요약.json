@@ -1,0 +1,21 @@
+{
+  "recorded_kst": "2026-10-09T09:30:03+09:00",
+  "features": 93,
+  "Noimos_docs_en": 224,
+  "Noimos_docs_ko": 224,
+  "original_ledger_rows": 119,
+  "Mirr_video_details": 35,
+  "marketing_integrations": 26,
+  "app_observation_files": 26,
+  "reference_app_complete": false,
+  "Cora_functionality_percent": null,
+  "Cora_quality_percent": null,
+  "Cora_live_calls": 0,
+  "public_posting": 0,
+  "app_catalog_entries": 72,
+  "app_catalog_built_in": 14,
+  "checklist_file_checks_passed": 15,
+  "checklist_browser_checks_passed": 7,
+  "checklist_download_receipt": "unconfirmed; JSON text fallback verified",
+  "final_checked_kst": "2026-10-09T09:37:50+09:00"
+}

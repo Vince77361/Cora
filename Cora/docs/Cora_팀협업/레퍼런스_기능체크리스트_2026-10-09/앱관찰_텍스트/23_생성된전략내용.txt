@@ -1,0 +1,200 @@
+- region "Notifications alt+T"
+- alert
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Build a space to centralize your marketing operations
+  - generic: Get started with a template
+  - button:
+    - generic: Create from chat
+  - button
+  - button:
+  - generic: 🌐
+  - generic: SEO/GEO Management
+  - button
+  - button:
+  - generic: 📊
+  - generic: Overall Performance Analysis
+  - button
+  - button:
+  - generic: 📆
+  - generic: Content Management
+  - button
+  - button:
+  - generic: 📱
+  - generic: Social Media Management
+  - button
+  - button:
+  - generic: 🗒️
+  - generic: PR Management
+  - button
+  - button:
+  - generic: 🫂
+  - generic: Influencer Marketing
+  - button
+  - button:
+  - generic: Lead Management
+- generic: "140"
+- dialog:
+  - heading [level=2]: Workspace settings — Knowledge Base
+  - paragraph: Settings
+  - button:
+  - paragraph: Account
+  - button:
+    - generic: Add members
+  - button:
+    - generic: General
+  - button:
+    - generic: Personalization
+  - paragraph: Basics
+  - button:
+    - generic: AI search
+  - button:
+    - generic: SEO
+  - button:
+    - generic: Customer engagement
+  - button:
+    - generic: Web tracking
+  - button:
+    - generic: Website
+  - paragraph: Customize
+  - button:
+    - generic: Skills
+  - button:
+    - generic: Integrations
+  - button [pressed]:
+    - generic: Knowledge Base
+  - paragraph: Knowledge Base
+  - button:
+  - button:
+  - textbox:
+    - /placeholder: Dataset title
+    - text: Brand Profile
+  - button:
+    - text: Add
+  - table:
+    - rowgroup:
+      - row:
+        - columnheader:
+          - checkbox
+        - columnheader: Name
+        - columnheader: Type
+        - columnheader: URL
+        - columnheader
+    - rowgroup:
+      - row:
+        - cell:
+          - checkbox
+        - cell:
+          - generic: Social Listening Keywords
+        - cell:
+          - generic: text
+        - cell:
+          - generic: N/A
+        - cell:
+          - button:
+      - row:
+        - cell:
+          - checkbox
+        - cell:
+          - generic: Brand Messaging
+        - cell:
+          - generic: text
+        - cell:
+          - generic: N/A
+        - cell:
+          - button:
+      - row:
+        - cell:
+          - checkbox
+        - cell:
+          - generic: Target Market
+        - cell:
+          - generic: text
+        - cell:
+          - generic: N/A
+        - cell:
+          - button:
+      - row:
+        - cell:
+          - checkbox
+        - cell:
+          - generic: Strategy
+        - cell:
+          - generic: text
+        - cell:
+          - generic: N/A
+        - cell:
+          - button:
+      - row:
+        - cell:
+          - checkbox
+        - cell:
+          - generic: Brand Identity
+        - cell:
+          - generic: text
+        - cell:
+          - generic: N/A
+        - cell:
+          - button:
+- dialog "Edit Content":
+  - heading "Edit Content" [level=2]
+  - button "Close" [active]:
+  - generic: Title
+  - paragraph: Strategy
+  - generic: Type
+  - paragraph: text
+  - generic: Text
+  - generic: "Business strategy for Cora 기능 관찰용. - Product & Service: Instagram, TikTok, YouTube를 대상으로 한국어 소셜미디어 콘텐츠 제작 팁을 소개하고, 사람이 AI 초안을 검토하고 수정하는 흐름을 확인하는 가상 교육 프로젝트입니다. - Pricing Model: 판매 및 과금 모델은 확인되지 않았습니다. - Market Segment: 한국어 소셜미디어 콘텐츠 제작 팁을 통해 배우고자 하는 팔로워 및 시청자 대상의 교육형 콘텐츠 - Focus Areas: ORGANIC_CONTENT; STRATEGY_ANALYTICS"

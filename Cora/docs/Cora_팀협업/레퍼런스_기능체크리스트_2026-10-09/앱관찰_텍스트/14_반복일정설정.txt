@@ -1,0 +1,147 @@
+- region "Notifications alt+T"
+- alert: Workspace overview | NoimosAI
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/help-center/ai-team/ai-agent-basics
+- main:
+  - heading [level=1]: Agents
+  - button:
+    - text: Add Agent
+  - tablist:
+    - tab [selected]: All
+    - tab: Official
+    - tab: Workflow
+    - tab: Campaign
+  - button:
+  - button:
+  - button [pressed]:
+  - button:
+  - generic: Total estimated usage
+  - generic: 100~
+  - generic: credits/mo
+  - list:
+    - button:
+      - generic: Advisor Agent
+    - button:
+  - region:
+    - heading [level=2]: For You
+    - button:
+      - paragraph: Grow awareness on social media
+    - button:
+      - paragraph: Increase search traffic with SEO and blogging
+    - button:
+      - paragraph: Get discovered in AI search
+  - region:
+    - heading [level=2]: Explore by goal
+    - button [pressed]:
+      - generic: Awareness
+    - button:
+      - generic: Lead generation
+    - button:
+      - generic: Conversions
+    - button:
+      - generic: Engagement
+    - button:
+      - generic: More
+    - button:
+      - paragraph: Grow awareness on social media
+    - button:
+      - paragraph: Increase search traffic with SEO and blogging
+    - button:
+      - paragraph: Get discovered in AI search
+- dialog "Create Agent":
+  - heading "Create Agent" [level=2]
+  - button "Close":
+  - generic: Agent name
+  - textbox "Enter a title (e.g., Daily SNS posting schedule)"
+  - text: When to run
+  - button "Triggers at the scheduled time":
+    - generic: Triggers at the scheduled time
+  - generic: Scheduled Time
+  - button "Hourly"
+  - button "Daily"
+  - button "Weekly"
+  - button "Monthly"
+  - radio "Every day" [checked]
+  - generic: Every day
+  - radio "Every N days"
+  - generic: Every N days
+  - generic: At
+  - combobox:
+    - generic: "18"
+  - generic: ":"
+  - combobox:
+    - generic: "00"
+  - generic: Time Zone
+  - button "Choose time zone":
+    - generic: Seoul
+    - generic: UTC+09:00
+  - paragraph: Changes apply to all pages and schedules
+  - text: What to do
+  - textbox:
+    - paragraph
+  - generic: Enter specific instructions (e.g., Analyze ..., and then ...)
+  - button "Open quick actions":
+  - button "Standard":
+    - generic: Standard
+  - generic: Integrations to use
+  - button "Add integration":
+    - text: Add integration
+  - generic: Send results to
+  - generic: optional
+  - generic: Results always appear in Chat, in the agent's timeline. They are also sent to any destinations you add here.
+  - button "Add destination":
+    - text: Add destination
+  - button "Cancel"
+  - button "Create" [disabled]

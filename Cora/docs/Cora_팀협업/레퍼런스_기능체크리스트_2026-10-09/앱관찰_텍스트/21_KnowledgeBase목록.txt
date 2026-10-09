@@ -1,0 +1,147 @@
+- region "Notifications alt+T"
+- alert
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Build a space to centralize your marketing operations
+  - generic: Get started with a template
+  - button:
+    - generic: Create from chat
+  - button
+  - button:
+  - generic: 🌐
+  - generic: SEO/GEO Management
+  - button
+  - button:
+  - generic: 📊
+  - generic: Overall Performance Analysis
+  - button
+  - button:
+  - generic: 📆
+  - generic: Content Management
+  - button
+  - button:
+  - generic: 📱
+  - generic: Social Media Management
+  - button
+  - button:
+  - generic: 🗒️
+  - generic: PR Management
+  - button
+  - button:
+  - generic: 🫂
+  - generic: Influencer Marketing
+  - button
+  - button:
+  - generic: Lead Management
+- generic: "140"
+- dialog "Workspace settings — Knowledge Base":
+  - heading "Workspace settings — Knowledge Base" [level=2]
+  - paragraph: Settings
+  - button "Search settings":
+  - paragraph: Account
+  - button "Add members":
+    - generic: Add members
+  - button "General":
+    - generic: General
+  - button "Personalization":
+    - generic: Personalization
+  - paragraph: Basics
+  - button "AI search":
+    - generic: AI search
+  - button "SEO":
+    - generic: SEO
+  - button "Customer engagement":
+    - generic: Customer engagement
+  - button "Web tracking":
+    - generic: Web tracking
+  - button "Website":
+    - generic: Website
+  - paragraph: Customize
+  - button "Skills":
+    - generic: Skills
+  - button "Integrations":
+    - generic: Integrations
+  - button "Knowledge Base" [active] [pressed]:
+    - generic: Knowledge Base
+  - paragraph: Knowledge Base
+  - button "Close":
+  - button "General" [pressed]:
+    - generic: General
+  - button "Posts":
+    - generic: Posts
+  - generic: 1 dataset
+  - button "Search":
+  - searchbox "Search"
+  - button "Create new":
+    - text: Create new
+  - table:
+    - rowgroup:
+      - row "Select all Title Items":
+        - columnheader "Select all":
+          - checkbox "Select all"
+        - columnheader "Title"
+        - columnheader "Items"
+        - columnheader
+    - rowgroup:
+      - row "Select row Brand Profile 5 Show row actions":
+        - cell "Select row":
+          - checkbox "Select row"
+        - cell "Brand Profile":
+          - generic: Brand Profile
+        - cell "5":
+          - generic: "5"
+        - cell "Show row actions":
+          - button "Show row actions":

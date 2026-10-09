@@ -1,0 +1,275 @@
+- region "Notifications alt+T"
+- alert
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Build a space to centralize your marketing operations
+  - generic: Get started with a template
+  - button:
+    - generic: Create from chat
+  - button
+  - button:
+  - generic: 🌐
+  - generic: SEO/GEO Management
+  - button
+  - button:
+  - generic: 📊
+  - generic: Overall Performance Analysis
+  - button
+  - button:
+  - generic: 📆
+  - generic: Content Management
+  - button
+  - button:
+  - generic: 📱
+  - generic: Social Media Management
+  - button
+  - button:
+  - generic: 🗒️
+  - generic: PR Management
+  - button
+  - button:
+  - generic: 🫂
+  - generic: Influencer Marketing
+  - button
+  - button:
+  - generic: Lead Management
+- dialog "📱 Social Media Management":
+  - heading "📱 Social Media Management" [level=2]:
+    - generic: 📱
+    - text: Social Media Management
+  - button "All Social Metrics X @noimosai Impressions 2,263 -0.2% Likes 1,587 -0.1% Retweets 1,934 +0.1% Bookmarks 2,020 -0.2% Followers 2,040 +0% Facebook NoimosAI Impressions 2,969 +0.1% Likes 2,293 +0.1% Followers 2,746 -0.1% TikTok @noimosai Impressions 2,773 +0.1% Likes 2,097 +0.2% Followers 2,550 -0.1% Instagram @noimosai Impressions 3,109 -0.1% Likes 2,433 -0.1% Followers 2,886 +0.1% Threads @noimosai Impressions 2,890 +0.1% Likes 2,214 +0.1% Followers 2,667 -0.1% YouTube NoimosAI Impressions 2,892 +0.1% Likes 2,216 +0.2%" [disabled]:
+    - heading "All Social Metrics" [level=3]
+    - img "X"
+    - generic: "@noimosai"
+    - paragraph: Impressions
+    - paragraph: 2,263
+    - paragraph: "-0.2%"
+    - paragraph: Likes
+    - paragraph: 1,587
+    - paragraph: "-0.1%"
+    - paragraph: Retweets
+    - paragraph: 1,934
+    - paragraph: +0.1%
+    - paragraph: Bookmarks
+    - paragraph: 2,020
+    - paragraph: "-0.2%"
+    - paragraph: Followers
+    - paragraph: 2,040
+    - paragraph: +0%
+    - img "Facebook"
+    - generic: NoimosAI
+    - paragraph: Impressions
+    - paragraph: 2,969
+    - paragraph: +0.1%
+    - paragraph: Likes
+    - paragraph: 2,293
+    - paragraph: +0.1%
+    - paragraph: Followers
+    - paragraph: 2,746
+    - paragraph: "-0.1%"
+    - img "TikTok"
+    - generic: "@noimosai"
+    - paragraph: Impressions
+    - paragraph: 2,773
+    - paragraph: +0.1%
+    - paragraph: Likes
+    - paragraph: 2,097
+    - paragraph: +0.2%
+    - paragraph: Followers
+    - paragraph: 2,550
+    - paragraph: "-0.1%"
+    - img "Instagram"
+    - generic: "@noimosai"
+    - paragraph: Impressions
+    - paragraph: 3,109
+    - paragraph: "-0.1%"
+    - paragraph: Likes
+    - paragraph: 2,433
+    - paragraph: "-0.1%"
+    - paragraph: Followers
+    - paragraph: 2,886
+    - paragraph: +0.1%
+    - img "Threads"
+    - generic: "@noimosai"
+    - paragraph: Impressions
+    - paragraph: 2,890
+    - paragraph: +0.1%
+    - paragraph: Likes
+    - paragraph: 2,214
+    - paragraph: +0.1%
+    - paragraph: Followers
+    - paragraph: 2,667
+    - paragraph: "-0.1%"
+    - img "YouTube"
+    - generic: NoimosAI
+    - paragraph: Impressions
+    - paragraph: 2,892
+    - paragraph: +0.1%
+    - paragraph: Likes
+    - paragraph: 2,216
+    - paragraph: +0.2%
+  - button "Social Performance Graph X @noimosai Facebook NoimosAI TikTok @noimosai Instagram @noimosai Threads @noimosai YouTube NoimosAI @noimosai NoimosAI @noimosai @noimosai @noimosai NoimosAI" [disabled]:
+    - heading "Social Performance Graph" [level=3]
+    - img "X"
+    - generic: "@noimosai"
+    - img "Facebook"
+    - generic: NoimosAI
+    - img "TikTok"
+    - generic: "@noimosai"
+    - img "Instagram"
+    - generic: "@noimosai"
+    - img "Threads"
+    - generic: "@noimosai"
+    - img "YouTube"
+    - generic: NoimosAI
+    - generic: "@noimosai"
+    - generic: NoimosAI
+    - generic: "@noimosai"
+    - generic: "@noimosai"
+    - generic: "@noimosai"
+    - generic: NoimosAI
+    - application [disabled]:
+      - generic: 9/27
+      - generic: 9/29
+      - generic: 10/1
+      - generic: 10/3
+      - generic: 10/5
+      - generic: 10/7
+      - generic: 10/9
+      - generic: "140"
+  - 'button "Content Library Settings More App Account Content Status Posted At Scheduled At Search content Search content Filter X @noimosai Big news — our new AI marketing agent is live. Automate your whole funnel in minutes 🚀 Posted 2026/10/08 09:18 - Show row actions Facebook NoimosAI 5 ways teams are scaling content with AI this quarter. Thread 🧵 Posted 2026/10/07 09:18 - Show row actions TikTok @noimosai Behind the scenes of how we ship features every week. Scheduled - 2026/10/12 09:18 Show row actions Instagram @noimosai Customer spotlight: how NoimosAI cut reporting time by 80%. Failed - - Threads @noimosai New tutorial: build a multi-platform campaign in under 10 minutes. Posted 2026/10/04 09:18 - Show row actions YouTube NoimosAI We''re hiring! Join us in building the future of marketing. Posted 2026/10/03 09:18 - Show row actions"':
+    - textbox "Content Library"
+    - button "Settings":
+    - button "More":
+    - generic: App
+    - generic: Account
+    - generic: Content
+    - generic: Status
+    - generic: Posted At
+    - generic: Scheduled At
+    - button "Search content":
+    - searchbox "Search content"
+    - button "Filter":
+    - button "X @noimosai Big news — our new AI marketing agent is live. Automate your whole funnel in minutes 🚀 Posted 2026/10/08 09:18 - Show row actions":
+      - img "X"
+      - generic: "@noimosai"
+      - paragraph: Big news — our new AI marketing agent is live. Automate your whole funnel in minutes 🚀
+      - generic: Posted
+      - generic: 2026/10/08 09:18
+      - generic: "-"
+      - button "Show row actions":
+    - button "Facebook NoimosAI 5 ways teams are scaling content with AI this quarter. Thread 🧵 Posted 2026/10/07 09:18 - Show row actions":
+      - img "Facebook"
+      - generic: NoimosAI
+      - paragraph: 5 ways teams are scaling content with AI this quarter. Thread 🧵
+      - generic: Posted
+      - generic: 2026/10/07 09:18
+      - generic: "-"
+      - button "Show row actions":
+    - button "TikTok @noimosai Behind the scenes of how we ship features every week. Scheduled - 2026/10/12 09:18 Show row actions":
+      - img "TikTok"
+      - generic: "@noimosai"
+      - paragraph: Behind the scenes of how we ship features every week.
+      - generic: Scheduled
+      - generic: "-"
+      - generic: 2026/10/12 09:18
+      - button "Show row actions":
+    - 'button "Instagram @noimosai Customer spotlight: how NoimosAI cut reporting time by 80%. Failed - -"':
+      - img "Instagram"
+      - generic: "@noimosai"
+      - paragraph: "Customer spotlight: how NoimosAI cut reporting time by 80%."
+      - generic: Failed
+      - generic: "-"
+      - generic: "-"
+    - 'button "Threads @noimosai New tutorial: build a multi-platform campaign in under 10 minutes. Posted 2026/10/04 09:18 - Show row actions"':
+      - img "Threads"
+      - generic: "@noimosai"
+      - paragraph: "New tutorial: build a multi-platform campaign in under 10 minutes."
+      - generic: Posted
+      - generic: 2026/10/04 09:18
+      - generic: "-"
+      - button "Show row actions":
+    - button "YouTube NoimosAI We're hiring! Join us in building the future of marketing. Posted 2026/10/03 09:18 - Show row actions":
+      - img "YouTube"
+      - generic: NoimosAI
+      - paragraph: We're hiring! Join us in building the future of marketing.
+      - generic: Posted
+      - generic: 2026/10/03 09:18
+      - generic: "-"
+      - button "Show row actions":
+  - button "Post Editor More Post Title (This will not be posted) Post Tags (This will not be posted) Add Tags Posting Accounts Select Accounts Preview Mobile preview Desktop preview Issue Public URL Select posting accounts to preview Save as Draft Schedule Post" [disabled]:
+    - textbox "Post Editor" [disabled]
+    - button "More" [disabled]:
+    - paragraph: Post Title (This will not be posted)
+    - textbox "Enter Post Title" [disabled]
+    - paragraph: Post Tags (This will not be posted)
+    - button "Add Tags" [disabled]:
+      - generic: Add Tags
+    - paragraph: Posting Accounts
+    - button "Select Accounts" [disabled]:
+      - generic: Select Accounts
+    - paragraph: Preview
+    - button "Mobile preview" [disabled]:
+    - button "Desktop preview" [disabled]:
+    - button "Issue Public URL" [disabled]:
+    - paragraph: Select posting accounts to preview
+    - button "Save as Draft" [disabled]
+    - button "Schedule" [disabled]
+    - button "Post" [disabled]
+  - status
+  - button "Close" [active]
+  - button "Use this Template"
+- generic: "140"

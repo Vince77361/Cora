@@ -1,0 +1,80 @@
+- region "Notifications alt+T"
+- alert: Customize
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Customize
+  - tablist:
+    - tab: Integrations
+    - tab [selected]: Skills
+  - button:
+  - button:
+  - button:
+    - text: Add skill
+  - paragraph: No skills added yet
+  - paragraph: Add an official skill below or create one for your recurring tasks.
+- dialog "Create skill":
+  - heading "Create skill" [level=2]
+  - generic: Skill title
+  - textbox "Skill title" [active]:
+    - /placeholder: weekly-newsletter-voice
+  - generic: Description
+  - textbox "Description":
+    - /placeholder: Short, jargon-free tone for our weekly newsletter. Triggers when a chat mentions newsletter, weekly digest, or roundup.
+  - generic: Instruction
+  - textbox "Instruction":
+    - /placeholder: "# Newsletter voice\nKeep paragraphs to 2–3 sentences. Open with one concrete data point and close with one question to the reader. Avoid acronyms and \"synergy\"-speak."
+  - button "Cancel"
+  - button "Create"

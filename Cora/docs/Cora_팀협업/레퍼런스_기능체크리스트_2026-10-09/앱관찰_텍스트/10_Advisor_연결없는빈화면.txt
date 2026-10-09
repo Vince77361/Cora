@@ -1,0 +1,124 @@
+- region "Notifications alt+T"
+- alert: Agents
+- button "C Cora 기능 관찰용":
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link "New task":
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link "Agents":
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link "Customize":
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link "Library":
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link "Pages":
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button "Search chats":
+- searchbox "Search chats"
+- button "Filter by tags":
+- link "Advisor Agent More actions":
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button "More actions":
+- link "Welcome More actions":
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button "More actions":
+- button "Try key features 0/4" [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button "Create your first Agent":
+    - generic: Create your first Agent
+  - button "Connect an integration":
+    - generic: Connect an integration
+  - link "Explore playbooks":
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button "Account and team":
+  - generic: B
+- button "Help & support":
+- button "Send feedback":
+- button "Notifications":
+- button "Upgrade"
+- banner:
+  - button "Open sidebar":
+  - button "3,494":
+    - generic: 3,494
+  - link "Guide":
+    - /url: https://docs.noimosai.com/help-center/ai-team/ai-agent-basics
+- main:
+  - heading "Agents" [level=1]
+  - button "Add Agent":
+    - text: Add Agent
+  - tablist "Agent categories":
+    - tab "All" [selected]
+    - tab "Official"
+    - tab "Workflow"
+    - tab "Campaign"
+  - button "Search":
+  - searchbox "Search"
+  - button "Filter":
+  - button "List view" [pressed]:
+  - button "Calendar view":
+  - generic: Total estimated usage
+  - generic: 100~
+  - generic: credits/mo
+  - list:
+    - button "Advisor Agent Official" [active]:
+      - generic: Advisor Agent
+      - generic: Official
+    - button "More actions for Advisor Agent":
+  - region "For You":
+    - heading "For You" [level=2]
+    - button "Grow awareness on social media":
+      - paragraph: Grow awareness on social media
+    - button "Increase search traffic with SEO and blogging":
+      - paragraph: Increase search traffic with SEO and blogging
+    - button "Get discovered in AI search":
+      - paragraph: Get discovered in AI search
+  - region "Explore by goal":
+    - heading "Explore by goal" [level=2]
+    - button "Awareness" [pressed]:
+      - generic: Awareness
+    - button "Lead generation":
+      - generic: Lead generation
+    - button "Conversions":
+      - generic: Conversions
+    - button "Engagement":
+      - generic: Engagement
+    - button "More":
+      - generic: More
+    - group "Awareness":
+      - button "Grow awareness on social media":
+        - paragraph: Grow awareness on social media
+      - button "Increase search traffic with SEO and blogging":
+        - paragraph: Increase search traffic with SEO and blogging
+      - button "Get discovered in AI search":
+        - paragraph: Get discovered in AI search
+  - heading "Advisor Agent" [level=2]
+  - paragraph: 100~ credits/mo · Official
+  - switch "Advisor Agent - Deactivate agent" [checked]
+  - button "Open in task":
+    - text: Open in task
+  - button "Close agent details":
+  - paragraph: Advisor Agent continuously reviews your connected data and surfaces up to 5 high-impact actions to take now. Run any suggestion to act on it — a new set is generated when you refresh.
+  - tablist "Advisor Agent":
+    - tab "Activity" [selected]
+    - tab "Settings"
+  - generic: Recommended actions
+  - button "Refresh":
+  - button "Recommended actions":
+  - searchbox "Recommended actions"
+  - button "Filter":
+  - paragraph: No connected apps yet
+  - paragraph: Connect your social, ads, or analytics apps to get recommended actions based on their data.
+  - button "Connect apps"

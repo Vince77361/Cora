@@ -1,0 +1,43 @@
+﻿자료ID,사이트,URL,확보 상태,HTTP,Drive 파일,SHA256,비고
+RS01,Predis,https://predis.ai/,원문 확보,200,공식자료/Predis_13887e6568.html,cd2e34f91d35a4fcb9f886dcbf9dfcfe1eadf1487ff00bcd4efed6da4c5052e2,공식 설명이며 독립 성능 검증은 아니다.
+RS02,Predis,https://predis.ai/social-media-agency-tool/,원문 확보,200,공식자료/Predis_8494b9de47.html,506110ff7b67f6e7d1e37be2d3b56e14b8325fbaa8644bd6dd522903e7d6a966,공식 설명이며 독립 성능 검증은 아니다.
+RS03,Predis,https://predis.ai/pricing/,원문 확보,200,공식자료/Predis_23e3108b32.html,62c9b75e66bd56316f6b51c4b31088a8b9cacca55f9328ca366536ba4b834f27,공식 설명이며 독립 성능 검증은 아니다.
+RS04,Jasper,https://help.jasper.ai/hc/en-us/articles/55085106001051-Brand-Voice,미확보,403,,,공식 설명이며 독립 성능 검증은 아니다.
+RS05,Jasper,https://www.jasper.ai/brand-iq,원문 확보,200,공식자료/Jasper_4f7549dd19.html,e5fc7d46e65529a619fc4d4cd35292727846f248c0d91b0a8e16575b2a1482ab,공식 설명이며 독립 성능 검증은 아니다.
+RS06,Jasper,https://www.jasper.ai/pricing,원문 확보,200,공식자료/Jasper_3b84c5f478.html,bf9fae6ba72a0a95e6e6cdf90889288edd381559dcdc432944d90558de683d07,공식 설명이며 독립 성능 검증은 아니다.
+RS07,Hootsuite,https://www.hootsuite.com/newsroom/press-releases/hootsuite-launches-owlywriter-ai,원문 확보,200,공식자료/Hootsuite_c091425b4b.html,6d44f0f396f07364e63c8199274cdd5ca3b024d6c5b558e8ad1590c202a9000a,공식 설명이며 독립 성능 검증은 아니다.
+RS08,Hootsuite,https://www.hootsuite.com/plans,원문 확보,200,공식자료/Hootsuite_d4f76c2123.html,667f4a35d07836c48980ffb6f672bcd2a07711bdf1a73ddaa7bfbee97cd9b085,공식 설명이며 독립 성능 검증은 아니다.
+RS09,VCAT,https://guide.vcat.ai/ko/generate-video/url/recommend-template.md,원문 확보,200,공식자료/VCAT_0d0c17bc98.html,6ee29173d9040345f97c58199c522012e537f8d5f70a15730a08863a320b886e,공식 설명이며 독립 성능 검증은 아니다.
+RS10,VCAT,https://guide.vcat.ai/ko/generate-image/url.md,원문 확보,200,공식자료/VCAT_158070c632.html,1bc3b29db737a8022acd932fa06ff5a33630c514e4b308b3c53500ba5a30d369,공식 설명이며 독립 성능 검증은 아니다.
+RS11,OpusClip,https://help.opus.pro/docs/article/trim-extend-the-video,원문 확보,200,공식자료/OpusClip_0916f56f17.html,f757eaccbd3dcb27c1e36b048f7c6c7bbfa5fb67e9d304e1267ab9a66cc7b6c2,공식 설명이며 독립 성능 검증은 아니다.
+RS12,OpusClip,https://help.opus.pro/docs/article/virality-score,원문 확보,200,공식자료/OpusClip_a6c217a512.html,17da7a9c4bf14c84905d2ab0d33179282267c069a996f49af3d233fef88f18f2,공식 설명이며 독립 성능 검증은 아니다.
+RS13,OpusClip,https://help.opus.pro/docs/article/video-languages-supported,원문 확보,200,공식자료/OpusClip_664e71444f.html,35ceed196d917085b338ac69d2d423722c61c91e0d27e5281600823679d40667,공식 설명이며 독립 성능 검증은 아니다.
+RS14,OpusClip,https://www.opus.pro/pricing,원문 확보,200,공식자료/OpusClip_03736b81bf.html,fab1b16a78717e9b4c90d5ad4fdaa699834f5771f87b50272fd89cff3e647897,공식 설명이며 독립 성능 검증은 아니다.
+RS15,Socialinsider,https://howto.socialinsider.io/en/articles/9329352-how-to-use-the-benchmarks-feature,원문 확보,200,공식자료/Socialinsider_da189ef0bb.html,ee6c6fec69212f115314b361c7629aa87d7f0710edf21a441da0621edb010961,공식 설명이며 독립 성능 검증은 아니다.
+RS16,Metricool,https://metricool.com/landing-canva-drive-agencies/,원문 확보,200,공식자료/Metricool_408d48d4c0.html,193f0ad6d2d755625a42ba18da4474b48018d679797be129df8a03e6dbf1f433,공식 설명이며 독립 성능 검증은 아니다.
+RS17,Mirr,https://www.mirra.my/en,원문 확보,200,공식자료/Mirr_d13997da0d.html,bd3629f97915e49040fc63df3401b340afc0c787707477910e9ad277cb2b767a,공식 설명이며 독립 성능 검증은 아니다.
+RS18,Sabrina,https://www.sabrina.dev/p/if-canva-and-n8n-had-a-baby,원문 확보,200,공식자료/Sabrina_358d1ebd27.html,52f7747896f197734eef3281660713c18e2af16560d886562c0698b5cd5ebde8,공식 설명이며 독립 성능 검증은 아니다.
+RS19,Blotato,https://help.blotato.com/api/templates/5-automate-instagram-carousels-with-ai-chat,원문 확보,200,공식자료/Blotato_ffd972195a.html,c6ce92e809eebb30a57f1ccd7901983c1efc9a87b6ec6bf15737a0821ffeac41,공식 설명이며 독립 성능 검증은 아니다.
+RS20,Noimos,https://docs.noimosai.com/llms.txt,원문 확보,200,공식자료/Noimos_deecd23f88.html,edd156fbf6262127f66e0fc5536c1a35ded470daf439995da56aa29cd1db83b3,공식 설명이며 독립 성능 검증은 아니다.
+RS21,Noimos,https://noimosai.com/en,원문 확보,200,공식자료/Noimos_100feabac6.html,5156bb3593e847f8f59ab65a652191527aa55b76147904b1741996f4b51cb32d,공식 설명이며 독립 성능 검증은 아니다.
+RS22,OpusClip,https://help.opus.pro/llms.txt,원문 확보,200,공식자료/OpusClip_544ff6748d.html,365399325e38e87a67129b53e58a02aa1bd54336511e9abba79f0ac63396c343,공식 설명이며 독립 성능 검증은 아니다.
+RS23,VCAT,https://guide.vcat.ai/ko/llms.txt,원문 확보,200,공식자료/VCAT_8c1e033405.html,f925fb0af37dc294eb82d8b2a0f0072bda27326beea202a0d9aca3688338562f,공식 설명이며 독립 성능 검증은 아니다.
+RS24,OpusClip,https://help.opus.pro/docs/article/9947095-clip-anything.md,원문 확보,200,공식자료/help.opus.pro_9947095-clip-anything.md,025db23a6e9d3589e12798e62977bcdb29b309b3fa3dce3a9762dea7aa3fdca0,공식 도움말 본문
+RS25,OpusClip,https://help.opus.pro/docs/article/select-timeframe.md,원문 확보,200,공식자료/help.opus.pro_select-timeframe.md,8c806acef41fea41702e80a31f6104c4ab92d604f9e1c9fdf86bad1fbbfbc9e3,공식 도움말 본문
+RS26,OpusClip,https://help.opus.pro/docs/article/select-keywords.md,원문 확보,200,공식자료/help.opus.pro_select-keywords.md,efd168b0b8eb1b6b72e430cd6c30b5b5604eb85ae0db0092ca760de7452375c9,공식 도움말 본문
+RS27,OpusClip,https://help.opus.pro/docs/article/select-clip-length.md,원문 확보,200,공식자료/help.opus.pro_select-clip-length.md,d58e8c49b57b02476985b7e743a95d2e6359f804f88a1b73a7c7b4bee20c465e,공식 도움말 본문
+RS28,OpusClip,https://help.opus.pro/docs/article/subject-tracking.md,원문 확보,200,공식자료/help.opus.pro_subject-tracking.md,05d537ac51772612bd384a4f0f52b85271c8d9bed7c0cd4d1764301139e2daf3,공식 도움말 본문
+RS29,OpusClip,https://help.opus.pro/docs/article/apply-the-layouts.md,원문 확보,200,공식자료/help.opus.pro_apply-the-layouts.md,53dea8a8870feeec7c4a3fc953013edf65945f1e0275fb5e8b3780d1728a554f,공식 도움말 본문
+RS30,OpusClip,https://help.opus.pro/docs/article/change-captions.md,원문 확보,200,공식자료/help.opus.pro_change-captions.md,da71e2cef893195d8798f3ff76548418eb38d4eff6f4f94f7244eb2f2ff70c14,공식 도움말 본문
+RS31,OpusClip,https://help.opus.pro/docs/article/speech-cleanup.md,원문 확보,200,공식자료/help.opus.pro_speech-cleanup.md,faa7d30cbd975106ad31093fd6481fd72ecfc2aff62d69e778ab3279bf742b4a,공식 도움말 본문
+RS32,OpusClip,https://help.opus.pro/docs/article/ai-broll.md,원문 확보,200,공식자료/help.opus.pro_ai-broll.md,ab20cdd38a9742b5ad6c33c2e8e6ddf5528d77e380347a6d2d625d0b0235a105,공식 도움말 본문
+RS33,OpusClip,https://help.opus.pro/docs/article/ai-voiceover.md,원문 확보,200,공식자료/help.opus.pro_ai-voiceover.md,46e226d463002cbc6bef404209052d269f20f47e1f2a1dcb99b90876d0b81b01,공식 도움말 본문
+RS34,OpusClip,https://help.opus.pro/docs/article/brand-vocabulary.md,원문 확보,200,공식자료/help.opus.pro_brand-vocabulary.md,63c48cef06f53fcdcee3cccfe8022292f69c3c285be80903745a845f2b1be6c4,공식 도움말 본문
+RS35,OpusClip,https://help.opus.pro/docs/article/import-to-adobe-premiere.md,원문 확보,200,공식자료/help.opus.pro_import-to-adobe-premiere.md,59a020978bb4e3fcd7e62aacfd3c9a4940746788fdcd94b7629c3bcd1a5f7930,공식 도움말 본문
+RS36,OpusClip,https://help.opus.pro/docs/article/bulk-scheduler.md,원문 확보,200,공식자료/help.opus.pro_bulk-scheduler.md,533770bbf02a4598fe6ba910f816355b2227546b951f162c4a0c290a6a73a1d1,공식 도움말 본문
+RS37,OpusClip,https://help.opus.pro/docs/article/set-a-custom-thumbnail.md,원문 확보,200,공식자료/help.opus.pro_set-a-custom-thumbnail.md,a5b2cbe899935d0cf68667768a630ea800cb4a10471a42899966d380d741a9cb,공식 도움말 본문
+RS38,OpusClip,https://help.opus.pro/docs/article/saving-your-projects.md,원문 확보,200,공식자료/help.opus.pro_saving-your-projects.md,615b7a77d377de978f5bf6b5d0f0b562698ea9413e66c47a2b613a38872ffd02,공식 도움말 본문
+RS39,OpusClip,https://help.opus.pro/docs/article/6219255-team-management.md,원문 확보,200,공식자료/help.opus.pro_6219255-team-management.md,54043758f6a8a0bb064be365419fb8fa0c1e41e92b7065001a08db953d470109,공식 도움말 본문
+RS40,Blotato,https://help.blotato.com/integrations-and-automation-templates/templates/5-automate-instagram-carousels-with-ai-chat.md,원문 확보,200,공식자료/help.blotato.com_5-automate-instagram-carousels-with-ai-chat.md,38f1d804714f07261bb101d07cf3f7c61c072f40619917d1e7d33515c91ae499,공식 도움말 본문
+RS41,Blotato,https://help.blotato.com/rest-api-reference/publish-post/media.md,원문 확보,200,공식자료/help.blotato.com_media.md,0351337835a344474e3f712496166f31340b792bcdaf6deb3551937fc019447e,공식 도움말 본문
+RS42,Blotato,https://help.blotato.com/integrations-and-automation-templates/n8n/n8n-blotato-node.md,원문 확보,200,공식자료/help.blotato.com_n8n-blotato-node.md,1cf8ae05f3c1d9e328c8d1662839351cedc069a521e8ec87d7a3afe295ad4602,공식 도움말 본문

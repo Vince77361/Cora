@@ -1,0 +1,18 @@
+[
+  {
+    "file": "07_참고자료/codex_collect_doc_images_2026-10-09.py",
+    "sha256": "5238f8d43ea23932a567e680f551c90a2591272be8e31628676087fa94d6d9e0"
+  },
+  {
+    "file": "07_참고자료/codex_reference_sources_2026-10-09.py",
+    "sha256": "42cc1fb671650a19a086364ea7edc51b28abb559b6b0dd9378a55b09fe61ba99"
+  },
+  {
+    "file": "07_참고자료/codex_resume_docs_2026-10-09.py",
+    "sha256": "0e3abd0557fe273b28f84b26faf4021a9e1886cd7ec99591e1edf402a4e43a86"
+  },
+  {
+    "file": "07_참고자료/build_cora_reference_checklist_2026-10-09.py",
+    "sha256": "f63c5a341f3fd57cb361ea69d17b3acbd5d336b71b1e0855b8b2157c34652094"
+  }
+]

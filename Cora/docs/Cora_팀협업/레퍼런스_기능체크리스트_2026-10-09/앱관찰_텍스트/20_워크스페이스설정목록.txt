@@ -1,0 +1,137 @@
+- region "Notifications alt+T"
+- alert
+- button:
+  - generic: C
+  - generic: Cora 기능 관찰용
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/new
+  - generic: New task
+- link:
+  - /url: /workspaces/[workspace]/agents
+  - generic: Agents
+- link:
+  - /url: /workspaces/[workspace]/customize
+  - generic: Customize
+- link:
+  - /url: /workspaces/[workspace]/library
+  - generic: Library
+- link:
+  - /url: /workspaces/[workspace]/pages2
+  - generic: Pages
+- generic: All tasks
+- button:
+- button:
+- link:
+  - /url: /workspaces/[workspace]/chat/agent-[workspace-or-session]-R87FnJk6FeWBziHl4mn9oPFDWM52
+  - generic: Advisor Agent
+  - button:
+- link:
+  - /url: /workspaces/[workspace]/chat/[workspace-or-session]
+  - generic: Welcome
+  - button:
+- button [expanded]:
+  - generic: Try key features
+  - generic: 0/4
+- list:
+  - generic: Send your first chat message
+  - button:
+    - generic: Create your first Agent
+  - button:
+    - generic: Connect an integration
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+    - generic: Explore playbooks
+- button:
+  - generic: B
+- button:
+- button:
+- button:
+- button: Upgrade
+- banner:
+  - button:
+  - button:
+    - generic: 3,494
+  - link:
+    - /url: https://docs.noimosai.com/playbooks
+- main:
+  - heading [level=1]: Build a space to centralize your marketing operations
+  - generic: Get started with a template
+  - button:
+    - generic: Create from chat
+  - button
+  - button:
+  - generic: 🌐
+  - generic: SEO/GEO Management
+  - button
+  - button:
+  - generic: 📊
+  - generic: Overall Performance Analysis
+  - button
+  - button:
+  - generic: 📆
+  - generic: Content Management
+  - button
+  - button:
+  - generic: 📱
+  - generic: Social Media Management
+  - button
+  - button:
+  - generic: 🗒️
+  - generic: PR Management
+  - button
+  - button:
+  - generic: 🫂
+  - generic: Influencer Marketing
+  - button
+  - button:
+  - generic: Lead Management
+- generic: "140"
+- dialog "Workspace settings — Add members":
+  - heading "Workspace settings — Add members" [level=2]
+  - paragraph: Settings
+  - button "Search settings" [active]:
+  - paragraph: Account
+  - button "Add members" [pressed]:
+    - generic: Add members
+  - button "General":
+    - generic: General
+  - button "Personalization":
+    - generic: Personalization
+  - paragraph: Basics
+  - button "AI search":
+    - generic: AI search
+  - button "SEO":
+    - generic: SEO
+  - button "Customer engagement":
+    - generic: Customer engagement
+  - button "Web tracking":
+    - generic: Web tracking
+  - button "Website":
+    - generic: Website
+  - paragraph: Customize
+  - button "Skills":
+    - generic: Skills
+  - button "Integrations":
+    - generic: Integrations
+  - button "Knowledge Base":
+    - generic: Knowledge Base
+  - paragraph: Add members
+  - button "Close":
+  - radiogroup "Member selection":
+    - radio "Invite new member Invite a new member via email to join your workspace." [checked]:
+      - generic: Invite new member
+      - generic: Invite a new member via email to join your workspace.
+    - radio "Add team member Add a member that is already on your team.":
+      - generic: Add team member
+      - generic: Add a member that is already on your team.
+  - generic: Email
+  - textbox "Email":
+    - /placeholder: [email]
+  - generic: Role
+  - button "Editor":
+    - generic: Editor
+  - paragraph: "Additional Monthly total :"
+  - paragraph: $0
+  - paragraph: 30,000 credits/mo per user
+  - button "Send invites" [disabled]

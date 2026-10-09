@@ -1,0 +1,26 @@
+- region "Notifications alt+T"
+- alert
+- main:
+  - img "NoimosAI"
+  - generic: STEP
+  - generic: 3/5
+  - heading "What would you like them to do?" [level=2]
+  - paragraph: The action you pick shapes what the first agent does.
+  - button "Follow or subscribe":
+    - generic: Follow or subscribe
+  - button "Buy something":
+    - generic: Buy something
+  - button "Join my community":
+    - generic: Join my community
+  - button "Contact or book me":
+    - generic: Contact or book me
+  - button "Learn from my content" [active]:
+    - generic: Learn from my content
+  - button "Not sure yet":
+    - generic: Not sure yet
+  - button "Back":
+    - text: Back
+  - button "Next":
+    - text: Next
+  - combobox:
+    - generic: English

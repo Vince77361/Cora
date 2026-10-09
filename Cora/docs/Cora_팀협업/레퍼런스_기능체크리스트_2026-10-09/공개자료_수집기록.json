@@ -1,0 +1,206 @@
+[
+  {
+    "site": "Predis",
+    "url": "https://predis.ai/",
+    "checked_utc": "2026-10-09T00:08:44.125361+00:00",
+    "status": 200,
+    "file": "공식자료/Predis_13887e6568.html",
+    "text_chars": 15304,
+    "sha256": "cd2e34f91d35a4fcb9f886dcbf9dfcfe1eadf1487ff00bcd4efed6da4c5052e2"
+  },
+  {
+    "site": "Predis",
+    "url": "https://predis.ai/social-media-agency-tool/",
+    "checked_utc": "2026-10-09T00:08:47.782438+00:00",
+    "status": 200,
+    "file": "공식자료/Predis_8494b9de47.html",
+    "text_chars": 6925,
+    "sha256": "506110ff7b67f6e7d1e37be2d3b56e14b8325fbaa8644bd6dd522903e7d6a966"
+  },
+  {
+    "site": "Predis",
+    "url": "https://predis.ai/pricing/",
+    "checked_utc": "2026-10-09T00:08:49.742309+00:00",
+    "status": 200,
+    "file": "공식자료/Predis_23e3108b32.html",
+    "text_chars": 7499,
+    "sha256": "62c9b75e66bd56316f6b51c4b31088a8b9cacca55f9328ca366536ba4b834f27"
+  },
+  {
+    "site": "Jasper",
+    "url": "https://help.jasper.ai/hc/en-us/articles/55085106001051-Brand-Voice",
+    "checked_utc": "2026-10-09T00:08:51.658313+00:00",
+    "status": 403
+  },
+  {
+    "site": "Jasper",
+    "url": "https://www.jasper.ai/brand-iq",
+    "checked_utc": "2026-10-09T00:08:55.391892+00:00",
+    "status": 200,
+    "file": "공식자료/Jasper_4f7549dd19.html",
+    "text_chars": 3406,
+    "sha256": "e5fc7d46e65529a619fc4d4cd35292727846f248c0d91b0a8e16575b2a1482ab"
+  },
+  {
+    "site": "Jasper",
+    "url": "https://www.jasper.ai/pricing",
+    "checked_utc": "2026-10-09T00:08:59.167012+00:00",
+    "status": 200,
+    "file": "공식자료/Jasper_3b84c5f478.html",
+    "text_chars": 11455,
+    "sha256": "bf9fae6ba72a0a95e6e6cdf90889288edd381559dcdc432944d90558de683d07"
+  },
+  {
+    "site": "Hootsuite",
+    "url": "https://www.hootsuite.com/newsroom/press-releases/hootsuite-launches-owlywriter-ai",
+    "checked_utc": "2026-10-09T00:09:01.144513+00:00",
+    "status": 200,
+    "file": "공식자료/Hootsuite_c091425b4b.html",
+    "text_chars": 5412,
+    "sha256": "6d44f0f396f07364e63c8199274cdd5ca3b024d6c5b558e8ad1590c202a9000a"
+  },
+  {
+    "site": "Hootsuite",
+    "url": "https://www.hootsuite.com/plans",
+    "checked_utc": "2026-10-09T00:09:04.829302+00:00",
+    "status": 200,
+    "file": "공식자료/Hootsuite_d4f76c2123.html",
+    "text_chars": 10700,
+    "sha256": "667f4a35d07836c48980ffb6f672bcd2a07711bdf1a73ddaa7bfbee97cd9b085"
+  },
+  {
+    "site": "VCAT",
+    "url": "https://guide.vcat.ai/ko/generate-video/url/recommend-template.md",
+    "checked_utc": "2026-10-09T00:09:06.846703+00:00",
+    "status": 200,
+    "file": "공식자료/VCAT_0d0c17bc98.html",
+    "text_chars": 6827,
+    "sha256": "6ee29173d9040345f97c58199c522012e537f8d5f70a15730a08863a320b886e"
+  },
+  {
+    "site": "VCAT",
+    "url": "https://guide.vcat.ai/ko/generate-image/url.md",
+    "checked_utc": "2026-10-09T00:09:10.915642+00:00",
+    "status": 200,
+    "file": "공식자료/VCAT_158070c632.html",
+    "text_chars": 3607,
+    "sha256": "1bc3b29db737a8022acd932fa06ff5a33630c514e4b308b3c53500ba5a30d369"
+  },
+  {
+    "site": "OpusClip",
+    "url": "https://help.opus.pro/docs/article/trim-extend-the-video",
+    "checked_utc": "2026-10-09T00:09:13.199839+00:00",
+    "status": 200,
+    "file": "공식자료/OpusClip_0916f56f17.html",
+    "text_chars": 887,
+    "sha256": "f757eaccbd3dcb27c1e36b048f7c6c7bbfa5fb67e9d304e1267ab9a66cc7b6c2"
+  },
+  {
+    "site": "OpusClip",
+    "url": "https://help.opus.pro/docs/article/virality-score",
+    "checked_utc": "2026-10-09T00:09:17.670929+00:00",
+    "status": 200,
+    "file": "공식자료/OpusClip_a6c217a512.html",
+    "text_chars": 2352,
+    "sha256": "17da7a9c4bf14c84905d2ab0d33179282267c069a996f49af3d233fef88f18f2"
+  },
+  {
+    "site": "OpusClip",
+    "url": "https://help.opus.pro/docs/article/video-languages-supported",
+    "checked_utc": "2026-10-09T00:09:19.406533+00:00",
+    "status": 200,
+    "file": "공식자료/OpusClip_664e71444f.html",
+    "text_chars": 934,
+    "sha256": "35ceed196d917085b338ac69d2d423722c61c91e0d27e5281600823679d40667"
+  },
+  {
+    "site": "OpusClip",
+    "url": "https://www.opus.pro/pricing",
+    "checked_utc": "2026-10-09T00:09:21.227471+00:00",
+    "status": 200,
+    "file": "공식자료/OpusClip_03736b81bf.html",
+    "text_chars": 16590,
+    "sha256": "fab1b16a78717e9b4c90d5ad4fdaa699834f5771f87b50272fd89cff3e647897"
+  },
+  {
+    "site": "Socialinsider",
+    "url": "https://howto.socialinsider.io/en/articles/9329352-how-to-use-the-benchmarks-feature",
+    "checked_utc": "2026-10-09T00:09:25.139515+00:00",
+    "status": 200,
+    "file": "공식자료/Socialinsider_da189ef0bb.html",
+    "text_chars": 7217,
+    "sha256": "ee6c6fec69212f115314b361c7629aa87d7f0710edf21a441da0621edb010961"
+  },
+  {
+    "site": "Metricool",
+    "url": "https://metricool.com/landing-canva-drive-agencies/",
+    "checked_utc": "2026-10-09T00:09:30.263350+00:00",
+    "status": 200,
+    "file": "공식자료/Metricool_408d48d4c0.html",
+    "text_chars": 8202,
+    "sha256": "193f0ad6d2d755625a42ba18da4474b48018d679797be129df8a03e6dbf1f433"
+  },
+  {
+    "site": "Mirr",
+    "url": "https://www.mirra.my/en",
+    "checked_utc": "2026-10-09T00:09:34.197153+00:00",
+    "status": 200,
+    "file": "공식자료/Mirr_d13997da0d.html",
+    "text_chars": 6611,
+    "sha256": "bd3629f97915e49040fc63df3401b340afc0c787707477910e9ad277cb2b767a"
+  },
+  {
+    "site": "Sabrina",
+    "url": "https://www.sabrina.dev/p/if-canva-and-n8n-had-a-baby",
+    "checked_utc": "2026-10-09T00:09:37.775299+00:00",
+    "status": 200,
+    "file": "공식자료/Sabrina_358d1ebd27.html",
+    "text_chars": 4410,
+    "sha256": "52f7747896f197734eef3281660713c18e2af16560d886562c0698b5cd5ebde8"
+  },
+  {
+    "site": "Blotato",
+    "url": "https://help.blotato.com/api/templates/5-automate-instagram-carousels-with-ai-chat",
+    "checked_utc": "2026-10-09T00:09:41.910088+00:00",
+    "status": 200,
+    "file": "공식자료/Blotato_ffd972195a.html",
+    "text_chars": 4410,
+    "sha256": "c6ce92e809eebb30a57f1ccd7901983c1efc9a87b6ec6bf15737a0821ffeac41"
+  },
+  {
+    "site": "Noimos",
+    "url": "https://docs.noimosai.com/llms.txt",
+    "checked_utc": "2026-10-09T00:09:48.554812+00:00",
+    "status": 200,
+    "file": "공식자료/Noimos_deecd23f88.html",
+    "text_chars": 23756,
+    "sha256": "edd156fbf6262127f66e0fc5536c1a35ded470daf439995da56aa29cd1db83b3"
+  },
+  {
+    "site": "Noimos",
+    "url": "https://noimosai.com/en",
+    "checked_utc": "2026-10-09T00:09:52.381773+00:00",
+    "status": 200,
+    "file": "공식자료/Noimos_100feabac6.html",
+    "text_chars": 6740,
+    "sha256": "5156bb3593e847f8f59ab65a652191527aa55b76147904b1741996f4b51cb32d"
+  },
+  {
+    "site": "OpusClip",
+    "url": "https://help.opus.pro/llms.txt",
+    "checked_utc": "2026-10-09T00:09:56.537390+00:00",
+    "status": 200,
+    "file": "공식자료/OpusClip_544ff6748d.html",
+    "text_chars": 29974,
+    "sha256": "365399325e38e87a67129b53e58a02aa1bd54336511e9abba79f0ac63396c343"
+  },
+  {
+    "site": "VCAT",
+    "url": "https://guide.vcat.ai/ko/llms.txt",
+    "checked_utc": "2026-10-09T00:09:58.528218+00:00",
+    "status": 200,
+    "file": "공식자료/VCAT_8c1e033405.html",
+    "text_chars": 2494,
+    "sha256": "f925fb0af37dc294eb82d8b2a0f0072bda27326beea202a0d9aca3688338562f"
+  }
+]
