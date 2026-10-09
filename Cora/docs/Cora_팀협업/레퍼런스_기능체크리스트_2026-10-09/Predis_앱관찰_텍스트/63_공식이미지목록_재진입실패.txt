@@ -1,0 +1,7 @@
+URL: https://help.predis.ai/404
+Captured UTC: 2026-10-09T02:11:03.191Z
+
+- heading [level=1]
+- heading "Page Not Found" [level=2]
+- paragraph: The page you're looking for doesn't exist or isn't publicly available yet.
+- button "Visit Knowledgebase"

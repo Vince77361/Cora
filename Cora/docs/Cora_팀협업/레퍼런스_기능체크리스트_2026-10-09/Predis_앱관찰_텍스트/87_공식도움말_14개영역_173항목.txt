@@ -1,0 +1,80 @@
+URL: https://help.predis.ai/knowledgebase/en
+Captured UTC: 2026-10-09T02:33:31.171Z
+
+- navigation:
+  - link "Predis":
+    - /url: /
+    - generic: Predis
+  - list
+- heading "Hi! How can we help you?" [level=1]
+- paragraph: Generate a ticket, take guidance, talk to us! We are here all for you.
+- textbox "Search for articles..."
+- generic: 
+- list
+- heading "Browse by Category" [level=2]
+- combobox "English (en)":
+  - generic: English (en)
+- generic: 
+- heading "General" [level=3]
+- paragraph
+- paragraph: 1 Article
+- generic: 
+- heading "UGC" [level=3]
+- paragraph
+- paragraph: 8 Articles
+- generic: 
+- heading "Brand Setup" [level=3]
+- paragraph
+- paragraph: 5 Articles
+- generic: 
+- heading "Faceless & Short Ad videos" [level=3]
+- paragraph
+- paragraph: 8 Articles
+- generic: 
+- heading "Image, Carousel, and Photoshoot" [level=3]
+- paragraph
+- paragraph: 12 Articles
+- generic: 
+- heading "Autoposting" [level=3]
+- paragraph
+- paragraph: 18 Articles
+- generic: 
+- heading "Social Media Integrations" [level=3]
+- paragraph
+- paragraph: 15 Articles
+- generic: 
+- heading "Ecommerce Integrations" [level=3]
+- paragraph
+- paragraph: 4 Articles
+- generic: 
+- heading "Account Settings" [level=3]
+- paragraph
+- paragraph: 12 Articles
+- generic: 
+- heading "Payments Related Queries" [level=3]
+- paragraph
+- paragraph: 6 Articles
+- generic: 
+- heading "Ad Studio" [level=3]
+- paragraph: The new tool
+- paragraph: 52 Articles
+- generic: 
+- heading "Recurring issues" [level=3]
+- paragraph
+- paragraph: 11 Articles
+- generic: 
+- heading "Updates" [level=3]
+- paragraph: Draft articles covering recent Predis product updates, held here for proofreading before they are moved into their final categories.
+- paragraph: 16 Articles
+- generic: 
+- heading "Model Studio" [level=3]
+- paragraph: This section describes the model studio and related articles.
+- paragraph: 5 Articles
+- contentinfo:
+  - heading "Predis" [level=3]
+  - heading "Powered by Desku.io" [level=5]
+  - paragraph: The perfect Customer Support portal for your queries, resolve in no time, and get the best assistance.
+  - paragraph:
+    - text: Powered by
+    - link "Desku AI Knowledgebase":
+      - /url: https://desku.io

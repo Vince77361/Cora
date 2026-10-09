@@ -1,0 +1,157 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar" [active]:
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Content Calendar
+  - button:
+  - paragraph: October 2026
+  - button:
+  - button "Today":
+    - generic: Today
+  - tablist:
+    - tab "Weekly":
+      - generic: Weekly
+    - tab "Monthly" [selected]:
+      - generic: Monthly
+  - grid:
+    - rowgroup:
+      - row "Sunday Monday Tuesday Wednesday Thursday Friday Saturday":
+        - columnheader "Sunday":
+          - generic "Sunday":
+            - paragraph: Sun
+        - columnheader "Monday":
+          - generic "Monday":
+            - paragraph: Mon
+        - columnheader "Tuesday":
+          - generic "Tuesday":
+            - paragraph: Tue
+        - columnheader "Wednesday":
+          - generic "Wednesday":
+            - paragraph: Wed
+        - columnheader "Thursday":
+          - generic "Thursday":
+            - paragraph: Thu
+        - columnheader "Friday":
+          - generic "Friday":
+            - paragraph: Fri
+        - columnheader "Saturday":
+          - generic "Saturday":
+            - paragraph: Sat
+    - rowgroup:
+      - row "September 27, 2026 September 28, 2026 September 29, 2026 September 30, 2026 October 1, 2026 October 2, 2026 October 3, 2026":
+        - gridcell "September 27, 2026":
+          - generic "September 27, 2026": "27"
+        - gridcell "September 28, 2026":
+          - generic "September 28, 2026": "28"
+        - gridcell "September 29, 2026":
+          - generic "September 29, 2026": "29"
+        - gridcell "September 30, 2026":
+          - generic "September 30, 2026": "30"
+        - gridcell "October 1, 2026":
+          - generic "October 1, 2026": "1"
+        - gridcell "October 2, 2026":
+          - generic "October 2, 2026": "2"
+        - gridcell "October 3, 2026":
+          - generic "October 3, 2026": "3"
+      - row "October 4, 2026 October 5, 2026 October 6, 2026 October 7, 2026 October 8, 2026 October 9, 2026 October 10, 2026":
+        - gridcell "October 4, 2026":
+          - generic "October 4, 2026": "4"
+        - gridcell "October 5, 2026":
+          - generic "October 5, 2026": "5"
+        - gridcell "October 6, 2026":
+          - generic "October 6, 2026": "6"
+        - gridcell "October 7, 2026":
+          - generic "October 7, 2026": "7"
+        - gridcell "October 8, 2026":
+          - generic "October 8, 2026": "8"
+        - gridcell "October 9, 2026":
+          - generic "October 9, 2026": "9"
+        - gridcell "October 10, 2026":
+          - generic "October 10, 2026": "10"
+      - row "October 11, 2026 October 12, 2026 October 13, 2026 October 14, 2026 October 15, 2026 October 16, 2026 October 17, 2026":
+        - gridcell "October 11, 2026":
+          - generic "October 11, 2026": "11"
+        - gridcell "October 12, 2026":
+          - generic "October 12, 2026": "12"
+        - gridcell "October 13, 2026":
+          - generic "October 13, 2026": "13"
+        - gridcell "October 14, 2026":
+          - generic "October 14, 2026": "14"
+        - gridcell "October 15, 2026":
+          - generic "October 15, 2026": "15"
+        - gridcell "October 16, 2026":
+          - generic "October 16, 2026": "16"
+        - gridcell "October 17, 2026":
+          - generic "October 17, 2026": "17"
+      - row "October 18, 2026 October 19, 2026 October 20, 2026 October 21, 2026 October 22, 2026 October 23, 2026 October 24, 2026":
+        - gridcell "October 18, 2026":
+          - generic "October 18, 2026": "18"
+        - gridcell "October 19, 2026":
+          - generic "October 19, 2026": "19"
+        - gridcell "October 20, 2026":
+          - generic "October 20, 2026": "20"
+        - gridcell "October 21, 2026":
+          - generic "October 21, 2026": "21"
+        - gridcell "October 22, 2026":
+          - generic "October 22, 2026": "22"
+        - gridcell "October 23, 2026":
+          - generic "October 23, 2026": "23"
+        - gridcell "October 24, 2026":
+          - generic "October 24, 2026": "24"
+      - row "October 25, 2026 October 26, 2026 October 27, 2026 October 28, 2026 October 29, 2026 October 30, 2026 October 31, 2026":
+        - gridcell "October 25, 2026":
+          - generic "October 25, 2026": "25"
+        - gridcell "October 26, 2026":
+          - generic "October 26, 2026": "26"
+        - gridcell "October 27, 2026":
+          - generic "October 27, 2026": "27"
+        - gridcell "October 28, 2026":
+          - generic "October 28, 2026": "28"
+        - gridcell "October 29, 2026":
+          - generic "October 29, 2026": "29"
+        - gridcell "October 30, 2026":
+          - generic "October 30, 2026": "30"
+        - gridcell "October 31, 2026":
+          - generic "October 31, 2026": "31"
+      - row "November 1, 2026 November 2, 2026 November 3, 2026 November 4, 2026 November 5, 2026 November 6, 2026 November 7, 2026":
+        - gridcell "November 1, 2026":
+          - generic "November 1, 2026": "1"
+        - gridcell "November 2, 2026":
+          - generic "November 2, 2026": "2"
+        - gridcell "November 3, 2026":
+          - generic "November 3, 2026": "3"
+        - gridcell "November 4, 2026":
+          - generic "November 4, 2026": "4"
+        - gridcell "November 5, 2026":
+          - generic "November 5, 2026": "5"
+        - gridcell "November 6, 2026":
+          - generic "November 6, 2026": "6"
+        - gridcell "November 7, 2026":
+          - generic "November 7, 2026": "7"
+  - paragraph: Published
+  - paragraph: Scheduled
+  - paragraph: Failed
+  - paragraph: Rejected
+  - paragraph: In Review
+  - paragraph: To be generated
+  - paragraph: Select Timezone
+  - combobox:
+    - generic: Asia/Yakutsk
+  - paragraph:
+    - paragraph: Your calendar is empty
+    - paragraph: Let us fill your next 7 days with ready-to-publish posts.
+  - button:
+  - button "Generate 7 days of posts":
+    - text: Generate 7 days of posts
+- tooltip "Content Calendar":
+  - tooltip "Content Calendar":
+    - generic: Content Calendar

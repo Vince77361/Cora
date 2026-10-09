@@ -1,0 +1,47 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Content Library
+  - button "Remove Watermark":
+    - text: Remove Watermark
+  - tablist:
+    - tab "All" [selected]:
+      - generic: All
+    - tab "Image":
+      - generic: Image
+    - tab "Video":
+      - generic: Video
+    - tab "Carousel":
+      - generic: Carousel
+  - textbox "Search"
+  - button "Date":
+    - generic: Date
+  - combobox:
+    - generic: Tags
+  - combobox:
+    - generic: Users
+  - combobox:
+    - generic: Created From
+  - checkbox "Show archived":
+    - checkbox "Show archived"
+    - generic: Show archived
+  - button:
+  - button:
+  - button:
+  - button:
+  - paragraph: 4:5
+  - paragraph:
+    - generic: Now add a Product Ad Video to complete your set.
+  - button:
+  - button "Create Product Ad Video":
+    - text: Create Product Ad Video

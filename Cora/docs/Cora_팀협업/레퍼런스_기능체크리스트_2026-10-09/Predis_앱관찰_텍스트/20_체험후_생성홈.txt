@@ -1,0 +1,65 @@
+Browser tab: 1615424407, Title: "Predis.ai | App", URL: "https://app.predis.ai/app/ads_studio".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio
+	1 container
+		2 container root
+			3 container
+				4 image Predis logo
+				5 button
+				6 button
+					7 image
+				8 button Model Studio
+				9 button Ad Inspirations
+				10 button Content Library
+				11 button Content Calendar
+				12 button Brand & Social Accounts
+				13 button Competitor Analysis
+				14 button Analytics
+				15 button Need help?
+				16 button
+					17 image
+			18 container
+				19 container
+					20 container What do you want to create?
+						21 text What do you want to create?
+						22 tab group What do you want to create?
+							23 tab (selectable, settable, boolean) Description: Image ad, Value: 0
+							24 tab (selected, settable, boolean) Description: Video ad, Value: 1
+							25 tab (selectable, settable, boolean) Description: Carousel, Value: 0
+					26 text entry area (settable) What pain does your product solve?
+					27 button Add assets
+						28 image
+						29 text Add assets
+					30 combo box (collapsed) Value: With avatar, Secondary Actions: Expand
+						31 text With avatar
+						32 image
+					33 button Creative dials
+						34 image
+						35 text Creative dials
+						36 image
+					37 combo box (collapsed) Value: 9:16, Secondary Actions: Expand
+						38 text 9:16
+						39 image
+					40 button (disabled) Continue
+					41 container Ready to start (3)
+						42 heading Ready to start (3), Value: 2
+							43 text Ready to start (3)
+						44 container From your brand details
+						45 text Mastering Social Hooks
+						46 text From your brand details
+						47 image
+						48 text Video
+						49 button Use this: Mastering Social Hooks
+						50 container From your brand details
+						51 text Content Topic Blueprint
+						52 text From your brand details
+						53 image
+						54 text Image
+						55 button Use this: Content Topic Blueprint
+						56 container From your brand details
+						57 text Before and After Copy Polish
+						58 text From your brand details
+						59 image
+						60 text Carousel
+						61 button Use this: Before and After Copy Polish
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio

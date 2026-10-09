@@ -1,0 +1,292 @@
+- navigation:
+  - link "Predis":
+    - /url: /
+    - generic: Predis
+  - list
+- article:
+  - generic: Home
+  - generic: 
+  - generic: Ad Studio
+  - generic: 
+  - generic: Videos
+  - generic: 
+  - generic: How Many Credits Does a Video Ad Cost?
+  - generic: 
+  - generic: Videos
+  - heading "How Many Credits Does a Video Ad Cost?" [level=1]
+  - img "John"
+  - text: John
+  - generic: 
+  - text: 33 Views
+  - button "":
+    - generic: 
+  - button "":
+    - generic: 
+  - heading "How Many Credits Does a Video Ad Cost?" [level=1]: How Many Credits Does a Video Ad Cost?
+  - paragraph:
+    - strong: "Category:"
+    - text: Ad Studio > Video Ads
+  - paragraph:
+    - strong: "Target Intent / User Query:"
+    - text: How many credits does an Ad Studio video ad use, and how do I make one cheaper?
+  - paragraph:
+    - strong: "Keywords:"
+    - text: video credits, cost, how many credits, re-render 175, render final 10, credit estimate, expensive, save credits, pricing, credits used
+  - heading "Overview" [level=2]: Overview
+  - paragraph:
+    - text: "A video ad costs far more than an image ad, and almost all of it goes on one stage: generating the video clips. Ad Studio prices every action on the button before you click it, and shows a running"
+    - strong: credits used
+    - text: counter on the Studio and Mixer steps.
+  - heading "Step-by-Step Guide" [level=2]: Step-by-Step Guide
+  - list:
+    - strong: See the estimate before you commit.
+    - text: "On"
+    - emphasis: Step 2 · Timeline
+    - text: ", the action bar reads “Confirming writes the prompt pack and opens the Studio” alongside an estimate such as"
+    - strong: This will use ~937 credits
+    - text: .
+  - list:
+    - img "The timeline shows the run estimate before you confirm"
+    - listitem: The timeline shows the run estimate before you confirm
+  - list:
+    - strong: See the per-stage prices.
+    - emphasis: Step 3 · Studio
+    - text: breaks the run into three priced stages, e.g.
+    - generic: Frames 0/4 · +60 credits → Voiceovers 0/4 · +17.95 credits → Videos 0/4 · +897.5 credits
+    - text: .
+    - strong: Watch the counter.
+    - text: A
+    - strong: credits used
+    - text: pill sits at the top of the Studio and in the Mixer’s bottom bar, updating as each stage completes.
+  - list:
+    - img "Credits accumulating as the video clips render"
+    - listitem: Credits accumulating as the video clips render
+  - list:
+    - strong: Pay the last 10 at the end.
+    - text: The Mixer’s
+    - strong: Render final · 10 credits
+    - text: produces the downloadable MP4.
+    - strong: Check your balance
+    - text: on the plan card at the bottom of the expanded sidebar.
+  - heading "Feature Deep-Dive & Fine-Tuning Tips" [level=2]: Feature Deep-Dive & Fine-Tuning Tips
+  - heading "Observed prices" [level=3]: Observed prices
+  - table:
+    - rowgroup:
+      - row "Action Cost Where":
+        - cell "Action":
+          - paragraph: Action
+        - cell "Cost":
+          - paragraph: Cost
+        - cell "Where":
+          - paragraph: Where
+    - rowgroup:
+      - row "Generate frames ~15 per clip Studio, stage 1":
+        - cell "Generate frames":
+          - paragraph: Generate frames
+        - cell "~15 per clip":
+          - paragraph: ~15 per clip
+        - cell "Studio, stage 1":
+          - paragraph: Studio, stage 1
+      - row "Generate voiceovers ~2.3–4 per clip Studio, stage 2":
+        - cell "Generate voiceovers":
+          - paragraph: Generate voiceovers
+        - cell "~2.3–4 per clip":
+          - paragraph: ~2.3–4 per clip
+        - cell "Studio, stage 2":
+          - paragraph: Studio, stage 2
+      - row "Generate video clips ~115–175 per clip Studio, stage 3":
+        - cell "Generate video clips":
+          - paragraph: Generate video clips
+        - cell "~115–175 per clip":
+          - paragraph: ~115–175 per clip
+        - cell "Studio, stage 3":
+          - paragraph: Studio, stage 3
+      - row "Regenerate one frame 15 Studio, per clip":
+        - cell "Regenerate one frame":
+          - paragraph: Regenerate one frame
+        - cell "15":
+          - paragraph: "15"
+        - cell "Studio, per clip":
+          - paragraph: Studio, per clip
+      - row "Re-voice one clip 2.3–3.5 Studio, per clip":
+        - cell "Re-voice one clip":
+          - paragraph: Re-voice one clip
+        - cell "2.3–3.5":
+          - paragraph: 2.3–3.5
+        - cell "Studio, per clip":
+          - paragraph: Studio, per clip
+      - row "Re-render one video clip 115–175 Studio, per clip":
+        - cell "Re-render one video clip":
+          - paragraph: Re-render one video clip
+        - cell "115–175":
+          - paragraph: 115–175
+        - cell "Studio, per clip":
+          - paragraph: Studio, per clip
+      - row "Render final 10 Mixer":
+        - cell "Render final":
+          - paragraph: Render final
+        - cell "10":
+          - paragraph: "10"
+        - cell "Mixer":
+          - paragraph: Mixer
+  - heading "Three real runs" [level=3]: Three real runs
+  - table:
+    - rowgroup:
+      - row "Run Direction Clips Length Estimate Actual":
+        - cell "Run":
+          - paragraph: Run
+        - cell "Direction":
+          - paragraph: Direction
+        - cell "Clips":
+          - paragraph: Clips
+        - cell "Length":
+          - paragraph: Length
+        - cell "Estimate":
+          - paragraph: Estimate
+        - cell "Actual":
+          - paragraph: Actual
+    - rowgroup:
+      - row "UGC morning routine With avatar 4 33s ~937 766":
+        - cell "UGC morning routine":
+          - paragraph: UGC morning routine
+        - cell "With avatar":
+          - paragraph: With avatar
+        - cell "4":
+          - paragraph: "4"
+        - cell "33s":
+          - paragraph: 33s
+        - cell "~937":
+          - paragraph: ~937
+        - cell "766":
+          - paragraph:
+            - strong: "766"
+      - row "Faceless explainer Faceless (B-roll) 5 23s ~669 421":
+        - cell "Faceless explainer":
+          - paragraph: Faceless explainer
+        - cell "Faceless (B-roll)":
+          - paragraph: Faceless (B-roll)
+        - cell "5":
+          - paragraph: "5"
+        - cell "23s":
+          - paragraph: 23s
+        - cell "~669":
+          - paragraph: ~669
+        - cell "421":
+          - paragraph:
+            - strong: "421"
+      - row "Cinematic product film Cinematic 3 15s ~386.5 462.5":
+        - cell "Cinematic product film":
+          - paragraph: Cinematic product film
+        - cell "Cinematic":
+          - paragraph: Cinematic
+        - cell "3":
+          - paragraph: "3"
+        - cell "15s":
+          - paragraph: 15s
+        - cell "~386.5":
+          - paragraph: ~386.5
+        - cell "462.5":
+          - paragraph:
+            - strong: "462.5"
+  - paragraph:
+    - text: "The cinematic run is worth reading closely, because its stage prices were shown individually before each click:"
+    - generic: Frames 0/3 · +45 credits
+    - text: (15 each),
+    - generic: Voiceovers 0/2 · +7.5 credits
+    - text: (3.75 each — only two clips had dialogue),
+    - generic: Videos 0/3 · +375 credits
+    - text: (125 each), plus the 10-credit final render.
+  - list:
+    - strong: "Estimates are a guide, not a quote:"
+    - text: Two of our three runs came in well under the estimate; the short cinematic run came in slightly over -> Treat the Timeline number as the right order of magnitude and read the per-stage prices in the Studio for the real figures.
+    - strong: "The video stage is ~85% of the bill:"
+    - text: In the avatar run, 690 of 766 credits went on motion -> Everything before it is nearly free by comparison.
+    - strong: "Per-clip price scales with clip length:"
+    - text: A 6-second clip re-rendered for 120 credits; a longer one cost 175 -> Short clips are cheap clips.
+    - strong: "The duration slider is your real cost control:"
+    - text: It sets the clip count and clip lengths, and you pay per clip -> Dropping from 30s to 20s can take a third off the bill.
+    - strong: Faceless is cheaper than avatar
+    - text: at comparable length -> No lip-synced human to render.
+    - strong: "Silent scenes cost no voiceover:"
+    - text: A cinematic run generated
+    - strong: Voiceovers 2/2
+    - text: for
+    - strong: 3 clips
+    - text: ", because one clip was marked “No dialogue in this scene”."
+    - strong: "What’s free:"
+    - text: the brief, format recommendation, script generation, all Timeline edits, all prompt edits, all Copilot chat on Context/Timeline, and every setting in the Mixer.
+    - strong: "What costs:"
+    - text: frames, voiceovers, video clips, any per-clip regeneration, and the 10-credit final render.
+  - heading "How to spend less" [level=3]: How to spend less
+  - list:
+    - strong: Shorten the duration
+    - text: before generating. Fewer, shorter clips is the biggest lever by far.
+    - strong: Use Faceless (B-roll)
+    - text: when you don’t need a presenter.
+    - strong: Approve the frames first.
+    - text: They cost ~15 each and reveal wardrobe, set and product errors that would otherwise be baked into a 175-credit clip.
+    - strong: Listen to the voiceovers
+    - text: before buying video — a few credits to confirm the read.
+    - strong: Fix one clip, not all of them.
+    - text: Per-segment regeneration exists precisely for this.
+    - strong: Edit prompts, don’t re-roll.
+    - text: Rewriting the Image Prompt or Video prompt is free; re-rendering blind is not.
+    - strong: Finish in the Mixer.
+    - text: Captions, music, hook and outro are all free — reach for them before you reach for another render.
+  - heading "Frequently Asked Questions / Common Errors" [level=2]: Frequently Asked Questions / Common Errors
+  - list:
+    - strong: "Q:"
+    - text: How much is one video ad?
+    - strong: "A:"
+    - text: In our runs, between
+    - strong: 421 and 766 credits
+    - text: including the final render, depending on direction, length and clip count. Read the estimate on the Timeline before confirming, and the per-stage prices in the Studio before each click.
+    - strong: "Q:"
+    - text: Why did my ad cost less than the estimate?
+    - strong: "A:"
+    - text: The estimate assumes worst-case clip lengths. Our two longer runs finished well under it (937 -> 766 and 669 -> 421); the short 15-second cinematic run landed slightly over at 462.5.
+    - strong: "Q:"
+    - text: Which is cheaper, more short clips or fewer long ones?
+    - strong: "A:"
+    - text: Cost tracks total generated seconds more than clip count, but shorter clips also fail more cheaply — a bad 4-second clip costs less to redo.
+    - strong: "Q:"
+    - text: Does the final render cost extra every time?
+    - strong: "A:"
+    - text: Yes, 10 credits each time. Get the Mixer settings right first; changing them is free, re-rendering is not.
+    - strong: "Q:"
+    - text: Can I stop partway and keep what I’ve paid for?
+    - strong: "A:"
+    - text: Yes. Rendered frames, voiceovers and clips are saved with the run. Reopen it from
+    - strong: Still open
+    - text: and continue.
+    - strong: "Q:"
+    - text: Do image ads and video ads share the same credit pool?
+    - strong: "A:"
+    - text: "Yes — one balance, shown on the sidebar plan card. For scale: an image ad is around 15 credits per render, a video ad several hundred."
+  - complementary:
+    - textbox "Search..."
+    - generic: 
+    - heading "In this article" [level=4]
+    - button "How Many Credits Does a Video Ad Cost?":
+      - generic: How Many Credits Does a Video Ad Cost?
+    - button "Overview":
+      - generic: Overview
+    - button "Step-by-Step Guide":
+      - generic: Step-by-Step Guide
+    - button "Feature Deep-Dive & Fine-Tuning Tips":
+      - generic: Feature Deep-Dive & Fine-Tuning Tips
+    - button "Observed prices":
+      - generic: Observed prices
+    - button "Three real runs":
+      - generic: Three real runs
+    - button "How to spend less":
+      - generic: How to spend less
+    - button "Frequently Asked Questions / Common Errors":
+      - generic: Frequently Asked Questions / Common Errors
+  - heading "Predis" [level=3]
+  - heading "Powered by Desku.io" [level=5]
+  - paragraph: The perfect Customer Support portal for your queries, resolve in no time, and get the best assistance.
+  - paragraph:
+    - text: Powered by
+    - link "Desku AI Knowledgebase":
+      - /url: https://desku.io

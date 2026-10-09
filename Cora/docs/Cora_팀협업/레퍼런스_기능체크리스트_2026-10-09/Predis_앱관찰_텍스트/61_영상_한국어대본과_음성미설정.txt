@@ -1,0 +1,78 @@
+URL: https://app.predis.ai/app/ads_studio/runs/e96ec210-0cdc-4725-b0c4-17dca436e985/script
+Captured UTC: 2026-10-09T02:10:18.988Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - tablist "Run steps":
+    - tab "Context" [selected]:
+      - generic: Context
+    - tab "Timeline" [disabled]:
+      - generic: Timeline
+    - tab "Studio" [disabled]:
+      - generic: Studio
+    - tab "Mixer" [disabled]:
+      - generic: Mixer
+  - tablist "Detail level":
+    - tab "Easy":
+      - generic: Easy
+    - tab "Expert" [selected]:
+      - generic: Expert
+  - paragraph: Step 1 · Context
+  - paragraph:
+    - text: Your images
+    - generic: · 0/3
+  - button "Upload your images":
+    - generic: Upload your images
+    - generic: product shots or references · up to 3
+  - paragraph: Details
+  - text: ~10s
+  - text: 9:16
+  - text: Korean
+  - heading "Script" [level=2]
+  - generic: “
+  - generic: ”
+  - textbox "Script":
+    - /placeholder: (no script text)
+    - text: 다음 게시물 소재가 막혔나요? 무엇을 써야 할지 막막할 때는, 백지 앞에서 너무 오래 고민하지 마세요. 복잡한 아이디어는 잠시 내려놓고, 가장 기본적인 구조에 집중하는 것이 좋습니다. 거창한 기획 대신, 지금 바로 대상과 사례, 다음 행동부터 적어보세요. 이 세 가지만 노트에 명확하게 정리해도, 전달하고 싶은 핵심 메시지가 한결 뚜렷해지고 글쓰기가 훨씬 수월해집니다. 지금 바로 시작해 보세요.
+  - paragraph: Voice
+  - combobox:
+    - generic: no voices configured
+  - button "Play sample" [disabled]:
+    - generic: ▶
+    - generic: Play sample
+  - generic: How do we pronounce your brand?
+  - generic: Cora 기능 관찰용 →
+  - textbox "How do we pronounce your brand?":
+    - /placeholder: Type it the way it sounds…
+  - paragraph: Spell it the way it sounds. Break it into chunks with hyphens. e.g. Hermès → Air-mez · UP Marketing → up-marketing
+  - button "Continue to Timeline →":
+    - generic: Continue to Timeline →
+  - complementary "Copilot":
+    - generic: Copilot
+    - generic: Step 1 · Context
+    - generic: Waiting on you
+    - button "Close":
+      - generic: Close
+    - generic: "기능 검수용 한국어 세로 영상. 가상 브랜드 Cora 기능 관찰용. 10초 안의 짧은 교육 영상, 두 장면만. 첫 장면: 빈 메모장과 펜, 내레이션 “다음 게시물 소재가 막혔나요?” 두 번째 장면: 대상, 사례, 다음 행동이라는 세 줄의 메모, 내레이션 “대상과 사례, 다음 행동부터 적어보세요.” 차분한 짙은 청색 #214e64과 흰색, 인물·제품·고객 후기·통계·성장 보장 없이. 실제 게시하지 않는다."
+    - paragraph: 소재 고민을 간단한 세 줄 메모 작성법으로 해결하는 차분한 교육 영상 초안을 작성했습니다. 화면의 대본을 확인해 보시고, 원하시는 부분을 수정하거나 다음 단계로 넘어가 클립으로 분할해 보세요.
+    - generic: Script rewritten
+    - generic: → Confirm the script when it reads right.
+    - button "Looks good → set up the ad":
+      - generic: Looks good → set up the ad
+    - generic: Want to tweak a detail? Edit it directly on the right →
+    - textbox "Copilot":
+      - /placeholder: Ask for a change…
+    - button "Send" [disabled]:
+      - generic: Send
+    - paragraph: AI can make mistakes. Please verify responses.

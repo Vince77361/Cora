@@ -1,0 +1,26 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis" [active]:
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Link your accounts to start using Competitor Analysis
+  - paragraph: Competitor Analysis needs Facebook and Instagram API access. Grant access to all your Facebook pages to enable it.
+  - paragraph: Facebook Page
+  - button "Link now":
+    - generic: Link now
+  - paragraph: Instagram - Business or Creator Account
+  - paragraph: Must be connected through a Facebook page for competitor analysis to work
+  - generic: Facebook connection required
+  - button "Link now":
+    - generic: Link now
+- tooltip "Competitor Analysis":
+  - tooltip "Competitor Analysis":
+    - generic: Competitor Analysis

@@ -1,0 +1,106 @@
+- navigation:
+  - link "Predis":
+    - /url: /
+    - generic: Predis
+  - list
+- article:
+  - generic: Home
+  - generic: 
+  - generic: Ad Studio
+  - generic: 
+  - generic: Ad Studio know how
+  - generic: 
+  - generic: Ad Studio
+  - heading "Ad Studio know how" [level=1]
+  - img "John"
+  - text: John
+  - generic: 
+  - text: Sep 15, 2026
+  - generic: 
+  - text: 20 Views
+  - button "":
+    - generic: 
+  - button "":
+    - generic: 
+  - paragraph:
+    - strong: "Category:"
+    - text: Ad Studio
+  - paragraph:
+    - strong: "Target Intent / User Query:"
+    - text: Ad Studio looks different. Where did Cast & voice go? Why is only one clip editor showing? Where is the aspect ratio setting now?
+  - paragraph:
+    - strong: "Keywords:"
+    - text: Ad Studio UX, Setup step, brief chips, aspect ratio chip, creative direction, creative dials, add assets, Timeline, timing ribbon, Studio, Cast and voice removed, Expert mode, Editing panel, review image prompt, voiceover prompt, video prompt
+  - heading "Overview" [level=2]
+  - paragraph: Ad Studio’s three working steps have been reorganised. The controls are the same set of controls — they have moved to where they are actually used, and Expert mode no longer stacks every editor on the page at once.
+  - paragraph: This article describes the current layout. If you have used Ad Studio before, or are reading an older guide, the biggest surprises are that the per-run selectors now live inside the brief box as chips, and that Cast & voice has been removed from the Studio step.
+  - heading "Step-by-Step Guide" [level=2]
+  - list:
+    - listitem: "Step 1 · Setup. All the per-run selectors now sit inside the brief box as chips: aspect ratio, creative direction, creative dials and add assets, with Continue alongside them. You set the brief and everything about the run in one place instead of hunting across the page."
+    - listitem: Set the video aspect ratio here. For video, aspect ratio has moved back from step 2 to step 1, so it is chosen before anything is written.
+    - listitem: Set the duration. The duration slider has not moved — it stays where it was.
+    - listitem: "Step 2 · Timeline. In Expert mode you now edit one clip at a time: the clip you have picked on the timing ribbon. Previously every clip’s editor stacked down the page."
+    - listitem: For a carousel, work through the stacked slides. Carousel Sequence deliberately keeps all slides stacked, because a carousel is read as a set.
+    - listitem: Step 3 · Studio. Cast & voice has been removed from this step — casting is handled earlier in the run, not here.
+    - listitem: In Expert mode, only the stage you have selected is shown — Frames, Voiceovers or Videos. The controls live in a collapsible Editing panel.
+    - listitem: Open the Editing panel from the tile you want to work on, using its Review image prompt, Review voiceover or Review video prompt button. Each tile opens its own panel rather than everything being open at once.
+    - listitem: Play voiceover tiles directly. In Expert mode voiceover tiles are no longer dimmed and can be played.
+  - heading "Feature Deep-Dive & Fine-Tuning Tips" [level=2]
+  - list:
+    - strong: Chips in the brief box
+    - text: — Aspect ratio, creative direction, creative dials and add assets are now chips attached to the brief rather than separate panels. Set them before you click Continue — they describe the run you are about to start.
+    - strong: Video aspect ratio moved forward
+    - text: — It used to be on step 2 and is now on step 1 with the other per-run settings. If you are following an older walkthrough that tells you to set it on the Timeline step, that instruction is out of date.
+    - strong: One clip at a time in Expert
+    - text: — Pick the clip on the timing ribbon, then edit it. This keeps a long ad from turning into an unreadable wall of editors, at the cost of one extra click per clip.
+    - strong: Carousel is the exception
+    - text: — Carousel Sequence still stacks all slides, because slide-to-slide flow is the thing you are editing.
+    - strong: Cast & voice is gone from Studio
+    - text: — If you are looking for it on step 3, it is not there any more. Casting happens earlier in the run.
+    - strong: Motion-graphics scenes are split properly
+    - text: — Motion-graphics scenes are now split across their two real stages rather than being forced into a single one, so what you see in the Studio matches what is actually generated.
+    - strong: Playable voiceover tiles
+    - text: — Voiceover tiles are undimmed and playable in Expert mode, so you can hear the read before paying to render video from it.
+  - heading "Frequently Asked Questions / Common Errors" [level=2]
+  - paragraph:
+    - strong: "Q: Where has Cast & voice gone?"
+  - paragraph: "A: It has been removed from Step 3 · Studio. Casting is handled earlier in the run."
+  - paragraph:
+    - strong: "Q: Where do I set the aspect ratio for a video now?"
+  - paragraph: "A: On Step 1 · Setup, as a chip in the brief box. It moved back from step 2."
+  - paragraph:
+    - strong: "Q: Why can I only see one clip editor?"
+  - paragraph: "A: That is intended. In Expert mode on the Timeline, you edit the clip selected on the timing ribbon. Pick a different clip to edit that one."
+  - paragraph:
+    - strong: "Q: My carousel still shows every slide at once. Is that a bug?"
+  - paragraph: "A: No. Carousel Sequence keeps all slides stacked on purpose."
+  - paragraph:
+    - strong: "Q: How do I open the prompt controls in the Studio?"
+  - paragraph: "A: Use the per-tile Review image prompt, Review voiceover or Review video prompt button. It opens the collapsible Editing panel for that tile."
+  - paragraph:
+    - strong: "Q: Has the duration slider moved?"
+  - paragraph: "A: No. The duration slider stays where it was."
+  - paragraph:
+    - strong: "Q: Do the existing Ad Studio guides still apply?"
+  - paragraph: "A: The concepts do, but the step-by-step screens in guides written before this update describe the older layout. This article takes precedence where they disagree."
+  - paragraph:
+    - emphasis: Still need help? Email [EMAIL_REDACTED] and include your account email and a link to the post.
+  - complementary:
+    - textbox "Search..."
+    - generic: 
+    - heading "In this article" [level=4]
+    - button "Overview":
+      - generic: Overview
+    - button "Step-by-Step Guide":
+      - generic: Step-by-Step Guide
+    - button "Feature Deep-Dive & Fine-Tuning Tips":
+      - generic: Feature Deep-Dive & Fine-Tuning Tips
+    - button "Frequently Asked Questions / Common Errors":
+      - generic: Frequently Asked Questions / Common Errors
+  - heading "Predis" [level=3]
+  - heading "Powered by Desku.io" [level=5]
+  - paragraph: The perfect Customer Support portal for your queries, resolve in no time, and get the best assistance.
+  - paragraph:
+    - text: Powered by
+    - link "Desku AI Knowledgebase":
+      - /url: https://desku.io

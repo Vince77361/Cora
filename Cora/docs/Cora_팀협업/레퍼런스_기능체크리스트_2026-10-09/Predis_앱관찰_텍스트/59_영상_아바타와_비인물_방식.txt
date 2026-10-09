@@ -1,0 +1,91 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - group "What do you want to create?":
+    - generic: What do you want to create?
+    - tablist "What do you want to create?":
+      - tab "Image ad":
+        - generic: Image ad
+      - tab "Video ad" [selected]:
+        - generic: Video ad
+      - tab "Carousel":
+        - generic: Carousel
+  - textbox "What pain does your product solve?":
+    - /placeholder: e.g. Describe the hook, scenes, pacing, or style of your video.
+  - button "Add assets":
+    - generic: Add assets
+  - combobox [expanded] [active]:
+    - generic: With avatar
+  - button "Creative dials":
+    - generic: Creative dials
+  - combobox:
+    - generic: 9:16
+  - button "Continue" [disabled]:
+    - generic: Continue
+  - generic: Format
+  - combobox:
+    - generic: Auto
+  - generic: Archetype
+  - combobox:
+    - generic: Auto
+  - generic: Hook
+  - combobox:
+    - generic: Auto
+  - generic: Tone
+  - combobox:
+    - generic: Auto
+  - region "Ready to start (3)":
+    - heading "Ready to start (3)" [level=2]
+    - img "From your latest run":
+    - paragraph: 게시물 소재 선택 3문답
+    - paragraph: From your latest run
+    - generic: Image
+    - 'button "Use this: 게시물 소재 선택 3문답"':
+      - generic: Use this
+    - img "From your latest run":
+    - paragraph: 실제 댓글로 콘텐츠 만들기
+    - paragraph: From your latest run
+    - generic: Carousel
+    - 'button "Use this: 실제 댓글로 콘텐츠 만들기"':
+      - generic: Use this
+    - img "From your brand details":
+    - paragraph: SNS 첫 장 수정 연습
+    - paragraph: From your brand details
+    - generic: Video
+    - 'button "Use this: SNS 첫 장 수정 연습"':
+      - generic: Use this
+  - heading "Still open (1)" [level=2]
+  - button "See all runs":
+    - generic: See all runs
+  - 'button "한국어 교육용 인스타그램 캐러셀 5장을 만든다. 브랜드: Cora 기능 관찰용. 대상: 게시물 소재를 고르기 어려운 초보 SNS 운영자. 주제: 다음 게시물 소재를 고르는 3가지 … Carousel · Oct 9 · 10:53 Done 3 of 3 3 of 3 · Export it and post Export Archive"':
+    - paragraph: "한국어 교육용 인스타그램 캐러셀 5장을 만든다. 브랜드: Cora 기능 관찰용. 대상: 게시물 소재를 고르기 어려운 초보 SNS 운영자. 주제: 다음 게시물 소재를 고르는 3가지 …"
+    - paragraph: Carousel · Oct 9 · 10:53
+    - generic: Done
+    - img "3 of 3"
+    - generic: 3 of 3
+    - generic: ·
+    - generic: Export it and post
+    - button "Export":
+      - generic: Export
+    - button "Archive":
+      - generic: Archive
+- tooltip "With avatar Faceless (B-roll) Cinematic":
+  - option "With avatar" [selected]:
+    - generic: With avatar
+  - option "Faceless (B-roll)":
+    - generic: Faceless (B-roll)
+  - option "Cinematic":
+    - generic: Cinematic
+- tooltip "Creative direction":
+  - tooltip "Creative direction":
+    - generic: Creative direction

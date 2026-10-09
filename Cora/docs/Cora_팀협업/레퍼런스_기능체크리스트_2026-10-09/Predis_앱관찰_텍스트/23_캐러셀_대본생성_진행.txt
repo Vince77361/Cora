@@ -1,0 +1,74 @@
+Browser tab: 1615424407, Title: "Predis.ai | App", URL: "https://app.predis.ai/app/ads_studio/runs/e9c5d991-0529-49f7-bc9b-97ab291eef86/script".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio/runs/e9c5d991-0529-49f7-bc9b-97ab291eef86/script
+	1 container
+		2 container root
+			3 container
+				4 image Predis logo
+				5 button
+				6 button
+					7 image
+				8 button Model Studio
+				9 button Ad Inspirations
+				10 button Content Library
+				11 button Content Calendar
+				12 button Brand & Social Accounts
+				13 button Competitor Analysis
+				14 button Analytics
+				15 button Need help?
+				16 button
+					17 image
+			18 container
+				19 container
+					20 container
+						21 tab group Run steps
+							22 tab (selected, settable, boolean) Description: Cards, Value: 1
+							23 tab (selectable, disabled, settable, boolean) Description: Sequence, Value: 0
+							24 tab (selectable, disabled, settable, boolean) Description: Carousel, Value: 0
+						25 tab group Detail level
+							26 tab (selected, settable, boolean) Description: Easy, Value: 1
+Easy
+							27 tab (selectable, settable, boolean) Description: Expert, Value: 0
+Expert
+					28 text Step 1 · Cards
+					29 text Step-by-step how-to Illustration / vector 4:5 Korean
+					30 container
+						31 text 🔒  Format is locked for this run. Copilot can rewrite the copy, but changing the format needs a new run.
+					32 text 5 cards 66 words ✓ longest card 14 words Reference images
+					33 button Add images
+					34 text CARD 1 8 words
+					35 text entry area (settable) Description: Card copy, Value: 다음 게시물, 무엇부터 정할까?
+소재를 고르는 3가지 질문
+					36 text CARD 2 12 words
+					37 text entry area (settable) Description: Card copy, Value: 1. 누구의 어떤 문제를 풀 것인가?
+실제 댓글과 질문에서 반복되는 고민을 찾으세요.
+					38 text CARD 3 14 words
+					39 text entry area (settable) Description: Card copy, Value: 2. 무엇을 보여줄 수 있는가?
+직접 해본 과정, 비교, 실수처럼 근거 있는 사례를 고르세요.
+					40 text CARD 4 14 words
+					41 text entry area (settable) Description: Card copy, Value: 3. 읽은 사람이 무엇을 하길 원하는가?
+저장, 질문, 시도 중 하나를 다음 행동으로 정하세요.
+					42 text CARD 5 8 words
+					43 text entry area (settable) Description: Card copy, Value: 대상, 사례, 다음 행동을 한 줄로 써보세요.
+시작하기
+					44 container
+						45 text STEP 1 DONE Confirm to build the slides. You can also confirm or edit from the chat.
+						46 button Regenerate
+							47 image
+							48 text Regenerate
+						49 button Confirm cards →
+					50 text Use the chat on the left to confirm, regenerate, or change anything.
+					51 container Copilot
+						52 container
+							53 text Copilot Step 1 · Cards Waiting on you
+							54 button Close
+						55 text 한국어 교육용 인스타그램 캐러셀 5장을 만든다. 브랜드: Cora 기능 관찰용. 대상: 게시물 소재를 고르기 어려운 초보 SNS 운영자. 주제: 다음 게시물 소재를 고르는 3가지 질문. 1장: 다음 게시물, 무엇부터 정할까? 2장: 누구의 어떤 문제를 풀 것인가? 실제 댓글·질문에서 반복되는 고민을 찾는다. 3장: 무엇을 보여줄 수 있는가? 직접 해본 과정·비교·실수처럼 근거 있는 사례를 고른다. 4장: 읽은 사람이 무엇을 하길 원하는가? 저장·질문·시도 중 하나를 정한다. 5장: 대상·사례·다음 행동을 한 줄로 써보세요. 차분하고 구체적인 말투, 브랜드 색 #214e64, 읽기 쉬운 한국어 큰 글자. 조회수·성장·매출 보장이나 존재하지 않는 통계는 쓰지 않는다. 이 요청은 기능 관찰용이며 실제 광고 집행이나 게시를 하지 않는다.
+						56 text 초보 SNS 운영자가 다음 게시물 소재를 바로 정리할 수 있도록 핵심 질문 3가지를 명확하게 짚어주는 실용적인 구성으로 초안을 작성했습니다. 화면에서 각 카드의 문구를 확인하시고, 수정이 필요하면 말씀해주시거나 다음 단계로 넘어가 슬라이드로 분할해 보세요.
+						57 text Script rewritten
+						58 button Looks good → Step 2
+						59 text Want to tweak a detail? Edit it directly on the right →
+						60 container
+							61 text entry area (settable) Copilot
+							62 button (disabled) Send
+							63 text AI can make mistakes. Please verify responses.
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio/runs/e9c5d991-0529-49f7-bc9b-97ab291eef86/script

@@ -1,0 +1,98 @@
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- paragraph: Pricing & Account
+- tablist:
+  - tab [selected]:
+    - generic: Billing Plan
+  - tab:
+    - generic: Team & Brands
+  - tab:
+    - generic: REST API
+  - tab:
+    - generic: SDK
+  - tab:
+    - generic: Connected apps
+- paragraph: Billing plan
+- paragraph: Manage your plan, payment methods and billing history.
+- paragraph: Current plan
+- paragraph: Rise Plan
+- generic: Free trial
+- paragraph: Trial expires on
+- paragraph: 12 Oct 2026 10:50
+- paragraph: Billing cycle
+- paragraph: Monthly
+- button:
+  - generic: Upgrade plan
+- button:
+  - generic: Billing history
+- button:
+  - generic: Cancel plan
+- button:
+- paragraph: Usage summary
+- paragraph: AI Credits
+- paragraph: "0"
+- paragraph: / 800
+- paragraph: used
+- progressbar:
+  - progressbar
+- paragraph: Resets Oct 12
+- paragraph: Brands
+- paragraph: "1"
+- paragraph: / 4
+- progressbar:
+  - progressbar
+- paragraph: 1 of 4 brands created
+- paragraph: No channels connected
+- paragraph: Connect Instagram, Facebook, LinkedIn and more.
+- paragraph: Auto posting inactive
+- paragraph: Turn on autoposting to publish daily.
+- paragraph: No competitors added
+- paragraph: Add competitor brands to track their performance.
+- paragraph: Credit history
+- paragraph: All credits used and earned
+- button:
+  - generic: Download history
+- table:
+  - rowgroup:
+    - row:
+      - columnheader:
+        - paragraph: Feature
+      - columnheader:
+        - paragraph: Brand
+      - columnheader:
+        - paragraph: Used by
+      - columnheader:
+        - paragraph: Credit
+      - columnheader:
+        - paragraph: Date & Time
+  - rowgroup:
+    - row:
+      - cell:
+        - paragraph: Credit Adjustment
+      - cell:
+        - paragraph: —
+      - cell:
+        - paragraph: —
+      - cell:
+        - paragraph: "+800"
+      - cell:
+        - paragraph: Oct 9, 2026, 01:50 AM
+- dialog:
+  - button "close":
+  - heading "You still have 3 days to explore Predis.ai for free. Sure you want to leave?" [level=2]
+  - paragraph: Your brand kit and saved settings will be removed
+  - paragraph: Any scheduled posts will be canceled
+  - paragraph: You won't be able to restart your trial once canceled
+  - button "Cancel Anyway":
+    - generic: Cancel Anyway
+  - button "Keep my plan":
+    - generic: Keep my plan

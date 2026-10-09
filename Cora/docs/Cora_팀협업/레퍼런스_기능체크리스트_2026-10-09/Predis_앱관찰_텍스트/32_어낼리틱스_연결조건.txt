@@ -1,0 +1,30 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics" [active]:
+- button "Need help?":
+- button:
+- main:
+  - heading "Good Morning, BRHYU 👋" [level=1]
+  - paragraph: Track your social media progress here.
+  - button "Product updates 10":
+    - button "Product updates":
+      - generic: Product updates
+    - generic: "10"
+  - paragraph: Set your goal
+  - paragraph: Link a social account to use this feature.
+  - button "Link Instagram":
+    - generic: Link Instagram
+  - button "Link Facebook":
+    - generic: Link Facebook
+  - button "Link Linkedln":
+    - generic: Link Linkedln
+- tooltip "Analytics":
+  - tooltip "Analytics":
+    - generic: Analytics

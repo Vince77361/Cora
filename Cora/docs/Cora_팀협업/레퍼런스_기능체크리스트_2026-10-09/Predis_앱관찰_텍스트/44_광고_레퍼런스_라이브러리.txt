@@ -1,0 +1,383 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations" [active]:
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - heading "What do you want to make today?" [level=1]
+  - paragraph: Pick the job. We apply your brand and hand you a finished draft.
+  - paragraph: Showing ideas for Creators & coaches, based on your workspace.
+  - combobox:
+    - generic: Content creator / Coach
+  - paragraph: Jump to a job
+  - button "Teach one thing" [pressed]:
+    - generic: Teach one thing
+    - generic: "67"
+  - button "Student results":
+    - generic: Student results
+    - generic: "70"
+  - button "Program offer":
+    - generic: Program offer
+    - generic: "53"
+  - button "Live announcement":
+    - generic: Live announcement
+    - generic: "30"
+  - paragraph: Teach one thing
+  - generic: 67 ideas
+  - button "View all":
+    - generic: View all
+  - paragraph: One idea, one minute. Your bread and butter.
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 14s
+  - paragraph: Educational Course Roadmap Explanation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 10s
+  - paragraph: Educational Study Tip Animation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Animated Study Tip Presentation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Content Strategy Advice Discussion
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Productivity Advice from a Person
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Motivational Advice in a Vehicle
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 13s
+  - paragraph: Educational Talk on Active Listening
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Person Speaking Into Microphone
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Sales Consulting Service Explanation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Coaching Client Acquisition Strategy
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 4:5
+  - paragraph: Online Doctorate No Dissertation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 1:1
+  - paragraph: Online Course Creation Advice
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 9:16
+  - paragraph: Personal Training Certification Program
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 4:5
+  - paragraph: Elevate daily brain training
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Teach one thing
+  - generic: 1:1
+  - paragraph: Leadership Bootcamp Lead Management
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - button "Scroll right":
+  - paragraph: Student results
+  - generic: 70 ideas
+  - button "View all":
+    - generic: View all
+  - paragraph: What happened to someone who actually did the work.
+  - generic: Student results
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Coaching Program Promotion on Ride
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Student Testimonial Coaching Center
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 14s
+  - paragraph: Educational Facility Parent Testimonial Video
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Person Reviewing Trial Class
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 15s
+  - paragraph: Career Growth and Confidence Advice
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 13s
+  - paragraph: Online Class Testimonial
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Person Reviewing Educational Course
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 13s
+  - paragraph: Parent Reviews Student Tracking Dashboard
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 14s
+  - paragraph: Parent Reviewing Educational Workbook
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: "Testimonial: Person Holding Signs"
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Career Guidance Seminar Presentation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 13s
+  - paragraph: "Product Showcase: Person Reviewing App"
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: Wealth Building Mindset Advice
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 16s
+  - paragraph: "Personal Development: Defining True Confidence"
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Student results
+  - generic: 9:16
+  - generic: 11s
+  - paragraph: Coaching Service Introduction
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - button "Scroll right":
+  - paragraph: Program offer
+  - generic: 53 ideas
+  - button "View all":
+    - generic: View all
+  - paragraph: Cart open, cart closing, early bird. With a deadline.
+  - generic: Program offer
+  - generic: 4:5
+  - paragraph: Free Nutrition Certification Course
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Growth School AI Workshop
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 4:5
+  - paragraph: Free nutrition certification course
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Free AI Tools Workshop
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Free Online Tutoring Offer
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Online Learning Game Discount
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Kinetic Education Free Tutoring Offer
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 9:16
+  - paragraph: AI Workshop for Solo Founders
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 4:5
+  - paragraph: Free Nutrition Coaching Course
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Tony Robbins AI Advantage Summit
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Train the trainer course preview
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 9:16
+  - paragraph: University of Southampton Scholarship Offer
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 9:16
+  - paragraph: Mindvalley Life Coach Certification
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 1:1
+  - paragraph: Certified Master in Agentic AI
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Program offer
+  - generic: 9:16
+  - paragraph: Free ChatGPT AI Workshop
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - button "Scroll right":
+  - paragraph: Live announcement
+  - generic: 30 ideas
+  - button "View all":
+    - generic: View all
+  - paragraph: A webinar, an AMA, a call. Get people in the room.
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Tony Robbins AI Advantage Summit
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Primrose Schools book club
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Funding for fitness coaches
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 9:16
+  - paragraph: University of Bristol degree program
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 4:5
+  - paragraph: Professionalize Your Coaching Business
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 9:16
+  - paragraph: Computer Science Degree Program
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 2:3
+  - paragraph: College Admission Strategies Workshop
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 4:5
+  - paragraph: CS50 Degree Credit Course
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Workplace Happiness Coach Certification
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Coaching Program Opportunity
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: Cybersecurity training for beginners
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 1:1
+  - paragraph: BS in Cybersecurity Degree
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 4:5
+  - paragraph: MAPC Crash Course Orientation
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 3:4
+  - paragraph: UI/UX Design Mentorship
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - generic: Live announcement
+  - generic: 4:5
+  - paragraph: Life Coaching and Motivation Seminar
+  - button "Recreate this ad":
+    - generic: Recreate this ad
+  - button "Scroll right":
+- tooltip "Ad Inspirations":
+  - tooltip "Ad Inspirations":
+    - generic: Ad Inspirations

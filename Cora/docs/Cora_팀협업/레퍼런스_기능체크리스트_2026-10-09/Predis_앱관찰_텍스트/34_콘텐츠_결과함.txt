@@ -1,0 +1,54 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library" [active]:
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Content Library
+  - button "Remove Watermark":
+    - text: Remove Watermark
+  - tablist:
+    - tab "All" [selected]:
+      - generic: All
+    - tab "Image":
+      - generic: Image
+    - tab "Video":
+      - generic: Video
+    - tab "Carousel":
+      - generic: Carousel
+  - textbox "Search"
+  - button "Date":
+    - generic: Date
+  - combobox:
+    - generic: Tags
+  - combobox:
+    - generic: Users
+  - combobox:
+    - generic: Created From
+  - checkbox "Show archived":
+    - checkbox "Show archived"
+    - generic: Show archived
+  - region "Type one line. Get a video ad.":
+    - text: Ad Studio
+    - heading "Type one line. Get a video ad." [level=2]:
+      - generic: Type one line.
+      - generic: Get a video ad.
+    - paragraph: Ad Studio writes the script, cuts the timeline and renders the video while this batch finishes.
+    - button "Make a video ad":
+      - text: Make a video ad
+    - button "Pause":
+    - button "Hide the Ad Studio teaser":
+  - heading "Nothing to show here. Try changing the filters, or Create a new post" [level=6]:
+    - text: Nothing to show here. Try changing the filters, or
+    - link "Create a new post":
+      - /url: /app/content_library
+- tooltip "Content Library":
+  - tooltip "Content Library":
+    - generic: Content Library

@@ -1,0 +1,50 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Brand & Social Accounts
+  - tablist:
+    - tab "Social Platforms":
+      - generic: Social Platforms
+    - tab "Brand Details":
+      - generic: Brand Details
+    - tab "Integrations" [active] [selected]:
+      - generic: Integrations
+    - tab "Exports":
+      - generic: Exports
+  - paragraph: Integrations
+  - paragraph: Connect your online store and link your products.
+  - img "Used by 20,000+"
+  - paragraph: Used by 20,000+
+  - paragraph: Shopify and WooCommerce store owners
+  - img "Rated 4.7 / 5 on G2"
+  - paragraph: Rated 4.7 / 5 on G2
+  - paragraph: by 3000 businesses
+  - img "Verified by"
+  - paragraph: Verified by
+  - paragraph: Shopify, WooCommerce, and Squarespace
+  - paragraph: Shopify
+  - button "Connect"
+  - paragraph: Wix
+  - button "Connect"
+  - paragraph: Squarespace
+  - button "Connect"
+  - paragraph: WooCommerce
+  - button "Connect"
+  - separator:
+    - generic: or
+  - paragraph: Other e-commerce platforms
+  - generic: Download Sample
+  - button "Upload files":
+    - generic: Click to upload
+    - generic: or drag and drop
+    - paragraph: Upload any e-commerce store's product CSV to create posts from it.

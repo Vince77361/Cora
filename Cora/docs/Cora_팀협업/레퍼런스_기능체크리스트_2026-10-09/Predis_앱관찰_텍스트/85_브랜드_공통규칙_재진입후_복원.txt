@@ -1,0 +1,134 @@
+URL: https://app.predis.ai/app/workspace
+Captured UTC: 2026-10-09T02:31:47.818Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Brand & Social Accounts
+  - tablist:
+    - tab "Social Platforms":
+      - generic: Social Platforms
+    - tab "Brand Details" [active] [selected]:
+      - generic: Brand Details
+    - tab "Integrations":
+      - generic: Integrations
+    - tab "Exports":
+      - generic: Exports
+  - tab "Business identity" [selected]:
+    - generic: Business identity
+  - tab "Your pitch":
+    - generic: Your pitch
+  - tab "Style":
+    - generic: Style
+  - tab "Content settings":
+    - generic: Content settings
+  - heading "Business Details" [level=2]
+  - button "Fetch details from website":
+    - generic: Fetch details from website
+  - text: Brand/Business Name
+  - generic: "*"
+  - textbox "Enter the social handle to show in your creatives.": Cora 기능 관찰용
+  - heading "Digital presence" [level=3]
+  - generic: Brand website
+  - textbox "Enter the website to show in your creatives."
+  - generic: Brand Social Handle
+  - textbox "Enter the social handle to show in your creatives."
+  - generic: Brand hashtags
+  - textbox "Enter brand hashtags separated by spaces."
+  - heading "Your pitch" [level=2]
+  - paragraph: What you sell, who you sell to, and how you talk about it. Every ad starts here.
+  - button "What this product is what you sell and what it does, in plain terms 한국어 SNS 콘텐츠 운영을 공부하는 가상의 교육 브랜드다. SNS 운영을 시작하는 소규모 팀과 크리에이터에게 게시물의 주제, 첫 장, 캡션을 정하고 수정하는 과정을 구체적인 예시로 설명한다. 실험용 브랜드이며 실제 고객, 매출, 서비스 성능과 성장 효과는 확인되지 않았다. 153/6000" [expanded]:
+    - paragraph: What this product is
+    - paragraph: what you sell and what it does, in plain terms
+    - region "What this product is what you sell and what it does, in plain terms":
+      - textbox "Describe what your product is and what it does. This anchors every ad.": 한국어 SNS 콘텐츠 운영을 공부하는 가상의 교육 브랜드다. SNS 운영을 시작하는 소규모 팀과 크리에이터에게 게시물의 주제, 첫 장, 캡션을 정하고 수정하는 과정을 구체적인 예시로 설명한다. 실험용 브랜드이며 실제 고객, 매출, 서비스 성능과 성장 효과는 확인되지 않았다.
+      - generic: 153/6000
+  - button "Features what it can do":
+    - paragraph: Features
+    - paragraph: what it can do
+  - button "Target market where your buyers are":
+    - paragraph: Target market
+    - paragraph: where your buyers are
+  - button "Offer facts trial and pricing rules every script must honor":
+    - paragraph: Offer facts
+    - paragraph: trial and pricing rules every script must honor
+  - button "Personas who the ads cast":
+    - paragraph: Personas
+    - paragraph: who the ads cast
+  - button "Feature to persona mapping which feature speaks to which persona":
+    - paragraph: Feature to persona mapping
+    - paragraph: which feature speaks to which persona
+  - button "Product accuracy the do and don't rules":
+    - paragraph: Product accuracy
+    - paragraph: the do and don't rules
+  - button "Enemies tools, costs and grinds the product replaces":
+    - paragraph: Enemies
+    - paragraph: tools, costs and grinds the product replaces
+  - button "Positioning the angle only you can claim":
+    - paragraph: Positioning
+    - paragraph: the angle only you can claim
+  - 'button "Brand example lines hooks, agitates, pivots, closes: the voice to match"':
+    - paragraph: Brand example lines
+    - paragraph: "hooks, agitates, pivots, closes: the voice to match"
+  - button "Competitors context only, never named in your ads":
+    - paragraph: Competitors
+    - paragraph: context only, never named in your ads
+  - paragraph: Style
+  - paragraph: Brand and business details help us create posts that fit you.
+  - alert:
+    - generic: Autoposting uses your brand colors once you set at least 3. With fewer than 3, AI picks the colors.
+  - paragraph: Brand Colors
+  - button "Add new palette":
+    - generic: Add new palette
+  - radio [checked]:
+    - radio [checked]
+  - button:
+  - separator
+  - heading "Logo" [level=3]
+  - paragraph: Logo for dark background
+  - button "Choose File":
+    - generic: Choose File
+  - paragraph: no file chosen
+  - paragraph: Logo for light background
+  - button "Choose File":
+    - generic: Choose File
+  - paragraph: no file chosen
+  - paragraph: Not all templates adapt well to brand colors. A creative template can lose its look when colors or fonts change.
+  - heading "Content settings" [level=2]
+  - generic: Tonality of Communication
+  - combobox:
+    - generic: Select tonality
+  - heading "Rules for every ad" [level=3]
+  - paragraph: Guidance applied to every ad you generate. Saved automatically.
+  - button "기능 관찰용 가상 브랜드다. 조회수·매출·성장 보장이나 확인되지 않은 고객 사례와 통계를 쓰지 않는다.":
+    - generic: 기능 관찰용 가상 브랜드다. 조회수·매출·성장 보장이나 확인되지 않은 고객 사례와 통계를 쓰지 않는다.
+    - button "Remove tag":
+  - textbox "Rules for every ad":
+    - /placeholder: Add a rule, e.g. "Always end with our logo"
+  - button "Add rule" [disabled]:
+    - generic: Add rule
+  - generic: Select Timezone
+  - combobox:
+    - generic: Asia/Pyongyang
+  - generic: Brand Ethnicity
+  - combobox:
+    - generic: Select Ethnicity
+  - heading "AI Media" [level=3]
+  - heading "Extra footage (b-roll)" [level=4]
+  - paragraph: Short clips of your product or work, which we weave into your video ads. Clips save automatically.
+  - button "Upload files":
+    - generic: Click to upload
+    - generic: or drag and drop
+    - paragraph: MP4 · 16:9, 9:16, 4:5, and 1:1 supported
+  - button "Save Changes" [disabled]:
+    - generic: Save Changes

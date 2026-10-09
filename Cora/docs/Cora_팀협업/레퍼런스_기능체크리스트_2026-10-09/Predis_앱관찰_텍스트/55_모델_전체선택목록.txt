@@ -1,0 +1,356 @@
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- heading [level=1]: Model Studio
+- paragraph: Any model, any output
+- textbox:
+  - /placeholder: Search prompts and models
+- paragraph: Start with a model
+- paragraph: Nothing generated yet. Pick one to load it into the composer, then describe what you want.
+- button:
+  - generic: Video
+  - generic: Seedance 2.5
+  - generic: ByteDance's flagship. Cinematic motion with native audio.
+  - text: Use this
+- button:
+  - generic: Video
+  - generic: Gemini Omni Flash 1.1
+  - generic: Google's fast one. Video with sound from a prompt, or edit a clip you have.
+  - text: Use this
+- button:
+  - generic: Image
+  - generic: Nano Banana Pro
+  - generic: Sharp stills up to 4K, and it will follow fourteen references.
+  - text: Use this
+- button:
+  - generic: Video
+  - generic: MiniMax H3
+  - generic: 2K video with unusually stable motion. Quick turnarounds.
+  - text: Use this
+- button:
+  - generic: Seedance 2.5
+  - generic: Video
+- button:
+- generic: Describe what to generate. Reference an attachment as [Image1], [Video1] or [Audio1].
+- textbox
+- button [disabled]:
+  - generic: Generate
+  - generic: 150 cr
+- textbox "Search models" [active]
+- button "All"
+- button "Image"
+- button "Video"
+- generic: GOOGLE
+- 'button "Nano Banana 2.1 Image · 1K/2K/4K · up to 14 image refs Relative cost: 1 of 4"':
+  - generic "Google":
+  - generic: Nano Banana 2.1
+  - generic: Image · 1K/2K/4K · up to 14 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Nano Banana 2 Image · 1K/2K/4K · up to 14 image refs Relative cost: 3 of 4"':
+  - generic "Google":
+  - generic: Nano Banana 2
+  - generic: Image · 1K/2K/4K · up to 14 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "Nano Banana Pro Image · 1K/2K/4K · up to 14 image refs Relative cost: 4 of 4"':
+  - generic "Google":
+  - generic: Nano Banana Pro
+  - generic: Image · 1K/2K/4K · up to 14 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Gemini Omni Flash 1.1 Video · 360p/720p/1080p/4k · up to 1 video, 10 image refs Relative cost: 2 of 4"':
+  - generic "Google":
+  - generic: Gemini Omni Flash 1.1
+  - generic: Video · 360p/720p/1080p/4k · up to 1 video, 10 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Veo 3.1 Fast Video · 720p/1080p/4K · 4/6/8s · up to 3 image refs Relative cost: 2 of 4"':
+  - generic "Google":
+  - generic: Veo 3.1 Fast
+  - generic: Video · 720p/1080p/4K · 4/6/8s · up to 3 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Veo 3.1 Video · 720p/1080p/4K · 4/6/8s · up to 3 image refs Relative cost: 4 of 4"':
+  - generic "Google":
+  - generic: Veo 3.1
+  - generic: Video · 720p/1080p/4K · 4/6/8s · up to 3 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: BYTEDANCE
+- 'button "Seedream 4.5 Image · up to 10 image refs Relative cost: 2 of 4"':
+  - generic "ByteDance":
+  - generic: Seedream 4.5
+  - generic: Image · up to 10 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Seedream 5 Lite Image · up to 10 image refs Relative cost: 2 of 4"':
+  - generic "ByteDance":
+  - generic: Seedream 5 Lite
+  - generic: Image · up to 10 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Seedream 5 Pro Image · 1K/2K Relative cost: 4 of 4"':
+  - generic "ByteDance":
+  - generic: Seedream 5 Pro
+  - generic: Image · 1K/2K
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Seedance 1.5 Pro Video · 480p/720p/1080p · 4–12s · up to 2 image refs Relative cost: 1 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 1.5 Pro
+  - generic: Video · 480p/720p/1080p · 4–12s · up to 2 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Seedance 1 Lite Video · 480p/720p · 2–12s · up to 1 image refs Relative cost: 1 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 1 Lite
+  - generic: Video · 480p/720p · 2–12s · up to 1 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "DreamActor M2.0 Video · up to 1 image, 1 video refs Relative cost: 1 of 4"':
+  - generic "ByteDance":
+  - generic: DreamActor M2.0
+  - generic: Video · up to 1 image, 1 video refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Seedance 1 Pro Video · 480p/720p/1080p · 2–12s · up to 2 image refs Relative cost: 1 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 1 Pro
+  - generic: Video · 480p/720p/1080p · 2–12s · up to 2 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Seedance 2.0 Fast Video · 480p/720p · 4–15s · up to 9 image, 3 video, 3 audio refs Relative cost: 2 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 2.0 Fast
+  - generic: Video · 480p/720p · 4–15s · up to 9 image, 3 video, 3 audio refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Seedance 2.0 Video · 480p/720p/1080p/4K · 4–15s · up to 9 image, 3 video, 3 audio refs Relative cost: 3 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 2.0
+  - generic: Video · 480p/720p/1080p/4K · 4–15s · up to 9 image, 3 video, 3 audio refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "Seedance 2.5 Video · 480p/720p/1080p · 4–30s · up to 30 image, 10 video, 10 audio refs · Draft mode Relative cost: 4 of 4"':
+  - generic "ByteDance":
+  - generic: Seedance 2.5
+  - generic: Video · 480p/720p/1080p · 4–30s · up to 30 image, 10 video, 10 audio refs · Draft mode
+  - 'generic "Relative cost: 4 of 4"':
+- generic: KUAISHOU
+- 'button "Kling 2.1 Video · 5/10s · up to 2 image refs Relative cost: 1 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 2.1
+  - generic: Video · 5/10s · up to 2 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Kling 2.5 Turbo Pro Video · 5/10s · up to 1 image refs Relative cost: 2 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 2.5 Turbo Pro
+  - generic: Video · 5/10s · up to 1 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Kling O3 Pro Video · 3–15s · up to 5 image refs Relative cost: 3 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling O3 Pro
+  - generic: Video · 3–15s · up to 5 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "Kling 2.6 Pro Video · 5/10s · up to 1 image refs Relative cost: 3 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 2.6 Pro
+  - generic: Video · 5/10s · up to 1 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "Kling 3 Omni Video · 3–15s · up to 7 image, 1 video refs Relative cost: 3 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 3 Omni
+  - generic: Video · 3–15s · up to 7 image, 1 video refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "Kling 3 Standard Video · 5–10s · up to 2 image refs Relative cost: 4 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 3 Standard
+  - generic: Video · 5–10s · up to 2 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Kling 3 Pro Video · 5–10s · up to 2 image refs Relative cost: 4 of 4"':
+  - generic "Kuaishou":
+  - generic: Kling 3 Pro
+  - generic: Video · 5–10s · up to 2 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: MINIMAX
+- 'button "MiniMax H3 Max Video · 480p/768p · 5–15s · up to 2 image refs Relative cost: 2 of 4"':
+  - generic "MiniMax":
+  - generic: MiniMax H3 Max
+  - generic: Video · 480p/768p · 5–15s · up to 2 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "MiniMax H3 Video · 5–15s · up to 9 image, 3 video, 3 audio refs Relative cost: 3 of 4"':
+  - generic "MiniMax":
+  - generic: MiniMax H3
+  - generic: Video · 5–15s · up to 9 image, 3 video, 3 audio refs
+  - 'generic "Relative cost: 3 of 4"':
+- generic: ALIBABA
+- 'button "Qwen Image 3 Image · 1K/2K Relative cost: 2 of 4"':
+  - generic "Alibaba":
+  - generic: Qwen Image 3
+  - generic: Image · 1K/2K
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Wan 2.2 Fast Video · 480p/720p · 5–10s · up to 1 image refs Relative cost: 1 of 4"':
+  - generic "Alibaba":
+  - generic: Wan 2.2 Fast
+  - generic: Video · 480p/720p · 5–10s · up to 1 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Wan 2.5 i2v Video · 480p/720p/1080p · 5/10s · up to 1 image, 1 audio refs Relative cost: 2 of 4"':
+  - generic "Alibaba":
+  - generic: Wan 2.5 i2v
+  - generic: Video · 480p/720p/1080p · 5/10s · up to 1 image, 1 audio refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Wan 2.7 VideoEdit Video · 720p/1080p · 2–10s · up to 1 video, 1 image refs Relative cost: 2 of 4"':
+  - generic "Alibaba":
+  - generic: Wan 2.7 VideoEdit
+  - generic: Video · 720p/1080p · 2–10s · up to 1 video, 1 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "Wan 2.7 Video · 720p/1080p · 2–15s · up to 2 image refs Relative cost: 3 of 4"':
+  - generic "Alibaba":
+  - generic: Wan 2.7
+  - generic: Video · 720p/1080p · 2–15s · up to 2 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- generic: LIGHTRICKS
+- 'button "LTX-2.3 Fast Video · 1080p/1440p/4K · 6/8/10/12/14/16/18/20s · up to 2 image refs Relative cost: 1 of 4"':
+  - generic "Lightricks":
+  - generic: LTX-2.3 Fast
+  - generic: Video · 1080p/1440p/4K · 6/8/10/12/14/16/18/20s · up to 2 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "LTX-2.3 Pro Video · 1080p/1440p/4K · 6/8/10s · up to 2 image refs Relative cost: 2 of 4"':
+  - generic "Lightricks":
+  - generic: LTX-2.3 Pro
+  - generic: Video · 1080p/1440p/4K · 6/8/10s · up to 2 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "LTX 2.5 Fast Video · 720p/1080p/1440p/4K · 6/8/10/12/14/16/18/20s · up to 2 image refs Relative cost: 4 of 4"':
+  - generic "Lightricks":
+  - generic: LTX 2.5 Fast
+  - generic: Video · 720p/1080p/1440p/4K · 6/8/10/12/14/16/18/20s · up to 2 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "LTX 2.5 Pro Video · 720p/1080p · 6/8/10s · up to 2 image refs Relative cost: 4 of 4"':
+  - generic "Lightricks":
+  - generic: LTX 2.5 Pro
+  - generic: Video · 720p/1080p · 6/8/10s · up to 2 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: BLACK FOREST
+- 'button "FLUX.1 [schnell] Image Relative cost: 1 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX.1 [schnell]
+  - generic: Image
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "FLUX.2 [pro] Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs Relative cost: 1 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX.2 [pro]
+  - generic: Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "FLUX.1 [dev] Image · up to 1 image refs Relative cost: 1 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX.1 [dev]
+  - generic: Image · up to 1 image refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "FLUX 1.1 [pro] Image · up to 1 image refs Relative cost: 2 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX 1.1 [pro]
+  - generic: Image · up to 1 image refs
+  - 'generic "Relative cost: 2 of 4"':
+- 'button "FLUX 3 Image Image · 768px/1K/1.5K/2K/4K · up to 10 image refs Relative cost: 3 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX 3 Image
+  - generic: Image · 768px/1K/1.5K/2K/4K · up to 10 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "FLUX 1.1 [pro] Ultra Image · up to 1 image refs Relative cost: 4 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX 1.1 [pro] Ultra
+  - generic: Image · up to 1 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "FLUX.2 [flex] Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs Relative cost: 4 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX.2 [flex]
+  - generic: Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "FLUX.2 [max] Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs Relative cost: 4 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX.2 [max]
+  - generic: Image · 0.5 MP/1 MP/2 MP/4 MP · up to 10 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "FLUX 3 Video · 720p/1080p · 5–20s · up to 2 image refs Relative cost: 4 of 4"':
+  - generic "Black Forest":
+  - generic: FLUX 3
+  - generic: Video · 720p/1080p · 5–20s · up to 2 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: VIDU
+- 'button "Vidu Q3 Video · 360p/540p/720p/1080p · 4–8s · up to 4 image refs Relative cost: 3 of 4"':
+  - generic "Vidu":
+  - generic: Vidu Q3
+  - generic: Video · 360p/540p/720p/1080p · 4–8s · up to 4 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- generic: RUNWAY
+- 'button "Runway Aleph 2 Video · up to 1 video, 4 image refs Relative cost: 4 of 4"':
+  - generic "Runway":
+  - generic: Runway Aleph 2
+  - generic: Video · up to 1 video, 4 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: XAI
+- 'button "Grok Imagine Image 2.0 Image · 1K/2K · up to 3 image refs Relative cost: 4 of 4"':
+  - generic "xAI":
+  - generic: Grok Imagine Image 2.0
+  - generic: Image · 1K/2K · up to 3 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Grok Video Extension Video · +2–10s · up to 1 video refs Relative cost: 1 of 4"':
+  - generic "xAI":
+  - generic: Grok Video Extension
+  - generic: Video · +2–10s · up to 1 video refs
+  - 'generic "Relative cost: 1 of 4"':
+- 'button "Grok Imagine Video 1.5 Video · 480p/720p/1080p · 1–15s · up to 7 image refs Relative cost: 3 of 4"':
+  - generic "xAI":
+  - generic: Grok Imagine Video 1.5
+  - generic: Video · 480p/720p/1080p · 1–15s · up to 7 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- generic: OPENAI
+- 'button "GPT Image 2 Image · 1K/2K/4K · up to 5 image refs Relative cost: 3 of 4"':
+  - generic "OpenAI":
+  - generic: GPT Image 2
+  - generic: Image · 1K/2K/4K · up to 5 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "GPT Image 2.5 Sunburst Image · 1K/2K/4K · up to 5 image refs Relative cost: 3 of 4"':
+  - generic "OpenAI":
+  - generic: GPT Image 2.5 Sunburst
+  - generic: Image · 1K/2K/4K · up to 5 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- 'button "GPT Image 2.5 Flare Image · 1K/2K/4K · up to 5 image refs Relative cost: 3 of 4"':
+  - generic "OpenAI":
+  - generic: GPT Image 2.5 Flare
+  - generic: Image · 1K/2K/4K · up to 5 image refs
+  - 'generic "Relative cost: 3 of 4"':
+- generic: IDEOGRAM
+- 'button "Ideogram 4.5 Image · up to 5 image refs Relative cost: 4 of 4"':
+  - generic "Ideogram":
+  - generic: Ideogram 4.5
+  - generic: Image · up to 5 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Ideogram 4.5 Precise Edit Image · up to 5 image refs Relative cost: 4 of 4"':
+  - generic "Ideogram":
+  - generic: Ideogram 4.5 Precise Edit
+  - generic: Image · up to 5 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- 'button "Ideogram v3 Quality Image · up to 3 image refs Relative cost: 4 of 4"':
+  - generic "Ideogram":
+  - generic: Ideogram v3 Quality
+  - generic: Image · up to 3 image refs
+  - 'generic "Relative cost: 4 of 4"':
+- generic: KREA
+- 'button "Krea 2 Turbo Image · 1K/2K Relative cost: 1 of 4"':
+  - generic "Krea":
+  - generic: Krea 2 Turbo
+  - generic: Image · 1K/2K
+  - 'generic "Relative cost: 1 of 4"':
+- generic: MICROSOFT
+- 'button "MAI-Image-2.5 Image Relative cost: 3 of 4"':
+  - generic "Microsoft":
+  - generic: MAI-Image-2.5
+  - generic: Image
+  - 'generic "Relative cost: 3 of 4"':
+- generic: RECRAFT
+- 'button "Recraft V3 Image Relative cost: 2 of 4"':
+  - generic "Recraft":
+  - generic: Recraft V3
+  - generic: Image
+  - 'generic "Relative cost: 2 of 4"':
+- generic: PRUNAAI
+- 'button "p-image Image Relative cost: 1 of 4"':
+  - generic "PrunaAI":
+  - generic: p-image
+  - generic: Image
+  - 'generic "Relative cost: 1 of 4"':

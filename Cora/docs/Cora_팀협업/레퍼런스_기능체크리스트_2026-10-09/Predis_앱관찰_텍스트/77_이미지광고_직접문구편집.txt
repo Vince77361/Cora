@@ -1,0 +1,71 @@
+URL: https://app.predis.ai/app/ads_studio/runs/81c60358-8b44-44d3-a4e4-93080aee48d0/script
+Captured UTC: 2026-10-09T02:18:35.322Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - tablist "Run steps":
+    - tab "Concept" [selected]:
+      - generic: Concept
+    - tab "Image" [disabled]:
+      - generic: Image
+  - tablist "Detail level":
+    - tab "Easy":
+      - generic: Easy
+    - tab "Expert" [selected]:
+      - generic: Expert
+  - paragraph: Step 1 · Concept
+  - heading "Review the concept" [level=1]
+  - paragraph: Edit any field inline; changes autosave. Confirm to generate the image.
+  - generic: Reference images
+  - generic: product shots, logo, or style refs · up to 3, optional
+  - button "Add images":
+    - generic: Add images
+  - generic: 4:5
+  - generic: Korean
+  - generic: Headline
+  - textbox "Headline": 다음 게시물 소재, 세 줄로 정리하세요
+  - generic: Subhead
+  - textbox "Subhead": 대상 · 사례 · 다음 행동을 한 줄로 정리하세요
+  - generic: Call to Action
+  - textbox "Call to Action" [active]: 세 줄 적어보기
+  - generic: Visual concept
+  - textbox "Visual concept": A minimal, premium editorial composition for a 4:5 portrait frame, built on a rich deep blue (#214E64) background field. A crisp, clean white notepad rests in the lower half of the frame, grounded by subtle directional lighting that creates realistic depth and soft drop shadows. Dominating the upper frame is the bold white headline '다음 게시물, 무엇을 만들까?' set in heavy, tight typography. Positioned below it, resting on the white notepad, is the subhead '대상 · 사례 · 다음 행동을 한 줄로 정리하세요' printed cleanly in the deep blue accent color. The layout is intentionally sparse with strong hierarchy. No customer reviews, no stats, no growth charts, no CTA buttons, and no brand wordmark.
+  - generic: Concept
+  - generic: Confirm to generate the image. You can also confirm or rework from the chat.
+  - text: This will use ~15 credits
+  - generic: ⓘ
+  - button "Regenerate":
+    - generic: Regenerate
+  - button "Confirm & generate image →":
+    - generic: Confirm & generate image →
+  - paragraph: Use the chat on the left to confirm, rework, or change anything.
+  - complementary "Copilot":
+    - generic: Copilot
+    - generic: Step 1 · Concept
+    - generic: Waiting on you
+    - button "Close":
+      - generic: Close
+    - generic: "기능 검수용 가상 교육 브랜드 Cora. 한국어 인스타그램 이미지 광고 한 장. 제목은 “다음 게시물, 무엇을 만들까?” 부제는 “대상 · 사례 · 다음 행동을 한 줄로 정리하세요”. 짙은 청색 #214e64와 흰색, 간결한 타이포그래피와 메모장. 고객 후기, 통계, 성장이나 매출 보장, 실제 계정명은 넣지 않는다. 실제 광고 게시와 집행은 하지 않는다."
+    - paragraph: 짙은 청색 배경과 깔끔한 메모장 오브제를 활용해 핵심 메시지가 돋보이도록 첫 브리프를 작성했습니다. 문구나 시각 요소를 수정하시거나, 마음에 드시면 바로 이미지 생성 단계로 넘어가실 수 있습니다.
+    - generic: Script rewritten
+    - button "Looks good → generate image":
+      - generic: Looks good → generate image
+    - button "Rework concept":
+      - generic: Rework concept
+    - generic: Edit concept fields directly on the right →
+    - textbox "Copilot":
+      - /placeholder: Ask for a change…
+    - button "Send" [disabled]:
+      - generic: Send
+    - paragraph: AI can make mistakes. Please verify responses.

@@ -1,0 +1,131 @@
+URL: https://app.predis.ai/app/ads_studio
+Captured UTC: 2026-10-09T02:17:19.621Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - button "Change input":
+    - generic: Change input
+  - heading "How should this image look?" [level=1]
+  - paragraph: Pick the ad format that fits your message and we'll design the image in that shape. You can change it anytime.
+  - paragraph: "“기능 검수용 가상 교육 브랜드 Cora. 한국어 인스타그램 이미지 광고 한 장. 제목은 “다음 게시물, 무엇을 만들까?” 부제는 “대상 · 사례 · 다음 행동을 한 줄로 정리하세요”. 짙은 청색 #214e64와 흰색, 간결한 타이포그래피와 메모장. 고객 후기, 통계, 성장이나 매출 보장, 실제 계정명은 넣지 않는다. 실제 광고 게시와 집행은 하지 않는다.”"
+  - paragraph: "✨ Recommended: Listicle / checklist"
+  - button "Recommended Listicle / checklist Numbered points or a checklist as the layout.":
+    - paragraph: Recommended
+    - paragraph: Listicle / checklist
+    - paragraph: Numbered points or a checklist as the layout.
+  - button "Bold statement One high-contrast line of copy carries the ad.":
+    - paragraph: Bold statement
+    - paragraph: One high-contrast line of copy carries the ad.
+  - button "Product hero Clean isolated shot, product design and packaging as the star.":
+    - paragraph: Product hero
+    - paragraph: Clean isolated shot, product design and packaging as the star.
+  - button [expanded] [active]:
+    - paragraph: Explore more formats
+    - paragraph: every style, grouped
+    - region "Explore more formats every style, grouped":
+      - paragraph: Show the product
+      - button "In-context / lifestyle Product actively used or displayed in its real environment.":
+        - paragraph: In-context / lifestyle
+        - paragraph: Product actively used or displayed in its real environment.
+      - button "Flat lay / knolling Top-down arrangement of product with related props or kit contents.":
+        - paragraph: Flat lay / knolling
+        - paragraph: Top-down arrangement of product with related props or kit contents.
+      - button "Macro / detail Extreme close-up on texture, material, or craftsmanship.":
+        - paragraph: Macro / detail
+        - paragraph: Extreme close-up on texture, material, or craftsmanship.
+      - button "Exploded / anatomical Components separated in space to show build quality or contents.":
+        - paragraph: Exploded / anatomical
+        - paragraph: Components separated in space to show build quality or contents.
+      - button "Scale reference Product beside a familiar object to convey size.":
+        - paragraph: Scale reference
+        - paragraph: Product beside a familiar object to convey size.
+      - button "Product range Multiple SKUs, shades, or flavors in a single frame.":
+        - paragraph: Product range
+        - paragraph: Multiple SKUs, shades, or flavors in a single frame.
+      - paragraph: Prove it works
+      - button "Testimonial — stylish Designed, brand-styled testimonial card with polish.":
+        - paragraph: Testimonial — stylish
+        - paragraph: Designed, brand-styled testimonial card with polish.
+      - button "Testimonial — real Looks like a real Google / Facebook / G2 / Trustpilot review.":
+        - paragraph: Testimonial — real
+        - paragraph: Looks like a real Google / Facebook / G2 / Trustpilot review.
+      - button "Press / PR quote Publication quote paired with its logo and the product.":
+        - paragraph: Press / PR quote
+        - paragraph: Publication quote paired with its logo and the product.
+      - button "Trust badges Certifications, guarantees, awards as the focal content.":
+        - paragraph: Trust badges
+        - paragraph: Certifications, guarantees, awards as the focal content.
+      - button "Big stat One bold metric as the entire hero.":
+        - paragraph: Big stat
+        - paragraph: One bold metric as the entire hero.
+      - button "Product screenshot The product's own screen, captured as proof that it exists and works.":
+        - paragraph: Product screenshot
+        - paragraph: The product's own screen, captured as proof that it exists and works.
+      - paragraph: Make the case
+      - button "Us vs. them Side-by-side against a generic or named alternative.":
+        - paragraph: Us vs. them
+        - paragraph: Side-by-side against a generic or named alternative.
+      - button "Before / after Two-panel transformation showing tangible results.":
+        - paragraph: Before / after
+        - paragraph: Two-panel transformation showing tangible results.
+      - button "Problem vs. solution Pain point on one side, the fix on the other.":
+        - paragraph: Problem vs. solution
+        - paragraph: Pain point on one side, the fix on the other.
+      - button "Feature callout Annotated hero with pointers to key benefits.":
+        - paragraph: Feature callout
+        - paragraph: Annotated hero with pointers to key benefits.
+      - button "Feature matrix Checkmark grid comparing features vs. alternatives.":
+        - paragraph: Feature matrix
+        - paragraph: Checkmark grid comparing features vs. alternatives.
+      - button "Cost breakdown Price-per-day or value math proving affordability.":
+        - paragraph: Cost breakdown
+        - paragraph: Price-per-day or value math proving affordability.
+      - paragraph: Teach / tell
+      - button "Infographic Process or how-it-works diagram.":
+        - paragraph: Infographic
+        - paragraph: Process or how-it-works diagram.
+      - button "FAQ / myth vs. fact Objection-handling card — the myth and the fact side by side.":
+        - paragraph: FAQ / myth vs. fact
+        - paragraph: Objection-handling card — the myth and the fact side by side.
+      - button "Meme Culturally recognized template adapted to the brand's angle.":
+        - paragraph: Meme
+        - paragraph: Culturally recognized template adapted to the brand's angle.
+      - paragraph: Drive action
+      - button "Promo / sale Discount percentage or offer as the hero.":
+        - paragraph: Promo / sale
+        - paragraph: Discount percentage or offer as the hero.
+      - button "Urgency / countdown Scarcity or a deadline drives the frame.":
+        - paragraph: Urgency / countdown
+        - paragraph: Scarcity or a deadline drives the frame.
+      - button "Bundle offer Grouped items with a savings angle.":
+        - paragraph: Bundle offer
+        - paragraph: Grouped items with a savings angle.
+      - button "Freebie / bonus Free gift or bonus item callout.":
+        - paragraph: Freebie / bonus
+        - paragraph: Free gift or bonus item callout.
+      - paragraph: Talent-led
+      - button "UGC-style Candid, customer-shot feel; blends into the organic feed.":
+        - paragraph: UGC-style
+        - paragraph: Candid, customer-shot feel; blends into the organic feed.
+      - button "Founder / team Personal, trust-building portrait with the product.":
+        - paragraph: Founder / team
+        - paragraph: Personal, trust-building portrait with the product.
+      - button "Influencer / creator Recognized creator posing with the product.":
+        - paragraph: Influencer / creator
+        - paragraph: Recognized creator posing with the product.
+      - button "Model / aspirational High-production lifestyle person embodying the brand.":
+        - paragraph: Model / aspirational
+        - paragraph: High-production lifestyle person embodying the brand.
+  - button "Make the image":
+    - generic: Make the image

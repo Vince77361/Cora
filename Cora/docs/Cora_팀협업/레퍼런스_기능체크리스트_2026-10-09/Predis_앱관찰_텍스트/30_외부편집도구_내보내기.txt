@@ -1,0 +1,75 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Brand & Social Accounts
+  - tablist:
+    - tab "Social Platforms":
+      - generic: Social Platforms
+    - tab "Brand Details":
+      - generic: Brand Details
+    - tab "Integrations":
+      - generic: Integrations
+    - tab "Exports" [active] [selected]:
+      - generic: Exports
+  - paragraph: Exports
+  - paragraph: View, download, and reuse all the posts you've created.
+  - table:
+    - rowgroup:
+      - row "Description Dimension Status":
+        - columnheader "Description":
+          - paragraph: Description
+        - columnheader "Dimension":
+          - paragraph: Dimension
+        - columnheader "Status":
+          - paragraph: Status
+    - rowgroup:
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell
+      - row:
+        - cell
+        - cell
+        - cell

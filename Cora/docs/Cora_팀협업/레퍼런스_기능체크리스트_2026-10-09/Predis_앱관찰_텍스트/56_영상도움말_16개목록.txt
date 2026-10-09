@@ -1,0 +1,182 @@
+- navigation:
+  - link "Predis":
+    - /url: /
+    - generic: Predis
+  - list
+- generic: Home
+- generic: 
+- generic: Ad Studio
+- generic: 
+- generic: Videos
+- generic: 
+- heading "Videos" [level=1]
+- generic: 
+- text: 16 Articles
+- generic: 
+- text: Last updated Aug 2026
+- textbox "Search for articles..."
+- generic: 
+- list
+- heading "All Articles" [level=4]
+- 'heading "Create a Video Ad in Ad Studio: The Complete Guide" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "25"
+- 'heading "Creative Direction Explained: With Avatar, Faceless (B-roll) and Cinematic" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "17"
+- heading "Every Video Ad Format in Ad Studio, and When to Use Each" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "14"
+- 'heading "The Studio Step: Frames, Voiceovers and Video Clips" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "16"
+- 'heading "The Mixer: Captions, Audio, Hook & Outro, Elements and Motion" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "20"
+- heading "How Many Credits Does a Video Ad Cost?" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "32"
+- 'heading "The Timeline: Clips, Locations, Actions and Re-split" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "13"
+- heading "How to Write a Video Brief That Gets the Ad You Pictured" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "11"
+- heading "Choose an Avatar and a Voice for Your Video Ad" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "26"
+- heading "Use Your Own Product Shots and Footage in a Video Ad" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "26"
+- 'heading "Quick Start: Make Your First Video Ad in 8 Clicks" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "15"
+- heading "Using Copilot, and When to Switch from Easy to Expert" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "12"
+- heading "Fix a Video Ad That Came Out Wrong" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "13"
+- heading "Download, Publish and Find Your Finished Video Ad" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "14"
+- heading "Resume, Find and Manage Your Video Runs" [level=5]
+- text: Read More
+- generic: 
+- generic: 
+- text: "12"
+- 'heading "Video Ads in Ad Studio: Frequently Asked Questions" [level=5]'
+- text: Read More
+- generic: 
+- generic: 
+- text: "27"
+- complementary:
+  - heading "All Categories" [level=4]
+  - button " General ":
+    - generic: 
+    - generic: General
+    - generic: 
+  - button " UGC ":
+    - generic: 
+    - generic: UGC
+    - generic: 
+  - button " Brand Setup ":
+    - generic: 
+    - generic: Brand Setup
+    - generic: 
+  - button " Faceless & Short Ad videos ":
+    - generic: 
+    - generic: Faceless & Short Ad videos
+    - generic: 
+  - button " Image, Carousel, and Photoshoot ":
+    - generic: 
+    - generic: Image, Carousel, and Photoshoot
+    - generic: 
+  - button " Autoposting ":
+    - generic: 
+    - generic: Autoposting
+    - generic: 
+  - button " Social Media Integrations ":
+    - generic: 
+    - generic: Social Media Integrations
+    - generic: 
+  - button " Ecommerce Integrations ":
+    - generic: 
+    - generic: Ecommerce Integrations
+    - generic: 
+  - button " Account Settings ":
+    - generic: 
+    - generic: Account Settings
+    - generic: 
+  - button " Payments Related Queries ":
+    - generic: 
+    - generic: Payments Related Queries
+    - generic: 
+  - button " Ad Studio ":
+    - generic: 
+    - generic: Ad Studio
+    - generic: 
+  - button " Recurring issues ":
+    - generic: 
+    - generic: Recurring issues
+    - generic: 
+  - button " Updates ":
+    - generic: 
+    - generic: Updates
+    - generic: 
+  - button " Model Studio ":
+    - generic: 
+    - generic: Model Studio
+    - generic: 
+  - heading "Popular this month" [level=4]
+  - generic: 
+  - generic: How Many Credits Does a Video Ad Cost?
+  - generic: 
+  - generic: 
+  - generic: Choose an Avatar and a Voice for Your Video Ad
+  - generic: 
+  - generic: 
+  - generic: Use Your Own Product Shots and Footage in a Video Ad
+  - generic: 
+  - generic: 
+  - generic: "Create a Video Ad in Ad Studio: The Complete Guide"
+  - generic: 
+  - generic: 
+  - generic: "The Studio Step: Frames, Voiceovers and Video Clips"
+  - generic: 
+- contentinfo:
+  - heading "Predis" [level=3]
+  - heading "Powered by Desku.io" [level=5]
+  - paragraph: The perfect Customer Support portal for your queries, resolve in no time, and get the best assistance.
+  - paragraph:
+    - text: Powered by
+    - link "Desku AI Knowledgebase":
+      - /url: https://desku.io

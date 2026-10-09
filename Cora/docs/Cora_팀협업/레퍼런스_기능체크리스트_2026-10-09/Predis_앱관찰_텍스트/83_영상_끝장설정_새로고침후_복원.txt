@@ -1,0 +1,159 @@
+URL: https://app.predis.ai/app/ads_studio/runs/e96ec210-0cdc-4725-b0c4-17dca436e985/mix
+Captured UTC: 2026-10-09T02:26:12.338Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - tablist "Run steps":
+    - tab "Context":
+      - generic: Context
+    - tab "Timeline":
+      - generic: Timeline
+    - tab "Studio":
+      - generic: Studio
+    - tab "Mixer" [selected]:
+      - generic: Mixer
+  - tablist "Detail level":
+    - tab "Easy":
+      - generic: Easy
+    - tab "Expert" [selected]:
+      - generic: Expert
+  - button "Remove Watermark":
+    - text: Remove Watermark
+  - button "Play video":
+  - button "Mute sound":
+  - generic: 0:00 / 0:12
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - generic: ▶
+  - generic: Whole video0:10
+  - generic: Editing all 2 clips · pick one below to edit it on its own
+  - button "▶ Whole video 0:10 all 2 clips":
+    - generic: ▶
+    - generic: Whole video
+    - generic: 0:10
+    - generic: all 2 clips
+  - button "▶ hook Hook":
+    - generic: ▶ hook
+    - generic: Hook
+  - button "#1 Hook":
+    - generic: "#1"
+    - generic: Hook
+  - button "CUT 0.2s":
+    - generic: CUT
+    - generic: 0.2s
+  - button "#2 Peak":
+    - generic: "#2"
+    - generic: Peak
+  - button "Outro Outro":
+    - generic: Outro
+    - generic: Outro
+  - tablist "Mixer sections":
+    - tab "Captions":
+      - generic: Captions
+      - generic: "20"
+    - tab "Audio":
+      - generic: Audio
+    - tab "Hook & outro" [active] [selected]:
+      - generic: Hook & outro
+    - tab "Elements":
+      - generic: Elements
+    - tab "Motion":
+      - generic: Motion
+  - paragraph: Optional clips that open and close the ad. Both apply to the whole video.
+  - paragraph: Prepend a hook video
+  - paragraph: 1–2s pattern-interrupt, keeps its own audio
+  - checkbox "Prepend a hook video"
+  - button "2s":
+    - generic: 2s
+  - button "2s":
+    - generic: 2s
+  - button "2s":
+    - generic: 2s
+  - button "2s":
+    - generic: 2s
+  - button "1s":
+    - generic: 1s
+  - button "3s":
+    - generic: 3s
+  - button "More hook videos (13)":
+    - generic: More hook videos (13)
+  - paragraph: Branded outro after the last clip
+  - paragraph: 2.5s logo / CTA close
+  - checkbox "Branded outro after the last clip" [checked]
+  - button "SHOP NOW logo cta" [pressed]:
+    - generic: SHOP NOW
+    - generic: logo cta
+  - generic: Card background
+  - button "A"
+  - button
+  - button
+  - button
+  - button
+  - button
+  - button
+  - button
+  - button
+  - button
+  - button "Custom background color"
+  - textbox "CTA text": 대상 · 사례 · 다음 행동 세 줄로 적어보세요
+  - generic: Press Enter for a new line, or leave a blank line for extra space.
+  - generic: "Logo to CTA gap: 44px"
+  - 'group "Logo to CTA gap: 44px"':
+    - slider
+  - button "Reset":
+    - generic: Reset
+  - generic: "Gap between CTA lines: 0px"
+  - 'group "Gap between CTA lines: 0px"':
+    - slider
+  - button "Reset":
+    - generic: Reset
+  - button "CTA text style Montserrat (geometric) · 0px":
+    - paragraph: CTA text style
+    - paragraph: Montserrat (geometric) · 0px
+  - generic: Changes save automatically.
+  - generic "Credit usage":
+    - generic: "166"
+    - generic: credits used
+  - button "Add caption":
+    - generic: Add caption
+  - button "Publish":
+    - generic: Publish
+  - button "Download MP4 · 10 credits":
+    - generic: Download MP4 · 10 credits
+  - complementary "Copilot":
+    - generic: Copilot
+    - generic: Step 4 · Mixer
+    - generic: Waiting on you
+    - button "Close":
+      - generic: Close
+    - generic: "기능 검수용 한국어 세로 영상. 가상 브랜드 Cora 기능 관찰용. 10초 안의 짧은 교육 영상, 두 장면만. 첫 장면: 빈 메모장과 펜, 내레이션 “다음 게시물 소재가 막혔나요?” 두 번째 장면: 대상, 사례, 다음 행동이라는 세 줄의 메모, 내레이션 “대상과 사례, 다음 행동부터 적어보세요.” 차분한 짙은 청색 #214e64과 흰색, 인물·제품·고객 후기·통계·성장 보장 없이. 실제 게시하지 않는다."
+    - paragraph: 소재 고민을 간단한 세 줄 메모 작성법으로 해결하는 차분한 교육 영상 초안을 작성했습니다. 화면의 대본을 확인해 보시고, 원하시는 부분을 수정하거나 다음 단계로 넘어가 클립으로 분할해 보세요.
+    - generic: Script rewritten
+    - generic: → Auto-tuned for you. Download when it looks right.
+    - button "Bigger Subtitles(cc)":
+      - generic: Bigger Subtitles(cc)
+    - button "Turn off the music":
+      - generic: Turn off the music
+    - button "Download MP4 · 10 credits":
+      - generic: Download MP4 · 10 credits
+    - button "Caption & hashtags":
+      - generic: Caption & hashtags
+    - generic: Or switch to Expert to fine-tune every setting →
+    - textbox "Copilot":
+      - /placeholder: Ask for a change…
+    - button "Send" [disabled]:
+      - generic: Send
+    - paragraph: AI can make mistakes. Please verify responses.
+- button "Show the suggestion":

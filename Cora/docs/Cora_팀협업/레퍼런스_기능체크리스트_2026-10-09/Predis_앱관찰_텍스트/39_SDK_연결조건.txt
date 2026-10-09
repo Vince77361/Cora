@@ -1,0 +1,64 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Pricing & Account
+  - tablist:
+    - tab "Billing Plan":
+      - generic: Billing Plan
+    - tab "Team & Brands":
+      - generic: Team & Brands
+    - tab "REST API":
+      - generic: REST API
+    - tab "SDK" [active] [selected]:
+      - generic: SDK
+    - tab "Connected apps":
+      - generic: Connected apps
+  - alert:
+    - generic: Any plan change or add-on is charged immediately, and your paid credits activate right away
+  - button "Setup SDK"
+  - checkbox "White Label":
+    - checkbox "White Label"
+    - generic: White Label
+  - tablist:
+    - tab "Pay Annually":
+      - generic: Pay Annually
+    - tab "Pay Monthly" [selected]:
+      - generic: Pay Monthly
+  - generic: SDK +
+  - generic: 24,000 credits / month
+  - paragraph: About 6000 images or 600 videos
+  - generic: $498
+  - generic: /month
+  - button "Upgrade now":
+    - generic: Upgrade now
+  - list:
+    - generic: Unlimited Brands
+    - generic: Faster Generation Speed
+    - generic: API Access
+    - link "Pricing":
+      - /url: https://predis.ai/developers/docs/predis-api/api-pricing/
+  - separator:
+    - paragraph: Add-ons
+  - list:
+    - paragraph: 400 Social Channels
+    - paragraph: ($99/month)
+    - button [disabled]:
+    - paragraph: "0"
+    - button:
+    - paragraph: Extra Credits
+    - paragraph: ($29/month)
+    - button [disabled]:
+    - paragraph: "0"
+    - button:
+    - paragraph
+  - paragraph: All prices are in USD

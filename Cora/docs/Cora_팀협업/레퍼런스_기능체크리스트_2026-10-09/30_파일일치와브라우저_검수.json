@@ -1,0 +1,656 @@
+{
+  "passed": true,
+  "referenceRows": 93,
+  "detailRows": 48,
+  "observations": 87,
+  "testRows": 32,
+  "officialArticleOccurrences": 173,
+  "uniqueTitles": 166,
+  "excelSheetCount": 18,
+  "htmlDataMatch": true,
+  "newAppTextHashMatch": true,
+  "credentialScreenshotExcluded": true,
+  "browserChecks": [
+    {
+      "case": "93항목 표시",
+      "passed": true
+    },
+    {
+      "case": "PF025→RF042/RF043 증거 검색",
+      "passed": true
+    },
+    {
+      "case": "세부48항목 표시",
+      "passed": true
+    },
+    {
+      "case": "자막 검색4항목",
+      "passed": true
+    },
+    {
+      "case": "PF025 상세·RF연결·완료시험·피드백 표시",
+      "passed": true
+    }
+  ],
+  "preserved119AndMirr35": true,
+  "preservedExistingExcelHumanFields": true,
+  "koreanReportCheckPassed": true,
+  "mirrors": [
+    "Drive 지정 outputs",
+    "Claude 원본11"
+  ],
+  "files": [
+    {
+      "path": "22_Predis_실제제작_검수표.csv",
+      "sha256": "b7c6227385524fe55eadc2346fe47beb4aac38ff0e19ea4e05291d22f4caabd4"
+    },
+    {
+      "path": "Cora_레퍼런스_기능체크리스트.xlsx",
+      "sha256": "438f706faf9a10b1dea1ca0fc298bc2587d907ea1292b8edc9df2424a2720fe8"
+    },
+    {
+      "path": "02_Noimos_도움말_전체목록.csv",
+      "sha256": "a58bcab57296add4284b8bb31ebe778aa5e5ee8412fdf6e92e2a8e66cd32d271"
+    },
+    {
+      "path": "26_Predis_공식영상_참조목록.csv",
+      "sha256": "86aa8316187e93607510027e005880a91a022b5666ae8e9d60cd17bbad63f045"
+    },
+    {
+      "path": "공개자료_수집기록.json",
+      "sha256": "16e3908e128928aae2247312dfc6c71953568cfaf5d0ed1311f3fe94b7eb2ac8"
+    },
+    {
+      "path": "14_Predis_로그인앱_관찰.csv",
+      "sha256": "c99b1b96cf4f6a0428939983382d402281341b387dec4c9272c41f5d3b5b3c26"
+    },
+    {
+      "path": "15_Predis_확인한흐름과_남은검수_한국어검사.txt",
+      "sha256": "3f23404ec8edee31050e861ac23dceb43ef563ed766800e50315af3b92971698"
+    },
+    {
+      "path": "08_가져올기능_전체표_한국어검사.txt",
+      "sha256": "f7e2dfe2e73043497bf94f3a48bbe74bd6591a015d481387f401c0581aa436fd"
+    },
+    {
+      "path": "00_읽는순서_한국어검사.txt",
+      "sha256": "88d86eec4324aea38c7d17bfed3383bb28c38febc944ff1c032b8774574cc9cc"
+    },
+    {
+      "path": "17_Blotato_n8n_연결목록.csv",
+      "sha256": "19f0da2507eaaee86f02e5fc205d1a964e185ab0861d4abcdd3eacbbcf5e9bbe"
+    },
+    {
+      "path": "공개URL.csv",
+      "sha256": "dd22f07498b503aac008d3f3ff24a7fb94bddef7d052720240e0bb11e7b18bad"
+    },
+    {
+      "path": "06_앱관찰_증거목록.csv",
+      "sha256": "66cceaf65df979b0e2f3a4301816a2e32c3201b7b1ad42a753b280f51fb1835e"
+    },
+    {
+      "path": "22_레퍼런스_기능체크리스트와_확보보완_2026-10-09_한국어검사.txt",
+      "sha256": "21d2972c61cc14c1bc7d062fdba11b60e28031a6923e8d0d645320d2d5910cdb"
+    },
+    {
+      "path": "19_Blotato_n8n_원본분석과_Cora_적용_한국어검사.txt",
+      "sha256": "e3cd4117b692b9f7ad26d0d9f2fc642cba6b1f1345887977feae535c8c84ac2b"
+    },
+    {
+      "path": "24_Predis_체험검수_검증.json",
+      "sha256": "4f360cd7f5f02e702d4dc79626554e281818b1befdaa4d45209fcaa4fd75c576"
+    },
+    {
+      "path": "01_가져올기능_체크리스트.csv",
+      "sha256": "2498235cd93209455f7d66eecf0753112dd80ab05f3b7808cec983aca7337783"
+    },
+    {
+      "path": "20_보완자료_검수_2026-10-09.json",
+      "sha256": "c41bfc3efca94fae8e725b979b31a8971e40d09a06c5f333f3eafc7ce5fd680a"
+    },
+    {
+      "path": "11_추가확인과_연결대기.csv",
+      "sha256": "b308ef8038d8554f1adc80196c16bfc7a8e2cd839d5558fb44882b76cfd741f9"
+    },
+    {
+      "path": "00_읽는순서.md",
+      "sha256": "4441d09aea5d70f584eb8477ab33899f9c5be10f441a363865f962af6bc434ca"
+    },
+    {
+      "path": "10_Noimos_실제앱_연결카탈로그.csv",
+      "sha256": "cdde0471ad94d637255cc4422fd44e9985a483176d0de05334a9a0b57648bb27"
+    },
+    {
+      "path": "25_Predis_공식도움말_확보목록.csv",
+      "sha256": "e231679a2861d81cbf422d95bebda0cf1d6e8a66f27bca076596fe6f15d7ce42"
+    },
+    {
+      "path": "07_공식자료_출처상태.csv",
+      "sha256": "5e1fe23372a5d9fcfe2931a92ebe220a37a1c2039790de80ac511e25f2c63aa6"
+    },
+    {
+      "path": "09_검색과검토_체크리스트.html",
+      "sha256": "f4a3cf879d63496e4f62d797401b5dfef27890b329cbfa88754470547077d38e"
+    },
+    {
+      "path": "15_Predis_확인한흐름과_남은검수.md",
+      "sha256": "696efacc1325f3d65e18b452e778f50cf93996451b443b4c8637b91bee1fe371"
+    },
+    {
+      "path": "19_Blotato_n8n_원본분석과_Cora_적용.md",
+      "sha256": "839b9f3bfccfa670fbb0461fe60f637f260cdd3063fb745c2707b485448874ff"
+    },
+    {
+      "path": "27_자료일치_검증.py",
+      "sha256": "39acbf8f88303cbdde24e573ed058f07f1d70cca1491a4d49e1d74e0965da1eb"
+    },
+    {
+      "path": "29_Predis_세부기능_검색체크리스트.html",
+      "sha256": "7391a9ef393b428c2047a122b5a8f191e8537c917e12f52847b5c4d2d9f26c44"
+    },
+    {
+      "path": "18_Blotato_n8n_정적검수.json",
+      "sha256": "52ce54b3dc5a9c6a9fbd4eec4e8d7cedb338e83d295314cb4a5306f99370941f"
+    },
+    {
+      "path": "05_Noimos_기존26_연결목록.csv",
+      "sha256": "5309366f6e925901998096d86e07dea567f4661231b25cdc273525e9d1203029"
+    },
+    {
+      "path": "08_가져올기능_전체표.md",
+      "sha256": "f02b020b6052eee9f5fb05fe7ac6961102a2070b62e4c751ead5499caa670f4b"
+    },
+    {
+      "path": "검수요약.json",
+      "sha256": "a7545fc3bb1485ef3b189f9a1f6e0b2ebed672c49c52cebbe4a335c553e8014c"
+    },
+    {
+      "path": "21_Predis_체험앱_관찰.csv",
+      "sha256": "1e3084a305a16f46acf496ea7ae2a0c26fcbf29ed031746a2626107ba11765c7"
+    },
+    {
+      "path": "23_Predis_체험검수와_Cora적용_한국어검사.txt",
+      "sha256": "c0080e8d4856487d41df203fed76606f39d7b5ae76c6612ee27e0f4612c95bb7"
+    },
+    {
+      "path": "04_Mirr_영상세부35_참조.csv",
+      "sha256": "ab98972bbe666ff194c2841fe75adda406806070f1677d5a1d0e83057422cd14"
+    },
+    {
+      "path": "16_Blotato_n8n_노드목록.csv",
+      "sha256": "43bd233c874f4c6e258e5cbda5732d8883efeb88fd06bcf839501418b805bb2b"
+    },
+    {
+      "path": "수집스크립트_기록.json",
+      "sha256": "da8b570026aa8d430e063f250d1fd94be4880fa9620c3f243a7697b8d27d993e"
+    },
+    {
+      "path": "23_Predis_체험검수와_Cora적용.md",
+      "sha256": "801b8bc3cb0654c66061ff399a22bf7f3da177f53c313a5cb42895f4d8752e08"
+    },
+    {
+      "path": "03_원본119_보존참조.csv",
+      "sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273"
+    },
+    {
+      "path": "28_Predis_세부기능_채택표.csv",
+      "sha256": "5dc358a7fa9745894843b66183fef18b2155004d91809484e2d8f73d66b8bb22"
+    },
+    {
+      "path": "12_자료와체크리스트_검수기록.json",
+      "sha256": "5b01cd72d18a47b30f9d651058885d3aa30bc5d7ba1faf6b8cacd6950e4ca09d"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/50_캐러셀_4장.txt",
+      "sha256": "ba53fdf41440b96144e62b568293428848d4973d47fe64ce55a9d56872c775e9"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/76_영상믹서_전환과_모션.txt",
+      "sha256": "4bd194f4737416f4a5bedb25410c3015fd17078f75663e5d6f3ec2e73ce5759d"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/36_체험취소_최종경고.txt",
+      "sha256": "30b1a277e852c863a3afc1f512e056e354b2046ff0cf73e7a889d7d9c5f2ad3d"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/28_이커머스_연동.txt",
+      "sha256": "e8ce52e7629305de8175ed1f4ecfeae65005243211aec28d542f8493d850e00c"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/79_영상_브랜드끝장_직접수정.txt",
+      "sha256": "81e820adc3d362686c388086a01c4f565aed41e40415e9b92742b9d038e809d9"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/78_MP4내보내기_유료업그레이드_차단.txt",
+      "sha256": "0508aa1711566b01561d89aef546c12071c6ebff68652690cc81fbdda1f73710"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/22_캐러셀_전체형식.txt",
+      "sha256": "2843c887903c3ef63c6dc18d3d6a8d4744d12360335c842b6ece95bfae6f603a"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/25_브랜드_계정설정.txt",
+      "sha256": "fe1c2a0b7ca492005a89b65b8c0f281f17c83b3273fd57bf33f5b7760f1dbcb9"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/34_콘텐츠_결과함.txt",
+      "sha256": "0089c976c04e1e4035c8f20e142db918b0de1ae13d54ce876bccf8e0ad5f5483"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/57_공식도움말_영상비용.txt",
+      "sha256": "43bdbec129773eca42e9895f85bdaec6d12ee75966affcedf2632f4c8f3e4d21"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/09_광고운영_경험선택.txt",
+      "sha256": "be0b9fcdb6804b63586b8231f9fb82e08af57f5aca71f2d3f97b79b0c2bbbc99"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/74_영상믹서_첫장과_끝장.txt",
+      "sha256": "177b1b2c88f7e7d4f66ab18117166d0b099a1ab7f8fabce59be1a4ea49cb97aa"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/21_캐러셀_형식선택.txt",
+      "sha256": "9aacf4c7838609fca0c7c1968219f8f9b4aeb749662f32d3c20345ae82ad265e"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/58_영상_크리에이티브_조정항목.txt",
+      "sha256": "6524c29bd7b09eb506897dec96c4a2b4f8d5c5542d08f4c02a4a441d9e6d83c0"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/26_브랜드_모든기획입력.txt",
+      "sha256": "2e71fac4688d74b97d2aa706fab2d02874026c762d6778c786807bbb93f5eacb"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/81_영상_끝장수정_반영.txt",
+      "sha256": "beb406548546725d0b31934c4bb41275af888546f8a3ef6d7a02967350593a28"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/71_영상_2클립완료와_모션지시.txt",
+      "sha256": "257e676b86e8751882c2bfb5ae1f364727d8dc78ca556b7b2faba09e05a0f821"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/46_캡션_이력.txt",
+      "sha256": "71177e86b659849ce77e57e6b9b76af10b7c1e329e5388d00a2cfa3fb7ed06ed"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/13_브랜드규칙_입력폼.txt",
+      "sha256": "b28f50190ea91c1bc8b601bbc7acb648b94f16cb02341d10bf3bfb69c95c1a64"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/11_카피과제_후속설정.txt",
+      "sha256": "a05a032b42f45811d75fda523ab82628cfc285f13cf8003e0c64982fedb4be67"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/45_수정캡션_새로고침후_복원.txt",
+      "sha256": "c5f6e5c1cbf113a562247a8c57114646320bc7391ab3b4fa55846269d1c80e87"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/04_성장목표_안내.txt",
+      "sha256": "da8207c681f33daa9594465c6e622b86823ab85e6157e5990a1b03991190c091"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/44_광고_레퍼런스_라이브러리.txt",
+      "sha256": "6f12b07e899730ae7acf007f6a0b016be0a4d9432e5098bf7da752092273c1a6"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/12_웹사이트또는제품URL.txt",
+      "sha256": "a47f6966dd9afda62f91ee827d646518687b0be1e937fed64ea0bb7401f7079c"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/66_영상_무음장면_직접편집.txt",
+      "sha256": "4bc347d7a6ab626bbd5483f84fbb5e0bb6a4c921922bee36e12920bf84eb3bae"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/05_제작부담_설문.txt",
+      "sha256": "e58be4983a812b437e034830d61a5dfd3b70c4468de6e2ac8a09469a3e78a3bd"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/37_팀초대_권한옵션.txt",
+      "sha256": "6de31417e56f5c5ba028cbf5ece5dc4d8fe6d9e82f4247a33051907d6999a2cb"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/19_초기설정_완료결과.txt",
+      "sha256": "9d6ac216acc85612c5b4acf5f2abfa61b45686dfca7cd1866594f0b3022ba32e"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/08_게시목표_후속설정.txt",
+      "sha256": "5bd17e2553835f6c1f361548ec13a6293b4140a46a30d056b9a077e23b0b25f4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/84_광고이미지_다운로드_유료차단.txt",
+      "sha256": "772b545c7614e9d61093fdebe5791d6d4167cee603391852615c6001d320978f"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/61_영상_한국어대본과_음성미설정.txt",
+      "sha256": "a904ab4a2a0fc7942a2b448bbe7f282f589c8efd790017b415c349a3c7aaa5e8"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/68_영상_프레임프롬프트_편집.txt",
+      "sha256": "3da0e27f95deabe432b08d75c45e6570fd1f287a2fa3ce1045ae279238d9f00f"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/03_제작목표.txt",
+      "sha256": "c6eb24bd9439d1c49738765f608f8be52f07eafa72d07448357576595eb207e4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/56_영상도움말_16개목록.txt",
+      "sha256": "008bc2f7444c3b802c92c22aec0a9bddbde40043cf14362681701db7e4026df1"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/30_외부편집도구_내보내기.txt",
+      "sha256": "f50286913c3d02073702a72e6d667a9df03c59e0e9e3590a236cc8eb807b6bcf"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/67_영상_자동렌더_진행.txt",
+      "sha256": "cfeff97b53429fd8be69d3edc25bdf721d5bee5a9f643647555bf65ac0f1c0a9"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/35_체험종료와_취소진입.txt",
+      "sha256": "e521117206510fe60b02331597337c5788438c7909224a8a733375b86856fe6c"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/54_모델스튜디오.txt",
+      "sha256": "e81b570217384b0f2e3e06eeba90dd3a8117bb4af89c099ed9d01a8b5a3ec357"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/49_캐러셀_3장.txt",
+      "sha256": "b75a35bfef5158cf8d21737885f453a1a0549870536018a93a6c57b46b4e3f8b"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/53_공식도움말_현행제작단계.txt",
+      "sha256": "367a2443dd721f608157d69da4b2987ecd0c14a8493078dab464295886bf5b90"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/33_콘텐츠_캘린더.txt",
+      "sha256": "b613a01c794c76ac0fc3fa8b9bc5966a53157d97bd52e2f2973c4489d91c8841"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/73_영상믹서_음악과_음량.txt",
+      "sha256": "7169da660cc4050f058e502c5746d3eacda2d7ebc1e68c4a9ca2c8bca43d95ee"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/15_브랜드저장_후속화면.txt",
+      "sha256": "9a2075acbc0bb6e668e297651e860e4729cc766ec8ff6680a7d72a29233b6fdd"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/80_이미지광고_한국어_생성완료.txt",
+      "sha256": "78dcc4493eb08e71a4557020f32603e1eac08a92820f3cb32616c6a825b6dfeb"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/62_영상_한국어음성_선택지없음.txt",
+      "sha256": "8cc7f1affacd8bea7846eece687c66e0e28152b4b38e950892556080f0b35720"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/63_공식이미지목록_재진입실패.txt",
+      "sha256": "6bd54903112b4e1b53a80488f90745b969e20b9bd29ef83354b286eef332161c"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/65_영상_장면분할과_비용예고.txt",
+      "sha256": "1635fbe7e7b03af51eee425f0dd928f4729c91c275fa8d47bdef44c4e4a46f6a"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/07_게시빈도_설문.txt",
+      "sha256": "c96fa1ed02b49b9429d5fe404e13e520314e395a0ca272c0d3c61e8d7552dd76"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/59_영상_아바타와_비인물_방식.txt",
+      "sha256": "1c2da248d93f85f224c8d23a9f07c21827981af5718be381e86fc47d0e1f662a"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/17_사진과설명_소재폼.txt",
+      "sha256": "c12111114290f49917edd06000e018dd8335fbeae1728717130bd10ee4c301a0"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/18_페이지URL_소재폼.txt",
+      "sha256": "20334c3f9d8a87c00edafcbce90e92717c536bb58749f831526157e239dfa231"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/32_어낼리틱스_연결조건.txt",
+      "sha256": "3cc19c01351bb08e22ae21dd6fc89485b6ce76713a9c0c154f0bbf41c45e9064"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/27_브랜드_공통규칙_추가.txt",
+      "sha256": "6e0d95c1bb722e577793fde8a535fda05ef65f6dc8e8879fa74f6b2177c02233"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/85_브랜드_공통규칙_재진입후_복원.txt",
+      "sha256": "5e4bfe5aee9de11de1e63a13c5358b07dede35e4e44de38209b60f0cfaa8479a"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/31_경쟁계정분석_연결조건.txt",
+      "sha256": "f9aa7a6ade6663105ec96903257cb1a64d2a844c72f93a12fca4231ee6ae33b0"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/86_내보내기목록_빈상태.txt",
+      "sha256": "3d4962e07f117d964d1809778dc89baa0b324c6707564ff484acd72a67482855"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/83_영상_끝장설정_새로고침후_복원.txt",
+      "sha256": "184c76c119fdbeceb3f1a2c34059cd93437d41d811e7dfa3c57f369a6c374ffc"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/29_캐러셀_장별문구와_시각지시.txt",
+      "sha256": "1f921b88b0611b167022acb4f38b5b798f3d538b3775c4f7db971e726eaee53e"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/06_제작부담_후기.txt",
+      "sha256": "4269af70e3b3b356fd204990a6a72ec1412a1c7870a6efdb3c1818d7a43a8d80"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/41_캐러셀_5장_생성완료.txt",
+      "sha256": "9482b42d73a7ee1ceaafc33673ca27c67e7aa9ce4dbcd48395499cd0b058f194"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/16_상품소재_3개_추가.txt",
+      "sha256": "ff09b244726bbb5144e4586c197ad37e275621dcd5f4c19bc167dbd7ec944880"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/24_캐러셀_첫장_직접수정.txt",
+      "sha256": "8d0202a813609ffc2f7976491e161ebbacd6cc15dc811e102409139705316928"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/47_게시준비_연결필요와_형식제한.txt",
+      "sha256": "e8143c9929d9a0f43f5bb8d06ea65b72670ad4f0b720835976b58a0f43b47623"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/64_영상_타임라인_진입확인.txt",
+      "sha256": "1ec0f9097020ce28b1bba99eee8b12fe072896d36876d95f8bb5533dcb623eb2"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/60_비인물영상_형식과길이.txt",
+      "sha256": "592603ba061f073442f95c77e179482c53d48d1ce499f897083cb817e76daa69"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/38_REST_API_웹훅입력.txt",
+      "sha256": "3be0c50d14308669db1be91c9162faee6e8e8bfd365dcc9c400098ce7606f09b"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/72_영상믹서_자막20종과_스타일.txt",
+      "sha256": "46e8780e77fa29181fa79d7844b22bd33bf6ee8dd4b8259a2506725876eca35b"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/40_AI앱_MCP연결.txt",
+      "sha256": "1f9f077eda21216ea0bfd0da4aced7aeb0175e8e1bbb75068631c52e9e4e2ef1"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/10_대행사_제작안내.txt",
+      "sha256": "878019e5342f17e4fc912d0bc369491f6c076ff89b6fff358afcc30e4d83dca4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/48_캐러셀_2장.txt",
+      "sha256": "eda47e40b3f4221055e36e9314c900d7589f9850d11b320876c9aad85d40e0c4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/55_모델_전체선택목록.txt",
+      "sha256": "2e38417262038eb7d7c4d9c702f9a43a428da3533d13fc59c51d01b4f4b91fca"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/69_이미지광고_추천형식.txt",
+      "sha256": "48b1676b460fc14a6d99cd10c935e9b81c8075bcf2c56761de44c62b8051e00d"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/14_한국어브랜드_입력확인.txt",
+      "sha256": "0888480dbdb062aee4747ba37f53ffef32770714d905a159d18c6da216805be4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/01_사용자역할.txt",
+      "sha256": "c6eb24bd9439d1c49738765f608f8be52f07eafa72d07448357576595eb207e4"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/87_공식도움말_14개영역_173항목.txt",
+      "sha256": "accf954f0998df1d18e6c0b2a1f667b342b28c22cb52b335a34663e0ac832571"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/51_캐러셀_5장.txt",
+      "sha256": "9fff6b2517b08ac3b6f8f6003b2c5c89ec31781d2a224a889d021e134d5f630d"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/02_업종선택.txt",
+      "sha256": "90de2adc33ec341a557ad951843ae138f260f5842f66b536b2cebd749c5406bd"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/82_광고이미지_전체보기.txt",
+      "sha256": "32ede9fb58a95d22b0ce4266f2daf5cf1953550ac15ec9eb7a4845c99124f5ae"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/39_SDK_연결조건.txt",
+      "sha256": "bdaf047a0e32f962dd5e576c9c0dbd52a4601c979f3db8b1570eee3992811d56"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/52_생성후_통합결과함.txt",
+      "sha256": "b39e7d1e07ef52da388f2c8782b854c1c27d0ed2527029ff2de1fdf91dc16f36"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/77_이미지광고_직접문구편집.txt",
+      "sha256": "d58c5713904aec51f5588bea6a0bb282704aa622b2dd384c7909480c27c9fcc8"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/42_ZIP내보내기_유료업그레이드_차단.txt",
+      "sha256": "ca05d41455d0d1b58586ccc7207fb4f7f4836b89494c49ae4525d14dd00dbd61"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/70_이미지광고_전체형식.txt",
+      "sha256": "0348f70a5654a3114cd430ea1df71e6bd3dd2f968511ba440db04ba98c99a587"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/20_체험후_생성홈.txt",
+      "sha256": "adecd15165ea50a366c8c13185a0343ccd8051c317e4680ef3a357312d2e5845"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/75_영상믹서_로고_텍스트_진행바.txt",
+      "sha256": "07069fb227dccda93b30e8a386e07b16f4f7322b96ada618ce1e49a34f70baa1"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/23_캐러셀_대본생성_진행.txt",
+      "sha256": "cdd4b796176f663057dd35381046ba1b8897624c15a928b058c772a039af6154"
+    },
+    {
+      "path": "Predis_앱관찰_텍스트/43_캐러셀_캡션과해시태그.txt",
+      "sha256": "33fdfd001d4cf175d91a56fc3b76e5ae266fff91d31b3a8c91050b9c8bde47e1"
+    },
+    {
+      "path": "앱관찰_텍스트/18_자료함분류.txt",
+      "sha256": "268cb2db554aa535e237f3a5f39045f240aea5c1294b920693801adb1509b0c7"
+    },
+    {
+      "path": "앱관찰_텍스트/25_대화빠른메뉴.txt",
+      "sha256": "eaad97e63e86187879c207738b868c4e7afa10b471b8218b22fc5705012de9b5"
+    },
+    {
+      "path": "앱관찰_텍스트/26_실행모드옵션.txt",
+      "sha256": "45c2ffddcba01d06eade4e9c161b33bd1460d38a2f86e1a17234537119badfb1"
+    },
+    {
+      "path": "앱관찰_텍스트/05_사용플랫폼선택.txt",
+      "sha256": "a11225cd36e71f2238bb008a47d8afa265dc6433a0b4cafa36e20c2d68e5a9c9"
+    },
+    {
+      "path": "앱관찰_텍스트/07_앱진입과승인모드.txt",
+      "sha256": "dfc7a74377dc3ae45f930ff5bb5bbd4027a15d3dda0a5559ffda5e94a5d6ddd1"
+    },
+    {
+      "path": "앱관찰_텍스트/09_에이전트목록과목표.txt",
+      "sha256": "45d7ade4c9741b04c5e37afea6db58363e8d27d1313456ed4ac6e04114a607ed"
+    },
+    {
+      "path": "앱관찰_텍스트/08_승인모드옵션.txt",
+      "sha256": "fbb94cb008fce650798cad82f498a80089ce74506c3209f5863c93cee22150bf"
+    },
+    {
+      "path": "앱관찰_텍스트/24_자료추가형식.txt",
+      "sha256": "84b51bf1da69704504aa4d3e02de93428e053bd6cadf355abbd54582ceb59c46"
+    },
+    {
+      "path": "앱관찰_텍스트/02_사업아이디어와브랜드.txt",
+      "sha256": "cc38403d90d0a216cb5f43a160ea84e61fbc87099710a6d946d36c0edf2d2c08"
+    },
+    {
+      "path": "앱관찰_텍스트/20_워크스페이스설정목록.txt",
+      "sha256": "f1ed2332adf67d74fc572c537105fa8fbb522c22f4b82471c9fbf616943d0c25"
+    },
+    {
+      "path": "앱관찰_텍스트/10_Advisor_연결없는빈화면.txt",
+      "sha256": "a4c0721a7b4ff31377fb245cb484de56713cba664c62501a5615ad42343693ca"
+    },
+    {
+      "path": "앱관찰_텍스트/11_Advisor_설정.txt",
+      "sha256": "d5b9b078f337a09d983326c30c4545ae019ebeb2426b50b6a8e2a2a94a8489c6"
+    },
+    {
+      "path": "앱관찰_텍스트/17_Skills생성폼.txt",
+      "sha256": "96a45e5d2df54bd14a6a8494846bbeee6c23f25d38a7a9f7d6324fa500bc53e0"
+    },
+    {
+      "path": "앱관찰_텍스트/13_트리거유형.txt",
+      "sha256": "e55b29d6f71748c6de5f9712e3aab57c56e4a4073f83c19b13fd6e5dfe9fb982"
+    },
+    {
+      "path": "앱관찰_텍스트/01_신규계정_아이디어선택.txt",
+      "sha256": "b4572df3ac552636270175e1ffd99211fffdd5243eb1b811bf2d6643e6f41c80"
+    },
+    {
+      "path": "앱관찰_텍스트/16_참고계정도구.txt",
+      "sha256": "fe82709f7b88d27ae961beaac4e8b325dcfa514388f62df5640249e35816dc16"
+    },
+    {
+      "path": "앱관찰_텍스트/03_목표고객선택.txt",
+      "sha256": "dcdd28964044da543d0b9ceee38b7801aa959e89e5e272d5249120bdad670f75"
+    },
+    {
+      "path": "앱관찰_텍스트/23_생성된전략내용.txt",
+      "sha256": "6ef105106c1402a9852eff310b225e2fe248af8799377ca2deec73edc5453618"
+    },
+    {
+      "path": "앱관찰_텍스트/12_워크플로생성폼.txt",
+      "sha256": "dee387d782762ac37f37a6c8e66ed4c770b1d206c5a06cb46908ae690dd0984c"
+    },
+    {
+      "path": "앱관찰_텍스트/22_브랜드프로필5항목.txt",
+      "sha256": "975f242efcc205d3876dc38cc5145b4d734c894b7462e9968e2f976767e8315d"
+    },
+    {
+      "path": "앱관찰_텍스트/15_연결카탈로그.txt",
+      "sha256": "8b5d0059e5bb56c7c17bc24cd2f74115c0e69ff44e97c05656615233801a171d"
+    },
+    {
+      "path": "앱관찰_텍스트/06_생성된브랜드프로필.txt",
+      "sha256": "38c5ccccb4914f50150078afac93c47e566f4db2216d1e3d0a5b7c33d9e54fab"
+    },
+    {
+      "path": "앱관찰_텍스트/14_반복일정설정.txt",
+      "sha256": "fd30680709469064f8546ab92e053d635773feb5c3f8a9d406769b0e94991459"
+    },
+    {
+      "path": "앱관찰_텍스트/19_소셜대시보드미리보기.txt",
+      "sha256": "369f9c793cfc53f27b3992b9e36688052385abb831d504fd9ce614db1c055d7a"
+    },
+    {
+      "path": "앱관찰_텍스트/04_목표행동선택.txt",
+      "sha256": "ec638e3382d15b84068a1c0be016d87c6679a419ef507f90a14ca86c707f70b1"
+    },
+    {
+      "path": "앱관찰_텍스트/21_KnowledgeBase목록.txt",
+      "sha256": "7642f8657cf657830a01282c5c693ea41bb34e86ec06d4c581bca180c85ea5c1"
+    }
+  ]
+}

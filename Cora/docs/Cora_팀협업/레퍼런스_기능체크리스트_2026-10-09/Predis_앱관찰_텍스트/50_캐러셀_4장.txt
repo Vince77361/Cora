@@ -1,0 +1,108 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - tablist "Run steps":
+    - tab "Cards":
+      - generic: Cards
+    - tab "Sequence":
+      - generic: Sequence
+    - tab "Carousel" [selected]:
+      - generic: Carousel
+  - tablist "Detail level":
+    - tab "Easy":
+      - generic: Easy
+    - tab "Expert" [selected]:
+      - generic: Expert
+  - button "Remove Watermark":
+    - text: Remove Watermark
+  - paragraph: Step 3 · Carousel
+  - generic: 5/5 Ready
+  - paragraph: Ask the copilot on the left to tweak the set or one slide, e.g. “make slide 2 darker”, “use a bolder, more minimal look”.
+  - generic: Order · slide 1 – 5
+  - button "1":
+    - generic: "1"
+  - button "2":
+    - generic: "2"
+  - button "3":
+    - generic: "3"
+  - button "4":
+    - generic: "4"
+  - generic: Selected
+  - button "5":
+    - generic: "5"
+  - heading "Slides" [level=2]
+  - button "#1":
+    - generic: "#1"
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - button "#2":
+    - generic: "#2"
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - button "#3":
+    - generic: "#3"
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - button "#4" [active] [pressed]:
+    - generic: "#4"
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - button "#5":
+    - generic: "#5"
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - generic: Editing
+  - generic: EVIDENCE
+  - generic: "#4"
+  - generic: 3. 읽은 사람이 무엇을 하길 원하는가? 저장, 질문, 시도 중 하나를 다음 행동으로 정하세요.
+  - button "View fullscreen"
+  - generic: Slide image
+  - generic: ✓ Rendered
+  - paragraph: Image prompt · read-only
+  - paragraph: "3. 읽은 사람이 무엇을 하길 원하는가? 저장, 질문, 시도 중 하나를 다음 행동으로 정하세요. [scene] Flat light grey background, clear text alignment in #214e64, simple graphic layout."
+  - button "Download":
+    - generic: Download
+  - button "Regenerate all · 75 credits":
+    - generic: Regenerate all · 75 credits
+  - button "Download all (.zip)":
+    - generic: Download all (.zip)
+  - button "Caption & hashtags":
+    - text: Caption & hashtags
+    - generic: · 1
+  - button "Publish":
+    - generic: Publish
+  - complementary "Copilot":
+    - generic: Copilot
+    - generic: Step 3 · Carousel
+    - generic: Done
+    - button "Close":
+      - generic: Close
+    - generic: "한국어 교육용 인스타그램 캐러셀 5장을 만든다. 브랜드: Cora 기능 관찰용. 대상: 게시물 소재를 고르기 어려운 초보 SNS 운영자. 주제: 다음 게시물 소재를 고르는 3가지 질문. 1장: 다음 게시물, 무엇부터 정할까? 2장: 누구의 어떤 문제를 풀 것인가? 실제 댓글·질문에서 반복되는 고민을 찾는다. 3장: 무엇을 보여줄 수 있는가? 직접 해본 과정·비교·실수처럼 근거 있는 사례를 고른다. 4장: 읽은 사람이 무엇을 하길 원하는가? 저장·질문·시도 중 하나를 정한다. 5장: 대상·사례·다음 행동을 한 줄로 써보세요. 차분하고 구체적인 말투, 브랜드 색 #214e64, 읽기 쉬운 한국어 큰 글자. 조회수·성장·매출 보장이나 존재하지 않는 통계는 쓰지 않는다. 이 요청은 기능 관찰용이며 실제 광고 집행이나 게시를 하지 않는다."
+    - paragraph: 초보 SNS 운영자가 다음 게시물 소재를 바로 정리할 수 있도록 핵심 질문 3가지를 명확하게 짚어주는 실용적인 구성으로 초안을 작성했습니다. 화면에서 각 카드의 문구를 확인하시고, 수정이 필요하면 말씀해주시거나 다음 단계로 넘어가 슬라이드로 분할해 보세요.
+    - generic: Script rewritten
+    - button "Regenerate all":
+      - generic: Regenerate all
+    - button "Caption & hashtags":
+      - generic: Caption & hashtags
+    - generic: "Tweak one slide: “make slide 2 darker”, “bigger headline on the last slide” →"
+    - textbox "Copilot":
+      - /placeholder: Ask for a change…
+    - button "Send" [disabled]:
+      - generic: Send
+    - paragraph: AI can make mistakes. Please verify responses.
+- button "Hi-converting image ad":

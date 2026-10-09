@@ -1,0 +1,168 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Brand & Social Accounts
+  - tablist:
+    - tab "Social Platforms":
+      - generic: Social Platforms
+    - tab "Brand Details" [selected]:
+      - generic: Brand Details
+    - tab "Integrations":
+      - generic: Integrations
+    - tab "Exports":
+      - generic: Exports
+  - tab "Business identity":
+    - generic: Business identity
+  - tab "Your pitch":
+    - generic: Your pitch
+  - tab "Style" [selected]:
+    - generic: Style
+  - tab "Content settings":
+    - generic: Content settings
+  - heading "Business Details" [level=2]
+  - button "Fetch details from website":
+    - generic: Fetch details from website
+  - text: Brand/Business Name
+  - generic: "*"
+  - textbox "Enter the social handle to show in your creatives.": Cora 기능 관찰용
+  - heading "Digital presence" [level=3]
+  - generic: Brand website
+  - textbox "Enter the website to show in your creatives."
+  - generic: Brand Social Handle
+  - textbox "Enter the social handle to show in your creatives."
+  - generic: Brand hashtags
+  - textbox "Enter brand hashtags separated by spaces."
+  - heading "Your pitch" [level=2]
+  - paragraph: What you sell, who you sell to, and how you talk about it. Every ad starts here.
+  - button "What this product is what you sell and what it does, in plain terms 한국어 SNS 콘텐츠 운영을 공부하는 가상의 교육 브랜드다. SNS 운영을 시작하는 소규모 팀과 크리에이터에게 게시물의 주제, 첫 장, 캡션을 정하고 수정하는 과정을 구체적인 예시로 설명한다. 실험용 브랜드이며 실제 고객, 매출, 서비스 성능과 성장 효과는 확인되지 않았다. 153/6000" [expanded]:
+    - paragraph: What this product is
+    - paragraph: what you sell and what it does, in plain terms
+    - region "What this product is what you sell and what it does, in plain terms":
+      - textbox "Describe what your product is and what it does. This anchors every ad.": 한국어 SNS 콘텐츠 운영을 공부하는 가상의 교육 브랜드다. SNS 운영을 시작하는 소규모 팀과 크리에이터에게 게시물의 주제, 첫 장, 캡션을 정하고 수정하는 과정을 구체적인 예시로 설명한다. 실험용 브랜드이며 실제 고객, 매출, 서비스 성능과 성장 효과는 확인되지 않았다.
+      - generic: 153/6000
+  - button "Features what it can do 0/10" [expanded]:
+    - paragraph: Features
+    - paragraph: what it can do
+    - region "Features what it can do":
+      - textbox "Add a feature"
+      - paragraph: 0/10
+  - button "Target market where your buyers are 0/2000" [expanded]:
+    - paragraph: Target market
+    - paragraph: where your buyers are
+    - region "Target market where your buyers are":
+      - textbox "e.g. US / UK / both"
+      - generic: 0/2000
+  - button "Offer facts trial and pricing rules every script must honor 0/2000" [expanded]:
+    - paragraph: Offer facts
+    - paragraph: trial and pricing rules every script must honor
+    - region "Offer facts trial and pricing rules every script must honor":
+      - textbox "The trial and pricing facts every ad must get right."
+      - generic: 0/2000
+  - button "Personas who the ads cast 0/2000" [expanded]:
+    - paragraph: Personas
+    - paragraph: who the ads cast
+    - region "Personas who the ads cast":
+      - 'textbox "One bullet per persona: who they are, the pain they feel, what convinces them."'
+      - generic: 0/2000
+  - button "Feature to persona mapping which feature speaks to which persona Add a row 0/10" [expanded]:
+    - paragraph: Feature to persona mapping
+    - paragraph: which feature speaks to which persona
+    - region "Feature to persona mapping which feature speaks to which persona":
+      - button "Add a row":
+        - generic: Add a row
+      - paragraph: 0/10
+  - button "Product accuracy the do and don't rules Do 0/10 Add Don't 0/10 Add" [expanded]:
+    - paragraph: Product accuracy
+    - paragraph: the do and don't rules
+    - region "Product accuracy the do and don't rules":
+      - paragraph: Do
+      - paragraph: 0/10
+      - button "Add":
+        - generic: Add
+      - paragraph: Don't
+      - paragraph: 0/10
+      - button "Add":
+        - generic: Add
+  - button "Enemies tools, costs and grinds the product replaces 0/2000" [expanded]:
+    - paragraph: Enemies
+    - paragraph: tools, costs and grinds the product replaces
+    - region "Enemies tools, costs and grinds the product replaces":
+      - 'textbox "What your product replaces: tools, costs, chores."'
+      - generic: 0/2000
+  - button "Positioning the angle only you can claim 0/2000" [expanded]:
+    - paragraph: Positioning
+    - paragraph: the angle only you can claim
+    - region "Positioning the angle only you can claim":
+      - textbox "The one angle competitors cannot copy."
+      - generic: 0/2000
+  - 'button "Brand example lines hooks, agitates, pivots, closes: the voice to match 0/2000" [expanded]':
+    - paragraph: Brand example lines
+    - paragraph: "hooks, agitates, pivots, closes: the voice to match"
+    - 'region "Brand example lines hooks, agitates, pivots, closes: the voice to match"':
+      - 'textbox "Paste real lines you love: hooks, agitates, pivots, closes."'
+      - generic: 0/2000
+  - button "Competitors context only, never named in your ads 0/2000" [expanded]:
+    - paragraph: Competitors
+    - paragraph: context only, never named in your ads
+    - region "Competitors context only, never named in your ads":
+      - textbox "Who you are up against. For context only, and ads never attack them by name."
+      - generic: 0/2000
+  - paragraph: Style
+  - paragraph: Brand and business details help us create posts that fit you.
+  - alert:
+    - generic: Autoposting uses your brand colors once you set at least 3. With fewer than 3, AI picks the colors.
+  - paragraph: Brand Colors
+  - button "Add new palette":
+    - generic: Add new palette
+  - radio [checked]:
+    - radio [checked]
+  - button:
+  - separator
+  - heading "Logo" [level=3]
+  - paragraph: Logo for dark background
+  - button "Choose File":
+    - generic: Choose File
+  - paragraph: no file chosen
+  - paragraph: Logo for light background
+  - button "Choose File":
+    - generic: Choose File
+  - paragraph: no file chosen
+  - paragraph: Not all templates adapt well to brand colors. A creative template can lose its look when colors or fonts change.
+  - heading "Content settings" [level=2]
+  - generic: Tonality of Communication
+  - combobox:
+    - generic: Select tonality
+  - heading "Rules for every ad" [level=3]
+  - paragraph: Guidance applied to every ad you generate. Saved automatically.
+  - button "기능 관찰용 가상 브랜드다. 조회수·매출·성장 보장이나 확인되지 않은 고객 사례와 통계를 쓰지 않는다.":
+    - generic: 기능 관찰용 가상 브랜드다. 조회수·매출·성장 보장이나 확인되지 않은 고객 사례와 통계를 쓰지 않는다.
+    - button "Remove tag":
+  - textbox "Rules for every ad":
+    - /placeholder: Add a rule, e.g. "Always end with our logo"
+  - button "Add rule" [disabled]:
+    - generic: Add rule
+  - generic: Select Timezone
+  - combobox:
+    - generic: Asia/Yakutsk
+  - generic: Brand Ethnicity
+  - combobox:
+    - generic: Select Ethnicity
+  - heading "AI Media" [level=3]
+  - heading "Extra footage (b-roll)" [level=4]
+  - paragraph: Short clips of your product or work, which we weave into your video ads. Clips save automatically.
+  - button "Upload files":
+    - generic: Click to upload
+    - generic: or drag and drop
+    - paragraph: MP4 · 16:9, 9:16, 4:5, and 1:1 supported
+  - button "Save Changes" [disabled]:
+    - generic: Save Changes

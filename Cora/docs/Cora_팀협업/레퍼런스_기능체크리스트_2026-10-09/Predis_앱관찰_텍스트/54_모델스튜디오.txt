@@ -1,0 +1,56 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio" [active]:
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - heading "Model Studio" [level=1]
+  - paragraph: Any model, any output
+  - textbox "Search prompts and models"
+  - generic "A film made in Model Studio, from real generations"
+  - paragraph: Start with a model
+  - paragraph: Nothing generated yet. Pick one to load it into the composer, then describe what you want.
+  - button "Use Seedance 2.5":
+    - generic "ByteDance":
+    - generic: Video
+    - generic: Seedance 2.5
+    - generic: ByteDance's flagship. Cinematic motion with native audio.
+    - text: Use this
+  - button "Use Gemini Omni Flash 1.1":
+    - generic "Google":
+    - generic: Video
+    - generic: Gemini Omni Flash 1.1
+    - generic: Google's fast one. Video with sound from a prompt, or edit a clip you have.
+    - text: Use this
+  - button "Use Nano Banana Pro":
+    - generic "Google":
+    - generic: Image
+    - generic: Nano Banana Pro
+    - generic: Sharp stills up to 4K, and it will follow fourteen references.
+    - text: Use this
+  - button "Use MiniMax H3":
+    - generic "MiniMax":
+    - generic: Video
+    - generic: MiniMax H3
+    - generic: 2K video with unusually stable motion. Quick turnarounds.
+    - text: Use this
+  - button "Seedance 2.5 Video":
+    - generic "ByteDance":
+    - generic: Seedance 2.5
+    - generic: Video
+  - button "Maximize":
+  - generic: Describe what to generate. Reference an attachment as [Image1], [Video1] or [Audio1].
+  - textbox "Prompt"
+  - button "Generate 150 cr" [disabled]:
+    - generic: Generate
+    - generic: 150 cr
+- tooltip "Model Studio":
+  - tooltip "Model Studio":
+    - generic: Model Studio

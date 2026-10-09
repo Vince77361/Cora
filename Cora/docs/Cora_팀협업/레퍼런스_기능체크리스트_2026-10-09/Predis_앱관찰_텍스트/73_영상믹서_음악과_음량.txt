@@ -1,0 +1,155 @@
+URL: https://app.predis.ai/app/ads_studio/runs/e96ec210-0cdc-4725-b0c4-17dca436e985/mix
+Captured UTC: 2026-10-09T02:18:34.001Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - tablist "Run steps":
+    - tab "Context":
+      - generic: Context
+    - tab "Timeline":
+      - generic: Timeline
+    - tab "Studio":
+      - generic: Studio
+    - tab "Mixer" [selected]:
+      - generic: Mixer
+  - tablist "Detail level":
+    - tab "Easy":
+      - generic: Easy
+    - tab "Expert" [selected]:
+      - generic: Expert
+  - button "Remove Watermark":
+    - text: Remove Watermark
+  - button "Play video":
+  - button "Mute sound":
+  - generic: 0:00 / 0:10
+  - generic: Does this work?
+  - button "Like":
+  - button "Dislike":
+  - generic: ▶
+  - generic: Whole video0:10
+  - generic: Editing all 2 clips · pick one below to edit it on its own
+  - button "▶ Whole video 0:10 all 2 clips":
+    - generic: ▶
+    - generic: Whole video
+    - generic: 0:10
+    - generic: all 2 clips
+  - button "▶ hook Hook":
+    - generic: ▶ hook
+    - generic: Hook
+  - button "#1 Hook":
+    - generic: "#1"
+    - generic: Hook
+  - button "CUT 0.2s":
+    - generic: CUT
+    - generic: 0.2s
+  - button "#2 Peak":
+    - generic: "#2"
+    - generic: Peak
+  - button "Outro Outro":
+    - generic: Outro
+    - generic: Outro
+  - tablist "Mixer sections":
+    - tab "Captions":
+      - generic: Captions
+      - generic: "20"
+    - tab "Audio" [active] [selected]:
+      - generic: Audio
+    - tab "Hook & outro":
+      - generic: Hook & outro
+    - tab "Elements":
+      - generic: Elements
+    - tab "Motion":
+      - generic: Motion
+  - paragraph: Applies to the whole video.
+  - generic: Voice
+  - checkbox "Voiceover track" [checked]
+  - generic: Voiceover track
+  - generic: Music
+  - checkbox "Music bed" [checked]
+  - generic: Music bed
+  - generic: "Music intensity: 35%"
+  - group "Music intensity":
+    - slider
+  - paragraph: Controls how loud the music sits under the voiceover. Raise it for energy, lower it to stay subtle.
+  - combobox:
+    - generic: Daily Vlog Pop · energetic
+  - textbox "Music URL": https://assets.predis.ai/premium-audios/fa5bfb57-b644-46f0-b864-4ae4c0fcd016.mp3
+  - generic: Skip intro silence
+  - spinbutton: "0"
+  - generic: ms
+  - generic: Trims dead air from the start of the track. Adjust if it still opens late or cuts off.
+  - checkbox "Auto-duck under voiceover" [checked]
+  - generic: Auto-duck under voiceover
+  - generic: "Duck intensity: lower music by 90%"
+  - group "Duck intensity":
+    - slider
+  - paragraph: 0% keeps music at full volume, 100% mutes it while the voiceover plays.
+  - generic: Effect sounds
+  - generic: "SFX intensity: 50%"
+  - 'group "SFX intensity: 50%"':
+    - slider
+  - paragraph: Overall volume for all effect sounds. Each track below can be trimmed further.
+  - checkbox "Scene emphasis SFX" [checked]
+  - generic: Scene emphasis SFX
+  - paragraph: Plays a whoosh when a kinetic word, checklist, or chart appears. Uses your SFX library, or stays silent.
+  - generic: "SFX volume: 50%"
+  - group "Scene SFX volume":
+    - slider
+  - checkbox "Keyword emphasis SFX" [checked]
+  - generic: Keyword emphasis SFX
+  - paragraph: Plays a short sound the moment a keyword is spoken. Uses your SFX library, or stays silent.
+  - generic: "SFX volume: 55%"
+  - group "Keyword SFX volume":
+    - slider
+  - generic: Cleanup
+  - checkbox "Normalize loudness"
+  - generic: Normalize loudness
+  - checkbox "Trim leading/trailing silence"
+  - generic: Trim leading/trailing silence
+  - paragraph: Shaves dead air off the start and end of each clip using the voiceover timing, while keeping enough to clear the transition into the next clip. Mid-clip pauses are left intact so sentences keep their flow. Turn off to keep every clip at full length.
+  - generic: Changes save automatically.
+  - generic "Credit usage":
+    - generic: "166"
+    - generic: credits used
+  - button "Add caption":
+    - generic: Add caption
+  - button "Publish":
+    - generic: Publish
+  - button "Download MP4 · 10 credits":
+    - generic: Download MP4 · 10 credits
+  - complementary "Copilot":
+    - generic: Copilot
+    - generic: Step 4 · Mixer
+    - generic: Waiting on you
+    - button "Close":
+      - generic: Close
+    - generic: "기능 검수용 한국어 세로 영상. 가상 브랜드 Cora 기능 관찰용. 10초 안의 짧은 교육 영상, 두 장면만. 첫 장면: 빈 메모장과 펜, 내레이션 “다음 게시물 소재가 막혔나요?” 두 번째 장면: 대상, 사례, 다음 행동이라는 세 줄의 메모, 내레이션 “대상과 사례, 다음 행동부터 적어보세요.” 차분한 짙은 청색 #214e64과 흰색, 인물·제품·고객 후기·통계·성장 보장 없이. 실제 게시하지 않는다."
+    - paragraph: 소재 고민을 간단한 세 줄 메모 작성법으로 해결하는 차분한 교육 영상 초안을 작성했습니다. 화면의 대본을 확인해 보시고, 원하시는 부분을 수정하거나 다음 단계로 넘어가 클립으로 분할해 보세요.
+    - generic: Script rewritten
+    - generic: → Auto-tuned for you. Download when it looks right.
+    - button "Bigger Subtitles(cc)":
+      - generic: Bigger Subtitles(cc)
+    - button "Turn off the music":
+      - generic: Turn off the music
+    - button "Download MP4 · 10 credits":
+      - generic: Download MP4 · 10 credits
+    - button "Caption & hashtags":
+      - generic: Caption & hashtags
+    - generic: Or switch to Expert to fine-tune every setting →
+    - textbox "Copilot":
+      - /placeholder: Ask for a change…
+    - button "Send" [disabled]:
+      - generic: Send
+    - paragraph: AI can make mistakes. Please verify responses.
+- button "Show the suggestion":

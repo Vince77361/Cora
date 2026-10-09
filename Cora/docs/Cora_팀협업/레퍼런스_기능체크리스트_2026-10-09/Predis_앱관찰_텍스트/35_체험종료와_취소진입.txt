@@ -1,0 +1,91 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Pricing & Account
+  - tablist:
+    - tab "Billing Plan" [selected]:
+      - generic: Billing Plan
+    - tab "Team & Brands":
+      - generic: Team & Brands
+    - tab "REST API":
+      - generic: REST API
+    - tab "SDK":
+      - generic: SDK
+    - tab "Connected apps":
+      - generic: Connected apps
+  - paragraph: Billing plan
+  - paragraph: Manage your plan, payment methods and billing history.
+  - paragraph: Current plan
+  - paragraph: Rise Plan
+  - generic: Free trial
+  - generic "View plan info":
+  - paragraph: Trial expires on
+  - paragraph: 12 Oct 2026 10:50
+  - paragraph: Billing cycle
+  - paragraph: Monthly
+  - button "Upgrade plan":
+    - generic: Upgrade plan
+  - button "Billing history":
+    - generic: Billing history
+  - button "Cancel plan":
+    - generic: Cancel plan
+  - button "More options":
+  - paragraph: Usage summary
+  - paragraph: AI Credits
+  - paragraph: "0"
+  - paragraph: / 800
+  - paragraph: used
+  - progressbar "AI Credits":
+    - progressbar
+  - paragraph: Resets Oct 12
+  - paragraph: Brands
+  - paragraph: "1"
+  - paragraph: / 4
+  - progressbar "Brands":
+    - progressbar
+  - paragraph: 1 of 4 brands created
+  - paragraph: No channels connected
+  - paragraph: Connect Instagram, Facebook, LinkedIn and more.
+  - paragraph: Auto posting inactive
+  - paragraph: Turn on autoposting to publish daily.
+  - paragraph: No competitors added
+  - paragraph: Add competitor brands to track their performance.
+  - paragraph: Credit history
+  - paragraph: All credits used and earned
+  - button "Download history":
+    - generic: Download history
+  - table:
+    - rowgroup:
+      - row "Feature Brand Used by Credit Date & Time":
+        - columnheader "Feature":
+          - paragraph: Feature
+        - columnheader "Brand":
+          - paragraph: Brand
+        - columnheader "Used by":
+          - paragraph: Used by
+        - columnheader "Credit":
+          - paragraph: Credit
+        - columnheader "Date & Time":
+          - paragraph: Date & Time
+    - rowgroup:
+      - row "Credit Adjustment — — +800 Oct 9, 2026, 01:50 AM":
+        - cell "Credit Adjustment":
+          - paragraph: Credit Adjustment
+        - cell "—":
+          - paragraph: —
+        - cell "—":
+          - paragraph: —
+        - cell "+800":
+          - paragraph: "+800"
+        - cell "Oct 9, 2026, 01:50 AM":
+          - paragraph: Oct 9, 2026, 01:50 AM

@@ -1,0 +1,100 @@
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- button:
+- paragraph: Pricing & Account
+- tablist:
+  - tab:
+    - generic: Billing Plan
+  - tab [selected]:
+    - generic: Team & Brands
+  - tab:
+    - generic: REST API
+  - tab:
+    - generic: SDK
+  - tab:
+    - generic: Connected apps
+- heading [level=2]: Team & Brands
+- paragraph: Manage your brands, team members and Team & Brands settings.
+- generic: Active Brands
+- generic: "1"
+- generic: /4
+- progressbar:
+  - progressbar
+- generic: 1 Brands
+- generic: Team Members
+- generic: "0"
+- generic: /∞
+- progressbar:
+  - progressbar
+- generic: 0 Active
+- generic: Shared with me
+- generic: "0"
+- generic: Brands shared
+- generic: Connected Channels
+- generic: "0"
+- generic: Across all brands
+- heading [level=3]: My Brands
+- paragraph: These are the brands you own and manage.
+- button:
+  - generic: Add brand
+- table:
+  - rowgroup:
+    - row:
+      - columnheader:
+        - paragraph: Brand
+      - columnheader:
+        - paragraph: Brand ID
+      - columnheader:
+        - paragraph: Connected Channels
+      - columnheader:
+        - paragraph: Billing plan
+      - columnheader:
+        - paragraph: Status
+      - columnheader
+  - rowgroup:
+    - row:
+      - cell:
+        - generic: C기
+        - generic: Cora 기능 관찰용
+      - cell:
+        - paragraph: 6AC83B..
+        - button:
+      - cell:
+        - generic: —
+      - cell:
+        - generic: Rise Plan
+      - cell:
+        - generic: Active
+      - cell:
+- heading [level=3]: Team Members
+- paragraph: Manage your team members and their access.
+- button:
+  - generic: Invite member
+- paragraph: No team members invited yet. Use the invite button above to share your brand with your team.
+- dialog:
+  - button "close":
+  - heading "Add member" [level=2]
+  - generic: Invite a new team member to your account
+  - generic: Email
+  - textbox "Team member email"
+  - generic: Select brand
+  - combobox:
+    - generic: Select a brand
+  - checkbox "Allow this member to publish and schedule":
+    - checkbox "Allow this member to publish and schedule"
+    - generic: Allow this member to publish and schedule
+  - checkbox "Give Admin Rights":
+    - checkbox "Give Admin Rights"
+    - generic: Give Admin Rights
+  - button "Cancel":
+    - generic: Cancel
+  - button "Add member" [disabled]:
+    - generic: Add member

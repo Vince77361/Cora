@@ -1,0 +1,37 @@
+URL: https://app.predis.ai/app/ads_studio
+Captured UTC: 2026-10-09T02:16:59.404Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - button "Change input":
+    - generic: Change input
+  - heading "How should this image look?" [level=1]
+  - paragraph: Pick the ad format that fits your message and we'll design the image in that shape. You can change it anytime.
+  - paragraph: "“기능 검수용 가상 교육 브랜드 Cora. 한국어 인스타그램 이미지 광고 한 장. 제목은 “다음 게시물, 무엇을 만들까?” 부제는 “대상 · 사례 · 다음 행동을 한 줄로 정리하세요”. 짙은 청색 #214e64와 흰색, 간결한 타이포그래피와 메모장. 고객 후기, 통계, 성장이나 매출 보장, 실제 계정명은 넣지 않는다. 실제 광고 게시와 집행은 하지 않는다.”"
+  - paragraph: "✨ Recommended: Listicle / checklist"
+  - button "Recommended Listicle / checklist Numbered points or a checklist as the layout.":
+    - paragraph: Recommended
+    - paragraph: Listicle / checklist
+    - paragraph: Numbered points or a checklist as the layout.
+  - button "Bold statement One high-contrast line of copy carries the ad.":
+    - paragraph: Bold statement
+    - paragraph: One high-contrast line of copy carries the ad.
+  - button "Product hero Clean isolated shot, product design and packaging as the star.":
+    - paragraph: Product hero
+    - paragraph: Clean isolated shot, product design and packaging as the star.
+  - button "Explore more formats every style, grouped":
+    - paragraph: Explore more formats
+    - paragraph: every style, grouped
+  - button "Make the image":
+    - generic: Make the image

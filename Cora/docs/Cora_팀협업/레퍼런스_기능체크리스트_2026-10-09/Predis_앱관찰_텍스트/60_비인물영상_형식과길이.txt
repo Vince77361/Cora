@@ -1,0 +1,30 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - button "Change input":
+    - generic: Change input
+  - heading "How should this ad be told?" [level=1]
+  - paragraph: Pick the format that fits your message and we'll write the script in that style. You can change it anytime.
+  - paragraph: "“기능 검수용 한국어 세로 영상. 가상 브랜드 Cora 기능 관찰용. 10초 안의 짧은 교육 영상, 두 장면만. 첫 장면: 빈 메모장과 펜, 내레이션 “다음 게시물 소재가 막혔나요?” 두 번째 장면: 대상, 사례, 다음 행동이라는 세 줄의 메모, 내레이션 “대상과 사례, 다음 행동부터 적어보세요.” 차분한 짙은 청색 #214e64과 흰색, 인물·제품·고객 후기·통계·성장 보장 없이. 실제 게시하지 않는다.”"
+  - paragraph: "✨ Recommended: Faceless Explainer"
+  - button "Recommended Faceless Explainer No presenter — a voiceover over AI B-roll with subtitles.":
+    - paragraph: Recommended
+    - paragraph: Faceless Explainer
+    - paragraph: No presenter — a voiceover over AI B-roll with subtitles.
+  - generic: Duration · 10s · from your idea. Adjust to taste, and the script and clip count scale to fit
+  - group "Duration · 10s":
+    - slider
+    - generic: 4s
+    - generic: 60s
+  - button "Make the script":
+    - generic: Make the script

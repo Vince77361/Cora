@@ -1,0 +1,44 @@
+Browser tab: 1615424407, Title: "Predis.ai | App", URL: "https://app.predis.ai/app/ads_studio".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio
+	1 container
+		2 container root
+			3 container
+				4 image Predis logo
+				5 button
+				6 button
+					7 image
+				8 button Model Studio
+				9 button Ad Inspirations
+				10 button Content Library
+				11 button Content Calendar
+				12 button Brand & Social Accounts
+				13 button Competitor Analysis
+				14 button Analytics
+				15 button Need help?
+				16 button
+					17 image
+			18 container
+				19 container
+					20 button Change input
+						21 image
+						22 text Change input
+					23 heading How should this carousel unfold?, Value: 1
+						24 text How should this carousel unfold?
+					25 text Pick the shape of the swipe and we'll write the cards to match. You can change it anytime. “ 한국어 교육용 인스타그램 캐러셀 5장을 만든다. 브랜드: Cora 기능 관찰용. 대상: 게시물 소재를 고르기 어려운 초보 SNS 운영자. 주제: 다음 게시물 소재를 고르는 3가지 질문. 1장: 다음 게시물, 무엇부터 정할까? 2장: 누구의 어떤 문제를 풀 것인가? 실제 댓글·질문에서 반복되는 고민을 찾는다. 3장: 무엇을 보여줄 수 있는가? 직접 해본 과정·비교·실수처럼 근거 있는 사례를 고른다. 4장: 읽은 사람이 무엇을 하길 원하는가? 저장·질문·시도 중 하나를 정한다. 5장: 대상·사례·다음 행동을 한 줄로 써보세요. 차분하고 구체적인 말투, 브랜드 색 #214e64, 읽기 쉬운 한국어 큰 글자. 조회수·성장·매출 보장이나 존재하지 않는 통계는 쓰지 않는다. 이 요청은 기능 관찰용이며 실제 광고 집행이나 게시를 하지 않는다. ” ✨ Recommended: Step-by-step how-to
+					26 button Recommended Step-by-step how-to Numbered method, one step per card.
+						27 text Recommended
+						28 text Step-by-step how-to
+						29 text Numbered method, one step per card.
+					30 button Mini-listicle One reason or tip per card.
+						31 text Mini-listicle
+						32 text One reason or tip per card.
+					33 button Seamless panorama A single wide image split across the cards; swiping reveals the whole scene.
+						34 text Seamless panorama
+						35 text A single wide image split across the cards; swiping reveals the whole scene.
+					36 button (collapsed) Explore more formats every style, grouped, Secondary Actions: Expand
+						37 container accordion-header-:r16:
+							38 text Explore more formats
+							39 text every style, grouped
+					40 button Write the cards
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/ads_studio

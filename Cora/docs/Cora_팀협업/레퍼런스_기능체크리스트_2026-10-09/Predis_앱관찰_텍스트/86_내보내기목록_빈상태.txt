@@ -1,0 +1,47 @@
+URL: https://app.predis.ai/app/workspace
+Captured UTC: 2026-10-09T02:32:18.702Z
+
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Brand & Social Accounts
+  - tablist:
+    - tab "Social Platforms":
+      - generic: Social Platforms
+    - tab "Brand Details":
+      - generic: Brand Details
+    - tab "Integrations":
+      - generic: Integrations
+    - tab "Exports" [active] [selected]:
+      - generic: Exports
+  - paragraph: Exports
+  - paragraph: View, download, and reuse all the posts you've created.
+  - table:
+    - rowgroup:
+      - row "Description Dimension Status":
+        - columnheader "Description":
+          - paragraph: Description
+        - columnheader "Dimension":
+          - paragraph: Dimension
+        - columnheader "Status":
+          - paragraph: Status
+    - rowgroup:
+      - row "No exports No exports yet Download your posts or try autoposting to get started. Export your posts Try Autoposting":
+        - cell "No exports No exports yet Download your posts or try autoposting to get started. Export your posts Try Autoposting":
+          - img "No exports"
+          - paragraph: No exports yet
+          - paragraph: Download your posts or try autoposting to get started.
+          - button "Export your posts":
+            - generic: Export your posts
+          - button "Try Autoposting":
+            - generic: Try Autoposting

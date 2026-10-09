@@ -1,0 +1,34 @@
+- img "Predis logo"
+- button:
+- button:
+- button "Model Studio":
+- button "Ad Inspirations":
+- button "Content Library":
+- button "Content Calendar":
+- button "Brand & Social Accounts":
+- button "Competitor Analysis":
+- button "Analytics":
+- button "Need help?":
+- button:
+- main:
+  - paragraph: Pricing & Account
+  - tablist:
+    - tab "Billing Plan":
+      - generic: Billing Plan
+    - tab "Team & Brands":
+      - generic: Team & Brands
+    - tab "REST API" [active] [selected]:
+      - generic: REST API
+    - tab "SDK":
+      - generic: SDK
+    - tab "Connected apps":
+      - generic: Connected apps
+  - paragraph: API Key -
+  - paragraph: [API_KEY_REDACTED]
+  - button "Copy":
+  - button "Re-Generate":
+    - generic: Re-Generate
+  - generic: Webhook URL
+  - textbox "https://www.example.com/"
+  - button "Save" [disabled]:
+    - generic: Save
