@@ -3,6 +3,59 @@ import {CoraStore} from '../lib/cora/store';import {executionHistory,executionSt
 import {preparationModules,prepareBatch,revisePrepared} from '../lib/cora/preparation-service';
 import {strategyAction,strategyState} from '../lib/cora/strategy';import {emptyStrategy,blankAnswers} from '../lib/cora/strategy-model';
 import {campaignAction,proposeCampaign} from '../lib/cora/campaign';import {planSeed} from '../lib/cora/campaign-model';import {releaseDenial} from '../lib/cora/release';
+import {executionDetail,executionInput} from '../lib/cora/execution-detail';
+
+test('execution detail freezes batch input and exact generated version while showing later current edits',async()=>{
+ const f=fixture();try{let calls=0;const r=await prepareBatch(f.s,f.u.id,f.c.id,'detail-batch',{generate:async()=>{calls++;return f.generate();}},false,{id:f.selected.id,version:2});
+ const result=executionDetail(f.s,f.u.id,f.c.id,r.run!.id),project=f.s.get(f.u.id,result.outputs[0].id)!;
+ assert.equal(result.input?.count,1);assert.equal(result.input?.slideCount,3);assert.deepEqual(result.input?.sources,[{id:'strategy:'+f.brief.id+':fact',title:'확인 자료'}]);assert.equal(result.outputs[0].producedVersion,1);
+ const {id,version,createdAt,updatedAt,...draft}=project;f.s.save(f.u.id,{...draft,caption:'사람의 다음 수정',idea:'현재 바뀐 제목'},id,version);
+ const profile=f.p.profile(f.u.id,f.c.id);f.p.saveProfile(f.u.id,f.c.id,{...profile.settings,count:3,slideCount:8,material:'새로운 원문 자료'},profile.version,Date.now());
+ const after=executionDetail(f.s,f.u.id,f.c.id,r.run!.id);assert.deepEqual(after.input,result.input);assert.equal(after.outputs[0].produced?.content.caption,'원문을 확인하세요.');assert.equal(after.outputs[0].current.content.caption,'사람의 다음 수정');assert.equal(after.outputs[0].current.version,2);assert.equal(calls,1);
+ }finally{f.s.close();}
+});
+test('revision detail reads exact before/result/current and scoped note without applying feedback twice',async()=>{
+ const f=fixture();try{await prepareBatch(f.s,f.u.id,f.c.id,'for-revision',{generate:f.generate},false,{id:f.selected.id,version:2});const item=f.p.items(f.u.id,f.c.id)[0];
+ const r=await revisePrepared(f.s,f.u.id,f.c.id,{itemId:item.id,version:1,target:'caption',scope:'content',note:'질문으로 끝내줘',requestKey:'detail-rev'},{generate:async()=>({text:'{"caption":"어떤 출처를 확인할까요?"}',provider:'fixture',model:'fixture',cost:null})});
+ assert.ok('project' in r);const project=r.project;const {id,version,createdAt,updatedAt,...draft}=project;f.s.save(f.u.id,{...draft,caption:'사람이 다시 고친 문장'},id,version);const memory=f.p.memory(f.u.id,f.c.id),before=f.p.runById(f.u.id,f.c.id,r.run!.id);
+ const detail=executionDetail(f.s,f.u.id,f.c.id,r.run!.id);assert.equal(detail.priorContent?.version,1);assert.equal(detail.priorContent?.content.caption,'원문을 확인하세요.');assert.equal(detail.outputs[0].produced?.version,2);assert.equal(detail.outputs[0].current.version,3);assert.equal(detail.input?.note,'질문으로 끝내줘');assert.equal(detail.input?.scope,'content');assert.deepEqual(f.p.memory(f.u.id,f.c.id),memory);assert.deepEqual(f.p.runById(f.u.id,f.c.id,r.run!.id),before);
+ }finally{f.s.close();}
+});
+test('detail read leaves expired running/automatic settings untouched, failed summary survives and no retries',async()=>{
+ const f=fixture();try{const now=Date.now(),profile=f.p.profile(f.u.id,f.c.id);f.p.saveProfile(f.u.id,f.c.id,{...profile.settings,enabled:true},profile.version,now);
+ const old=f.p.reserve(f.u.id,f.c.id,'old-detail','batch',{prompt:'SECRET_PROMPT',inputSnapshot:{version:1,count:1,slideCount:3,sources:[],target:null,scope:null,note:null}},now-11*60000),before=f.p.profile(f.u.id,f.c.id);
+ const read=executionDetail(f.s,f.u.id,f.c.id,old.id);assert.equal(read.run.state,'running');assert.deepEqual(f.p.profile(f.u.id,f.c.id),before);assert.equal(f.p.runById(f.u.id,f.c.id,old.id)?.state,'running');assert.doesNotMatch(JSON.stringify(read),/SECRET_PROMPT/);
+ f.p.finish(f.u.id,old.id,'failed','SECRET_TOKEN',old.data,now);const failed=executionDetail(f.s,f.u.id,f.c.id,old.id);assert.equal(failed.run.state,'failed');assert.equal(failed.input?.count,1);assert.equal(failed.outputs.length,0);assert.doesNotMatch(JSON.stringify(failed),/SECRET_TOKEN/);
+ }finally{f.s.close();}
+});
+test('detail respects current client access, revoked editor, moved/deleted content and historical client identity',async()=>{
+ const f=fixture();try{const r=await prepareBatch(f.s,f.u.id,f.c.id,'access-detail',{generate:f.generate},false,{id:f.selected.id,version:2}),run=r.run!;
+ assert.throws(()=>executionDetail(f.s,f.other.id,f.c.id,run.id),/NOT_FOUND/);assert.throws(()=>executionDetail(f.s,f.u.id,f.c2.id,run.id),/NOT_FOUND/);assert.throws(()=>executionDetail(f.s,f.u.id,f.c.id,'../private'));
+ const member=f.s.team.invite(f.u.id,f.editor.email,'editor',undefined,[f.c.id]);f.s.team.respond(f.editor.id,member.id,true,member.version);assert.equal(executionDetail(f.s,f.editor.id,f.c.id,run.id).outputs.length,1);
+ const project=f.s.get(f.u.id,executionDetail(f.s,f.u.id,f.c.id,run.id).outputs[0].id)!;const {id,version,createdAt,updatedAt,...draft}=project;f.s.save(f.u.id,{...draft,clientId:f.c2.id},id,version);assert.equal(executionDetail(f.s,f.editor.id,f.c.id,run.id).outputs.length,0);
+ const moved=f.s.get(f.u.id,id)!;const rev=f.p.reserve(f.u.id,f.c.id,'historical-other','revision',{projectId:id,projectVersion:moved.version,resultVersion:moved.version},Date.now());f.p.finish(f.u.id,rev.id,'succeeded','',rev.data,Date.now());f.s.save(f.u.id,draft,id,moved.version);
+ const back=executionDetail(f.s,f.editor.id,f.c.id,rev.id);assert.equal(back.priorContent,null);assert.equal(back.outputs[0].produced,null);
+ f.s.team.remove(f.u.id,member.id,f.s.team.overview(f.u.id).members[0].version);assert.throws(()=>executionDetail(f.s,f.editor.id,f.c.id,run.id),/NOT_FOUND/);
+ f.s.delete(f.u.id,id,f.s.get(f.u.id,id)!.version);assert.equal(executionDetail(f.s,f.u.id,f.c.id,run.id).outputs.length,0);
+ }finally{f.s.close();}
+});
+test('legacy batch never invents original settings or produced version from current state',async()=>{
+ const f=fixture();try{const created=await prepareBatch(f.s,f.u.id,f.c.id,'legacy-source',{generate:f.generate},false,{id:f.selected.id,version:2}),id=executionDetail(f.s,f.u.id,f.c.id,created.run!.id).outputs[0].id;
+ const old=f.p.reserve(f.u.id,f.c.id,'legacy','batch',{prompt:'DO_NOT_EXPORT',inputSnapshot:{version:99,count:3}},Date.now());f.p.addItem(f.u.id,f.c.id,old.id,id,{title:'old',reason:'fixture',sourceIds:[]},Date.now());f.p.finish(f.u.id,old.id,'succeeded','',old.data,Date.now());
+ const out=executionDetail(f.s,f.u.id,f.c.id,old.id);assert.equal(out.input,null);assert.equal(out.outputs[0].producedVersion,null);assert.equal(out.outputs[0].produced,null);assert.ok(out.outputs[0].current);assert.doesNotMatch(JSON.stringify(out),/DO_NOT_EXPORT/);
+ }finally{f.s.close();}
+});
+test('input summary exports only declared bounded fields and handles invalid legacy records',()=>{
+ const out=executionInput({version:1,count:1,slideCount:3,sources:[{id:'source',title:'자료',text:'PRIVATE_RAW'}],target:'caption',scope:'content',note:'수정',prompt:'PRIVATE_PROMPT',secret:'PRIVATE_KEY'});
+ assert.equal(out?.note,'수정');assert.doesNotMatch(JSON.stringify(out),/PRIVATE_/);assert.equal(executionInput({version:1,sources:[{id:'bad',title:4}]}),null);assert.equal(executionInput({version:1,sources:Array(101).fill({id:'a',title:'b'})}),null);assert.equal(executionInput(null),null);
+ const bad=executionInput({version:1,count:999,slideCount:-1,sources:[],target:'publish',scope:'all',note:'x'.repeat(1001)});assert.equal(bad?.count,null);assert.equal(bad?.slideCount,null);assert.equal(bad?.target,null);assert.equal(bad?.scope,null);assert.equal(bad?.note,null);
+});
+test('proposal reservation records input titles even on malformed response without fabricating content output',async()=>{
+ const f=fixture();try{let calls=0;await assert.rejects(proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'detail-proposal',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>{calls++;return {text:'INVALID_JSON',provider:'fixture',model:'fixture',cost:null};}));
+ const run=f.p.runs(f.u.id,f.c.id)[0],out=executionDetail(f.s,f.u.id,f.c.id,run.id);assert.equal(out.run.kind,'기획 후보');assert.equal(out.run.state,'failed');assert.equal(out.input?.count,1);assert.deepEqual(out.input?.sources,[{id:'fact',title:'확인 자료'}]);assert.equal(out.outputs.length,0);assert.equal(calls,1);
+ }finally{f.s.close();}
+});
+
 function fixture(){
  const s=new CoraStore(':memory:'),u=s.signup('owner@s9.test','synthetic-password'),other=s.signup('other@s9.test','synthetic-password'),editor=s.signup('editor@s9.test','synthetic-password');
  const input={name:'합성 자료실',audience:'운영자',goal:'설명',voice:'간결',visualRules:'여백',pillars:'교육',avoid:'성과 보장',accent:'#205b4a'},c=s.clients.save(u.id,input),c2=s.clients.save(u.id,{...input,name:'다른 합성 고객사'});

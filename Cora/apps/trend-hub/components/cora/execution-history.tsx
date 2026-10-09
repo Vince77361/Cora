@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ExecutionHistory as History} from '@/lib/cora/executions';
 import {OperationsStatus} from './operations-status';
+import {ExecutionDetail} from './execution-detail';
 export function ExecutionHistory({actorId,clientId}:{actorId:string;clientId:string}){
  const [data,setData]=useState<History|null>(null),[filter,setFilter]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');const seq=useRef(0);
  async function refresh(before?:string){
@@ -23,6 +24,7 @@ export function ExecutionHistory({actorId,clientId}:{actorId:string;clientId:str
  {r.results.map(v=><p key={v.id}><a href={'/studio?'+new URLSearchParams({clientId,projectId:v.id})}>현재 콘텐츠 v{v.version} · {v.title} 열기 →</a></p>)}
  {!r.results.length&&!r.proposals.length&&r.state==='succeeded'&&<p>현재 고객사에서 열 수 있는 결과가 없습니다. 삭제·고객사 이동 여부를 확인하세요.</p>}
  <p className="muted">콘텐츠 링크는 현재 수정본을 엽니다. 실행 당시 기획은 표시된 과거 버전을 엽니다.</p><a href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,id:r.id,download:'1'})}>이 실행 기록 JSON 내보내기</a>
+ <ExecutionDetail key={actorId+':'+clientId+':'+r.id} actorId={actorId} clientId={clientId} runId={r.id}/>
  </article>)}
  {data?.next&&<button disabled={busy} onClick={()=>void refresh(data.next!)}>이전 실행 기록 더 보기</button>}
  </section></>;
