@@ -3,16 +3,20 @@ import {useEffect,useRef,useState} from 'react';
 import {planSeed,type CampaignEntry,type ContentPlan,type PlanStage} from '@/lib/cora/campaign-model';
 import type {StrategyBrief} from '@/lib/cora/strategy-model';
 import type {PreparationRun} from '@/lib/cora/preparation';
+import {validateCampaignDraft,type CampaignDraft,type CampaignCheckpoint} from '@/lib/cora/campaign-recovery-model';
 
 type State={entries:CampaignEntry[];history:CampaignEntry[];view:CampaignEntry|null;briefs:StrategyBrief[];proposals:PreparationRun[];calls:number;callLimit:number};
 const labels:Record<PlanStage,string>={candidate:'후보',selected:'선택',held:'보류',excluded:'제외'};
-type LocalDraft={id:string;version:number;briefId:string;plan:ContentPlan;decision:string};
+type LocalDraft=CampaignDraft;
 async function api<T>(url:string,payload?:unknown):Promise<T>{
   const r=await fetch(url,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{cache:'no-store'}),v=await r.json();
   if(!r.ok)throw new Error(v.error??'요청을 처리하지 못했습니다.');return v;
 }
 export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:string;clientId:string;brief:StrategyBrief|undefined;owner:boolean;blocked:boolean}) {
   const [state,setState]=useState<State|null>(null),[form,setForm]=useState<LocalDraft|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState<LocalDraft|null>(null);
+  type PendingChange={kind:'restore';draft:LocalDraft;source:string}|{kind:'clear';version:number}|{kind:'current';entry:CampaignEntry};
+  const [pendingChange,setPendingChange]=useState<PendingChange|null>(null);
+  const [checkpoint,setCheckpoint]=useState<CampaignCheckpoint|null>(null);
   const [proposalCount,setProposalCount]=useState(2),[proposalSources,setProposalSources]=useState<string[]>([]),[proposalFeedback,setProposalFeedback]=useState<{id:string;version:number}[]>([]);
   const [viewVersion,setViewVersion]=useState<number|null>(null),[search,setSearch]=useState(''),[stageFilter,setStageFilter]=useState<PlanStage|'all'>('all');
   const mounted=useRef(false),inflight=useRef(false),sequence=useRef(0),key=`cora-campaign-draft:${actorId}:${clientId}`;
@@ -21,11 +25,13 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
     const seq=++sequence.current,v=await api<State>('/api/cora/campaign?'+new URLSearchParams({actorId,clientId,...(history?{history}:{}),...(version?{version:String(version)}:{})}));
     if(mounted.current&&seq===sequence.current)setState(v);return v;
   }
+  async function readCheckpoint(){const v=await api<CampaignCheckpoint>('/api/cora/campaign?'+new URLSearchParams({actorId,clientId,recovery:'1'}));if(mounted.current)setCheckpoint(v);return v;}
   useEffect(()=>{
     mounted.current=true;
+    if(owner)readCheckpoint().catch(e=>{if(mounted.current)setMessage('기획 서버 복구함을 읽지 못했습니다. '+e.message);});
     const params=new URLSearchParams(window.location.search),planId=params.get('planId'),raw=params.get('planVersion');const wanted=raw&&/^[1-9]\d*$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):undefined;
     refresh(params.get('clientId')===clientId&&planId?planId:'',params.get('clientId')===clientId&&planId?wanted:undefined).then(v=>{if(mounted.current&&v.view)showSnapshot(v.view);}).catch(e=>{if(mounted.current)setMessage(e.message);});
-    try{const raw=sessionStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&typeof v.id==='string'&&typeof v.briefId==='string'&&Number.isSafeInteger(v.version)&&typeof v.decision==='string'&&v.plan&&typeof v.plan.title==='string'&&Array.isArray(v.plan.sourceIds))setRecovery(v);else setMessage('복구 기록 형식을 확인해 주세요.');}}catch{setMessage('이 탭의 복구 기록을 읽지 못했습니다.');}
+    try{const raw=sessionStorage.getItem(key);if(raw){const v=JSON.parse(raw);setRecovery(validateCampaignDraft(v));}}catch{setMessage('이 탭의 복구 기록을 읽지 못했습니다.');}
     return()=>{mounted.current=false;sequence.current++;};
   },[actorId,clientId]); // Parent keys this component by identity + client.
   useEffect(()=>{setProposalSources(brief?.knowledge.map(k=>k.id)??[]);setProposalFeedback([]);},[brief?.id]);
@@ -48,18 +54,32 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
   function newPlan(index?:number){if(!brief)return;if(dirty){setMessage('현재 기획 입력을 먼저 저장한 뒤 새 후보를 작성해 주세요.');return;}setViewVersion(null);setForm({id:'',version:0,briefId:brief.id,plan:planSeed(brief,index),decision:''});}
   const formBrief=state?.briefs.find(b=>b.id===form?.briefId)??(brief?.id===form?.briefId?brief:undefined);
   const current=state?.entries.find(e=>e.id===form?.id);
-  const viewedStage=viewVersion===null?current?.stage:state?.history.find(h=>h.id===form?.id&&h.version===viewVersion)?.stage;
+  const viewedStage=viewVersion===null?(current?.version===form?.version?current?.stage:undefined):state?.history.find(h=>h.id===form?.id&&h.version===viewVersion)?.stage;
   const dirty=viewVersion===null&&!!form&&(!current||JSON.stringify(form.plan)!==JSON.stringify(current.plan)||form.decision!==current.decision||form.version!==current.version);
   const update=(patch:Partial<ContentPlan>)=>{if(form)edit({...form,plan:{...form.plan,...patch}});};
   const feedbackStale=proposalFeedback.some(ref=>!state?.entries.some(v=>v.id===ref.id&&v.version===ref.version&&v.briefId===brief?.id&&v.stage!=='candidate'));
   const term=search.normalize('NFC').trim().toLowerCase();
   const visible=state?.entries.filter(v=>(stageFilter==='all'||v.stage===stageFilter)&&(!term||[v.plan.title,v.plan.readerQuestion,v.plan.angle,v.decision].some(text=>text.normalize('NFC').toLowerCase().includes(term))));
+  function applyRecoveredDraft(v:LocalDraft,source:string){
+    setViewVersion(null);setForm(v);let cached=true;try{sessionStorage.setItem(key,JSON.stringify(v));}catch{cached=false;}setRecovery(null);setMessage((cached?'':'이 탭에 보관하지 못했습니다. 서버 사본을 유지하세요. ')+source+' 입력을 복구했습니다. 원래 기획·브리프 버전을 유지하며 서버 저장본은 바꾸지 않습니다. 버전이 달라졌으면 저장 시 충돌을 알립니다.');
+  }
+  function restoreDraft(v:LocalDraft,source:string){if(form){setPendingChange({kind:'restore',draft:v,source});return;}applyRecoveredDraft(v,source);}
+  async function confirmChange(){
+    const change=pendingChange;if(!change)return;
+    if(change.kind==='restore'){applyRecoveredDraft(change.draft,change.source);setPendingChange(null);return;}
+    if(change.kind==='clear'){
+      const v=await request<CampaignCheckpoint>({action:'checkpoint',operation:'clear',recoveryVersion:change.version});
+      if(mounted.current){setCheckpoint(v);setPendingChange(null);setMessage('서버 복구 사본만 삭제했습니다. 현재 입력과 저장한 기획은 유지했습니다.');}return;
+    }
+    const v=change.entry;setForm({id:v.id,version:v.version,briefId:v.briefId,plan:v.plan,decision:v.decision});setViewVersion(null);setPendingChange(null);
+    await refresh(v.id);setMessage('현재 저장본을 열었습니다. 기존 복구 사본은 유지합니다.');
+  }
   async function save(stage:PlanStage) {
     if(viewVersion!==null)throw new Error('이전 버전은 읽기 전용입니다. 현재 버전을 열어 수정해 주세요.');
     if(!form)throw new Error('후보를 먼저 작성해 주세요.');
     if(!form.id&&stage!=='candidate')throw new Error('먼저 후보를 저장해 주세요.');
     const v=await request<{entry:CampaignEntry}>(form.id?{action:'update',id:form.id,version:form.version,plan:form.plan,stage,decision:form.decision}:{action:'create',briefId:form.briefId,requestKey:crypto.randomUUID(),plan:form.plan});
-    if(!mounted.current)return;clearCache();setForm({id:v.entry.id,version:v.entry.version,briefId:v.entry.briefId,plan:v.entry.plan,decision:v.entry.decision});await refresh(v.entry.id);setMessage(`기획 v${v.entry.version}을 ${labels[v.entry.stage]} 상태로 저장했습니다. 자동 실행·게시 승인이 아닙니다.`);
+    if(!mounted.current)return;clearCache();setForm({id:v.entry.id,version:v.entry.version,briefId:v.entry.briefId,plan:v.entry.plan,decision:v.entry.decision});await refresh(v.entry.id);setMessage(`기획 v${v.entry.version}을 ${labels[v.entry.stage]} 상태로 저장했습니다. 자동 실행·게시 승인이 아닙니다.`+(checkpoint?.payload?' 서버 복구 사본은 별도로 남아 있습니다. 필요 없으면 직접 삭제하세요.':''));
   }
   return <>
     <section><h2>어떤 콘텐츠를 만들지 먼저 고르세요</h2><p>확정한 시리즈에서 후보를 만들고 독자 질문·메시지·구성·출처를 다듬습니다. 선택한 버전만 제작기에 전달하며 기존 반복 제작 설정은 바뀌지 않습니다.</p>
@@ -84,10 +104,17 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
         })}>AI 콘텐츠 기획 후보 제안 · 호출 1회</button>
       </details>}
       {message&&<p role="status" className="notice">{message}</p>}
-      {recovery&&<div className="notice"><p>미저장 기획 입력이 이 탭에 남아 있습니다. 다른 기기에는 전달되지 않습니다.</p><button disabled={!owner||busy} onClick={()=>{if(form&&!window.confirm('복구 사본을 열까요? 현재 입력을 따로 확인해 주세요.'))return;setViewVersion(null);setForm(recovery);setRecovery(null);setMessage('입력을 복구했습니다. 서버 버전과 다르면 저장 시 충돌을 알립니다.');}}>미저장 기획 복구</button></div>}
+      {pendingChange&&<div className="notice" role="region" aria-label="기획 입력 변경 확인"><h3>기획 입력 변경 확인</h3><p>{pendingChange.kind==='clear'?'서버 복구 사본만 삭제합니다. 현재 입력과 저장한 기획은 유지합니다.':'편집기의 현재 입력을 교체합니다. 자동으로 합쳐지지 않으므로 필요한 내용은 먼저 따로 보관하세요. 서버 복구 사본과 저장한 기획은 유지합니다.'}</p><div className="row"><button disabled={busy} onClick={()=>act(confirmChange)}>확인 후 진행</button><button disabled={busy} onClick={()=>{setPendingChange(null);setMessage('변경을 취소했습니다. 현재 입력과 서버 사본을 유지했습니다.');}}>현재 입력 유지</button></div></div>}
+
+      {owner&&<div className="notice" aria-label="기획 서버 복구함"><p>기획 서버 복구함 · {checkpoint?'사본 v'+checkpoint.version:'확인 전'}</p><p>이 고객사의 미저장 입력을 직접 보관하면 같은 로그인으로 다른 기기에서도 복구할 수 있습니다. 소유자만 접근하며 사본은 30일간 보관합니다. 기획 선택·브랜드 규칙·자동 제작 설정은 바뀌지 않습니다.</p>
+        <button disabled={busy} onClick={()=>act(async()=>{await readCheckpoint();setMessage('서버 복구함을 확인했습니다. 현재 입력은 유지했습니다.');})}>기획 서버 사본 확인</button>
+        {checkpoint?.payload&&<><p>{checkpoint.payload.plan.title||'제목 작성 중'} · 원래 기획 v{checkpoint.payload.version} · {checkpoint.updatedAt}</p><div className="row"><button disabled={busy} onClick={()=>restoreDraft(checkpoint.payload!,'서버 사본의')}>서버 미저장 기획 복구</button><button disabled={busy} onClick={()=>setPendingChange({kind:'clear',version:checkpoint.version})}>기획 서버 사본 삭제</button></div></>}
+      </div>}
+      {recovery&&<div className="notice"><p>미저장 기획 입력이 이 탭에 남아 있습니다. 서버 사본과 별개이며 다른 기기에는 전달되지 않습니다.</p><button disabled={!owner||busy} onClick={()=>restoreDraft(recovery,'이 탭의')}>미저장 기획 복구</button></div>}
     </section>
-    {form&&<section aria-label="콘텐츠 기획 편집"><h2>{viewVersion!==null?'저장된 기획 버전 · 읽기 전용':form.id?'기획 수정':'새 콘텐츠 후보'}</h2><p className="muted">기획 v{form.version} · {viewedStage?labels[viewedStage]:'미저장'}{dirty?' · 미저장 변경 있음':''} · 출처 브리프 v{formBrief?.version??'확인 필요'}</p>
-      <fieldset disabled={!owner||busy||viewVersion!==null}><label>제목<input aria-label="기획 제목" maxLength={80} value={form.plan.title} onChange={e=>update({title:e.target.value})}/></label>
+    {form&&<section aria-label="콘텐츠 기획 편집"><h2>{viewVersion!==null?'저장된 기획 버전 · 읽기 전용':form.id?'기획 수정':'새 콘텐츠 후보'}</h2><p className="muted">기획 v{form.version} · {viewedStage?labels[viewedStage]:form.id?'저장본 상태 확인 필요':'미저장'}{dirty?' · 미저장 변경 있음':''} · 출처 브리프 v{formBrief?.version??'확인 필요'}</p>
+      {viewVersion===null&&current&&form.version!==current.version&&<div className="notice"><p>복구 입력의 원래 기획은 v{form.version}입니다. 현재 저장본 v{current.version}과 달라 그대로 덮어쓸 수 없습니다. 필요한 입력은 먼저 서버 사본으로 보관하거나 따로 복사하세요.</p><details><summary>현재 저장본과 비교</summary><p>{current.plan.title} · {labels[current.stage]}</p><p className="whitespace-pre-wrap">{current.plan.readerQuestion}</p><p className="whitespace-pre-wrap">{current.plan.angle}</p><p className="whitespace-pre-wrap">{current.plan.outline}</p><p className="whitespace-pre-wrap">{current.plan.captionNotes}</p><p className="whitespace-pre-wrap">{current.decision}</p></details><button disabled={busy} onClick={()=>setPendingChange({kind:'current',entry:current})}>현재 저장본으로 교체</button></div>}
+      <fieldset disabled={!owner||busy||viewVersion!==null||!!pendingChange}><label>제목<input aria-label="기획 제목" maxLength={80} value={form.plan.title} onChange={e=>update({title:e.target.value})}/></label>
       <label>독자가 해결하려는 질문<textarea aria-label="독자 질문" maxLength={500} value={form.plan.readerQuestion} onChange={e=>update({readerQuestion:e.target.value})}/></label>
       <label>핵심 메시지·관점<textarea aria-label="핵심 메시지" maxLength={1000} value={form.plan.angle} onChange={e=>update({angle:e.target.value})}/></label>
       <label>장별 구성 또는 장면 순서<textarea aria-label="기획 구성" maxLength={3000} value={form.plan.outline} onChange={e=>update({outline:e.target.value})}/></label>
@@ -98,6 +125,10 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       <h3>제작에 쓸 사실 자료</h3>{formBrief?.knowledge.map(k=><label key={k.id} className="row"><input style={{width:'auto'}} type="checkbox" checked={form.plan.sourceIds.includes(k.id)} onChange={e=>update({sourceIds:e.target.checked?[...form.plan.sourceIds,k.id]:form.plan.sourceIds.filter(id=>id!==k.id)})}/>{k.title}<details><summary>원문과 출처</summary><p className="whitespace-pre-wrap">{k.text}</p>{k.url&&<a href={k.url} target="_blank" rel="noreferrer">원문 확인 ↗</a>}</details></label>)}
       <p className="muted">제목·메시지·구성은 편집 지시입니다. 사실로 사용할 수 있는 자료는 위에서 선택한 출처뿐입니다.</p>
       <label>선택·보류·제외 이유<textarea aria-label="기획 판단 이유" maxLength={1000} value={form.decision} onChange={e=>edit({...form,decision:e.target.value})}/></label></fieldset>
+      {viewVersion===null&&<div className="row"><button disabled={!owner||busy||!checkpoint||!formBrief} onClick={()=>act(async()=>{
+        const v=await request<CampaignCheckpoint>({action:'checkpoint',operation:'put',recoveryVersion:checkpoint!.version,recovery:form});
+        if(mounted.current){setCheckpoint(v);setMessage('미저장 기획을 서버 사본으로 보관했습니다. 후보 저장·선택·제작은 실행하지 않았습니다.');}
+      })}>미저장 기획 서버에 보관</button><span className="muted">제목·수량·출처 선택이 미완성이어도 입력 사본은 보관할 수 있습니다.</span></div>}
       <div className="row"><button disabled={!owner||busy||viewVersion!==null||(!form.id&&blocked)} onClick={()=>act(()=>save('candidate'))}>후보로 저장</button>
       {form.id&&<><button className="primary" disabled={!owner||busy||blocked||viewVersion!==null} onClick={()=>act(()=>save('selected'))}>이 기획 선택</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('held'))}>보류</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('excluded'))}>제외</button></>}</div>
       {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4"><button className="primary" disabled={!owner||busy||dirty||blocked||current.plan.format!=='carousel'||current.briefId!==brief?.id} onClick={()=>act(async()=>{
