@@ -1,0 +1,43 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 83
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text Tell us about your brand Everything below shapes every post we create. Add anything we should know. IDENTITY who you are, in your words
+		14 button Add logo
+			15 image
+			16 text Add logo
+		17 text Brand name
+		18 container Required
+			19 text *
+		46 text field (settable) :rc:
+		22 text Business description
+		23 container Required
+			24 text *
+		47 text entry area (settable) :rd:
+		27 text LOOK used on every image and video Brand colors ( optional ) not found
+		28 button Add a color
+			29 image
+		30 color well (settable) #000000
+		31 text Add up to 6 so posts stay on brand. VOICE how the words sound Tone not found
+		48 text entry area (settable) :re:
+		34 button Confident
+		35 button Practical
+		36 button Calm
+		37 button Warm
+		38 text Voice not found
+		49 text entry area (settable) :rf:
+		41 button Straight talking
+		42 button Coach
+		43 button Analyst
+		44 text Saved to your brand kit. You can change any of this later in Brand Settings.
+		45 button (disabled) Next
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

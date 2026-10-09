@@ -1,0 +1,31 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 50
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text How often do you post on social media?
+		12 radio button Once a month, Value: 0
+			13 text Once a month
+			14 radio button 0
+				15 radio button (settable, integer) Value: 0, ID: checkbox-29tvzyhs1
+		16 radio button Weekly, Value: 0
+			17 text Weekly
+			18 radio button 0
+				19 radio button (settable, integer) Value: 0, ID: checkbox-hzi3j62ue
+		20 radio button Daily, Value: 0
+			21 text Daily
+			22 radio button 0
+				23 radio button (settable, integer) Value: 0, ID: checkbox-iefc5g9vl
+		24 radio button Multiple times a day, Value: 0
+			25 text Multiple times a day
+			26 radio button 0
+				27 radio button (settable, integer) Value: 0, ID: checkbox-oligz0v8f
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

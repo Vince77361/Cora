@@ -1,0 +1,38 @@
+{
+  "recorded_kst": "2026-10-09T10:25:05+09:00",
+  "checks": {
+    "features_93_unique": true,
+    "implementation_quality_feedback_states_preserved": true,
+    "html_data_equals_csv": true,
+    "03_원본119_보존참조.csv_unchanged": true,
+    "04_Mirr_영상세부35_참조.csv_unchanged": true,
+    "excel_13_sheets": true,
+    "excel_feature_rows_equal_csv": true,
+    "excel_added_sheets_sizes": true,
+    "predis_19_observations": true,
+    "predis_19_text_17_images": true,
+    "predis_sanitized_text_receipts": true,
+    "predis_text_no_email_or_browser_tabid": true,
+    "n8n_original_hash_and_size": true,
+    "n8n_29_nodes_22_edges_9_probes": true,
+    "audit_overwrite_guard_preserves_reports": true,
+    "markdown_table_rows_contiguous": true,
+    "korean_00_읽는순서.md": true,
+    "korean_08_가져올기능_전체표.md": true,
+    "korean_15_Predis_확인한흐름과_남은검수.md": true,
+    "korean_19_Blotato_n8n_원본분석과_Cora_적용.md": true,
+    "original_raw_n8n_copy_equal": true
+  },
+  "passed": 21,
+  "scope": "reference file consistency and static equivalent-condition probes; not Cora runtime or generation quality",
+  "predis_trial_started_by_agent": false,
+  "generation_calls_by_agent": 0,
+  "public_posts": 0,
+  "browser_checks": {
+    "updated_93_features_rendered": true,
+    "RF072_search_one_result": true,
+    "RF072_expanded_evidence_and_unverified_states": true
+  },
+  "browser_target": "http://127.0.0.1:3294/09_검색과검토_체크리스트.html",
+  "mirror_content_hashes_equal": true
+}

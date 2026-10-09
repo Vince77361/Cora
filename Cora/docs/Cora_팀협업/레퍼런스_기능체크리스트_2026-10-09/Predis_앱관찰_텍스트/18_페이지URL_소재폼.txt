@@ -1,0 +1,20 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 heading Add a source, Value: 6
+			3 text Add a source
+		4 button Close
+			5 image
+		6 button Upload photos
+		7 button Paste a page link
+		8 text Page link
+		9 container
+			10 text field (settable) :rt:
+		11 text We'll pull this page's photos and copy into the post. Description
+		12 container
+			13 text entry area (settable) :rs:
+		14 text This anchors the post. We only say what you tell us here.
+		15 button Cancel
+		16 button (disabled) Save source
+
+The focused UI element is 7 button Paste a page link

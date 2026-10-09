@@ -1,0 +1,39 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 58
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text How comfortable are you with running ads?
+		12 radio button Total beginner Never run ads, Value: 0
+			13 image
+			14 text Total beginner
+			15 text Never run ads
+			16 radio button 0
+				17 radio button (settable, integer) Value: 0, ID: checkbox-z4e1x8n29
+		18 radio button Pro / agency I manage multiple brands, Value: 0
+			19 image
+			20 text Pro / agency
+			21 text I manage multiple brands
+			22 radio button 0
+				23 radio button (settable, integer) Value: 0, ID: checkbox-jesjf0vbm
+		24 radio button Experienced I use Ads Manager, Value: 0
+			25 image
+			26 text Experienced
+			27 text I use Ads Manager
+			28 radio button 0
+				29 radio button (settable, integer) Value: 0, ID: checkbox-yd3krz42e
+		30 radio button Occasional booster I use the 'Boost' button, Value: 0
+			31 image
+			32 text Occasional booster
+			33 text I use the 'Boost' button
+			34 radio button 0
+				35 radio button (settable, integer) Value: 0, ID: checkbox-7ixrsbmgu
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

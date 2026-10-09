@@ -1,0 +1,30 @@
+﻿노드명,종류,유형 버전,역할,매개변수 필드,인증 참조 존재,오류 방식,재시도 활성,최대 시도 설정,재시도 대기 설정,주 연결 도착
+Sticky Note2,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note7,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Error Report,n8n-nodes-base.merge,3.2,실행 정의,numberInputs,False,미지정,미지정,미지정,미지정,
+Sticky Note8,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note9,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note10,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note12,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note13,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note14,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Tiktok [BLOTATO],@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"platform, accountId, postContentText, postContentMediaUrls, postCreateTiktokOptionTitle, postCreateTiktokOptionAutoAddMusic, options",True,continueErrorOutput,False,2,3000,Error Report
+Facebook [BLOTATO],@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"platform, accountId, postContentText, postContentMediaUrls, facebookPageId, options",True,continueErrorOutput,미지정,미지정,미지정,Error Report
+Instagram [BLOTATO],@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"accountId, postContentText, postContentMediaUrls, options",True,continueErrorOutput,True,2,5000,Error Report
+Twitter [BLOTATO],@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"platform, accountId, postContentText, postContentMediaUrls, options",True,continueErrorOutput,미지정,미지정,미지정,Error Report
+Get carousel,@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"resource, operation, videoId",True,미지정,미지정,미지정,미지정,If carousel ready
+When chat message received,@n8n/n8n-nodes-langchain.chatTrigger,1.3,실행 정의,options,False,미지정,미지정,미지정,미지정,AI Agent Carousel Maker
+Simple Memory,@n8n/n8n-nodes-langchain.memoryBufferWindow,1.3,실행 정의,contextWindowLength,False,미지정,미지정,미지정,미지정,
+Respond to Chat,@n8n/n8n-nodes-langchain.chat,1,실행 정의,"message, waitUserReply, options",False,미지정,미지정,미지정,미지정,
+Wait,n8n-nodes-base.wait,1.1,실행 정의,amount,False,미지정,미지정,미지정,미지정,Get carousel
+If quotes ready,n8n-nodes-base.if,2.2,실행 정의,"conditions, looseTypeValidation, options",False,미지정,미지정,미지정,미지정,Wait; Respond to Chat
+AI Agent Carousel Maker,@n8n/n8n-nodes-langchain.agent,2.2,실행 정의,options,False,미지정,미지정,미지정,미지정,If quotes ready
+Simple tweet cards monocolor,@blotato/n8n-nodes-blotato.blotatoTool,2,실행 정의,"resource, templateId, templateInputs",True,미지정,미지정,미지정,미지정,
+Quote cards monocolor paper,@blotato/n8n-nodes-blotato.blotatoTool,2,실행 정의,"resource, templateId, templateInputs",True,미지정,미지정,미지정,미지정,
+Tweet cards with photo background,@blotato/n8n-nodes-blotato.blotatoTool,2,실행 정의,"resource, templateId, templateInputs",True,미지정,미지정,미지정,미지정,
+Quote cards with highlight on paper,@blotato/n8n-nodes-blotato.blotatoTool,2,실행 정의,"resource, templateId, templateInputs",True,미지정,미지정,미지정,미지정,
+ChatGPT,@n8n/n8n-nodes-langchain.lmChatOpenAi,1.2,실행 정의,"model, options",True,미지정,미지정,미지정,미지정,
+Pinterest [BLOTATO],@blotato/n8n-nodes-blotato.blotato,2,실행 정의,"platform, accountId, postContentText, postContentMediaUrls, pinterestBoardId, postCreatePinterestOptionTitle, options",True,continueErrorOutput,미지정,미지정,미지정,
+Sticky Note,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+Sticky Note11,n8n-nodes-base.stickyNote,1,주석,"content, height, width, color",False,미지정,미지정,미지정,미지정,
+If carousel ready,n8n-nodes-base.if,2.2,실행 정의,"conditions, looseTypeValidation, options",False,미지정,미지정,미지정,미지정,Tiktok [BLOTATO]; Facebook [BLOTATO]; Instagram [BLOTATO]; Twitter [BLOTATO]; Pinterest [BLOTATO]; Wait

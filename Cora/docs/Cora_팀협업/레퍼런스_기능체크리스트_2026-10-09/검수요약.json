@@ -17,5 +17,20 @@
   "checklist_file_checks_passed": 15,
   "checklist_browser_checks_passed": 7,
   "checklist_download_receipt": "unconfirmed; JSON text fallback verified",
-  "final_checked_kst": "2026-10-09T09:37:50+09:00"
+  "final_checked_kst": "2026-10-09T09:37:50+09:00",
+  "Predis_observation_files": 19,
+  "Predis_screenshots": 17,
+  "Predis_trial_started_by_agent": false,
+  "Predis_generated_posts": 0,
+  "Blotato_JSON_acquired": true,
+  "Blotato_raw_nodes": 29,
+  "Blotato_execution_definitions": 19,
+  "Blotato_edges": 22,
+  "Blotato_structural_probes": 9,
+  "Blotato_runtime_tested": false,
+  "excel_sheets": 13,
+  "latest_followup_kst": "2026-10-09T10:20:49+09:00",
+  "latest_followup_file_checks_passed": 21,
+  "latest_followup_browser_checks_passed": 3,
+  "latest_followup_report": "20_보완자료_검수_2026-10-09.json"
 }

@@ -1,0 +1,55 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 92
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text How should your posts look? Pick the style closest to your brand. Every image and video we make follows it.
+		12 checkbox Minimal & Elegant style example Minimal & Elegant Clean layouts, lots of space, quiet type, Value: 0
+			13 image Minimal & Elegant style example
+			14 heading Description: Minimal & Elegant, Value: 6
+				15 text Minimal & Elegant
+			16 container Clean layouts, lots of space, quiet type
+				17 text Clean layouts, lots of space, quiet type
+		18 checkbox Bold & Vibrant style example Bold & Vibrant Loud color, big type, high energy, Value: 0
+			19 image Bold & Vibrant style example
+			20 heading Description: Bold & Vibrant, Value: 6
+				21 text Bold & Vibrant
+			22 container Loud color, big type, high energy
+				23 text Loud color, big type, high energy
+		24 checkbox Warm & Organic style example Warm & Organic Earthy tones, natural light, honest textures, Value: 0
+			25 image Warm & Organic style example
+			26 heading Description: Warm & Organic, Value: 6
+				27 text Warm & Organic
+			28 container Earthy tones, natural light, honest textures
+				29 text Earthy tones, natural light, honest textures
+		30 checkbox Luxury & Premium style example Luxury & Premium Dark, moody, high-end product focus, Value: 0
+			31 image Luxury & Premium style example
+			32 heading Description: Luxury & Premium, Value: 6
+				33 text Luxury & Premium
+			34 container Dark, moody, high-end product focus
+				35 text Dark, moody, high-end product focus
+		36 checkbox Playful & Fun style example Playful & Fun Bright, friendly, a little cheeky, Value: 0
+			37 image Playful & Fun style example
+			38 heading Description: Playful & Fun, Value: 6
+				39 text Playful & Fun
+			40 container Bright, friendly, a little cheeky
+				41 text Bright, friendly, a little cheeky
+		42 checkbox Value: 1, RECOMMENDED Clean & Professional style example Clean & Professional Crisp, trustworthy, straight to the point
+			43 image
+			44 text RECOMMENDED
+			45 image
+			46 image Clean & Professional style example
+			47 heading Description: Clean & Professional, Value: 6
+				48 text Clean & Professional
+			49 container Crisp, trustworthy, straight to the point
+				50 text Crisp, trustworthy, straight to the point
+		51 button Next
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

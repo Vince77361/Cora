@@ -1,0 +1,102 @@
+{
+  "recorded_kst": "2026-10-09T10:16:29+09:00",
+  "source_sha256": "f0e23bb9cc299f6a5222300b3d61d880ab4189d1b53e0994c1272dbf5307ca6e",
+  "source_bytes": 46887,
+  "raw_nodes": 29,
+  "execution_definitions": 19,
+  "sticky_notes": 10,
+  "edges": 22,
+  "reference_active": false,
+  "credential_reference_count": 11,
+  "reference_model": "gpt-4.1-mini",
+  "workflow_settings": {
+    "executionOrder": "v1"
+  },
+  "poll_wait_parameters": {
+    "amount": 10
+  },
+  "post_node_names": [
+    "Tiktok [BLOTATO]",
+    "Facebook [BLOTATO]",
+    "Instagram [BLOTATO]",
+    "Twitter [BLOTATO]",
+    "Pinterest [BLOTATO]"
+  ],
+  "post_retry_settings": {
+    "Tiktok [BLOTATO]": {
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    "Facebook [BLOTATO]": {
+      "onError": "continueErrorOutput"
+    },
+    "Instagram [BLOTATO]": {
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    "Twitter [BLOTATO]": {
+      "onError": "continueErrorOutput"
+    },
+    "Pinterest [BLOTATO]": {
+      "onError": "continueErrorOutput"
+    }
+  },
+  "all_post_outputs_are_terminal_or_error_merge": true,
+  "prompt_example_is_valid_json": false,
+  "id_guard_structural_probes": [
+    {
+      "입력": "없음",
+      "원본 조건과 동등한 결과": false,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "빈 문자열",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "null",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "공백",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "음수",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "불리언",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": false
+    },
+    {
+      "입력": "작업 문자열",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": true
+    },
+    {
+      "입력": "양의 숫자",
+      "원본 조건과 동등한 결과": true,
+      "Cora 제안 조건": true
+    },
+    {
+      "입력": "잘못된 JSON",
+      "원본 조건과 동등한 결과": false,
+      "Cora 제안 조건": false
+    }
+  ],
+  "scope": "JSON/graph inspection and own equivalent-condition probes; not an n8n runtime test",
+  "source_code_executed": false,
+  "workflow_imported_or_activated": false,
+  "external_api_calls": 0,
+  "public_posts": 0
+}

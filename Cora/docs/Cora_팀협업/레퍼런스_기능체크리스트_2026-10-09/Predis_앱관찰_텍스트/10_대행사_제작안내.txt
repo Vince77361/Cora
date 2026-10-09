@@ -1,0 +1,31 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 67
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text What is your biggest challenge with running ads?
+		12 radio button Fighting ad fatigue and creative burnout, Value: 0
+			13 text Fighting ad fatigue and creative burnout
+			14 radio button 0
+				15 radio button (settable, integer) Value: 0, ID: checkbox-va4ebzif1
+		16 radio button Writing copy that actually converts, Value: 0
+			17 text Writing copy that actually converts
+			18 radio button 0
+				19 radio button (settable, integer) Value: 0, ID: checkbox-3i58lges5
+		20 radio button Design takes too long, Value: 0
+			21 text Design takes too long
+			22 radio button 0
+				23 radio button (settable, integer) Value: 0, ID: checkbox-05b6hqb11
+		24 radio button High production or agency costs, Value: 0
+			25 text High production or agency costs
+			26 radio button 0
+				27 radio button (settable, integer) Value: 0, ID: checkbox-vdtx8xjkp
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

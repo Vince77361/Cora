@@ -1,0 +1,32 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 100
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text Add your products or offers Upload a few photos and one line about each. Every source becomes a ready-made post. Add up to 3. Slot 1 of 3
+		12 image
+		13 heading Add a product or offer, Value: 6
+			14 text Add a product or offer
+		15 text A few photos and one line about it. That's one more post, ready on day one.
+		16 button Add source
+		17 text Slot 2 of 3
+		18 image
+		19 heading Add a product or offer, Value: 6
+			20 text Add a product or offer
+		21 button Add source
+		22 text Slot 3 of 3
+		23 image
+		24 heading Add a product or offer, Value: 6
+			25 text Add a product or offer
+		26 button Add source
+		27 text Continue without sources. Your first post starts with you, inside the app.
+		28 button Next
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

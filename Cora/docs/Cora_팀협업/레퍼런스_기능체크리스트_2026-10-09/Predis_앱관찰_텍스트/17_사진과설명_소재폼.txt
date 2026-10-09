@@ -1,0 +1,22 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 container Add a source Close Upload photos Paste a page link Photos Add photos of your product or offer JPG or PNG. Real photos make real posts. Description Describe this product or offer in one line. This anchors the post. We only say what you tell us here. Cancel Save source
+			3 heading Add a source, Value: 6
+				4 text Add a source
+			5 button Close
+				6 image
+			7 button Upload photos
+			8 button Paste a page link
+			9 text Photos
+			10 container
+				11 image
+				12 text Add photos of your product or offer JPG or PNG. Real photos make real posts.
+			13 text Description
+			14 container
+				15 text entry area (settable) :rs:
+			16 text This anchors the post. We only say what you tell us here.
+			17 button Cancel
+			18 button (disabled) Save source
+
+The focused UI element is 2 container Add a source Close Upload photos Paste a page link Photos Add photos of your product or offer JPG or PNG. Real photos make real posts. Description Describe this product or offer in one line. This anchors the post. We only say what you tell us here. Cancel Save source

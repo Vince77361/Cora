@@ -1,0 +1,36 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 42
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 image
+		12 image
+		13 image
+		14 image
+		15 image
+		16 text I went from spending 10 hours a week on content to just 30 minutes. It feels almost unfair.
+		17 image
+		18 text Jamie Solopreneur
+		19 image platform
+		20 image
+		21 text 4.8
+		22 image platform
+		23 image
+		24 text 4.5
+		25 image platform
+		26 image platform
+		27 image
+		28 text 4.1
+		29 image platform
+		30 image
+		31 text 4.9
+		32 button Next
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

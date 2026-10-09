@@ -1,0 +1,20 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 75
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text Enter your website or product URL We'll pull your brand voice so your first post sticks.
+		12 text field (settable)
+		13 checkbox I don't have a website, Value: 0
+			14 checkbox (settable, integer) Description: I don't have a website, Value: 0, ID: checkbox-dxj5vlb8q
+			15 text I don't have a website
+		16 button (disabled) Next
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

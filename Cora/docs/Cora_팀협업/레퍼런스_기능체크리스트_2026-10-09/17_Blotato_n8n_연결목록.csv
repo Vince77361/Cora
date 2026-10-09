@@ -1,0 +1,23 @@
+﻿출발 노드,연결 종류,출력 분기,도착 노드,도착 입력
+Tiktok [BLOTATO],main,1,Error Report,0
+Facebook [BLOTATO],main,1,Error Report,2
+Instagram [BLOTATO],main,1,Error Report,3
+Twitter [BLOTATO],main,1,Error Report,4
+Get carousel,main,0,If carousel ready,0
+When chat message received,main,0,AI Agent Carousel Maker,0
+Simple Memory,ai_memory,0,AI Agent Carousel Maker,0
+Wait,main,0,Get carousel,0
+If quotes ready,main,0,Wait,0
+If quotes ready,main,1,Respond to Chat,0
+AI Agent Carousel Maker,main,0,If quotes ready,0
+Simple tweet cards monocolor,ai_tool,0,AI Agent Carousel Maker,0
+Quote cards monocolor paper,ai_tool,0,AI Agent Carousel Maker,0
+Tweet cards with photo background,ai_tool,0,AI Agent Carousel Maker,0
+Quote cards with highlight on paper,ai_tool,0,AI Agent Carousel Maker,0
+ChatGPT,ai_languageModel,0,AI Agent Carousel Maker,0
+If carousel ready,main,0,Tiktok [BLOTATO],0
+If carousel ready,main,0,Facebook [BLOTATO],0
+If carousel ready,main,0,Instagram [BLOTATO],0
+If carousel ready,main,0,Twitter [BLOTATO],0
+If carousel ready,main,0,Pinterest [BLOTATO],0
+If carousel ready,main,1,Wait,0

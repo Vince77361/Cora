@@ -1,0 +1,18 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 container
+			3 image Predis logo
+			4 button Back
+				5 image
+				6 text Back
+			7 progress indicator Description: Progress bar, Value: 100
+			8 button Help
+				9 image
+				10 text Help
+			11 button
+			12 text Your workspace is ready Your brand kit and style are saved. No sources were added, so no posts are queued yet. Brand kit saved Style: Clean & Professional No sources added Your first post starts with you, inside the app. Add products or pages any time and we'll build from the real thing, never from guesses.
+			13 button Start my free trial
+			14 text Nothing is generated and no credits are used until your trial starts.
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

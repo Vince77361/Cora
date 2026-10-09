@@ -1,0 +1,52 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 83
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text Tell us about your brand Everything below shapes every post we create. Add anything we should know. IDENTITY who you are, in your words
+		14 button Add logo
+			15 image
+			16 text Add logo
+		68 text Brand name
+		69 container Required
+			70 text *
+		71 text yours
+		50 container
+			51 text field (settable) Value: Cora 기능 관찰용, ID: :rc:
+		72 text Business description
+		73 container Required
+			74 text *
+		75 text yours
+		56 container
+			57 text entry area (settable) ID: :rd:, Value: 한국어 SNS 콘텐츠 운영을 공부하는 가상의 교육 브랜드다. SNS 운영을 시작하는 소규모 팀과 크리에이터에게 게시물의 주제, 첫 장, 캡션을 정하고 수정하는 과정을 구체적인 예시로 설명한다. 실험용 브랜드이며 실제 고객, 매출, 서비스 성능과 성장 효과는 확인되지 않았다.
+		76 text LOOK used on every image and video Brand colors ( optional ) yours
+		77 container
+			78 button
+				79 image
+		28 button Add a color
+			29 image
+		30 color well (settable) #214e64
+		31 text 1 found · add up to 6 VOICE how the words sound Tone yours
+		59 container
+			60 text entry area (settable) Value: 차분하고 구체적이다. 확인된 사실과 제안을 구분한다., ID: :re:
+		80 button Confident
+		81 button Practical
+		82 button Calm
+		83 button Warm
+		84 text Voice yours
+		66 container
+			67 text entry area (settable) Value: 초보 SNS 운영자에게 실제 예시를 보여주는 콘텐츠 코치. 과장된 성과 보장과 바이럴 보장 같은 표현을 쓰지 않는다., ID: :rf:
+		85 button Straight talking
+		86 button Coach
+		87 button Analyst
+		44 text Saved to your brand kit. You can change any of this later in Brand Settings.
+		45 button Next
+
+The focused UI element is 30 color well (settable) #214e64

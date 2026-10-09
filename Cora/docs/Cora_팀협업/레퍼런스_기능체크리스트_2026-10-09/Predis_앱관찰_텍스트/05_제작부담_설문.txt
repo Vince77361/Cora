@@ -1,0 +1,31 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 42
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text How much time do you spend creating content?
+		12 radio button 10 mins/post, Value: 0
+			13 text 10 mins/post
+			14 radio button 0
+				15 radio button (settable, integer) Value: 0, ID: checkbox-mjwlo5y1q
+		16 radio button 30 mins/post, Value: 0
+			17 text 30 mins/post
+			18 radio button 0
+				19 radio button (settable, integer) Value: 0, ID: checkbox-rd6214dgw
+		20 radio button 1 hour/post, Value: 0
+			21 text 1 hour/post
+			22 radio button 0
+				23 radio button (settable, integer) Value: 0, ID: checkbox-oo67bls2w
+		24 radio button Too much to count, Value: 0
+			25 text Too much to count
+			26 radio button 0
+				27 radio button (settable, integer) Value: 0, ID: checkbox-vwq4vua3v
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona

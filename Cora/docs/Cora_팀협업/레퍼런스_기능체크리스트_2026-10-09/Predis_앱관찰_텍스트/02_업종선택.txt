@@ -1,0 +1,55 @@
+Browser tab: [tab], Title: "Predis.ai | App", URL: "https://app.predis.ai/app/user_persona".
+0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
+	1 container
+		2 image Predis logo
+		8 button Back
+			9 image
+			10 text Back
+		3 progress indicator Description: Progress bar, Value: 25
+		4 button Help
+			5 image
+			6 text Help
+		7 button
+		11 text What's your industry?
+		12 radio button Professional services, Value: 0
+			13 image
+			14 text Professional services
+			15 radio button 0
+				16 radio button (settable, integer) Value: 0, ID: checkbox-1dgrdj8vh
+		17 radio button Health, beauty & wellness, Value: 0
+			18 image
+			19 text Health, beauty & wellness
+			20 radio button 0
+				21 radio button (settable, integer) Value: 0, ID: checkbox-skhi6gf72
+		22 radio button Food, travel & lifestyle, Value: 0
+			23 image
+			24 text Food, travel & lifestyle
+			25 radio button 0
+				26 radio button (settable, integer) Value: 0, ID: checkbox-287qbtvdr
+		27 radio button Real estate, Value: 0
+			28 image
+			29 text Real estate
+			30 radio button 0
+				31 radio button (settable, integer) Value: 0, ID: checkbox-c2bp2x621
+		32 radio button Content creator / personal brand, Value: 0
+			33 image
+			34 text Content creator / personal brand
+			35 radio button 0
+				36 radio button (settable, integer) Value: 0, ID: checkbox-gtk7vw565
+		37 radio button E-commerce & retail, Value: 0
+			38 image
+			39 text E-commerce & retail
+			40 radio button 0
+				41 radio button (settable, integer) Value: 0, ID: checkbox-8kqkt8bhj
+		42 radio button Education & coaching, Value: 0
+			43 image
+			44 text Education & coaching
+			45 radio button 0
+				46 radio button (settable, integer) Value: 0, ID: checkbox-74oldzy1n
+		47 radio button Technology & SaaS, Value: 0
+			48 image
+			49 text Technology & SaaS
+			50 radio button 0
+				51 radio button (settable, integer) Value: 0, ID: checkbox-cn4ccy4oh
+
+The focused UI element is 0 AXWebArea Predis.ai | App, URL: app.predis.ai/app/user_persona
