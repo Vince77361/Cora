@@ -8,7 +8,7 @@ async function request(actor:string,action:string,id:string,version:number|null,
  const r=await fetch('/api/cora/recovery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actorId:actor,action,id,version,payload})});const b=await r.json();if(!r.ok)throw new Error(b.error||'초안을 보관하지 못했습니다.');return b;
 }
 /** Content stays on the authenticated server. No customer material enters browser storage. */
-export function useDraftRecovery(actor:string|null,payload:RecoveryPayload|null,key:string,dirty:boolean){
+export function useDraftRecovery(actor:string|null,payload:RecoveryPayload|null,key:string,dirty:boolean,showCurrent=false){
  const slot=useRef<Slot|null>(null),currentActor=useRef(actor),timer=useRef<ReturnType<typeof setTimeout>|null>(null),latest=useRef({payload,dirty}),consumed=useRef<{actor:string;id:string;version:number;key:string}|null>(null);
  const [status,setStatus]=useState(''),[drafts,setDrafts]=useState<RecoverySummary[]>([]),[problem,setProblem]=useState('');
  currentActor.current=actor;latest.current={payload,dirty};
@@ -49,18 +49,26 @@ export function useDraftRecovery(actor:string|null,payload:RecoveryPayload|null,
   catch(e){if(currentActor.current===s.actor)setProblem('정식 저장은 완료됐지만 복구함 정리는 실패했습니다. '+(e instanceof Error?e.message:''));}
  }
  async function load(id:string){const a=actor;if(!a)throw new Error('로그인이 필요합니다.');const r=await fetch('/api/cora/recovery?id='+encodeURIComponent(id)+'&actorId='+encodeURIComponent(a));const b=await r.json();if(currentActor.current!==a)throw new Error('로그인 사용자가 바뀌었습니다.');if(!r.ok)throw new Error(b.error);consumed.current={actor:a,id,version:b.draft.version,key:''};return b.draft.payload as RecoveryPayload;}
- async function discard(d:RecoverySummary){if(!actor)return;await request(actor,'clear',d.id,d.version);await refresh();}
+ async function discard(d:RecoverySummary){
+  const a=actor;if(!a)return;await request(a,'clear',d.id,d.version);if(currentActor.current!==a)return;
+  // A visible current checkpoint can be discarded after returning to the saved
+  // version. Future edits need a fresh ID, never a resurrected tombstone.
+  const s=slot.current;if(s?.actor===a&&s.id===d.id){s.cancelled=true;slot.current=null;setStatus('복구 초안을 버렸습니다. 정식 저장본은 유지됩니다.');}
+  if(consumed.current?.actor===a&&consumed.current.id===d.id)consumed.current=null;
+  await refresh();
+ }
  function attach(key:string){if(consumed.current?.actor===actor)consumed.current.key=key;}
- return {attach,status,problem,drafts:drafts.filter(d=>d.id!==slot.current?.id),checkpoint,saved,load,discard,refresh};
+ return {attach,status,problem,drafts:drafts.filter(d=>showCurrent||d.id!==slot.current?.id),checkpoint,saved,load,discard,refresh};
 }
 export function RecoveryPanel({recovery,busy,onRestore,kinds=['cards','brief']}:{recovery:ReturnType<typeof useDraftRecovery>;busy:boolean;onRestore:(id:string,asNew:boolean)=>void;kinds?:RecoverySummary['kind'][]}){
- const [error,setError]=useState('');
+ const [error,setError]=useState(''),[discarding,setDiscarding]=useState<RecoverySummary|null>(null),[clearing,setClearing]=useState(false);
  const drafts=recovery.drafts.filter(d=>kinds.includes(d.kind));
  return <section className={[styles.panel,styles.recoveryPanel].join(' ')} aria-label="미저장 초안 복구">
   <p role="status">{recovery.status||'복구함 · 서버에 확인된 초안만 복구할 수 있습니다.'}</p>
   <small>입력 후 잠시 뒤 복구용으로 보관합니다. 마지막 보관 표시 전에는 새로고침하지 마세요. 30일간 복구 가능 · 정식 저장·승인과는 별개입니다.</small>
   {(recovery.problem||error)&&<p role="alert">{recovery.problem||error}</p>}
   <div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={()=>{setError('');void recovery.checkpoint().catch(e=>setError(e.message));}}>지금 초안 보관</button><button className={styles.textButton} disabled={busy} onClick={()=>void recovery.refresh().catch(e=>setError(e.message))}>복구함 새로고침</button></div>
-  {drafts.length>0&&<details><summary>복구 가능한 초안 {drafts.length}개</summary>{drafts.map(d=><div key={d.id} className={styles.panel}><b>{d.brand||'브랜드 미입력'} · {d.title}</b><p>{new Date(d.updatedAt).toLocaleString('ko-KR')}</p><div className={styles.actions}><button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,false)}>초안 복구</button>{d.kind==='cards'&&<button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,true)}>새 사본으로 복구</button>}<button disabled={busy} className={styles.textButton} onClick={()=>{if(!window.confirm('이 복구 초안만 버릴까요? 정식 저장본은 유지됩니다.'))return;void recovery.discard(d).catch(e=>setError(e.message));}}>복구 초안 버리기</button></div></div>)}</details>}
+  {discarding&&<div role="group" aria-label="복구 초안 폐기 확인" className={styles.panel}><b>{discarding.brand||'브랜드 미입력'} · {discarding.title}</b><p>이 복구 초안만 버릴까요? 정식 저장본과 현재 입력은 유지됩니다. 버린 복구 사본은 다시 복구할 수 없습니다.</p><div className={styles.actions}><button disabled={busy||clearing} onClick={()=>setDiscarding(null)}>유지하기</button><button disabled={busy||clearing} onClick={()=>{setClearing(true);setError('');void recovery.discard(discarding).then(()=>setDiscarding(null)).catch(e=>setError(e.message)).finally(()=>setClearing(false));}}>이 복구 초안 버리기</button></div></div>}
+  {drafts.length>0&&<details><summary>복구 가능한 초안 {drafts.length}개</summary>{drafts.map(d=><div key={d.id} className={styles.panel}><b>{d.brand||'브랜드 미입력'} · {d.title}</b><p>{new Date(d.updatedAt).toLocaleString('ko-KR')}</p><div className={styles.actions}><button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,false)}>초안 복구</button>{d.kind==='cards'&&<button disabled={busy} className={styles.secondary} onClick={()=>onRestore(d.id,true)}>새 사본으로 복구</button>}<button disabled={busy} className={styles.textButton} onClick={()=>{setError('');setDiscarding(d);}}>복구 초안 버리기</button></div></div>)}</details>}
  </section>;
 }
