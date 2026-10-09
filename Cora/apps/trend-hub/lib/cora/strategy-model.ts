@@ -14,7 +14,7 @@ export const blankAnswers:Answers={audience:'',promise:'',goal:'',kpi:'',capacit
 export type SourceOrigin={kind:'url'|'text_file'|'pdf';name:string;importedAt:string;truncated:boolean};
 export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean;origin?:SourceOrigin}
 export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
-export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal';source:'owner_export'|'public_observation';observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
+export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal'|'professional';source:'owner_export'|'public_observation'|'official_api';origin?:{kind:'instagram_api';accountId:string;apiVersion:string;pages:number;examined:number;partial:boolean;warnings:string[]};observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
 export interface StrategyDraft {answers:Answers;knowledge:Knowledge[];snapshots:AccountSnapshot[]}
 export interface StrategyProfile {version:number;draft:StrategyDraft;updatedAt:string}
 export interface StrategyBrief {id:string;version:number;profileVersion:number;brandVersion:number;createdAt:string;answers:Answers;knowledge:Knowledge[];snapshot:AccountSnapshot|null;proposal:Proposal|null}
@@ -26,7 +26,10 @@ function metric(v:unknown){if(v===null)return null;if(!Number.isSafeInteger(v)||
 function date(v:unknown){const value=text(v,40,true);if(!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!Number.isFinite(Date.parse(value)))throw new Error('날짜는 시간대가 포함된 ISO 형식이어야 합니다.');return value;}
 export function webUrl(v:unknown,required=false){const value=text(v,1000,required);if(!value)return '';let u:URL;try{u=new URL(value);}catch{throw new Error('자료 URL을 확인해 주세요.');}if(u.protocol!=='https:'||u.username||u.password)throw new Error('자료 URL은 계정 정보 없는 HTTPS 주소여야 합니다.');return value;}
 export function validateSnapshot(v:unknown):AccountSnapshot{
- if(!object(v)||!platforms.includes(v.platform as Platform)||!['business','creator','personal'].includes(String(v.accountType))||!['owner_export','public_observation'].includes(String(v.source)))throw new Error('플랫폼·계정 유형·자료 출처를 확인해 주세요.');
+ if(!object(v)||!platforms.includes(v.platform as Platform)||!['business','creator','personal','professional'].includes(String(v.accountType))||!['owner_export','public_observation','official_api'].includes(String(v.source)))throw new Error('플랫폼·계정 유형·자료 출처를 확인해 주세요.');
+ let origin:AccountSnapshot['origin'];
+ if(v.source==='official_api'){const o=v.origin;if(v.platform!=='instagram'||!object(o)||o.kind!=='instagram_api'||typeof o.accountId!=='string'||!/^\d{1,40}$/.test(o.accountId)||typeof o.apiVersion!=='string'||!/^v\d+\.\d+$/.test(o.apiVersion)||!Number.isSafeInteger(o.pages)||Number(o.pages)<1||Number(o.pages)>5||!Number.isSafeInteger(o.examined)||Number(o.examined)<0||Number(o.examined)>500||typeof o.partial!=='boolean'||!Array.isArray(o.warnings)||o.warnings.length>10)throw new Error('공식 API 수집 기록을 확인해 주세요.');origin={kind:'instagram_api',accountId:o.accountId,apiVersion:o.apiVersion,pages:Number(o.pages),examined:Number(o.examined),partial:o.partial,warnings:o.warnings.map(w=>text(w,500,true))};}
+ if(v.accountType==='professional'&&v.source!=='official_api')throw new Error('미확인 프로페셔널 유형은 공식 수집 기록에만 사용합니다.');
  const observedAt=date(v.observedAt),periodStart=date(v.periodStart),periodEnd=date(v.periodEnd);if(Date.parse(periodStart)>Date.parse(periodEnd)||Date.parse(periodEnd)>Date.parse(observedAt)||Date.parse(observedAt)>Date.now()+300000)throw new Error('관측 시각과 분석 기간의 순서를 확인해 주세요.');
  const timezone=text(v.timezone,80,true);try{new Intl.DateTimeFormat('en',{timeZone:timezone});}catch{throw new Error('유효한 시간대를 입력해 주세요.');}
  if(!Array.isArray(v.posts)||v.posts.length>500)throw new Error('게시물은 한 번에 500개 이내입니다.');
@@ -34,7 +37,7 @@ export function validateSnapshot(v:unknown):AccountSnapshot{
   const privateMetrics=v.source==='public_observation';if(privateMetrics&&(p.saves!==null||p.reach!==null))throw new Error('공개 관찰에 저장·도달 같은 비공개 지표를 넣을 수 없습니다.');
   return {id:text(p.id,100,true),url:webUrl(p.url,true),publishedAt,format:text(p.format,80,true),likes:metric(p.likes),comments:metric(p.comments),shares:metric(p.shares),saves:metric(p.saves),views:metric(p.views),reach:metric(p.reach)};});
  if(new Set(posts.map(p=>p.id)).size!==posts.length||new Set(posts.map(p=>p.url)).size!==posts.length)throw new Error('동일 게시물이 중복되어 있습니다.');
- return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts};
+ return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts,...(origin?{origin}:{})};
 }
 export function validateSourceOrigin(v:unknown):SourceOrigin{if(!object(v)||!['url','text_file','pdf'].includes(String(v.kind))||typeof v.truncated!=='boolean')throw new Error('자료 가져오기 정보를 확인해 주세요.');return {kind:v.kind as SourceOrigin['kind'],name:text(v.name,160),importedAt:date(v.importedAt),truncated:v.truncated};}
 export function validateStrategy(v:unknown):StrategyDraft {
@@ -86,3 +89,6 @@ export function validateProposal(v:unknown,knowledge:Knowledge[]):Proposal {
  const series=v.series.map(p=>{if(!object(p)||!Array.isArray(p.sourceIds)||!p.sourceIds.length||p.sourceIds.some(id=>!knowledge.some(k=>k.enabled&&k.id===id)))throw new Error('AI가 존재하지 않는 자료를 근거로 제시했습니다.');return {title:text(p.title,160,true),format:text(p.format,80,true),reason:text(p.reason,1000,true),sourceIds:p.sourceIds as string[],observe:text(p.observe,500,true)};});
  return {summary:text(v.summary,2000,true),series,questions:v.questions.map(q=>text(q,500,true))};
 }
+
+export const snapshotSourceLabel=(s:AccountSnapshot)=>s.source==='official_api'?'공식 Instagram API 수집 기록':s.source==='owner_export'?'사용자가 소유자 내보내기로 등록한 자료':'사용자가 공개 관찰로 등록한 자료';
+export function protectOfficialSnapshots(before:StrategyDraft,after:StrategyDraft){for(const s of after.snapshots.filter(s=>s.source==='official_api'))if(!before.snapshots.some(p=>p.source==='official_api'&&JSON.stringify(p)===JSON.stringify(s)))throw new Error('공식 수집 자료는 연결 계정 가져오기에서 등록합니다. 수치를 바꾼 사본은 별도 출처로 등록해 주세요.');}

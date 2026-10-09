@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {diagnosisBundle} from '@/lib/cora/diagnosis-model';
-import {snapshotFormats,type AccountSnapshot} from '@/lib/cora/strategy-model';
+import {snapshotSourceLabel,snapshotFormats,type AccountSnapshot} from '@/lib/cora/strategy-model';
 const number=(n:number|null|undefined)=>n==null?'자료 없음':n.toLocaleString('ko-KR',{maximumFractionDigits:2});
 const labels={likes:'좋아요',comments:'댓글',views:'조회',shares:'공유',saves:'저장',reach:'도달'};
 export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapshot[];reportLink:(q:Record<string,string>)=>string}){
@@ -9,8 +9,8 @@ export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapsh
  const result=diagnosisBundle(target,snapshots.slice(1),selected),{diagnosis:d,comparison:c,assessment:a,references}=result;
  const scope:Record<string,string>=selected?{format:selected}:{};
  return <section aria-label="자료 근거와 동급 비교"><h2>{target.handle} · 저장한 자료 진단</h2>
- <p>{target.platform} · {target.source==='owner_export'?'사용자가 소유자 내보내기로 등록':'사용자가 공개 관찰로 등록'} · 관측 {target.observedAt}</p><p>기간 {target.periodStart} – {target.periodEnd} · {target.timezone}</p>
- <label>진단·비교할 게시물 형식<select aria-label="진단·비교할 게시물 형식" value={selected??''} onChange={e=>setFormat(e.target.value)}><option value="">전체 형식 (같은 형식 종류끼리 비교)</option>{formats.map(f=><option value={f} key={f}>{f}</option>)}</select></label>
+ <p>{target.platform} · {snapshotSourceLabel(target)} · 관측 {target.observedAt}</p><p>기간 {target.periodStart} – {target.periodEnd} · {target.timezone}</p>
+ {target.origin?.warnings.map((w,i)=><p className="muted" key={i}>{w}</p>)}<label>진단·비교할 게시물 형식<select aria-label="진단·비교할 게시물 형식" value={selected??''} onChange={e=>setFormat(e.target.value)}><option value="">전체 형식 (같은 형식 종류끼리 비교)</option>{formats.map(f=><option value={f} key={f}>{f}</option>)}</select></label>
  <p className="muted">이 선택은 보고서 조회 범위입니다. 저장한 계정 자료·운영 브리프·제작 설정은 바뀌지 않습니다.</p>
  <div className="grid mt-4">{[['관측 시점 팔로워',d.followers],['참여율 (%)',d.engagementRate],['평균 조회',d.averageViews]].map(([label,n])=><div key={String(label)}><p>{label}</p><p className="metric">{number(n as number|null)}</p></div>)}</div>
  <h3>자료 충분성과 누락</h3><p>등록 게시물 {a.loadedPostCount}개 · 선택 범위 {a.scopedPostCount}개 · 참여율 유효 {d.measuredCount}개</p><p>{a.status==='no_posts'?'게시물 자료 없음':a.status==='unavailable'?'참여율 계산 불가':a.status==='limited'?'계산 가능 · 상대 위치 표시 제한':'기술통계 가능 · 성과 판정 아님'}</p>
