@@ -1,0 +1,11 @@
+﻿사이트,현재표시,종료또는안내일,근거와불확실성,금액한도관련표시,현재조치,취소실행
+Predis,체험,12 Oct 2026 10:50,시간대 미표시; 기존23번 실제 검수,자동 갱신/가격은 기존 경고 참조,기존 알림 유지; 지금 취소 안 함,0; 사용자 지금 취소 금지
+Noimos,Pro Trial Monthly,2026-10-16,Billing 화면 읽기,월 $99 표시; 새 결제 없음,지금 취소 안 함,0; 사용자 지금 취소 금지
+Jasper,Trialing,2026-10-16,Billing 화면 읽기,$69 플랜 표시; 청구액 확정으로 단정 안 함,지금 취소 안 함,0; 사용자 지금 취소 금지
+Blotato,New Starter Trialing,2026-10-16,Billing portal 읽기,$29 due Oct16 표시; 새 결제 없음,지금 취소 안 함,0; 사용자 지금 취소 금지
+Hootsuite,Social OS Professional trial,2026-10-23,Add billing details 안내: You won’t be charged until Oct23,결제 수단 추가 안 함; 실제 갱신 조건 추가 확인,지금 취소 안 함,0; 사용자 지금 취소 금지
+Mirr,체험,7 days left,정확한 종료일/시간 미확인,60credits;105/run 계획을 활성화 안 함,날짜 계산으로 확정하지 않음,0; 사용자 지금 취소 금지
+Socialinsider,FREE TRIAL,13 days left,No active subscription yet; 정확한 날짜 미확인,유료 구독 시작 안 함,날짜 계산으로 확정하지 않음,0; 사용자 지금 취소 금지
+Metricool,Free,해당 없음,플랜 Free·1브랜드·20게시/월,결제 이력 없음; 유료 플랜 시작 안 함,체험 취소 대상이라고 단정 안 함,0; 사용자 지금 취소 금지
+VCAT,Free,11/9/2026 credits expire,UI 날짜 그대로; 형식 불명확; 청구일 아님,70/70 AI credits; 유료 플랜 시작 안 함,크레딧 만료와 체험 청구일 구분,0; 사용자 지금 취소 금지
+OpusClip,무료 credits 표시,미확인,90credits; 체험/청구 종료일 미확인,Home ERR_BLOCKED_BY_CLIENT; 우회 안 함,체험/청구 조건 추후 확인,0; 사용자 지금 취소 금지

@@ -1,0 +1,60 @@
+{
+  "savedAtKST": "2026-10-09T21:14:44+09:00",
+  "sites": {
+    "Noimos": 15,
+    "Mirr": 6,
+    "Predis": 3,
+    "Jasper": 8,
+    "Hootsuite": 8,
+    "Metricool": 2,
+    "Socialinsider": 7,
+    "VCAT": 6,
+    "Blotato": 9,
+    "OpusClip": 6
+  },
+  "observations": 70,
+  "featureRows": 58,
+  "rawFilePairs": 70,
+  "noimosOriginalPairs": 15,
+  "originalLedgerHashes": {
+    "01_가져올기능_체크리스트.csv": "9b1f66de4871732abfb42eac534806c09f0d5f6b1ca408e0c75ccdd4f6241cc2",
+    "03_원본119_보존참조.csv": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+    "28_Predis_세부기능_채택표.csv": "5dc358a7fa9745894843b66183fef18b2155004d91809484e2d8f73d66b8bb22",
+    "33_다중사이트_세부기능_채택표.csv": "7e90b8afbbcecca213bcf3e6791b0c8c9d951cf8541213508a0062b35f3b120c"
+  },
+  "mirrorsVerified": [
+    "43_체험과청구_확인표_취소미실행.csv",
+    "44_로그인기능_검색과_증거보기.html",
+    "45_원문PNG_해시목록.csv",
+    "40_로그인앱_관찰색인.csv",
+    "41_로그인앱_세부채택과_남은검수.csv",
+    "42_로그인확보_결과와_Cora적용.md"
+  ],
+  "cancelled": 0,
+  "paidSubscriptionsStarted": 0,
+  "socialPosts": 0,
+  "oauthAdded": 0,
+  "coraImplementationChanges": 0,
+  "coraLLMCalls": 0,
+  "quality99PercentVerified": false,
+  "notes": "Raw screenshots contain visible account UI; private Drive only. No billing screenshots or auth/secret pages.",
+  "browserValidation": {
+    "loadedObservations": 70,
+    "loadedFeatures": 58,
+    "searchExactRow": "APP-012",
+    "noimosFilterRows": 12,
+    "noimosFilterCards": 15,
+    "feedbackReloadRestored": true,
+    "temporaryFeedbackCleared": true,
+    "jsonExport": "클릭 후 download 이벤트 시간 초과. 예상 Downloads 파일 존재; macOS 읽기 제한으로 내용 미검증",
+    "jsonImport": "미검수",
+    "iABControl": "label locator 실패 후 Chrome 실제 검수; 접근성 aria-label 보완",
+    "javascriptSyntax": "node --check 통과",
+    "screenshots": [
+      "검색화면_브라우저검수.png",
+      "Noimos_실제초안_화면증거.png"
+    ],
+    "heartbeat": "ACTIVE; 지금 체험 취소 금지와 최신40~46 자료를 명시하도록 기존 자동화 갱신"
+  },
+  "originalEvidenceSymlink": "/Users/boramlim/Brlim Dropbox/Boram Lim/창업프로그램/2026 사업준비/노이모스_클론_2026-10-09/11_Cora_레퍼런스체크리스트/로그인앱_통합확보_2026-10-09"
+}
