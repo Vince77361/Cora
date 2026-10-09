@@ -11,7 +11,8 @@ export const questions=[
 ] as const;
 export type Answers=Record<typeof questions[number]['key'],string>;
 export const blankAnswers:Answers={audience:'',promise:'',goal:'',kpi:'',capacity:'',boundaries:''};
-export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean}
+export type SourceOrigin={kind:'url'|'text_file'|'pdf';name:string;importedAt:string;truncated:boolean};
+export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean;origin?:SourceOrigin}
 export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
 export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal';source:'owner_export'|'public_observation';observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
 export interface StrategyDraft {answers:Answers;knowledge:Knowledge[];snapshots:AccountSnapshot[]}
@@ -35,10 +36,11 @@ export function validateSnapshot(v:unknown):AccountSnapshot{
  if(new Set(posts.map(p=>p.id)).size!==posts.length||new Set(posts.map(p=>p.url)).size!==posts.length)throw new Error('동일 게시물이 중복되어 있습니다.');
  return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts};
 }
+export function validateSourceOrigin(v:unknown):SourceOrigin{if(!object(v)||!['url','text_file','pdf'].includes(String(v.kind))||typeof v.truncated!=='boolean')throw new Error('자료 가져오기 정보를 확인해 주세요.');return {kind:v.kind as SourceOrigin['kind'],name:text(v.name,160),importedAt:date(v.importedAt),truncated:v.truncated};}
 export function validateStrategy(v:unknown):StrategyDraft {
  if(!object(v)||!object(v.answers)||!Array.isArray(v.knowledge)||!Array.isArray(v.snapshots)||v.knowledge.length>20||v.snapshots.length>20)throw new Error('설정 형식과 자료 한도를 확인해 주세요.');
  const answers={...blankAnswers};for(const q of questions)answers[q.key]=text(v.answers[q.key],2000);
- const knowledge=v.knowledge.map((k):Knowledge=>{if(!object(k)||typeof k.enabled!=='boolean')throw new Error('자료 선택을 확인해 주세요.');return {id:text(k.id,80,true),title:text(k.title,160,true),text:text(k.text,6000,true),url:webUrl(k.url),enabled:k.enabled};});
+ const knowledge=v.knowledge.map((k):Knowledge=>{if(!object(k)||typeof k.enabled!=='boolean')throw new Error('자료 선택을 확인해 주세요.');return {id:text(k.id,80,true),title:text(k.title,160,true),text:text(k.text,6000,true),url:webUrl(k.url),enabled:k.enabled,...(k.origin?{origin:validateSourceOrigin(k.origin)}:{})};});
  if(new Set(knowledge.map(k=>k.id)).size!==knowledge.length||knowledge.filter(k=>k.enabled).length>5||knowledge.filter(k=>k.enabled).reduce((n,k)=>n+k.text.length+k.title.length,0)>12000)throw new Error('제작에 쓸 자료는 중복 없이 5개·12000자 이내로 선택해 주세요.');
  const snapshots=v.snapshots.map(validateSnapshot);if(new Set(snapshots.map(s=>s.platform+':'+s.handle.toLowerCase()+':'+s.observedAt)).size!==snapshots.length)throw new Error('같은 계정·관측 시각 자료가 중복되었습니다.');return {answers,knowledge,snapshots};
 }

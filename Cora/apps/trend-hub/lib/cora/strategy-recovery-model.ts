@@ -1,5 +1,5 @@
-import {validateStrategy,type StrategyDraft,type Proposal} from './strategy-model';
-export type StrategyRecovery={version:number;draft:StrategyDraft;proposal:Proposal|null;expectedProposal:Proposal|null;material:{title:string;text:string;url:string};snapshotText:string;updatedAt:string};
+import {validateSourceOrigin,validateStrategy,type SourceOrigin,type StrategyDraft,type Proposal} from './strategy-model';
+export type StrategyRecovery={version:number;draft:StrategyDraft;proposal:Proposal|null;expectedProposal:Proposal|null;material:{title:string;text:string;url:string;origin?:SourceOrigin};snapshotText:string;updatedAt:string};
 /** Preserve incomplete input, including empty proposal fields and invalid raw JSON. This is not a production save or fact validation. */
 export function validateStrategyRecovery(input:unknown):StrategyRecovery {
  const v=input as StrategyRecovery;
@@ -13,7 +13,7 @@ export function validateStrategyRecovery(input:unknown):StrategyRecovery {
  const proposal=(p:unknown):Proposal|null=>{if(p==null)return null;const x=p as Proposal;if(!Array.isArray(x.series)||x.series.length<1||x.series.length>5||!Array.isArray(x.questions)||x.questions.length>5)throw new Error('복구 제안 형식을 확인해 주세요.');
  return {summary:text(x.summary,2000),series:x.series.map(s=>{if(!s||!Array.isArray(s.sourceIds)||s.sourceIds.length>20)throw new Error('복구 제안의 자료 한도를 확인해 주세요.');return {title:text(s.title,160),format:text(s.format,80),reason:text(s.reason,1000),observe:text(s.observe,500),sourceIds:s.sourceIds.map(id=>text(id,80))};}),questions:x.questions.map(q=>text(q,500))};};
  const updatedAt=text(v.updatedAt,40);if(!Number.isFinite(Date.parse(updatedAt)))throw new Error('복구 기록 시각을 확인해 주세요.');
- return {version:v.version,draft,proposal:proposal(v.proposal),expectedProposal:proposal(v.expectedProposal),material:{title:text(v.material?.title,160),text:text(v.material?.text,6000),url:text(v.material?.url,1000)},snapshotText:text(v.snapshotText,1000000),updatedAt};
+ return {version:v.version,draft,proposal:proposal(v.proposal),expectedProposal:proposal(v.expectedProposal),material:{title:text(v.material?.title,160),text:text(v.material?.text,6000),url:text(v.material?.url,1000),...(v.material?.origin?{origin:validateSourceOrigin(v.material.origin)}:{})},snapshotText:text(v.snapshotText,1000000),updatedAt};
 }
 export function hasRecoveryChanges(r:StrategyRecovery,profile:{version:number;draft:StrategyDraft},proposal:Proposal|null){return JSON.stringify(r.draft)!==JSON.stringify(profile.draft)||JSON.stringify(r.proposal)!==JSON.stringify(proposal)||!!r.material.title||!!r.material.text||!!r.material.url||!!r.snapshotText;}
 export function recoveryRestoreVersion(r:StrategyRecovery,profile:{version:number;draft:StrategyDraft}){return JSON.stringify(r.draft)===JSON.stringify(profile.draft)?profile.version:r.version;}

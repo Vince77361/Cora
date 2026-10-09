@@ -48,9 +48,9 @@ export class ClientStore {
   const history=(this.db.prepare("SELECT version,body FROM client_rule_history WHERE user_id=? AND client_id=? AND version<=? AND length(COALESCE(json_extract(body,'$.changeNote'),''))>0 ORDER BY version DESC LIMIT 5").all(userId,id,r.version) as {version:number;body:string}[]).map(x=>({version:x.version,client:JSON.parse(x.body) as ClientInput}));
   return validateBrandRules({...r.client,clientId:id,version:r.version,evidence:r.client.ruleEvidence??'',confirmedBy:r.imported?'legacy-unconfirmed':r.authorId,confirmedAt:r.confirmedAt,changes:history.filter(x=>x.version<=r.version&&x.client.changeNote).slice(0,5).map(x=>({version:x.version,note:x.client.changeNote!}))});
  }
- save(userId:string,value:unknown,id?:string,version?:number){
+ save(userId:string,value:unknown,id?:string,version?:number,withinTransaction=false){
   const input=validateClient(value),now=new Date().toISOString();
-  this.db.exec('BEGIN IMMEDIATE');
+  this.db.exec(withinTransaction?'SAVEPOINT cora_client_save':'BEGIN IMMEDIATE');
   try{
    const old=id?this.get(userId,id):null;
    if(id){
@@ -60,7 +60,7 @@ export class ClientStore {
    const saved=this.get(userId,id)!;
    const changedFields=Object.keys(input).filter(k=>k!=='changeNote'&&input[k as keyof ClientInput]!==old?.[k as keyof ClientInput]);
    this.db.prepare('INSERT INTO client_rule_history VALUES (?,?,?,?,?,?,?,?)').run(userId,id,saved.version,JSON.stringify(input),userId,now,0,JSON.stringify(changedFields));
-   this.db.exec('COMMIT');return saved;
-  }catch(e){this.db.exec('ROLLBACK');throw e;}
+   this.db.exec(withinTransaction?'RELEASE cora_client_save':'COMMIT');return saved;
+  }catch(e){this.db.exec(withinTransaction?'ROLLBACK TO cora_client_save':'ROLLBACK');if(withinTransaction)this.db.exec('RELEASE cora_client_save');throw e;}
  }
 }
