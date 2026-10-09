@@ -1,0 +1,28 @@
+'use client';
+import {useState} from 'react';
+import {diagnosisBundle} from '@/lib/cora/diagnosis-model';
+import {snapshotFormats,type AccountSnapshot} from '@/lib/cora/strategy-model';
+const number=(n:number|null|undefined)=>n==null?'자료 없음':n.toLocaleString('ko-KR',{maximumFractionDigits:2});
+const labels={likes:'좋아요',comments:'댓글',views:'조회',shares:'공유',saves:'저장',reach:'도달'};
+export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapshot[];reportLink:(q:Record<string,string>)=>string}){
+ const [format,setFormat]=useState('');const target=snapshots[0],formats=snapshotFormats(target),selected=formats.includes(format)?format:undefined;
+ const result=diagnosisBundle(target,snapshots.slice(1),selected),{diagnosis:d,comparison:c,assessment:a,references}=result;
+ const scope:Record<string,string>=selected?{format:selected}:{};
+ return <section aria-label="자료 근거와 동급 비교"><h2>{target.handle} · 저장한 자료 진단</h2>
+ <p>{target.platform} · {target.source==='owner_export'?'사용자가 소유자 내보내기로 등록':'사용자가 공개 관찰로 등록'} · 관측 {target.observedAt}</p><p>기간 {target.periodStart} – {target.periodEnd} · {target.timezone}</p>
+ <label>진단·비교할 게시물 형식<select aria-label="진단·비교할 게시물 형식" value={selected??''} onChange={e=>setFormat(e.target.value)}><option value="">전체 형식 (같은 형식 종류끼리 비교)</option>{formats.map(f=><option value={f} key={f}>{f}</option>)}</select></label>
+ <p className="muted">이 선택은 보고서 조회 범위입니다. 저장한 계정 자료·운영 브리프·제작 설정은 바뀌지 않습니다.</p>
+ <div className="grid mt-4">{[['관측 시점 팔로워',d.followers],['참여율 (%)',d.engagementRate],['평균 조회',d.averageViews]].map(([label,n])=><div key={String(label)}><p>{label}</p><p className="metric">{number(n as number|null)}</p></div>)}</div>
+ <h3>자료 충분성과 누락</h3><p>등록 게시물 {a.loadedPostCount}개 · 선택 범위 {a.scopedPostCount}개 · 참여율 유효 {d.measuredCount}개</p><p>{a.status==='no_posts'?'게시물 자료 없음':a.status==='unavailable'?'참여율 계산 불가':a.status==='limited'?'계산 가능 · 상대 위치 표시 제한':'기술통계 가능 · 성과 판정 아님'}</p>
+ <div style={{overflowX:'auto'}}><table><thead><tr><th>지표</th><th>관측값 있는 게시물 / 선택 범위</th><th>제한</th></tr></thead><tbody>{a.coverage.map(row=><tr key={row.key}><td>{labels[row.key]}</td><td>{row.available} / {row.total}</td><td>{row.restricted?'공개 관찰로 확인할 수 없음':row.available<row.total?'누락 제외':'등록 범위에서 관측'}</td></tr>)}</tbody></table></div>
+ {a.ageDays&&<p>관측 시점 게시 경과일: {number(a.ageDays.min)}–{number(a.ageDays.max)}일. 경과일 보정 없음.</p>}<p>{d.formula}</p>{[...d.warnings,...a.limitations].map(w=><p className="muted" key={w}>• {w}</p>)}
+ {a.next.length>0&&<div className="bubble"><h3>보완할 자료와 다음 확인</h3>{a.next.map(n=><p key={n}>{n}</p>)}</div>}
+ <div className="row"><a className="cta" target="_blank" rel="noreferrer" href={reportLink({report:'diagnosis',...scope})}>진단 보고서 열기·인쇄</a><a className="cta" download href={reportLink({export:'diagnosis',...scope})}>진단 JSON 내보내기</a></div>
+ <h3>동급 계정 비교</h3><p>비교 가능한 계정 {c.eligible.length}개 · 참여율 중앙값 {number(c.median)} · 표본 내 백분위 {number(c.percentile)}</p><p className="muted">백분위는 이 표본에서 대상보다 참여율이 같거나 낮은 계정의 비율입니다. {c.method}</p>{c.warnings.map(w=><p className="muted" key={w}>• {w}</p>)}
+ {!c.eligible.length&&<p>비교 조건을 통과한 계정이 없습니다. 순위나 성장 평가를 만들지 않습니다.</p>}
+ <details><summary>비교 후보의 포함·제외 근거 ({c.audit.length}건)</summary>{c.audit.map((row,i)=><div className="bubble" key={i}><b>{row.handle} · {row.platform}</b><p>{row.eligible?'비교 조건 통과':row.reasons.join(' · ')} · 유효 게시물 {row.measuredCount}개</p><p>관측 {row.observedAt}</p></div>)}</details>
+ <h3>검토할 실제 게시물 사례</h3><p>등록 표본에서만 고릅니다. 자동으로 새 계정을 검색하거나 성장 성공을 보장하지 않습니다. 첫 장·내용 구성·행동 요청이 내 브랜드에 맞는지는 원문을 보고 판단하세요.</p>
+ {!references.length&&<p>같은 조건의 계정 자료를 등록하면 근거와 함께 사례를 보여줍니다.</p>}
+ {references.map(r=><div className="bubble" key={r.platform+':'+r.handle}><h4>{r.handle}</h4><p>팔로워 {number(r.followers)} · 참여율 {number(r.engagementRate)}% · 유효 게시물 {r.measuredCount}개</p><p>{r.reason}</p><p>대상과 관측 시각 차이 {number(r.observationGapDays)}일</p>{r.posts.map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt} · 원문 확인 ↗</a> — 좋아요 {number(p.likes)} / 댓글 {number(p.comments)}</p>)}</div>)}
+ </section>;
+}

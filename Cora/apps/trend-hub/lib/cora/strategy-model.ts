@@ -51,13 +51,35 @@ export function diagnose(s:AccountSnapshot){
  const views=s.posts.filter(p=>p.views!==null);const averageViews=views.length?views.reduce((n,p)=>n+p.views!,0)/views.length:null;
  return {postCount:s.posts.length,measuredCount:measured.length,followers:s.followers,engagementRate:er,averageViews,viewCount:views.length,formula:'게시물별 (좋아요 + 댓글) / 관측 시점 팔로워 × 100의 평균',warnings:[...(!denominator?['팔로워 값이 없거나 0이므로 참여율을 계산할 수 없습니다.']:[]),...(measured.length<s.posts.length?['좋아요·댓글이 누락된 게시물은 참여율에서 제외했습니다.']:[]),'관측 시점의 누적 반응입니다. 게시 경과일과 수집 범위 차이가 결과에 영향을 줍니다.','팔로워 증가·성장 원인·전체 모집단 내 순위는 이 자료만으로 판정하지 않습니다.']};
 }
-export function comparePeers(s:AccountSnapshot,peers:AccountSnapshot[]){
- const ratio=(p:AccountSnapshot)=>s.followers&&p.followers?p.followers/s.followers:null;
- const unique=[...new Map(peers.map(p=>[p.platform+':'+p.handle.toLowerCase(),p])).values()];
- const eligible=unique.filter(p=>p.handle!==s.handle&&p.platform===s.platform&&p.theme===s.theme&&Date.parse(p.periodStart)===Date.parse(s.periodStart)&&Date.parse(p.periodEnd)===Date.parse(s.periodEnd)&&p.timezone===s.timezone&&ratio(p)!>=.5&&ratio(p)!<=2&&diagnose(p).measuredCount>=3&&diagnose(p).engagementRate!==null);
- const own=diagnose(s),values=eligible.map(p=>diagnose(p).engagementRate!).sort((a,b)=>a-b);
- const median=values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null;
- return {eligible,median,percentile:values.length>=5&&own.measuredCount>=3&&own.engagementRate!==null?100*values.filter(v=>v<=own.engagementRate!).length/values.length:null,method:'동일 플랫폼·주제·기간·시간대, 팔로워 0.5–2배, 유효 게시물 3개 이상. 백분위는 다른 계정 5개 이상일 때만 표시하며 가져온 표본에 한정합니다.'};
+export const snapshotFormats=(s:AccountSnapshot)=>[...new Set(s.posts.map(p=>p.format.trim().toLowerCase()))].sort();
+export function snapshotForFormat(s:AccountSnapshot,format?:string):AccountSnapshot{return format?{...s,posts:s.posts.filter(p=>p.format.trim().toLowerCase()===format)}:s;}
+export function comparisonFormat(s:AccountSnapshot,value?:string){if(value===undefined)return undefined;if(typeof value!=='string'||!snapshotFormats(s).includes(value))throw new Error('진단 대상에 존재하는 게시물 형식을 선택해 주세요.');return value;}
+export function comparePeers(s:AccountSnapshot,peers:AccountSnapshot[],format?:string){
+ comparisonFormat(s,format);const own=diagnose(snapshotForFormat(s,format)),identity=(p:AccountSnapshot)=>p.platform+':'+p.handle.trim().replace(/^@/,'').toLowerCase();
+ const seen=new Set<string>(),eligible:AccountSnapshot[]=[],audit:{handle:string;platform:Platform;observedAt:string;eligible:boolean;reasons:string[];measuredCount:number}[]=[];
+ // Use the latest supplied observation, never pick an older high-performing row to improve the cohort.
+ const ordered=[...peers].sort((a,b)=>Date.parse(b.observedAt)-Date.parse(a.observedAt)||JSON.stringify(a).localeCompare(JSON.stringify(b)));
+ for(const p of ordered){const reasons:string[]=[],key=identity(p),scoped=snapshotForFormat(p,format),d=diagnose(scoped);
+  if(seen.has(key))reasons.push('같은 계정의 이전 또는 중복 관측');seen.add(key);
+  if(key===identity(s))reasons.push('진단 대상과 같은 계정');
+  if(p.platform!==s.platform)reasons.push('플랫폼 불일치');
+  if(p.theme!==s.theme)reasons.push('주제 태그 불일치');
+  if(Date.parse(p.periodStart)!==Date.parse(s.periodStart)||Date.parse(p.periodEnd)!==Date.parse(s.periodEnd))reasons.push('분석 기간 불일치');
+  if(p.timezone!==s.timezone)reasons.push('시간대 불일치');
+  const ratio=s.followers&&p.followers?p.followers/s.followers:null;
+  if(ratio===null)reasons.push('팔로워 분모 없음');else if(ratio<.5||ratio>2)reasons.push('팔로워 규모 0.5–2배 범위 밖');
+  if(format&&!scoped.posts.length)reasons.push('선택한 형식의 게시물 없음');
+  if(!format&&JSON.stringify(snapshotFormats(s))!==JSON.stringify(snapshotFormats(p)))reasons.push('게시물 형식 종류 불일치');
+  if(d.measuredCount<3||d.engagementRate===null)reasons.push('참여율 유효 게시물 3개 미만 또는 분모 없음');
+  audit.push({handle:p.handle,platform:p.platform,observedAt:p.observedAt,eligible:!reasons.length,reasons,measuredCount:d.measuredCount});if(!reasons.length)eligible.push(scoped);
+ }
+ const values=eligible.map(p=>diagnose(p).engagementRate!).sort((a,b)=>a-b),median=values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null;
+ const warnings=['등록된 계정 표본만 비교합니다. 무작위 모집단 표본이 아니며 전체 플랫폼 순위·성장 원인을 뜻하지 않습니다.','유효 게시물 3개·다른 계정 5개는 표시 제한 규칙이며 통계적 신뢰도를 보증하는 표본 크기가 아닙니다.'];
+ if(!format&&snapshotFormats(s).length>1)warnings.push('형식 종류는 같아도 형식별 비중은 다를 수 있습니다. 형식별로 다시 비교하세요.');
+ const observationGapDays=eligible.length?Math.max(...eligible.map(p=>Math.abs(Date.parse(p.observedAt)-Date.parse(s.observedAt))/86400000)):null;
+ if(observationGapDays)warnings.push('관측 시각이 다릅니다. 누적 반응의 게시 경과일·수집 시점 차이는 보정하지 않았습니다.');
+ if(eligible.some(p=>p.source!==s.source))warnings.push('소유자 내보내기와 공개 관찰이 섞인 자료입니다. 좋아요·댓글의 공통 정의만 비교하며 비공개 지표는 비교하지 않습니다.');
+ return {eligible,median,percentile:values.length>=5&&own.measuredCount>=3&&own.engagementRate!==null?100*values.filter(v=>v<=own.engagementRate!).length/values.length:null,audit,format:format??null,observationGapDays,warnings,method:'동일 플랫폼·주제·기간·시간대, 팔로워 0.5–2배, 같은 형식 종류 또는 선택한 단일 형식, 유효 게시물 3개 이상. 계정별 최신 관측만 사용. 백분위는 다른 계정 5개 이상이며 대상 유효 게시물 3개 이상일 때만 표시하고 가져온 표본에 한정합니다.'};
 }
 export function validateProposal(v:unknown,knowledge:Knowledge[]):Proposal {
  if(!object(v)||!Array.isArray(v.series)||v.series.length<1||v.series.length>5||!Array.isArray(v.questions)||v.questions.length>5)throw new Error('AI 제안 형식을 확인해 주세요.');
