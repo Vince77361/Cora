@@ -1,0 +1,28 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import type {ExecutionHistory as History} from '@/lib/cora/executions';
+export function ExecutionHistory({actorId,clientId}:{actorId:string;clientId:string}){
+ const [data,setData]=useState<History|null>(null),[filter,setFilter]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');const seq=useRef(0);
+ async function refresh(before?:string){
+  const turn=++seq.current;setBusy(true);setError('');
+  try{const r=await fetch('/api/cora/executions?'+new URLSearchParams({actorId,clientId,...(filter?{state:filter}:{}),...(before?{before}:{})})),v=await r.json();if(!r.ok)throw new Error(v.error??'기록을 불러오지 못했습니다.');if(turn===seq.current)setData(old=>before?{...v,runs:[...(old?.runs??[]),...v.runs]}:v);}catch(e){if(turn===seq.current)setError(e instanceof Error?e.message:'기록을 불러오지 못했습니다.');}finally{if(turn===seq.current)setBusy(false);}
+ }
+ useEffect(()=>{setData(null);if(clientId)void refresh();return()=>{seq.current++;};},[actorId,clientId,filter]);
+ if(!clientId)return <section><h2>기획·제작 실행 기록</h2><p>저장한 고객사를 선택하면 실행 기록을 확인할 수 있습니다.</p></section>;
+ const planLink=(id:string,version:number)=>'/workspace?'+new URLSearchParams({clientId,tab:'campaign',planId:id,planVersion:String(version)});
+ return <section aria-label="기획·제작 실행 기록"><h2>기획·제작 실행 기록</h2><p>처리 중·저장 완료·실패·응답 확인 필요 상태에서 원래 기획과 결과를 이어서 확인하세요. 이 화면에서는 생성이나 게시를 다시 실행하지 않습니다.</p>
+ <div className="row"><label>실행 상태<select aria-label="실행 상태" disabled={busy} value={filter} onChange={e=>setFilter(e.target.value)}><option value="">전체</option><option value="running">처리 중</option><option value="succeeded">결과 저장</option><option value="failed">실패</option><option value="unknown">응답 확인 필요</option></select></label><button disabled={busy} onClick={()=>void refresh()}>실행 상태 새로고침</button><a href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,...(filter?{state:filter}:{}),download:'1'})}>현재 첫 페이지 JSON 내보내기</a></div>
+ {error&&<p role="alert">{error}</p>}{busy&&<p role="status">기록 확인 중…</p>}{data&&<p className="muted">{data.notice}</p>}
+ {data?.runs.length===0&&<p>{filter?'이 상태의 실행 기록이 없습니다.':'기획·제작 실행 기록이 없습니다. 콘텐츠 기획에서 후보를 저장하고 선택한 버전을 제작하세요.'}</p>}
+ {data?.runs.map(r=><article className="bubble" key={r.id}><h3>{r.kind} · {r.status.label}</h3><p>{r.createdAt}{r.finishedAt?' · 상태 기록 '+r.finishedAt:''}</p><p>{r.status.next}</p><p>브랜드 v{r.brandVersion??'미기록'} · 제작 설정 v{r.profileVersion??'미기록'}</p>
+ {r.provider&&<p>공급사 {r.provider} · 모델 {r.model??'미기록'}</p>}<p>공급사 기록 비용: {r.cost===null?'확인되지 않음':r.cost+' (통화·최종 정산 별도 확인)'}</p>
+ {r.campaign&&<p><a href={planLink(r.campaign.id,r.campaign.version)}>실행 당시 기획 v{r.campaign.version} · {r.campaign.title} 열기 →</a></p>}
+ {r.proposals.map(p=><p key={p.id}><a href={planLink(p.id,p.version)}>기획 후보 v{p.version} · {p.title} 열기 →</a></p>)}
+ {r.inputProjectVersion&&<p>수정 전 콘텐츠 v{r.inputProjectVersion} · 저장된 수정 결과 v{r.resultVersion??'없음'}</p>}
+ {r.results.map(v=><p key={v.id}><a href={'/studio?'+new URLSearchParams({clientId,projectId:v.id})}>현재 콘텐츠 v{v.version} · {v.title} 열기 →</a></p>)}
+ {!r.results.length&&!r.proposals.length&&r.state==='succeeded'&&<p>현재 고객사에서 열 수 있는 결과가 없습니다. 삭제·고객사 이동 여부를 확인하세요.</p>}
+ <p className="muted">콘텐츠 링크는 현재 수정본을 엽니다. 실행 당시 기획은 표시된 과거 버전을 엽니다.</p><a href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,id:r.id,download:'1'})}>이 실행 기록 JSON 내보내기</a>
+ </article>)}
+ {data?.next&&<button disabled={busy} onClick={()=>void refresh(data.next!)}>이전 실행 기록 더 보기</button>}
+ </section>;
+}

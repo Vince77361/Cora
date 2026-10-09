@@ -1,0 +1,87 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {CoraStore} from '../lib/cora/store';import {executionHistory,executionStatus} from '../lib/cora/executions';
+import {preparationModules,prepareBatch,revisePrepared} from '../lib/cora/preparation-service';
+import {strategyAction,strategyState} from '../lib/cora/strategy';import {emptyStrategy,blankAnswers} from '../lib/cora/strategy-model';
+import {campaignAction,proposeCampaign} from '../lib/cora/campaign';import {planSeed} from '../lib/cora/campaign-model';import {releaseDenial} from '../lib/cora/release';
+function fixture(){
+ const s=new CoraStore(':memory:'),u=s.signup('owner@s9.test','synthetic-password'),other=s.signup('other@s9.test','synthetic-password'),editor=s.signup('editor@s9.test','synthetic-password');
+ const input={name:'합성 자료실',audience:'운영자',goal:'설명',voice:'간결',visualRules:'여백',pillars:'교육',avoid:'성과 보장',accent:'#205b4a'},c=s.clients.save(u.id,input),c2=s.clients.save(u.id,{...input,name:'다른 합성 고객사'});
+ strategyAction(s,u.id,c.id,{action:'save',version:0,draft:{...emptyStrategy(),answers:Object.fromEntries(Object.keys(blankAnswers).map(k=>[k,'합성 답변'])),knowledge:[{id:'fact',title:'확인 자료',text:'합성 자료실은 질문과 출처를 함께 기록합니다.',url:'',enabled:true}]}});
+ strategyAction(s,u.id,c.id,{action:'confirm',version:1,brandVersion:1});const brief=strategyState(s,u.id,c.id).briefs[0],plan={...planSeed(brief),title:'출처는 어디서 확인할까?',readerQuestion:'무슨 사실을 사용할까?',angle:'출처 확인',outline:'질문, 확인된 자료, 행동',sourceIds:['fact'],count:1,slideCount:3};
+ const v=campaignAction(s,u.id,c.id,{action:'create',requestKey:'create',briefId:brief.id,plan}).entry;
+ const selected=campaignAction(s,u.id,c.id,{action:'update',id:v.id,version:1,stage:'selected',decision:'자료로 답할 수 있다',plan}).entry;
+ const {p}=preparationModules(s);const generate=async()=>({text:JSON.stringify({candidates:[{title:'출처 확인 기준',reason:'독자 질문',sourceIds:['strategy:'+brief.id+':fact'],slides:[0,1,2].map(i=>({headline:'기준 '+i,body:'확인된 내용 '+i})),caption:'원문을 확인하세요.'}]}),provider:'contract-fixture',model:'fixture',cost:null});
+ return {s,u,other,editor,c,c2,p,brief,plan,selected,generate};
+}
+test('execution paging reaches older records beyond50 without duplicates and is stable under newer inserts',()=>{
+ const f=fixture();try{for(let i=0;i<55;i++){const r=f.p.reserve(f.u.id,f.c.id,'key'+i,'batch',{},Date.now());f.p.finish(f.u.id,r.id,'failed','error',{},Date.now());}
+ const a=executionHistory(f.s,f.u.id,f.c.id);assert.equal(a.runs.length,20);assert.ok(a.next);
+ f.p.reserve(f.u.id,f.c.id,'new','batch',{},Date.now());const b=executionHistory(f.s,f.u.id,f.c.id,{before:a.next!}),c=executionHistory(f.s,f.u.id,f.c.id,{before:b.next!});
+ assert.equal(c.next,null);assert.equal(new Set([...a.runs,...b.runs,...c.runs].map(r=>r.id)).size,55);assert.equal(c.runs.length,15);
+ }finally{f.s.close();}
+});
+test('expiry scans all running rows, including oldest outside recent50, pauses once and does not retry',()=>{
+ const f=fixture();try{const now=Date.now();const old=f.p.reserve(f.u.id,f.c.id,'old','batch',{},now-11*60000);for(let i=0;i<55;i++){const r=f.p.reserve(f.u.id,f.c.id,'later'+i,'batch',{},now);f.p.finish(f.u.id,r.id,'succeeded','',{},now);}
+ const profile=f.p.profile(f.u.id,f.c.id);f.p.saveProfile(f.u.id,f.c.id,{...profile.settings,enabled:true},0,now);
+ executionHistory(f.s,f.u.id,f.c.id,{},now);assert.equal(f.p.runById(f.u.id,f.c.id,old.id)?.state,'unknown');assert.equal(f.p.profile(f.u.id,f.c.id).settings.enabled,false);assert.equal(f.p.profile(f.u.id,f.c.id).version,2);
+ executionHistory(f.s,f.u.id,f.c.id,{},now);assert.equal(f.p.profile(f.u.id,f.c.id).version,2);assert.equal(f.p.history(f.u.id,f.c.id,undefined,'running').runs.length,0);
+ }finally{f.s.close();}
+});
+test('status filtering and bad cursors/filters/identifiers are checked without changing completed runs',()=>{
+ const f=fixture();try{const r=f.p.reserve(f.u.id,f.c.id,'failed','batch',{},Date.now());f.p.finish(f.u.id,r.id,'failed','AI_OUTPUT_FORMAT',{},Date.now());
+ assert.equal(executionHistory(f.s,f.u.id,f.c.id,{state:'succeeded'}).runs.length,0);assert.equal(executionHistory(f.s,f.u.id,f.c.id,{state:'failed'}).runs.length,1);
+ for(const before of ['0','-1','1.5','NaN','9007199254740992','1 OR 1'])assert.throws(()=>executionHistory(f.s,f.u.id,f.c.id,{before}));
+ assert.throws(()=>executionHistory(f.s,f.u.id,f.c.id,{state:'published'}));assert.throws(()=>executionHistory(f.s,f.u.id,f.c.id,{id:'../file'}));
+ assert.equal(f.p.runById(f.u.id,f.c.id,r.id)?.state,'failed');
+ }finally{f.s.close();}
+});
+test('foreign clients/run IDs and revoked shared users denied; permitted editor only reads and no raw secret errors/data leak',()=>{
+ const f=fixture();try{const r=f.p.reserve(f.u.id,f.c.id,'private-key','batch',{memory:'PRIVATE_SOURCE',prompt:'PRIVATE_PROMPT'},Date.now());f.p.finish(f.u.id,r.id,'failed','APIKEY_SECRET_TOKEN',r.data,Date.now());
+ assert.throws(()=>executionHistory(f.s,f.other.id,f.c.id),/NOT_FOUND/);assert.throws(()=>executionHistory(f.s,f.u.id,f.c2.id,{id:r.id}),/NOT_FOUND/);
+ const member=f.s.team.invite(f.u.id,f.editor.email,'editor',undefined,[f.c.id]);f.s.team.respond(f.editor.id,member.id,true,member.version);
+ const out=executionHistory(f.s,f.editor.id,f.c.id,{id:r.id});assert.equal(out.runs.length,1);assert.doesNotMatch(JSON.stringify(out),/SECRET_TOKEN|PRIVATE_SOURCE|PRIVATE_PROMPT|private-key/);
+ f.s.team.remove(f.u.id,member.id,f.s.team.overview(f.u.id).members[0].version);assert.throws(()=>executionHistory(f.s,f.editor.id,f.c.id),/NOT_FOUND/);
+ }finally{f.s.close();}
+});
+test('successful selected production links exact executed plan version after further edits and current result only',async()=>{
+ const f=fixture();try{let calls=0;const r=await prepareBatch(f.s,f.u.id,f.c.id,'selected',{generate:async()=>{calls++;return f.generate();}},false,{id:f.selected.id,version:2});
+ campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:{...f.plan,title:'수정한 제목'},stage:'held',decision:'다른 방향 확인'});
+ const before=strategyState(f.s,f.u.id,f.c.id),out=executionHistory(f.s,f.u.id,f.c.id,{id:r.run!.id});
+ assert.equal(out.runs[0].campaign?.version,2);assert.equal(out.runs[0].campaign?.title,f.plan.title);assert.equal(out.runs[0].results.length,1);assert.equal(out.runs[0].results[0].version,1);assert.equal(out.runs[0].cost,null);
+ assert.deepEqual(strategyState(f.s,f.u.id,f.c.id),before);assert.equal(calls,1);
+ }finally{f.s.close();}
+});
+test('results from older batches are direct lookup beyond global300 list; moving content to another client hides it',async()=>{
+ const f=fixture();try{const out=await prepareBatch(f.s,f.u.id,f.c.id,'old-result',{generate:f.generate},false,{id:f.selected.id,version:2}),r=out.run!;
+ const newer=f.p.reserve(f.u.id,f.c.id,'newer-result','batch',{},Date.now());
+ for(let i=0;i<305;i++)f.p.addItem(f.u.id,f.c.id,newer.id,null as unknown as string,{title:'empty',reason:'fixture',sourceIds:[]},Date.now());
+ assert.equal(f.p.items(f.u.id,f.c.id).filter(i=>i.runId===r.id).length,0);
+ const h=executionHistory(f.s,f.u.id,f.c.id,{id:r.id});assert.equal(h.runs[0].results.length,1);const project=f.s.get(f.u.id,h.runs[0].results[0].id)!;
+ const {id,version,createdAt,updatedAt,...draft}=project;f.s.save(f.u.id,{...draft,clientId:f.c2.id},id,version);
+ assert.equal(executionHistory(f.s,f.u.id,f.c.id,{id:r.id}).runs[0].results.length,0);
+ }finally{f.s.close();}
+});
+test('failed same request remains visible without provider retry and failure guidance distinguishes uncertain response',async()=>{
+ const f=fixture();try{let calls=0;const deps={generate:async()=>{calls++;throw new Error('AI_OUTPUT_FORMAT');}};
+ await assert.rejects(prepareBatch(f.s,f.u.id,f.c.id,'bad',deps,false,{id:f.selected.id,version:2}));
+ await prepareBatch(f.s,f.u.id,f.c.id,'bad',deps,false,{id:f.selected.id,version:2});
+ const r=executionHistory(f.s,f.u.id,f.c.id).runs[0];assert.equal(r.state,'failed');assert.match(r.status.next,/형식/);assert.equal(calls,1);assert.equal(r.results.length,0);
+ assert.match(executionStatus({state:'unknown',error:'SECRET'}).next,/과금 여부/);assert.match(executionStatus({state:'failed',error:'STALE_CONTEXT'}).next,/바뀌어/);
+ }finally{f.s.close();}
+});
+test('execution route is read-only focused scope; export DTO never grants approval or resume',()=>{
+ assert.equal(releaseDenial('/api/cora/executions','GET'),null);assert.ok(releaseDenial('/api/cora/executions','POST',{action:'retry'}));
+ const f=fixture();try{const v=executionHistory(f.s,f.u.id,f.c.id);assert.match(v.notice,/공개 게시 승인/);assert.equal(v.runs.length,0);}finally{f.s.close();}
+});
+
+test('proposal history opens initial candidates despite later decision changes; revision records exact input/result and no feedback replay',async()=>{
+ const f=fixture();try{
+ const proposal=await proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'ideas',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>({text:JSON.stringify({plans:[f.plan]}),provider:'fixture',model:'fixture',cost:0}));
+ assert.ok('entries' in proposal);const candidate=proposal.entries[0];campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:candidate.id,version:1,plan:{...f.plan,title:'바뀐 제목'},stage:'held',decision:'검토 보류'});
+ const pv=executionHistory(f.s,f.u.id,f.c.id,{id:proposal.run!.id}).runs[0];assert.equal(pv.kind,'기획 후보');assert.equal(pv.proposals[0].version,1);assert.equal(pv.proposals[0].title,f.plan.title);assert.equal(pv.cost,0);
+ await prepareBatch(f.s,f.u.id,f.c.id,'batch-revision',{generate:f.generate},false,{id:f.selected.id,version:2});const item=f.p.items(f.u.id,f.c.id)[0];
+ const rev=await revisePrepared(f.s,f.u.id,f.c.id,{itemId:item.id,version:1,target:'caption',scope:'content',note:'행동 질문을 더 명확하게',requestKey:'rev'},{generate:async()=>({text:'{"caption":"어떤 출처를 확인할까요?"}',provider:'fixture',model:'fixture',cost:null})});
+ const memory=f.p.memory(f.u.id,f.c.id),v=executionHistory(f.s,f.u.id,f.c.id,{id:rev.run!.id}).runs[0];
+ assert.equal(v.kind,'부분 수정');assert.equal(v.inputProjectVersion,1);assert.equal(v.resultVersion,2);assert.equal(v.results[0].version,2);assert.deepEqual(f.p.memory(f.u.id,f.c.id),memory);
+ }finally{f.s.close();}
+});
