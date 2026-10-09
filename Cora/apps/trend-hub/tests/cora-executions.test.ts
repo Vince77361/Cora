@@ -1,3 +1,4 @@
+import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {CoraStore} from '../lib/cora/store';import {executionHistory,executionStatus} from '../lib/cora/executions';
 import {preparationModules,prepareBatch,revisePrepared} from '../lib/cora/preparation-service';
@@ -56,8 +57,8 @@ test('proposal reservation records input titles even on malformed response witho
  }finally{f.s.close();}
 });
 
-function fixture(){
- const s=new CoraStore(':memory:'),u=s.signup('owner@s9.test','synthetic-password'),other=s.signup('other@s9.test','synthetic-password'),editor=s.signup('editor@s9.test','synthetic-password');
+function fixture(database=':memory:'){
+ const s=new CoraStore(database),u=s.signup('owner@s9.test','synthetic-password'),other=s.signup('other@s9.test','synthetic-password'),editor=s.signup('editor@s9.test','synthetic-password');
  const input={name:'합성 자료실',audience:'운영자',goal:'설명',voice:'간결',visualRules:'여백',pillars:'교육',avoid:'성과 보장',accent:'#205b4a'},c=s.clients.save(u.id,input),c2=s.clients.save(u.id,{...input,name:'다른 합성 고객사'});
  strategyAction(s,u.id,c.id,{action:'save',version:0,draft:{...emptyStrategy(),answers:Object.fromEntries(Object.keys(blankAnswers).map(k=>[k,'합성 답변'])),knowledge:[{id:'fact',title:'확인 자료',text:'합성 자료실은 질문과 출처를 함께 기록합니다.',url:'',enabled:true}]}});
  strategyAction(s,u.id,c.id,{action:'confirm',version:1,brandVersion:1});const brief=strategyState(s,u.id,c.id).briefs[0],plan={...planSeed(brief),title:'출처는 어디서 확인할까?',readerQuestion:'무슨 사실을 사용할까?',angle:'출처 확인',outline:'질문, 확인된 자료, 행동',sourceIds:['fact'],count:1,slideCount:3};
@@ -137,4 +138,60 @@ test('proposal history opens initial candidates despite later decision changes; 
  const memory=f.p.memory(f.u.id,f.c.id),v=executionHistory(f.s,f.u.id,f.c.id,{id:rev.run!.id}).runs[0];
  assert.equal(v.kind,'부분 수정');assert.equal(v.inputProjectVersion,1);assert.equal(v.resultVersion,2);assert.equal(v.results[0].version,2);assert.deepEqual(f.p.memory(f.u.id,f.c.id),memory);
  }finally{f.s.close();}
+});
+
+test('next work guidance compares current settings and plan without replay or writes',()=>{
+ const f=fixture();try{const now=Date.now(),r=f.p.reserve(f.u.id,f.c.id,'next-failed','batch',{campaignId:f.selected.id,campaignVersion:2,strategyBriefId:f.brief.id,brandVersion:1,profileVersion:0},now);f.p.finish(f.u.id,r.id,'failed','AI_OUTPUT_FORMAT',r.data,now);
+ f.p.saveProfile(f.u.id,f.c.id,{...f.p.profile(f.u.id,f.c.id).settings,count:1},0,now);
+ campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:f.plan,stage:'held',decision:'먼저 자료를 확인한다'});
+ const before=f.p.runById(f.u.id,f.c.id,r.id),profile=f.p.profile(f.u.id,f.c.id),next=executionDetail(f.s,f.u.id,f.c.id,r.id,now).next;
+ assert.equal(next.changes.find(x=>x.label==='제작 설정')?.changed,true);assert.equal(next.changes.find(x=>x.label==='기획 버전')?.current,'v3');assert.ok(next.blockers.some(b=>b.code==='PLAN_SELECTION'));
+ const url=new URL(next.links.find(l=>l.label==='현재 기획 검토')!.href,'https://local.test');assert.equal(url.searchParams.get('planId'),f.selected.id);assert.equal(url.searchParams.get('planVersion'),'3');
+ assert.deepEqual(f.p.runById(f.u.id,f.c.id,r.id),before);assert.deepEqual(f.p.profile(f.u.id,f.c.id),profile);assert.equal(f.p.runs(f.u.id,f.c.id).length,1);
+ }finally{f.s.close();}
+});
+test('unknown guidance separates supplier uncertainty, existing result links and changed current brief',()=>{
+ const f=fixture();try{const now=Date.now(),r=f.p.reserve(f.u.id,f.c.id,'unknown-next','batch',{campaignId:f.selected.id,campaignVersion:2,briefId:f.brief.id},now);f.p.finish(f.u.id,r.id,'unknown','PRIVATE_PROVIDER_KEY',r.data,now);
+ const state=strategyState(f.s,f.u.id,f.c.id);strategyAction(f.s,f.u.id,f.c.id,{action:'save',version:1,draft:{...state.profile.draft,answers:{...state.profile.draft.answers,promise:'다음 운영 방향'}}});
+ strategyAction(f.s,f.u.id,f.c.id,{action:'confirm',version:2,brandVersion:1});
+ const next=executionDetail(f.s,f.u.id,f.c.id,r.id,now).next;
+ assert.ok(next.blockers.some(b=>b.code==='UNCONFIRMED'));assert.ok(next.blockers.some(b=>b.code==='PLAN_BRIEF_CHANGED'));assert.equal(next.changes.find(x=>x.label==='확정 브리프')?.changed,true);
+ assert.doesNotMatch(JSON.stringify(next),/PRIVATE_PROVIDER_KEY/);assert.ok(next.links.some(l=>l.label==='기존 결과 확인'));assert.equal(f.p.runById(f.u.id,f.c.id,r.id)?.state,'unknown');
+ }finally{f.s.close();}
+});
+test('guidance reads all running and rolling quotas including requests outside recent50, no expiry',()=>{
+ const f=fixture();try{const now=Date.now(),r=f.p.reserve(f.u.id,f.c.id,'old-next','batch',{},now-11*60000);for(let i=0;i<55;i++){const x=f.p.reserve(f.u.id,f.c.id,'next-'+i,'batch',{},now);f.s.addScopedItem(f.u.id,f.c.id,'run','계약 호출 예약',{preparationRun:x.id});f.p.finish(f.u.id,x.id,'failed','format',{},now);}
+ const profile=f.p.profile(f.u.id,f.c.id);f.p.saveProfile(f.u.id,f.c.id,{...profile.settings,enabled:true},0,now);
+ const next=executionDetail(f.s,f.u.id,f.c.id,r.id,now).next;
+ assert.ok(next.blockers.some(b=>b.code==='RUNNING'));assert.ok(next.blockers.some(b=>b.code==='CLIENT_LIMIT'));assert.ok(next.blockers.some(b=>b.code==='ACCOUNT_LIMIT'));assert.equal(next.quotas.client.used,56);assert.ok(next.quotas.client.nextSlotAt);assert.equal(f.p.runById(f.u.id,f.c.id,r.id)?.state,'running');assert.equal(f.p.profile(f.u.id,f.c.id).settings.enabled,true);
+ }finally{f.s.close();}
+});
+test('shared editor guidance hides owner new-request links and read checks revoked access',()=>{
+ const f=fixture();try{const now=Date.now(),r=f.p.reserve(f.u.id,f.c.id,'editor-next','batch',{},now);f.p.finish(f.u.id,r.id,'failed','format',{},now);const m=f.s.team.invite(f.u.id,f.editor.email,'editor',undefined,[f.c.id]);f.s.team.respond(f.editor.id,m.id,true,m.version);
+ const next=executionDetail(f.s,f.editor.id,f.c.id,r.id,now).next;assert.ok(next.blockers.some(b=>b.code==='OWNER_REQUIRED'));assert.equal(next.links.some(l=>l.label==='새 제작 설정 검토'),false);
+ assert.ok(next.links.every(l=>new URL(l.href,'https://local.test').searchParams.get('clientId')===f.c.id));
+ f.s.team.remove(f.u.id,m.id,f.s.team.overview(f.u.id).members[0].version);assert.throws(()=>executionDetail(f.s,f.editor.id,f.c.id,r.id),/NOT_FOUND/);
+ }finally{f.s.close();}
+});
+test('missing foreign campaign and revision targets never link to another client or invent prior values',()=>{
+ const f=fixture();try{const now=Date.now(),r=f.p.reserve(f.u.id,f.c2.id,'foreign-plan-next','batch',{campaignId:f.selected.id,campaignVersion:2},now);f.p.finish(f.u.id,r.id,'failed','format',r.data,now);
+ const next=executionDetail(f.s,f.u.id,f.c2.id,r.id,now).next;assert.ok(next.blockers.some(b=>b.code==='PLAN_MISSING'));assert.equal(next.links.some(l=>l.label==='현재 기획 검토'),false);assert.equal(next.changes.find(x=>x.label==='브랜드 규칙')?.changed,null);
+ const rev=f.p.reserve(f.u.id,f.c.id,'missing-rev-next','revision',{projectId:'deleted',projectVersion:3},now);f.p.finish(f.u.id,rev.id,'failed','format',rev.data,now);const n=executionDetail(f.s,f.u.id,f.c.id,rev.id,now).next;
+ assert.ok(n.blockers.some(b=>b.code==='PROJECT_MISSING'));assert.equal(n.links.some(l=>l.label==='현재 콘텐츠 직접 편집'),false);
+ }finally{f.s.close();}
+});
+test('next batch inventory uses current selected-plan count, not generic profile count',async()=>{
+ const f=fixture();try{await prepareBatch(f.s,f.u.id,f.c.id,'inventory-next',{generate:f.generate},false,{id:f.selected.id,version:2});const now=Date.now(),profile=f.p.profile(f.u.id,f.c.id);f.p.saveProfile(f.u.id,f.c.id,{...profile.settings,count:3,maxBacklog:2,dailyCallLimit:10},profile.version,now);
+ const r=f.p.reserve(f.u.id,f.c.id,'failed-inventory-next','batch',{campaignId:f.selected.id,campaignVersion:2},now);f.p.finish(f.u.id,r.id,'failed','format',r.data,now);
+ assert.equal(executionDetail(f.s,f.u.id,f.c.id,r.id,now).next.blockers.some(b=>b.code==='BACKLOG_LIMIT'),false);
+ campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:{...f.plan,count:2},stage:'selected',decision:'두 후보를 비교한다'});
+ assert.equal(executionDetail(f.s,f.u.id,f.c.id,r.id,now).next.blockers.some(b=>b.code==='BACKLOG_LIMIT'),true);
+ }finally{f.s.close();}
+});
+
+// The server starts with an empty module cache even when persisted tables exist.
+test('cold restart detail initializes campaign schema before scoped read transaction',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'cora-next-cold-')),database=join(dir,'test.sqlite');const f=fixture(database),now=Date.now();
+ const r=f.p.reserve(f.u.id,f.c.id,'cold-next','batch',{campaignId:f.selected.id,campaignVersion:2,briefId:f.brief.id},now);f.p.finish(f.u.id,r.id,'failed','format',r.data,now);f.s.close();
+ const cold=new CoraStore(database);try{const result=executionDetail(cold,f.u.id,f.c.id,r.id,now);assert.ok(result.next.links.some(l=>l.label==='현재 기획 검토'));assert.equal(result.run.state,'failed');}finally{cold.close();rmSync(dir,{recursive:true,force:true});}
 });

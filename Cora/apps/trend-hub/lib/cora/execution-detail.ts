@@ -3,6 +3,8 @@ import type {Draft} from './model';
 import {preparationModules} from './preparation-service';
 import {revisionsReader} from './editor/revisions';
 import {executionStatus} from './executions';
+import {executionNext} from './execution-next';
+import {campaignModule} from './campaign';
 
 export interface ExecutionInput {
  version:1;count:number|null;slideCount:number|null;
@@ -23,9 +25,9 @@ export function executionInput(value:unknown):ExecutionInput|null {
 }
 const text=(d:Draft)=>({title:d.idea,slides:d.slides.map(s=>({headline:s.headline,body:s.body})),caption:d.caption});
 /** Side-effect-free after module setup: no expiry, retries, provider requests, approval or saves. */
-export function executionDetail(s:CoraStore,actor:string,client:string,runId:string){
+export function executionDetail(s:CoraStore,actor:string,client:string,runId:string,now=Date.now()){
  if(!id(runId))throw new Error('실행 기록을 확인해 주세요.');
- const {p}=preparationModules(s),reader=revisionsReader(s);
+ const {p}=preparationModules(s),reader=revisionsReader(s),campaign=campaignModule(s);
  return s.withClientAccess(actor,client,owner=>{
   const run=p.runById(owner,client,runId);if(!run)throw new Error('NOT_FOUND');
   function snapshot(projectId:string,version:number|null){
@@ -43,7 +45,7 @@ export function executionDetail(s:CoraStore,actor:string,client:string,runId:str
    const producedVersion=revision?positive(run.data.resultVersion):record(ref)?positive(ref.version):null;
    return [{id:projectId,producedVersion,produced:snapshot(projectId,producedVersion),current:{version:current.version,content:text(current)}}];
   });
-  return {run:{id:run.id,state:run.state,status:executionStatus(run),createdAt:run.createdAt,kind:run.data.campaignProposal===true?'기획 후보':revision?'부분 수정':'카드·캡션 제작'},input:executionInput(run.data.inputSnapshot),priorContent:revision&&projectId?snapshot(projectId,positive(run.data.projectVersion)):null,outputs,notice:'실행 당시 기록된 입력 요약과 저장된 텍스트 버전입니다. 원문 자료·프롬프트·이미지·공급사 원문은 포함하지 않습니다. 과거 미기록 값은 현재 설정으로 채우지 않습니다. 비교는 생성·저장·승인·게시를 실행하지 않습니다.'};
+  return {next:executionNext(s,p,owner,actor,client,run,now,campaign),run:{id:run.id,state:run.state,status:executionStatus(run),createdAt:run.createdAt,kind:run.data.campaignProposal===true?'기획 후보':revision?'부분 수정':'카드·캡션 제작'},input:executionInput(run.data.inputSnapshot),priorContent:revision&&projectId?snapshot(projectId,positive(run.data.projectVersion)):null,outputs,notice:'실행 당시 기록된 입력 요약과 저장된 텍스트 버전입니다. 원문 자료·프롬프트·이미지·공급사 원문은 포함하지 않습니다. 과거 미기록 값은 현재 설정으로 채우지 않습니다. 비교는 생성·저장·승인·게시를 실행하지 않습니다.'};
  });
 }
 export type ExecutionDetail=ReturnType<typeof executionDetail>;
