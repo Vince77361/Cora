@@ -1,30 +1,32 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {user,json,body,sameOrigin} from '@/lib/cora/http';
+import {executionFollowup,startExecutionFollowup} from '@/lib/cora/execution-followup';
+import {generateText} from '@/lib/cora/gateway';
 import {stopExecution} from '@/lib/cora/execution-stop';
 import {store} from '@/lib/cora/store';
 import {executionHistory} from '@/lib/cora/executions';
 import {executionDetail} from '@/lib/cora/execution-detail';
-export const runtime='nodejs';export const dynamic='force-dynamic';
+export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
 export function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  if(req.nextUrl.searchParams.get('actorId')!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
  try{
   const params=req.nextUrl.searchParams;
   const detailed=params.get('detail')==='1';
-  const v=detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined,kind:params.get('kind')??undefined,q:params.get('q')??undefined});
-  if(params.get('download')==='1')return new NextResponse(JSON.stringify({format:detailed?'cora-execution-detail-v1':'cora-production-executions-v1',...v},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-executions.json"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  const v=params.get('view')==='followup'?executionFollowup(store(),u.id,params.get('clientId')??'',params.get('id')??''):detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined,kind:params.get('kind')??undefined,q:params.get('q')??undefined});
+  if(params.get('download')==='1')return new NextResponse(JSON.stringify({format:params.get('view')==='followup'?'cora-execution-followup-preview-v1':detailed?'cora-execution-detail-v1':'cora-production-executions-v1',...v},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-executions.json"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   return json(v);
- }catch(e){const m=e instanceof Error?e.message:'';return json({error:m==='NOT_FOUND'?'고객사 또는 실행을 찾을 수 없습니다.':'검색 조건·실행 상태·이전 기록 위치를 확인해 주세요.'},m==='NOT_FOUND'?404:400);}
+ }catch(e){const m=e instanceof Error?e.message:'';return json({error:m==='NOT_FOUND'?'고객사 또는 실행을 찾을 수 없습니다.':m==='OWNER_REQUIRED'?'고객사 소유자만 새 묶음을 요청할 수 있습니다.':m==='FOLLOWUP_UNAVAILABLE'?'현재 선택한 카드 기획이 있는 확정 실패 기록만 새 요청을 준비할 수 있습니다.':'현재 브리프·기획 또는 검색 조건을 확인해 주세요.'},m==='NOT_FOUND'?404:m==='OWNER_REQUIRED'?403:400);}
 }
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  try{
   const b=await body(req);if(b?.actorId!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
-  return json(stopExecution(store(),u.id,b));
+  return json(b.action==='followup'?await startExecutionFollowup(store(),u.id,b,{generate:(owner,prompt)=>generateText(owner,prompt,'json')}):stopExecution(store(),u.id,b));
  }catch(e){
   const m=e instanceof Error?e.message:'';
-  const messages:Record<string,string>={NOT_FOUND:'고객사 또는 실행을 찾을 수 없습니다.',OWNER_REQUIRED:'고객사 소유자만 결과 반영을 중지할 수 있습니다.',CONFLICT:'이미 처리 상태가 바뀌었습니다. 실행 상태를 새로고침하세요.'};
-  return json({error:messages[m]??'대상 실행과 결과 반영 중지 확인을 다시 검토해 주세요.'},m==='NOT_FOUND'?404:m==='OWNER_REQUIRED'?403:m==='CONFLICT'?409:400);
+  const messages:Record<string,string>={NOT_FOUND:'고객사 또는 실행을 찾을 수 없습니다.',OWNER_REQUIRED:'고객사 소유자만 이 작업을 요청할 수 있습니다.',FOLLOWUP_UNAVAILABLE:'이 기록은 새 묶음 요청 경로에서 처리할 수 없습니다. 현재 기획·기존 결과·공급사 응답을 먼저 확인하세요.',FOLLOWUP_INVALID:'현재 기획과 별도 호출 동의를 확인해 주세요.',STALE_CONTEXT:'확인 후 브랜드·기획·브리프·설정 또는 기억이 바뀌었습니다. 조건을 다시 확인하세요.',CALL_LIMIT:'현재 호출 예약 한도에 도달했습니다.',BUSY:'현재 고객사에서 생성 중입니다.',BACKLOG_LIMIT:'결과함 재고를 먼저 정리하세요.',AI_OUTPUT_FORMAT:'응답 형식이 맞지 않아 저장하지 않았습니다. 자동 재시도하지 않습니다.',RUN_STOPPED:'결과 반영이 중지되었습니다. 공급사 처리·과금은 별도로 확인하세요.',CONFLICT:'이미 처리 상태가 바뀌었습니다. 실행 상태를 새로고침하세요.'};
+  return json({error:messages[m]??'요청이 완료되지 않았습니다. 기존 기록은 유지하며 자동 재시도하지 않습니다.'},m==='NOT_FOUND'?404:m==='OWNER_REQUIRED'?403:['CONFLICT','STALE_CONTEXT','BUSY','RUN_STOPPED'].includes(m)?409:['CALL_LIMIT','BACKLOG_LIMIT'].includes(m)?429:400);
  }
 }

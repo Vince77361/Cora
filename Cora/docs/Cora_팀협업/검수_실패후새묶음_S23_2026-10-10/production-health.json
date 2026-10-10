@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "route": "/workspace",
+      "status": 200
+    },
+    {
+      "route": "/prepare",
+      "status": 200
+    }
+  ],
+  "port": 3210,
+  "publicTunnel": false,
+  "scheduler": false,
+  "actualAi": 0,
+  "actualSns": 0
+}

@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "name": "cost consent initially unchecked",
+      "passed": true
+    },
+    {
+      "name": "start disabled before consent",
+      "passed": true
+    },
+    {
+      "name": "explicit consent enables button",
+      "passed": true
+    },
+    {
+      "name": "new receipt succeeded",
+      "passed": true
+    },
+    {
+      "name": "submit removed after receipt",
+      "passed": true
+    },
+    {
+      "name": "prior request visible and no second submit",
+      "passed": true
+    },
+    {
+      "name": "stopped unknown has no new batch control",
+      "passed": true
+    },
+    {
+      "name": "changed conditions reject and clear consent",
+      "passed": true
+    },
+    {
+      "name": "reread shows new version with fresh unchecked consent",
+      "passed": true
+    },
+    {
+      "name": "customer switch clears old confirmation and results",
+      "passed": true
+    },
+    {
+      "name": "history child retains parent lineage",
+      "passed": true
+    },
+    {
+      "name": "console errors and warnings absent",
+      "passed": true
+    },
+    {
+      "name": "final built guidance matches explicit new request",
+      "passed": true
+    },
+    {
+      "name": "cold reconnect preserves one child and no repeat",
+      "passed": true
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "console": [],
+  "actualAi": 0,
+  "viewport": "desktop 1920; mobile not verified"
+}

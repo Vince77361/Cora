@@ -72,7 +72,7 @@ test('stopped state survives restart and ignores receipt for wrong scope or comp
  }finally{s.close();rmSync(dir,{recursive:true,force:true});}
 });
 
-test('focused mode permits only explicit stop action, never retry/cancel/publish and status separates local stop from provider cancellation',()=>{
+test('focused mode permits explicit stop action, never generic retry/cancel/publish and status separates local stop from provider cancellation',()=>{
  assert.equal(releaseDenial('/api/cora/executions','POST',{action:'stop'}),null);for(const action of ['retry','cancel','publish','delete'])assert.ok(releaseDenial('/api/cora/executions','POST',{action}));
  assert.match(executionStatus({state:'unknown',error:'USER_STOPPED'}).label,/반영 중지/);assert.match(executionStatus({state:'unknown',error:'USER_STOPPED'}).next,/호출 예약은 유지/);assert.match(executionStatus({state:'unknown',error:'anything'}).next,/응답 여부/);
 });

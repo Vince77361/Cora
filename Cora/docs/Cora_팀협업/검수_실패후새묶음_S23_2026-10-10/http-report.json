@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "name": "current selected plan preview",
+      "passed": true
+    },
+    {
+      "name": "no hidden original prompt",
+      "passed": true
+    },
+    {
+      "name": "preview can start",
+      "passed": true
+    },
+    {
+      "name": "no cache",
+      "passed": true
+    },
+    {
+      "name": "session required",
+      "passed": true
+    },
+    {
+      "name": "actor must match",
+      "passed": true
+    },
+    {
+      "name": "foreign user scoped",
+      "passed": true
+    },
+    {
+      "name": "editor cannot prepare",
+      "passed": true
+    },
+    {
+      "name": "wrong customer excluded",
+      "passed": true
+    },
+    {
+      "name": "unknown excluded",
+      "passed": true
+    },
+    {
+      "name": "explicit cost consent",
+      "passed": true
+    },
+    {
+      "name": "generic retry blocked",
+      "passed": true
+    },
+    {
+      "name": "cross origin blocked",
+      "passed": true
+    },
+    {
+      "name": "stale confirmed snapshot",
+      "passed": true
+    },
+    {
+      "name": "editor cannot start",
+      "passed": true
+    },
+    {
+      "name": "explicit synthetic new batch saved",
+      "passed": true
+    },
+    {
+      "name": "saved succeeded",
+      "passed": true
+    },
+    {
+      "name": "duplicate receipt",
+      "passed": true
+    },
+    {
+      "name": "same child id",
+      "passed": true
+    },
+    {
+      "name": "duplicate reused",
+      "passed": true
+    },
+    {
+      "name": "prior child prevents another start",
+      "passed": true
+    },
+    {
+      "name": "prior child shown",
+      "passed": true
+    },
+    {
+      "name": "history lineage",
+      "passed": true
+    },
+    {
+      "name": "parent remains failed",
+      "passed": true
+    },
+    {
+      "name": "preview export format",
+      "passed": true
+    },
+    {
+      "name": "one mock provider invocation",
+      "passed": true
+    }
+  ],
+  "passed": 26,
+  "failed": 0,
+  "actualAi": 0,
+  "mockProviderCalls": 1,
+  "sns": 0,
+  "posts": 0
+}
