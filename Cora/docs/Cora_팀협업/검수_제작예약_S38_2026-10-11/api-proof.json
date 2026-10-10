@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "case": "anonymous",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "selected enqueue",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "empty read",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "unconfirmed",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "foreign origin",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "foreign client",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "stale request version",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "editor claim",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "same actor reuses claim",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "another actor busy",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "owner cannot consume editor lease",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "editor validates snapshot",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "stop acknowledgement missing",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "expired read",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "expired validation",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "expiry cannot reclaim",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "owner explicit stopped release",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "old lease fenced",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "release idempotent",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "two simultaneous claims",
+      "expected": [
+        200,
+        409
+      ],
+      "actual": [
+        200,
+        409
+      ]
+    },
+    {
+      "case": "obsolete lease id",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "owner cancels request",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "cancel prevents consumption",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "cancelled read",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "focused publish denied",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "unimplemented completion denied",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 27,
+  "failures": 0,
+  "concurrentActiveClaims": 1,
+  "liveAI": 0,
+  "SNS": 0,
+  "publishing": 0
+}
