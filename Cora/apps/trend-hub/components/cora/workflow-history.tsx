@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {WorkflowHistory as History} from '@/lib/cora/workflow-history';
+import {ExecutionStop} from './execution-stop';
 import {ExecutionHistory} from './execution-history';
 export function WorkflowHistory({actorId,clientId}:{actorId:string;clientId:string}){
  const [data,setData]=useState<History|null>(null),[kind,setKind]=useState(''),[state,setState]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[production,setProduction]=useState(false);const seq=useRef(0);
@@ -13,7 +14,7 @@ export function WorkflowHistory({actorId,clientId}:{actorId:string;clientId:stri
  {error&&<p role="alert">{error}</p>}{busy&&<p role="status">작업 기록 확인 중…</p>}
  {data&&<><p className="muted">{data.notice}</p><p className="muted">{data.readNotice}</p><p>선택한 종류 전체 {data.counts.all} · 처리 중 {data.counts.running} · 결과 저장 {data.counts.succeeded} · 실패 {data.counts.failed} · 응답 확인 {data.counts.unknown}</p></>}
  {data?.runs.length===0&&<p>이 조건의 작업 기록이 없습니다.</p>}
- {data?.runs.map(r=><article className="bubble" key={r.key}><h3>{r.title} · {r.statusLabel}</h3><p>{r.createdAt} · {r.method==='human'?'직접 작성':'AI 요청'}{r.decision?' · '+r.decision:''}</p>{r.id&&<p className="muted">실행 ID {r.id}</p>}{r.storedState!==r.state&&<p>저장된 상태: {r.storedState}. 시간 경과 또는 중단 기록에 따라 응답 확인이 필요합니다. 이 조회는 원래 상태를 바꾸지 않습니다.</p>}<p>{r.next}</p>{r.method==='ai'&&<p className="muted">응답에 기록된 비용: {r.cost===null?'확인되지 않음':r.cost+' (통화·최종 정산 별도 확인)'}{r.provider?' · '+r.provider:''}{r.model?' / '+r.model:''}</p>}{r.productionRunId?<button onClick={()=>setProduction(true)}>기획·제작 상세기록과 복구 열기</button>:<a href={r.href}>이 종류의 작업 화면 열기 →</a>}</article>)}
+ {data?.runs.map(r=><article className="bubble" key={r.key}><h3>{r.title} · {r.statusLabel}</h3><p>{r.createdAt} · {r.method==='human'?'직접 작성':'AI 요청'}{r.decision?' · '+r.decision:''}</p>{r.id&&<p className="muted">실행 ID {r.id}</p>}{r.storedState!==r.state&&<p>저장된 상태: {r.storedState}. 시간 경과 또는 중단 기록에 따라 응답 확인이 필요합니다. 이 조회는 원래 상태를 바꾸지 않습니다.</p>}<p>{r.next}</p>{r.canStop&&r.id&&['chat','brand_profile','brand_memory'].includes(r.kind)&&<ExecutionStop actorId={actorId} clientId={clientId} runId={r.id} kind={r.kind as 'chat'|'brand_profile'|'brand_memory'} onStopped={()=>void read()}/>}{r.method==='ai'&&<p className="muted">응답에 기록된 비용: {r.cost===null?'확인되지 않음':r.cost+' (통화·최종 정산 별도 확인)'}{r.provider?' · '+r.provider:''}{r.model?' / '+r.model:''}</p>}{r.productionRunId?<button onClick={()=>setProduction(true)}>기획·제작 상세기록과 복구 열기</button>:<a href={r.href}>이 종류의 작업 화면 열기 →</a>}</article>)}
  {data?.next&&<button disabled={busy} onClick={()=>void read(data.next!)}>이전 통합 작업 더 보기</button>}
  </section><section><h2>기획·제작 상세와 복구</h2><p>기획 버전·콘텐츠 결과·실행 중지·확정 실패 후 별도 요청은 상세기록에서 확인하세요.</p><button aria-expanded={production} onClick={()=>setProduction(!production)}>{production?'기획·제작 상세 접기':'기획·제작 상세기록 열기'}</button></section>{production&&<ExecutionHistory actorId={actorId} clientId={clientId}/>}</>;
 }

@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "login",
+    "confirmation",
+    "keep-waiting",
+    "confirmed-stop",
+    "button-removed",
+    "unknown-state",
+    "concept-notice",
+    "brand-notice"
+  ],
+  "consoleErrors": 0,
+  "screenshot": "01_\ub300\ud654\uc911\uc9c0.png",
+  "syntheticRecordOnly": true,
+  "liveProviderCalls": 0
+}

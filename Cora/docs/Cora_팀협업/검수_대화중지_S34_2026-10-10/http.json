@@ -1,0 +1,64 @@
+{
+  "passed": 14,
+  "checks": [
+    {
+      "name": "cross origin",
+      "status": 403
+    },
+    {
+      "name": "no login",
+      "status": 401
+    },
+    {
+      "name": "wrong actor",
+      "status": 409
+    },
+    {
+      "name": "shared editor",
+      "status": 403
+    },
+    {
+      "name": "wrong client",
+      "status": 404
+    },
+    {
+      "name": "wrong kind",
+      "status": 404
+    },
+    {
+      "name": "missing confirmation",
+      "status": 400
+    },
+    {
+      "name": "unsupported kind",
+      "status": 400
+    },
+    {
+      "name": "chat stop",
+      "status": 200
+    },
+    {
+      "name": "chat duplicate",
+      "status": 200
+    },
+    {
+      "name": "profile stop",
+      "status": 200
+    },
+    {
+      "name": "memory stop",
+      "status": 200
+    },
+    {
+      "name": "unified history",
+      "status": 200
+    },
+    {
+      "name": "editor history",
+      "status": 200
+    }
+  ],
+  "liveProviderRequests": 0,
+  "snsRequests": 0,
+  "posts": 0
+}

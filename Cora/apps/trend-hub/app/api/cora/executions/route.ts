@@ -1,3 +1,4 @@
+import {stopWorkflow} from '@/lib/cora/workflow-stop';
 import {campaignFollowup,startCampaignFollowup} from '@/lib/cora/campaign-followup';
 import {NextRequest,NextResponse} from 'next/server';
 import {user,json,body,sameOrigin} from '@/lib/cora/http';
@@ -29,7 +30,7 @@ export async function POST(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  try{
   const b=await body(req);if(b?.actorId!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
-  return json(b.action==='proposal-followup'?await startCampaignFollowup(store(),u.id,b,(owner,prompt)=>generateText(owner,prompt,'json')):b.action==='followup'?await startExecutionFollowup(store(),u.id,b,{generate:(owner,prompt)=>generateText(owner,prompt,'json')}):stopExecution(store(),u.id,b));
+  return json(b.action==='proposal-followup'?await startCampaignFollowup(store(),u.id,b,(owner,prompt)=>generateText(owner,prompt,'json')):b.action==='followup'?await startExecutionFollowup(store(),u.id,b,{generate:(owner,prompt)=>generateText(owner,prompt,'json')}):b.kind!==undefined?stopWorkflow(store(),u.id,b):stopExecution(store(),u.id,b));
  }catch(e){
   const m=e instanceof Error?e.message:'';
   const messages:Record<string,string>={NOT_FOUND:'고객사 또는 실행을 찾을 수 없습니다.',OWNER_REQUIRED:'고객사 소유자만 이 작업을 요청할 수 있습니다.',FOLLOWUP_UNAVAILABLE:'이 기록은 별도 요청으로 처리할 수 없습니다. 현재 기획·기존 결과·공급사 응답을 먼저 확인하세요.',FOLLOWUP_INVALID:'현재 자료·후보 수·기획과 별도 호출 동의를 확인해 주세요.',STALE_CONTEXT:'확인 후 브랜드·기획·브리프·설정 또는 기억이 바뀌었습니다. 조건을 다시 확인하세요.',CALL_LIMIT:'현재 호출 예약 한도에 도달했습니다.',BUSY:'현재 고객사에서 생성 중입니다.',BACKLOG_LIMIT:'결과함 재고를 먼저 정리하세요.',AI_OUTPUT_FORMAT:'응답 형식이 맞지 않아 저장하지 않았습니다. 자동 재시도하지 않습니다.',RUN_STOPPED:'결과 반영이 중지되었습니다. 공급사 처리·과금은 별도로 확인하세요.',CONFLICT:'이미 처리 상태가 바뀌었습니다. 실행 상태를 새로고침하세요.'};

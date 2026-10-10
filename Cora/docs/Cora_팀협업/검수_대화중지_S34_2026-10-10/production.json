@@ -1,0 +1,34 @@
+{
+  "httpPassed": 6,
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    },
+    {
+      "path": "/cora-guide/service.html",
+      "status": 200
+    },
+    {
+      "path": "/cora-guide/usage.md",
+      "status": 200
+    }
+  ],
+  "originalTablesUnchanged": 18,
+  "publicExposure": 0,
+  "posts": 0,
+  "liveAI": 0,
+  "snsRequests": 0
+}
