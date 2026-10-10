@@ -1,0 +1,22 @@
+{
+  "responses": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200
+    }
+  ],
+  "originalTablesUnchanged": 18,
+  "AI": 0,
+  "SNS": 0,
+  "posting": 0,
+  "scheduler": 0,
+  "publicExposure": 0
+}

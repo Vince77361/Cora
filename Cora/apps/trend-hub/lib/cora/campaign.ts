@@ -1,3 +1,4 @@
+import {proposalFollowupContext,proposalFollowupKey} from './campaign-followup-context';
 import {generationReceipt} from './generation-receipt';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
@@ -106,26 +107,28 @@ export function campaignExport(s:CoraStore,actor:string,client:string,id:string,
 }
 
 /** A text planning call, not an asset render or publishing approval. Shares preparation's limits. */
-export async function proposeCampaign(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,generate:PrepGenerator) {
+export async function proposeCampaign(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,generate:PrepGenerator,followup?:{parentId:string;context:string}) {
   const m=campaignModule(s),p=s.module('preparation',db=>new PreparationStore(db)),key='campaign-ideas:'+required(input.requestKey,80);
   if(!Number.isSafeInteger(input.count)||Number(input.count)<1||Number(input.count)>3)throw new Error('제안 수는 1–3개입니다.');
-  const count=Number(input.count),sourceIds=input.sourceIds;
+  const count=Number(input.count),sourceIds=followup&&Array.isArray(input.sourceIds)?[...input.sourceIds].sort():input.sourceIds;
   const feedback=feedbackRefs(input.feedback);
   if(!Array.isArray(sourceIds)||!sourceIds.length||sourceIds.length>5||new Set(sourceIds).size!==sourceIds.length||sourceIds.some(id=>typeof id!=='string'))throw new Error('제안에 사용할 출처를 선택해 주세요.');
   const claim=s.withClientAccess(actor,client,owner=>{
-    if(owner!==actor)throw new Error('소유자만 AI 콘텐츠 기획을 요청할 수 있습니다.');
+    if(owner!==actor)throw new Error(followup?'OWNER_REQUIRED':'소유자만 AI 콘텐츠 기획을 요청할 수 있습니다.');
+    if(followup&&(input.requestKey!==proposalFollowupKey(followup.parentId)||feedback.length))throw new Error('FOLLOWUP_INVALID');
     p.expire(owner,client,Date.now());
     const prior=p.run(owner,client,key);
-    if(prior){if(prior.data.campaignProposal!==true||prior.data.briefId!==input.briefId||prior.data.count!==count||JSON.stringify(prior.data.sourceIds)!==JSON.stringify(sourceIds)||JSON.stringify(prior.data.feedbackRefs??[])!==JSON.stringify(feedback))throw new Error('CONFLICT');return {prior};}
+    if(prior){if(followup&&(prior.data.followupOf!==followup.parentId||prior.data.followupContext!==followup.context))throw new Error('CONFLICT');if(prior.data.campaignProposal!==true||prior.data.briefId!==input.briefId||prior.data.count!==count||JSON.stringify(prior.data.sourceIds)!==JSON.stringify(sourceIds)||JSON.stringify(prior.data.feedbackRefs??[])!==JSON.stringify(feedback))throw new Error('CONFLICT');return {prior};}
+    if(followup){const current=proposalFollowupContext(s,p,strategyModule(s),owner,client,followup.parentId,{count,sourceIds:sourceIds as string[]},Date.now());if(current.context!==followup.context||current.brief.id!==input.briefId)throw new Error('STALE_CONTEXT');if(current.blockers.length)throw new Error(current.blockers[0].code);}
     const brief=currentCampaignBrief(s,owner,client,input.briefId),rules=s.clients.rules(owner,client),profile=p.profile(owner,client);
     const facts=brief.knowledge.filter(k=>sourceIds.includes(k.id));if(facts.length!==sourceIds.length)throw new Error('확정 브리프의 출처만 선택해 주세요.');
     const editorialFeedback=feedbackSnapshot(m,owner,client,brief,feedback);
     if(p.callCount(owner,client,Date.now())>=profile.settings.dailyCallLimit||s.generationCount(owner)>=10)throw new Error('CALL_LIMIT');
     if(p.activeCount(owner,client)>0)throw new Error('BUSY');
     const inputSnapshot={version:1,count,slideCount:null,sources:facts.map(x=>({id:x.id,title:x.title})),target:null,scope:null,note:null};
-    const run=p.reserve(owner,client,key,'batch',{campaignProposal:true,briefId:brief.id,brandVersion:rules.version,profileVersion:profile.version,count,sourceIds,feedbackRefs:feedback,editorialFeedback,inputSnapshot},Date.now());
+    const run=p.reserve(owner,client,key,'batch',{campaignProposal:true,briefId:brief.id,brandVersion:rules.version,profileVersion:profile.version,count,sourceIds,feedbackRefs:feedback,editorialFeedback,inputSnapshot,...(followup?{followupOf:followup.parentId,followupContext:followup.context}:{})},Date.now());
     s.reserveGeneration(owner,client,'다음 콘텐츠 기획 AI 후보',{campaignProposalRun:run.id});
-    return {owner,brief,rules,profile,facts,editorialFeedback,run};
+    return {owner,brief,rules,profile,facts,editorialFeedback,run,memory:p.memoryVersion(owner,client)};
   });
   if('prior' in claim)return {run:claim.prior,reused:true};
   let receipt:Awaited<ReturnType<PrepGenerator>>|undefined;
@@ -140,6 +143,7 @@ export async function proposeCampaign(s:CoraStore,actor:string,client:string,inp
       currentCampaignBrief(s,owner,client,claim.brief.id);
       if(owner!==claim.owner||p.profile(owner,client).version!==claim.profile.version)throw new Error('STALE_CONTEXT');
       feedbackSnapshot(m,owner,client,claim.brief,feedback);
+      if(followup&&p.memoryVersion(owner,client)!==claim.memory)throw new Error('STALE_CONTEXT');
       if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
       const entries=candidates.map((plan,index)=>m.create(owner,client,key+':'+index,claim.brief,plan).entry);
       p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,planIds:entries.map(e=>e.id),provider:result.provider,model:result.model,cost:result.cost},Date.now());

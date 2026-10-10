@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "case": "owner latest two facts",
+      "status": 200
+    },
+    {
+      "case": "count 2 and one source",
+      "status": 200
+    },
+    {
+      "case": "download preview",
+      "status": 200
+    },
+    {
+      "case": "fractional count",
+      "status": 400
+    },
+    {
+      "case": "large count",
+      "status": 400
+    },
+    {
+      "case": "empty source",
+      "status": 400
+    },
+    {
+      "case": "unknown source",
+      "status": 400
+    },
+    {
+      "case": "duplicate source",
+      "status": 400
+    },
+    {
+      "case": "ambiguous history state",
+      "status": 400
+    },
+    {
+      "case": "ambiguous detail",
+      "status": 400
+    },
+    {
+      "case": "different client",
+      "status": 404
+    },
+    {
+      "case": "invalid id",
+      "status": 400
+    },
+    {
+      "case": "wrong actor",
+      "status": 409
+    },
+    {
+      "case": "editor preview owner only",
+      "status": 403
+    },
+    {
+      "case": "other user",
+      "status": 404
+    },
+    {
+      "case": "anonymous",
+      "status": 401
+    },
+    {
+      "case": "no cost confirmation",
+      "status": 400
+    },
+    {
+      "case": "changed hash",
+      "status": 409
+    },
+    {
+      "case": "changed count",
+      "status": 409
+    },
+    {
+      "case": "empty sources",
+      "status": 400
+    },
+    {
+      "case": "wrong actor POST",
+      "status": 409
+    },
+    {
+      "case": "other client POST",
+      "status": 404
+    },
+    {
+      "case": "foreign origin",
+      "status": 403
+    },
+    {
+      "case": "editor POST",
+      "status": 403
+    },
+    {
+      "case": "existing child no repeated provider",
+      "status": 200
+    },
+    {
+      "case": "duplicate context mismatch",
+      "status": 409
+    }
+  ],
+  "count": 26,
+  "syntheticTablesUnchanged": 33,
+  "providerCalls": 0,
+  "realAI": 0,
+  "SNS": 0,
+  "posting": 0,
+  "scheduler": 0,
+  "privateRawExcluded": true
+}

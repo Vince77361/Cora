@@ -1,0 +1,22 @@
+{
+  "platform": "Chrome desktop",
+  "checks": [
+    "failed proposal detail opens preparation",
+    "latest brief v2 and added source shown",
+    "cost confirmation initially disables request",
+    "confirmation enables request without submission",
+    "count change invalidates preview and consent",
+    "source selection reflects one selected fact and two candidates",
+    "zero sources rejected with specific guidance",
+    "source error can be corrected",
+    "existing child removes further request action",
+    "reload reads current conditions",
+    "checkbox layout corrected"
+  ],
+  "errorAndWarningLogs": 0,
+  "validGenerationSubmitted": false,
+  "realAI": 0,
+  "SNS": 0,
+  "posting": 0,
+  "mobile": false
+}

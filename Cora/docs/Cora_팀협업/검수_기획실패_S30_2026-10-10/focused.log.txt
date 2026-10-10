@@ -1,0 +1,16 @@
+✔ proposal preview uses latest confirmed sources, excludes old raw input, preserves parent/settings and never expires work (63.064292ms)
+✔ explicit separate proposal has one child and concurrent/cold duplicate never repeats or changes parent/candidates (69.894375ms)
+✔ confirmation/source/count/scope errors and private editor cannot reserve or call (63.043708ms)
+✔ unknown/stopped/generic provider/running/succeeded/non-proposal never qualify (362.072125ms)
+✔ changed brief/brand/settings/memory/selection after preview reject with no reservation or call (300.364541ms)
+✔ current quotas and active work are checked again after preview (181.874792ms)
+✔ failed child is retained and identical delivery never retries automatically (59.990208ms)
+✔ stop or brand-memory change during response blocks late candidate creation and preserves receipt/parent (122.24575ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1431.718958
