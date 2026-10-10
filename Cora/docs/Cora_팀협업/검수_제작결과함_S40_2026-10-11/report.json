@@ -1,0 +1,41 @@
+{
+  "stage": "S40",
+  "codeCommits": [
+    "cf99cee",
+    "ca61975e9529b37bd1bf81f55c00b57229d3be3e"
+  ],
+  "recordedAt": "2026-10-11T02:06:39+09:00",
+  "newTests": 4,
+  "relatedTests": 31,
+  "tests": 933,
+  "passed": 932,
+  "failed": 0,
+  "existingSkipped": 1,
+  "typecheck": "passed",
+  "isolatedAndProductionBuild": "passed",
+  "syntheticHTTP": 10,
+  "browserChecks": 10,
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "screenChanges": true,
+  "screenshots": [
+    "queue.png",
+    "current-draft.png",
+    "help.png",
+    "service.png"
+  ],
+  "originalTablesUnchanged": 19,
+  "productionSession": 90016,
+  "privateLAN": "existing 3211",
+  "liveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "automaticGeneration": 0,
+  "publicExposure": 0,
+  "renderExport": 0,
+  "studentOwnMacVerified": false,
+  "freshZIPLaunchThisStep": false,
+  "finalFullAuditCompleted": false,
+  "productionHTTP": 12,
+  "privateLANHTTP": 1
+}

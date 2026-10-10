@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "case": "synthetic owner login",
+      "passed": true
+    },
+    {
+      "case": "waiting request stays waiting",
+      "passed": true
+    },
+    {
+      "case": "two saved batches shown",
+      "passed": true
+    },
+    {
+      "case": "saved v1 versus current v2 and review-needed status",
+      "passed": true
+    },
+    {
+      "case": "deleted output has no open link",
+      "passed": true
+    },
+    {
+      "case": "cancelled handoff retains results",
+      "passed": true
+    },
+    {
+      "case": "current draft opens with human-edited caption and v2 history",
+      "passed": true
+    },
+    {
+      "case": "queue refresh and page reload preserve receipt display",
+      "passed": true
+    },
+    {
+      "case": "latest help describes receipt/current draft boundary",
+      "passed": true
+    },
+    {
+      "case": "latest service intro has target/purpose/draft boundary and installation/feedback destination links",
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "viewport": "desktop only",
+  "screenshots": [
+    "queue.png",
+    "current-draft.png",
+    "help.png",
+    "service.png"
+  ],
+  "liveAI": 0,
+  "SNS": 0,
+  "renderExport": 0,
+  "browserDraftWrite": 0
+}

@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "case": "anonymous queue",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign scope",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "owner result list",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "editor result list",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "single result queue",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "download frozen handoff",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "current available or deleted output",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "current available or deleted output",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "reload is read only",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "passed": 10,
+  "failures": 0,
+  "liveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "renderCalls": 0,
+  "readOnlyTables": 5,
+  "downloadExcludesCurrentResult": true
+}
