@@ -36,7 +36,10 @@ def main():
         try:
             json.loads(answer.strip().removeprefix('```json').removesuffix('```').strip())
         except (ValueError, TypeError):
-            print(json.dumps({'errorCode': 'AI_OUTPUT_FORMAT'}))
+            # A response was received even though its content cannot be used.
+            # Do not emit the malformed answer or invent a charge amount.
+            print(json.dumps({'errorCode': 'AI_OUTPUT_FORMAT',
+                              'provider': provider, 'model': model, 'cost': None}))
             return
     print(json.dumps({'text': answer, 'provider': provider, 'model': model,
                       'tier': tier, 'cost': None}, ensure_ascii=False))

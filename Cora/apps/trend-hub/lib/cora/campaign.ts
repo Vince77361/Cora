@@ -1,3 +1,4 @@
+import {generationReceipt} from './generation-receipt';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CoraStore} from './store';
@@ -144,5 +145,5 @@ export async function proposeCampaign(s:CoraStore,actor:string,client:string,inp
       p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,planIds:entries.map(e=>e.id),provider:result.provider,model:result.model,cost:result.cost},Date.now());
       return {run:p.run(owner,client,key),entries,reused:false};
     });
-  }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,e instanceof Error?e.message:'기획 실패',receipt,Date.now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
+  }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,e instanceof Error?e.message:'기획 실패',receipt??generationReceipt(e),Date.now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
 }

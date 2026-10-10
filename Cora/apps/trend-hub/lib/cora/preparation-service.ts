@@ -1,3 +1,4 @@
+import {generationReceipt} from './generation-receipt';
 import {strategyModule,strategyContext} from './strategy';
 import {campaignModule,currentCampaignBrief} from './campaign';
 export interface CampaignSelection {id:string;version:number}
@@ -101,7 +102,7 @@ export async function prepareBatch(s:CoraStore,actor:string,client:string,key:st
   });
  }catch(e){const error=e instanceof Error?e.message:'생성 실패';let stopped=false;
   // Persist failure without relying on the actor's now-revoked access. No content is saved here.
-  s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,error,receipt,now());if(scheduled)p.pause(owner,client,now());});if(stopped)throw new Error('RUN_STOPPED');throw e;
+  s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,error,receipt??generationReceipt(e),now());if(scheduled)p.pause(owner,client,now());});if(stopped)throw new Error('RUN_STOPPED');throw e;
  }
 }
 /** Named target only: all other text, media/layers/IDs/design and latest project revision stay intact. */
@@ -132,7 +133,7 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
    if((strategyModule(s).briefs(owner,client)[0]?.id??null)!==claim.briefId)throw new Error('STALE_CONTEXT');if(owner!==claim.owner||s.clients.get(owner,client)?.version!==claim.rules.version||p.profile(owner,client).version!==claim.profileVersion||p.memoryVersion(owner,client)!==claim.memory)throw new Error('STALE_CONTEXT');if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
    const project=update(claim.project.id,draft,claim.project.version);p.remember(owner,client,project.id,scope,target,note,now());p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,provider:result.provider,model:result.model,cost:result.cost,resultVersion:project.version},now());return {project,run:p.run(owner,client,key),reused:false};
   });
- }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,e instanceof Error?e.message:'수정 실패',receipt,now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
+ }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,e instanceof Error?e.message:'수정 실패',receipt??generationReceipt(e),now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
 }
 export async function preparationTick(s:CoraStore,deps:PrepDeps,user?:string){if(!deps.automaticEnabled)return [];const {p}=preparationModules(s),now=deps.now??Date.now,out:{clientId:string;state:string}[]=[];for(const r of p.due(now(),user)){
  try{const profile=p.profile(r.user_id,r.client_id),result=await prepareBatch(s,r.user_id,r.client_id,`scheduled:${profile.version}:${profile.nextAt}`,deps,true);out.push({clientId:r.client_id,state:result.run?.state??'unknown'});}catch(e){const message=e instanceof Error?e.message:'실패';out.push({clientId:r.client_id,state:message});}

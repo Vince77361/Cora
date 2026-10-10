@@ -1,0 +1,88 @@
+{
+  "checks": [
+    {
+      "name": "gateway format failure safe400",
+      "passed": true
+    },
+    {
+      "name": "failure excludes provider payload",
+      "passed": true
+    },
+    {
+      "name": "execution history200",
+      "passed": true
+    },
+    {
+      "name": "failed state",
+      "passed": true
+    },
+    {
+      "name": "provider retained",
+      "passed": true
+    },
+    {
+      "name": "model retained",
+      "passed": true
+    },
+    {
+      "name": "charge unknown not free",
+      "passed": true
+    },
+    {
+      "name": "response receipt exists",
+      "passed": true
+    },
+    {
+      "name": "not stopped receipt",
+      "passed": true
+    },
+    {
+      "name": "raw excluded from history",
+      "passed": true
+    },
+    {
+      "name": "same request reused",
+      "passed": true
+    },
+    {
+      "name": "same run reused",
+      "passed": true
+    },
+    {
+      "name": "no second mock process",
+      "passed": true
+    },
+    {
+      "name": "anonymous denied",
+      "passed": true
+    },
+    {
+      "name": "different actor denied",
+      "passed": true
+    },
+    {
+      "name": "foreign origin denied",
+      "passed": true
+    },
+    {
+      "name": "changed actor denied",
+      "passed": true
+    },
+    {
+      "name": "other customer no record",
+      "passed": true
+    },
+    {
+      "name": "no generated candidates",
+      "passed": true
+    },
+    {
+      "name": "one run and reserved call",
+      "passed": true
+    }
+  ],
+  "passed": 20,
+  "gatewayMockProcesses": 1,
+  "liveAI": 0,
+  "SNS": 0
+}
