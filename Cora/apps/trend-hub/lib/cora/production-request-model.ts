@@ -18,4 +18,6 @@ export interface ProductionRequest {
 export interface ProductionRequestView extends ProductionRequest {
   current:boolean;
   reason:string;
+  /** Historical receipt plus current same-client availability, never a rendered-file claim. */
+  result?:{id:string;createdAt:string;projects:{id:string;savedVersion:number;currentVersion:number|null;workStatus:'draft'|'review'|'ready'|null}[]};
 }

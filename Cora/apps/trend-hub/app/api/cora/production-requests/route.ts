@@ -16,7 +16,9 @@ export function GET(req:NextRequest){
     const value=productionRequestState(store(),u.id,req.nextUrl.searchParams.get('clientId')??'',req.nextUrl.searchParams.get('id')??undefined);
     if(req.nextUrl.searchParams.get('download')==='1'){
       if(!value.view)throw new Error('NOT_FOUND');
-      return new NextResponse(JSON.stringify({format:'cora-editor-handoff-envelope-v1',request:value.view},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-editor-request.json"','Cache-Control':'private, no-store'}});
+      // Result availability changes after human edits; keep it out of the handoff file.
+      const {result:_result,...handoff}=value.view;
+      return new NextResponse(JSON.stringify({format:'cora-editor-handoff-envelope-v1',request:handoff},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-editor-request.json"','Cache-Control':'private, no-store'}});
     }
     return json(value);
   }catch(e){return fail(e);}

@@ -119,3 +119,36 @@ test('permission or selected plan changed after preflight is rechecked at the fi
   assert.equal(f.s.list(f.owner.id).length,0);assert.equal(m.get(f.owner.id,f.c.id,a.r.id),null);
  }finally{f.s.close();}}
 });
+test('handoff queue links historical saved versions to current same-client drafts without exposing source content or changing rows',()=>{
+ const f=fixture();try{const a=ready(f),out=submitProductionCards(f.s,f.owner.id,f.c.id,a.input,NOW).result;
+  const snapshot=()=>f.s.module('s40-reader',db=>()=>JSON.stringify(['projects','revisions','production_requests','production_claims','production_results'].map(t=>db.prepare('SELECT * FROM '+t+' ORDER BY rowid').all())))();
+  const before=snapshot(),v=productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view!;
+  assert.deepEqual(v.result,{id:out.id,createdAt:out.createdAt,projects:[{id:out.projects[0].id,savedVersion:1,currentVersion:1,workStatus:'draft'}]});
+  assert.equal(snapshot(),before);assert.doesNotMatch(JSON.stringify(v),/UNSELECTED_PRIVATE_SOURCE|digest|leaseVersion/);
+  const p=f.s.get(f.owner.id,out.projects[0].id)!;f.s.save(f.owner.id,{...p,caption:'사람 수정',workStatus:'review'},p.id,p.version);
+  const changed=productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view!;
+  assert.equal(changed.result?.projects[0].savedVersion,1);assert.equal(changed.result?.projects[0].currentVersion,2);assert.equal(changed.result?.projects[0].workStatus,'review');assert.deepEqual(changed.packet,v.packet);
+ }finally{f.s.close();}
+});
+test('handoff receipt remains after deleted or moved output; other-client draft details never leak or get recreated',()=>{
+ const f=fixture();try{const a=ready(f),out=submitProductionCards(f.s,f.owner.id,f.c.id,a.input,NOW).result,p=f.s.get(f.owner.id,out.projects[0].id)!;
+  const otherClient=f.s.clients.save(f.owner.id,{name:'별도 고객',audience:'별도',goal:'별도',voice:'간결',visualRules:'여백',pillars:'정보',avoid:'허위',accent:'#205b4a'});
+  f.s.save(f.owner.id,{...p,clientId:otherClient.id,brandRules:f.s.clients.rules(f.owner.id,otherClient.id,otherClient.version),idea:'OTHER_CLIENT_SECRET',caption:'OTHER_CLIENT_CAPTION'},p.id,1);
+  const v=productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view!;assert.deepEqual(v.result?.projects,[{id:p.id,savedVersion:1,currentVersion:null,workStatus:null}]);assert.doesNotMatch(JSON.stringify(v),/OTHER_CLIENT_SECRET|OTHER_CLIENT_CAPTION/);
+  assert.equal(f.s.delete(f.owner.id,p.id,2),true);assert.deepEqual(productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view?.result,v.result);assert.equal(f.s.list(f.owner.id).length,0);
+ }finally{f.s.close();}
+});
+test('result queue respects current team grants and keeps receipts when planning conditions change or handoff is cancelled',()=>{
+ const f=fixture();try{const {invite,active}=editorAccess(f),a=ready(f,f.editor.id),out=submitProductionCards(f.s,f.editor.id,f.c.id,a.input,NOW).result;
+  assert.equal(productionRequestState(f.s,f.editor.id,f.c.id,a.r.id).view?.result?.id,out.id);
+  strategyAction(f.s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...f.draft,answers:{...f.draft.answers,promise:'새 방향'}}});
+  const changed=productionRequestState(f.s,f.editor.id,f.c.id,a.r.id).view!;assert.equal(changed.current,false);assert.equal(changed.result?.id,out.id);
+  productionRequestAction(f.s,f.owner.id,f.c.id,{action:'cancel',id:a.r.id,version:1,confirm:true});const cancelled=productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view!;assert.equal(cancelled.status,'cancelled');assert.deepEqual(cancelled.result,changed.result);
+  f.s.team.remove(f.owner.id,invite.id,active.version);assert.throws(()=>productionRequestState(f.s,f.editor.id,f.c.id,a.r.id),/NOT_FOUND/);assert.throws(()=>productionRequestState(f.s,f.other.id,f.c.id,a.r.id),/NOT_FOUND/);
+ }finally{f.s.close();}
+});
+test('queued request without result keeps its old response shape and does not initialize result schema',()=>{
+ const f=fixture();try{const a=ready(f),before=f.tables().tables();const v=productionRequestState(f.s,f.owner.id,f.c.id,a.r.id).view!;
+  assert.equal(Object.hasOwn(v,'result'),false);assert.equal(productionResultsModule(f.s).exists(),false);assert.equal(f.tables().tables(),before);
+ }finally{f.s.close();}
+});

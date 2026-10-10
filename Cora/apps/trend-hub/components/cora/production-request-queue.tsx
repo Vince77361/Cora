@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {CampaignEntry} from '@/lib/cora/campaign-model';
 import type {ProductionRequestView} from '@/lib/cora/production-request-model';
+import {studioLink} from '@/lib/cora/workspace-links';
 export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}:{actorId:string;clientId:string;owner:boolean;selected:CampaignEntry|null;blocked:boolean}){
   const [requests,setRequests]=useState<ProductionRequestView[]>([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [confirmation,setConfirmation]=useState<{action:'enqueue';id:string;version:number;title:string}|{action:'cancel';id:string;version:number;title:string}|null>(null);
@@ -30,7 +31,7 @@ export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}
   return <section aria-label="제작 인계함"><h2>제작 인계함</h2>
     <p>선택한 카드·영상 기획을 제작 모듈에 넘길 한 버전으로 보관합니다. 인계 저장은 AI 생성·렌더·예약·게시 실행이 아닙니다. 제작 모듈 연결 후 결과를 따로 검수합니다.</p>
     {owner&&<button disabled={busy||blocked||!selected} onClick={()=>{if(selected)setConfirmation({action:'enqueue',id:selected.id,version:selected.version,title:selected.plan.title});}}>선택한 기획을 제작 인계함에 저장</button>}
-    <button disabled={busy} onClick={()=>reload().then(()=>setMessage('인계 상태를 새로고침했습니다. 현재 기획 입력은 유지합니다.')).catch(e=>setMessage(e.message))}>제작 인계함 새로고침</button>
+    <button disabled={busy} onClick={()=>reload().then(()=>{if(mounted.current)setMessage('인계 상태를 새로고침했습니다. 현재 기획 입력은 유지합니다.');}).catch(e=>{if(mounted.current)setMessage(e.message);})}>제작 인계함 새로고침</button>
     {message&&<p className="notice" role="status">{message}</p>}
     {confirmation&&<div className="notice" role="region" aria-label="제작 인계 확인"><h3>{confirmation.action==='enqueue'?'제작 인계 조건 확인':'제작 인계 취소 확인'}</h3>
       <p>{confirmation.title} · {confirmation.action==='enqueue'?'기획':'인계'} v{confirmation.version}</p>
@@ -40,10 +41,14 @@ export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}
     {!requests.length&&<p>저장한 제작 인계가 없습니다. 기획을 검토·선택한 뒤 인계할 수 있습니다.</p>}
     <p className="muted">최근 인계 최대 100개 · 현재 조건은 새로고침 시 확인합니다.</p>
     {requests.map(r=><article className="bubble" key={r.id}><h3>{r.packet.campaign.plan.title}</h3>
-      <p>{r.packet.campaign.plan.format==='carousel'?'카드뉴스':'숏폼 영상'} · 기획 v{r.packet.campaign.version} · 인계 v{r.version} · {r.status==='cancelled'?'취소':r.current?'제작 연결 대기':'조건 변경 · 재검토 필요'}</p><p>{r.reason}</p>
+      <p>{r.packet.campaign.plan.format==='carousel'?'카드뉴스':'숏폼 영상'} · 기획 v{r.packet.campaign.version} · 인계 v{r.version} · {r.result?'카드 초안 저장됨':r.status==='cancelled'?'취소':r.current?'제작 연결 대기':'조건 변경 · 재검토 필요'}</p>
+      {r.result?<div aria-label="저장된 제작 초안"><p>초안 제출 {r.result.createdAt} · 최초 저장 {r.result.projects.length}묶음. 렌더 파일·사실 확인·승인·게시 완료는 별도 검수합니다.</p>
+        <ol>{r.result.projects.map((p,i)=><li key={p.id}>묶음 {i+1} · 최초 저장 v{p.savedVersion} · {p.currentVersion===null?'현재 고객사에서 찾을 수 없음':<>현재 v{p.currentVersion} · {p.workStatus==='ready'?'작업자 검토 완료':p.workStatus==='review'?'검토 필요':'작성 중'} · <a href={studioLink({clientId,projectId:p.id})}>묶음 {i+1} 현재 초안 열기</a></>}</li>)}</ol>
+        <p>열기는 현재 저장본을 표시합니다. 삭제·이동된 작업을 재생성하지 않습니다. {r.status==='cancelled'?'인계는 이후 취소됐으며 저장된 초안은 유지합니다.':!r.current?'인계 이후 조건이 바뀌었습니다. 당시 자료와 현재 초안을 구분해 검토하세요.':'인계 당시 자료는 아래에서 확인할 수 있습니다.'}</p>
+      </div>:<p>{r.reason}</p>}
       <details><summary>인계 당시 자료·구성 확인</summary><p>브리프 v{r.packet.brief.version} · 브랜드 규칙 v{r.packet.brandRules.version} · {r.createdAt}</p><p>{r.packet.campaign.plan.readerQuestion}</p><p className="whitespace-pre-wrap">{r.packet.campaign.plan.outline}</p>{r.packet.brief.knowledge.map(k=><p key={k.id}>{k.title} · {k.text}</p>)}</details>
       <a href={'/api/cora/production-requests?'+query(r.id)+'&download=1'}>고정된 제작 인계 JSON 받기</a>
-      {owner&&r.status==='waiting'&&<button disabled={busy} onClick={()=>setConfirmation({action:'cancel',id:r.id,version:r.version,title:r.packet.campaign.plan.title})}>인계 취소</button>}
+      {owner&&!r.result&&r.status==='waiting'&&<button disabled={busy} onClick={()=>setConfirmation({action:'cancel',id:r.id,version:r.version,title:r.packet.campaign.plan.title})}>인계 취소</button>}
     </article>)}
   </section>;
 }

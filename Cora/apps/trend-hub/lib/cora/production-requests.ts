@@ -6,6 +6,7 @@ import {campaignModule,currentCampaignBrief} from './campaign';
 import {strategyModule} from './strategy';
 import {validateContentPlan} from './campaign-model';
 import type {ProductionPacket,ProductionRequest,ProductionRequestView} from './production-request-model';
+import {productionResultsModule} from './production-results';
 
 type Row={id:string;version:number;status:ProductionRequest['status'];body:string;created:string;updated:string};
 const entry=(r:Row):ProductionRequest=>({id:r.id,version:r.version,status:r.status,packet:JSON.parse(r.body),createdAt:r.created,updatedAt:r.updated});
@@ -57,6 +58,14 @@ function packet(s:CoraStore,owner:string,client:string,id:string,v:number):Produ
     brandRules:s.clients.rules(owner,client,current.brandVersion),policy:{automaticGeneration:false,publishing:false}};
 }
 function view(s:CoraStore,owner:string,client:string,r:ProductionRequest):ProductionRequestView{
+  const receipt=productionResultsModule(s).get(owner,client,r.id);
+  const result=receipt?{result:{id:receipt.id,createdAt:receipt.createdAt,projects:receipt.projects.map(ref=>{
+    const p=s.get(owner,ref.id),available=p?.clientId===client;
+    return {id:ref.id,savedVersion:ref.version,currentVersion:available?p.version:null,workStatus:available?p.workStatus??'draft':null};
+  })}}:{};
+  return {...requestConditions(s,owner,client,r),...result};
+}
+function requestConditions(s:CoraStore,owner:string,client:string,r:ProductionRequest):ProductionRequestView{
   if(r.status==='cancelled')return {...r,current:false,reason:'소유자가 인계를 취소했습니다. 기존 기획과 결과는 보존됩니다.'};
   try{packet(s,owner,client,r.packet.campaign.id,r.packet.campaign.version);return {...r,current:true,reason:'저장한 기획·브리프·브랜드 버전과 현재 조건이 일치합니다. 제작 모듈 연결을 기다립니다.'};}
   catch{return {...r,current:false,reason:'기획·자료·운영 방향 또는 브랜드 규칙이 바뀌었습니다. 현재 기획을 다시 검토·선택하고 새 버전으로 인계하세요.'};}
