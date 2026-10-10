@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/production-requests",
+      "status": 401
+    },
+    {
+      "path": "/api/cora/video",
+      "status": 404
+    }
+  ],
+  "passed": 7,
+  "originalTablesUnchanged": 19,
+  "schemaMarkerUnchanged": true,
+  "newRequestSchemaInOriginal": false,
+  "AI": 0,
+  "SNS": 0,
+  "posts": 0
+}

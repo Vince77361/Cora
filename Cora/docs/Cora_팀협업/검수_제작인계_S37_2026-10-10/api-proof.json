@@ -1,0 +1,83 @@
+{
+  "passed": 15,
+  "checks": [
+    {
+      "role": "owner",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "role": "anonymous",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "role": "owner",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "role": "owner",
+      "status": 404,
+      "method": "GET"
+    },
+    {
+      "role": "owner",
+      "status": 403,
+      "method": "POST"
+    },
+    {
+      "role": "owner",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "role": "editor",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "role": "other",
+      "status": 404,
+      "method": "POST"
+    },
+    {
+      "role": "owner",
+      "status": 409,
+      "method": "POST"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "role": "editor",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "role": "owner",
+      "status": 404,
+      "method": "GET"
+    },
+    {
+      "role": "owner",
+      "status": 404,
+      "method": "POST"
+    }
+  ],
+  "AI": 0,
+  "SNS": 0,
+  "posts": 0
+}
