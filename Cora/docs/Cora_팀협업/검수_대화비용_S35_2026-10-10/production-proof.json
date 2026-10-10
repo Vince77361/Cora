@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/help",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/api-docs",
+      "status": 404,
+      "expected": 404
+    }
+  ],
+  "passed": 6,
+  "allowedHTTP200": 5,
+  "focusedBlockedHTTP404": 1,
+  "originalTablesUnchanged": 19,
+  "originalUserTablesUnchanged": 18,
+  "quickCheck": "ok",
+  "newReceiptTableInOriginal": false,
+  "actualAI": 0,
+  "sns": 0,
+  "posts": 0,
+  "publicExposure": 0
+}

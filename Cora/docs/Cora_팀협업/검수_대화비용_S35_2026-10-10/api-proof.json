@@ -1,0 +1,57 @@
+{
+  "passed": 12,
+  "checks": [
+    {
+      "status": 401,
+      "query": "all"
+    },
+    {
+      "status": 200,
+      "query": "all"
+    },
+    {
+      "status": 200,
+      "query": "chat"
+    },
+    {
+      "status": 200,
+      "query": "failed"
+    },
+    {
+      "status": 200,
+      "query": "unknown"
+    },
+    {
+      "status": 200,
+      "query": "all"
+    },
+    {
+      "status": 409,
+      "query": "all"
+    },
+    {
+      "status": 200,
+      "query": "all"
+    },
+    {
+      "status": 200,
+      "query": "all"
+    },
+    {
+      "status": 404,
+      "query": "all"
+    },
+    {
+      "status": 400,
+      "query": "private-key"
+    },
+    {
+      "status": 200,
+      "query": "account-export"
+    }
+  ],
+  "databaseUnchanged": true,
+  "actualAI": 0,
+  "sns": 0,
+  "posts": 0
+}

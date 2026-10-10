@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    }
+  ],
+  "launcherInvoked": true,
+  "AI": 0,
+  "sns": 0,
+  "scheduler": 0,
+  "publicExposure": 0
+}
