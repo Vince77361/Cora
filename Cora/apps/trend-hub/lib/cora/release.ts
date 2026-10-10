@@ -1,4 +1,5 @@
 /** First-release surface. Only server configuration can open preserved lab modules. */
+import {isCoraGuidePath} from './legacy-access';
 export type ProductMode = 'focused' | 'labs';
 export function productMode(value = process.env.CORA_PRODUCT_MODE): ProductMode { return value === 'labs' ? 'labs' : 'focused'; }
 const methods: Record<string, string[]> = {
@@ -18,6 +19,7 @@ const actions: Record<string, string[]> = {
 /** null = permitted by scope only. Route authentication/ownership/CSRF checks still apply. */
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
  if(mode==='labs')return null;
+ if(isCoraGuidePath(path))return ['GET','HEAD'].includes(method)?null:'사용 안내는 읽기만 가능합니다.';
  if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/help'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
  if(!path.startsWith('/api/'))return '이 화면은 후속 기능으로 보존되어 있습니다.';
  const relative=path.replace(/^\/api\/cora\//,'');

@@ -1,0 +1,63 @@
+{
+  "stage": "S32",
+  "newTests": 9,
+  "totalTests": 879,
+  "passed": 878,
+  "failed": 0,
+  "skipped": 1,
+  "typecheck": "passed",
+  "freshInstallPackages": 122,
+  "reviewModes": [
+    "offline",
+    "portable"
+  ],
+  "syntheticStudentVersionsSaved": [
+    1,
+    2,
+    3
+  ],
+  "restartPreserved": true,
+  "browserConsoleErrors": 0,
+  "liveAI": {
+    "calls": 2,
+    "retries": 0,
+    "upgrades": 0,
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "cost": null,
+    "checks": [
+      "synthetic JSON via portable gateway",
+      "six-card generation via student UI and version3 save"
+    ]
+  },
+  "snsRequests": 0,
+  "publicPosts": 0,
+  "publicExposure": 0,
+  "studentOwnMacRun": "not yet confirmed",
+  "docsFeatureAreas": 23,
+  "feedbackCopyJSON": "valid and survives reload",
+  "downloadArrival": "not reverified",
+  "productionDatabase": {
+    "originalTables": 18,
+    "rowHashesUnchanged": true
+  },
+  "productionBuild": "passed; original run-local production 3210 ready",
+  "githubDrive": "final push and byte comparison recorded in 07_최신배포기록.json",
+  "recordedAt": "2026-10-10T20:31:02+09:00",
+  "isolatedBuild": "passed",
+  "productionHTTP": {
+    "help": 200,
+    "serviceGuide": 200,
+    "workspace": 200,
+    "prepare": 200,
+    "feedbackGuide": 200,
+    "usageGuide": 200
+  },
+  "zipExtractLaunch": {
+    "npmCiPackages": 122,
+    "studio": 200,
+    "serviceGuide": 200,
+    "mode": "offline",
+    "personalDataIncluded": false
+  }
+}

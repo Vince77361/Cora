@@ -158,7 +158,7 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
     {view==='reviews'&&<ReviewInbox key={'reviews:'+user.id+':'+activeClientId} userId={user.id} clientId={focused?activeClientId:''}/>}
     {view==='team'&&<><TeamDesk focused={focused} onChanged={()=>{void Promise.all([api('/clients'),api('/projects')]).then(([c,p])=>{setClients(c.clients);setProjects(p.projects);}).catch(e=>setError(e.message));}} onOpen={id=>void open(id)}/></>}
     {view==='assets'&&<LibraryDesk key={`assets:${user?.id}:${activeClientId}`} clientId={activeClientId} onApply={draft?templateId=>void run(async()=>{const r=await fetch('/api/cora/library',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'apply-template',templateId,draft,clientId:activeClientId})});const v=await r.json();if(!r.ok)throw new Error(v.error);setDraft(v.draft);setView('edit');}):undefined}/>}
-    {view==='ideas'&&<IdeasBoard/>}
+    {!focused&&view==='ideas'&&<IdeasBoard/>}
     {view==='billing'&&<BillingDesk/>}
     {view==='settings'&&<><SettingsDesk/>{!focused&&<><KnowledgePanel brand={brief.brand}/><StylePanel brand={brief.brand}/><ReferralPanel/></>}<AccountPanel/></>}
     {view==='import'&&<><ScriptImport brand={brief.brand} onDraft={d=>{setProject(null);setDraft(d);setBrief(d.brief);setSaved('');setSelected(0);setView('edit');setNotice('완성 대본을 그대로 카드로 옮겼습니다. 저장해야 보관함에 남습니다.');}}/><ReferenceIdeas brand={brief.brand}/></>}

@@ -1,29 +1,20 @@
 # Cora
 
-Content Operations Run by Agents. brhyu614의 Cora 전용 비공개 개발 저장소입니다.
+브랜드 문맥과 확인 자료로 다음 콘텐츠를 기획하고, 사람이 초안을 선택·편집·저장·검토하는 서비스. 소규모 SNS 대행사·마케팅 팀을 먼저 대상으로 한다.
 
-먼저 [팀 시작 안내](Cora/docs/Cora_팀협업/00_함께_시작하기.md)와 [현재 작업 상태](Cora/docs/Cora_공동작업/00_시작과_현재상태.md)를 읽습니다.
+**최신 시작점: [사용·개발 인계](Cora/docs/Cora_팀협업/Cora_사용과개발_최신/00_시작_먼저읽기.md)**. [서비스·기능 소개](Cora/docs/Cora_팀협업/Cora_사용과개발_최신/01_서비스와기능소개.html), [실행·사용·직접 개선](Cora/docs/Cora_팀협업/Cora_사용과개발_최신/02_사용·피드백·자유로운개선.md), [유비 개발](Cora/docs/Cora_팀협업/Cora_사용과개발_최신/03_유비_개발과통합.md).
 
-소규모 대행사의 다음 콘텐츠 결정→주간 제작→수정/승인→Instagram 운영과 결과 반영에 집중합니다. 소스 위치는 Cora/apps/trend-hub이며 고객 자료·키·실행DB는 저장소에 넣지 않습니다.
+현재 최신 코드는 **cora/founder-work**, PR1 main 병합 전이다. 학생/개발자는 이 브랜치에서 별도 작업 브랜치를 만든다. 교수님+AI=계정/진단/컨셉/기획/운영, 이유비=제작·편집, 유경=실제 사용·판단·피드백과 개선.
 
-## 동시에 작업하기
+Node.js22.13+ · 각자 clone·개인 DB. Cora/apps/trend-hub에서:
 
-교수/AI와 개발자는 각각 별도 clone과 작업 브랜치에서 수정합니다. 검수한 PR을 main에 통합하고 작업 전에 최신 main을 반영합니다. 같은 Drive checkout/SQLite를 동시에 수정하지 않습니다. Drive는 문서·피드백·제출물을 공유하는 용도입니다.
-
-기존 HYU-BDML/Rita-agent/Cora는 원본 이력으로 보존합니다. 이 저장소가 이후 개발의 기준입니다. 새 저장소는 기존 main의 출시 완료를 뜻하지 않으며 권한/실연결/운영/품질 검수는 남아 있습니다. 출처 커밋은 MIGRATION.json에 기록했습니다.
-
-## 실행·직접 개선
-
-협업자는 Node.js22.13+와 Git을 준비하고 자기 컴퓨터의 별도 clone에서 Cora/apps/trend-hub로 이동합니다.
-
-~~~sh
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run review
-~~~
+```
 
-http://127.0.0.1:3210/workspace 에서 본인의 Cora 로컬 계정과 브랜드를 만듭니다.
-자기 data/cora-review만 사용하며 자동 스케줄러는 꺼져 있습니다. AI/실제 SNS 연결과 공동 배포는 별도 설정/검수 대상입니다.
-상세: [오늘부터 사용하기](Cora/docs/Cora_팀협업/유경_사용과개선_2026-10-10/04_오늘부터_사용하기.md).
-개선은 자기 브랜치에서 자유롭게 구현하고 PR로 통합합니다. 현재 기준은 cora/founder-work이며 PR1 main 통합 후 최신 시작 문서를 따릅니다.
+http://127.0.0.1:3210/studio 에서 키 없이 예제·편집·저장. 실제 AI는 `npm run review:setup-ai` 안내 후 `npm run review:ai`. 개인 키는 ~/.config/llmgw/.env에만 보관한다. 교수님 기존 Python llmgw 운영 실행은 그대로다.
 
-교수님 운영 실행은 별도의 scripts/run-local.mjs 절차를 유지합니다. 교수님 키/DB를 협업자에게 복사하지 않습니다.
+GitHub=코드/PR, Drive=안내/피드백/제출. 같은 Drive checkout/SQLite를 함께 수정하지 않는다. 고객 DB·키·학생 개인 자료는 Git에 넣지 않는다. 옛 Rita-agent는 출처 이력이며 개발 저장소가 아니다.
+
+로컬 인계와 모든 계획 기능의 출시 완료는 다르다. 실제 고객용 SNS OAuth·영상 전문 편집 통합·품질·전체 비용 한도·공동 배포는 검수/개발이 남았다. 전체93/원본119 목표는 보존한다. 자세한 최신 기술 상태: [공동 작업 상태](Cora/docs/Cora_공동작업/00_시작과_현재상태.md).
