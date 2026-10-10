@@ -1,0 +1,126 @@
+{
+  "cases": [
+    {
+      "case": "anonymous renewal",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "foreign origin",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign account",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "owner cannot extend editor reservation",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "unconfirmed renewal",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "lease identity conflict",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "request version conflict",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "expired cannot revive",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "released cannot revive",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "cancelled cannot renew",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "concurrent renew 0",
+      "actual": 409,
+      "expected": 409
+    },
+    {
+      "case": "concurrent renew 1",
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "case": "lost response old version cannot repeat",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "read recovers renewal response",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "read does not extend expiry",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "old submission fence invalid",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "new fence validates",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "stale result save denied",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "new fence draft result saved",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "completed receipt blocks renewal",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "focused publishing denied",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 22,
+  "failures": 0,
+  "concurrentRenewStatuses": [
+    200,
+    409
+  ],
+  "savedDrafts": 1,
+  "liveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "renderCalls": 0,
+  "readDoesNotRenew": true
+}
