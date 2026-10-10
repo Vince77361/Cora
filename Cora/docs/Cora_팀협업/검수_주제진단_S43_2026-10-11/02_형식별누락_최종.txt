@@ -1,0 +1,193 @@
+- navigation:
+  - link "Cora · 운영 작업공간":
+    - /url: /workspace
+  - link "Cora · 자동 준비와 결과함":
+    - /url: /prepare
+  - link "제작·검토 작업실":
+    - /url: /studio
+  - link "기능·사용 안내":
+    - /url: /help
+- main:
+  - complementary:
+    - paragraph: Cora · Content Operations
+    - heading "운영 작업공간" [level=2]
+    - text: 고객사
+    - combobox "운영 고객사":
+      - option "새 고객사"
+      - option "합성 주제 검수실" [selected]
+    - button "운영 개요"
+    - button "계정과 진단"
+    - button "컨셉·목표 대화"
+    - button "브랜드 지식"
+    - button "확정 브리프"
+    - button "콘텐츠 기획"
+    - button "실행 기록"
+    - separator
+    - paragraph: 만들고 실행하기
+    - paragraph:
+      - link "자동 준비·결과함 →":
+        - /url: /prepare?clientId=f9980463-4011-4b9b-8315-b8a03499385c
+    - paragraph:
+      - link "브랜드 광고 →":
+        - /url: /studio?clientId=f9980463-4011-4b9b-8315-b8a03499385c&view=ads
+    - paragraph:
+      - link "검토·승인 →":
+        - /url: /studio?clientId=f9980463-4011-4b9b-8315-b8a03499385c&view=reviews
+    - paragraph:
+      - link "게시·예약 →":
+        - /url: /studio?clientId=f9980463-4011-4b9b-8315-b8a03499385c&view=publications
+    - paragraph: owner@topics.test
+    - button "로그아웃"
+  - article:
+    - generic: 합성 주제 검수실
+    - generic: 저장 v3
+    - generic: 확정 브리프 v1
+    - heading "계정과 진단" [level=1]
+    - paragraph: 계정 연결이 없어도 시작할 수 있습니다. 공개·소유자 자료와 사용자 목표를 구분해서 보관합니다.
+    - heading "입력 복구" [level=3]
+    - paragraph: 미저장 입력은 이 탭에 자동 보관합니다. 서버 복구 사본은 소유자만 볼 수 있고 저장 후 30일 동안 복구할 수 있습니다.
+    - button "복구 사본 서버에 보관" [disabled]
+    - region "연결 계정 자료 가져오기":
+      - heading "연결한 Instagram에서 진단 자료 가져오기" [level=2]
+      - paragraph: 먼저 연결 상태 화면에서 이 고객사의 Instagram 계정을 지정해 주세요.
+      - paragraph: 계정명·팔로워·게시물·좋아요·댓글을 읽습니다. 저장·공유·조회·도달은 아직 수집하지 않습니다. 게시나 AI 호출은 없습니다.
+      - text: 분석 시작 (UTC)
+      - textbox "Instagram 분석 시작 UTC" [disabled]
+      - text: 분석 종료 (UTC)
+      - textbox "Instagram 분석 종료 UTC" [disabled]
+      - text: 비교에 사용할 주제 태그
+      - textbox "Instagram 주제 태그" [disabled]
+      - text: 가져올 게시물 상한
+      - spinbutton "Instagram 게시물 상한" [disabled]: "20"
+      - button "계정 자료 읽고 미리보기" [disabled]
+    - heading "SNS 계정 연결" [level=2]
+    - paragraph: Instagram · YouTube · TikTok의 자료 계약을 지원합니다. OAuth 연결과 가져온 파일은 다른 경로입니다.
+    - link "Instagram 연결 상태·권한 확인":
+      - /url: /studio?clientId=f9980463-4011-4b9b-8315-b8a03499385c&view=connections
+    - generic: YouTube OAuth 연결 대기
+    - generic: TikTok OAuth 연결 대기
+    - paragraph: 일반형 계정의 공개 자료로 비공개 인사이트를 볼 수는 없습니다. 가져온 파일은 연결 성공 증거가 아닙니다.
+    - heading "계정 자료 가져오기" [level=2]
+    - paragraph: 소유자 내보내기 또는 공개 관찰 자료를 JSON으로 등록하세요. 첫 번째 계정이 진단 대상이며 다른 계정은 비교 후보입니다.
+    - generic "빈 입력 양식 보기"
+    - text: 계정 자료 JSON
+    - textbox "계정 자료 JSON"
+    - button "계정 자료 확인·저장" [disabled]
+    - heading "진단 대상 선택" [level=2]
+    - combobox "진단 대상":
+      - option "synthetic_topics · instagram · 2026-09-01" [selected]
+    - paragraph: 선택을 저장하면 보고서가 갱신됩니다.
+    - region "게시물 주제 기록":
+      - heading "게시물 주제 직접 기록" [level=2]
+      - paragraph: 현재 진단 대상의 원문을 보고 주제를 한 줄로 적으세요. 각 게시물에 하나의 태그를 쓰며 비워두면 미분류입니다. 계정 전체 주제·수치·형식은 바꾸지 않습니다.
+      - paragraph: 입력한 뒤 아래의 ‘운영 초안 저장’을 눌러야 진단·보고서에 반영됩니다. 기존 확정 브리프와 제작 결과는 자동 변경하지 않습니다.
+      - generic "주제 입력할 게시물 (7개)"
+    - region "자료 근거와 동급 비교":
+      - heading "synthetic_topics · 저장한 자료 진단" [level=2]
+      - paragraph: instagram · 사용자가 소유자 내보내기로 등록한 자료 · 관측 2026-10-09T00:00:00Z
+      - paragraph: 기간 2026-09-01T00:00:00Z – 2026-10-08T00:00:00Z · UTC
+      - text: 진단·비교할 게시물 형식
+      - combobox "진단·비교할 게시물 형식":
+        - option "전체 형식 (같은 형식 종류끼리 비교)"
+        - option "carousel" [selected]
+        - option "reel"
+      - paragraph: 이 선택은 보고서 조회 범위입니다. 저장한 계정 자료·운영 브리프·제작 설정은 바뀌지 않습니다.
+      - paragraph: 관측 시점 팔로워
+      - paragraph: 1,000
+      - paragraph: 참여율 (%)
+      - paragraph: "24.98"
+      - paragraph: 평균 조회
+      - paragraph: "100"
+      - heading "자료 충분성과 누락" [level=3]
+      - paragraph: 등록 게시물 7개 · 선택 범위 6개 · 참여율 유효 4개
+      - paragraph: 기술통계 가능 · 성과 판정 아님
+      - table:
+        - rowgroup:
+          - row "지표 관측값 있는 게시물 / 선택 범위 제한":
+            - columnheader "지표"
+            - columnheader "관측값 있는 게시물 / 선택 범위"
+            - columnheader "제한"
+        - rowgroup:
+          - row "좋아요 5 / 6 누락 제외":
+            - cell "좋아요"
+            - cell "5 / 6"
+            - cell "누락 제외"
+          - row "댓글 5 / 6 누락 제외":
+            - cell "댓글"
+            - cell "5 / 6"
+            - cell "누락 제외"
+          - row "조회 1 / 6 누락 제외":
+            - cell "조회"
+            - cell "1 / 6"
+            - cell "누락 제외"
+          - row "공유 0 / 6 누락 제외":
+            - cell "공유"
+            - cell "0 / 6"
+            - cell "누락 제외"
+          - row "저장 0 / 6 누락 제외":
+            - cell "저장"
+            - cell "0 / 6"
+            - cell "누락 제외"
+          - row "도달 0 / 6 누락 제외":
+            - cell "도달"
+            - cell "0 / 6"
+            - cell "누락 제외"
+      - paragraph: "관측 시점 게시 경과일: 23–29일. 경과일 보정 없음."
+      - paragraph: 게시물별 (좋아요 + 댓글) / 관측 시점 팔로워 × 100의 평균
+      - paragraph: • 좋아요·댓글이 누락된 게시물은 참여율에서 제외했습니다.
+      - paragraph: • 관측 시점의 누적 반응입니다. 게시 경과일과 수집 범위 차이가 결과에 영향을 줍니다.
+      - paragraph: • 팔로워 증가·성장 원인·전체 모집단 내 순위는 이 자료만으로 판정하지 않습니다.
+      - paragraph: • 가져온 게시물만 분석합니다. 계정의 전체 게시물 중 얼마를 수집했는지는 이 입력으로 확인할 수 없습니다.
+      - paragraph: • 관측 시점의 누적 반응이며 팔로워 증가·전환·콘텐츠 품질·성장 인과를 평가하지 않습니다.
+      - heading "보완할 자료와 다음 확인" [level=3]
+      - paragraph: 좋아요와 댓글이 모두 있는 게시물을 확인하세요. 누락은 0으로 채우지 않습니다.
+      - paragraph: 표본 내 상대 위치를 보려면 같은 조건의 다른 계정 자료가 필요합니다. 제외 사유를 먼저 확인하세요.
+      - link "진단 보고서 열기·인쇄":
+        - /url: /api/cora/strategy?clientId=f9980463-4011-4b9b-8315-b8a03499385c&actorId=bc436654-ab72-4f00-a9a0-952b9f3f1870&report=diagnosis&format=carousel
+      - link "진단 JSON 내보내기":
+        - /url: /api/cora/strategy?clientId=f9980463-4011-4b9b-8315-b8a03499385c&actorId=bc436654-ab72-4f00-a9a0-952b9f3f1870&export=diagnosis&format=carousel
+      - heading "주제별 관측과 원문" [level=3]
+      - paragraph: 저장 자료의 사람이 입력한 게시물 주제 태그입니다. 주제는 하나이며 빈 태그는 미분류로 보존합니다. 자동 분류·주제 적합성·성과 순위는 검증하지 않았습니다.
+      - paragraph: 현재 계정·기간·선택 형식 안의 기술통계입니다. 태그별 차이는 다음 제작에서 확인할 가설이며 인과효과·추천 성과나 동급 계정 순위가 아닙니다.
+      - heading "사용법" [level=4]
+      - paragraph: 게시물 2개 · 참여율 유효 2개 / 누락 제외 0개 · 참여율 49.95%
+      - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+      - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+      - generic "사용법 원문 사례 (2개)"
+      - paragraph: 해당 주제에서 최근 발행일 순 최대 3건입니다. 성과 우수 사례로 선정한 것이 아닙니다.
+      - paragraph:
+        - link "carousel · 2026-09-15T00:00:00Z · 원문 확인 ↗":
+          - /url: https://example.com/post/5
+        - text: — 좋아요 0 / 댓글 0
+      - paragraph:
+        - link "carousel · 2026-09-10T00:00:00Z · 원문 확인 ↗":
+          - /url: https://example.com/post/0
+        - text: — 좋아요 999 / 댓글 0
+      - heading "질문" [level=4]
+      - paragraph: 게시물 2개 · 참여율 유효 0개 / 누락 제외 2개 · 참여율 자료 없음
+      - paragraph: 평균 조회 100 · 조회 관측 1개 · 형식 carousel
+      - paragraph: 참여율 계산 불가
+      - generic "질문 원문 사례 (2개)"
+      - heading "소개" [level=4]
+      - paragraph: 게시물 1개 · 참여율 유효 1개 / 누락 제외 0개 · 참여율 0%
+      - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+      - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+      - generic "소개 원문 사례 (1개)"
+      - heading "미분류 (태그 없음)" [level=4]
+      - paragraph: 게시물 1개 · 참여율 유효 1개 / 누락 제외 0개 · 참여율 0%
+      - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+      - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+      - generic "미분류 원문 사례 (1개)"
+      - heading "동급 계정 비교" [level=3]
+      - paragraph: 비교 가능한 계정 0개 · 참여율 중앙값 자료 없음 · 표본 내 백분위 자료 없음
+      - paragraph: 백분위는 이 표본에서 대상보다 참여율이 같거나 낮은 계정의 비율입니다. 동일 플랫폼·주제·기간·시간대, 팔로워 0.5–2배, 같은 형식 종류 또는 선택한 단일 형식, 유효 게시물 3개 이상. 계정별 최신 관측만 사용. 백분위는 다른 계정 5개 이상이며 대상 유효 게시물 3개 이상일 때만 표시하고 가져온 표본에 한정합니다.
+      - paragraph: • 등록된 계정 표본만 비교합니다. 무작위 모집단 표본이 아니며 전체 플랫폼 순위·성장 원인을 뜻하지 않습니다.
+      - paragraph: • 유효 게시물 3개·다른 계정 5개는 표시 제한 규칙이며 통계적 신뢰도를 보증하는 표본 크기가 아닙니다.
+      - paragraph: 비교 조건을 통과한 계정이 없습니다. 순위나 성장 평가를 만들지 않습니다.
+      - generic "비교 후보의 포함·제외 근거 (0건)"
+      - heading "검토할 실제 게시물 사례" [level=3]
+      - paragraph: 등록 표본에서만 고릅니다. 자동으로 새 계정을 검색하거나 성장 성공을 보장하지 않습니다. 첫 장·내용 구성·행동 요청이 내 브랜드에 맞는지는 원문을 보고 판단하세요.
+      - paragraph: 같은 조건의 계정 자료를 등록하면 근거와 함께 사례를 보여줍니다.
+    - button "운영 초안 저장" [disabled]
+    - button "저장본 새로고침"
+- alert

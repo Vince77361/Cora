@@ -1,0 +1,58 @@
+{
+  "stage": "S43",
+  "site": "Socialinsider",
+  "rawEvidenceLocation": "outputs/00_Cora_팀공유/레퍼런스_기능체크리스트_2026-10-09/로그인앱_추가확보_S43_2026-10-11",
+  "rawInGit": false,
+  "screens": 3,
+  "files": [
+    {
+      "name": "01_Socialinsider_기간제한.png",
+      "bytes": 120553,
+      "sha256": "b270b003de89d6d12ded375b83927bc44b9482eb21e9e60a1eca3170a97c0135"
+    },
+    {
+      "name": "01_Socialinsider_기간제한.txt",
+      "bytes": 7927,
+      "sha256": "61a87a114b479182b4c09182a1e33a6351a5946d3dfe3f5702d99fbc6c573d7f"
+    },
+    {
+      "name": "02_Socialinsider_제품주제3건.png",
+      "bytes": 116111,
+      "sha256": "c23f98beca029cd6ee5d5f7b15cd28f134665842f5d08866c6fcf85ec53fa0e4"
+    },
+    {
+      "name": "02_Socialinsider_제품주제3건.txt",
+      "bytes": 6915,
+      "sha256": "189a33444e1d68044a74584a6246e1e803033ee1be6b1b09b54d0d902ff9025d"
+    },
+    {
+      "name": "03_Socialinsider_튜토리얼주제5건.png",
+      "bytes": 121100,
+      "sha256": "e284d758e7316ca10f519c824f10189171a1bd0def5894984a01d65294c48467"
+    },
+    {
+      "name": "03_Socialinsider_튜토리얼주제5건.txt",
+      "bytes": 6889,
+      "sha256": "dcbcf17b47974198d6f0bce24a969e88f0c9845c0c525a1ed211e5d4ed1979b9"
+    }
+  ],
+  "actualVisiblePeriod": "2026-09-12 — 2026-10-11",
+  "originalURLPeriodWasOverriddenByProvider": true,
+  "productLaunches": {
+    "posts": 3,
+    "averageEngagementRateLabel": "0.02%",
+    "averageEngagementLabel": "518"
+  },
+  "techTips": {
+    "posts": 5,
+    "averageEngagementRateLabel": "0.07%",
+    "averageEngagementLabel": "1.81K"
+  },
+  "dateChoicesObserved": "Last7/14/30 available; longer presets and early September calendar dates disabled. Cancelled picker without changing period.",
+  "providerClassificationQualityVerified": false,
+  "rawAPIAccuracyVerified": false,
+  "trialCancelled": false,
+  "newPaymentOrSubscription": false,
+  "newGeneration": 0,
+  "CoraAdoption": "Human topic labels and descriptive scope/denominators/recent source links; no AI classification or performance recommendation."
+}

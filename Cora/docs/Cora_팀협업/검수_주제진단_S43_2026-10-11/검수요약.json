@@ -1,0 +1,234 @@
+{
+  "stage": "S43",
+  "codeCommit": "512a95587d96d7a2566a5a5aac9a9a4616161a98",
+  "recordedAt": "2026-10-11T05:08:51+09:00",
+  "newTests": 6,
+  "relatedTests": 48,
+  "tests": 951,
+  "passed": 950,
+  "failed": 0,
+  "existingSkipped": 1,
+  "finalRelatedAfterCopyRefinement": 14,
+  "typecheck": "passed",
+  "isolatedAndProductionBuild": "passed",
+  "syntheticHTTP": 17,
+  "finalSavedHTTPReads": 4,
+  "productionHTTP": 14,
+  "privateLANHTTP": 1,
+  "originalTablesUnchanged": 19,
+  "productionSession": 40556,
+  "screenChanges": true,
+  "browserChecksThisStep": 10,
+  "browserConsoleErrors": 0,
+  "screenshots": 4,
+  "thirdPartyReferenceScreens": 3,
+  "thirdPartySyntheticGeneration": 0,
+  "CoraLiveAI": 0,
+  "SNS": 0,
+  "renderCalls": 0,
+  "publishing": 0,
+  "automaticGeneration": 0,
+  "publicExposure": 0,
+  "studentOwnMacVerified": false,
+  "freshZIPLaunchThisStep": false,
+  "finalFullAuditCompleted": false,
+  "staticGuidePostBuildCheck": "Runtime guide URLs fixed and HTTP14 + Chrome checked; compiled product unchanged.",
+  "browserChecks": [
+    "합성 기존 계정 로그인·계정과 진단 진입",
+    "기존 7개 태그·명시 저장 안내",
+    "미저장 태그 입력 뒤 저장 진단 불변",
+    "운영 초안 명시 저장 v3·브리프 v1 유지",
+    "사용법 원문 최근 순 2건·좋아요 0과999 구별",
+    "최종 빌드 재접속 저장 태그 지속",
+    "carousel 범위6개·누락 참여율 자료 없음",
+    "최근 원문/형식/조회 분모 표시",
+    "동일 범위 HTML 보고서·운영 입력 v3",
+    "운영 S43 소개·설치/피드백 URL 확인"
+  ],
+  "HTTPProof": {
+    "cases": [
+      {
+        "case": "saved diagnosis baseline",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "anonymous blocked",
+        "expected": 401,
+        "actual": 401
+      },
+      {
+        "case": "foreign origin blocked",
+        "expected": 403,
+        "actual": 403
+      },
+      {
+        "case": "actor mismatch blocked",
+        "expected": 409,
+        "actual": 409
+      },
+      {
+        "case": "foreign client blocked",
+        "expected": 404,
+        "actual": 404
+      },
+      {
+        "case": "editor write blocked",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "case": "invalid topic blocked",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "case": "rejections preserve saved version",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "explicit topic save",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "saved topic diagnosis",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "old profile CAS blocked",
+        "expected": 409,
+        "actual": 409
+      },
+      {
+        "case": "scoped JSON topic evidence",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "scoped HTML topic evidence",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "editor shared topic read",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "case": "foreign export blocked",
+        "expected": 404,
+        "actual": 404
+      },
+      {
+        "case": "unknown scope blocked",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "case": "reports read-only",
+        "expected": 200,
+        "actual": 200
+      }
+    ],
+    "passed": 17,
+    "failures": 0,
+    "AI": 0,
+    "SNS": 0,
+    "publishing": 0,
+    "originalBriefPreserved": true,
+    "aggregateMetricsPreserved": true
+  },
+  "finalReadProof": {
+    "httpReads": 4,
+    "version": 3,
+    "oldBriefProfileVersion": 1,
+    "scopedTopicsEqualExport": true,
+    "AI": 0,
+    "SNS": 0
+  },
+  "productionProof": {
+    "cases": [
+      {
+        "path": "/workspace",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/prepare",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/studio",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/help",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/api/cora/session",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/api/cora/production-requests",
+        "expected": 401,
+        "actual": 401
+      },
+      {
+        "path": "/api/cora/production-claims",
+        "expected": 401,
+        "actual": 401
+      },
+      {
+        "path": "/api/cora/production-results",
+        "expected": 401,
+        "actual": 401
+      },
+      {
+        "path": "/api/cora/video",
+        "expected": 404,
+        "actual": 404
+      },
+      {
+        "path": "/cora-guide/service.html",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/cora-guide/usage.md",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/cora-guide/feedback.html",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/cora-guide/usage.md",
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "path": "/cora-guide/feedback.html",
+        "expected": 200,
+        "actual": 200
+      }
+    ],
+    "passed": 14,
+    "privateLANWorkspace": 200,
+    "originalTablesUnchanged": 19,
+    "productionResultSchemaCreated": false,
+    "AI": 0,
+    "SNS": 0,
+    "publishing": 0,
+    "renderCalls": 0
+  }
+}

@@ -1,0 +1,117 @@
+- main:
+  - paragraph: Cora · 저장 자료 기반 보고서
+  - heading "synthetic_topics 계정 진단" [level=1]
+  - paragraph: 합성 주제 검수실 · instagram
+  - heading "자료의 범위" [level=2]
+  - paragraph: "출처: 사용자가 소유자 내보내기로 등록한 자료"
+  - paragraph: "기간: 2026-09-01T00:00:00Z — 2026-10-08T00:00:00Z"
+  - paragraph: "관측: 2026-10-09T00:00:00Z · UTC"
+  - paragraph: 이 자료의 등록은 공식 계정 연결·소유권 검증을 뜻하지 않습니다.
+  - paragraph: "조회 형식: carousel · 운영 입력 v3"
+  - heading "확인 가능한 지표" [level=2]
+  - term: 관측 시점 팔로워
+  - definition: 1,000
+  - term: 참여율 (%)
+  - definition: "24.98"
+  - term: 평균 조회
+  - definition: "100"
+  - term: 전체 게시물 / 참여율 유효
+  - definition: 6 / 4
+  - paragraph: 게시물별 (좋아요 + 댓글) / 관측 시점 팔로워 × 100의 평균
+  - paragraph: • 좋아요·댓글이 누락된 게시물은 참여율에서 제외했습니다.
+  - paragraph: • 관측 시점의 누적 반응입니다. 게시 경과일과 수집 범위 차이가 결과에 영향을 줍니다.
+  - paragraph: • 팔로워 증가·성장 원인·전체 모집단 내 순위는 이 자료만으로 판정하지 않습니다.
+  - heading "자료 충분성과 누락" [level=2]
+  - paragraph: 등록 게시물 7개 · 선택 범위 6개 · 참여율 유효 4개
+  - paragraph: "likes: 5 / 6"
+  - paragraph: "comments: 5 / 6"
+  - paragraph: "views: 1 / 6"
+  - paragraph: "shares: 0 / 6"
+  - paragraph: "saves: 0 / 6"
+  - paragraph: "reach: 0 / 6"
+  - paragraph: 가져온 게시물만 분석합니다. 계정의 전체 게시물 중 얼마를 수집했는지는 이 입력으로 확인할 수 없습니다.
+  - paragraph: 관측 시점의 누적 반응이며 팔로워 증가·전환·콘텐츠 품질·성장 인과를 평가하지 않습니다.
+  - paragraph: "다음 확인: 좋아요와 댓글이 모두 있는 게시물을 확인하세요. 누락은 0으로 채우지 않습니다."
+  - paragraph: "다음 확인: 표본 내 상대 위치를 보려면 같은 조건의 다른 계정 자료가 필요합니다. 제외 사유를 먼저 확인하세요."
+  - heading "주제별 관측과 원문" [level=2]
+  - paragraph: 저장 자료의 사람이 입력한 게시물 주제 태그입니다. 주제는 하나이며 빈 태그는 미분류로 보존합니다. 자동 분류·주제 적합성·성과 순위는 검증하지 않았습니다.
+  - paragraph: 현재 계정·기간·선택 형식 안의 기술통계입니다. 주제별 차이는 인과효과·성장 판정·동급 계정 순위가 아닙니다.
+  - heading "사용법" [level=3]
+  - paragraph: 게시물 2개 · 참여율 유효 2개 / 누락 제외 0개 · 참여율 49.95%
+  - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+  - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+  - paragraph: 해당 주제에서 최근 발행일 순 최대 3건입니다. 성과 우수 사례로 선정한 것이 아닙니다.
+  - paragraph:
+    - link "carousel · 2026-09-15T00:00:00Z":
+      - /url: https://example.com/post/5
+    - text: · 좋아요 0 / 댓글 0
+  - paragraph:
+    - link "carousel · 2026-09-10T00:00:00Z":
+      - /url: https://example.com/post/0
+    - text: · 좋아요 999 / 댓글 0
+  - heading "질문" [level=3]
+  - paragraph: 게시물 2개 · 참여율 유효 0개 / 누락 제외 2개 · 참여율 자료 없음
+  - paragraph: 평균 조회 100 · 조회 관측 1개 · 형식 carousel
+  - paragraph: 참여율 계산 불가
+  - paragraph: 해당 주제에서 최근 발행일 순 최대 3건입니다. 성과 우수 사례로 선정한 것이 아닙니다.
+  - paragraph:
+    - link "carousel · 2026-09-13T00:00:00Z":
+      - /url: https://example.com/post/3
+    - text: · 좋아요 0 / 댓글 자료 없음
+  - paragraph:
+    - link "carousel · 2026-09-12T00:00:00Z":
+      - /url: https://example.com/post/2
+    - text: · 좋아요 자료 없음 / 댓글 0
+  - heading "소개" [level=3]
+  - paragraph: 게시물 1개 · 참여율 유효 1개 / 누락 제외 0개 · 참여율 0%
+  - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+  - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+  - paragraph: 해당 주제에서 최근 발행일 순 최대 3건입니다. 성과 우수 사례로 선정한 것이 아닙니다.
+  - paragraph:
+    - link "carousel · 2026-09-14T00:00:00Z":
+      - /url: https://example.com/post/4
+    - text: · 좋아요 0 / 댓글 0
+  - heading "미분류 (태그 없음)" [level=3]
+  - paragraph: 게시물 1개 · 참여율 유효 1개 / 누락 제외 0개 · 참여율 0%
+  - paragraph: 평균 조회 자료 없음 · 조회 관측 0개 · 형식 carousel
+  - paragraph: 유효 게시물 3개 미만 · 표본이 적어 판단 제한
+  - paragraph: 해당 주제에서 최근 발행일 순 최대 3건입니다. 성과 우수 사례로 선정한 것이 아닙니다.
+  - paragraph:
+    - link "carousel · 2026-09-16T00:00:00Z":
+      - /url: https://example.com/post/6
+    - text: · 좋아요 0 / 댓글 0
+  - heading "등록 자료 안의 비교" [level=2]
+  - paragraph: 비교 계정 0개 · 중앙값 자료 없음 · 표본 내 백분위 자료 없음
+  - paragraph: 동일 플랫폼·주제·기간·시간대, 팔로워 0.5–2배, 같은 형식 종류 또는 선택한 단일 형식, 유효 게시물 3개 이상. 계정별 최신 관측만 사용. 백분위는 다른 계정 5개 이상이며 대상 유효 게시물 3개 이상일 때만 표시하고 가져온 표본에 한정합니다.
+  - paragraph: 전체 플랫폼 순위나 성장 원인의 판정이 아닙니다.
+  - paragraph: 등록된 계정 표본만 비교합니다. 무작위 모집단 표본이 아니며 전체 플랫폼 순위·성장 원인을 뜻하지 않습니다.
+  - paragraph: 유효 게시물 3개·다른 계정 5개는 표시 제한 규칙이며 통계적 신뢰도를 보증하는 표본 크기가 아닙니다.
+  - heading "비교 후보의 포함·제외" [level=3]
+  - heading "검토할 실제 게시물 사례" [level=2]
+  - paragraph: 같은 조건의 사례 자료 없음
+  - heading "게시물별 근거" [level=2]
+  - paragraph:
+    - link "carousel · 2026-09-10T00:00:00Z":
+      - /url: https://example.com/post/0
+    - text: — 좋아요 999, 댓글 0, 조회 자료 없음
+  - paragraph:
+    - link "carousel · 2026-09-12T00:00:00Z":
+      - /url: https://example.com/post/2
+    - text: — 좋아요 자료 없음, 댓글 0, 조회 100
+  - paragraph:
+    - link "carousel · 2026-09-13T00:00:00Z":
+      - /url: https://example.com/post/3
+    - text: — 좋아요 0, 댓글 자료 없음, 조회 자료 없음
+  - paragraph:
+    - link "carousel · 2026-09-14T00:00:00Z":
+      - /url: https://example.com/post/4
+    - text: — 좋아요 0, 댓글 0, 조회 자료 없음
+  - paragraph:
+    - link "carousel · 2026-09-15T00:00:00Z":
+      - /url: https://example.com/post/5
+    - text: — 좋아요 0, 댓글 0, 조회 자료 없음
+  - paragraph:
+    - link "carousel · 2026-09-16T00:00:00Z":
+      - /url: https://example.com/post/6
+    - text: — 좋아요 0, 댓글 0, 조회 자료 없음
+  - paragraph: 브라우저 인쇄 메뉴에서 PDF로 저장할 수 있습니다. 비공개 자료가 포함될 수 있으므로 공유 범위를 확인하세요.
