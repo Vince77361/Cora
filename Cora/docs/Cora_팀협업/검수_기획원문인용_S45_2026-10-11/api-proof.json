@@ -1,0 +1,147 @@
+{
+  "cases": [
+    {
+      "case": "legacy quote absent",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "anonymous denied",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "foreign origin denied",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign client",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "editor writes denied",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "fabricated quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "unselected quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "normalized newline quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "duplicate quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "oversized quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "empty quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "extra fields quote rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "rejections preserve original",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "unfinished quote checkpoint",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "checkpoint reload",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "checkpoint CAS",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "checkpoint is not valid formal plan",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "exact original quote save",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "stale version",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "explicit plan selection",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "fixed production packet",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "immutable saved quote export",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "explicit quotation clear",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "past export preserved",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "editor past scoped export",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "foreign past export denied",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 27,
+  "legacyNoAutoQuote": true,
+  "exactOriginalValidated": true,
+  "unfinishedCheckpointSeparate": true,
+  "historyPreserved": true,
+  "packetQuotesPreserved": true,
+  "AI": 0,
+  "SNS": 0
+}

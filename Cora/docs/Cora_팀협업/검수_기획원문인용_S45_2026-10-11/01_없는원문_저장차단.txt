@@ -1,0 +1,143 @@
+- navigation:
+  - link "Cora · 운영 작업공간":
+    - /url: /workspace
+  - link "Cora · 자동 준비와 결과함":
+    - /url: /prepare
+  - link "제작·검토 작업실":
+    - /url: /studio
+  - link "기능·사용 안내":
+    - /url: /help
+- main:
+  - complementary:
+    - paragraph: Cora · Content Operations
+    - heading "운영 작업공간" [level=2]
+    - text: 고객사
+    - combobox "운영 고객사":
+      - option "새 고객사"
+      - option "인용 검수실" [selected]
+    - button "운영 개요"
+    - button "계정과 진단"
+    - button "컨셉·목표 대화"
+    - button "브랜드 지식"
+    - button "확정 브리프"
+    - button "콘텐츠 기획"
+    - button "실행 기록"
+    - separator
+    - paragraph: 만들고 실행하기
+    - paragraph:
+      - link "자동 준비·결과함 →":
+        - /url: /prepare?clientId=d8335833-110a-4cde-8494-132fefd2969d
+    - paragraph:
+      - link "브랜드 광고 →":
+        - /url: /studio?clientId=d8335833-110a-4cde-8494-132fefd2969d&view=ads
+    - paragraph:
+      - link "검토·승인 →":
+        - /url: /studio?clientId=d8335833-110a-4cde-8494-132fefd2969d&view=reviews
+    - paragraph:
+      - link "게시·예약 →":
+        - /url: /studio?clientId=d8335833-110a-4cde-8494-132fefd2969d&view=publications
+    - paragraph: owner@quote.test
+    - button "로그아웃"
+  - article:
+    - generic: 인용 검수실
+    - generic: 저장 v1
+    - generic: 확정 브리프 v1
+    - heading "콘텐츠 기획" [level=1]
+    - paragraph: 계정 연결이 없어도 시작할 수 있습니다. 공개·소유자 자료와 사용자 목표를 구분해서 보관합니다.
+    - heading "운영 방향 입력 복구" [level=3]
+    - paragraph: 이 복구 버튼은 운영 방향 입력에 적용됩니다. 아래 기획 편집의 미저장 입력은 탭 사본과 기획 서버 복구함에서 별도로 복구합니다.
+    - button "복구 사본 서버에 보관" [disabled]
+    - heading "어떤 콘텐츠를 만들지 먼저 고르세요" [level=2]
+    - paragraph: 확정한 시리즈에서 후보를 만들고 독자 질문·메시지·구성·출처를 다듬습니다. 선택한 버전만 제작기에 전달하며 기존 반복 제작 설정은 바뀌지 않습니다.
+    - paragraph: 확정 브리프 v1 · 2026-10-10T22:05:03.328Z
+    - button "직접 콘텐츠 후보 작성"
+    - generic "AI가 콘텐츠 후보를 먼저 제안하게 하기"
+    - option "1개"
+    - option "2개" [selected]
+    - option "3개"
+    - status: 선택한 확정 자료에 실제 존재하는 원문을 그대로 인용해 주세요.
+    - generic "기획 서버 복구함":
+      - paragraph: 기획 서버 복구함 · 사본 v1
+      - paragraph: 이 고객사의 미저장 입력을 직접 보관하면 같은 로그인으로 다른 기기에서도 복구할 수 있습니다. 소유자만 접근하며 사본은 30일간 보관합니다. 기획 선택·브랜드 규칙·자동 제작 설정은 바뀌지 않습니다.
+      - button "기획 서버 사본 확인"
+      - paragraph: 게시와 검토를 구분하자 · 원래 기획 v1 · 2026-10-10T22:05:37.620Z
+      - button "서버 미저장 기획 복구"
+      - button "기획 서버 사본 삭제"
+    - region "콘텐츠 기획 편집":
+      - heading "기획 수정" [level=2]
+      - paragraph: 기획 v4 · 후보 · 미저장 변경 있음 · 출처 브리프 v1
+      - text: 제목
+      - textbox "기획 제목": 게시와 검토를 구분하자
+      - text: 독자가 해결하려는 질문
+      - textbox "독자 질문": 검토하면 게시인가?
+      - text: 핵심 메시지·관점
+      - textbox "핵심 메시지": 단계를 분리
+      - text: 장별 구성 또는 장면 순서
+      - textbox "기획 구성": 질문 근거 실행
+      - text: 캡션·CTA·확인할 반응
+      - textbox "캡션 지시": 초안을 확인
+      - text: 형식
+      - combobox "기획 형식":
+        - option "카드뉴스·캐러셀" [selected]
+        - option "숏폼 영상 · 제작 연결 대기"
+      - text: 제작 수량
+      - spinbutton "기획 제작 수량": "1"
+      - text: 카드 장수
+      - spinbutton "기획 카드 장수": "3"
+      - heading "제작에 쓸 사실 자료" [level=3]
+      - checkbox "선택 자료 원문과 출처" [checked]
+      - text: 선택 자료
+      - generic "원문과 출처"
+      - checkbox "제외 자료 원문과 출처"
+      - text: 제외 자료
+      - generic "원문과 출처"
+      - generic "기획 근거로 사용할 원문 인용 (1개)"
+      - paragraph: 선택한 확정 자료의 문장을 그대로 붙여 넣으세요. 출처당 1000자 이내이며 빈 입력은 인용 제거입니다. 저장 시 원문 일치를 확인합니다. 인용이 일치해도 주장의 사실성·기획의 적합성이나 성과를 검증한 것은 아닙니다.
+      - text: 선택 자료 · 원문 인용
+      - textbox "선택 자료 원문 인용": 없는 원문
+      - paragraph: 제목·메시지·구성은 편집 지시입니다. 사실로 사용할 수 있는 자료는 위에서 선택한 출처뿐입니다.
+      - text: 선택·보류·제외 이유
+      - textbox "기획 판단 이유"
+      - button "미저장 기획 서버에 보관"
+      - generic: 제목·수량·출처 선택이 미완성이어도 입력 사본은 보관할 수 있습니다.
+      - button "후보로 저장"
+      - button "이 기획 선택"
+      - button "보류"
+      - button "제외"
+      - generic "기획 수정·판단 이력 (4)"
+    - heading "콘텐츠 후보 목록" [level=2]
+    - text: 후보 검색
+    - textbox "콘텐츠 후보 검색":
+      - /placeholder: 제목·질문·메시지·판단 이유
+    - text: 판단 상태
+    - combobox "콘텐츠 후보 상태":
+      - option "전체" [selected]
+      - option "후보"
+      - option "선택"
+      - option "보류"
+      - option "제외"
+    - paragraph: 최근 저장 기획 최대 200개 중 1개 표시 · 자동 순위나 성과 평가가 아닙니다.
+    - button "기획 저장본 새로고침"
+    - generic: 후보 · v4 · 캐러셀 · 기획
+    - heading "게시와 검토를 구분하자" [level=3]
+    - paragraph: 검토하면 게시인가?
+    - paragraph: 단계를 분리
+    - paragraph: 아직 선택하지 않음
+    - button "기획 열기"
+    - region "제작 인계함":
+      - heading "제작 인계함" [level=2]
+      - paragraph: 선택한 카드·영상 기획을 제작 모듈에 넘길 한 버전으로 보관합니다. 인계 저장은 AI 생성·렌더·예약·게시 실행이 아닙니다. 제작 모듈 연결 후 결과를 따로 검수합니다.
+      - button "선택한 기획을 제작 인계함에 저장" [disabled]
+      - button "제작 인계함 새로고침"
+      - paragraph: 최근 인계 최대 100개 · 현재 조건은 새로고침 시 확인합니다.
+      - article:
+        - heading "게시와 검토를 구분하자" [level=3]
+        - paragraph: 카드뉴스 · 기획 v3 · 인계 v1 · 조건 변경 · 재검토 필요
+        - paragraph: 기획·자료·운영 방향 또는 브랜드 규칙이 바뀌었습니다. 현재 기획을 다시 검토·선택하고 새 버전으로 인계하세요.
+        - generic "인계 당시 자료·구성 확인"
+        - link "고정된 제작 인계 JSON 받기":
+          - /url: /api/cora/production-requests?actorId=5946241d-6878-4900-90c5-ff5897679aa5&clientId=d8335833-110a-4cde-8494-132fefd2969d&id=4d397a72-2dab-4434-8c46-a49427ef9d7f&download=1
+        - button "인계 취소"
+    - button "운영 초안 저장" [disabled]
+    - button "저장본 새로고침"
+- alert

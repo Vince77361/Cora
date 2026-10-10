@@ -1,0 +1,59 @@
+{
+  "stage": "S45",
+  "site": "Jasper",
+  "recordedAt": "2026-10-11T07:08:21+09:00",
+  "IDs": [
+    "APP-024",
+    "APP-025",
+    "APP-027",
+    "APP-028"
+  ],
+  "explicitGenerationRequests": 1,
+  "input": "Existing synthetic saved voice and synthetic saved knowledge; Korean; one plan with three sections; source quote requested.",
+  "observed": [
+    "Saved S42 voice and previous synthetic knowledge explicitly attached",
+    "One Korean editorial plan with exactly three sections",
+    "Returned short quotation matched byte-for-byte in previously saved source capture",
+    "Reload retained document and settings: saved voice, knowledge and Korean language"
+  ],
+  "scope": "One synthetic example, not comparative quality, truth, growth prediction, finished cards or renderer proof.",
+  "remaining": [
+    "Other user isolation",
+    "URL/file extraction",
+    "Broad Korean tone/quality evaluation",
+    "Public sharing/approval",
+    "PNG/MP4 render/export"
+  ],
+  "files": [
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/01_Jasper_기획3장_원문인용.png",
+      "bytes": 109963,
+      "sha256": "3907810c4bb7905d2096f2a157122d57bb952249f7ee2000e39ce531c1567869"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/01_Jasper_기획3장_원문인용.txt",
+      "bytes": 9114,
+      "sha256": "1c7a31543d7a7744c95b170214a54006e3e572e3c88271a97e66dd05cf496506"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/02_Jasper_기획_재접속.png",
+      "bytes": 103150,
+      "sha256": "f0d097f4c5b59038ed23e74cd032d73aa51940204ee63eaf629f6e271f7a7f36"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/02_Jasper_기획_재접속.txt",
+      "bytes": 8679,
+      "sha256": "eebdc8d6cc6adbe03b3b31be8591616b4aa9906d7ea18d3afa4026eb4a06aaa2"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/03_Jasper_문체자료언어_저장지속.png",
+      "bytes": 112529,
+      "sha256": "6e5befdbbec0af816dc6fb9e149d7834c3e9576b3ab2c65705f9a6d81c794443"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S45_2026-10-11/03_Jasper_문체자료언어_저장지속.txt",
+      "bytes": 9548,
+      "sha256": "3f51d17af70f172f43b5b33158db300e1b80051b0d37df1e5bc93024f94340cc"
+    }
+  ]
+}
