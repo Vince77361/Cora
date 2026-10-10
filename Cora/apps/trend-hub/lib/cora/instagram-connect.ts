@@ -53,17 +53,31 @@ export class InstagramConnections {
           DROP TABLE ig_connections;`);
       }
     });
+    schemaStep(db,'instagram-oauth-context-v1',()=>{
+      if (!(db.prepare('PRAGMA table_info(ig_oauth_states)').all() as {name:string}[]).some(c=>c.name==='client_id')) db.exec("ALTER TABLE ig_oauth_states ADD COLUMN client_id TEXT NOT NULL DEFAULT ''");
+    });
   }
   private cfg(oauth = true) { const c = igConfig(this.env); const absent = oauth ? c.missing : IG_ENV.filter(k => k !== 'CORA_ORIGIN' && !this.env[k]?.trim()); if (absent.length || oauth && !c.configured) throw Object.assign(new Error(`Instagram 연결 설정을 확인해 주세요: ${[...absent,...(oauth ? c.invalid : [])].join(', ')}`), { status: 503 }); return c; }
   /** Authorization URL with a single-use state bound to this user. */
-  start(user: string, access: 'read' | 'manage' = 'read') {
+  start(user: string, access: 'read' | 'manage' = 'read', clientId = '') {
     const c = this.cfg(); const state = randomBytes(24).toString('base64url');
+    if (clientId && !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(clientId)) throw new Error('고객사 ID를 확인해 주세요.');
     const scopes = access === 'manage' ? IG_SCOPES : IG_READ_SCOPES;
     this.db.prepare('DELETE FROM ig_oauth_states WHERE created<?').run(this.now() - STATE_TTL);
-    this.db.prepare('INSERT INTO ig_oauth_states(state,user_id,created,scopes) VALUES (?,?,?,?)').run(state, user, this.now(), scopes.join(','));
+    this.db.prepare('INSERT INTO ig_oauth_states(state,user_id,created,scopes,client_id) VALUES (?,?,?,?,?)').run(state, user, this.now(), scopes.join(','),clientId);
     const u = new URL('https://www.instagram.com/oauth/authorize');
     u.searchParams.set('client_id', c.appId); u.searchParams.set('redirect_uri', c.redirect); u.searchParams.set('response_type', 'code'); u.searchParams.set('scope', scopes.join(',')); u.searchParams.set('state', state);
     return u.href;
+  }
+  /** Private pending context only for its initiating user. Invalid, expired, and foreign states reveal nothing. */
+  context(user:string,state:unknown) {
+    if(typeof state!=='string'||!state||state.length>256)return null;
+    const row=this.db.prepare('SELECT created,client_id FROM ig_oauth_states WHERE state=? AND user_id=?').get(state,user) as {created:number;client_id:string}|undefined;
+    return row && this.now()-row.created<=STATE_TTL ? {clientId:row.client_id} : null;
+  }
+  cancel(user:string,state:unknown) {
+    if(!this.context(user,state))return false;
+    return this.db.prepare('DELETE FROM ig_oauth_states WHERE state=? AND user_id=?').run(state as string,user).changes>0;
   }
   private async json(url: string, init: RequestInit = {}) {
     let r: Response;
@@ -74,11 +88,12 @@ export class InstagramConnections {
     return body;
   }
   /** Callback: checks state (same user, unexpired, single use), exchanges the code, upgrades to a 60-day token, stores it encrypted. */
-  async finish(user: string, code: unknown, state: unknown) {
+  async finish(user: string, code: unknown, state: unknown, authorize?: (clientId:string)=>void) {
     const c = this.cfg();
     if (typeof state !== 'string' || !state) throw new Error('연결 요청 확인값이 없습니다. 다시 연결해 주세요.');
-    const row = this.db.prepare('DELETE FROM ig_oauth_states WHERE state=? AND user_id=? RETURNING user_id,created,scopes').get(state, user) as { user_id: string; created: number; scopes: string } | undefined;
+    const row = this.db.prepare('DELETE FROM ig_oauth_states WHERE state=? AND user_id=? RETURNING user_id,created,scopes,client_id').get(state, user) as { user_id: string; created: number; scopes: string;client_id:string } | undefined;
     if (!row || row.user_id !== user || this.now() - row.created > STATE_TTL) throw new Error('연결 요청이 만료됐거나 다른 계정의 요청입니다. 다시 연결해 주세요.');
+    authorize?.(row.client_id);
     if (typeof code !== 'string' || !code.trim()) throw new Error('Instagram이 승인 코드를 보내지 않았습니다. 권한을 허용했는지 확인해 주세요.');
     const clean = code.replace(/#_$/, '').trim();
     const form = new URLSearchParams({ client_id: c.appId, client_secret: c.secret, grant_type: 'authorization_code', redirect_uri: c.redirect, code: clean });
@@ -92,6 +107,8 @@ export class InstagramConnections {
     const me = await this.json(`https://graph.instagram.com/${IG_API_VERSION}/me?fields=user_id,username`, { headers: { Authorization: `Bearer ${token}` } });
     const igId = String(me.user_id ?? me.id ?? ''); if (!/^[0-9]{1,40}$/.test(igId)) throw Object.assign(new Error('Instagram 계정 ID를 확인하지 못했습니다.'), { status: 502 });
     const t = this.now();
+    // Ownership may change during the three provider requests. Never persist the result after that change.
+    authorize?.(row.client_id);
     this.db.prepare('INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,ig_user_id) DO UPDATE SET username=excluded.username,token=excluded.token,expires_at=excluded.expires_at,connected=excluded.connected,refreshed=excluded.refreshed,scopes=excluded.scopes')
       .run(user, igId, String(me.username ?? '').slice(0, 100), seal(token, c.key), t + expiresIn * 1000, t, t, row.scopes);
     return this.status(user);

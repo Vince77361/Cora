@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {ClientAccountBinding} from '@/lib/cora/client-accounts';
+import {instagramReturnNotice} from '@/lib/cora/instagram-return';
 import s from './workbench.module.css';
 type View={clientId:string;access:'owner'|'editor';binding:ClientAccountBinding|null;accounts:{igUserId:string;username:string;active:boolean;access:string;expiresAt:string;boundClientId:string|null}[]};
 type Setup={localConfigReady:boolean;checks:{id:string;label:string;ready:boolean;help:string}[]};
@@ -10,7 +11,7 @@ export function InstagramConnection({clientId='',focused=true}:{clientId?:string
  const scope=useRef(0);
  const url='/api/cora/client-accounts?clientId='+encodeURIComponent(clientId);
  useEffect(()=>{
-  const current=++scope.current;let cancelled=false;setBusy(false);setData(null);setSetup(null);setSelected('');setError('');setNotice('');
+  const current=++scope.current;let cancelled=false;setBusy(false);setData(null);setSetup(null);setSelected('');setError('');setNotice(instagramReturnNotice(window.location.search,clientId)?.text??'');
   const load=async()=>{
    if(focused&&!clientId)return;
    const view:View=focused?await request(url):{clientId:'',access:'owner',binding:null,accounts:(await request('/api/cora/connect/instagram?status=1')).accounts};
@@ -20,7 +21,7 @@ export function InstagramConnection({clientId='',focused=true}:{clientId?:string
  },[clientId,focused,url]);
  async function connect(){
   if(busy)return;const current=scope.current;setBusy(true);setError('');setNotice('');
-  try{const next=await request('/api/cora/connect/instagram?json=1&access=read');if(scope.current===current)window.location.assign(next.url);}catch(e){if(scope.current===current)setError((e as Error).message);}finally{if(scope.current===current)setBusy(false);}
+  try{const next=await request('/api/cora/connect/instagram?'+new URLSearchParams({json:'1',access:'read',...(focused&&clientId?{clientId}:{})}));if(scope.current===current)window.location.assign(next.url);}catch(e){if(scope.current===current)setError((e as Error).message);}finally{if(scope.current===current)setBusy(false);}
  }
  async function mutate(action:'bind'|'unbind'){
   if(busy||!data)return;const current=scope.current;setBusy(true);setError('');setNotice('');
