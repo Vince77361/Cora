@@ -1,0 +1,54 @@
+{
+  "stage": "S32",
+  "recordedAt": "2026-10-10T20:35:37+09:00",
+  "repository": "https://github.com/brhyu614/Cora",
+  "branch": "cora/founder-work",
+  "productCodeCommit": "ed88fdd45eb22c702e94dc5212d84a0ee78cd5ca",
+  "pullRequest": "https://github.com/brhyu614/Cora/pull/1",
+  "mainMerged": false,
+  "localPackage": {
+    "name": "Cora_로컬테스트_최신.zip",
+    "sha256": "93cdd2669841d0f975570684652bf3725ad6f860e73ceddf84a57d887b734429",
+    "appSourceSHA256": "53b11b3594ce0e3f67642a09c727d23053374ad67f846c0f7814080fc37a795c",
+    "bytes": 1633330,
+    "files": 644,
+    "forbiddenFiles": 0,
+    "launcherUnixExecutable": true,
+    "corruptionCheck": "passed",
+    "containsPersonalData": false,
+    "codeExtractLaunchVerified": true,
+    "note": "ZIP excludes self-referential release JSON; final docs refreshed after successful same-code launch"
+  },
+  "runtime": "each tester owns local Mac instance; not a hosted public service",
+  "githubRights": {
+    "ygjpoqp": "write confirmed",
+    "Vince77361": "write confirmed"
+  },
+  "studentOwnMacRun": "not yet confirmed",
+  "receiverDriveSync": "not independently confirmed",
+  "verification": {
+    "tests": 879,
+    "passed": 878,
+    "existingSkipped": 1,
+    "failed": 0,
+    "typecheck": "passed",
+    "isolatedAndProductionBuild": "passed",
+    "liveAICalls": 2,
+    "AIModel": "deepseek-flash",
+    "automaticRetries": 0,
+    "productionOriginalTablesUnchanged": 18,
+    "snsRequests": 0,
+    "posts": 0,
+    "publicExposure": 0
+  },
+  "deliveryStatus": "Product code push succeeded; delivery metadata is committed separately",
+  "driveByteComparison": {
+    "scope": "All team/shared-work documents changed for this handoff; historical captures and student submissions preserved",
+    "localFilesCompared": 48,
+    "filesUpdated": 38,
+    "mismatches": 0,
+    "orderedSourceManifestSHA256": "3a225230e5445a9d91f65a47e599a7a17b0fccad4be7dc6c1d68d63f31088b01",
+    "includesReleaseJSON": false,
+    "note": "07 JSON compared directly after writing. Receiver/cloud sync is separate."
+  }
+}
