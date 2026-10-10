@@ -12,6 +12,23 @@ import {validateDraft,type Draft,type Project,type BrandProfile} from './model';
 type ReviewRow={id:string;project_id:string;owner_id:string;reviewer_id:string;version:number;current_version:number;snapshot:string;status:string;comment:string;created:string;decided:string|null;owner_email:string;reviewer_email:string};
 type ProjectRow = { id: string; version: number; body: string; created: string; updated: string };
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+function initializeJournal(db:DatabaseSync){
+  const limit=5000,deadline=performance.now()+limit;
+  db.exec('PRAGMA busy_timeout=5000');
+  for(;;){
+    try{db.exec('PRAGMA journal_mode=WAL');break;}
+    catch(e){
+      // A concurrent journal-mode upgrade can return SQLITE_BUSY without
+      // invoking the busy handler. Repeat only this non-transactional PRAGMA,
+      // within the same lock-wait budget; never replay a mutation or AI call.
+      const remaining=Math.floor(deadline-performance.now());
+      if(((e as {errcode?:number}).errcode??0)%256!==5||remaining<=0)throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,Math.min(25,remaining));
+      db.exec('PRAGMA busy_timeout='+Math.max(1,Math.floor(deadline-performance.now())));
+    }
+  }
+  db.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON');
+}
 export class CoraStore {
   private db: DatabaseSync;
   private writing = false;
@@ -23,7 +40,7 @@ export class CoraStore {
     if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
     try{
-    this.db.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
+    initializeJournal(this.db);
     schemaStep(this.db,'core-v1',()=>this.db.exec(`
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires INTEGER NOT NULL);

@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "test": "simultaneous fresh signup 3212",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "simultaneous fresh signup 3214",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "simultaneous fresh signup 3215",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3212",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3214",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3215",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3212",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3214",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3215",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3212",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3214",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "cross process session 3215",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "workspace 3212",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "workspace 3214",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "test": "workspace 3215",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "passed": 15,
+  "counts": {
+    "users": 3,
+    "sessions": 3,
+    "projects": 0,
+    "work_items": 0
+  },
+  "integrity": "ok",
+  "foreign_key_errors": 0,
+  "provider_calls": 0,
+  "actual_ai": 0,
+  "sns": 0
+}

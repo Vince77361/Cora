@@ -1,0 +1,21 @@
+✔ common reservation commits exactly ten and rejects the next without a row (48.977125ms)
+✔ run deletion cannot reset the quota, including legacy failed/unknown receipts (42.470334ms)
+✔ reservations share an owner budget across client scopes, but not other owners (43.004667ms)
+✔ client claim and common reservation roll back together; the next reservation still works (40.047667ms)
+✔ ordinary material deletion stays owner scoped and available (39.36025ms)
+✔ reservation and quota use the same clock at the inclusive 24 hour boundary (40.014667ms)
+✔ three independent SQLite processes cannot oversubscribe the ten reservation window (165.049833ms)
+✔ exhausted shared window rejects preparation before provider/claim and protects its ledger (43.004041ms)
+✔ startup waits for a released exclusive legacy lock before entering WAL mode (503.034083ms)
+✔ three simultaneous fresh starts reconcile schema once and preserve all committed writes (459.921709ms)
+✔ three simultaneous legacy migrations preserve project version, body and owner (127.100709ms)
+✔ a corrupt database is rejected without replacing its bytes (0.876083ms)
+✔ an unreleased lock fails within the configured wait and a later start preserves the data (5473.53125ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6736.364583

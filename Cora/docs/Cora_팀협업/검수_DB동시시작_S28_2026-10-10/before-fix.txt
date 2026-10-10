@@ -1,0 +1,40 @@
+✖ startup waits for a released exclusive legacy lock before entering WAL mode (94.534333ms)
+✖ three simultaneous fresh starts reconcile schema once and preserve all committed writes (110.552458ms)
+✖ three simultaneous legacy migrations preserve project version, body and owner (113.678083ms)
+✔ a corrupt database is rejected without replacing its bytes (2.018333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.327417
+
+✖ failing tests:
+
+test at tests/cora-store-startup.test.ts:2:3495
+✖ startup waits for a released exclusive legacy lock before entering WAL mode (94.534333ms)
+  Error: synthetic startup failed: database is locked
+      at ChildProcess.<anonymous> (/private[ISOLATED_APP]/tests/cora-store-startup.test.ts:22:95)
+      at ChildProcess.emit (node:events:509:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at Socket.<anonymous> (node:internal/child_process:498:11)
+      at Socket.emit (node:events:509:28)
+      at Pipe.<anonymous> (node:net:355:12)
+
+test at tests/cora-store-startup.test.ts:2:4469
+✖ three simultaneous fresh starts reconcile schema once and preserve all committed writes (110.552458ms)
+  Error: synthetic startup failed: database is locked
+      at ChildProcess.<anonymous> (/private[ISOLATED_APP]/tests/cora-store-startup.test.ts:22:95)
+      at ChildProcess.emit (node:events:509:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:306:5)
+
+test at tests/cora-store-startup.test.ts:2:5663
+✖ three simultaneous legacy migrations preserve project version, body and owner (113.678083ms)
+  Error: synthetic startup failed: database is locked
+      at ChildProcess.<anonymous> (/private[ISOLATED_APP]/tests/cora-store-startup.test.ts:22:95)
+      at ChildProcess.emit (node:events:509:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:306:5)
