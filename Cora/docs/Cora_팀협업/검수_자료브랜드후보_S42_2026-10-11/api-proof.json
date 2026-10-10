@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "case": "anonymous blocked",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "foreign origin blocked",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "actor mismatch blocked",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign owner blocked",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "shared editor cannot write brand",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "unselected source",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "invented citation",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "obsolete profile",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "obsolete brand",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "invalid color",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "before candidate",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "human candidate saved",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "candidate does not modify profile or brief",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "identical candidate reuse",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "same key cannot change candidate",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "explicit selected rule apply",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "identical rule apply reuse",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "different replay blocked",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "old brand new candidate blocked",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "export retained original source",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "focused unknown action blocked",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 21,
+  "failures": 0,
+  "AI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "humanCandidates": 1,
+  "originalBriefPreserved": true
+}

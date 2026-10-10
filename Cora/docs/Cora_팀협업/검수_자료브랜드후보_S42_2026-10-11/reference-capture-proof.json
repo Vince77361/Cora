@@ -1,0 +1,65 @@
+{
+  "site": "Jasper",
+  "feature": "APP-024 Brand Voice",
+  "date": "2026-10-11",
+  "url": "https://app.jasper.ai/jasper-iq/brand-voice",
+  "syntheticInputCharacters": 1262,
+  "sourceExamples": 1,
+  "generationCalls": 1,
+  "generatedDescriptionCharacters": 3960,
+  "editedDescriptionCharacters": 4088,
+  "savedPrivate": true,
+  "savedHumanNotePersisted": true,
+  "observedOutputLanguage": "English from Korean-dominant input",
+  "publishing": 0,
+  "newSubscription": 0,
+  "CoraLiveAI": 0,
+  "unverified": [
+    "style quality",
+    "voice application to a new output",
+    "cross-user visibility",
+    "URL/file extraction"
+  ],
+  "files": [
+    {
+      "file": "01_Jasper_합성자료1262자_생성전.png",
+      "bytes": 54100,
+      "sha256": "6ea2f137c781204fa8942a53ffa3edd576d89e5dbe5b81c7a654dbb84e39ba90"
+    },
+    {
+      "file": "01_Jasper_합성자료1262자_생성전.txt",
+      "bytes": 7230,
+      "sha256": "9d3778a24aeee6fdde0ae013bb64431137ee34a1c16a61f2d362852c0dca3a15"
+    },
+    {
+      "file": "02_Jasper_보이스추출_비공개3960자.png",
+      "bytes": 143214,
+      "sha256": "165eb8f527ba4866569c634a25e4ede37b8cd0c2f980cb52f35affb5a9b9dd80"
+    },
+    {
+      "file": "02_Jasper_보이스추출_비공개3960자.txt",
+      "bytes": 7329,
+      "sha256": "28c2fb21b8c1cb1b88d409e57dae4942cac5bbdb4c1a58df225676b7c7f32812"
+    },
+    {
+      "file": "03_Jasper_사람수정_저장4088자.png",
+      "bytes": 143242,
+      "sha256": "6717fa6075a2f021eb7ab424e69fc4ea9625a4f1f97fb5fd2e647cf8ada85cb2"
+    },
+    {
+      "file": "03_Jasper_사람수정_저장4088자.txt",
+      "bytes": 7456,
+      "sha256": "af95d16a4661048cd639b4192158115272520adbc0e49e0ab9334557e800f5b5"
+    },
+    {
+      "file": "04_Jasper_보이스_재접속지속.png",
+      "bytes": 142856,
+      "sha256": "bb97283d54c043ec5047a298d7a18cbc5414769128b801378d2f100fd375854b"
+    },
+    {
+      "file": "04_Jasper_보이스_재접속지속.txt",
+      "bytes": 7451,
+      "sha256": "7cfd2da8d854f72143c85399137faee82f6009e122640e5a3e204f7b49dd88e9"
+    }
+  ]
+}

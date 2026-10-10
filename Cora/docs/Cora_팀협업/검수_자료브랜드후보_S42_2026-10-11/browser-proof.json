@@ -1,0 +1,22 @@
+{
+  "cases": [
+    "owner login",
+    "selected source choices exclude disabled source",
+    "all eight brand fields available",
+    "invented quote disables save",
+    "real quote enables save",
+    "unsaved input persists reload",
+    "candidate stored separately with unchanged brand",
+    "candidate unchecked blocks apply",
+    "human edit plus selection applies",
+    "before-after audit displayed",
+    "console zero",
+    "operating S42 guide placement and usage/feedback URLs verified"
+  ],
+  "passed": 12,
+  "consoleErrors": 0,
+  "viewport": "desktop default; mobile unverified",
+  "screenshots": 3,
+  "AI": 0,
+  "SNS": 0
+}
