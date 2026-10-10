@@ -4,6 +4,7 @@ import type {CoraStore} from './store';
 import {schemaStep} from './schema';
 import {productionRequestState,scopedProductionRequest} from './production-requests';
 import type {ProductionPacket} from './production-request-model';
+import {productionResultsModule} from './production-results';
 
 /** A renderer must validate this reservation before every result write.
  * No renderer/provider invocation, posting permission or automatic expiry takeover. */
@@ -64,9 +65,9 @@ export function productionClaimState(s:CoraStore,actor:string,client:string,requ
   productionRequestState(s,actor,client,requestId);
   return s.withClientAccess(actor,client,owner=>{
     const request=scopedProductionRequest(s,owner,client,requestId);
-    const lease=productionClaimsModule(s).get(owner,client,requestId);
-    return {lease,requestCurrent:request.current,held:lease?.state==='held',
-      usable:!!lease&&lease.state==='held'&&lease.actorId===actor&&lease.requestVersion===request.version&&Date.parse(lease.expiresAt)>now&&request.current};
+    const lease=productionClaimsModule(s).get(owner,client,requestId),result=productionResultsModule(s).get(owner,client,requestId);
+    return {lease,...(result?{result}:{}),requestCurrent:request.current,held:lease?.state==='held',
+      usable:!result&&!!lease&&lease.state==='held'&&lease.actorId===actor&&lease.requestVersion===request.version&&Date.parse(lease.expiresAt)>now&&request.current};
   });
 }
 export function productionClaimAction(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,now=Date.now()):{lease:ProductionLease;reused:boolean;packet?:ProductionPacket}{
@@ -81,6 +82,7 @@ export function productionClaimAction(s:CoraStore,actor:string,client:string,inp
   const check=(owner:string)=>{
     const request=scopedProductionRequest(s,owner,client,requestId);
     if(action!=='release'){
+      if(productionResultsModule(s).get(owner,client,requestId))throw new Error('RESULT_EXISTS');
       if(request.version!==requestVersion)throw new Error('CONFLICT');
       if(!request.current||request.status!=='waiting')throw new Error('STALE_CONTEXT');
     }
@@ -108,4 +110,17 @@ export function productionClaimAction(s:CoraStore,actor:string,client:string,inp
     if(action==='release')return m.release(owner,client,requestId,id(input.leaseId),expected,now);
     return {lease:m.get(owner,client,requestId)!,packet:request.packet,reused:true};
   });
+}
+
+/** Caller must hold withClientAccess's write lock; no DDL, nested transaction or network await. */
+export function scopedProductionLease(s:CoraStore,owner:string,client:string,actor:string,requestId:string,requestVersion:number,leaseId:string,expected:number,now:number){
+ const request=scopedProductionRequest(s,owner,client,requestId);
+ if(request.version!==requestVersion)throw new Error('CONFLICT');
+ if(!request.current||request.status!=='waiting')throw new Error('STALE_CONTEXT');
+ const lease=productionClaimsModule(s).get(owner,client,requestId);
+ if(!lease)throw new Error('NOT_FOUND');
+ if(lease.id!==leaseId||lease.version!==expected||lease.requestVersion!==requestVersion)throw new Error('CONFLICT');
+ if(lease.actorId!==actor)throw new Error('LEASE_FORBIDDEN');
+ if(lease.state!=='held'||Date.parse(lease.expiresAt)<=now)throw new Error('LEASE_EXPIRED');
+ return request;
 }
