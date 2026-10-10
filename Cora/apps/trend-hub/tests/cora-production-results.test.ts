@@ -152,3 +152,13 @@ test('queued request without result keeps its old response shape and does not in
   assert.equal(Object.hasOwn(v,'result'),false);assert.equal(productionResultsModule(f.s).exists(),false);assert.equal(f.tables().tables(),before);
  }finally{f.s.close();}
 });
+
+test('renewed lease fences stale result submission; successful receipt blocks later renewal without changing drafts',()=>{
+ const f=fixture();try{const a=ready(f),b=productionClaimAction(f.s,f.owner.id,f.c.id,{...check(a.r,a.l),action:'renew',confirm:true},NOW+1);
+  assert.throws(()=>submitProductionCards(f.s,f.owner.id,f.c.id,a.input,NOW+2),/CONFLICT/);assert.equal(f.s.list(f.owner.id).length,0);
+  const input={...a.input,version:b.lease.version},out=submitProductionCards(f.s,f.owner.id,f.c.id,input,NOW+2),before=f.s.list(f.owner.id);
+  assert.equal(out.result.leaseVersion,2);assert.throws(()=>productionClaimAction(f.s,f.owner.id,f.c.id,{...check(a.r,b.lease),action:'renew',confirm:true},NOW+3),/RESULT_EXISTS/);
+  assert.deepEqual(f.s.list(f.owner.id),before);assert.deepEqual(productionClaimState(f.s,f.owner.id,f.c.id,a.r.id,NOW+3).lease,b.lease);
+  assert.equal(submitProductionCards(f.s,f.owner.id,f.c.id,input,NOW+3).reused,true);
+ }finally{f.s.close();}
+});

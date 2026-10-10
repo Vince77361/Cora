@@ -102,6 +102,60 @@ test('lease CAS is durable across two stores, account export and backup/restore;
  }finally{f.s.close();rmSync(dir,{recursive:true,force:true});}
 });
 test('focused claim contract permits only explicit reservation operations, no execution or publishing action',()=>{
- for(const action of ['claim','validate','release'])assert.equal(releaseDenial('/api/cora/production-claims','POST',{action},'focused'),null);
+ for(const action of ['claim','validate','renew','release'])assert.equal(releaseDenial('/api/cora/production-claims','POST',{action},'focused'),null);
  for(const action of ['generate','complete','publish','retry'])assert.ok(releaseDenial('/api/cora/production-claims','POST',{action},'focused'));
+});
+
+const renew=(r:{id:string;version:number},l:{id:string;version:number})=>({...check(r,l),action:'renew',confirm:true});
+test('explicit holder renewal preserves identity and frozen packet, extends only from server time and fences old versions',()=>{
+ const f=fixture();try{const r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,a=productionClaimAction(f.s,f.owner.id,f.c.id,claim(f,r),NOW),before=campaignState(f.s,f.owner.id,f.c.id),calls=f.s.generationCount(f.owner.id,NOW);
+  assert.throws(()=>productionClaimAction(f.s,f.owner.id,f.c.id,{...renew(r,a.lease),confirm:false},NOW+100),/확인/);
+  const b=productionClaimAction(f.s,f.owner.id,f.c.id,renew(r,a.lease),NOW+100);
+  assert.equal(b.reused,false);assert.equal(b.lease.id,a.lease.id);assert.equal(b.lease.acquiredAt,a.lease.acquiredAt);assert.equal(b.lease.actorId,a.lease.actorId);assert.equal(b.lease.version,2);assert.equal(Date.parse(b.lease.expiresAt),NOW+100+PRODUCTION_LEASE_MS);assert.deepEqual(b.packet,r.packet);
+  for(const v of [renew(r,a.lease),check(r,a.lease),release(r,a.lease)])assert.throws(()=>productionClaimAction(f.s,f.owner.id,f.c.id,v,NOW+101),/CONFLICT/);
+  const unchanged=productionClaimAction(f.s,f.owner.id,f.c.id,renew(r,b.lease),NOW+100);assert.equal(unchanged.reused,true);assert.deepEqual(unchanged.lease,b.lease);
+  assert.deepEqual(campaignState(f.s,f.owner.id,f.c.id),before);assert.equal(f.s.generationCount(f.owner.id,NOW),calls);assert.equal(f.s.list(f.owner.id).length,0);
+ }finally{f.s.close();}
+});
+test('renew cannot revive expired or released reservations or extend another holder, including by owner',()=>{
+ for(const mode of ['expired','released','owner','editor']){const f=fixture();try{editorAccess(f);const r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,holder=mode==='owner'?f.editor.id:f.owner.id,a=productionClaimAction(f.s,holder,f.c.id,claim(f,r),NOW);
+  const l=mode==='released'?productionClaimAction(f.s,holder,f.c.id,release(r,a.lease),NOW).lease:a.lease;
+  const actor=mode==='owner'?f.owner.id:mode==='editor'?f.editor.id:holder;
+  assert.throws(()=>productionClaimAction(f.s,actor,f.c.id,renew(r,l),mode==='expired'?NOW+PRODUCTION_LEASE_MS:NOW+1),/LEASE_EXPIRED|LEASE_FORBIDDEN/);
+  assert.deepEqual(productionClaimState(f.s,holder,f.c.id,r.id,NOW).lease,l);
+ }finally{f.s.close();}}
+});
+test('renew rejects cancelled or changed inputs without changing lease or historical packet',()=>{
+ for(const mode of ['cancel','profile','brand','plan']){const f=fixture();try{const r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,a=productionClaimAction(f.s,f.owner.id,f.c.id,claim(f,r),NOW);
+  if(mode==='cancel')productionRequestAction(f.s,f.owner.id,f.c.id,{action:'cancel',id:r.id,version:1,confirm:true});
+  if(mode==='profile')strategyAction(f.s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...f.draft,answers:{...f.draft.answers,promise:'새 약속'}}});
+  if(mode==='brand')f.s.clients.save(f.owner.id,{name:'새 브랜드',audience:'담당',goal:'새 목표',voice:'간결',visualRules:'여백',pillars:'정보',avoid:'허위',accent:'#205b4a'},f.c.id,1);
+  if(mode==='plan')campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:{...f.plan,title:'새 기획'},stage:'selected',decision:'수정'});
+  assert.throws(()=>productionClaimAction(f.s,f.owner.id,f.c.id,renew(r,a.lease),NOW+1),/CONFLICT|STALE_CONTEXT/);
+  assert.deepEqual(productionClaimState(f.s,f.owner.id,f.c.id,r.id,NOW).lease,a.lease);assert.deepEqual(productionRequestState(f.s,f.owner.id,f.c.id,r.id).view?.packet,r.packet);
+ }finally{f.s.close();}}
+});
+test('renew rechecks current grant and conditions in final write lock, including changes after preflight',()=>{
+ for(const mode of ['grant','plan']){const f=fixture();try{const {invite,active}=editorAccess(f),r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,a=productionClaimAction(f.s,f.editor.id,f.c.id,claim(f,r),NOW),atomic=f.s.withClientAccess.bind(f.s);let checks=0;
+  f.s.withClientAccess=((...args:Parameters<typeof f.s.withClientAccess>)=>{if(++checks===3){if(mode==='grant')f.s.team.remove(f.owner.id,invite.id,active.version);else campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:{...f.plan,title:'preflight 뒤 변경'},stage:'selected',decision:'수정'});}return atomic(...args);}) as typeof f.s.withClientAccess;
+  assert.throws(()=>productionClaimAction(f.s,f.editor.id,f.c.id,renew(r,a.lease),NOW+1),/NOT_FOUND|STALE_CONTEXT/);
+  f.s.withClientAccess=atomic;assert.deepEqual(productionClaimState(f.s,f.owner.id,f.c.id,r.id,NOW).lease,a.lease);
+ }finally{f.s.close();}}
+});
+test('two stores cannot renew the same version twice; a lost reply is recovered by read without stacking expiry',()=>{
+ const dir=mkdtempSync(path.join(os.tmpdir(),'production-renew-')),file=path.join(dir,'studio.sqlite'),f=fixture(file);try{const r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,a=productionClaimAction(f.s,f.owner.id,f.c.id,claim(f,r),NOW),second=new CoraStore(file);
+  try{const b=productionClaimAction(f.s,f.owner.id,f.c.id,renew(r,a.lease),NOW+1);
+   assert.throws(()=>productionClaimAction(second,f.owner.id,f.c.id,renew(r,a.lease),NOW+2),/CONFLICT/);
+   assert.deepEqual(productionClaimState(second,f.owner.id,f.c.id,r.id,NOW+2).lease,b.lease);
+   const c=productionClaimAction(second,f.owner.id,f.c.id,renew(r,b.lease),NOW+2);assert.equal(c.lease.version,3);assert.equal(Date.parse(c.lease.expiresAt),NOW+2+PRODUCTION_LEASE_MS);
+  }finally{second.close();}
+ }finally{f.s.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('invalid renew creates no reservation schema; other client and revoked holder cannot renew',()=>{
+ const f=fixture();try{const r=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request,before=f.tables().tables();
+  assert.throws(()=>productionClaimAction(f.s,f.owner.id,f.c.id,renew(r,{id:'missing',version:1}),NOW));assert.equal(f.tables().tables(),before);
+  const {invite,active}=editorAccess(f),a=productionClaimAction(f.s,f.editor.id,f.c.id,claim(f,r),NOW),c2=f.s.clients.save(f.owner.id,{name:'분리',audience:'담당',goal:'새 목표',voice:'간결',visualRules:'여백',pillars:'정보',avoid:'허위',accent:'#205b4a'});
+  assert.throws(()=>productionClaimAction(f.s,f.editor.id,c2.id,renew(r,a.lease),NOW+1),/NOT_FOUND/);f.s.team.remove(f.owner.id,invite.id,active.version);
+  assert.throws(()=>productionClaimAction(f.s,f.editor.id,f.c.id,renew(r,a.lease),NOW+1),/NOT_FOUND/);assert.deepEqual(productionClaimState(f.s,f.owner.id,f.c.id,r.id,NOW).lease,a.lease);
+ }finally{f.s.close();}
 });

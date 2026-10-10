@@ -58,6 +58,19 @@ export class ProductionClaims {
     if(result.changes!==1)throw new Error('CONFLICT');
     return {lease:this.get(owner,client,requestId)!,reused:false};
   }
+  renew(owner:string,client:string,actor:string,requestId:string,leaseId:string,expected:number,now:number){
+    const prior=this.get(owner,client,requestId);if(!prior)throw new Error('NOT_FOUND');
+    if(prior.id!==leaseId||prior.version!==expected)throw new Error('CONFLICT');
+    if(prior.actorId!==actor)throw new Error('LEASE_FORBIDDEN');
+    if(prior.state!=='held'||Date.parse(prior.expiresAt)<=now)throw new Error('LEASE_EXPIRED');
+    // A renewal reaches only one lease window from the server clock, never stacks windows.
+    // If the clock has not advanced, preserve the reservation and its submission fence.
+    const expires=new Date(now+PRODUCTION_LEASE_MS).toISOString();
+    if(Date.parse(expires)<=Date.parse(prior.expiresAt))return {lease:prior,reused:true};
+    const result=this.db.prepare("UPDATE production_claims SET expires=?,version=version+1 WHERE user_id=? AND client_id=? AND request_id=? AND id=? AND version=? AND actor_id=? AND state='held' AND expires>?").run(expires,owner,client,requestId,leaseId,expected,actor,new Date(now).toISOString());
+    if(result.changes!==1)throw new Error('CONFLICT');
+    return {lease:this.get(owner,client,requestId)!,reused:false};
+  }
 }
 export const productionClaimsModule=(s:CoraStore)=>s.module('production-claims',db=>new ProductionClaims(db));
 export function productionClaimState(s:CoraStore,actor:string,client:string,requestId:string,now=Date.now()){
@@ -72,8 +85,8 @@ export function productionClaimState(s:CoraStore,actor:string,client:string,requ
 }
 export function productionClaimAction(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,now=Date.now()):{lease:ProductionLease;reused:boolean;packet?:ProductionPacket}{
   clock(now);const requestId=id(input.requestId),action=input.action;
-  if(!['claim','validate','release'].includes(String(action)))throw new Error('지원하지 않는 제작 예약 작업입니다.');
-  if(input.confirm!==true&&action!=='validate')throw new Error('제작 예약 또는 해제를 확인해 주세요.');
+  if(!['claim','validate','renew','release'].includes(String(action)))throw new Error('지원하지 않는 제작 예약 작업입니다.');
+  if(input.confirm!==true&&action!=='validate')throw new Error('제작 예약·갱신 또는 해제를 확인해 주세요.');
   const expected=ver(input.version,action==='claim'?0:1),requestVersion=ver(input.requestVersion);
   const c=s.accessibleClient(actor,client);if(!c)throw new Error('NOT_FOUND');
   // Initialize existing planning modules outside the client write lock, avoiding nested DDL/transactions.
@@ -95,8 +108,8 @@ export function productionClaimAction(s:CoraStore,actor:string,client:string,inp
       if(!prior)throw new Error('NOT_FOUND');
       if(prior.id!==id(input.leaseId)||prior.requestVersion!==requestVersion)throw new Error('CONFLICT');
       // Current scope and actor are rechecked in the write transaction, even for idempotent requests.
-      if(prior.actorId!==actor&&(action==='validate'||s.accessibleClient(actor,client)?.access!=='owner'))throw new Error('LEASE_FORBIDDEN');
-      if(action==='validate'&&(prior.state!=='held'||Date.parse(prior.expiresAt)<=now))throw new Error('LEASE_EXPIRED');
+      if(prior.actorId!==actor&&(action!=='release'||s.accessibleClient(actor,client)?.access!=='owner'))throw new Error('LEASE_FORBIDDEN');
+      if(action!=='release'&&(prior.state!=='held'||Date.parse(prior.expiresAt)<=now))throw new Error('LEASE_EXPIRED');
       if(action==='release'&&input.confirmStopped!==true)throw new Error('실행자 중단 확인 후 제작 예약을 해제해 주세요.');
     }
     return request;
@@ -108,6 +121,7 @@ export function productionClaimAction(s:CoraStore,actor:string,client:string,inp
     const request=check(owner);
     if(action==='claim')return {...m.claim(owner,client,actor,requestId,requestVersion,expected,now),packet:request.packet};
     if(action==='release')return m.release(owner,client,requestId,id(input.leaseId),expected,now);
+    if(action==='renew')return {...m.renew(owner,client,actor,requestId,id(input.leaseId),expected,now),packet:request.packet};
     return {lease:m.get(owner,client,requestId)!,packet:request.packet,reused:true};
   });
 }

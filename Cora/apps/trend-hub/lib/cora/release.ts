@@ -12,7 +12,7 @@ const methods: Record<string, string[]> = {
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
 };
 const actions: Record<string, string[]> = {
- executions:['stop','followup','proposal-followup'], 'production-requests':['enqueue','cancel'], 'production-claims':['claim','validate','release'], 'production-results':['submit-card'],
+ executions:['stop','followup','proposal-followup'], 'production-requests':['enqueue','cancel'], 'production-claims':['claim','validate','renew','release'], 'production-results':['submit-card'],
  campaign:['create','update','propose','checkpoint'], strategy:['save','confirm','propose','curate','checkpoint','chat','chat-apply','chat-dismiss','brand-from-dialogue','brand-propose','brand-apply','brand-dismiss','source-preview','instagram-preview','instagram-accept'], preparation:['settings','source','generate','decide','classify','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
  'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
