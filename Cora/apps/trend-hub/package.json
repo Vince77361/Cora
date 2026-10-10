@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
+    "review": "node scripts/start-cora-review.mjs",
     "build": "next build",
     "start": "next start",
     "start:local": "next start -p 3100",

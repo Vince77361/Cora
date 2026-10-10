@@ -1,0 +1,12 @@
+> trend-hub@0.1.0 review
+> node scripts/start-cora-review.mjs
+
+file:///private/tmp/cora-yukyung-handoff-20261010/Cora/apps/trend-hub/scripts/start-cora-review.mjs:12
+if(occupied)throw new Error('리뷰 포트가 이미 사용 중입니다. 기존 서버는 변경하지 않았습니다.');
+                  ^
+
+Error: 리뷰 포트가 이미 사용 중입니다. 기존 서버는 변경하지 않았습니다.
+    at file:///private/tmp/cora-yukyung-handoff-20261010/Cora/apps/trend-hub/scripts/start-cora-review.mjs:12:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.19.0

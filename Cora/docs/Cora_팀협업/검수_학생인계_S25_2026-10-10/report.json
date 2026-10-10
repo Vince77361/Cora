@@ -1,0 +1,24 @@
+{
+  "checkedAtKST": "2026-10-10T15:35:02+09:00",
+  "productBaseline": "420c42a",
+  "freshLocalGitClone": true,
+  "freshNpmCi": true,
+  "nodeVersion": "24.19.0",
+  "port": 3213,
+  "browserChecks": [
+    "new local account",
+    "brand registered",
+    "direction saved version1",
+    "reload preserves saved direction",
+    "console error/warning0"
+  ],
+  "githubWriteConfirmed": "ygjpoqp",
+  "studentMacExecuted": false,
+  "AI": 0,
+  "SNS": 0,
+  "scheduler": 0,
+  "productionRestart": false,
+  "data": "fresh clone data/cora-review; synthetic only",
+  "npmReviewAliasOccupiedPortGuard": true,
+  "syntheticServerStopped": true
+}

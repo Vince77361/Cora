@@ -1,0 +1,36 @@
+Cora 개인 리뷰: http://127.0.0.1:3213/workspace
+자기 clone의 data/cora-review 사용 · 스케줄러 비활성 · AI/Instagram은 별도 설정 필요
+   ▲ Next.js 15.5.26
+   - Local:        http://127.0.0.1:3213
+   - Network:      http://127.0.0.1:3213
+
+ ✓ Starting...
+ ✓ Compiled /instrumentation in 217ms (67 modules)
+ ✓ Ready in 2.4s
+ ✓ Compiled /middleware in 232ms (161 modules)
+ ○ Compiling /workspace ...
+ ✓ Compiled /workspace in 1703ms (808 modules)
+ GET /workspace 200 in 1870ms
+ ✓ Compiled /api/cora/session in 277ms (841 modules)
+ GET /api/cora/session 200 in 351ms
+ GET /workspace 200 in 36ms
+ POST /api/cora/session 200 in 46ms
+ ✓ Compiled /api/cora/clients in 99ms (829 modules)
+ GET /api/cora/clients?actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 144ms
+ POST /api/cora/clients 200 in 13ms
+ GET /api/cora/clients?actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 10ms
+ ✓ Compiled /api/cora/strategy in 218ms (866 modules)
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 259ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&checkpoint=1&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 10ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de&conversation=1 200 in 16ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de&conversation=1 200 in 22ms
+ POST /api/cora/strategy 200 in 13ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 10ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de&conversation=1 200 in 10ms
+ GET /workspace?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43 200 in 113ms
+ GET /api/cora/session 200 in 13ms
+ GET /api/cora/clients?actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 12ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 9ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&checkpoint=1&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de 200 in 9ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de&conversation=1 200 in 11ms
+ GET /api/cora/strategy?clientId=1d46aa71-17b7-4827-b799-e9c631c92a43&actorId=6ee9040a-81e4-425a-bcaa-fb4e849760de&conversation=1 200 in 17ms
