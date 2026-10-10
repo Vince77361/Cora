@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
+import {ProductionRequestQueue} from './production-request-queue';
 import {planSeed,type CampaignEntry,type ContentPlan,type PlanStage} from '@/lib/cora/campaign-model';
 import type {StrategyBrief} from '@/lib/cora/strategy-model';
 import type {PreparationRun} from '@/lib/cora/preparation';
@@ -146,5 +147,6 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       {visible?.map(v=><div className="bubble" key={v.id}><span className="tag">{labels[v.stage]} · v{v.version} · {v.plan.format==='carousel'?'캐러셀':'숏폼'} · {state?.proposals.some(r=>Array.isArray(r.data.planIds)&&r.data.planIds.includes(v.id))?'AI 초안':'기획'}</span><h3 className="mt-3">{v.plan.title}</h3><p>{v.plan.readerQuestion}</p><p>{v.plan.angle}</p><p className="muted">{v.decision||'아직 선택하지 않음'}{v.briefId!==brief?.id?' · 이전 브리프, 새 방향으로 재기획 필요':''}</p><button disabled={busy} onClick={()=>open(v)}>기획 열기</button></div>)}
       {!!state?.proposals.length&&<details><summary>AI 기획 제안 실행 기록</summary>{state.proposals.map(r=><div className="bubble" key={r.id}><p>{r.createdAt} · {r.state==='succeeded'?'후보 저장':r.state==='failed'?'실패':r.state==='running'?'처리 중':'확인 필요'}{r.error?' · '+r.error:''}</p>{r.data.brandMemorySnapshot&&typeof r.data.brandMemorySnapshot==='object'&&Number.isSafeInteger((r.data.brandMemorySnapshot as {count?:number}).count)?<p>실행 당시 활성 브랜드 기억 {(r.data.brandMemorySnapshot as {count:number}).count}개 · 원문은 실행 기록에 저장하지 않습니다.</p>:<p>당시 브랜드 기억 반영 수는 기록되지 않았습니다. 현재 기억으로 채우지 않습니다.</p>}{Array.isArray(r.data.editorialFeedback)&&r.data.editorialFeedback.length>0&&<details><summary>이번 제안에 전달한 판단 ({r.data.editorialFeedback.length})</summary>{(r.data.editorialFeedback as {id:string;version:number;stage:PlanStage;title:string;decision:string}[]).map(v=><p key={v.id}>v{v.version} · {labels[v.stage]} · {v.title}<br/>{v.decision}</p>)}</details>}</div>)}</details>}
     </section>
+    <ProductionRequestQueue key={actorId+':'+clientId} actorId={actorId} clientId={clientId} owner={owner} selected={viewVersion===null&&current?.stage==='selected'?current:null} blocked={blocked||dirty||busy}/>
   </>;
 }
