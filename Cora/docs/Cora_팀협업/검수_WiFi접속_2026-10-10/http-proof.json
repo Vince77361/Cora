@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-10-10T22:51:41+09:00",
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200
+    },
+    {
+      "asset": "/_next/static/css/bdadc644b9427d17.css",
+      "status": 200,
+      "bytes": 25733
+    },
+    {
+      "asset": "/_next/static/chunks/webpack-6196c1844a270c9b.js",
+      "status": 200,
+      "bytes": 3422
+    },
+    {
+      "asset": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200,
+      "bytes": 173020
+    },
+    {
+      "asset": "/_next/static/chunks/1255-0f12d1d68e0b5948.js",
+      "status": 200,
+      "bytes": 173688
+    },
+    {
+      "request": "empty login payload",
+      "status": 400
+    },
+    {
+      "request": "foreign origin",
+      "status": 403
+    },
+    {
+      "request": "link navigation from other site",
+      "status": 200
+    }
+  ],
+  "laptopConfirmed": false,
+  "dbWrites": 0,
+  "aiCalls": 0,
+  "snsCalls": 0
+}
