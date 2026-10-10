@@ -1,0 +1,23 @@
+{
+  "source_repository": "HYU-BDML/Rita-agent",
+  "source_sha": "13824449e102bccd1ed5694b3b4e2a6e7be00490",
+  "node_tests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "python_existing_test_functions": {
+    "passed": 10,
+    "dependency_failures": 2,
+    "module_loading_errors": 1,
+    "runner": "Python3.12 direct zero-argument existing functions, not pytest"
+  },
+  "trend_import_files": {
+    "same": 222,
+    "changed": 7,
+    "missing": 0
+  },
+  "live_ai": 0,
+  "live_sns": 0,
+  "source_snapshot_copied_into_cora_git": false,
+  "product_build": "S23 unchanged"
+}

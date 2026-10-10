@@ -1,0 +1,72 @@
+{
+  "runner": "existing zero-argument test functions, Python 3.12.14",
+  "results": [
+    {
+      "file": "test_통자수.py",
+      "test": "test_통자수는_틀의_최소최대_그대로다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_폭감기_낱말_경계에서_끊는다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_폭감기_원문_줄바꿈은_지운다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_폭감기_긴_낱말은_글자로_쪼갠다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_폭감기_빈_글은_빈_목록",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_폭감기_넘쳐도_자르지_않는다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_한덩어리",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_실제_글꼴로_감으면_폭을_채우고_예산_안_글은_줄수_안이다",
+      "status": "failed",
+      "error": "ModuleNotFoundError: No module named 'cv2'"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_모르는_글꼴_이름이면_프리텐다드로_잰다",
+      "status": "failed",
+      "error": "ModuleNotFoundError: No module named 'cv2'"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_줄이_몇_줄이든_총량만_맞으면_통과한다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_총량이_넘치면_막는다",
+      "status": "passed"
+    },
+    {
+      "file": "test_통자수.py",
+      "test": "test_줄수나_줄종류를_안_봐도_안_죽는다",
+      "status": "passed"
+    },
+    {
+      "file": "test_프롬프트.py",
+      "collection": "failed",
+      "error": "ModuleNotFoundError: No module named 'yaml'"
+    }
+  ]
+}
