@@ -22,7 +22,7 @@ class WorkflowReader{
  receipts(owner:string,client:string,rows:Row[]){
   const values=new Map<string,{provider:string;model:string;cost:number|null;response_at:string}>();
   if(!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='workflow_response_receipts'").get())return values;
-  const ids=rows.filter(r=>r.method!=='human'&&['chat','brand_profile','brand_memory'].includes(r.kind)).map(r=>r.id);
+  const ids=rows.filter(r=>r.method!=='human'&&['chat','strategy','brand_profile','brand_memory'].includes(r.kind)).map(r=>r.id);
   if(!ids.length)return values;
   for(const r of this.db.prepare('SELECT kind,record_id,provider,model,cost,response_at FROM workflow_response_receipts WHERE user_id=? AND client_id=? AND record_id IN('+ids.map(()=>'?').join(',')+')').all(owner,client,...ids) as {kind:string;record_id:string;provider:string;model:string;cost:number|null;response_at:string}[])values.set(r.kind+':'+r.record_id,r);
   return values;

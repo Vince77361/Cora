@@ -3,7 +3,7 @@ import type {CoraStore} from './store';
 import {schemaStep} from './schema';
 import type {GenerationReceipt} from './generation-receipt';
 
-type Kind='chat'|'brand_profile'|'brand_memory';
+type Kind='chat'|'strategy'|'brand_profile'|'brand_memory';
 /** Adapter metadata only. Kept apart from dialogue, proposals and their revisions. */
 class WorkflowReceiptStore {
  constructor(private db:DatabaseSync){schemaStep(db,'workflow-response-receipts-v1',()=>db.exec(`CREATE TABLE IF NOT EXISTS workflow_response_receipts(
@@ -14,7 +14,9 @@ class WorkflowReceiptStore {
  record(owner:string,client:string,kind:Kind,id:string,value:GenerationReceipt|undefined,now=Date.now()){
   if(!value)return;
   // An internal caller still must name an existing scoped AI request, never a human draft.
-  const exists=kind==='chat'
+  const exists=kind==='strategy'
+   ?/^strategy-[1-9]\d*$/.test(id)&&this.db.prepare("SELECT 1 FROM strategy_calls c WHERE c.user_id=? AND c.client_id=? AND 'strategy-'||c.rowid=? AND EXISTS(SELECT 1 FROM work_items w WHERE w.user_id=c.user_id AND w.client_id=c.client_id AND w.kind='run' AND json_extract(CASE WHEN json_valid(w.data) THEN w.data ELSE '{}' END,'$.strategyRequest')=c.request_key)").get(owner,client,id)
+   :kind==='chat'
    ?this.db.prepare('SELECT 1 FROM strategy_chat_turns WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id)
    :this.db.prepare("SELECT 1 FROM brand_reviews WHERE user_id=? AND client_id=? AND id=? AND json_extract(body,'$.kind')=? AND coalesce(json_extract(body,'$.method'),'ai')='ai'").get(owner,client,id,kind==='brand_profile'?'profile':'memory');
   if(!exists)return;
