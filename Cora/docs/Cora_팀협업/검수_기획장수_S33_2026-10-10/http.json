@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "mismatch HTTP400 safe guidance",
+    "no partial candidate write",
+    "failed replay has no new provider call",
+    "valid four steps stored as four card lines",
+    "human choice and existing version contract",
+    "initial history preserved",
+    "editor handoff preserves numbered outline",
+    "cross origin denied",
+    "session required",
+    "actor mismatch denied"
+  ],
+  "passed": 10,
+  "mockProviderCalls": 2,
+  "actualAIRequestsInHTTP": 0,
+  "productionWrites": 0
+}

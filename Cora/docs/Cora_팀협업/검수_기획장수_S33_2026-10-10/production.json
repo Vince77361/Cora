@@ -1,0 +1,31 @@
+{
+  "HTTP": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    },
+    {
+      "path": "/cora-guide/service.html",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200
+    }
+  ],
+  "originalTablesUnchanged": 18,
+  "productionSyntheticWrites": 0,
+  "session": 30939
+}

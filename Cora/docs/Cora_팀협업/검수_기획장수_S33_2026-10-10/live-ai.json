@@ -1,0 +1,14 @@
+{
+  "calls": 1,
+  "success": true,
+  "state": "succeeded",
+  "format": "carousel",
+  "slideCount": 4,
+  "numberedSteps": 4,
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "cost": null,
+  "retries": 0,
+  "snsRequests": 0,
+  "posts": 0
+}

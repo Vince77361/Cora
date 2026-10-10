@@ -1,0 +1,14 @@
+{
+  "sha256": "ff1fe642d1a9b9f014a08e0ca39fa76a0918b094116a8d35c08946a30a44fa00",
+  "appSourceSHA256": "0c9c6bb78335a3c1dfe98429dd945bea403187c32a0443ec1c8b2040c2390a08",
+  "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)",
+  "files": 644,
+  "bytes": 1635484,
+  "forbiddenFiles": 0,
+  "launcherUnixExecutable": true,
+  "corruptionCheck": "passed",
+  "containsPersonalData": false,
+  "codeExtractLaunchVerified": true,
+  "dependencyInstallPackages": 122,
+  "offlineLaunchHTTPPassed": 4
+}

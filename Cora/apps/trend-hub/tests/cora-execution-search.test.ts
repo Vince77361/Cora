@@ -42,7 +42,7 @@ test('search uses historical campaign and original proposal titles rather than l
   const r=reserve(f,'historic','batch',{campaignId:f.selected.id,campaignVersion:2});
   campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:{...f.plan,title:'최신 비공개 변경'},stage:'held',decision:'검토'});
   assert.equal(executionHistory(f.s,f.u.id,f.c.id,{q:'출처'}).runs[0].id,r.id);assert.equal(executionHistory(f.s,f.u.id,f.c.id,{q:'최신 비공개 변경'}).runs.length,0);
-  const out=await proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'ideas',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>({text:JSON.stringify({plans:[{...f.plan,title:'캐러셀 Alpha%_'}]}),provider:'fixture',model:'fixture',cost:null}));
+  const out=await proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'ideas',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>({text:JSON.stringify({plans:[{...f.plan,outlineSteps:['독자 질문','확인된 사실','다음 행동'],title:'캐러셀 Alpha%_'}]}),provider:'fixture',model:'fixture',cost:null}));
   assert.ok('entries' in out);const candidate=out.entries[0];campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:candidate.id,version:1,plan:{...f.plan,title:'나중 후보 제목'},stage:'held',decision:'보류'});
   assert.equal(executionHistory(f.s,f.u.id,f.c.id,{q:'alpha%_',kind:'proposal'}).runs[0].id,out.run!.id);assert.equal(executionHistory(f.s,f.u.id,f.c.id,{q:'나중 후보 제목'}).runs.length,0);
  }finally{f.s.close();}

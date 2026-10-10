@@ -130,7 +130,7 @@ test('execution route is read-only focused scope; export DTO never grants approv
 
 test('proposal history opens initial candidates despite later decision changes; revision records exact input/result and no feedback replay',async()=>{
  const f=fixture();try{
- const proposal=await proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'ideas',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>({text:JSON.stringify({plans:[f.plan]}),provider:'fixture',model:'fixture',cost:0}));
+ const proposal=await proposeCampaign(f.s,f.u.id,f.c.id,{requestKey:'ideas',briefId:f.brief.id,count:1,sourceIds:['fact']},async()=>({text:JSON.stringify({plans:[{...f.plan,outlineSteps:['독자 질문','확인된 사실','다음 행동']}]}),provider:'fixture',model:'fixture',cost:0}));
  assert.ok('entries' in proposal);const candidate=proposal.entries[0];campaignAction(f.s,f.u.id,f.c.id,{action:'update',id:candidate.id,version:1,plan:{...f.plan,title:'바뀐 제목'},stage:'held',decision:'검토 보류'});
  const pv=executionHistory(f.s,f.u.id,f.c.id,{id:proposal.run!.id}).runs[0];assert.equal(pv.kind,'기획 후보');assert.equal(pv.proposals[0].version,1);assert.equal(pv.proposals[0].title,f.plan.title);assert.equal(pv.cost,0);
  await prepareBatch(f.s,f.u.id,f.c.id,'batch-revision',{generate:f.generate},false,{id:f.selected.id,version:2});const item=f.p.items(f.u.id,f.c.id)[0];
