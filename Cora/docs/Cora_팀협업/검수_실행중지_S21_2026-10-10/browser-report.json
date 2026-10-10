@@ -1,0 +1,17 @@
+{
+  "syntheticOnly": true,
+  "desktopWidth": 1920,
+  "passed": [
+    "owner running stop control",
+    "confirmation contains provider/cost caveat",
+    "continue waiting no stop",
+    "customer switch removes original confirmation",
+    "explicit stop persists unknown and pauses automation",
+    "final rebuilt UI removes stop/confirmation after success",
+    "late contract receipt metadata visible without content",
+    "reload preserves stopped state"
+  ],
+  "intermediateBug": "Duplicate sibling React key left stale stop DOM; fixed unique stop prefix and rebuilt/retested",
+  "finalConsoleErrors": 0,
+  "realProviderRequests": 0
+}

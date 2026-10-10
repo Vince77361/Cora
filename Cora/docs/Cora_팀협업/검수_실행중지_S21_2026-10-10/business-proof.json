@@ -1,0 +1,13 @@
+{
+  "syntheticOnly": true,
+  "localStop": "unknown/USER_STOPPED",
+  "automatic": false,
+  "clientReservations": 5,
+  "accountReservations": 5,
+  "items": 0,
+  "providerReceipt": "contract fixture only",
+  "cost": 0.03,
+  "realProviderCalls": 0,
+  "realSNS": 0,
+  "originalDBWrites": 0
+}

@@ -76,8 +76,9 @@ export async function prepareBatch(s:CoraStore,actor:string,client:string,key:st
   return {owner,profile,settings,sources,rules,memory,run,prompt,selected,briefId:brief?.id??null};
  });
  if('prior' in claim)return {run:claim.prior,reused:true};
+ let receipt:Awaited<ReturnType<PrepGenerator>>|undefined;
  try{
-  const result=await deps.generate(claim.owner,claim.prompt),v=parse(result.text);
+  const result=receipt=await deps.generate(claim.owner,claim.prompt),v=parse(result.text);
   if(!record(v)||!Array.isArray(v.candidates)||v.candidates.length!==claim.settings.count)throw new Error('AI 후보 수가 맞지 않습니다. 기존 콘텐츠를 유지합니다.');
   const candidates=v.candidates.map((x:unknown)=>{
    if(!record(x)||!Array.isArray(x.slides)||x.slides.length!==claim.settings.slideCount||!Array.isArray(x.sourceIds)||!x.sourceIds.length||new Set(x.sourceIds).size!==x.sourceIds.length||x.sourceIds.some(id=>!claim.sources.some(y=>y.id===id)))throw new Error('AI 카드 장수 또는 출처 ID가 맞지 않습니다.');
@@ -95,9 +96,9 @@ export async function prepareBatch(s:CoraStore,actor:string,client:string,key:st
    const itemIds=candidates.map(x=>{const project=save(x.draft);resultRefs.push({id:project.id,version:project.version});return p.addItem(owner,client,claim.run.id,project.id,{title:x.title,reason:x.reason,sourceIds:x.sourceIds},now());});
    p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,itemIds,resultRefs,provider:result.provider,model:result.model,cost:result.cost},now());return {run:p.run(owner,client,key),reused:false};
   });
- }catch(e){const error=e instanceof Error?e.message:'생성 실패';
+ }catch(e){const error=e instanceof Error?e.message:'생성 실패';let stopped=false;
   // Persist failure without relying on the actor's now-revoked access. No content is saved here.
-  s.withClientAccess(claim.owner,client,owner=>{const r=p.run(owner,client,key);if(r?.state==='running')p.finish(owner,r.id,'failed',error,r.data,now());if(scheduled)p.pause(owner,client,now());});throw e;
+  s.withClientAccess(claim.owner,client,owner=>{const r=p.run(owner,client,key);stopped=r?.state==='unknown'&&r.error==='USER_STOPPED';if(receipt)p.stoppedReceipt(owner,client,claim.run.id,receipt,now());if(r?.state==='running')p.finish(owner,r.id,'failed',error,r.data,now());if(scheduled)p.pause(owner,client,now());});if(stopped)throw new Error('RUN_STOPPED');throw e;
  }
 }
 /** Named target only: all other text, media/layers/IDs/design and latest project revision stay intact. */
@@ -115,8 +116,9 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   const inputSnapshot={version:1,count:null,slideCount:project.slides.length,sources:[],target,scope,note};
   const run=p.reserve(owner,client,key,'revision',{projectId:project.id,projectVersion:project.version,brandVersion:rules.version,profileVersion,memory,target,inputSnapshot},now());s.addScopedItem(owner,client,'run','부분 수정 호출 예약',{preparationRun:run.id});return {owner,project,rules,memory,profileVersion,run,prompt,briefId:brief?.id??null};
  });if('prior' in claim)return {run:claim.prior,reused:true};
+ let receipt:Awaited<ReturnType<PrepGenerator>>|undefined;
  try{
-  const result=await deps.generate(claim.owner,claim.prompt),v=parse(result.text);if(!record(v))throw new Error('AI 수정 형식이 맞지 않습니다.');
+  const result=receipt=await deps.generate(claim.owner,claim.prompt),v=parse(result.text);if(!record(v))throw new Error('AI 수정 형식이 맞지 않습니다.');
   const slides=claim.project.slides.map(x=>({...x}));let caption=claim.project.caption;
   if(target==='caption')caption=str(v.caption,5000,'캡션',0);
   else if(target==='headline')slides[0].headline=str(v.headline,80,'제목');
@@ -127,7 +129,7 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
    if((strategyModule(s).briefs(owner,client)[0]?.id??null)!==claim.briefId)throw new Error('STALE_CONTEXT');if(owner!==claim.owner||s.clients.get(owner,client)?.version!==claim.rules.version||p.profile(owner,client).version!==claim.profileVersion||p.memoryVersion(owner,client)!==claim.memory)throw new Error('STALE_CONTEXT');if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
    const project=update(claim.project.id,draft,claim.project.version);p.remember(owner,client,project.id,scope,target,note,now());p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,provider:result.provider,model:result.model,cost:result.cost,resultVersion:project.version},now());return {project,run:p.run(owner,client,key),reused:false};
   });
- }catch(e){s.withClientAccess(claim.owner,client,owner=>{const r=p.run(owner,client,key);if(r?.state==='running')p.finish(owner,r.id,'failed',e instanceof Error?e.message:'수정 실패',r.data,now());});throw e;}
+ }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{const r=p.run(owner,client,key);stopped=r?.state==='unknown'&&r.error==='USER_STOPPED';if(receipt)p.stoppedReceipt(owner,client,claim.run.id,receipt,now());if(r?.state==='running')p.finish(owner,r.id,'failed',e instanceof Error?e.message:'수정 실패',r.data,now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
 }
 export async function preparationTick(s:CoraStore,deps:PrepDeps,user?:string){if(!deps.automaticEnabled)return [];const {p}=preparationModules(s),now=deps.now??Date.now,out:{clientId:string;state:string}[]=[];for(const r of p.due(now(),user)){
  try{const profile=p.profile(r.user_id,r.client_id),result=await prepareBatch(s,r.user_id,r.client_id,`scheduled:${profile.version}:${profile.nextAt}`,deps,true);out.push({clientId:r.client_id,state:result.run?.state??'unknown'});}catch(e){const message=e instanceof Error?e.message:'실패';out.push({clientId:r.client_id,state:message});}

@@ -9,8 +9,8 @@ export const dynamic='force-dynamic';
 export const maxDuration=180;
 function fail(e:unknown,checkpoint=false) {
   const m=e instanceof Error?e.message:'기획을 처리하지 못했습니다.';
-  const labels:Record<string,string>={NOT_FOUND:'고객사 또는 기획을 찾을 수 없습니다.',CONFLICT:checkpoint?'다른 탭에서 기획 서버 사본이 바뀌었습니다. 기획 서버 사본 확인 버튼으로 최신 사본을 확인하세요. 현재 입력은 유지합니다.':'저장 버전이 바뀌었습니다. 저장본을 새로고침해 주세요.',STALE_CONTEXT:'운영 브리프 또는 브랜드 규칙이 바뀌었습니다. 최신 방향을 확정하고 새 후보를 만들어 주세요.',AI_OUTPUT_FORMAT:'AI 응답 형식이 맞지 않아 저장하지 않았습니다. 기존 기획은 유지하며 자동 재호출하지 않습니다.',CALL_LIMIT:'기획·제작의 하루 호출 한도에 도달했습니다.',BUSY:'이 고객사의 생성이 진행 중입니다.',RUN_EXPIRED:'응답 확인 기한이 지나 저장하지 않았습니다.'};
-  return json({error:labels[m]??m},m==='NOT_FOUND'?404:m==='CALL_LIMIT'?429:['CONFLICT','STALE_CONTEXT','BUSY','RUN_EXPIRED'].includes(m)?409:400);
+  const labels:Record<string,string>={NOT_FOUND:'고객사 또는 기획을 찾을 수 없습니다.',CONFLICT:checkpoint?'다른 탭에서 기획 서버 사본이 바뀌었습니다. 기획 서버 사본 확인 버튼으로 최신 사본을 확인하세요. 현재 입력은 유지합니다.':'저장 버전이 바뀌었습니다. 저장본을 새로고침해 주세요.',STALE_CONTEXT:'운영 브리프 또는 브랜드 규칙이 바뀌었습니다. 최신 방향을 확정하고 새 후보를 만들어 주세요.',AI_OUTPUT_FORMAT:'AI 응답 형식이 맞지 않아 저장하지 않았습니다. 기존 기획은 유지하며 자동 재호출하지 않습니다.',CALL_LIMIT:'기획·제작의 하루 호출 한도에 도달했습니다.',BUSY:'이 고객사의 생성이 진행 중입니다.',RUN_STOPPED:'소유자가 결과 반영을 중지했습니다. 늦은 응답은 적용하지 않습니다. 공급사 처리·과금은 실행 기록에서 별도로 확인하세요.',RUN_EXPIRED:'응답 확인 기한이 지나 저장하지 않았습니다.'};
+  return json({error:labels[m]??m},m==='NOT_FOUND'?404:m==='CALL_LIMIT'?429:['CONFLICT','STALE_CONTEXT','BUSY','RUN_EXPIRED','RUN_STOPPED'].includes(m)?409:400);
 }
 export function GET(req:NextRequest) {
   const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "/workspace",
+    "status": 200
+  },
+  {
+    "path": "/prepare",
+    "status": 200
+  }
+]

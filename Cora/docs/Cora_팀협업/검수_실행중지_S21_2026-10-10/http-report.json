@@ -1,0 +1,20 @@
+{
+  "passed": [
+    "No session denied",
+    "Cross origin denied",
+    "Stale actor denied",
+    "Foreign owner denied",
+    "Shared editor cannot stop",
+    "Wrong customer denied",
+    "Explicit confirmation required",
+    "Focused mode rejects replay action",
+    "Finished result preserved",
+    "Owner records uncertain local stop",
+    "Duplicate stop idempotent",
+    "History preserves quota and distinguishes unknown cost",
+    "Editor read has no stop permission or raw errors"
+  ],
+  "syntheticOnly": true,
+  "externalRequests": 0,
+  "providerRequests": 0
+}
