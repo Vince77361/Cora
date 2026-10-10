@@ -33,9 +33,27 @@ export function manualBrandMemory(s:CoraStore,actor:string,client:string,input:R
   const source:ReviewSource={id:'chat:'+turn.id,title:'사용자가 직접 선택한 컨셉 대화',text:turn.message,url:'',kind:'human_dialogue'};
   const result=validateBrandReview({summary:'사용자가 대화 원문과 기억할 규칙을 직접 작성했습니다. 선택 반영 전에는 브랜드가 바뀌지 않습니다.',questions:[],changes:[{field:input.field,value:input.value,reason:'사용자가 직접 정리한 후보입니다. 기존에 유지할 규칙을 포함했는지 검토하세요. 선택하면 해당 필드의 전체 값을 대체합니다.',basis:'suggestion',citations:[{sourceId:source.id,quote:input.quote}]}]},[source],'memory');
   const old=m.byKey(owner,client,input.requestKey as string);
-  if(old){if(old.method!=='human'||old.sources[0]?.id!==source.id||JSON.stringify(old.result)!==JSON.stringify(result))throw new Error('CONFLICT');return {review:old,replayed:true};}
+  if(old){if(old.method!=='human'||old.kind!=='memory'||old.sources[0]?.id!==source.id||JSON.stringify(old.result)!==JSON.stringify(result))throw new Error('CONFLICT');return {review:old,replayed:true};}
   if(p.version!==input.version||c.version!==input.brandVersion)throw new Error('CONFLICT');
   const t=m.start(owner,client,{requestKey:input.requestKey as string,kind:'memory',method:'human',profileVersion:p.version,brandVersion:c.version,sources:[source]});
+  return {review:m.update(owner,client,{...t,status:'succeeded',result}),replayed:false};
+ });
+}
+/** A human can draft a profile from selected saved knowledge without a provider call. */
+export function manualBrandProfile(s:CoraStore,actor:string,client:string,input:Record<string,unknown>){
+ const m=brandReviewModule(s),strategy=strategyModule(s);
+ if(typeof input.requestKey!=='string'||!input.requestKey||input.requestKey.length>90)throw new Error('실행 ID를 확인해 주세요.');
+ return s.withClientAccess(actor,client,owner=>{
+  if(owner!==actor)throw new Error('소유자만 자료에서 브랜드 후보를 정리할 수 있습니다.');
+  const p=strategy.profile(owner,client),c=s.clients.get(owner,client)!;
+  const item=p.draft.knowledge.find(x=>x.enabled&&x.id===input.sourceId);
+  if(!item)throw new Error('저장하고 선택한 브랜드 자료의 원문을 선택해 주세요.');
+  const source:ReviewSource={id:item.id,title:item.title,text:item.text,url:item.url,kind:'knowledge'};
+  const result=validateBrandReview({summary:'사용자가 저장된 자료 원문과 브랜드 후보를 직접 작성했습니다. 저장만으로 규칙은 바뀌지 않습니다.',questions:[],changes:[{field:input.field,value:input.value,reason:'사용자가 원문을 인용해 직접 정리한 후보입니다. 내용의 사실성·브랜드 적합성을 검토하고 유지할 기존 규칙을 포함하세요. 선택하면 해당 필드 전체를 대체합니다.',basis:'source',citations:[{sourceId:source.id,quote:input.quote}]}]},[source],'profile');
+  const old=m.byKey(owner,client,input.requestKey as string);
+  if(old){if(old.method!=='human'||old.kind!=='profile'||old.sources[0]?.id!==source.id||JSON.stringify(old.result)!==JSON.stringify(result))throw new Error('CONFLICT');return {review:old,replayed:true};}
+  if(p.version!==input.version||c.version!==input.brandVersion)throw new Error('CONFLICT');
+  const t=m.start(owner,client,{requestKey:input.requestKey as string,kind:'profile',method:'human',profileVersion:p.version,brandVersion:c.version,sources:[source]});
   return {review:m.update(owner,client,{...t,status:'succeeded',result}),replayed:false};
  });
 }
