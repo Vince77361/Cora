@@ -14,26 +14,36 @@ export function executionStatus(r:Pick<PreparationRun,'state'|'error'>){
  const guide=r.error==='AI_OUTPUT_FORMAT'?'AI 응답 형식이 맞지 않아 저장하지 않았습니다.':r.error==='STALE_CONTEXT'?'실행 중 기획·브리프·브랜드 또는 설정이 바뀌어 응답을 적용하지 않았습니다.':r.error==='RUN_EXPIRED'?'응답 확인 기한이 지나 결과를 적용하지 않았습니다.':r.error==='BACKLOG_LIMIT'?'결과함 한도로 결과를 저장하지 않았습니다.':'생성 또는 저장이 완료되지 않았습니다.';
  return {label:'실패',next:guide+' 기존 입력과 결과는 유지합니다. 원래 기획과 실행 범위를 확인한 뒤 필요한 수정·새 요청을 직접 결정하세요. 자동 재시도하지 않습니다.'};
 }
-export function executionHistory(s:CoraStore,actor:string,client:string,input:{before?:string;state?:string;id?:string}={},now=Date.now()){
+export function executionHistory(s:CoraStore,actor:string,client:string,input:{before?:string;state?:string;id?:string;kind?:string;q?:string}={},now=Date.now()){
  let before:number|undefined;
  if(input.before!==undefined){before=Number(input.before);if(!/^[1-9]\d*$/.test(input.before)||!Number.isSafeInteger(before))throw new Error('이전 기록 위치를 확인해 주세요.');}
  if(input.state!==undefined&&!states.includes(input.state as typeof states[number]))throw new Error('실행 상태를 확인해 주세요.');
  if(input.id!==undefined&&!identifier(input.id))throw new Error('실행 기록을 확인해 주세요.');
+ if(input.kind!==undefined&&!['proposal','batch','revision'].includes(input.kind))throw new Error('실행 종류를 확인해 주세요.');
+ if(input.q!==undefined&&(typeof input.q!=='string'||input.q.length>120))throw new Error('검색어는 120자 이내로 입력하세요.');
+ const q=(input.q??'').trim(),kind=input.kind as 'proposal'|'batch'|'revision'|undefined;
+ if(input.id&&(input.before!==undefined||input.state!==undefined||input.kind!==undefined||q))throw new Error('단일 실행 조회와 검색 조건은 함께 사용할 수 없습니다.');
  const {p}=preparationModules(s),campaign=campaignModule(s);
  return s.withClientAccess(actor,client,owner=>{
   p.expire(owner,client,now);
-  const page=input.id?{runs:[p.runById(owner,client,input.id)],next:null}:p.history(owner,client,before,input.state);
-  if(page.runs.some(r=>!r))throw new Error('NOT_FOUND');
-  const runs=page.runs.map(r0=>{
-   const r=r0!,campaignId=identifier(r.data.campaignId),campaignVersion=numeric(r.data.campaignVersion);
+  const describe=(r:PreparationRun)=>{
+   const campaignId=identifier(r.data.campaignId),campaignVersion=numeric(r.data.campaignVersion);
    const selected=campaignId&&campaignVersion&&campaign.get(owner,client,campaignId)?campaign.history(owner,client,campaignId).find(v=>v.version===campaignVersion):null;
    const projectIds=r.kind==='revision'?[identifier(r.data.projectId)].filter((id):id is string=>id!==null):p.runItems(owner,client,r.id);
    const results=projectIds.map(id=>s.get(owner,id)).filter(v=>v&&v.clientId===client).map(v=>({id:v!.id,version:v!.version,title:v!.idea}));
    const planIds=Array.isArray(r.data.planIds)?r.data.planIds.filter((id):id is string=>!!identifier(id)):[];
    const proposals=planIds.map(id=>campaign.get(owner,client,id)).filter(v=>v!==null).map(v=>({id:v!.id,version:1,title:campaign.history(owner,client,v!.id).find(x=>x.version===1)?.plan.title??'저장한 기획'}));
    return {id:r.id,canStop:actor===owner&&r.state==='running',stopped:r.state==='unknown'&&r.error==='USER_STOPPED',receiptAt:typeof r.data.stoppedReceiptAt==='string'?r.data.stoppedReceiptAt:null,kind:r.data.campaignProposal===true?'기획 후보':r.kind==='revision'?'부분 수정':'카드·캡션 제작',state:r.state,createdAt:r.createdAt,finishedAt:r.finishedAt,status:executionStatus(r),brandVersion:numeric(r.data.brandVersion),profileVersion:Number.isSafeInteger(r.data.profileVersion)?Number(r.data.profileVersion):null,briefId:identifier(r.data.strategyBriefId??r.data.briefId),campaign:selected?{id:selected.id,version:selected.version,title:selected.plan.title}:null,results,proposals,resultVersion:numeric(r.data.resultVersion),inputProjectVersion:numeric(r.data.projectVersion),provider:typeof r.data.provider==='string'?r.data.provider.slice(0,80):null,model:typeof r.data.model==='string'?r.data.model.slice(0,120):null,cost:typeof r.data.cost==='number'&&Number.isFinite(r.data.cost)&&r.data.cost>=0?r.data.cost:null};
-  });
-  return {runs,next:page.next,operations:operationSnapshot(s,p,owner,client,now),notice:'기획 후보·카드/캡션 제작·부분 수정 기록입니다. 공개 게시 승인이나 성공을 뜻하지 않습니다. 비용 누락은 무료가 아니며 재시도하지 않습니다.'};
+  };
+  const visible=new Map<string,ReturnType<typeof describe>>();
+  const page=input.id?{runs:[p.runById(owner,client,input.id)],next:null}:p.history(owner,client,before,input.state,{kind,...(q?{matches:(run:PreparationRun)=>{
+   const v=describe(run);
+   const match=[v.id,v.campaign?.title??'',...v.proposals.map(p=>p.title),...v.results.map(p=>p.title)].some(text=>text.toLowerCase().includes(q.toLowerCase()));
+   if(match)visible.set(run.id,v);return match;
+  }}:{})});
+  if(page.runs.some(r=>!r))throw new Error('NOT_FOUND');
+  const runs=page.runs.map(r=>visible.get(r!.id)??describe(r!));
+  return {runs,next:page.next,filters:{q,kind:kind??'',state:input.state??''},searchNotice:'실행 ID·실행 당시 기획 제목·처음 저장한 기획 후보 제목·현재 고객사의 콘텐츠 제목을 검색합니다. 원문 자료·프롬프트·오류 원문은 검색하지 않습니다.',operations:operationSnapshot(s,p,owner,client,now),notice:'기획 후보·카드/캡션 제작·부분 수정 기록입니다. 공개 게시 승인이나 성공을 뜻하지 않습니다. 비용 누락은 무료가 아니며 재시도하지 않습니다.'};
  });
 }
 export type ExecutionHistory=ReturnType<typeof executionHistory>;

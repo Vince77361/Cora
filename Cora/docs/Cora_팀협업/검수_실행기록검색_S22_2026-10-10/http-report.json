@@ -1,0 +1,19 @@
+{
+  "passed": [
+    "No session",
+    "Stale actor",
+    "Foreign user",
+    "Combined first page",
+    "Older filtered page",
+    "Proposal kind",
+    "Revision current title",
+    "No hidden search oracle",
+    "Invalid queries",
+    "Export matches filters",
+    "Scoped shared editor",
+    "Second customer isolated"
+  ],
+  "syntheticOnly": true,
+  "externalRequests": 0,
+  "providerRequests": 0
+}

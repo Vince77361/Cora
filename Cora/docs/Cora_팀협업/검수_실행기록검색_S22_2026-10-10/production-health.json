@@ -1,0 +1,10 @@
+{
+  "port": 3210,
+  "status": {
+    "/workspace": 200,
+    "/prepare": 200
+  },
+  "scheduler": false,
+  "publicTunnel": false,
+  "externalRequests": 0
+}

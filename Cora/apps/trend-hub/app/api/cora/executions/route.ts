@@ -11,10 +11,10 @@ export function GET(req:NextRequest){
  try{
   const params=req.nextUrl.searchParams;
   const detailed=params.get('detail')==='1';
-  const v=detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined});
+  const v=detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined,kind:params.get('kind')??undefined,q:params.get('q')??undefined});
   if(params.get('download')==='1')return new NextResponse(JSON.stringify({format:detailed?'cora-execution-detail-v1':'cora-production-executions-v1',...v},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-executions.json"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   return json(v);
- }catch(e){const m=e instanceof Error?e.message:'';return json({error:m==='NOT_FOUND'?'고객사 또는 실행을 찾을 수 없습니다.':'실행 상태와 이전 기록 위치를 확인해 주세요.'},m==='NOT_FOUND'?404:400);}
+ }catch(e){const m=e instanceof Error?e.message:'';return json({error:m==='NOT_FOUND'?'고객사 또는 실행을 찾을 수 없습니다.':'검색 조건·실행 상태·이전 기록 위치를 확인해 주세요.'},m==='NOT_FOUND'?404:400);}
 }
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);

@@ -22,9 +22,18 @@ export class PreparationStore {
  runs(owner:string,client:string):PreparationRun[]{return this.db.prepare('SELECT * FROM preparation_runs WHERE user_id=? AND client_id=? ORDER BY rowid DESC LIMIT 50').all(owner,client).map(r=>this.runRow(r as Record<string,unknown>));}
  private runRow(r:Record<string,unknown>):PreparationRun{return {id:String(r.id),clientId:String(r.client_id),key:String(r.request_key),kind:r.kind as 'batch'|'revision',state:String(r.state),data:JSON.parse(String(r.body)),error:String(r.error),createdAt:String(r.created),finishedAt:r.finished?String(r.finished):null};}
  run(owner:string,client:string,key:string){const r=this.db.prepare('SELECT * FROM preparation_runs WHERE user_id=? AND client_id=? AND request_key=?').get(owner,client,key) as Record<string,unknown>|undefined;return r?this.runRow(r):null;}
- history(owner:string,client:string,before?:number,state?:string){
-  const rows=this.db.prepare('SELECT rowid cursor,* FROM preparation_runs WHERE user_id=? AND client_id=?'+(before?' AND rowid<?':'')+(state?' AND state=?':'')+' ORDER BY rowid DESC LIMIT 21').all(owner,client,...(before?[before]:[]),...(state?[state]:[])) as Record<string,unknown>[];
-  return {runs:rows.slice(0,20).map(r=>this.runRow(r)),next:rows.length>20?String(rows[19].cursor):null};
+ history(owner:string,client:string,before?:number,state?:string,filters:{kind?:'proposal'|'batch'|'revision';matches?:(run:PreparationRun)=>boolean}={}){
+  // Filter before the visible page limit. Scan scoped chunks so old matches are
+  // reachable without searching raw body/error/request keys or other clients.
+  const found:{run:PreparationRun;cursor:string}[]=[];let cursor=before;
+  const kind=filters.kind==='proposal'?" AND kind='batch' AND json_type(body,'$.campaignProposal')='true'":filters.kind==='batch'?" AND kind='batch' AND coalesce(json_type(body,'$.campaignProposal'),'null')!='true'":filters.kind==='revision'?" AND kind='revision'":'';
+  while(found.length<21){
+   const rows=this.db.prepare('SELECT rowid cursor,* FROM preparation_runs WHERE user_id=? AND client_id=?'+(cursor?' AND rowid<?':'')+(state?' AND state=?':'')+kind+' ORDER BY rowid DESC LIMIT 100').all(owner,client,...(cursor?[cursor]:[]),...(state?[state]:[])) as Record<string,unknown>[];
+   for(const row of rows){const run=this.runRow(row);if(!filters.matches||filters.matches(run))found.push({run,cursor:String(row.cursor)});if(found.length===21)break;}
+   if(found.length===21||rows.length<100)break;
+   cursor=Number(rows[rows.length-1].cursor);
+  }
+  return {runs:found.slice(0,20).map(v=>v.run),next:found.length>20?found[19].cursor:null};
  }
  runById(owner:string,client:string,id:string){const r=this.db.prepare('SELECT * FROM preparation_runs WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id) as Record<string,unknown>|undefined;return r?this.runRow(r):null;}
  runItems(owner:string,client:string,id:string){return (this.db.prepare('SELECT project_id FROM preparation_items WHERE user_id=? AND client_id=? AND run_id=? ORDER BY rowid LIMIT 100').all(owner,client,id) as {project_id:string|null}[]).map(r=>r.project_id).filter((v):v is string=>v!==null);}
