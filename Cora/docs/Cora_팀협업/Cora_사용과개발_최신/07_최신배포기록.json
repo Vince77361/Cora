@@ -50,13 +50,10 @@
   },
   "deliveryStatus": "Product code push succeeded; delivery metadata is committed separately",
   "driveByteComparison": {
-    "scope": "All team/shared-work documents changed for this handoff; historical captures and student submissions preserved",
-    "localFilesCompared": 48,
-    "filesUpdated": 38,
+    "stage": "S33",
+    "localFilesCompared": 17,
     "mismatches": 0,
-    "orderedSourceManifestSHA256": "3a225230e5445a9d91f65a47e599a7a17b0fccad4be7dc6c1d68d63f31088b01",
-    "includesReleaseJSON": false,
-    "note": "07 JSON compared directly after writing. Receiver/cloud sync is separate."
+    "receiverCloudSync": "not independently verified"
   },
   "previousHandoff": {
     "stage": "S32",
