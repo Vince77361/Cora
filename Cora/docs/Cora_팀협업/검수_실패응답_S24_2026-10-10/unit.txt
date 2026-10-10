@@ -1,0 +1,16 @@
+✔ batch response format failure keeps provider receipt and repeated request never invokes again (71.279083ms)
+✔ proposal response rejected before save keeps zero cost as reported zero, not missing (64.87175ms)
+✔ failed partial revision records receipt without modifying content, approval or brand memory (64.326375ms)
+✔ valid response rejected by current settings records receipt while preserving existing brand and results (62.776ms)
+✔ expired request preserves original unknown state and finish time, keeps late receipt once and never applies response (62.5305ms)
+✔ provider exception without returned receipt leaves charge unknown and never stores private error in visible history (64.193375ms)
+✔ receipt completion is scoped, bounded and ignores successful or previously failed records (61.59775ms)
+✔ failed receipt survives disk restart with no new call or customer data overwrite (71.928875ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 777.621

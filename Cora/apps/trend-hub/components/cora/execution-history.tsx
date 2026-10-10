@@ -22,6 +22,7 @@ export function ExecutionHistory({actorId,clientId}:{actorId:string;clientId:str
  {r.followupOf&&<p>이전 실패 실행 {r.followupOf}에서 별도로 요청한 묶음입니다. 이전 결과·승인을 대체하지 않습니다.</p>}
  {r.provider&&<p>공급사 {r.provider} · 모델 {r.model??'미기록'}</p>}<p>공급사 기록 비용: {r.cost===null?'확인되지 않음':r.cost+' (통화·최종 정산 별도 확인)'}</p>
  {r.receiptAt&&<p>중지 후 공급사 응답 도착: {r.receiptAt} · 결과 본문은 저장·적용하지 않았습니다. 비용 숫자는 최종 청구·환불 확인이 아닙니다.</p>}
+ {r.responseReceiptAt&&!r.receiptAt&&<p>공급사 응답 확인: {r.responseReceiptAt} · 생성 결과는 적용하지 않았습니다. 응답의 비용 정보만 보존하며 최종 청구·환불 확인은 별도입니다.</p>}
  {r.canStop&&<ExecutionStop key={'stop:'+actorId+':'+clientId+':'+r.id} actorId={actorId} clientId={clientId} runId={r.id} onStopped={()=>void refresh()}/>}
  {r.campaign&&<p><a href={planLink(r.campaign.id,r.campaign.version)}>실행 당시 기획 v{r.campaign.version} · {r.campaign.title} 열기 →</a></p>}
  {r.proposals.map(p=><p key={p.id}><a href={planLink(p.id,p.version)}>기획 후보 v{p.version} · {p.title} 열기 →</a></p>)}

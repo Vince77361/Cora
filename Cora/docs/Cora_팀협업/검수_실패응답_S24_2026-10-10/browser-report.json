@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "실패 비용·응답 시각·청구 안내·원문 비노출",
+      "passed": true
+    },
+    {
+      "name": "불명 상태와 늦은 응답 표시",
+      "passed": true
+    },
+    {
+      "name": "새로고침 뒤 기록 내용 유지",
+      "passed": true
+    },
+    {
+      "name": "고객사 전환 기록 격리",
+      "passed": true
+    },
+    {
+      "name": "고객사 복귀 후 실패 비용 재조회",
+      "passed": true
+    },
+    {
+      "name": "콘솔 오류·경고 없음",
+      "passed": true
+    }
+  ],
+  "consoleErrors": 0,
+  "viewport": "1920 desktop",
+  "synthetic": true,
+  "liveAi": 0
+}

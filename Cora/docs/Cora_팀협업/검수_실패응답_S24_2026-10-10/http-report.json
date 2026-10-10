@@ -1,0 +1,92 @@
+{
+  "checks": [
+    {
+      "name": "failed receipt readable",
+      "passed": true
+    },
+    {
+      "name": "reported cost retained",
+      "passed": true
+    },
+    {
+      "name": "response marker present",
+      "passed": true
+    },
+    {
+      "name": "stopped marker not invented",
+      "passed": true
+    },
+    {
+      "name": "state remains failed",
+      "passed": true
+    },
+    {
+      "name": "private raw excluded",
+      "passed": true
+    },
+    {
+      "name": "no-store",
+      "passed": true
+    },
+    {
+      "name": "late response stays unknown",
+      "passed": true
+    },
+    {
+      "name": "unknown reported cost stays null",
+      "passed": true
+    },
+    {
+      "name": "late response visible",
+      "passed": true
+    },
+    {
+      "name": "no returned receipt marker",
+      "passed": true
+    },
+    {
+      "name": "missing is not zero",
+      "passed": true
+    },
+    {
+      "name": "unauthenticated rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong actor rejected",
+      "passed": true
+    },
+    {
+      "name": "foreign owner rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong customer rejected",
+      "passed": true
+    },
+    {
+      "name": "authorized editor can inspect receipt",
+      "passed": true
+    },
+    {
+      "name": "export metadata retained",
+      "passed": true
+    },
+    {
+      "name": "export is authenticated JSON",
+      "passed": true
+    },
+    {
+      "name": "response cost is not invoice claim",
+      "passed": true
+    },
+    {
+      "name": "scoped GET preserved stored rows",
+      "passed": true
+    }
+  ],
+  "passed": 21,
+  "liveAi": 0,
+  "sns": 0,
+  "newProviderCalls": 0
+}

@@ -1,0 +1,135 @@
+외부 연결 설정 7개를 읽었습니다(값은 표시하지 않음).
+
+Cora: http://127.0.0.1:3210/workspace
+이 컴퓨터에서만 열리는 개발용 작업실입니다.
+
+   ▲ Next.js 15.5.26
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.5s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/16) ...
+   Generating static pages (4/16)
+   Generating static pages (8/16)
+   Generating static pages (12/16)
+ ✓ Generating static pages (16/16)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                   Size  First Load JS
+┌ ƒ /                                        168 B         106 kB
+├ ○ /_not-found                              998 B         104 kB
+├ ○ /api-docs                                329 B         103 kB
+├ ƒ /api/archive                             329 B         103 kB
+├ ƒ /api/attach                              329 B         103 kB
+├ ƒ /api/brief                               329 B         103 kB
+├ ƒ /api/cora/account                        329 B         103 kB
+├ ƒ /api/cora/ad-creative                    329 B         103 kB
+├ ƒ /api/cora/apikeys                        329 B         103 kB
+├ ƒ /api/cora/billing                        329 B         103 kB
+├ ƒ /api/cora/brands                         329 B         103 kB
+├ ƒ /api/cora/campaign                       329 B         103 kB
+├ ƒ /api/cora/client-accounts                329 B         103 kB
+├ ƒ /api/cora/clients                        329 B         103 kB
+├ ƒ /api/cora/connect/instagram              329 B         103 kB
+├ ƒ /api/cora/connect/instagram/callback     329 B         103 kB
+├ ƒ /api/cora/contact                        329 B         103 kB
+├ ƒ /api/cora/content-list                   329 B         103 kB
+├ ƒ /api/cora/executions                     329 B         103 kB
+├ ƒ /api/cora/export-svg                     329 B         103 kB
+├ ƒ /api/cora/generate                       329 B         103 kB
+├ ƒ /api/cora/ideas                          329 B         103 kB
+├ ƒ /api/cora/import                         329 B         103 kB
+├ ƒ /api/cora/integrations                   329 B         103 kB
+├ ƒ /api/cora/library                        329 B         103 kB
+├ ƒ /api/cora/linkpage                       329 B         103 kB
+├ ƒ /api/cora/loop                           329 B         103 kB
+├ ƒ /api/cora/ops-analytics                  329 B         103 kB
+├ ƒ /api/cora/ops-calendar                   329 B         103 kB
+├ ƒ /api/cora/ops-insights                   329 B         103 kB
+├ ƒ /api/cora/ops-recipes                    329 B         103 kB
+├ ƒ /api/cora/ops-report                     329 B         103 kB
+├ ƒ /api/cora/ops-threads                    329 B         103 kB
+├ ƒ /api/cora/platform-design                329 B         103 kB
+├ ƒ /api/cora/platform-knowledge             329 B         103 kB
+├ ƒ /api/cora/platform-reference             329 B         103 kB
+├ ƒ /api/cora/platform-referral              329 B         103 kB
+├ ƒ /api/cora/platform-script                329 B         103 kB
+├ ƒ /api/cora/platform-style                 329 B         103 kB
+├ ƒ /api/cora/preparation                    329 B         103 kB
+├ ƒ /api/cora/projects                       329 B         103 kB
+├ ƒ /api/cora/projects/[id]                  329 B         103 kB
+├ ƒ /api/cora/publications                   329 B         103 kB
+├ ƒ /api/cora/publications/simulation        329 B         103 kB
+├ ƒ /api/cora/recovery                       329 B         103 kB
+├ ƒ /api/cora/results                        329 B         103 kB
+├ ƒ /api/cora/reviews                        329 B         103 kB
+├ ƒ /api/cora/revisions                      329 B         103 kB
+├ ƒ /api/cora/scheduler                      329 B         103 kB
+├ ƒ /api/cora/session                        329 B         103 kB
+├ ƒ /api/cora/settings                       329 B         103 kB
+├ ƒ /api/cora/strategy                       329 B         103 kB
+├ ƒ /api/cora/team                           329 B         103 kB
+├ ƒ /api/cora/video                          329 B         103 kB
+├ ƒ /api/cora/video-audio                    329 B         103 kB
+├ ƒ /api/cora/video-audio/[id]               329 B         103 kB
+├ ƒ /api/cora/video-clips                    329 B         103 kB
+├ ƒ /api/cora/video-clips/[id]               329 B         103 kB
+├ ƒ /api/cora/video-motion                   329 B         103 kB
+├ ƒ /api/cora/video-narration                329 B         103 kB
+├ ƒ /api/cora/video-shorts                   329 B         103 kB
+├ ƒ /api/cora/video-sources                  329 B         103 kB
+├ ƒ /api/cora/video-sources/[id]             329 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/chunk       329 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/complete    329 B         103 kB
+├ ƒ /api/cora/video-sources/[id]/srt         329 B         103 kB
+├ ƒ /api/cora/video-templates                329 B         103 kB
+├ ƒ /api/cora/video-templates/[id]           329 B         103 kB
+├ ƒ /api/cora/video-templates/[id]/apply     329 B         103 kB
+├ ƒ /api/cora/video/[id]                     329 B         103 kB
+├ ƒ /api/cora/weekly                         329 B         103 kB
+├ ƒ /api/cora/workbench                      329 B         103 kB
+├ ƒ /api/cron/discover                       329 B         103 kB
+├ ƒ /api/cron/track                          329 B         103 kB
+├ ƒ /api/discover                            329 B         103 kB
+├ ƒ /api/produce                             329 B         103 kB
+├ ƒ /api/renormalize                         329 B         103 kB
+├ ƒ /api/review                              329 B         103 kB
+├ ƒ /api/schedule                            329 B         103 kB
+├ ƒ /api/tracking                            329 B         103 kB
+├ ƒ /api/v1/platform-assets                  329 B         103 kB
+├ ƒ /api/v1/platform-project                 329 B         103 kB
+├ ƒ /api/v1/projects                         329 B         103 kB
+├ ƒ /candidates/[id]                       12.2 kB         118 kB
+├ ƒ /characters                              128 B         111 kB
+├ ƒ /explore                                 128 B         111 kB
+├ ƒ /grammars                              5.16 kB         111 kB
+├ ƒ /grammars/[id]                           168 B         106 kB
+├ ○ /help                                    164 B         107 kB
+├ ƒ /issues                                  126 B         111 kB
+├ ƒ /l/[slug]                                329 B         103 kB
+├ ƒ /l/[slug]/click                          329 B         103 kB
+├ ƒ /library                               1.57 kB         108 kB
+├ ƒ /memes                                   128 B         111 kB
+├ ○ /prepare                               16.6 kB         128 kB
+├ ƒ /runs                                  1.08 kB         107 kB
+├ ƒ /settings                              2.79 kB         109 kB
+├ ƒ /settings/tracking                     2.75 kB         109 kB
+├ ƒ /studio                                  72 kB         187 kB
+└ ○ /workspace                             38.2 kB         141 kB
++ First Load JS shared by all               103 kB
+  ├ chunks/1255-0f12d1d68e0b5948.js        46.4 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js    54.2 kB
+  └ other shared chunks (total)            1.94 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+   ▲ Next.js 15.5.26
+   - Local:        http://127.0.0.1:3210
+   - Network:      http://127.0.0.1:3210
+
+ ✓ Starting...
+ ✓ Ready in 162ms

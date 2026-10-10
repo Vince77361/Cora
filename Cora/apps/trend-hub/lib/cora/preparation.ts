@@ -7,6 +7,9 @@ export interface Profile {clientId:string;version:number;settings:ProductionSett
 export interface PreparationRun {id:string;clientId:string;key:string;kind:'batch'|'revision';state:string;createdAt:string;finishedAt:string|null;error:string;data:Record<string,unknown>}
 export interface PreparationItem {id:string;clientId:string;runId:string;projectId:string|null;version:number;status:CandidateStatus;title:string;reason:string;sourceIds:string[];organization:ResultOrganization;createdAt:string}
 export interface Memory {id:string;projectId:string|null;scope:'content'|'brand';target:string;note:string;active:boolean;createdAt:string}
+type ResponseReceipt={provider:string;model:string;cost:number|null};
+/** An adapter response, not a settled invoice. Never retain generated text. */
+function responseReceipt(result:ResponseReceipt,now:number){return {provider:typeof result.provider==='string'?result.provider.slice(0,80):null,model:typeof result.model==='string'?result.model.slice(0,120):null,cost:typeof result.cost==='number'&&Number.isFinite(result.cost)&&result.cost>=0?result.cost:null,responseReceiptAt:new Date(now).toISOString()};}
 /** Methods run under CoraStore.withClientAccess. No constructor or transaction may run inside that callback. */
 export class PreparationStore {
  constructor(private db:DatabaseSync){schemaStep(db,'preparation-v1',()=>db.exec(`
@@ -44,6 +47,17 @@ export class PreparationStore {
   const run=this.runById(owner,client,id);if(run?.state!=='unknown'||run.error!=='USER_STOPPED'||run.data.stoppedReceiptAt)return;
   const data={...run.data,provider:typeof result.provider==='string'?result.provider.slice(0,80):null,model:typeof result.model==='string'?result.model.slice(0,120):null,cost:typeof result.cost==='number'&&Number.isFinite(result.cost)&&result.cost>=0?result.cost:null,stoppedReceiptAt:new Date(now).toISOString()};
   this.db.prepare("UPDATE preparation_runs SET body=? WHERE user_id=? AND client_id=? AND id=? AND state='unknown' AND error='USER_STOPPED'").run(JSON.stringify(data),owner,client,id);
+ }
+ /** Called by the scoped completion handler. A failed save can still have incurred a provider charge. */
+ failWithReceipt(owner:string,client:string,id:string,error:string,result:ResponseReceipt|undefined,now:number){
+  const run=this.runById(owner,client,id);if(!run)return false;
+  const stopped=run.state==='unknown'&&run.error==='USER_STOPPED';
+  if(run.state==='running')this.finish(owner,id,'failed',error,{...run.data,...(result?responseReceipt(result,now):{})},now);
+  else if(run.state==='unknown'&&result&&!run.data.responseReceiptAt&&!run.data.stoppedReceiptAt){
+   const data={...run.data,...responseReceipt(result,now),...(stopped?{stoppedReceiptAt:new Date(now).toISOString()}:{})};
+   this.db.prepare("UPDATE preparation_runs SET body=? WHERE user_id=? AND client_id=? AND id=? AND state='unknown'").run(JSON.stringify(data),owner,client,id);
+  }
+  return stopped;
  }
  items(owner:string,client:string):PreparationItem[]{return this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? ORDER BY (SELECT rowid FROM preparation_runs r WHERE r.id=preparation_items.run_id) DESC,rowid ASC LIMIT 300').all(owner,client).map(row=>{const r=row as Record<string,unknown>;return {...JSON.parse(String(r.body)),organization:storedOrganization(JSON.parse(String(r.body)).organization),id:String(r.id),runId:String(r.run_id),clientId:client,projectId:r.project_id?String(r.project_id):null,version:Number(r.version),status:r.status as CandidateStatus,createdAt:String(r.created)};});}
  item(owner:string,client:string,id:string):PreparationItem|null{const row=this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id) as Record<string,unknown>|undefined;if(!row)return null;return {...JSON.parse(String(row.body)),organization:storedOrganization(JSON.parse(String(row.body)).organization),id:String(row.id),runId:String(row.run_id),clientId:client,projectId:row.project_id?String(row.project_id):null,version:Number(row.version),status:row.status as CandidateStatus,createdAt:String(row.created)};}

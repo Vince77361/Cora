@@ -1,0 +1,10 @@
+{
+  "status": {
+    "/workspace": 200,
+    "/prepare": 200
+  },
+  "port": 3210,
+  "scheduler": 0,
+  "liveAI": 0,
+  "SNS": 0
+}
