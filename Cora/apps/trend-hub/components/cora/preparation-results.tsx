@@ -5,10 +5,12 @@ import {ResultOrganizationEditor} from './result-organization-editor';
 import type {ResultOrganization} from '@/lib/cora/result-organization';
 import {PreparationPreview} from './preparation-preview';
 import {useDraftRecovery,RecoveryPanel} from './draft-recovery';
+import {classificationBackup,parseClassificationBackup,saveClassification} from '@/lib/cora/classification-backup';
 import type {ClassificationRecovery} from '@/lib/cora/recovery-model';
 type Item=Results['items'][number];
 const labels:Record<string,string>={pending:'새 후보',selected:'선택',held:'보류',excluded:'제외',archived:'보관 완료'};
 export function PreparationResults({actorId,clientId,brandName,busy,dirty,selected,refreshKey,onChoose,onDecide,onClassify,onEditingChange}:{actorId:string;clientId:string;brandName:string;busy:boolean;dirty:boolean;selected:string;refreshKey:string;onChoose:(item:Item)=>void;onDecide:(item:Item,status:string)=>void;onClassify:(item:Item,organization:ResultOrganization)=>Promise<void>;onEditingChange:(open:boolean)=>void}){
+ const [backupText,setBackupText]=useState('');
  const [organizing,setOrganizing]=useState<Item|null>(null),[folder,setFolder]=useState(''),[tag,setTag]=useState(''),[filterFolder,setFilterFolder]=useState<string|undefined>(undefined),[filterTag,setFilterTag]=useState<string|undefined>(undefined);
  const [draft,setDraft]=useState<ClassificationRecovery|null>(null),[currentVersion,setCurrentVersion]=useState(0),[restored,setRestored]=useState(false),[restoring,setRestoring]=useState(false),[saving,setSaving]=useState(false);
  const lifetime=useRef(0);useEffect(()=>()=>{lifetime.current++;},[]);
@@ -19,11 +21,20 @@ export function PreparationResults({actorId,clientId,brandName,busy,dirty,select
  async function restore(id:string){
   if(busy||dirty||organizing||restoring)return;const life=lifetime.current;setRestoring(true);setError('');
   try{const p=await recovery.load(id);if(p.kind!=='classification'||p.clientId!==clientId)throw new Error('현재 고객사의 분류 초안이 아닙니다.');
-   const r=await fetch('/api/cora/preparation?'+new URLSearchParams({actorId,clientId,itemId:p.itemId}),{cache:'no-store'}),v=await r.json();if(!r.ok)throw new Error(v.error??'후보를 읽지 못했습니다.');
-   const item=v.items.find((i:Item)=>i.id===p.itemId) as Item|undefined;if(!item)throw new Error('후보를 찾을 수 없습니다.');if(life!==lifetime.current)return;
-   setCurrentVersion(item.version);setOrganizing({...item,version:p.version,run:null});setDraft(p);setRestored(true);recovery.attach('classification:'+clientId+':'+p.itemId);
+   await applyClassification(p,life);recovery.attach('classification:'+clientId+':'+p.itemId);
   }catch(e){if(life===lifetime.current)setError(e instanceof Error?e.message:'분류 초안을 복구하지 못했습니다.');}finally{if(life===lifetime.current)setRestoring(false);}
  }
+ async function applyClassification(p:ClassificationRecovery,life:number){
+   const r=await fetch('/api/cora/preparation?'+new URLSearchParams({actorId,clientId,itemId:p.itemId}),{cache:'no-store'}),v=await r.json();if(!r.ok)throw new Error(v.error??'후보를 읽지 못했습니다.');
+   const item=v.items.find((i:Item)=>i.id===p.itemId) as Item|undefined;if(!item)throw new Error('후보를 찾을 수 없습니다.');if(life!==lifetime.current)return;
+   setCurrentVersion(item.version);setOrganizing({...item,version:p.version,run:null});setDraft(p);setRestored(true);
+ }
+ async function importBackup(read:()=>Promise<string>){
+  if(busy||dirty||organizing||restoring)return;const life=lifetime.current;setRestoring(true);setError('');
+  try{const p=parseClassificationBackup(await read(),actorId,clientId);if(life!==lifetime.current)return;await applyClassification(p,life);if(life===lifetime.current)setBackupText('');}
+  catch(e){if(life===lifetime.current)setError(e instanceof Error?e.message:'분류 백업을 불러오지 못했습니다.');}finally{if(life===lifetime.current)setRestoring(false);}
+ }
+ function exportBackup(){if(!draft)return;const url=URL.createObjectURL(new Blob([classificationBackup(actorId,draft)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='cora-classification-'+draft.itemId+'.json';a.click();URL.revokeObjectURL(url);}
  useEffect(()=>{onEditingChange(!!organizing||restoring);},[!!organizing,restoring,onEditingChange]);
  useEffect(()=>()=>onEditingChange(false),[onEditingChange]);
  const [query,setQuery]=useState(''),[search,setSearch]=useState(''),[status,setStatus]=useState('pending'),[availability,setAvailability]=useState('all'),[data,setData]=useState<Results|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState('');const seq=useRef(0);
@@ -47,8 +58,10 @@ export function PreparationResults({actorId,clientId,brandName,busy,dirty,select
  <div className="mb-3 flex flex-wrap gap-3"><button disabled={loading||!!organizing} onClick={()=>void read()}>결과함 목록 새로고침</button><a href={'/api/cora/results?'+params()+'&download=1'}>현재 검색 첫 페이지 JSON 내보내기</a><a href={'/workspace?'+new URLSearchParams({clientId,tab:'executions'})}>실행 기록·실패 상태 확인 →</a></div>
  <p className="mb-4 text-sm text-slate-600">선택·보류·제외는 후보 정리입니다. 고객 승인·게시 성공을 뜻하지 않습니다. 제외·보관 완료는 재고에서 빠집니다. 저장된 현재 콘텐츠로 열고 사실과 브랜드 적합성을 확인하세요.</p>
  <div aria-label="분류 초안 복구함"><RecoveryPanel recovery={{...recovery,drafts:recovery.drafts.filter(d=>d.clientId===clientId)}} busy={busy||dirty||!!organizing||restoring||saving} kinds={['classification']} onRestore={id=>void restore(id)}/></div>
+ <label className="mb-4 grid gap-1 text-sm">분류 초안 JSON 불러오기<input aria-label="분류 초안 JSON 불러오기" type="file" accept=".json,application/json" disabled={busy||dirty||!!organizing||restoring||saving} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importBackup(async()=>{if(file.size>16000)throw new Error('분류 백업 파일은 16KB 이하만 불러올 수 있습니다.');return file.text();});}}/><span>현재 사용자·고객사의 분류 입력만 열며 후보를 다시 확인합니다. 정식 저장·승인·게시하지 않습니다. 내려받은 파일에는 브랜드와 입력이 포함되므로 직접 보관해 주세요.</span></label>
+ <details className="mb-4"><summary>파일 선택이 어려우면 JSON 붙여넣기로 복원</summary><label className="my-2 grid gap-1">분류 백업 JSON<textarea aria-label="분류 백업 JSON" maxLength={16000} disabled={busy||dirty||!!organizing||restoring||saving} value={backupText} onChange={e=>setBackupText(e.target.value)}/></label><button type="button" disabled={busy||dirty||!!organizing||restoring||saving||!backupText.trim()} onClick={()=>void importBackup(async()=>backupText)}>붙여넣은 분류 백업 열기</button></details>
  {restoring&&<p role="status">분류 초안과 현재 후보 확인 중…</p>}
- {organizing&&draft&&<ResultOrganizationEditor key={organizing.id} title={organizing.title} version={organizing.version} currentVersion={currentVersion} organization={organizing.organization} folder={draft.folder} tags={draft.tagsText} onChange={(folder,tagsText)=>setDraft({...draft,folder,tagsText})} recoveryStatus={recovery.status} recoveryProblem={recovery.problem} onCheckpoint={recovery.checkpoint} onCancel={close} onSave={async value=>{setSaving(true);try{await recovery.checkpoint();await onClassify(organizing,value);if(draftDirty)await recovery.saved(JSON.stringify(draft));await read();}finally{setSaving(false);}}}/>}
+ {organizing&&draft&&<ResultOrganizationEditor key={organizing.id} title={organizing.title} version={organizing.version} currentVersion={currentVersion} organization={organizing.organization} folder={draft.folder} tags={draft.tagsText} onChange={(folder,tagsText)=>setDraft({...draft,folder,tagsText})} recoveryStatus={recovery.status} recoveryProblem={recovery.problem} onCheckpoint={recovery.checkpoint} onBackup={exportBackup} onCancel={close} onSave={async (value,withoutRecovery)=>{setSaving(true);try{await saveClassification(recovery.checkpoint,()=>onClassify(organizing,value),async()=>{if(draftDirty)await recovery.saved(JSON.stringify(draft));await read();},withoutRecovery);}finally{setSaving(false);}}}/>}
  {error&&<p role="alert">{error}</p>}{loading&&<p role="status">결과함 확인 중…</p>}
  <div className="grid gap-4 sm:grid-cols-2">{data?.items.map(item=><article key={item.id} className={'rounded-xl border p-4 '+(selected===item.id?'border-emerald-700 bg-emerald-50':'border-slate-200')}>
  <p className="mb-2 text-xs text-slate-500">{labels[item.status]} · 원문 {item.sourceIds.length}개 · {item.createdAt}</p>

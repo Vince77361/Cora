@@ -45,7 +45,7 @@ export function useDraftRecovery(actor:string|null,payload:RecoveryPayload|null,
   // A user edit made during manual save must remain recoverable.
   if(JSON.stringify(latest.current.payload)!==encodedPayload)return;
   s.cancelled=true;slot.current=null;
-  try{if(s.version!==null)await request(s.actor,'clear',s.id,s.version);const prior=consumed.current;consumed.current=null;if(prior?.actor===s.actor&&prior.key===s.key)await request(prior.actor,'clear',prior.id,prior.version);if(currentActor.current===s.actor){setStatus('정식 저장 완료');await refresh();}}
+  try{if(s.version!==null)await request(s.actor,'clear',s.id,s.version);const prior=consumed.current;consumed.current=null;if(prior?.actor===s.actor&&prior.key===s.key)await request(prior.actor,'clear',prior.id,prior.version);if(currentActor.current===s.actor){setStatus('정식 저장 완료');setProblem('');await refresh();}}
   catch(e){if(currentActor.current===s.actor)setProblem('정식 저장은 완료됐지만 복구함 정리는 실패했습니다. '+(e instanceof Error?e.message:''));}
  }
  async function load(id:string){const a=actor;if(!a)throw new Error('로그인이 필요합니다.');const r=await fetch('/api/cora/recovery?id='+encodeURIComponent(id)+'&actorId='+encodeURIComponent(a));const b=await r.json();if(currentActor.current!==a)throw new Error('로그인 사용자가 바뀌었습니다.');if(!r.ok)throw new Error(b.error);consumed.current={actor:a,id,version:b.draft.version,key:''};return b.draft.payload as RecoveryPayload;}
