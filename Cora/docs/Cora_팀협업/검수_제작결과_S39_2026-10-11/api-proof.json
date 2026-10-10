@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "case": "anonymous",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "selected enqueue 0",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "lease 0",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "inert empty receipt",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "owner cannot submit another holder",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "foreign origin",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "foreign client",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "unconfirmed submit",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "count mismatch",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "forged context",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "two simultaneous submissions",
+      "expected": "one save + one reuse",
+      "actual": "one save + one reuse"
+    },
+    {
+      "case": "owner receipt read",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "shared editor opens saved project",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "completed request cannot claim again",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "changed replay conflict",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "selected enqueue 1",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "lease 1",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "expired lease blocks result",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "selected enqueue 2",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "lease 2",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "cancel before result",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "cancel blocks result",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "focused denies publish",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "focused denies generate",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "focused denies submit-video",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "focused denies complete",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 27,
+  "failures": 0,
+  "savedProjects": 2,
+  "savedReceipts": 1,
+  "simultaneousSubmissions": "one save + one reuse",
+  "liveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "renderCalls": 0
+}

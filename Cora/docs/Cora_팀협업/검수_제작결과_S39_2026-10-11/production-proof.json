@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "path": "/workspace",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/prepare",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/studio",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/help",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/production-requests",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "/api/cora/production-claims",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "/api/cora/production-results",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "/api/cora/video",
+      "expected": 404,
+      "actual": 404
+    }
+  ],
+  "passed": 9,
+  "privateLANWorkspace": 200,
+  "originalTablesUnchanged": 19,
+  "productionResultSchemaCreated": false,
+  "AI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "renderCalls": 0
+}
