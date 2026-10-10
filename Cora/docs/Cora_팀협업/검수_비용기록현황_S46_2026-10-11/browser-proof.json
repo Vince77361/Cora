@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "전체54/AI53/직접1/숫자50/0기록49/미확인3·첫페이지20 확인",
+    "일곱종류 집계 열기·직접작성 AI미확인 제외",
+    "실패상태48·미확인1·0기록47",
+    "이전페이지40행·전체집계48 유지",
+    "불명응답1·숫자0기록1·무료추정안내 없음",
+    "종류·상태 결합0·종류전체48과 구분",
+    "초기화 전체54 복귀",
+    "직접 기억1·AI0·미확인0",
+    "고객사 전환 빈 집계·이전54노출0",
+    "editor production-only 50; private kinds absent; unknown1",
+    "service S46 scope/target/purpose and install-feedback links"
+  ],
+  "console": [],
+  "synthetic": true,
+  "viewport": "desktop1920",
+  "mobileVerified": false
+}

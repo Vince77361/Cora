@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "case": "anonymous",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "other owner",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "editor other client",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "invalid kind",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "invalid state",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "hidden body search disallowed",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "malformed cursor",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "all 54 records; first page 20",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "second page same whole coverage",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "cursor bound to filters",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "failed 48 with one unknown cost",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "interrupted chat zero cost not free",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "combined empty state scope",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "human review excluded from AI",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "editor 50 production records only",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "editor private costs empty",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "empty owned client",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "authenticated JSON carries matching whole coverage",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "passed": 19,
+  "syntheticDatabaseUnchanged": true,
+  "matchedRecords": 54,
+  "pageRows": 20,
+  "AI": 0,
+  "SNS": 0,
+  "scheduler": 0,
+  "publicExposure": 0
+}

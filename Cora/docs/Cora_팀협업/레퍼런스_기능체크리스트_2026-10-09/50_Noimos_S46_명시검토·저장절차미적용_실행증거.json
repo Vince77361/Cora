@@ -1,0 +1,74 @@
+{
+  "stage": "S46",
+  "site": "Noimos",
+  "recordedAt": "2026-10-11T08:17:57+09:00",
+  "IDs": [
+    "APP-001",
+    "APP-011"
+  ],
+  "explicitGenerationRequests": 1,
+  "input": "Existing disabled synthetic personal skill Try it out; three synthetic cards; manually requested source/claim review.",
+  "observed": [
+    "Try it out inserted /cora-reference-card-review into a new chat",
+    "One manual chat completed with three revised card outlines and human checks",
+    "Response explicitly said the saved review procedure was not found in knowledgebase; application of the saved personal skill is not proven",
+    "Reload retained chat response",
+    "Existing skill stayed disabled; no scheduler/agent/integration change"
+  ],
+  "creditBadgeObservation": {
+    "before": 3500,
+    "after": 3447,
+    "difference": 53,
+    "meaning": "UI credit count only, not currency/provider invoice/request count"
+  },
+  "internalVisibleSteps": 4,
+  "scope": "One synthetic manual review text persisted; disabled skill was not shown to apply. Not an image/video render or broad quality proof.",
+  "remaining": [
+    "Enabled saved skill execution and procedure application",
+    "File/render/export",
+    "Broad review quality and Korean tone",
+    "Other user isolation"
+  ],
+  "files": [
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/01_Noimos_명시검토_절차미적용.dom.txt",
+      "bytes": 8034,
+      "sha256": "ed36d86f171c52b43ee4fce25a3a37e25aeb2d2715cf2bb5215a24a09e75239f"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/01_Noimos_명시검토_절차미적용.png",
+      "bytes": 89543,
+      "sha256": "2a858d6064d542944cf4eb59b5f44021434cdc7bdc218de8511f0252e19f78f8"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/02_Noimos_검토_재접속.dom.txt",
+      "bytes": 7999,
+      "sha256": "c76c765febd5ede24c85cb296f0e13a9b570df1e617c8d3b60acc78919f759e2"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/02_Noimos_검토_재접속.png",
+      "bytes": 89543,
+      "sha256": "2a858d6064d542944cf4eb59b5f44021434cdc7bdc218de8511f0252e19f78f8"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/03_Noimos_비활성보존.dom.txt",
+      "bytes": 2790,
+      "sha256": "3ad5baadaa079fa478b3417f6df78b84adac035306beddd4e44cdd8ec2146845"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/03_Noimos_비활성보존.png",
+      "bytes": 39106,
+      "sha256": "97ebe5125b5ea800bbbece0ebe7d157abb5349c7df830451179882a291517445"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/04_Noimos_저장절차_명시실행진입.dom.txt",
+      "bytes": 3099,
+      "sha256": "8a4f196e8880b5ba1e387133c8b28ac864af378de842f5c47d7c56f0136a7595"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S46_2026-10-11/04_Noimos_저장절차_명시실행진입.png",
+      "bytes": 41874,
+      "sha256": "9d696a4d89e7b0176c792979f7e6a64707bc067825b9b004737fd2d7b9465c43"
+    }
+  ]
+}
