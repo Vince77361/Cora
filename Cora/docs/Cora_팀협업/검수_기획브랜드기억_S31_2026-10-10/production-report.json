@@ -1,0 +1,23 @@
+{
+  "originalTablesUnchanged": 18,
+  "HTTP": [
+    {
+      "route": "/workspace",
+      "status": 200
+    },
+    {
+      "route": "/prepare",
+      "status": 200
+    },
+    {
+      "route": "/studio",
+      "status": 200
+    }
+  ],
+  "runtimeSession": 28544,
+  "AI": 0,
+  "SNS": 0,
+  "posting": 0,
+  "publicExposure": 0,
+  "scheduler": 0
+}

@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "synthetic owner login",
+    "current active brand memory count 2",
+    "current memory is editorial preference, not fact",
+    "history count 0 and 2",
+    "legacy history missing count not backfilled",
+    "refresh preserves historical memory evidence",
+    "synthetic real generated plan visible"
+  ],
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "browserAIRequests": 0,
+  "viewport": "1920x872; no mobile override",
+  "posting": 0
+}

@@ -1,0 +1,43 @@
+✔ proposal preview uses latest confirmed sources, excludes old raw input, preserves parent/settings and never expires work (71.248375ms)
+✔ explicit separate proposal has one child and concurrent/cold duplicate never repeats or changes parent/candidates (76.287375ms)
+✔ confirmation/source/count/scope errors and private editor cannot reserve or call (66.602541ms)
+✔ unknown/stopped/generic provider/running/succeeded/non-proposal never qualify (392.508125ms)
+✔ changed brief/brand/settings/memory/selection after preview reject with no reservation or call (329.923458ms)
+✔ current quotas and active work are checked again after preview (210.403125ms)
+✔ failed child is retained and identical delivery never retries automatically (71.034583ms)
+✔ stop or brand-memory change during response blocks late candidate creation and preserves receipt/parent (168.563917ms)
+✔ only active brand preferences enter plan prompt; facts, content edits and other clients stay separate (73.737958ms)
+✔ normal plan response cannot commit after active brand memory changes; receipt and existing choice survive (138.482666ms)
+✔ one-content feedback during planning does not change the brand condition or block valid response (66.619375ms)
+✔ stale preview and invalid hash deny before reserving or calling; exact old replay ignores current memory (67.542875ms)
+✔ legacy replay does not retrofit missing memory snapshot or consume a call (65.36575ms)
+✔ invalid memory target, blank, overlong and excessive active memories fail without silent truncation (265.240166ms)
+✔ memory cannot supply factual source IDs even if note asks for forged sources (66.349084ms)
+✔ empty memory and restart preserve stable hash and stored count without materializing private notes (72.3985ms)
+✔ plan changes have CAS and immutable choice history; idempotent create never duplicates (71.711125ms)
+✔ foreign or revoked clients denied; shared editor reads but cannot authorize direction (66.32975ms)
+✔ selection requires question, outline, judgment and scoped factual references (65.161334ms)
+✔ selected request controls count, slides and factual scope without changing recurring settings (68.833583ms)
+✔ editing selected plan during generation rejects whole late batch and records failure (66.4225ms)
+✔ old direction and video plans do not cause paid calls, ordinary sources or automatic activation (66.853666ms)
+✔ unsupported request versions and selections fail before any provider call (65.275209ms)
+✔ plan history and production snapshot survive whole database backup/restore (104.639833ms)
+✔ AI proposals save complete candidates with real selected references; replay consumes no new call (67.1115ms)
+✔ invalid AI proposal leaves all existing candidates intact and never retries failed key (64.336958ms)
+✔ AI direction/brand changes and malformed JSON cannot commit partial candidates (197.101542ms)
+✔ proposal limits and wrong sources/owners are rejected before provider or run reservation (67.099917ms)
+✔ versioned plan view returns immutable past request, not the latest edited plan (69.049875ms)
+✔ production export preserves exact historical version and only its selected facts (71.121334ms)
+✔ only explicitly selected feedback is scoped, snapshotted and replayed without a new call (72.820083ms)
+✔ feedback opt-in omitted keeps original proposal behavior and sends no decision text (71.552792ms)
+✔ invalid, duplicate, foreign, undecided and stale feedback fail before reserving a call (80.922708ms)
+✔ feedback edited while provider runs rejects new candidates atomically with audit snapshot (72.206375ms)
+✔ previous brief feedback is never copied into a new confirmed direction (70.828166ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1677.499958

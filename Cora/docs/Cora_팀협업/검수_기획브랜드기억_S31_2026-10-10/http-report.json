@@ -1,0 +1,73 @@
+{
+  "checks": [
+    {
+      "label": "owner current brand count and history",
+      "status": 200
+    },
+    {
+      "label": "shared editor count without memory notes",
+      "status": 200
+    },
+    {
+      "label": "anonymous denied",
+      "status": 401
+    },
+    {
+      "label": "foreign owner denied",
+      "status": 404
+    },
+    {
+      "label": "changed actor denied",
+      "status": 409
+    },
+    {
+      "label": "foreign client denied",
+      "status": 404
+    },
+    {
+      "label": "stale memory before new reservation",
+      "status": 409
+    },
+    {
+      "label": "invalid memory hash",
+      "status": 400
+    },
+    {
+      "label": "editor cannot initiate",
+      "status": 400
+    },
+    {
+      "label": "cross origin denied",
+      "status": 403
+    },
+    {
+      "label": "old exact replay uses historical hash",
+      "status": 200
+    },
+    {
+      "label": "current exact replay",
+      "status": 200
+    },
+    {
+      "label": "same key changed hash conflicts",
+      "status": 409
+    },
+    {
+      "label": "legacy invalid null hash",
+      "status": 400
+    },
+    {
+      "label": "legacy replay omits current memory",
+      "status": 200
+    },
+    {
+      "label": "wrong source denied without paid call",
+      "status": 400
+    }
+  ],
+  "passed": 16,
+  "allTablesUnchanged": 33,
+  "AIRequestsThroughHTTP": 0,
+  "posting": 0,
+  "scheduler": 0
+}

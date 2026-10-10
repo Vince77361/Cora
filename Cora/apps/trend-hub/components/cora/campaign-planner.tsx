@@ -5,7 +5,7 @@ import type {StrategyBrief} from '@/lib/cora/strategy-model';
 import type {PreparationRun} from '@/lib/cora/preparation';
 import {validateCampaignDraft,type CampaignDraft,type CampaignCheckpoint} from '@/lib/cora/campaign-recovery-model';
 
-type State={entries:CampaignEntry[];history:CampaignEntry[];view:CampaignEntry|null;briefs:StrategyBrief[];proposals:PreparationRun[];calls:number;callLimit:number};
+type State={brandMemory:{version:1;count:number;hash:string};entries:CampaignEntry[];history:CampaignEntry[];view:CampaignEntry|null;briefs:StrategyBrief[];proposals:PreparationRun[];calls:number;callLimit:number};
 const labels:Record<PlanStage,string>={candidate:'후보',selected:'선택',held:'보류',excluded:'제외'};
 type LocalDraft=CampaignDraft;
 async function api<T>(url:string,payload?:unknown):Promise<T>{
@@ -88,7 +88,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
         <button disabled={!owner||busy||blocked} onClick={()=>newPlan()}>직접 콘텐츠 후보 작성</button>
         {brief.proposal?.series.map((s,i)=><button key={i} disabled={!owner||busy||blocked} onClick={()=>newPlan(i)}>{s.title}에서 후보 작성</button>)}
       </div></>}
-      {brief&&<details><summary>AI가 콘텐츠 후보를 먼저 제안하게 하기</summary><p>선택한 자료로 독자 질문·제목·메시지·구성·CTA 후보를 만듭니다. 카드나 영상 파일을 만드는 호출과는 별개이며, 선택·수정 후 제작합니다.</p><p className="muted">기획·준비·부분 수정 공통 호출: {state?.calls??'확인 중'} / {state?.callLimit??'확인 중'} · 동일 브리프·자료·제안 수는 기존 실행을 재사용합니다. 실패한 실행은 자동으로 재호출하지 않습니다.</p>
+      {brief&&<details><summary>AI가 콘텐츠 후보를 먼저 제안하게 하기</summary><p>선택한 자료로 독자 질문·제목·메시지·구성·CTA 후보를 만듭니다. 카드나 영상 파일을 만드는 호출과는 별개이며, 선택·수정 후 제작합니다.</p><p className="muted">현재 활성 브랜드 기억 {state?.brandMemory.count??'확인 중'}개를 편집 취향으로 반영합니다. 현재 브랜드 규칙이 우선이고, 한 콘텐츠의 피드백·해제한 기억은 포함하지 않습니다. 기억은 사실 출처가 아닙니다.</p><p className="muted">기획·준비·부분 수정 공통 호출: {state?.calls??'확인 중'} / {state?.callLimit??'확인 중'} · 동일 브리프·자료·제안 수·브랜드 기억은 기존 실행을 재사용합니다. 실패한 실행은 자동으로 재호출하지 않습니다.</p>
         <fieldset disabled={!owner||busy||blocked}><label>AI 후보 수<select aria-label="AI 기획 후보 수" value={proposalCount} onChange={e=>setProposalCount(Number(e.target.value))}>{[1,2,3].map(n=><option value={n} key={n}>{n}개</option>)}</select></label>
         {brief.knowledge.map(k=><label className="row" key={k.id}><input style={{width:'auto'}} type="checkbox" aria-label={'기획 제안 자료 '+k.title} checked={proposalSources.includes(k.id)} onChange={e=>setProposalSources(e.target.checked?[...proposalSources,k.id]:proposalSources.filter(id=>id!==k.id))}/>{k.title}</label>)}</fieldset>
         <fieldset disabled={!owner||busy||blocked}><legend>이번 제안에 참고할 이전 판단 · 선택 사항</legend><p>선택한 기획의 판단 이유만 이번 제안에 전달합니다. 브랜드 영구 규칙이나 실제 성과로 저장하지 않습니다. 최대 5개를 선택할 수 있습니다.</p>
@@ -96,8 +96,9 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
         {!state?.entries.some(v=>v.briefId===brief.id&&v.stage!=='candidate'&&v.decision)&&<p>판단 이유를 저장한 기획이 아직 없습니다. 이전 판단 없이도 제안할 수 있습니다.</p>}
         {feedbackStale&&<p className="notice">선택한 판단 버전이 바뀌었습니다. 이전 선택을 해제하고 최신 판단을 확인하세요. <button onClick={()=>setProposalFeedback([])}>판단 선택 비우기</button></p>}</fieldset>
         <button className="primary" disabled={!owner||busy||blocked||dirty||feedbackStale||!proposalSources.length} onClick={()=>act(async()=>{
-          const sourceIds=[...proposalSources].sort(),bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({count:proposalCount,sourceIds,...(proposalFeedback.length?{feedback:[...proposalFeedback].sort((a,b)=>a.id.localeCompare(b.id))}:{})}))),digest=Array.from(new Uint8Array(bytes)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);
-          const v=await request<{run?:PreparationRun}>({action:'propose',briefId:brief.id,count:proposalCount,sourceIds,feedback:proposalFeedback,requestKey:`ideas:${brief.id}:${digest}`});
+          if(!state?.brandMemory)throw new Error('현재 브랜드 기억 조건을 새로고침해 주세요.');
+          const brandMemoryHash=state.brandMemory.hash,sourceIds=[...proposalSources].sort(),bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({count:proposalCount,sourceIds,brandMemoryHash,...(proposalFeedback.length?{feedback:[...proposalFeedback].sort((a,b)=>a.id.localeCompare(b.id))}:{})}))),digest=Array.from(new Uint8Array(bytes)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);
+          const v=await request<{run?:PreparationRun}>({action:'propose',briefId:brief.id,count:proposalCount,sourceIds,brandMemoryHash,feedback:proposalFeedback,requestKey:`ideas:${brief.id}:${digest}`});
           if(!mounted.current)return;await refresh();
           if(v.run?.state!=='succeeded')throw new Error(`기획 제안 상태: ${v.run?.state??'확인 필요'}. ${v.run?.error??''} 기존 후보는 유지하고 자동 재호출하지 않습니다.`);
           setMessage('AI 콘텐츠 후보를 저장했습니다. 아래 목록에서 기획을 열고 검수·수정한 뒤 선택하세요.');
@@ -143,7 +144,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       {state&&!state.entries.length&&<p>저장한 후보가 없습니다. 확정 방향에서 첫 후보를 작성하세요.</p>}
       {state&&state.entries.length>0&&!visible?.length&&<p>검색과 상태에 맞는 기획이 없습니다.</p>}
       {visible?.map(v=><div className="bubble" key={v.id}><span className="tag">{labels[v.stage]} · v{v.version} · {v.plan.format==='carousel'?'캐러셀':'숏폼'} · {state?.proposals.some(r=>Array.isArray(r.data.planIds)&&r.data.planIds.includes(v.id))?'AI 초안':'기획'}</span><h3 className="mt-3">{v.plan.title}</h3><p>{v.plan.readerQuestion}</p><p>{v.plan.angle}</p><p className="muted">{v.decision||'아직 선택하지 않음'}{v.briefId!==brief?.id?' · 이전 브리프, 새 방향으로 재기획 필요':''}</p><button disabled={busy} onClick={()=>open(v)}>기획 열기</button></div>)}
-      {!!state?.proposals.length&&<details><summary>AI 기획 제안 실행 기록</summary>{state.proposals.map(r=><div className="bubble" key={r.id}><p>{r.createdAt} · {r.state==='succeeded'?'후보 저장':r.state==='failed'?'실패':r.state==='running'?'처리 중':'확인 필요'}{r.error?' · '+r.error:''}</p>{Array.isArray(r.data.editorialFeedback)&&r.data.editorialFeedback.length>0&&<details><summary>이번 제안에 전달한 판단 ({r.data.editorialFeedback.length})</summary>{(r.data.editorialFeedback as {id:string;version:number;stage:PlanStage;title:string;decision:string}[]).map(v=><p key={v.id}>v{v.version} · {labels[v.stage]} · {v.title}<br/>{v.decision}</p>)}</details>}</div>)}</details>}
+      {!!state?.proposals.length&&<details><summary>AI 기획 제안 실행 기록</summary>{state.proposals.map(r=><div className="bubble" key={r.id}><p>{r.createdAt} · {r.state==='succeeded'?'후보 저장':r.state==='failed'?'실패':r.state==='running'?'처리 중':'확인 필요'}{r.error?' · '+r.error:''}</p>{r.data.brandMemorySnapshot&&typeof r.data.brandMemorySnapshot==='object'&&Number.isSafeInteger((r.data.brandMemorySnapshot as {count?:number}).count)?<p>실행 당시 활성 브랜드 기억 {(r.data.brandMemorySnapshot as {count:number}).count}개 · 원문은 실행 기록에 저장하지 않습니다.</p>:<p>당시 브랜드 기억 반영 수는 기록되지 않았습니다. 현재 기억으로 채우지 않습니다.</p>}{Array.isArray(r.data.editorialFeedback)&&r.data.editorialFeedback.length>0&&<details><summary>이번 제안에 전달한 판단 ({r.data.editorialFeedback.length})</summary>{(r.data.editorialFeedback as {id:string;version:number;stage:PlanStage;title:string;decision:string}[]).map(v=><p key={v.id}>v{v.version} · {labels[v.stage]} · {v.title}<br/>{v.decision}</p>)}</details>}</div>)}</details>}
     </section>
   </>;
 }
