@@ -19,6 +19,14 @@ const labels:Record<State,string>={running:'처리 중',succeeded:'결과 저장
 /** Read existing tables only: no migration, expiration, execution, or source body export. */
 class WorkflowReader{
  constructor(private db:DatabaseSync){}
+ receipts(owner:string,client:string,rows:Row[]){
+  const values=new Map<string,{provider:string;model:string;cost:number|null;response_at:string}>();
+  if(!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='workflow_response_receipts'").get())return values;
+  const ids=rows.filter(r=>r.method!=='human'&&['chat','brand_profile','brand_memory'].includes(r.kind)).map(r=>r.id);
+  if(!ids.length)return values;
+  for(const r of this.db.prepare('SELECT kind,record_id,provider,model,cost,response_at FROM workflow_response_receipts WHERE user_id=? AND client_id=? AND record_id IN('+ids.map(()=>'?').join(',')+')').all(owner,client,...ids) as {kind:string;record_id:string;provider:string;model:string;cost:number|null;response_at:string}[])values.set(r.kind+':'+r.record_id,r);
+  return values;
+ }
  page(owner:string,client:string,privateAccess:boolean,input:Input,cursor:Cursor|null,now:number){
   const tables=new Set((this.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {name:string}[]).map(t=>t.name));
   const parts:string[]=[],args:(string|number)[]=[];
@@ -54,10 +62,13 @@ export function workflowHistory(s:CoraStore,actor:string,client:string,input:Inp
  return s.withClientAccess(actor,client,owner=>{
   const privateAccess=actor===owner;
   const page=reader.page(owner,client,privateAccess,input,cursor,now);
+  const receipts=privateAccess?reader.receipts(owner,client,page.rows):new Map();
   const runs=page.rows.map(row=>{
+   const receipt=receipts.get(row.kind+':'+row.id);
+   if(receipt)row={...row,provider:receipt.provider,model:receipt.model,cost:receipt.cost};
    const tab=row.kind==='chat'?'concept':row.kind==='strategy'?'brief':row.kind.startsWith('brand_')?'knowledge':row.kind==='proposal'?'campaign':'executions';
    const decision=row.decision==='applied'?'선택 반영됨':row.decision==='dismissed'?'제외됨':row.decision==='pending'&&row.state==='succeeded'?'사람 검토 대기':null;
-   return {key:row.source+':'+row.seq,id:validId(row.id)?row.id:null,kind:row.kind,title:workflowKinds[row.kind],state:row.state,storedState:row.stored_state,stopped:row.error==='USER_STOPPED',canStop:privateAccess&&row.state==='running'&&row.stored_state==='running'&&row.method!=='human'&&['chat','brand_profile','brand_memory'].includes(row.kind),statusLabel:row.error==='USER_STOPPED'?'결과 반영 중지 · 과금 확인 필요':labels[row.state],createdAt:row.created,finishedAt:row.finished,method:row.method==='human'?'human':'ai',decision,provider:typeof row.provider==='string'?row.provider.slice(0,80):null,model:typeof row.model==='string'?row.model.slice(0,120):null,cost:typeof row.cost==='number'&&Number.isFinite(row.cost)&&row.cost>=0?row.cost:null,productionRunId:row.source==='preparation'&&validId(row.id)?row.id:null,href:'/workspace?'+new URLSearchParams({clientId:client,tab}),next:row.error==='USER_STOPPED'?'소유자가 결과 반영을 중지했습니다. 늦은 응답은 저장·반영하지 않습니다. 기존 결과와 호출 예약은 유지하며 공급사 취소·환불은 확인되지 않았습니다.':row.state==='unknown'?'응답과 과금은 확인이 필요합니다. 기존 작업을 확인한 뒤 새 요청 여부를 직접 결정하세요.':row.state==='failed'?'현재 자료와 설정을 확인하세요. 이 화면은 새 요청을 보내지 않습니다.':row.state==='succeeded'?'저장은 승인·게시가 아닙니다. 작업 화면에서 결과를 검토하세요.':'상태를 새로고침하세요. 공급사 요청은 다시 보내지 않습니다.'};
+   return {key:row.source+':'+row.seq,id:validId(row.id)?row.id:null,kind:row.kind,title:workflowKinds[row.kind],state:row.state,storedState:row.stored_state,stopped:row.error==='USER_STOPPED',canStop:privateAccess&&row.state==='running'&&row.stored_state==='running'&&row.method!=='human'&&['chat','brand_profile','brand_memory'].includes(row.kind),statusLabel:row.error==='USER_STOPPED'?'결과 반영 중지 · 과금 확인 필요':labels[row.state],createdAt:row.created,finishedAt:row.finished,responseReceiptAt:receipt?.response_at??null,method:row.method==='human'?'human':'ai',decision,provider:typeof row.provider==='string'?row.provider.slice(0,80):null,model:typeof row.model==='string'?row.model.slice(0,120):null,cost:typeof row.cost==='number'&&Number.isFinite(row.cost)&&row.cost>=0?row.cost:null,productionRunId:row.source==='preparation'&&validId(row.id)?row.id:null,href:'/workspace?'+new URLSearchParams({clientId:client,tab}),next:row.error==='USER_STOPPED'?'소유자가 결과 반영을 중지했습니다. 늦은 응답은 저장·반영하지 않습니다. 기존 결과와 호출 예약은 유지하며 공급사 취소·환불은 확인되지 않았습니다.':row.state==='unknown'?'응답과 과금은 확인이 필요합니다. 기존 작업을 확인한 뒤 새 요청 여부를 직접 결정하세요.':row.state==='failed'?'현재 자료와 설정을 확인하세요. 이 화면은 새 요청을 보내지 않습니다.':row.state==='succeeded'?'저장은 승인·게시가 아닙니다. 작업 화면에서 결과를 검토하세요.':'상태를 새로고침하세요. 공급사 요청은 다시 보내지 않습니다.'};
   });
   const next=page.next?Buffer.from(JSON.stringify({v:1,actor,client,kind,state,created:page.next.created,source:page.next.source,seq:page.next.seq} satisfies Cursor)).toString('base64url'):null;
   return {runs,next,counts:page.counts,filters:{kind,state},privateAccess,notice:privateAccess?'대화·계정 방향·브랜드 검토·기획·제작의 저장된 실행 기록입니다. 원문/프롬프트는 포함하지 않습니다.':'공유 편집자는 권한이 있는 고객사의 기획·제작 기록만 확인합니다. 소유자의 대화·브랜드 검토·계정 방향 기록은 제외합니다.',readNotice:'조회는 실행·상태 저장·재시도·승인·게시를 하지 않습니다. 오래된 처리 중 기록은 응답 확인 필요로 표시하며 원래 저장 상태를 유지합니다. 비용 누락은 무료를 뜻하지 않습니다.'};
