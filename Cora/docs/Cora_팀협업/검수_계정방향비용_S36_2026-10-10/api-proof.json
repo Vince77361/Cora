@@ -1,0 +1,64 @@
+{
+  "passed": 11,
+  "checks": [
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "editor",
+      "status": 200,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "anonymous",
+      "status": 401,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 409,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 404,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 400,
+      "path": "/api/cora/executions"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "path": "/api/cora/account"
+    }
+  ],
+  "databaseUnchanged": true,
+  "AI": 0,
+  "SNS": 0,
+  "posts": 0
+}

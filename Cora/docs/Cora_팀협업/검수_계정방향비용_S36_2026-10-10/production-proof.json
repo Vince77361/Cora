@@ -1,0 +1,36 @@
+{
+  "passed": 6,
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    },
+    {
+      "path": "/studio",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    },
+    {
+      "path": "/api/cora/session",
+      "status": 200
+    },
+    {
+      "path": "/api-docs",
+      "status": 404
+    }
+  ],
+  "originalTablesUnchanged": 19,
+  "userTablesUnchanged": 18,
+  "quickCheck": "ok",
+  "AI": 0,
+  "SNS": 0,
+  "posts": 0,
+  "publicExposure": 0
+}

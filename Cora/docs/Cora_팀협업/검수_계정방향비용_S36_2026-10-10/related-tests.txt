@@ -1,0 +1,44 @@
+✔ account direction success preserves zero receipt and replay cannot call or overwrite it (51.037208ms)
+✔ JSON and source-validation failures preserve cost without saving direction proposals (90.500542ms)
+✔ bridge response errors retain bounded metadata; plain errors leave receipt unknown (90.319083ms)
+✔ late result after profile change cannot overwrite existing proposal but retains response metadata (48.056792ms)
+✔ receipt scope excludes unbacked reservations and private directions remain hidden from editors (46.015583ms)
+✔ direction receipt survives cold reopen and history reads do not migrate old databases (52.046167ms)
+✔ new channel persists structured answers/knowledge and immutable idempotent briefs (71.341ms)
+✔ CAS conflict, incomplete confirmation, secret-bearing source URLs rejected (66.400167ms)
+✔ client scoped editor can read but cannot change or confirm; foreign and revoked denied (69.446083ms)
+✔ snapshot null differs from observed zero and partial numerator excluded (9.613417ms)
+✔ cohort requires same platform/theme/period and enough peers; never manufactures history (0.941084ms)
+✔ confirmed facts and concept flow into actual batch prompt, drafts do not change confirmed input (71.751291ms)
+✔ confirmation during a pending batch rejects all stale outputs atomically (68.400583ms)
+✔ grounded AI strategy saves sources; request replay never makes another call (65.634458ms)
+✔ late AI proposal cannot overwrite changed context; invented source rejects without retry (65.775625ms)
+✔ strategy data survives database backup/restore; focused surface denies unrelated actions (99.768875ms)
+✔ new AI proposal after confirmation requires a new immutable brief even when profile version is unchanged (63.318792ms)
+✔ duplicate peer accounts cannot inflate sample size and even median averages its two middle values (0.201333ms)
+✔ human curation stores edited series, rejects stale edits and never overwrites earlier confirmed proposal (63.881542ms)
+✔ AI proposal receives selected facts and aggregate diagnosis, never disabled material or raw post records (62.354333ms)
+✔ seven workflow kinds share one bounded view, retain zero/unknown costs and manual review decisions (72.657666ms)
+✔ expired running and interrupted dialogue stay uncertain without changing the original stored state (66.521083ms)
+✔ shared editor gets only scoped production records; private filters and revoked grants reveal none (69.65825ms)
+✔ mixed cursor preserves tied timestamps and older pages despite a newer insert (72.704083ms)
+✔ kind and state counts are scoped and remain independent of page cursor and chosen state (68.364291ms)
+✔ read-only history neither creates missing module tables nor writes state when modules exist (130.926958ms)
+✔ malformed filters and cursor content fail closed without fetching private rows (64.534291ms)
+✔ disk reopen keeps the same workflow view and does not manufacture finished timestamps (77.159667ms)
+✔ successful chat records zero cost; malformed response records cost and replay sends no new call (52.926542ms)
+✔ brand profile and memory failures retain adapter receipts, including JSON bridge errors (90.751083ms)
+✔ late chat response keeps explicit stop and conversation unchanged while recording bounded metadata once (46.689125ms)
+✔ late malformed brand response adds receipt without replacing stopped result, revision or decision (46.579292ms)
+✔ late expired responses keep interrupted status and no proposal application (92.95925ms)
+✔ plain provider errors leave metadata and charge unknown without leaking raw errors (46.95775ms)
+✔ receipts cannot attach to another client or direct human memory and shared editor cannot read private costs (44.573333ms)
+✔ receipt survives cold reopen; legacy history reads never create receipt tables or write records (50.801083ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1073.844167
