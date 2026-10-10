@@ -1,0 +1,27 @@
+
+added 122 packages in 3s
+자기 컴퓨터의 Cora를 실행한다. 아래 주소를 브라우저에서 열어줘. 종료: Control+C
+
+> trend-hub@0.1.0 review
+> node scripts/start-cora-review.mjs
+
+Cora 개인 리뷰: http://127.0.0.1:3214/workspace
+예제·직접 편집 모드 · 실제 AI 호출 없음. AI 사용은 npm run review:setup-ai 안내 참고.
+자기 clone의 data/cora-review 사용 · 자동 게시/스케줄러 비활성 · Instagram은 별도 설정 필요
+   ▲ Next.js 15.5.26
+   - Local:        http://127.0.0.1:3214
+   - Network:      http://127.0.0.1:3214
+
+ ✓ Starting...
+ ✓ Compiled /instrumentation in 203ms (73 modules)
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 222ms (167 modules)
+ ○ Compiling /workspace ...
+ ✓ Compiled /workspace in 2s (818 modules)
+ GET /workspace 200 in 2189ms
+ ○ Compiling /studio ...
+ ✓ Compiled /studio in 896ms (945 modules)
+ GET /studio 200 in 1143ms
+ ✓ Compiled /help in 99ms (909 modules)
+ GET /help 200 in 157ms
+[?25h
