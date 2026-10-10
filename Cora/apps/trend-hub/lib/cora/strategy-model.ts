@@ -13,7 +13,7 @@ export type Answers=Record<typeof questions[number]['key'],string>;
 export const blankAnswers:Answers={audience:'',promise:'',goal:'',kpi:'',capacity:'',boundaries:''};
 export type SourceOrigin={kind:'url'|'text_file'|'pdf';name:string;importedAt:string;truncated:boolean};
 export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean;origin?:SourceOrigin}
-export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
+export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;topic?:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
 export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal'|'professional';source:'owner_export'|'public_observation'|'official_api';origin?:{kind:'instagram_api';accountId:string;apiVersion:string;pages:number;examined:number;partial:boolean;warnings:string[]};observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
 export interface StrategyDraft {answers:Answers;knowledge:Knowledge[];snapshots:AccountSnapshot[]}
 export interface StrategyProfile {version:number;draft:StrategyDraft;updatedAt:string}
@@ -35,7 +35,8 @@ export function validateSnapshot(v:unknown):AccountSnapshot{
  if(!Array.isArray(v.posts)||v.posts.length>500)throw new Error('게시물은 한 번에 500개 이내입니다.');
  const posts=v.posts.map((p):MeasuredPost=>{if(!object(p))throw new Error('게시물 형식을 확인해 주세요.');const publishedAt=date(p.publishedAt);if(Date.parse(publishedAt)<Date.parse(periodStart)||Date.parse(publishedAt)>Date.parse(periodEnd))throw new Error('분석 기간 밖의 게시물입니다.');
   const privateMetrics=v.source==='public_observation';if(privateMetrics&&(p.saves!==null||p.reach!==null))throw new Error('공개 관찰에 저장·도달 같은 비공개 지표를 넣을 수 없습니다.');
-  return {id:text(p.id,100,true),url:webUrl(p.url,true),publishedAt,format:text(p.format,80,true),likes:metric(p.likes),comments:metric(p.comments),shares:metric(p.shares),saves:metric(p.saves),views:metric(p.views),reach:metric(p.reach)};});
+  const topic=p.topic===undefined?'':text(p.topic,80);if(/[\r\n\u0000-\u001f\u007f]/.test(topic))throw new Error('게시물 주제는 80자 이내의 한 줄로 입력해 주세요.');
+  return {id:text(p.id,100,true),url:webUrl(p.url,true),publishedAt,format:text(p.format,80,true),...(topic?{topic}:{}),likes:metric(p.likes),comments:metric(p.comments),shares:metric(p.shares),saves:metric(p.saves),views:metric(p.views),reach:metric(p.reach)};});
  if(new Set(posts.map(p=>p.id)).size!==posts.length||new Set(posts.map(p=>p.url)).size!==posts.length)throw new Error('동일 게시물이 중복되어 있습니다.');
  return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts,...(origin?{origin}:{})};
 }
