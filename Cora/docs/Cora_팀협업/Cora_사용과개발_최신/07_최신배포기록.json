@@ -8,10 +8,10 @@
   "mainMerged": false,
   "localPackage": {
     "name": "Cora_로컬테스트_최신.zip",
-    "sha256": "5355bdb1cd7e1f505140268d66ef96cde364c7fc969c965b9086d56f15c888e2",
+    "sha256": "1b012c377b31a5f21304746d8ebe873dfe3f5bc7582c1fd4692c27104b4aa092",
     "appSourceSHA256": "d5bd72fd6388fe4b5909253f44e0bf112939050d757fe629842318df42d37c3c",
-    "bytes": 1649684,
-    "files": 649,
+    "bytes": 1667008,
+    "files": 652,
     "forbiddenFiles": 0,
     "launcherUnixExecutable": true,
     "corruptionCheck": "passed",
@@ -52,7 +52,7 @@
     "relatedTestsPassed": 36,
     "note": "S36 retains account direction model/cost/response time on success/format/bridge/context failure without changing proposal/CAS/replay behavior. Explicit direction stop and billing/hard budgets remain separate."
   },
-  "deliveryStatus": "Product code and delivery metadata committed separately",
+  "deliveryStatus": "S36 application plus unified README and Wi-Fi guide; documentation refresh",
   "previousHandoff": {
     "stage": "S35",
     "productCodeCommit": "2d01e83951adba4d7f44918a2d1e686b930dfad7",
@@ -97,9 +97,18 @@
     }
   },
   "driveByteComparison": {
-    "stage": "S36",
-    "localFilesCompared": 24,
+    "stage": "S36 documentation refresh",
+    "localFilesCompared": 6,
     "mismatches": 0,
     "receiverCloudSync": "not independently verified"
+  },
+  "handoffReadme": {
+    "recordedAt": "2026-10-10T22:59:17+09:00",
+    "entry": "README.md",
+    "selfContained": true,
+    "featureAreas": 23,
+    "appSourceChanged": false,
+    "sourceCodeStage": "S36",
+    "codeExtractLaunchVerified": "retained previous S36 evidence; app bytes identical, no new launch run"
   }
 }
