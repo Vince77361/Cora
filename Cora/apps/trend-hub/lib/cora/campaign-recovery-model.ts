@@ -1,4 +1,4 @@
-import type {ContentPlan} from './campaign-model';
+import {validatePlanSourceQuotes,type ContentPlan} from './campaign-model';
 /** Private unsaved input, never an approved plan or factual source. */
 export interface CampaignDraft {id:string;version:number;briefId:string;plan:ContentPlan;decision:string}
 export interface CampaignCheckpoint {version:number;payload:CampaignDraft|null;updatedAt:string|null}
@@ -14,7 +14,9 @@ export function validateCampaignDraft(input:unknown):CampaignDraft {
  // Incomplete values are preserved; candidate save still runs production validation.
  if(!Number.isFinite(r.count)||Math.abs(Number(r.count))>100||!Number.isFinite(r.slideCount)||Math.abs(Number(r.slideCount))>100)throw new Error('기획 복구 수량을 확인해 주세요.');
  if(!Array.isArray(r.sourceIds)||r.sourceIds.length>50||new Set(r.sourceIds).size!==r.sourceIds.length||r.sourceIds.some(id=>typeof id!=='string'||!id||id.length>80))throw new Error('기획 복구 출처를 확인해 주세요.');
+ const sourceQuotes=validatePlanSourceQuotes(r.sourceQuotes);
+ if(sourceQuotes.some(q=>!(r.sourceIds as string[]).includes(q.sourceId)))throw new Error('기획 복구 인용의 출처 선택을 확인해 주세요.');
  return {id,version:Number(v.version),briefId,decision:text(v,'decision',1000),plan:{
- title:text(r,'title',80),readerQuestion:text(r,'readerQuestion',500),angle:text(r,'angle',1000),outline:text(r,'outline',3000),captionNotes:text(r,'captionNotes',1000),
+ ...(sourceQuotes.length?{sourceQuotes}:{}),title:text(r,'title',80),readerQuestion:text(r,'readerQuestion',500),angle:text(r,'angle',1000),outline:text(r,'outline',3000),captionNotes:text(r,'captionNotes',1000),
  format:r.format as ContentPlan['format'],sourceIds:r.sourceIds as string[],count:Number(r.count),slideCount:Number(r.slideCount)}};
 }
