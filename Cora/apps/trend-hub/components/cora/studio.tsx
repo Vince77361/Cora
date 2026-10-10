@@ -107,7 +107,7 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  async function recoverDraft(id:string,asNew:boolean){if((dirty||briefDirty||weeklyDirty)&&!window.confirm(weeklyDirty?'주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 저장한 뒤 초안을 여세요. 그대로 열까요?':'현재 변경은 복구함에 보관하고 선택한 초안을 열까요?'))return;await run(async()=>{
   await recovery.checkpoint();const p=await recovery.load(id);
   if(p.kind==='brief'){recovery.attach('brief:'+(p.clientId??''));setDraft(null);setProject(null);setSaved('');setClientId(p.clientId??'');currentBriefBaseline.current={...blankBrief};setBrief(p.brief);setView('brief');setNotice('제작 자료를 복구했습니다.');return;}
-  if(p.kind==='preparation')throw new Error('브랜드·자동 제작 입력은 자동 준비 화면에서 복구해 주세요.');
+  if(p.kind==='preparation'||p.kind==='classification')throw new Error('브랜드·자동 제작·분류 입력은 자동 준비 화면에서 복구해 주세요.');
   let d:Draft={...p.draft,workStatus:'draft'},source:null|(Project&{access?:'owner'|'editor';ownerEmail?:string})=null;
   if(p.source&&!asNew){const original=(await api(`/projects/${p.source.projectId}`)).project as Project&{access?:'owner'|'editor';ownerEmail?:string};source=original;if(original.version!==p.source.version)setNotice('저장본이 다른 창에서 바뀌었습니다. 복구 내용은 보존되며 덮어쓰기는 차단됩니다. 새 사본으로 복구할 수 있습니다.');else setNotice('초안을 복구했습니다. 확인 후 작업 저장을 눌러 주세요.');source={...source,version:p.source.version};}
   else {d={...importDraft(d),clientId:d.clientId};setNotice('초안을 새 사본으로 복구했습니다. 저장본과 승인 이력은 유지됩니다.');}

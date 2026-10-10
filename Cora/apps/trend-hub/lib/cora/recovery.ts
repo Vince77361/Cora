@@ -10,6 +10,10 @@ export function recoveryAllowed(db:DatabaseSync,userId:string,p:RecoveryPayload)
  const draft=p.kind==='cards'?p.draft:null,clientId=draft?.clientId??(p.kind!=='cards'?p.clientId:undefined);
  const editor=(owner:string,client:string)=>!!db.prepare("SELECT t.id FROM team_members t JOIN team_client_grants g ON g.team_id=t.id AND g.owner_id=t.owner_id WHERE t.member_id=? AND t.owner_id=? AND t.role='editor' AND t.status='active' AND t.scope='clients' AND g.client_id=?").get(userId,owner,client);
  if(clientId){const c=db.prepare('SELECT user_id FROM clients WHERE id=?').get(clientId) as {user_id:string}|undefined;if(!c||(c.user_id!==userId&&!editor(c.user_id,clientId)))return false;}
+ if(p.kind==='classification'){
+  if(!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='preparation_items'").get())return false;
+  if(!db.prepare('SELECT i.id FROM preparation_items i JOIN clients c ON c.id=i.client_id AND c.user_id=i.user_id WHERE i.id=? AND i.client_id=?').get(p.itemId,p.clientId))return false;
+ }
  if(p.kind==='preparation'&&p.edit){
   if(!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='preparation_items'").get())return false;
   const r=db.prepare('SELECT user_id,body FROM projects WHERE id=?').get(p.edit.projectId) as {user_id:string;body:string}|undefined;
@@ -39,7 +43,7 @@ export class DraftRecovery {
  private atomic<T>(fn:()=>T):T{this.db.exec('BEGIN IMMEDIATE');try{const v=fn();this.db.exec('COMMIT');return v;}catch(e){this.db.exec('ROLLBACK');throw e;}}
  private row(user:string,id:string){return this.db.prepare('SELECT * FROM recovery_drafts WHERE id=? AND user_id=?').get(id,user) as Row|undefined;}
  private active(r:Row|undefined,user:string):r is Row{return !!r&&r.state==='active'&&Date.parse(r.updated)>=this.now()-RETENTION&&recoveryAllowed(this.db,user,JSON.parse(r.body));}
- private summary(r:Row):RecoverySummary{const p=JSON.parse(r.body) as RecoveryPayload;return {id:r.id,version:Number(r.version),kind:p.kind,title:p.kind==='cards'?p.draft.idea:p.kind==='preparation'?(p.edit?.draft.idea??'브랜드·자동 제작 입력'):'제작 자료',brand:p.kind==='cards'?p.draft.brief.brand:p.kind==='preparation'?p.brand.name:p.brief.brand,updatedAt:r.updated};}
+ private summary(r:Row):RecoverySummary{const p=JSON.parse(r.body) as RecoveryPayload;return {id:r.id,version:Number(r.version),kind:p.kind,title:p.kind==='classification'?p.title:p.kind==='cards'?p.draft.idea:p.kind==='preparation'?(p.edit?.draft.idea??'브랜드·자동 제작 입력'):'제작 자료',brand:p.kind==='classification'?p.brand:p.kind==='cards'?p.draft.brief.brand:p.kind==='preparation'?p.brand.name:p.brief.brand,updatedAt:r.updated,...(p.kind==='classification'?{clientId:p.clientId}:{})};}
  list(user:string){return (this.db.prepare("SELECT * FROM recovery_drafts WHERE user_id=? AND state='active' ORDER BY updated DESC").all(user) as Row[]).filter(r=>this.active(r,user)).map(r=>this.summary(r));}
  get(user:string,id:string){const r=this.row(user,id);if(!this.active(r,user))throw new Error('NOT_FOUND');return {...this.summary(r),payload:JSON.parse(r.body) as RecoveryPayload};}
  put(user:string,id:string,version:number|null,value:unknown){

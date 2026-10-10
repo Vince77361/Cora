@@ -4,11 +4,27 @@ import type {ResultLibrary as Results} from '@/lib/cora/result-library';
 import {ResultOrganizationEditor} from './result-organization-editor';
 import type {ResultOrganization} from '@/lib/cora/result-organization';
 import {PreparationPreview} from './preparation-preview';
+import {useDraftRecovery,RecoveryPanel} from './draft-recovery';
+import type {ClassificationRecovery} from '@/lib/cora/recovery-model';
 type Item=Results['items'][number];
 const labels:Record<string,string>={pending:'새 후보',selected:'선택',held:'보류',excluded:'제외',archived:'보관 완료'};
-export function PreparationResults({actorId,clientId,busy,dirty,selected,refreshKey,onChoose,onDecide,onClassify,onEditingChange}:{actorId:string;clientId:string;busy:boolean;dirty:boolean;selected:string;refreshKey:string;onChoose:(item:Item)=>void;onDecide:(item:Item,status:string)=>void;onClassify:(item:Item,organization:ResultOrganization)=>Promise<void>;onEditingChange:(open:boolean)=>void}){
+export function PreparationResults({actorId,clientId,brandName,busy,dirty,selected,refreshKey,onChoose,onDecide,onClassify,onEditingChange}:{actorId:string;clientId:string;brandName:string;busy:boolean;dirty:boolean;selected:string;refreshKey:string;onChoose:(item:Item)=>void;onDecide:(item:Item,status:string)=>void;onClassify:(item:Item,organization:ResultOrganization)=>Promise<void>;onEditingChange:(open:boolean)=>void}){
  const [organizing,setOrganizing]=useState<Item|null>(null),[folder,setFolder]=useState(''),[tag,setTag]=useState(''),[filterFolder,setFilterFolder]=useState<string|undefined>(undefined),[filterTag,setFilterTag]=useState<string|undefined>(undefined);
- useEffect(()=>{onEditingChange(!!organizing);},[!!organizing,onEditingChange]);
+ const [draft,setDraft]=useState<ClassificationRecovery|null>(null),[currentVersion,setCurrentVersion]=useState(0),[restored,setRestored]=useState(false),[restoring,setRestoring]=useState(false),[saving,setSaving]=useState(false);
+ const lifetime=useRef(0);useEffect(()=>()=>{lifetime.current++;},[]);
+ const draftDirty=!!draft&&!!organizing&&(restored||draft.folder!==organizing.organization.folder||draft.tagsText!==organizing.organization.tags.join('\n'));
+ const recovery=useDraftRecovery(actorId,draft,'classification:'+clientId+':'+(organizing?.id??''),draftDirty,!draftDirty);
+ function close(){setOrganizing(null);setDraft(null);setRestored(false);}
+ function open(item:Item){setCurrentVersion(item.version);setOrganizing(item);setRestored(false);setDraft({kind:'classification',clientId,itemId:item.id,version:item.version,title:item.title,brand:brandName,folder:item.organization.folder,tagsText:item.organization.tags.join('\n')});}
+ async function restore(id:string){
+  if(busy||dirty||organizing||restoring)return;const life=lifetime.current;setRestoring(true);setError('');
+  try{const p=await recovery.load(id);if(p.kind!=='classification'||p.clientId!==clientId)throw new Error('현재 고객사의 분류 초안이 아닙니다.');
+   const r=await fetch('/api/cora/preparation?'+new URLSearchParams({actorId,clientId,itemId:p.itemId}),{cache:'no-store'}),v=await r.json();if(!r.ok)throw new Error(v.error??'후보를 읽지 못했습니다.');
+   const item=v.items.find((i:Item)=>i.id===p.itemId) as Item|undefined;if(!item)throw new Error('후보를 찾을 수 없습니다.');if(life!==lifetime.current)return;
+   setCurrentVersion(item.version);setOrganizing({...item,version:p.version,run:null});setDraft(p);setRestored(true);recovery.attach('classification:'+clientId+':'+p.itemId);
+  }catch(e){if(life===lifetime.current)setError(e instanceof Error?e.message:'분류 초안을 복구하지 못했습니다.');}finally{if(life===lifetime.current)setRestoring(false);}
+ }
+ useEffect(()=>{onEditingChange(!!organizing||restoring);},[!!organizing,restoring,onEditingChange]);
  useEffect(()=>()=>onEditingChange(false),[onEditingChange]);
  const [query,setQuery]=useState(''),[search,setSearch]=useState(''),[status,setStatus]=useState('pending'),[availability,setAvailability]=useState('all'),[data,setData]=useState<Results|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState('');const seq=useRef(0);
  const params=(before?:string)=>new URLSearchParams({actorId,clientId,q:search,status,availability,...(filterFolder!==undefined?{folder:filterFolder}:{}),...(filterTag!==undefined?{tag:filterTag}:{}),...(before?{before}:{})});
@@ -30,7 +46,9 @@ export function PreparationResults({actorId,clientId,busy,dirty,selected,refresh
  {data&&<p className="mb-3 text-sm">검색·접근·분류 조건 일치 {matching}개 · {Object.entries(labels).map(([id,label])=>label+' '+(data.counts.find(c=>c.status===id)?.count??0)).join(' / ')} · 상태 필터 전 집계</p>}
  <div className="mb-3 flex flex-wrap gap-3"><button disabled={loading||!!organizing} onClick={()=>void read()}>결과함 목록 새로고침</button><a href={'/api/cora/results?'+params()+'&download=1'}>현재 검색 첫 페이지 JSON 내보내기</a><a href={'/workspace?'+new URLSearchParams({clientId,tab:'executions'})}>실행 기록·실패 상태 확인 →</a></div>
  <p className="mb-4 text-sm text-slate-600">선택·보류·제외는 후보 정리입니다. 고객 승인·게시 성공을 뜻하지 않습니다. 제외·보관 완료는 재고에서 빠집니다. 저장된 현재 콘텐츠로 열고 사실과 브랜드 적합성을 확인하세요.</p>
- {organizing&&<ResultOrganizationEditor key={organizing.id} title={organizing.title} version={organizing.version} organization={organizing.organization} onCancel={()=>setOrganizing(null)} onSave={async value=>{await onClassify(organizing,value);await read();}}/>}
+ <div aria-label="분류 초안 복구함"><RecoveryPanel recovery={{...recovery,drafts:recovery.drafts.filter(d=>d.clientId===clientId)}} busy={busy||dirty||!!organizing||restoring||saving} kinds={['classification']} onRestore={id=>void restore(id)}/></div>
+ {restoring&&<p role="status">분류 초안과 현재 후보 확인 중…</p>}
+ {organizing&&draft&&<ResultOrganizationEditor key={organizing.id} title={organizing.title} version={organizing.version} currentVersion={currentVersion} organization={organizing.organization} folder={draft.folder} tags={draft.tagsText} onChange={(folder,tagsText)=>setDraft({...draft,folder,tagsText})} recoveryStatus={recovery.status} recoveryProblem={recovery.problem} onCheckpoint={recovery.checkpoint} onCancel={close} onSave={async value=>{setSaving(true);try{await recovery.checkpoint();await onClassify(organizing,value);if(draftDirty)await recovery.saved(JSON.stringify(draft));await read();}finally{setSaving(false);}}}/>}
  {error&&<p role="alert">{error}</p>}{loading&&<p role="status">결과함 확인 중…</p>}
  <div className="grid gap-4 sm:grid-cols-2">{data?.items.map(item=><article key={item.id} className={'rounded-xl border p-4 '+(selected===item.id?'border-emerald-700 bg-emerald-50':'border-slate-200')}>
  <p className="mb-2 text-xs text-slate-500">{labels[item.status]} · 원문 {item.sourceIds.length}개 · {item.createdAt}</p>
@@ -38,7 +56,7 @@ export function PreparationResults({actorId,clientId,busy,dirty,selected,refresh
  <h3 className="font-semibold">{item.project?.idea??item.title}</h3><p className="my-2 text-sm">{item.reason}</p>
  {item.project&&<p className="mb-2 text-sm">현재 콘텐츠 v{item.project.version} · {item.project.workStatus==='ready'?'내 검토 완료':item.project.workStatus==='review'?'검토 필요':'작성 중'}</p>}
  <p className="mb-2 text-sm">폴더: {item.organization.folder||'미분류'} · 태그: {item.organization.tags.join(' / ')||'없음'}</p>
- <div className="flex flex-wrap gap-2"><button disabled={busy||dirty||!!organizing} onClick={()=>setOrganizing(item)}>폴더·태그 편집</button><button disabled={busy||!!organizing||!item.project} onClick={()=>onChoose(item)}>내용·편집 열기</button>{[['selected','선택'],['held','보류'],['excluded','제외'],['archived','보관 완료']].map(([value,label])=><button key={value} disabled={busy||dirty||!!organizing} onClick={()=>onDecide(item,value)}>{label}</button>)}</div>
+ <div className="flex flex-wrap gap-2"><button disabled={busy||dirty||!!organizing||restoring} onClick={()=>open(item)}>폴더·태그 편집</button><button disabled={busy||!!organizing||restoring||!item.project} onClick={()=>onChoose(item)}>내용·편집 열기</button>{[['selected','선택'],['held','보류'],['excluded','제외'],['archived','보관 완료']].map(([value,label])=><button key={value} disabled={busy||dirty||!!organizing||restoring} onClick={()=>onDecide(item,value)}>{label}</button>)}</div>
  {item.run&&<a className="mt-3 inline-block text-sm" href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,id:item.run.id,download:'1'})}>이 제작 실행 기록 JSON</a>}
  {item.run?.campaign&&<a className="mt-3 block text-sm" href={'/workspace?'+new URLSearchParams({clientId,tab:'campaign',planId:item.run.campaign.id,planVersion:String(item.run.campaign.version)})}>제작 당시 기획 v{item.run.campaign.version} 열기 →</a>}
  </article>)}</div>

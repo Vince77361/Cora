@@ -4,15 +4,22 @@ import {validateProduction,type ProductionSettings,type EditTarget,type MemorySc
 
 export type PreparationRecovery={kind:'preparation';clientId?:string;brand:ClientInput;brandVersion:number;profileVersion:number;settings:ProductionSettings;source:{title:string;text:string;url:string};edit:{itemId:string;projectId:string;version:number;draft:Draft}|null;note:string;target:EditTarget;scope:MemoryScope};
 
+export type ClassificationRecovery={kind:'classification';clientId:string;itemId:string;version:number;title:string;brand:string;folder:string;tagsText:string};
 export type RecoveryPayload =
  | {kind:'cards';draft:Draft;source:{projectId:string;version:number}|null}
  | {kind:'brief';brief:Brief;clientId?:string}
- | PreparationRecovery;
-export type RecoverySummary={id:string;version:number;kind:RecoveryPayload['kind'];title:string;brand:string;updatedAt:string};
+ | PreparationRecovery | ClassificationRecovery;
+export type RecoverySummary={id:string;version:number;kind:RecoveryPayload['kind'];title:string;brand:string;updatedAt:string;clientId?:string};
 export const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(v);
 /** Partial briefs may be recovered before they are valid generation inputs. */
 export function validateRecovery(value:unknown):RecoveryPayload {
  const p=value as RecoveryPayload;
+ if(p?.kind==='classification'){
+  if(!uuid(p.clientId)||!uuid(p.itemId)||!Number.isSafeInteger(p.version)||p.version<1)throw new Error('분류 초안의 고객사·후보·버전을 확인해 주세요.');
+  const text=(v:unknown,max:number)=>{if(typeof v!=='string'||v.length>max)throw new Error('분류 초안의 길이와 형식을 확인해 주세요.');return v;};
+  // Preserve unfinished input. Classification save validates tags separately.
+  return {kind:'classification',clientId:p.clientId,itemId:p.itemId,version:p.version,title:text(p.title,200),brand:text(p.brand,80),folder:text(p.folder,80),tagsText:text(p.tagsText,2000)};
+ }
  if(p?.kind==='preparation')return validatePreparationRecovery(p);
  if(p?.kind==='cards'){
   const draft=validateDraft(p.draft),s=p.source;
