@@ -1,3 +1,4 @@
+import {instagramOAuthConfig,IG_OAUTH_ENV} from './instagram-oauth-config';
 import {schemaStep} from './schema';
 import type { DatabaseSync } from 'node:sqlite';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
@@ -15,12 +16,11 @@ import { IG_API_VERSION } from './publishing/instagram';
  */
 export const IG_SCOPES = ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights', 'instagram_business_manage_comments'];
 export const IG_READ_SCOPES = ['instagram_business_basic', 'instagram_business_manage_insights'];
-export const IG_ENV = ['CORA_IG_APP_ID', 'CORA_IG_APP_SECRET', 'CORA_IG_REDIRECT_URI', 'CORA_SECRET_KEY'] as const;
+export const IG_ENV = IG_OAUTH_ENV;
 const DAY = 86400000, STATE_TTL = 10 * 60000;
 type Env = Record<string, string | undefined>;
 export function igConfig(env: Env = process.env) {
-  const missing = IG_ENV.filter(k => !env[k]?.trim());
-  return { configured: missing.length === 0, missing, appId: env.CORA_IG_APP_ID ?? '', secret: env.CORA_IG_APP_SECRET ?? '', redirect: env.CORA_IG_REDIRECT_URI ?? '', key: env.CORA_SECRET_KEY ?? '' };
+  return { ...instagramOAuthConfig(env), appId: env.CORA_IG_APP_ID ?? '', secret: env.CORA_IG_APP_SECRET ?? '', redirect: env.CORA_IG_REDIRECT_URI ?? '', key: env.CORA_SECRET_KEY ?? '' };
 }
 const keyOf = (secret: string) => createHash('sha256').update(`cora-token-v1:${secret}`).digest();
 export function seal(plain: string, secret: string) {
@@ -54,7 +54,7 @@ export class InstagramConnections {
       }
     });
   }
-  private cfg() { const c = igConfig(this.env); if (!c.configured) throw Object.assign(new Error(`Instagram 연결 설정이 없습니다: ${c.missing.join(', ')}`), { status: 503 }); return c; }
+  private cfg(oauth = true) { const c = igConfig(this.env); const absent = oauth ? c.missing : IG_ENV.filter(k => k !== 'CORA_ORIGIN' && !this.env[k]?.trim()); if (absent.length || oauth && !c.configured) throw Object.assign(new Error(`Instagram 연결 설정을 확인해 주세요: ${[...absent,...(oauth ? c.invalid : [])].join(', ')}`), { status: 503 }); return c; }
   /** Authorization URL with a single-use state bound to this user. */
   start(user: string, access: 'read' | 'manage' = 'read') {
     const c = this.cfg(); const state = randomBytes(24).toString('base64url');
@@ -103,11 +103,11 @@ export class InstagramConnections {
   }
   status(user: string) {
     const c = igConfig(this.env); const accounts = this.accounts(user); const first = accounts.find(a => a.active) ?? accounts[0];
-    return { configured: c.configured, missing: c.missing, connected: accounts.some(a => a.active), accounts, username: first?.username ?? null, igUserId: first?.igUserId ?? null, expiresAt: first?.expiresAt ?? null, connectedAt: first?.connectedAt ?? null };
+    return { configured: c.configured, missing: c.missing, invalid: c.invalid, connected: accounts.some(a => a.active), accounts, username: first?.username ?? null, igUserId: first?.igUserId ?? null, expiresAt: first?.expiresAt ?? null, connectedAt: first?.connectedAt ?? null };
   }
   /** Decrypted token for server-side calls (a given account, or the first one); refreshes when fewer than 7 days remain and the token is at least 24h old. */
   async token(user: string, igUserId?: string) {
-    const c = this.cfg();
+    const c = this.cfg(false);
     const r = (igUserId ? this.db.prepare('SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND ig_user_id=?').get(user, igUserId) : this.db.prepare('SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND expires_at>? ORDER BY connected').get(user, this.now())) as { ig_user_id: string; token: string; expires_at: number; refreshed: number } | undefined;
     if (!r) return null; const t = this.now(); if (r.expires_at <= t) return null;
     let token = unseal(r.token, c.key);

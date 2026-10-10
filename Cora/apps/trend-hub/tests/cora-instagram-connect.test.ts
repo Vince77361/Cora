@@ -5,7 +5,7 @@ import { InstagramConnections, seal, unseal, IG_SCOPES, IG_READ_SCOPES } from '.
 import { loopDailyTick, loopOf } from '../lib/cora/loop-service';
 import { integrationStatus } from '../lib/cora/integrations';
 
-const ENV = { CORA_IG_APP_ID: '990001', CORA_IG_APP_SECRET: 'sec-XYZ', CORA_IG_REDIRECT_URI: 'https://cora.example/api/cora/connect/instagram/callback', CORA_SECRET_KEY: 'k-123' };
+const ENV = { CORA_ORIGIN: 'https://cora.example', CORA_IG_APP_ID: '990001', CORA_IG_APP_SECRET: 'sec-XYZ', CORA_IG_REDIRECT_URI: 'https://cora.example/api/cora/connect/instagram/callback', CORA_SECRET_KEY: 'k-123' };
 const DAY = 86400000;
 type Call = { url: string; init?: RequestInit };
 function fakeInstagram(calls: Call[], opts: { refresh?: boolean; fail?: boolean } = {}) {
