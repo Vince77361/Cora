@@ -32,6 +32,7 @@ export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Dat
    settings.sourceIds.forEach(id=>{if(!w.source(owner,client,id))throw new Error('NOT_FOUND');});return {profile:p.saveProfile(owner,client,settings,integer(b.version,0,1000000),now)};
   }
   if(b.action==='source')return {source:w.addSource(owner,client,b.source)};
+  if(b.action==='classify')return {item:p.classify(owner,client,str(b.itemId,80,'후보'),integer(b.version,1,1000000),b.organization)};
   if(b.action==='decide'){p.decide(owner,client,str(b.itemId,80,'후보'),integer(b.version,1,1000000),b.status);return {ok:true};}
   if(b.action==='pause'){if(actor!==owner)throw new Error('소유자만 자동 제작을 중지할 수 있습니다.');p.pause(owner,client,now);return {profile:p.profile(owner,client)};}
   if(b.action==='forget'){if(actor!==owner)throw new Error('소유자만 브랜드 기억을 해제할 수 있습니다.');p.forget(owner,client,str(b.memoryId,80,'피드백'));return {ok:true};}

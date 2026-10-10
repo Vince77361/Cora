@@ -1,10 +1,11 @@
+import {storedOrganization,validateOrganization,type ResultOrganization} from './result-organization';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import {schemaStep} from './schema';
 import {defaults,validateProduction,type ProductionSettings,type CandidateStatus} from './preparation-model';
 export interface Profile {clientId:string;version:number;settings:ProductionSettings;nextAt:string;updatedAt:string}
 export interface PreparationRun {id:string;clientId:string;key:string;kind:'batch'|'revision';state:string;createdAt:string;finishedAt:string|null;error:string;data:Record<string,unknown>}
-export interface PreparationItem {id:string;clientId:string;runId:string;projectId:string|null;version:number;status:CandidateStatus;title:string;reason:string;sourceIds:string[];createdAt:string}
+export interface PreparationItem {id:string;clientId:string;runId:string;projectId:string|null;version:number;status:CandidateStatus;title:string;reason:string;sourceIds:string[];organization:ResultOrganization;createdAt:string}
 export interface Memory {id:string;projectId:string|null;scope:'content'|'brand';target:string;note:string;active:boolean;createdAt:string}
 /** Methods run under CoraStore.withClientAccess. No constructor or transaction may run inside that callback. */
 export class PreparationStore {
@@ -29,13 +30,15 @@ export class PreparationStore {
  runItems(owner:string,client:string,id:string){return (this.db.prepare('SELECT project_id FROM preparation_items WHERE user_id=? AND client_id=? AND run_id=? ORDER BY rowid LIMIT 100').all(owner,client,id) as {project_id:string|null}[]).map(r=>r.project_id).filter((v):v is string=>v!==null);}
  reserve(owner:string,client:string,key:string,kind:'batch'|'revision',data:Record<string,unknown>,now:number){const id=randomUUID();this.db.prepare('INSERT INTO preparation_runs VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,owner,client,key,kind,'running',JSON.stringify(data),'',new Date(now).toISOString(),null);return this.run(owner,client,key)!;}
  finish(owner:string,id:string,state:string,error:string,data:Record<string,unknown>,now:number){const n=this.db.prepare("UPDATE preparation_runs SET state=?,error=?,body=?,finished=? WHERE user_id=? AND id=? AND state='running'").run(state,error.slice(0,500),JSON.stringify(data),new Date(now).toISOString(),owner,id).changes;if(!n)throw new Error('CONFLICT');}
- items(owner:string,client:string):PreparationItem[]{return this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? ORDER BY (SELECT rowid FROM preparation_runs r WHERE r.id=preparation_items.run_id) DESC,rowid ASC LIMIT 300').all(owner,client).map(row=>{const r=row as Record<string,unknown>;return {...JSON.parse(String(r.body)),id:String(r.id),runId:String(r.run_id),clientId:client,projectId:r.project_id?String(r.project_id):null,version:Number(r.version),status:r.status as CandidateStatus,createdAt:String(r.created)};});}
- item(owner:string,client:string,id:string):PreparationItem|null{const row=this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id) as Record<string,unknown>|undefined;if(!row)return null;return {...JSON.parse(String(row.body)),id:String(row.id),runId:String(row.run_id),clientId:client,projectId:row.project_id?String(row.project_id):null,version:Number(row.version),status:row.status as CandidateStatus,createdAt:String(row.created)};}
- resultPage(owner:string,client:string,input:{q:string;status:string;availability:string;before?:number}){
+ items(owner:string,client:string):PreparationItem[]{return this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? ORDER BY (SELECT rowid FROM preparation_runs r WHERE r.id=preparation_items.run_id) DESC,rowid ASC LIMIT 300').all(owner,client).map(row=>{const r=row as Record<string,unknown>;return {...JSON.parse(String(r.body)),organization:storedOrganization(JSON.parse(String(r.body)).organization),id:String(r.id),runId:String(r.run_id),clientId:client,projectId:r.project_id?String(r.project_id):null,version:Number(r.version),status:r.status as CandidateStatus,createdAt:String(r.created)};});}
+ item(owner:string,client:string,id:string):PreparationItem|null{const row=this.db.prepare('SELECT * FROM preparation_items WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id) as Record<string,unknown>|undefined;if(!row)return null;return {...JSON.parse(String(row.body)),organization:storedOrganization(JSON.parse(String(row.body)).organization),id:String(row.id),runId:String(row.run_id),clientId:client,projectId:row.project_id?String(row.project_id):null,version:Number(row.version),status:row.status as CandidateStatus,createdAt:String(row.created)};}
+ resultPage(owner:string,client:string,input:{q:string;status:string;availability:string;folder?:string;tag?:string;before?:number}){
   const from=" FROM preparation_items i LEFT JOIN projects p ON p.id=i.project_id AND p.user_id=i.user_id AND json_extract(p.body,'$.clientId')=i.client_id";
   let where=' WHERE i.user_id=? AND i.client_id=?';const args:(string|number)[]=[owner,client];
   if(input.q){where+=" AND instr(lower(coalesce(json_extract(i.body,'$.title'),'')||' '||coalesce(json_extract(i.body,'$.reason'),'')||' '||coalesce(json_extract(p.body,'$.idea'),'')||' '||coalesce(json_extract(p.body,'$.caption'),'')||' '||coalesce(json_extract(p.body,'$.slides'),'')),lower(?))>0";args.push(input.q);}
   if(input.availability!=='all')where+=' AND p.id IS '+(input.availability==='available'?'NOT NULL':'NULL');
+  if(input.folder!==undefined){where+=" AND coalesce(json_extract(i.body,'$.organization.folder'),'')=?";args.push(input.folder);}
+  if(input.tag!==undefined){where+=" AND EXISTS (SELECT 1 FROM json_each(i.body,'$.organization.tags') t WHERE t.value=?)";args.push(input.tag);}
   const counts=this.db.prepare('SELECT i.status,COUNT(*) count'+from+where+' GROUP BY i.status').all(...args) as {status:string;count:number}[];
   if(input.status!=='all'){where+=' AND i.status=?';args.push(input.status);}if(input.before){where+=' AND i.rowid<?';args.push(input.before);}
   const rows=this.db.prepare('SELECT i.rowid cursor,i.*'+from+where+' ORDER BY i.rowid DESC LIMIT 21').all(...args) as Record<string,unknown>[];
@@ -43,6 +46,13 @@ export class PreparationStore {
  }
  addItem(owner:string,client:string,run:string,project:string,body:{title:string;reason:string;sourceIds:string[]},now:number){const id=randomUUID();this.db.prepare('INSERT INTO preparation_items VALUES(?,?,?,?,?,?,?,?,?)').run(id,owner,client,run,project,JSON.stringify(body),'pending',1,new Date(now).toISOString());return id;}
  decide(owner:string,client:string,id:string,version:number,status:unknown){if(!['pending','selected','held','excluded','archived'].includes(String(status)))throw new Error('선택 상태를 확인해 주세요.');const n=this.db.prepare('UPDATE preparation_items SET status=?,version=version+1 WHERE user_id=? AND client_id=? AND id=? AND version=?').run(String(status),owner,client,id,version).changes;if(!n)throw new Error(this.item(owner,client,id)?'CONFLICT':'NOT_FOUND');}
+ classify(owner:string,client:string,id:string,version:number,value:unknown){
+  const organization=validateOrganization(value),row=this.db.prepare('SELECT body FROM preparation_items WHERE user_id=? AND client_id=? AND id=?').get(owner,client,id) as {body:string}|undefined;
+  if(!row)throw new Error('NOT_FOUND');
+  const body={...JSON.parse(row.body),organization};
+  if(!this.db.prepare('UPDATE preparation_items SET body=?,version=version+1 WHERE user_id=? AND client_id=? AND id=? AND version=?').run(JSON.stringify(body),owner,client,id,version).changes)throw new Error('CONFLICT');
+  return this.item(owner,client,id)!;
+ }
  backlog(owner:string,client:string){return Number((this.db.prepare("SELECT COUNT(*) n FROM preparation_items i JOIN projects p ON p.id=i.project_id WHERE i.user_id=? AND i.client_id=? AND json_extract(p.body,'$.clientId')=i.client_id AND i.status IN ('pending','selected','held')").get(owner,client) as {n:number}).n);}
  callCount(owner:string,client:string,now:number){return Number((this.db.prepare('SELECT COUNT(*) n FROM preparation_runs WHERE user_id=? AND client_id=? AND created>=?').get(owner,client,new Date(now-86400000).toISOString()) as {n:number}).n);}
  activeCount(owner:string,client:string){return Number((this.db.prepare("SELECT COUNT(*) n FROM preparation_runs WHERE user_id=? AND client_id=? AND state='running'").get(owner,client) as {n:number}).n);}

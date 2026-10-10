@@ -85,3 +85,43 @@ test('result links the exact historical production plan, hides foreign/missing v
  const missing=f.p.reserve(f.owner.id,f.client.id,'missing','batch',{campaignId:created.id,campaignVersion:99},Date.now());f.p.finish(f.owner.id,missing.id,'succeeded','',missing.data,Date.now());f.p.addItem(f.owner.id,f.client.id,missing.id,f.project.id,{title:'missing-target',reason:'fixture',sourceIds:[]},Date.now());assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{q:'missing-target'}).items[0].run?.campaign,null);
  }finally{f.s.close();}
 });
+
+test('legacy organization defaults do not rewrite rows; classification changes only candidate metadata and version',()=>{
+ const f=setup();try{const id=f.add(),before=preparationState(f.s,f.owner.id,f.client.id),project=f.s.get(f.owner.id,f.project.id);
+ assert.deepEqual(f.p.item(f.owner.id,f.client.id,id)!.organization,{folder:'',tags:[]});
+ preparationAction(f.s,f.owner.id,{action:'classify',clientId:f.client.id,itemId:id,version:1,organization:{folder:' 교육 ',tags:['팁','팁','실험']}});
+ const after=preparationState(f.s,f.owner.id,f.client.id),item=f.p.item(f.owner.id,f.client.id,id)!;
+ assert.deepEqual(item.organization,{folder:'교육',tags:['팁','실험']});assert.equal(item.version,2);assert.equal(item.status,'pending');
+ assert.deepEqual(f.s.get(f.owner.id,f.project.id),project);
+ for(const key of ['profile','memory','runs','strategyBrief','backlog','calls','globalCalls'] as const)assert.deepEqual(after[key],before[key]);
+ assert.throws(()=>preparationAction(f.s,f.owner.id,{action:'classify',clientId:f.client.id,itemId:id,version:1,organization:{folder:'잘못된 덮어쓰기',tags:[]}}),/CONFLICT/);
+ assert.throws(()=>preparationAction(f.s,f.owner.id,{action:'decide',clientId:f.client.id,itemId:id,version:1,status:'selected'}),/CONFLICT/);
+ assert.deepEqual(f.p.item(f.owner.id,f.client.id,id)!.organization,item.organization);
+ }finally{f.s.close();}
+});
+test('folder/tag filters match exact normalized literal labels, preserve status counts and stable pagination',()=>{
+ const f=setup();try{for(let i=0;i<25;i++){const id=f.add();f.p.classify(f.owner.id,f.client.id,id,1,{folder:'교육',tags:['#팁','%','A']});if(i===0)f.p.decide(f.owner.id,f.client.id,id,2,'held');}f.add();
+ const a=resultLibrary(f.s,f.owner.id,f.client.id,{folder:'교육',tag:'%'});assert.equal(a.items.length,20);assert.equal(a.counts.reduce((n,c)=>n+c.count,0),25);
+ const b=resultLibrary(f.s,f.owner.id,f.client.id,{folder:'교육',tag:'%',before:a.next!});assert.equal(b.items.length,5);assert.equal(new Set([...a.items,...b.items].map(i=>i.id)).size,25);
+ assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{folder:'교육',tag:'%',status:'held'}).counts.reduce((n,c)=>n+c.count,0),25);
+ assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{folder:''}).items.length,1);
+ for(const tag of ['팁','a',"' OR 1=1 --"] )assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{tag}).items.length,0);
+ assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{folder:'교육',tag:'#팁'}).items.length,20);
+ }finally{f.s.close();}
+});
+test('classification is scoped to assigned client, revoked access denied and unavailable candidates remain organized',()=>{
+ const f=setup();try{const id=f.add();const op=(actor:string,client=f.client.id)=>preparationAction(f.s,actor,{action:'classify',clientId:client,itemId:id,version:1,organization:{folder:'보관',tags:['확인']}});
+ assert.throws(()=>op(f.other.id),/NOT_FOUND/);assert.throws(()=>op(f.owner.id,f.second.id),/NOT_FOUND/);
+ const member=f.s.team.invite(f.owner.id,f.ed.email,'editor',undefined,[f.client.id]);f.s.team.respond(f.ed.id,member.id,true,member.version);op(f.ed.id);
+ f.s.team.remove(f.owner.id,member.id,f.s.team.overview(f.owner.id).members[0].version);assert.throws(()=>op(f.ed.id),/NOT_FOUND/);
+ f.s.delete(f.owner.id,f.project.id,1);const v=resultLibrary(f.s,f.owner.id,f.client.id,{availability:'unavailable',folder:'보관',tag:'확인'});assert.equal(v.items[0].project,null);assert.deepEqual(v.items[0].organization,{folder:'보관',tags:['확인']});
+ f.p.classify(f.owner.id,f.client.id,id,2,{folder:'',tags:[]});assert.equal(resultLibrary(f.s,f.owner.id,f.client.id,{folder:''}).items.length,1);
+ }finally{f.s.close();}
+});
+test('invalid classification and filter input never change metadata; focused release permits only explicit action',()=>{
+ const f=setup();try{const id=f.add();for(const organization of [null,{folder:'x',tags:['']},{folder:'x',tags:Array(9).fill('tag')},{folder:'x'.repeat(81),tags:[]},{folder:'x',tags:['t'.repeat(33)]},{folder:'x',tags:['bad\u0000tag']},{folder:'x',tags:[],status:'selected'}])assert.throws(()=>f.p.classify(f.owner.id,f.client.id,id,1,organization));
+ assert.equal(f.p.item(f.owner.id,f.client.id,id)!.version,1);
+ for(const input of [{folder:'x'.repeat(81)},{tag:'x'.repeat(33)},{tag:''}])assert.throws(()=>resultLibrary(f.s,f.owner.id,f.client.id,input));
+ assert.equal(releaseDenial('/api/cora/preparation','POST',{action:'classify'}),null);assert.ok(releaseDenial('/api/cora/preparation','POST',{action:'publish'}));
+ }finally{f.s.close();}
+});
