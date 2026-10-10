@@ -61,6 +61,11 @@ function view(s:CoraStore,owner:string,client:string,r:ProductionRequest):Produc
   try{packet(s,owner,client,r.packet.campaign.id,r.packet.campaign.version);return {...r,current:true,reason:'저장한 기획·브리프·브랜드 버전과 현재 조건이 일치합니다. 제작 모듈 연결을 기다립니다.'};}
   catch{return {...r,current:false,reason:'기획·자료·운영 방향 또는 브랜드 규칙이 바뀌었습니다. 현재 기획을 다시 검토·선택하고 새 버전으로 인계하세요.'};}
 }
+/** Internal synchronous lookup; caller resolves ownership and holds its own client transaction. */
+export function scopedProductionRequest(s:CoraStore,owner:string,client:string,id:string){
+  const r=productionRequestModule(s).get(owner,client,id);if(!r)throw new Error('NOT_FOUND');
+  return view(s,owner,client,r);
+}
 export function productionRequestState(s:CoraStore,actor:string,client:string,id?:string){
   const m=productionRequestModule(s);
   // An untouched queue read must not even initialize the planning modules.
