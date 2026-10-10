@@ -124,7 +124,7 @@ export async function proposeCampaign(s:CoraStore,actor:string,client:string,inp
     if(p.activeCount(owner,client)>0)throw new Error('BUSY');
     const inputSnapshot={version:1,count,slideCount:null,sources:facts.map(x=>({id:x.id,title:x.title})),target:null,scope:null,note:null};
     const run=p.reserve(owner,client,key,'batch',{campaignProposal:true,briefId:brief.id,brandVersion:rules.version,profileVersion:profile.version,count,sourceIds,feedbackRefs:feedback,editorialFeedback,inputSnapshot},Date.now());
-    s.addScopedItem(owner,client,'run','다음 콘텐츠 기획 AI 후보',{campaignProposalRun:run.id});
+    s.reserveGeneration(owner,client,'다음 콘텐츠 기획 AI 후보',{campaignProposalRun:run.id});
     return {owner,brief,rules,profile,facts,editorialFeedback,run};
   });
   if('prior' in claim)return {run:claim.prior,reused:true};

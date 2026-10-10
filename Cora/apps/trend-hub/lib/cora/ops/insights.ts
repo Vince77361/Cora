@@ -23,7 +23,7 @@ export async function askInsight(s:CoraStore,userId:string,input:{analysisId:unk
   const table=renderMarkdown({title:'집계표',blocks:aggregateBlocks(aggregates)});
   const prompt=buildInsightPrompt(table,input.question.trim());
   if(s.generationCount(userId)>=DAILY_LIMIT)throw new OpsError('로컬 시험용 하루 10회 한도입니다. 실패도 실행 기록에 포함합니다.',429);
-  s.addItem(userId,'run','AI 실행 요청',{format:'insight'});
+  s.reserveGeneration(userId,null,'AI 실행 요청',{format:'insight'});
   const result=await generate(userId,prompt);
   const item=s.addItem(userId,'material',`성과 질의 · ${input.question.trim().slice(0,60)}`,{text:result.text,provider:result.provider,model:result.model,cost:result.cost,format:'insight',question:input.question.trim(),analysisId:analysis.id,aggregates,aggregateTable:table,disclaimer:INSIGHT_DISCLAIMER,causal:false});
   return{item,disclaimer:INSIGHT_DISCLAIMER};

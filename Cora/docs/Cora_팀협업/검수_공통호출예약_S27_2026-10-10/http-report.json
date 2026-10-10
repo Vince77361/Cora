@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "label": "initial shared count",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "label": "protected ledger deletion",
+      "status": 409,
+      "passed": true
+    },
+    {
+      "label": "foreign ledger hidden",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "label": "anonymous deletion",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "label": "foreign origin deletion",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "label": "ordinary asset deletion",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "label": "deleted asset remains missing",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "label": "batch limit before provider",
+      "status": 429,
+      "passed": true
+    },
+    {
+      "label": "repeat blocked request no reservation",
+      "status": 429,
+      "passed": true
+    },
+    {
+      "label": "same owner other client budget",
+      "status": 429,
+      "passed": true
+    },
+    {
+      "label": "campaign limit before provider",
+      "status": 429,
+      "passed": true
+    },
+    {
+      "label": "concept chat limit before provider",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "label": "brand profile limit before provider",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "label": "changed actor before reservation",
+      "status": 409,
+      "passed": true
+    },
+    {
+      "label": "reservation count retained",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "label": "ten protected ledger rows, ordinary asset deleted",
+      "passed": true
+    },
+    {
+      "label": "no preparation claims or content",
+      "passed": true
+    },
+    {
+      "label": "no strategy calls",
+      "passed": true
+    },
+    {
+      "label": "no generated projects",
+      "passed": true
+    }
+  ],
+  "liveAI": 0,
+  "liveSNS": 0,
+  "posting": 0,
+  "scheduler": 0,
+  "publicTunnel": 0,
+  "mode": "synthetic labs; production focused unchanged",
+  "providerProcesses": 0
+}

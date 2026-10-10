@@ -1,0 +1,15 @@
+{
+  "checks": [
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/prepare",
+      "status": 200
+    }
+  ],
+  "scheduler": 0,
+  "liveAI": 0,
+  "liveSNS": 0
+}

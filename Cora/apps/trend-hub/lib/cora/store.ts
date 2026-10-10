@@ -14,6 +14,7 @@ type ProjectRow = { id: string; version: number; body: string; created: string; 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export class CoraStore {
   private db: DatabaseSync;
+  private writing = false;
   readonly publicationQueue: PublicationQueue;
   readonly scheduler: JobScheduler;
   readonly team: TeamStore;
@@ -79,7 +80,7 @@ export class CoraStore {
     return { ...p, access: 'editor', ownerEmail: email };
   }
   private mayEdit(userId:string,ownerId:string,p:Draft){return p.clientId?this.team.canEditClient(userId,ownerId,p.clientId):this.team.canEdit(userId,ownerId,p.brief.brand);}
-  private atomic<T>(fn:()=>T):T {this.db.exec('BEGIN IMMEDIATE');try{const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
+  private atomic<T>(fn:()=>T):T {this.db.exec('BEGIN IMMEDIATE');this.writing=true;try{const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}finally{this.writing=false;}}
   /** Check grants inside the same write transaction. An editor cannot reassign/unassign client identity. */
   saveAccessible(userId:string,body:Draft,id:string,version:number) {
     return this.atomic(()=>{
@@ -127,9 +128,9 @@ export class CoraStore {
   scopedItem(ownerId:string,id:string,clientId:string|null){
     return this.db.prepare('SELECT 1 FROM work_items WHERE user_id=? AND id=? AND client_id IS ?').get(ownerId,id,clientId)?{...this.item(ownerId,id)!,clientId}:null;
   }
-  addScopedItem(ownerId:string,clientId:string|null,kind:string,title:string,data:Record<string,unknown>){
+  addScopedItem(ownerId:string,clientId:string|null,kind:string,title:string,data:Record<string,unknown>,now=Date.now()){
     if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');
-    const id=randomUUID(),createdAt=new Date().toISOString();
+    const id=randomUUID(),createdAt=new Date(now).toISOString();
     this.db.prepare('INSERT INTO work_items(id,user_id,kind,title,data,created,client_id) VALUES (?,?,?,?,?,?,?)').run(id,ownerId,kind,title,JSON.stringify(data),createdAt,clientId);
     return {id,kind,title,data,createdAt,clientId};
   }
@@ -174,7 +175,14 @@ export class CoraStore {
   transitionItem(userId:string,id:string,kind:string,from:string[],patch:Record<string,unknown>,check?:(data:Record<string,unknown>)=>void){
     this.db.exec('BEGIN IMMEDIATE');try{const item=this.item(userId,id);if(!item||item.kind!==kind)throw new Error('NOT_FOUND');if(!from.includes(String(item.data.status)))throw new Error('CONFLICT');check?.(item.data);this.updateItem(userId,id,{...item.data,...patch});const r=this.item(userId,id)!;this.db.exec('COMMIT');return r;}catch(e){this.db.exec('ROLLBACK');throw e;}
   }
-  removeItem(userId:string,id:string){return this.db.prepare('DELETE FROM work_items WHERE id=? AND user_id=?').run(id,userId).changes>0;}
+  /** Ordinary asset deletion must not erase spent/unknown call reservations. */
+  removeItem(userId:string,id:string){return this.atomic(()=>{const item=this.item(userId,id);if(item?.kind==='run')throw new Error('RUN_RECORD_PROTECTED');return this.db.prepare('DELETE FROM work_items WHERE id=? AND user_id=?').run(id,userId).changes>0;});}
+  /** Reserve under the same SQLite write lock as the quota check, before any provider await.
+   * Existing client claims reuse their transaction so run/claim rollback remains indivisible. */
+  reserveGeneration(ownerId:string,clientId:string|null,title:string,data:Record<string,unknown>,now=Date.now()){
+    const reserve=()=>{if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');if(this.generationCount(ownerId,now)>=10)throw new Error('CALL_LIMIT');return this.addScopedItem(ownerId,clientId,'run',title,data,now);};
+    return this.writing?reserve():this.withClientAccess(ownerId,clientId,reserve);
+  }
   generationCount(userId:string,now=Date.now()){return Number((this.db.prepare("SELECT COUNT(*) as n FROM work_items WHERE user_id=? AND kind='run' AND created>=?").get(userId,new Date(now-86400000).toISOString()) as {n:number}).n);}
   generationWindow(userId:string,now=Date.now()){const used=this.generationCount(userId,now),limit=10,row=used>=limit?this.db.prepare("SELECT created FROM work_items WHERE user_id=? AND kind='run' AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?").get(userId,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
   brands(userId:string):BrandProfile[] {return (this.db.prepare('SELECT id,body FROM brands WHERE user_id=? ORDER BY rowid DESC').all(userId) as {id:string;body:string}[]).map(r=>({...JSON.parse(String(r.body)),id:String(r.id)}));}
