@@ -1,0 +1,23 @@
+{
+  "ownerKinds": 7,
+  "editorKinds": [
+    "proposal",
+    "batch",
+    "revision"
+  ],
+  "scenarios": [
+    "owner login and current client selection",
+    "seven kinds and persisted-state/cost notices",
+    "chat filter and empty failed state",
+    "reset filters and unknown state",
+    "chat link retains client and opens concept screen",
+    "explicit legacy production detail opened",
+    "editor private kinds absent and three production rows",
+    "reload follows existing URL concept tab; execution button reentry restores three rows"
+  ],
+  "consoleWarningsOrErrors": 0,
+  "viewport": "default desktop; mobile unverified",
+  "downloadArrival": "unverified",
+  "aiCalls": 0,
+  "snsCalls": 0
+}

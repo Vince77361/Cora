@@ -1,0 +1,124 @@
+[
+  {
+    "role": "owner",
+    "filters": {},
+    "status": 200,
+    "rows": 7
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "state": "unknown"
+    },
+    "status": 200,
+    "rows": 1
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "kind": "chat",
+      "state": "failed"
+    },
+    "status": 200,
+    "rows": 0
+  },
+  {
+    "role": "editor",
+    "filters": {},
+    "status": 200,
+    "rows": 3
+  },
+  {
+    "role": "editor",
+    "filters": {
+      "kind": "brand_memory"
+    },
+    "status": 200,
+    "rows": 0
+  },
+  {
+    "role": "editor",
+    "filters": {},
+    "status": 404,
+    "rows": 0
+  },
+  {
+    "role": "other",
+    "filters": {},
+    "status": 404,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {},
+    "status": 409,
+    "rows": 0
+  },
+  {
+    "role": "anon",
+    "filters": {},
+    "status": 401,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "kind": "bad"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "state": "bad"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "before": "bad"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "q": "hello"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "detail": "1"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "id": "bad"
+    },
+    "status": 400,
+    "rows": 0
+  },
+  {
+    "role": "owner",
+    "filters": {
+      "download": "1"
+    },
+    "status": 200,
+    "rows": 7
+  },
+  {
+    "all_original_tables_unchanged": true,
+    "provider_calls": 0,
+    "realSNS": 0
+  }
+]

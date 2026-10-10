@@ -1,0 +1,16 @@
+✔ seven workflow kinds share one bounded view, retain zero/unknown costs and manual review decisions (65.043292ms)
+✔ expired running and interrupted dialogue stay uncertain without changing the original stored state (60.166708ms)
+✔ shared editor gets only scoped production records; private filters and revoked grants reveal none (61.243ms)
+✔ mixed cursor preserves tied timestamps and older pages despite a newer insert (62.485042ms)
+✔ kind and state counts are scoped and remain independent of page cursor and chosen state (60.961792ms)
+✔ read-only history neither creates missing module tables nor writes state when modules exist (117.880333ms)
+✔ malformed filters and cursor content fail closed without fetching private rows (60.434584ms)
+✔ disk reopen keeps the same workflow view and does not manufacture finished timestamps (68.962292ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 762.856917

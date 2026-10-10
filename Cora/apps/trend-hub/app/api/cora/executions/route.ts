@@ -6,15 +6,18 @@ import {stopExecution} from '@/lib/cora/execution-stop';
 import {store} from '@/lib/cora/store';
 import {executionHistory} from '@/lib/cora/executions';
 import {executionDetail} from '@/lib/cora/execution-detail';
+import {workflowHistory} from '@/lib/cora/workflow-history';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=180;
 export function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  if(req.nextUrl.searchParams.get('actorId')!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
  try{
   const params=req.nextUrl.searchParams;
+  const workflow=params.get('view')==='workflow';
+  if(workflow&&(params.has('id')||params.has('detail')||params.has('q')))return json({error:'통합 작업 기록의 종류·상태·이전 페이지 조건을 확인해 주세요.'},400);
   const detailed=params.get('detail')==='1';
-  const v=params.get('view')==='followup'?executionFollowup(store(),u.id,params.get('clientId')??'',params.get('id')??''):detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined,kind:params.get('kind')??undefined,q:params.get('q')??undefined});
-  if(params.get('download')==='1')return new NextResponse(JSON.stringify({format:params.get('view')==='followup'?'cora-execution-followup-preview-v1':detailed?'cora-execution-detail-v1':'cora-production-executions-v1',...v},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-executions.json"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  const v=workflow?workflowHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,kind:params.get('kind')??undefined}):params.get('view')==='followup'?executionFollowup(store(),u.id,params.get('clientId')??'',params.get('id')??''):detailed?executionDetail(store(),u.id,params.get('clientId')??'',params.get('id')??''):executionHistory(store(),u.id,params.get('clientId')??'',{before:params.get('before')??undefined,state:params.get('state')??undefined,id:params.get('id')??undefined,kind:params.get('kind')??undefined,q:params.get('q')??undefined});
+  if(params.get('download')==='1')return new NextResponse(JSON.stringify({format:workflow?'cora-workflow-history-v1':params.get('view')==='followup'?'cora-execution-followup-preview-v1':detailed?'cora-execution-detail-v1':'cora-production-executions-v1',...v},null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="cora-executions.json"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   return json(v);
  }catch(e){const m=e instanceof Error?e.message:'';return json({error:m==='NOT_FOUND'?'고객사 또는 실행을 찾을 수 없습니다.':m==='OWNER_REQUIRED'?'고객사 소유자만 새 묶음을 요청할 수 있습니다.':m==='FOLLOWUP_UNAVAILABLE'?'현재 선택한 카드 기획이 있는 확정 실패 기록만 새 요청을 준비할 수 있습니다.':'현재 브리프·기획 또는 검색 조건을 확인해 주세요.'},m==='NOT_FOUND'?404:m==='OWNER_REQUIRED'?403:400);}
 }
