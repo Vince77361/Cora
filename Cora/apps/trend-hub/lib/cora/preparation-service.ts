@@ -1,4 +1,4 @@
-import {selectedCopyContract,validateSelectedCopy} from './selected-copy-contract';
+import {selectedCopyContract,validateSelectedCopy,validateSelectedRevision} from './selected-copy-contract';
 import {generationReceipt} from './generation-receipt';
 import {strategyModule,strategyContext} from './strategy';
 import {campaignModule,currentCampaignBrief} from './campaign';
@@ -119,10 +119,13 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   if(scope==='brand'&&p.memory(owner,client).filter(x=>x.active&&x.scope==='brand').length>=20)throw new Error('브랜드 기억20개 한도입니다.');
   const item=p.item(owner,client,str(input.itemId,80,'후보')),project=item?.projectId?s.get(owner,item.projectId):null;if(!project||project.clientId!==client)throw new Error('NOT_FOUND');if(project.version!==integer(input.version,1,1000000))throw new Error('CONFLICT');budget(s,p,owner,client,now());
   const brief=strategyModule(s).briefs(owner,client)[0]??null;const rules=s.clients.rules(owner,client),memory=p.memoryVersion(owner,client),profileVersion=p.profile(owner,client).version;
+  const sourceRun=p.runById(owner,client,item!.runId);if(!sourceRun)throw new Error('NOT_FOUND');const copyContract=sourceRun.data.copyContract;
+  if(copyContract!==undefined&&(!record(copyContract)||Object.entries(selectedCopyContract).some(([k,v])=>copyContract[k]!==v)))throw new Error('AI_OUTPUT_FORMAT');
+  const selectedCopy=copyContract!==undefined;
   const history=p.memory(owner,client).filter(x=>x.active&&(x.scope==='brand'||x.projectId===project.id)).map(x=>({scope:x.scope,target:x.target,note:x.note}));
-  const prompt=`다음 콘텐츠 ID ${project.id}의 ${target}만 수정하세요. 다른 후보나 다른 범위를 바꾸지 마세요. 제공 사실 외 수치/주장을 만들지 마세요. ${target==='caption'?'JSON: {"caption":"게시 캡션"}':target==='headline'?'JSON: {"headline":"첫 카드 제목 80자 이내"}':target==='first'?'JSON: {"headline":"첫 카드 제목 80자 이내","body":"첫 카드 본문 500자 이내"}':`JSON: {"bodies":[${project.slides.slice(1).map(()=>'"수정된 본문 500자 이내"').join(',')}]}. 첫 카드를 제외한 나머지 본문만 카드 순서대로.`} JSON만 출력.\n${brandRulesPrompt(rules)}\n${strategyContext(brief)}\n피드백 이력:${JSON.stringify(history)}\n이번 요청:${JSON.stringify(note)}\n<content>${JSON.stringify(project)}</content>`;
+  const prompt=`다음 콘텐츠 ID ${project.id}의 ${target}만 수정하세요. 다른 후보나 다른 범위를 바꾸지 마세요. 제공 사실 외 수치/주장을 만들지 마세요. 자료에 없는 서비스·상담·검토 제공 약속이나 신청 경로를 만들지 마세요. ${selectedCopy?'이번 수정 필드도 원래 선택기획 제한을 유지하세요: 첫 카드 제목30자/본문80자, 이후 본문150자, 캡션500자 이내. 수정 카드가 다른 카드와 제목·본문이 같아지지 않게 하세요.':''} ${target==='caption'?'JSON: {"caption":"게시 캡션"}':target==='headline'?`JSON: {"headline":"첫 카드 제목 ${selectedCopy?30:80}자 이내"}`:target==='first'?`JSON: {"headline":"첫 카드 제목 ${selectedCopy?30:80}자 이내","body":"첫 카드 본문 ${selectedCopy?80:500}자 이내"}`:`JSON: {"bodies":[${project.slides.slice(1).map(()=>`"수정된 본문 ${selectedCopy?150:500}자 이내"`).join(',')}]}. 첫 카드를 제외한 나머지 본문만 카드 순서대로.`} JSON만 출력.\n${brandRulesPrompt(rules)}\n${strategyContext(brief)}\n피드백 이력:${JSON.stringify(history)}\n이번 요청:${JSON.stringify(note)}\n<content>${JSON.stringify(project)}</content>`;
   const inputSnapshot={version:1,count:null,slideCount:project.slides.length,sources:[],target,scope,note};
-  const run=p.reserve(owner,client,key,'revision',{projectId:project.id,projectVersion:project.version,brandVersion:rules.version,profileVersion,memory,target,inputSnapshot},now());s.reserveGeneration(owner,client,'부분 수정 호출 예약',{preparationRun:run.id},now());return {owner,project,rules,memory,profileVersion,run,prompt,briefId:brief?.id??null};
+  const run=p.reserve(owner,client,key,'revision',{projectId:project.id,projectVersion:project.version,brandVersion:rules.version,profileVersion,memory,target,inputSnapshot,...(selectedCopy?{copyContract:selectedCopyContract,sourceRunId:sourceRun!.id}:{})},now());s.reserveGeneration(owner,client,'부분 수정 호출 예약',{preparationRun:run.id},now());return {owner,project,rules,memory,profileVersion,run,prompt,selectedCopy,briefId:brief?.id??null};
  });if('prior' in claim)return {run:claim.prior,reused:true};
  let receipt:Awaited<ReturnType<PrepGenerator>>|undefined;
  try{
@@ -132,6 +135,7 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   else if(target==='headline')slides[0].headline=str(v.headline,80,'제목');
   else if(target==='first'){slides[0].headline=str(v.headline,80,'제목');slides[0].body=str(v.body,500,'첫 카드 본문',0);}
   else {if(!Array.isArray(v.bodies)||v.bodies.length!==slides.length-1)throw new Error('AI 본문 장수가 맞지 않습니다.');v.bodies.forEach((x,i)=>slides[i+1].body=str(x,500,'본문',0));}
+  if(claim.selectedCopy)validateSelectedRevision({slides,caption},target);
   const draft=validateDraft({...claim.project,slides,caption,brandRules:claim.rules,workStatus:'draft'});
   return s.withClientAccess(actor,client,(owner,_save,update)=>{
    if((strategyModule(s).briefs(owner,client)[0]?.id??null)!==claim.briefId)throw new Error('STALE_CONTEXT');if(owner!==claim.owner||s.clients.get(owner,client)?.version!==claim.rules.version||p.profile(owner,client).version!==claim.profileVersion||p.memoryVersion(owner,client)!==claim.memory)throw new Error('STALE_CONTEXT');if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
