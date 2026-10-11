@@ -1,7 +1,7 @@
 import {NextRequest} from 'next/server';
 import {body,json,sameOrigin,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
-import {productionResultState,submitProductionCards} from '@/lib/cora/production-result-service';
+import {productionResultState,submitProductionCards,submitProductionScenes} from '@/lib/cora/production-result-service';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 function fail(e:unknown){
@@ -19,6 +19,6 @@ export async function POST(req:NextRequest){
  if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);
  try{const v=await body(req);if(v.actorId!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
   if(typeof v.clientId!=='string')throw new Error('고객사를 확인해 주세요.');
-  return json(submitProductionCards(store(),u.id,v.clientId,v));
+  return json((v.action==='submit-scenes'?submitProductionScenes:submitProductionCards)(store(),u.id,v.clientId,v));
  }catch(e){return fail(e);}
 }
