@@ -454,3 +454,9 @@ TikHub 는 **백필이 안 된다.** 3주 전 인스타에 뭐가 돌았는지�
 - **릴스·모션** — 서버에 `/image/움직이기`(GIF)가 있다. 아직 안 붙였다.
 - `data/db.json` 저장이 가끔 Windows 에서 `EPERM: rename` 으로 실패한다(일회성, 재시도하면 됨).
   rename 재시도를 넣으면 사라진다.
+
+## S64 저장 버전 SVG 반출
+
+GET /api/cora/production-export 는 현재 로그인 actorId, clientId, projectId, version을 명시하여 현재 저장 버전만 ZIP으로 내려받는다. 소유자/현재 수락 편집자의 고객사 범위와 버전을 같은 SQLite 트랜잭션에서 검사한다. 다른 고객사·철회·삭제·옛 버전은 차단한다. 읽기는 프로젝트/승인/제작 영수증을 쓰거나 공개 저장소로 올리지 않는다.
+
+ZIP은 cards/card-NN.svg, frames.svg, caption.txt, manifest.json, README.txt를 담는다. manifest는 프로젝트 ID/버전·크기·개별 파일 바이트/SHA256을 기록한다. 정확한 파일 바이트 대조이며 PNG/MP4 픽셀·글꼴·배치 품질/유비 렌더 통합/게시 승인의 증거는 아니다. 기획·브랜드의 원문 자료 필드·프로젝트 JSON·이메일·자격증명은 추가로 포함하지 않는다. 카드 문안과 사진에는 선택한 자료가 담길 수 있다. 기존 편집기/PNG 내보내기는 보존하며 이번 UI 버튼 추가는 없다.
