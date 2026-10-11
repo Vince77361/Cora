@@ -1,4 +1,5 @@
 import {preparationModules,memoryPrompt} from '@/lib/cora/preparation-service';
+import {moneyBudgetFailure} from '@/lib/cora/money-budget';
 import {clientScope} from '@/lib/cora/client-scope';
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/cora/http';
@@ -7,7 +8,7 @@ import { AdCreativeStore, validateAdAccount, validateAdBrief } from '@/lib/cora/
 import { generateText } from '@/lib/cora/gateway';
 export const runtime = 'nodejs'; export const dynamic = 'force-dynamic'; export const maxDuration = 180;
 const ads = () => store().module('ad-creative', db => new AdCreativeStore(db));
-const fail=(e:unknown)=>{const m=e instanceof Error?e.message:'광고 제작에 실패했습니다.';return json({error:m==='NOT_FOUND'?'항목을 찾을 수 없습니다.':m},m==='NOT_FOUND'?404:400);};
+const fail=(e:unknown)=>{const budget=moneyBudgetFailure(e);if(budget)return json({error:budget.error},budget.status);const m=e instanceof Error?e.message:'광고 제작에 실패했습니다.';return json({error:m==='NOT_FOUND'?'항목을 찾을 수 없습니다.':m},m==='NOT_FOUND'?404:400);};
 export function GET(req:NextRequest){const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);try{const clientId=clientScope(req.nextUrl.searchParams.get('clientId')),a=ads().forClient(clientId);return store().withClientAccess(u.id,clientId,owner=>json({...(clientId&&owner===u.id?{personalProfiles:ads().profiles(owner)}:{}),clientId,profiles:a.profiles(owner),results:a.results(owner)}));}catch(e){return fail(e);}}
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return json({error:'허용되지 않은 요청입니다.'},403);

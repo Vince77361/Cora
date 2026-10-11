@@ -1,4 +1,5 @@
 import {schemaStep} from './schema';
+import {moneyBudgetState,reserveMoneyBudget} from './money-budget';
 import { DatabaseSync } from 'node:sqlite';
 import { PublicationQueue } from './publishing/queue';
 import { JobScheduler } from './scheduler';
@@ -36,7 +37,7 @@ export class CoraStore {
   readonly scheduler: JobScheduler;
   readonly team: TeamStore;
   readonly clients: ClientStore;
-  constructor(file: string) {
+  constructor(file: string, private readonly options?:{moneyBudgetPolicy:unknown}) {
     if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
     try{
@@ -181,8 +182,8 @@ export class CoraStore {
     this.db.prepare('INSERT INTO revisions VALUES (?,?,?,?)').run(id,result.version,encoded,time);return result;
   }
   items(userId:string):{id:string;kind:string;title:string;data:Record<string,unknown>;createdAt:string}[]{return (this.db.prepare('SELECT * FROM work_items WHERE user_id=? ORDER BY rowid DESC LIMIT 500').all(userId) as {id:string;kind:string;title:string;data:string;created:string}[]).map(r=>({id:r.id,kind:r.kind,title:r.title,data:JSON.parse(r.data),createdAt:r.created}));}
-  addItem(userId:string,kind:string,title:string,data:Record<string,unknown>){const id=randomUUID(),createdAt=new Date().toISOString();this.db.prepare('INSERT INTO work_items(id,user_id,kind,title,data,created) VALUES (?,?,?,?,?,?)').run(id,userId,kind,title,JSON.stringify(data),createdAt);return {id,kind,title,data,createdAt};}
-  updateItem(userId:string,id:string,data:Record<string,unknown>){this.db.prepare('UPDATE work_items SET data=? WHERE id=? AND user_id=?').run(JSON.stringify(data),id,userId);}
+  addItem(userId:string,kind:string,title:string,data:Record<string,unknown>){const raw=this.moneyBudgetPolicy();if(kind==='run'&&raw!==undefined&&raw!==null&&raw!=='')return this.reserveGeneration(userId,null,title,data);const id=randomUUID(),createdAt=new Date().toISOString();this.db.prepare('INSERT INTO work_items(id,user_id,kind,title,data,created) VALUES (?,?,?,?,?,?)').run(id,userId,kind,title,JSON.stringify(data),createdAt);return {id,kind,title,data,createdAt};}
+  updateItem(userId:string,id:string,data:Record<string,unknown>){const old=this.item(userId,id);if(old?.kind==='run'){const {moneyReservation:ignored,...rest}=data;void ignored;data={...rest,...(old.data.moneyReservation===undefined?{}:{moneyReservation:old.data.moneyReservation})};}this.db.prepare('UPDATE work_items SET data=? WHERE id=? AND user_id=?').run(JSON.stringify(data),id,userId);}
   item(userId:string,id:string){const r=this.db.prepare('SELECT * FROM work_items WHERE id=? AND user_id=?').get(id,userId) as {id:string;kind:string;title:string;data:string;created:string}|undefined;return r?{id:r.id,kind:r.kind,title:r.title,data:JSON.parse(r.data),createdAt:r.created}:null;}
   editItemText(userId:string,id:string,expectedText:string,text:string){
     if(typeof expectedText!=='string'||typeof text!=='string'||!text.trim()||text.length>50000||expectedText.length>50000)throw new Error('본문은 1~50,000자입니다.');
@@ -197,9 +198,11 @@ export class CoraStore {
   /** Reserve under the same SQLite write lock as the quota check, before any provider await.
    * Existing client claims reuse their transaction so run/claim rollback remains indivisible. */
   reserveGeneration(ownerId:string,clientId:string|null,title:string,data:Record<string,unknown>,now=Date.now()){
-    const reserve=()=>{if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');if(this.generationCount(ownerId,now)>=10)throw new Error('CALL_LIMIT');return this.addScopedItem(ownerId,clientId,'run',title,data,now);};
+    const reserve=()=>{if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');if(this.generationCount(ownerId,now)>=10)throw new Error('CALL_LIMIT');const moneyReservation=reserveMoneyBudget(this.db,ownerId,this.moneyBudgetPolicy(),now);const {moneyReservation:ignored,...rest}=data;void ignored;return this.addScopedItem(ownerId,clientId,'run',title,{...rest,...(moneyReservation?{moneyReservation}:{})},now);};
     return this.writing?reserve():this.withClientAccess(ownerId,clientId,reserve);
   }
+  private moneyBudgetPolicy(){return this.options?this.options.moneyBudgetPolicy:process.env.CORA_AI_BUDGET_POLICY;}
+  moneyBudget(userId:string,now=Date.now()){return moneyBudgetState(this.db,userId,this.moneyBudgetPolicy(),now);}
   generationCount(userId:string,now=Date.now()){return Number((this.db.prepare("SELECT COUNT(*) as n FROM work_items WHERE user_id=? AND kind='run' AND created>=?").get(userId,new Date(now-86400000).toISOString()) as {n:number}).n);}
   generationWindow(userId:string,now=Date.now()){const used=this.generationCount(userId,now),limit=10,row=used>=limit?this.db.prepare("SELECT created FROM work_items WHERE user_id=? AND kind='run' AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?").get(userId,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
   brands(userId:string):BrandProfile[] {return (this.db.prepare('SELECT id,body FROM brands WHERE user_id=? ORDER BY rowid DESC').all(userId) as {id:string;body:string}[]).map(r=>({...JSON.parse(String(r.body)),id:String(r.id)}));}

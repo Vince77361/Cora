@@ -1,4 +1,5 @@
 import {preparationModules,memoryPrompt} from '@/lib/cora/preparation-service';
+import {moneyBudgetFailure} from '@/lib/cora/money-budget';
 import{productMode}from'@/lib/cora/release';
 import{NextRequest}from'next/server';import{json,user,sameOrigin,body}from'@/lib/cora/http';import{store}from'@/lib/cora/store';import{generateText}from'@/lib/cora/gateway';import{validateDraft}from'@/lib/cora/model';import{knowledgeContext}from'@/lib/cora/platform/knowledge';import{generateCards}from'@/lib/cora/content-generation';
 export const runtime='nodejs';export const maxDuration=180;
@@ -8,5 +9,5 @@ export async function POST(req:NextRequest){if(!sameOrigin(req))return json({err
  let generation:Awaited<ReturnType<typeof generateText>>|undefined;
  const draft=await generateCards(base,b.instructions??'',rules,base.clientId?s.withClientAccess(u.id,base.clientId,owner=>'브랜드 전체 피드백(현재 규칙 우선):'+memoryPrompt(s,owner,base.clientId!)):productMode()==='labs'&&!rules?knowledgeContext(u.id,base.brief.brand,3000):'',async prompt=>{generation=await generateText(u.id,prompt,'json');return generation.text;});
  return s.withClientAccess(u.id,base.clientId??null,owner=>json({draft,provider:generation!.provider,model:generation!.model,cost:generation!.cost,brandRulesChanged:!!rules&&s.clients.get(owner,rules.clientId)!.version!==rules.version}));
- }catch(e){const m=e instanceof Error?e.message:'AI 생성 실패';return json({error:m==='NOT_FOUND'?'고객사를 찾을 수 없습니다.':m},m==='NOT_FOUND'?404:400);}
+ }catch(e){const budget=moneyBudgetFailure(e);if(budget)return json({error:budget.error},budget.status);const m=e instanceof Error?e.message:'AI 생성 실패';return json({error:m==='NOT_FOUND'?'고객사를 찾을 수 없습니다.':m},m==='NOT_FOUND'?404:400);}
 }
