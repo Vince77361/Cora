@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {downloadSavedPng} from '../lib/cora/saved-png-download';
+import type {SavedExportScope} from '../lib/cora/saved-export-download';
+const scope:SavedExportScope={actorId:'actor-1',clientId:'brand-1',projectId:'project-1',version:2};
+const source={format:'cora-saved-png-source-v1',clientId:scope.clientId,projectId:scope.projectId,projectVersion:scope.version,width:1080,height:1350,cards:['<svg width="1080" height="1350"><text>한글</text></svg>','<svg width="1080" height="1350"><text>다음</text></svg>'],caption:'합성 캡션',snapshotHash:'a'.repeat(64)};
+const check={format:'cora-saved-png-check-v1',clientId:scope.clientId,projectId:scope.projectId,projectVersion:scope.version,snapshotHash:source.snapshotHash};
+const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
+// Header-only synthetic bytes test delivery guards; they are not browser render-quality evidence.
+function header(width=1080,height=1350){const b=new Uint8Array(33);b.set([137,80,78,71,13,10,26,10]);b.set([73,72,68,82],12);const v=new DataView(b.buffer);v.setUint32(16,width);v.setUint32(20,height);return b;}
+function harness(responses:Response[]= [json(source),json(check),json({user:{id:scope.actorId}})]){const calls:string[]=[],saved:{bytes:ArrayBuffer;filename:string}[]=[],previews:Uint8Array[][]=[];let rendered=0;return{calls,saved,previews,get rendered(){return rendered;},options:{signal:new AbortController().signal,current:()=>true,save:(bytes:ArrayBuffer,filename:string)=>saved.push({bytes,filename}),preview:(cards:Uint8Array[])=>previews.push(cards),fontsReady:async()=>{},rasterize:async()=>{rendered++;return header();},fetcher:(async input=>{calls.push(String(input));return responses.shift()!;}) as typeof fetch}};}
+function unzip(bytes:ArrayBuffer){const b=Buffer.from(bytes),files:Record<string,Buffer>={};let i=0;while(b.readUInt32LE(i)===0x04034b50){const n=b.readUInt16LE(i+26),extra=b.readUInt16LE(i+28),size=b.readUInt32LE(i+18),start=i+30+n+extra;files[b.subarray(i+30,i+30+n).toString()]=b.subarray(start,start+size);i=start+size;}return files;}
+test('PNG package has exact saved scope, all cards, caption and independent byte hashes after final rights/session checks',async()=>{
+ const h=harness();const backing=new Uint8Array(40);backing.set(header(),4);
+ assert.equal(await downloadSavedPng(scope,{...h.options,rasterize:async()=>backing.subarray(4,37)}),true);assert.equal(h.calls.length,3);assert.match(h.calls[0],/format=png-source$/);assert.match(h.calls[1],/format=png-check$/);assert.equal(h.calls[2],'/api/cora/session');
+ assert.equal(h.saved[0].filename,'cora-project-1-v2-png.zip');assert.equal(h.previews[0].length,2);const files=unzip(h.saved[0].bytes),m=JSON.parse(files['manifest.json'].toString());assert.equal(Object.keys(files).length,5);assert.equal(m.sourceSnapshotHash,source.snapshotHash);assert.equal(m.projectVersion,2);assert.equal(files['caption.txt'].toString(),source.caption);
+ for(const e of m.files){assert.equal(files[e.name].length,e.bytes);assert.equal(createHash('sha256').update(files[e.name]).digest('hex'),e.sha256);}assert.deepEqual(m.policy,{publishing:false,approvalCopied:false,hosted:false,videoVerified:false});
+});
+test('malformed identity, external SVG media, bad dimensions or incomplete source fail before rasterization',async()=>{
+ for(const bad of [{...source,projectVersion:1},{...source,cards:[]},{...source,width:100},{...source,cards:['<svg width="1080" height="1350"><image href="https://bad.invalid"/></svg>',source.cards[1]]},{...source,cards:['<svg width="1080" height="1350"><script>bad</script></svg>',source.cards[1]]}]){const h=harness([json(bad)]);await assert.rejects(downloadSavedPng(scope,h.options));assert.equal(h.rendered,0);assert.equal(h.saved.length,0);}
+});
+test('one failed card or wrong PNG header blocks the entire package without retry',async()=>{
+ for(const rasterize of [async()=>header(100),async()=>new Uint8Array([1,2]),async()=>{throw new Error('render failed');}]){const h=harness();await assert.rejects(downloadSavedPng(scope,{...h.options,rasterize}));assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);assert.equal(h.calls.length,1);}
+ const h=harness();let n=0;await assert.rejects(downloadSavedPng(scope,{...h.options,rasterize:async()=>{if(n++)throw new Error('second failed');return header();}}));assert.equal(n,2);assert.equal(h.saved.length,0);assert.equal(h.calls.length,1);
+});
+test('version, deletion or revoked-access error after rasterization prevents preview and download without retry',async()=>{
+ for(const status of [403,404,409]){const h=harness([json(source),json({error:'현재 저장본을 다시 확인해 주세요.'},status)]);await assert.rejects(downloadSavedPng(scope,h.options),/다시 확인/);assert.equal(h.rendered,2);assert.equal(h.calls.length,2);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);}
+ const h=harness([json(source),json({...check,snapshotHash:'b'.repeat(64)})]);await assert.rejects(downloadSavedPng(scope,h.options),/바뀌었/);assert.equal(h.saved.length,0);
+});
+test('fresh session mismatch after rasterization never delivers another actor file',async()=>{
+ for(const id of [null,'actor-2']){const h=harness([json(source),json(check),json({user:id?{id}:null})]);await assert.rejects(downloadSavedPng(scope,h.options),/로그인 사용자/);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);assert.equal(h.calls.length,3);}
+});
+test('fonts are awaited and a changed screen or abort while waiting discards the old render',async()=>{
+ let live=true,resolve!:(v:unknown)=>void;const h=harness(),pending=downloadSavedPng(scope,{...h.options,current:()=>live,fontsReady:()=>new Promise(r=>{resolve=r;})});await new Promise(r=>setImmediate(r));assert.equal(h.rendered,0);live=false;resolve(null);assert.equal(await pending,false);assert.equal(h.rendered,0);assert.equal(h.saved.length,0);
+ const abort=new AbortController();abort.abort();const empty=harness([]);assert.equal(await downloadSavedPng(scope,{...empty.options,signal:abort.signal}),false);assert.equal(empty.calls.length,0);
+});
+test('late rasterization and final session responses are discarded after scope changes or abort',async()=>{
+ let live=true,resolve!:(v:Uint8Array)=>void;const h=harness(),pending=downloadSavedPng(scope,{...h.options,current:()=>live,rasterize:()=>new Promise(r=>{resolve=r;})});await new Promise(r=>setImmediate(r));live=false;resolve(header());assert.equal(await pending,false);assert.equal(h.calls.length,1);assert.equal(h.saved.length,0);
+ const late=harness(),abort=new AbortController();let deliver!:(v:Response)=>void,entered!:()=>void;const sessionEntered=new Promise<void>(r=>{entered=r;});const fetcher=(async(input:RequestInfo|URL,init?:RequestInit)=>{if(String(input)==='/api/cora/session'){late.calls.push(String(input));return new Promise<Response>(r=>{deliver=r;entered();});}return late.options.fetcher(input,init);}) as typeof fetch;
+ const p=downloadSavedPng(scope,{...late.options,signal:abort.signal,fetcher});await sessionEntered;abort.abort();deliver(json({user:{id:scope.actorId}}));assert.equal(await p,false);assert.equal(late.saved.length,0);assert.equal(late.previews.length,0);
+});

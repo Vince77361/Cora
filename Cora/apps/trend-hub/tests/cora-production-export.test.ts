@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {CoraStore} from '../lib/cora/store';
 import {outline,ideasFor,sampleBrief} from '../lib/cora/model';
-import {productionSvgExport} from '../lib/cora/production-export';
+import {productionSvgExport,productionPngSource} from '../lib/cora/production-export';
 import {releaseDenial} from '../lib/cora/release';
 function fixture(){
  const s=new CoraStore(':memory:'),owner=s.signup('owner@export.test','synthetic-password'),editor=s.signup('editor@export.test','synthetic-password'),other=s.signup('other@export.test','synthetic-password');
@@ -81,5 +81,38 @@ test('overflow blocks the whole export and invalid stored remote media is reject
   const before=f.snapshot();assert.throws(()=>productionSvgExport(f.s,f.owner.id,f.client.id,p.id,1),/EXPORT_OVERFLOW/);assert.equal(f.snapshot(),before);
   f.s.module('bad-old-media',db=>()=>{const bad={...f.draft,slides:f.draft.slides.map(s=>({...s,image:'https://example.invalid/forbidden.png'}))};db.prepare('UPDATE projects SET body=? WHERE id=?').run(JSON.stringify(bad),f.p.id);})();
   assert.throws(()=>productionSvgExport(f.s,f.owner.id,f.client.id,f.p.id,1),/사진/);
+ }finally{f.s.close();}
+});
+
+test('PNG source snapshot is bounded, exact saved version and hash; repeated reads preserve all tables',()=>{
+ const f=fixture();try{
+  const before=f.snapshot(),source=productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,1),{snapshotHash,...body}=source;
+  assert.equal(snapshotHash,createHash('sha256').update(JSON.stringify(body)).digest('hex'));assert.equal(source.height,1350);assert.equal(source.cards.length,2);
+  assert.match(source.cards[0],/한글 &amp; &lt;첫장&gt;/);assert.doesNotMatch(JSON.stringify(source),/PRIVATE_SOURCE_ONLY|owner@|editor@|synthetic-password/);
+  assert.deepEqual(productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,1),source);assert.equal(f.snapshot(),before);
+  for(const [ratio,height] of [['1:1',1080],['4:5',1350],['9:16',1920]] as const){const p=f.s.save(f.owner.id,{...f.draft,design:{ratio,template:'minimal',font:'sans',textScale:1}})!;assert.equal(productionPngSource(f.s,f.owner.id,f.client.id,p.id,1).height,height);}
+ }finally{f.s.close();}
+});
+test('PNG final source check rechecks current grants, exact version, same-version content hash, deletion and move',()=>{
+ const f=fixture();try{
+  const invite=f.s.team.invite(f.owner.id,f.editor.email,'editor',[],[f.client.id]),grant=f.s.team.respond(f.editor.id,invite.id,true,invite.version);
+  const first=productionPngSource(f.s,f.editor.id,f.client.id,f.p.id,1);
+  f.s.module('same-version-mutation',db=>()=>db.prepare('UPDATE projects SET body=? WHERE id=?').run(JSON.stringify({...f.draft,caption:'changed'}),f.p.id))();
+  assert.notEqual(productionPngSource(f.s,f.editor.id,f.client.id,f.p.id,1).snapshotHash,first.snapshotHash);
+  f.s.team.remove(f.owner.id,invite.id,grant.version);assert.throws(()=>productionPngSource(f.s,f.editor.id,f.client.id,f.p.id,1),/NOT_FOUND/);
+  f.s.save(f.owner.id,f.draft,f.p.id,1);assert.throws(()=>productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,1),/CONFLICT/);
+  const other=f.s.clients.save(f.owner.id,{name:'別',audience:'別',goal:'別',voice:'簡',visualRules:'空',pillars:'字',avoid:'假',accent:'#205b4a'});
+  f.s.save(f.owner.id,{...f.draft,clientId:other.id},f.p.id,2);assert.throws(()=>productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,3),/NOT_FOUND/);
+  f.s.delete(f.owner.id,f.p.id,3);const before=f.snapshot();assert.throws(()=>productionPngSource(f.s,f.owner.id,other.id,f.p.id,3),/NOT_FOUND/);assert.equal(f.snapshot(),before);
+ }finally{f.s.close();}
+});
+test('PNG source shares overflow, old stored media and malformed scope guards',()=>{
+ const f=fixture();try{
+  for(const v of [0,'1',1.5,NaN])assert.throws(()=>productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,v),/INVALID_EXPORT/);
+  assert.throws(()=>productionPngSource(f.s,f.other.id,f.client.id,f.p.id,1),/NOT_FOUND/);
+  const p=f.s.save(f.owner.id,{...f.draft,design:{ratio:'1:1',template:'minimal',font:'sans',textScale:1.15},slides:f.draft.slides.map(s=>({...s,body:'가'.repeat(500),headline:'한'.repeat(80)}))})!;
+  assert.throws(()=>productionPngSource(f.s,f.owner.id,f.client.id,p.id,1),/EXPORT_OVERFLOW/);
+  f.s.module('bad-png-media',db=>()=>db.prepare('UPDATE projects SET body=? WHERE id=?').run(JSON.stringify({...f.draft,slides:f.draft.slides.map(s=>({...s,image:'https://example.invalid/photo.png'}))}),f.p.id))();
+  assert.throws(()=>productionPngSource(f.s,f.owner.id,f.client.id,f.p.id,1),/사진/);
  }finally{f.s.close();}
 });

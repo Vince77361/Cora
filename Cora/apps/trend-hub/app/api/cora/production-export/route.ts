@@ -1,7 +1,7 @@
 import {NextRequest} from 'next/server';
 import {json,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
-import {productionSvgExport} from '@/lib/cora/production-export';
+import {productionSvgExport,productionPngSource} from '@/lib/cora/production-export';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export function GET(req:NextRequest){
@@ -10,6 +10,12 @@ export function GET(req:NextRequest){
  try{
   const raw=req.nextUrl.searchParams.get('version');
   if(!raw||!/^[1-9][0-9]*$/.test(raw))throw new Error('INVALID_EXPORT');
+  const format=req.nextUrl.searchParams.get('format');
+  if(format&&format!=='png-source'&&format!=='png-check')throw new Error('INVALID_EXPORT');
+  if(format){
+   const source=productionPngSource(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw));
+   return Response.json(format==='png-check'?{format:'cora-saved-png-check-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash}:source,{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
   const out=productionSvgExport(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw));
   return new Response(out.bytes.buffer as ArrayBuffer,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.filename}"`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  }catch(e){
