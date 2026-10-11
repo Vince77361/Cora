@@ -26,6 +26,12 @@ const refs=(f:ReturnType<typeof setup>)=>rows(f).entries.map(v=>({id:v.id,hash:v
 function input(f:ReturnType<typeof setup>,key='content'){return {requestKey:key,briefId:f.brief.id,count:1,sourceIds:['fact'],contentFeedback:refs(f)};}
 function gen(f:ReturnType<typeof setup>,fn?:(prompt:string)=>void){return async(_o:string,prompt:string)=>{fn?.(prompt);return {provider:'fixture',model:'fixture',cost:0,text:JSON.stringify({plans:[{...f.plan,outlineSteps:['질문','원문','행동']}]})};};}
 const snapshot=(s:CoraStore)=>s.module('content-snapshot',db=>()=>JSON.stringify(db.prepare("SELECT name,sql FROM sqlite_master ORDER BY name").all())+'|'+JSON.stringify((db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all() as {name:string}[]).map(t=>[t.name,db.prepare('SELECT * FROM "'+t.name+'" ORDER BY rowid').all()])))();
+test('new feedback provenance reaches the proposal receipt without inventing historical versions or copying notes',async()=>{
+ const f=setup();try{const id=f.p.remember(f.owner.id,f.c.id,f.project.id,'content','body','VERSIONED_NOTE',Date.now(),{actorId:f.owner.id,recordedVersion:f.project.version,resultVersion:null,source:'feedback'}),entry=rows(f).entries.find(v=>v.id===id)!;
+ const result=await proposeCampaign(f.s,f.owner.id,f.c.id,{...input(f),contentFeedback:[{id,hash:entry.hash}]},gen(f));
+ const projects=(result.run!.data.contentFeedbackSnapshot as {projects:{recordedVersion:number|null;resultVersion:number|null}[]}).projects;assert.equal(projects[0].recordedVersion,1);assert.equal(projects[0].resultVersion,null);assert.equal(rows(f).entries.find(v=>v.id===f.id)!.recordedVersion,null);assert.doesNotMatch(JSON.stringify(result.run!.data),/VERSIONED_NOTE/);
+ }finally{f.s.close();}
+});
 test('feedback list creates no optional schema and GET is the only allowed method',()=>{
  const f=fixture();try{const before=snapshot(f.s);assert.deepEqual(campaignContentFeedback(f.s,f.owner.id,f.c.id),{clientId:f.c.id,total:null,entries:[],limit:30});assert.equal(snapshot(f.s),before);assert.equal(releaseDenial('/api/cora/campaign-content-feedback','GET'),null);assert.ok(releaseDenial('/api/cora/campaign-content-feedback','POST',{}));}finally{f.s.close();}
 });

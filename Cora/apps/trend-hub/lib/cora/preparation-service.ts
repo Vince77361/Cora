@@ -50,7 +50,7 @@ export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Dat
    if(integer(b.version,1,1000000)!==project.version)throw new Error('CONFLICT');const scope=b.scope as MemoryScope,target=b.target as EditTarget;
    if(!['content','brand'].includes(scope)||!['headline','first','body','caption'].includes(target))throw new Error('피드백 적용 범위를 확인해 주세요.');if(scope==='brand'&&actor!==owner)throw new Error('소유자만 브랜드 전체 기억을 추가할 수 있습니다.');
    if(p.memory(owner,client).filter(x=>x.active&&x.scope==='brand').length>=20&&scope==='brand')throw new Error('브랜드 기억20개 한도입니다. 오래된 기억을 해제해 주세요.');
-   return {memoryId:p.remember(owner,client,project.id,scope,target,str(b.note,1000,'수정 이유'),now)};
+   return {memoryId:p.remember(owner,client,project.id,scope,target,str(b.note,1000,'수정 이유'),now,{actorId:actor,recordedVersion:project.version,resultVersion:null,source:'feedback'})};
   }
   throw new Error('지원하지 않는 작업입니다.');
  });
@@ -122,10 +122,10 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   const sourceRun=p.runById(owner,client,item!.runId);if(!sourceRun)throw new Error('NOT_FOUND');const copyContract=sourceRun.data.copyContract;
   if(copyContract!==undefined&&(!record(copyContract)||Object.entries(selectedCopyContract).some(([k,v])=>copyContract[k]!==v)))throw new Error('AI_OUTPUT_FORMAT');
   const selectedCopy=copyContract!==undefined;
-  const history=p.memory(owner,client).filter(x=>x.active&&(x.scope==='brand'||x.projectId===project.id)).map(x=>({scope:x.scope,target:x.target,note:x.note}));
+  const contentMemory=p.contentMemoryVersion(owner,client,project.id);const history=p.memory(owner,client).filter(x=>x.active&&(x.scope==='brand'||x.projectId===project.id)).map(x=>({scope:x.scope,target:x.target,note:x.note}));
   const prompt=`다음 콘텐츠 ID ${project.id}의 ${target}만 수정하세요. 다른 후보나 다른 범위를 바꾸지 마세요. 제공 사실 외 수치/주장을 만들지 마세요. 자료에 없는 서비스·상담·검토 제공 약속이나 신청 경로를 만들지 마세요. ${selectedCopy?'이번 수정 필드도 원래 선택기획 제한을 유지하세요: 첫 카드 제목30자/본문80자, 이후 본문150자, 캡션500자 이내. 수정 카드가 다른 카드와 제목·본문이 같아지지 않게 하세요.':''} ${target==='caption'?'JSON: {"caption":"게시 캡션"}':target==='headline'?`JSON: {"headline":"첫 카드 제목 ${selectedCopy?30:80}자 이내"}`:target==='first'?`JSON: {"headline":"첫 카드 제목 ${selectedCopy?30:80}자 이내","body":"첫 카드 본문 ${selectedCopy?80:500}자 이내"}`:`JSON: {"bodies":[${project.slides.slice(1).map(()=>`"수정된 본문 ${selectedCopy?150:500}자 이내"`).join(',')}]}. 첫 카드를 제외한 나머지 본문만 카드 순서대로.`} JSON만 출력.\n${brandRulesPrompt(rules)}\n${strategyContext(brief)}\n피드백 이력:${JSON.stringify(history)}\n이번 요청:${JSON.stringify(note)}\n<content>${JSON.stringify(project)}</content>`;
   const inputSnapshot={version:1,count:null,slideCount:project.slides.length,sources:[],target,scope,note};
-  const run=p.reserve(owner,client,key,'revision',{projectId:project.id,projectVersion:project.version,brandVersion:rules.version,profileVersion,memory,target,inputSnapshot,...(selectedCopy?{copyContract:selectedCopyContract,sourceRunId:sourceRun!.id}:{})},now());s.reserveGeneration(owner,client,'부분 수정 호출 예약',{preparationRun:run.id},now());return {owner,project,rules,memory,profileVersion,run,prompt,selectedCopy,briefId:brief?.id??null};
+  const run=p.reserve(owner,client,key,'revision',{projectId:project.id,projectVersion:project.version,brandVersion:rules.version,profileVersion,memory,contentMemory,target,inputSnapshot,...(selectedCopy?{copyContract:selectedCopyContract,sourceRunId:sourceRun!.id}:{})},now());s.reserveGeneration(owner,client,'부분 수정 호출 예약',{preparationRun:run.id},now());return {owner,project,rules,memory,profileVersion,run,prompt,contentMemory,selectedCopy,briefId:brief?.id??null};
  });if('prior' in claim)return {run:claim.prior,reused:true};
  let receipt:Awaited<ReturnType<PrepGenerator>>|undefined;
  try{
@@ -138,8 +138,8 @@ export async function revisePrepared(s:CoraStore,actor:string,client:string,inpu
   if(claim.selectedCopy)validateSelectedRevision({slides,caption},target);
   const draft=validateDraft({...claim.project,slides,caption,brandRules:claim.rules,workStatus:'draft'});
   return s.withClientAccess(actor,client,(owner,_save,update)=>{
-   if((strategyModule(s).briefs(owner,client)[0]?.id??null)!==claim.briefId)throw new Error('STALE_CONTEXT');if(owner!==claim.owner||s.clients.get(owner,client)?.version!==claim.rules.version||p.profile(owner,client).version!==claim.profileVersion||p.memoryVersion(owner,client)!==claim.memory)throw new Error('STALE_CONTEXT');if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
-   const project=update(claim.project.id,draft,claim.project.version);p.remember(owner,client,project.id,scope,target,note,now());p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,provider:result.provider,model:result.model,cost:result.cost,resultVersion:project.version},now());return {project,run:p.run(owner,client,key),reused:false};
+   if((strategyModule(s).briefs(owner,client)[0]?.id??null)!==claim.briefId)throw new Error('STALE_CONTEXT');if(owner!==claim.owner||s.clients.get(owner,client)?.version!==claim.rules.version||p.profile(owner,client).version!==claim.profileVersion||p.memoryVersion(owner,client)!==claim.memory||p.contentMemoryVersion(owner,client,claim.project.id)!==claim.contentMemory)throw new Error('STALE_CONTEXT');if(p.run(owner,client,key)?.state!=='running')throw new Error('RUN_EXPIRED');
+   const project=update(claim.project.id,draft,claim.project.version);p.remember(owner,client,project.id,scope,target,note,now(),{actorId:actor,recordedVersion:claim.project.version,resultVersion:project.version,source:'revision'});p.finish(owner,claim.run.id,'succeeded','',{...claim.run.data,provider:result.provider,model:result.model,cost:result.cost,resultVersion:project.version},now());return {project,run:p.run(owner,client,key),reused:false};
   });
  }catch(e){let stopped=false;s.withClientAccess(claim.owner,client,owner=>{stopped=p.failWithReceipt(owner,client,claim.run.id,e instanceof Error?e.message:'수정 실패',receipt??generationReceipt(e),now());});if(stopped)throw new Error('RUN_STOPPED');throw e;}
 }

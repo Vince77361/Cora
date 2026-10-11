@@ -1,5 +1,6 @@
 import {storedOrganization,validateOrganization,type ResultOrganization} from './result-organization';
-import {randomUUID} from 'node:crypto';
+import {recordFeedbackContext,type FeedbackContext} from './content-feedback-history';
+import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import {schemaStep} from './schema';
 import {defaults,validateProduction,type ProductionSettings,type CandidateStatus} from './preparation-model';
@@ -89,7 +90,8 @@ export class PreparationStore {
  callWindow(owner:string,client:string,now:number){const used=this.callCount(owner,client,now),limit=this.profile(owner,client).settings.dailyCallLimit,row=used>=limit?this.db.prepare('SELECT created FROM preparation_runs WHERE user_id=? AND client_id=? AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?').get(owner,client,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
  memory(owner:string,client:string):Memory[]{return (this.db.prepare('SELECT * FROM preparation_memory WHERE user_id=? AND client_id=? ORDER BY active DESC,scope ASC,rowid DESC LIMIT 100').all(owner,client) as Record<string,unknown>[]).map(r=>({id:String(r.id),projectId:r.project_id?String(r.project_id):null,scope:r.scope as Memory['scope'],target:String(r.target),note:String(r.note),active:!!r.active,createdAt:String(r.created)}));}
  memoryVersion(owner:string,client:string){return JSON.stringify(this.memory(owner,client).filter(x=>x.scope==='brand').map(x=>[x.id,x.active]));}
- remember(owner:string,client:string,project:string,scope:Memory['scope'],target:string,note:string,now:number){const id=randomUUID();this.db.prepare('INSERT INTO preparation_memory VALUES(?,?,?,?,?,?,?,?,?)').run(id,owner,client,project,scope,target,note,1,new Date(now).toISOString());return id;}
+ remember(owner:string,client:string,project:string,scope:Memory['scope'],target:string,note:string,now:number,context?:FeedbackContext){const id=randomUUID();this.db.prepare('INSERT INTO preparation_memory VALUES(?,?,?,?,?,?,?,?,?)').run(id,owner,client,project,scope,target,note,1,new Date(now).toISOString());if(scope==='content'&&context)recordFeedbackContext(this.db,id,context);return id;}
+ contentMemoryVersion(owner:string,client:string,project:string){return createHash('sha256').update(JSON.stringify(this.db.prepare("SELECT id,target,note,active FROM preparation_memory WHERE user_id=? AND client_id=? AND project_id=? AND scope='content' ORDER BY id").all(owner,client,project))).digest('hex');}
  forget(owner:string,client:string,id:string){if(!this.db.prepare("UPDATE preparation_memory SET active=0 WHERE user_id=? AND client_id=? AND id=? AND scope='brand' AND active=1").run(owner,client,id).changes)throw new Error('NOT_FOUND');}
  advance(owner:string,client:string,now:number){const p=this.profile(owner,client);this.db.prepare('UPDATE preparation_profiles SET next_at=? WHERE user_id=? AND client_id=?').run(new Date(now+(p.settings.cadence==='daily'?86400000:7*86400000)).toISOString(),owner,client);}
  pause(owner:string,client:string,now:number){const p=this.profile(owner,client);if(p.settings.enabled)this.saveProfile(owner,client,{...p.settings,enabled:false},p.version,now);}

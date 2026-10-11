@@ -1,3 +1,4 @@
+import {feedbackContext} from './content-feedback-history';
 import {createHash} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CoraStore} from './store';
@@ -18,7 +19,7 @@ class Reader {
  private columns="SELECT m.id,m.project_id projectId,m.target,m.note,m.created createdAt,p.version currentVersion,json_extract(p.body,'$.idea') title";
  private item(r:Row){
   if(!['headline','first','body','caption'].includes(r.target)||typeof r.note!=='string'||!r.note.trim()||r.note.length>1000||typeof r.title!=='string'||!Number.isSafeInteger(r.currentVersion)||r.currentVersion<1)throw new Error('콘텐츠 피드백의 대상·내용·현재 버전을 확인해 주세요.');
-  const data={id:r.id,projectId:r.projectId,target:r.target,note:r.note,createdAt:r.createdAt,currentVersion:r.currentVersion,title:r.title.slice(0,160),recordedVersion:null};
+  const context=feedbackContext(this.db,r.id);const data={id:r.id,projectId:r.projectId,target:r.target,note:r.note,createdAt:r.createdAt,currentVersion:r.currentVersion,title:r.title.slice(0,160),recordedVersion:context?.recordedVersion??null,...(context?.recordedVersion?{resultVersion:context.resultVersion,feedbackSource:context.source}:{})};
   return {...data,hash:digest(data)};
  }
  list(owner:string,clientId:string){
