@@ -1,5 +1,5 @@
 import {schemaStep} from './schema';
-import {moneyBudgetState,reserveMoneyBudget} from './money-budget';
+import {moneyBudgetState,moneyBudgetRecords,reserveMoneyBudget} from './money-budget';
 import { DatabaseSync } from 'node:sqlite';
 import { PublicationQueue } from './publishing/queue';
 import { JobScheduler } from './scheduler';
@@ -203,6 +203,7 @@ export class CoraStore {
   }
   private moneyBudgetPolicy(){return this.options?this.options.moneyBudgetPolicy:process.env.CORA_AI_BUDGET_POLICY;}
   moneyBudget(userId:string,now=Date.now()){return moneyBudgetState(this.db,userId,this.moneyBudgetPolicy(),now);}
+  moneyBudgetRecords(userId:string,input:{period?:string;before?:string}={},now=Date.now()){return moneyBudgetRecords(this.db,userId,input,now);}
   generationCount(userId:string,now=Date.now()){return Number((this.db.prepare("SELECT COUNT(*) as n FROM work_items WHERE user_id=? AND kind='run' AND created>=?").get(userId,new Date(now-86400000).toISOString()) as {n:number}).n);}
   generationWindow(userId:string,now=Date.now()){const used=this.generationCount(userId,now),limit=10,row=used>=limit?this.db.prepare("SELECT created FROM work_items WHERE user_id=? AND kind='run' AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?").get(userId,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
   brands(userId:string):BrandProfile[] {return (this.db.prepare('SELECT id,body FROM brands WHERE user_id=? ORDER BY rowid DESC').all(userId) as {id:string;body:string}[]).map(r=>({...JSON.parse(String(r.body)),id:String(r.id)}));}
