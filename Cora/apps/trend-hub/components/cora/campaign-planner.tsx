@@ -1,4 +1,5 @@
 "use client";
+import {selectedCopyContract} from "@/lib/cora/selected-copy-contract";
 import {useEffect,useRef,useState} from 'react';
 import {ProductionRequestQueue} from './production-request-queue';
 import {planSeed,type CampaignEntry,type ContentPlan,type PlanStage} from '@/lib/cora/campaign-model';
@@ -137,7 +138,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       })}>미저장 기획 서버에 보관</button><span className="muted">제목·수량·출처 선택이 미완성이어도 입력 사본은 보관할 수 있습니다.</span></div>}
       <div className="row"><button disabled={!owner||busy||viewVersion!==null||(!form.id&&blocked)} onClick={()=>act(()=>save('candidate'))}>후보로 저장</button>
       {form.id&&<><button className="primary" disabled={!owner||busy||blocked||viewVersion!==null} onClick={()=>act(()=>save('selected'))}>이 기획 선택</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('held'))}>보류</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('excluded'))}>제외</button></>}</div>
-      {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4"><button className="primary" disabled={!owner||busy||dirty||blocked||current.plan.format!=='carousel'||current.briefId!==brief?.id} onClick={()=>act(async()=>{
+      {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4">{current.plan.format==='carousel'&&<p className="muted" style={{width:'100%'}}>AI 카드 문안: 제목 {selectedCopyContract.headlineMax}자, 첫 장 본문 {selectedCopyContract.firstBodyMax}자, 이후 본문 {selectedCopyContract.bodyMax}자, 캡션 {selectedCopyContract.captionMax}자 이내. 같은 카드 반복이나 길이 초과가 있으면 전체 묶음을 저장하지 않습니다. 기존 결과를 고치거나 자동 재시도하지 않습니다. 사실·브랜드 적합성은 따로 검토하세요.</p>}<button className="primary" disabled={!owner||busy||dirty||blocked||current.plan.format!=='carousel'||current.briefId!==brief?.id} onClick={()=>act(async()=>{
         const v=await request<{run?:{id:string;state:string;error:string}}>({action:'generate',requestKey:`campaign:${current.id}:${current.version}`,campaign:{id:current.id,version:current.version}},'/api/cora/preparation');
         if(v.run?.state!=='succeeded')throw new Error(`제작 상태: ${v.run?.state??'확인 필요'}. ${v.run?.error??''} 동일 버전은 자동 재호출하지 않습니다. 실행 이력을 확인하고 필요한 수정 후 새 버전으로 선택해 주세요.`);
         if(mounted.current)setMessage(`선택한 기획 v${current.version} 제작 ${v.run?.state==='succeeded'?'완료':'상태 확인 필요'}. 아래 결과함에서 카드와 캡션을 검수하세요.`);
