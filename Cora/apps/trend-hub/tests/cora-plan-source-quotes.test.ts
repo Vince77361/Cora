@@ -66,11 +66,21 @@ test('selected source quotes pass to fixed production packet and batch prompt wi
   const a=campaignAction(f.s,f.owner.id,f.c.id,f.input).entry;const selected=campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:a.id,version:1,stage:'selected',decision:'원문 검토',plan:f.plan}).entry;
   const r=productionRequestAction(f.s,f.owner.id,f.c.id,{action:'enqueue',campaignId:a.id,campaignVersion:2,confirm:true}).request;
   assert.deepEqual(productionRequestState(f.s,f.owner.id,f.c.id,r.id).view!.packet.campaign.plan.sourceQuotes,f.plan.sourceQuotes);
-  let prompt='';await prepareBatch(f.s,f.owner.id,f.c.id,'cards',{generate:async(_u,p)=>{prompt=p;return {provider:'mock',model:'mock',cost:null,text:JSON.stringify({candidates:[{title:'검토 기준',reason:'자료 기준',sourceIds:['strategy:'+f.brief.id+':fact'],slides:['질문','자료','행동'].map(headline=>({headline,body:'원문에 근거한 설명'})),caption:'초안을 확인하세요'}]})};}},false,{id:a.id,version:selected.version});assert.match(prompt,/sourceQuotes/);assert.doesNotMatch(prompt,/OTHER_SOURCE/);assert.equal(f.s.list(f.owner.id)[0].workStatus,'draft');
+  let prompt='';await prepareBatch(f.s,f.owner.id,f.c.id,'cards',{generate:async(_u,p)=>{prompt=p;const marker='사람이 선택한 기획(사실 출처가 아닌 편집 지시):';const promptPlan=JSON.parse(p.slice(p.indexOf(marker)+marker.length,p.indexOf(' 이 주제와 독자 질문')));const facts=JSON.parse(p.match(/<facts>([\s\S]*?)<\/facts>/)![1]);assert.deepEqual(promptPlan.sourceIds,facts.map((x:{id:string})=>x.id));assert.deepEqual(promptPlan.sourceQuotes,[{sourceId:facts[0].id,quote:f.plan.sourceQuotes[0].quote}]);return {provider:'mock',model:'mock',cost:null,text:JSON.stringify({candidates:[{title:'검토 기준',reason:'자료 기준',sourceIds:promptPlan.sourceIds,slides:['질문','자료','행동'].map(headline=>({headline,body:'원문에 근거한 설명'})),caption:'초안을 확인하세요'}]})};}},false,{id:a.id,version:selected.version});assert.match(prompt,/sourceQuotes/);assert.doesNotMatch(prompt,/OTHER_SOURCE/);assert.equal(f.s.list(f.owner.id)[0].workStatus,'draft');assert.deepEqual(campaignExport(f.s,f.owner.id,f.c.id,a.id,2).request.plan.sourceIds,['fact']);assert.deepEqual(campaignExport(f.s,f.owner.id,f.c.id,a.id,2).request.plan.sourceQuotes,f.plan.sourceQuotes);assert.deepEqual(productionRequestState(f.s,f.owner.id,f.c.id,r.id).view!.packet.campaign.plan.sourceQuotes,f.plan.sourceQuotes);
  }finally{f.s.close();}
 });
 test('quotes and history survive disk reopen and remain anchored to old confirmed source after draft changes',()=>{
  const dir=mkdtempSync(path.join(os.tmpdir(),'cora-quotes-'));const f=fixture(path.join(dir,'db.sqlite'));let s=f.s;try{
   const a=campaignAction(s,f.owner.id,f.c.id,f.input).entry;strategyAction(s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...f.draft,knowledge:[{...f.draft.knowledge[0],text:'새 원문'},f.draft.knowledge[1]]}});s.close();s=new CoraStore(path.join(dir,'db.sqlite'));assert.deepEqual(campaignExport(s,f.owner.id,f.c.id,a.id,1).request.plan.sourceQuotes,f.plan.sourceQuotes);assert.equal(campaignExport(s,f.owner.id,f.c.id,a.id,1).brief.knowledge[0].text,f.text);
  }finally{s.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('unprefixed provider IDs remain invalid; failed receipt and replay cannot repair or regenerate output',async()=>{
+ for(const cost of [0,null]){const f=fixture();try{
+  const a=campaignAction(f.s,f.owner.id,f.c.id,f.input).entry;const selected=campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:a.id,version:1,stage:'selected',decision:'원문 검토',plan:f.plan}).entry;
+  let calls=0;const generate=async(_u:string,p:string)=>{calls++;assert.match(p,new RegExp('strategy:'+f.brief.id+':fact'));return {provider:'mock',model:'mock',cost,text:JSON.stringify({candidates:[{title:'검토 기준',reason:'자료 기준',sourceIds:['fact'],slides:['질문','자료','행동'].map(headline=>({headline,body:'설명'})),caption:'초안을 확인하세요'}]})};};
+  await assert.rejects(prepareBatch(f.s,f.owner.id,f.c.id,'invalid-ids',{generate},false,{id:a.id,version:selected.version}),/출처 ID/);
+  assert.equal(f.s.list(f.owner.id).length,0);const before=preparationState(f.s,f.owner.id,f.c.id).runs[0];assert.equal(before.state,'failed');assert.equal(before.data.cost,cost);
+  const replay=await prepareBatch(f.s,f.owner.id,f.c.id,'invalid-ids',{generate},false,{id:a.id,version:selected.version});assert.equal(replay.reused,true);assert.deepEqual(replay.run,before);assert.equal(calls,1);assert.deepEqual(campaignExport(f.s,f.owner.id,f.c.id,a.id,2).request.plan,f.plan);
+ }finally{f.s.close();}}
 });
