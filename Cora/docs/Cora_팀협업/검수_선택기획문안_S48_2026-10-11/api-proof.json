@@ -1,0 +1,95 @@
+{
+  "cases": [
+    {
+      "case": "initial empty results",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "anonymous",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "origin",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign client",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "editor authorization",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "old plan version",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "first body over80 rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "failed receipt and no content",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "failed replay no provider",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "duplicated card rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "duplicate no result",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "valid whole batch persisted",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "success replay no provider",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "saved original text",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "human longer caption allowed",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "human longer caption persisted",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "passed": 17,
+  "fixtureProviderCalls": 3,
+  "CoraLiveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "rawPrivateDataShared": false
+}

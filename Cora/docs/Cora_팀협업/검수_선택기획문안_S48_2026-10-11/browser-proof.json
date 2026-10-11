@@ -1,0 +1,19 @@
+{
+  "cases": [
+    "기존 합성 계정 로그인과 결과1개 확인",
+    "현재 선택 기획 열기와 자료 선택 유지",
+    "30/80/150/500·반복 검사 안내 표시",
+    "명시 제작 요청1개로 81자 응답 실패 안내",
+    "작업 기록 실패와 cost0 확인",
+    "제작 상세 기록에서 기존 결과 링크·버전 보존",
+    "운영 S48 소개·타겟·목적·후속 범위 확인"
+  ],
+  "passed": 7,
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "fixtureProviderCalls": 1,
+  "liveAI": 0,
+  "screenshots": 4,
+  "mobileVerified": false,
+  "followupPreviewThisStep": false
+}

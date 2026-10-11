@@ -51,7 +51,7 @@ APP-049,OpusClip,자막 스타일,No Captions 포함22프리셋; 폰트/굵기/�
 APP-050,OpusClip,레이아웃·효과,분할/게임·자동위치/줄수/하이라이트·CTA/로고/음악,50,입력폼 관찰,AI B-roll/재구성/내보내기 대기,화면 옵션 지원과 렌더 품질을 별도 체크,유비 제작편집; 교수AI 연동,요구/관찰; Cora 완료 집계 안 함
 APP-051,Blotato,브랜드 온보딩,한국어·합성 브랜드·대상/사실·이미지10MB/문서25MB,17,합성 입력,브랜드 전체 적용 품질 대기,필요 자료와 계정/브랜드 적용 범위를 명시,교수AI,요구/관찰; Cora 완료 집계 안 함
 APP-052,Blotato,캐러셀 템플릿,Tweet Card:Prompt/Brandkit/Quotes/name/handle/photo/비율,21 25,입력폼 관찰,렌더/API 실행 안 함,공통 제작 계약을 유비 템플릿에 전달,교수AI,요구/관찰; Cora 완료 집계 안 함
-APP-053,Blotato,초안 결과함,Blank Post→제목 New Title/본문 Post Text; Draft1,48,실제 초안 생성,카드/영상 생성 아님,초안·미디어 제작·게시 상태를 별도 단계로 유지,교수AI,요구/관찰; Cora 완료 집계 안 함
+APP-053,Blotato,초안 결과함,Blank Post→제목 New Title/본문 Post Text; Draft1; S48 합성수동초안1추가→Drafts2·본문재접속지속·제목New Title복귀2회,48; 레퍼런스52/팀83/3추가화면(기존70 유지),빈 초안 관찰 + S48 한국어 수동 본문 재접속 지속/제목 소실 관측,본문지속만 확보; 제목저장 소실원인/안정저장·AI생성·브랜드적용·렌더파일·예약게시·타사용자 미검증,초안·미디어 제작·게시 상태를 별도 단계로 유지,교수AI,요구/관찰; Cora 완료 집계 안 함; Cora S48 선택기획 문안계약 모의검수; Blotato전체저장/생성/유비완료집계0
 APP-054,Blotato,게시 커넥터,IG/FB/TikTok/YT/LinkedIn/X/Threads/Pinterest/Bluesky,31,연결 선택 화면,OAuth/실게시/지표 수집 안 함,지원 플랫폼·계정 유형·권한·연결·게시를 구분,교수AI,요구/관찰; Cora 완료 집계 안 함
 APP-055,Blotato,계정별 예약,계정별 시각; 이미 예약된 계정 재전송 방지 안내,49,예약 UI 관찰,계정 없음; 예약 안 함,승인 버전·멱등키·플랫폼 결과 대조와 부분 실패,교수AI,요구/관찰; Cora 완료 집계 안 함
 APP-056,Blotato,API/MCP 로그,타입/Processing/Failed/Success·request/platform/account 검색,39,로그 화면 관찰,로그0; 성공 결과 대조 안 됨,요청ID·실제 결과ID·실패/재시도와 이력 연결,교수AI,요구/관찰; Cora 완료 집계 안 함

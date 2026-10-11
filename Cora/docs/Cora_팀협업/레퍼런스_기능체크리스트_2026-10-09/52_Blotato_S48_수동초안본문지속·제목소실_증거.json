@@ -1,0 +1,59 @@
+{
+  "stage": "S48",
+  "site": "Blotato",
+  "recordedAt": "2026-10-11T10:13:35+09:00",
+  "IDs": [
+    "APP-053"
+  ],
+  "explicitGenerationRequests": 0,
+  "manualDraftsAdded": 1,
+  "input": "Synthetic Korean draft distinguishing confirmed facts from editorial opinion and asking people to verify missing price/growth information. No real client input.",
+  "observed": [
+    "Existing synthetic brand selected; existing one draft preserved",
+    "New Draft increased Drafts1 to2",
+    "Entered synthetic title and body",
+    "Reload retained Korean body but title reverted to New Title",
+    "Re-entered title separately, returned to Drafts; title displayed temporarily",
+    "Subsequent reload again retained body and reverted title to New Title",
+    "Draft / Not scheduled yet; no accounts found"
+  ],
+  "scope": "Body persistence of one synthetic manual draft. Title persistence failed in two observations; cause unknown. No generation, brand application, rendering, scheduling or posting proven.",
+  "remaining": [
+    "Title persistence cause and reliable save path",
+    "AI generation and brand rule application",
+    "Media/exports",
+    "Other user access"
+  ],
+  "files": [
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-edit.png",
+      "bytes": 87113,
+      "sha256": "1e96121f9d921f7c61652461c872d53269020dccfec9b8743c38d1e4bcb39001"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-edit.txt",
+      "bytes": 6538,
+      "sha256": "ff262c575f93dfdba25f69e750ecd6491af49b9711e3f99d8d731589d3155dee"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-reopened.png",
+      "bytes": 85293,
+      "sha256": "346c02cc4248654a5cec1df7361164dc1740e88211a210e0a2c2f9e82c23d4e5"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-reopened.txt",
+      "bytes": 6593,
+      "sha256": "8587de78992f5f775fe8904e8e5e480c6ed338f6d9df09c45bdd248100367e63"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-title-reopened.png",
+      "bytes": 85293,
+      "sha256": "346c02cc4248654a5cec1df7361164dc1740e88211a210e0a2c2f9e82c23d4e5"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S48_2026-10-11/blotato-title-reopened.txt",
+      "bytes": 6593,
+      "sha256": "8587de78992f5f775fe8904e8e5e480c6ed338f6d9df09c45bdd248100367e63"
+    }
+  ]
+}
