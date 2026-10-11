@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {ResultLibrary as Results} from '@/lib/cora/result-library';
 import {ResultOrganizationEditor} from './result-organization-editor';
 import type {ResultOrganization} from '@/lib/cora/result-organization';
+import {SavedContentExport} from './saved-content-export';
 import {PreparationPreview} from './preparation-preview';
 import {useDraftRecovery,RecoveryPanel} from './draft-recovery';
 import {classificationBackup,parseClassificationBackup,saveClassification} from '@/lib/cora/classification-backup';
@@ -70,6 +71,7 @@ export function PreparationResults({actorId,clientId,brandName,busy,dirty,select
  {item.project&&<p className="mb-2 text-sm">현재 콘텐츠 v{item.project.version} · {item.project.workStatus==='ready'?'내 검토 완료':item.project.workStatus==='review'?'검토 필요':'작성 중'}</p>}
  <p className="mb-2 text-sm">폴더: {item.organization.folder||'미분류'} · 태그: {item.organization.tags.join(' / ')||'없음'}</p>
  <div className="flex flex-wrap gap-2"><button disabled={busy||dirty||!!organizing||restoring} onClick={()=>open(item)}>폴더·태그 편집</button><button disabled={busy||!!organizing||restoring||!item.project} onClick={()=>onChoose(item)}>내용·편집 열기</button>{[['selected','선택'],['held','보류'],['excluded','제외'],['archived','보관 완료']].map(([value,label])=><button key={value} disabled={busy||dirty||!!organizing||restoring} onClick={()=>onDecide(item,value)}>{label}</button>)}</div>
+ {item.project&&<SavedContentExport key={actorId+':'+clientId+':'+item.project.id+':'+item.project.version} actorId={actorId} clientId={clientId} projectId={item.project.id} version={item.project.version} blocked={busy||dirty||!!organizing||restoring||loading}/>}
  {item.run&&<a className="mt-3 inline-block text-sm" href={'/api/cora/executions?'+new URLSearchParams({actorId,clientId,id:item.run.id,download:'1'})}>이 제작 실행 기록 JSON</a>}
  {item.run?.campaign&&<a className="mt-3 block text-sm" href={'/workspace?'+new URLSearchParams({clientId,tab:'campaign',planId:item.run.campaign.id,planVersion:String(item.run.campaign.version)})}>제작 당시 기획 v{item.run.campaign.version} 열기 →</a>}
  </article>)}</div>

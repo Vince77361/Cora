@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {CampaignResults} from '@/lib/cora/campaign-results';
+import {SavedContentExport} from './saved-content-export';
 import {studioLink} from '@/lib/cora/workspace-links';
 const status:Record<string,string>={running:'처리 중 기록',succeeded:'초안 저장 기록',failed:'실패 이력',unknown:'응답 불명',draft:'초안',review:'검토 중',ready:'내 검토 완료'};
 export function CampaignResultLinks({actorId,clientId,planId,version,blocked}:{actorId:string;clientId:string;planId:string;version:number;blocked:boolean}){
@@ -14,6 +15,7 @@ export function CampaignResultLinks({actorId,clientId,planId,version,blocked}:{a
  }
  const project=(p:NonNullable<CampaignResults['handoff']>['projects'][number],key:string)=><li key={key}>
   {p.available?<><a href={studioLink({clientId,projectId:p.id})} aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}}>{p.title||'제목 없는 콘텐츠'}</a> · 현재 v{p.currentVersion} · {status[p.workStatus??'']??'상태 확인 필요'} · 현재 유효 콘텐츠 피드백 {p.feedbackCount===null?'기록 모듈 없음':p.feedbackCount+'개'}</>:<>삭제되었거나 이 브랜드에서 이용할 수 없는 콘텐츠 · 다시 만들지 않습니다.</>}
+  {p.available&&p.currentVersion!==null&&<SavedContentExport key={actorId+':'+clientId+':'+p.id+':'+p.currentVersion} actorId={actorId} clientId={clientId} projectId={p.id} version={p.currentVersion} blocked={blocked||loading}/>}
   <small className="block">{p.savedVersion===null?'최초 저장 버전이 기록되지 않은 과거 결과':'이 요청의 최초 저장 v'+p.savedVersion} · 현재 편집본 및 게시 승인과 구분해 확인하세요.</small>
  </li>;
  return <section aria-label="기획 버전의 제작 결과" className="notice"><h3>기획 v{version}에서 이어지는 콘텐츠</h3><p>저장된 이 버전의 제작 기록만 확인합니다. 미저장 수정 문안은 결과에 반영되지 않습니다.</p>
