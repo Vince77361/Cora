@@ -1,0 +1,46 @@
+{
+  "stage": "S49",
+  "site": "Hootsuite",
+  "recordedAt": "2026-10-11T11:13:45+09:00",
+  "IDs": [
+    "APP-030",
+    "APP-031"
+  ],
+  "url": "https://hootsuite.com/dashboard#/analytics/report?id=19327619",
+  "observed": [
+    "Post engagement Demo report; sample data banner; 16 social accounts; 9 pages",
+    "09/11–10/10 vs08/12–09/10",
+    "Multiple-network totals and average rate separate from Instagram rate and engagement widgets",
+    "Information/configuration buttons activated but new definition/settings panel did not visibly appear in fresh DOM"
+  ],
+  "scope": "New Post engagement report demo observation, not actual client analytics. Previous APP-031 definition evidence remains separate. No new formula description captured; no claim of exact Hootsuite numerator match.",
+  "remaining": [
+    "New tile definition/settings display",
+    "Own-account data and real report save/export",
+    "API denominator semantics and engagement components"
+  ],
+  "generation": 0,
+  "externalStateMutations": 0,
+  "files": [
+    {
+      "relativePath": "로그인앱_추가확보_S49_2026-10-11/hootsuite-info-attempt.png",
+      "bytes": 134950,
+      "sha256": "ecbc00bde866586751ec3d00589442a6535657423495a1526b1e9750a996cb69"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S49_2026-10-11/hootsuite-info-attempt.txt",
+      "bytes": 174070,
+      "sha256": "a263ff0e58ebd788b8308b51be5190e4fd22b4897930aaac126f84e59e15567c"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S49_2026-10-11/hootsuite-report.png",
+      "bytes": 114692,
+      "sha256": "50fa0e1c699b5c0fa6dc05602a4366cd08e7b3c254e9dc4aaeeee1092207f833"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S49_2026-10-11/hootsuite-report.txt",
+      "bytes": 174061,
+      "sha256": "226a29947fd85b6ecbccac604f3cf2f71c30de8f08e2154f4a3b70ba50e34b21"
+    }
+  ]
+}

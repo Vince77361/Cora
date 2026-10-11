@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&format=carousel",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&export=diagnosis&format=carousel",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&report=diagnosis&format=carousel",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=07254c5c-9e18-4b4e-b87f-a32a5732c2fc",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "/api/cora/strategy?actorId=fede2ac3-f60a-4ab7-bce2-14b8c98210fa&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "/api/cora/strategy?actorId=1dae0aa0-f248-45e2-8068-a57ec96f3f6a&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "/api/cora/strategy?actorId=wrong&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&format=missing",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "path": "/api/cora/strategy?actorId=fede2ac3-f60a-4ab7-bce2-14b8c98210fa&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&report=diagnosis",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "/api/cora/strategy?actorId=fede2ac3-f60a-4ab7-bce2-14b8c98210fa&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc&export=diagnosis",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "/api/cora/strategy?actorId=014719fe-3da3-4c8d-a97a-666c45af61fc&clientId=6e16f090-292b-45ae-bd10-f4422735a9dc",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "passed": 13,
+  "failures": 0,
+  "AI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "allSyntheticTablesUnchanged": true,
+  "originalBriefPreserved": true,
+  "cohortFormulaPreserved": true
+}
