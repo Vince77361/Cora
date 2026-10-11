@@ -10,6 +10,7 @@ export function workspaceClientEntry(clients:ReadonlyArray<{id:string}>,query:st
   const allowed=uuid(requested)&&clients.some(c=>c.id===requested);
   return {clientId:allowed?requested:'',message:allowed?'':'링크의 고객사를 열 수 없습니다. 접근 가능한 고객사를 직접 선택해 주세요.'};
  }
+ if(params.get('newClient')==='1')return {clientId:'',message:''};
  return {clientId:clients[0]?.id??'',message:''};
 }
 /** Call only after the selected client has passed the destination API check. */
@@ -17,7 +18,7 @@ export function workspaceClientQuery(query:string,clientId:string){
  if(!uuid(clientId))throw new Error('고객사 ID를 확인해 주세요.');
  const params=new URLSearchParams(query);
  if(params.get('clientId')!==clientId){params.delete('planId');params.delete('planVersion');}
- params.set('clientId',clientId);return params.toString();
+ params.delete('newClient');params.set('clientId',clientId);return params.toString();
 }
 export function studioLink({clientId,projectId,view}:{clientId?:string;projectId?:string;view?:string}){
  const q=new URLSearchParams();if(clientId&&uuid(clientId))q.set('clientId',clientId);if(projectId&&uuid(projectId))q.set('projectId',projectId);else if(view&&entryViews.includes(view as EntryView))q.set('view',view);return '/studio'+(q.size?'?'+q.toString():'');
