@@ -1,3 +1,4 @@
+import {engagementDefinitions,reachEngagement} from './engagement-metrics';
 import {diagnose,comparePeers,comparisonFormat,snapshotForFormat,snapshotFormats,type AccountSnapshot} from './strategy-model';
 
 const metrics=['likes','comments','views','shares','saves','reach'] as const;
@@ -26,7 +27,7 @@ export function diagnosisBundle(snapshot:AccountSnapshot,peers:AccountSnapshot[]
  if(!format&&snapshotFormats(snapshot).length>1)next.push('형식이 섞인 평균 대신 캐러셀·영상 등 한 형식을 선택해 확인하세요.');
  const ages=scoped.posts.map(p=>(Date.parse(snapshot.observedAt)-Date.parse(p.publishedAt))/86400000);
  const assessment={scope:format??null,loadedPostCount:snapshot.posts.length,scopedPostCount:scoped.posts.length,formats:snapshotFormats(snapshot),status:!scoped.posts.length?'no_posts':diagnosis.engagementRate===null?'unavailable':diagnosis.measuredCount<3?'limited':'descriptive',coverage,ageDays:ages.length?{min:Math.min(...ages),max:Math.max(...ages)}:null,next,
-  topics:topicBreakdown(scoped),topicBasis:'저장 자료의 사람이 입력한 게시물 주제 태그입니다. 주제는 하나이며 빈 태그는 미분류로 보존합니다. 자동 분류·주제 적합성·성과 순위는 검증하지 않았습니다.',
+  metricDefinitions:engagementDefinitions,reachEngagement:reachEngagement(scoped),topics:topicBreakdown(scoped),topicBasis:'저장 자료의 사람이 입력한 게시물 주제 태그입니다. 주제는 하나이며 빈 태그는 미분류로 보존합니다. 자동 분류·주제 적합성·성과 순위는 검증하지 않았습니다.',
   limitations:['가져온 게시물만 분석합니다. 계정의 전체 게시물 중 얼마를 수집했는지는 이 입력으로 확인할 수 없습니다.','관측 시점의 누적 반응이며 팔로워 증가·전환·콘텐츠 품질·성장 인과를 평가하지 않습니다.']};
  const references=[...comparison.eligible].sort((a,b)=>diagnose(b).engagementRate!-diagnose(a).engagementRate!||a.handle.localeCompare(b.handle)).slice(0,3).map(s=>{
   const d=diagnose(s);return {handle:s.handle,platform:s.platform,followers:s.followers,engagementRate:d.engagementRate,measuredCount:d.measuredCount,observedAt:s.observedAt,observationGapDays:Math.abs(Date.parse(s.observedAt)-Date.parse(snapshot.observedAt))/86400000,reason:'비교 조건을 통과한 등록 표본에서 참여율이 높은 순으로 고른 검토 사례입니다. 성장 성공이나 따라 할 콘텐츠의 적합성을 검증한 추천은 아닙니다.',posts:s.posts.filter(p=>p.likes!==null&&p.comments!==null).sort((a,b)=>(b.likes!+b.comments!)-(a.likes!+a.comments!)||a.id.localeCompare(b.id)).slice(0,2)};
