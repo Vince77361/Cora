@@ -80,4 +80,3 @@ test('submitted handoff receipt survives cancellation and points to current draf
   const before=snapshot(f.s),a=campaignResults(f.s,f.u.id,f.a.id,f.selected.id,2);assert.equal(a.handoff?.status,'cancelled');assert.equal(a.handoff?.resultId,out.result.id);assert.equal(a.handoff?.projects[0].savedVersion,1);assert.equal(a.handoff?.projects[0].currentVersion,2);assert.equal(a.handoff?.projects[0].title,'현재 인계 수정');assert.equal(snapshot(f.s),before);assert.doesNotMatch(JSON.stringify(a),/caption|합성 본문|material|publishing|SECRET/);
  }finally{f.s.close();}
 });
-
