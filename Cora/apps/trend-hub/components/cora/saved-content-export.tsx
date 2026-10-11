@@ -6,8 +6,8 @@ export function SavedContentExport({actorId,clientId,projectId,version,blocked=f
  const scope={actorId,clientId,projectId,version},key=savedExportKey(scope);
  const live=useRef({key,blocked});live.current={key,blocked};
  const controller=useRef<AbortController|null>(null),mounted=useRef(false),previewUrl=useRef<string|null>(null);
- const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState('');
- const clearPreview=()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);previewUrl.current=null;setPreview('');};
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState<{url:string;key:string}|null>(null);
+ const clearPreview=()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);previewUrl.current=null;setPreview(null);};
  useEffect(()=>{mounted.current=true;setBusy(false);setMessage('');clearPreview();return()=>{mounted.current=false;controller.current?.abort();controller.current=null;if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);previewUrl.current=null;};},[key]);
  useEffect(()=>{if(blocked){controller.current?.abort();controller.current=null;setBusy(false);setMessage('');clearPreview();}},[blocked]);
  async function download(kind:'svg'|'png'){
@@ -18,11 +18,11 @@ export function SavedContentExport({actorId,clientId,projectId,version,blocked=f
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }};
   try{const delivered=kind==='svg'?await downloadSavedExport(scope,options):await downloadSavedPng(scope,{...options,preview:cards=>{
-   if(!current())return;const url=URL.createObjectURL(new Blob([Uint8Array.from(cards[0]).buffer],{type:'image/png'}));previewUrl.current=url;setPreview(url);
+   if(!current())return;const url=URL.createObjectURL(new Blob([Uint8Array.from(cards[0]).buffer],{type:'image/png'}));previewUrl.current=url;setPreview({url,key});
   }});if(current()&&delivered)setMessage(`저장본 v${version}의 ${kind==='svg'?'SVG':'PNG'}·캡션 ZIP을 브라우저에 전달했습니다. 다운로드 목록에서 파일을 확인하세요.`);}
   catch(e){if(current()){clearPreview();setMessage(e instanceof Error?e.message:'파일을 받지 못했습니다.');}}
   finally{if(controller.current===pending){controller.current=null;if(mounted.current)setBusy(false);}}
  }
  const button='rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:cursor-not-allowed disabled:opacity-50';
- return <div className="mt-2 text-sm text-slate-900" aria-label={`저장본 v${version} 파일`}><div className="flex flex-wrap gap-2"><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('svg')}>{busy?'저장 파일 확인 중…':`저장본 v${version} SVG·캡션 받기`}</button><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('png')}>{busy?'저장 파일 확인 중…':`저장본 v${version} PNG·캡션 받기`}</button></div><p className="text-slate-600">저장한 버전만 받습니다. PNG는 이 브라우저의 글꼴로 변환되므로 모양을 확인해 주세요. 영상·게시 승인 파일은 아닙니다.</p>{message&&<p role="status">{message}</p>}{preview&&!blocked&&<details className="mt-2"><summary>첫 PNG 확인 · 저장본 v{version}</summary><img src={preview} alt={`저장본 v${version} 첫 PNG 카드`} className="mt-2 h-auto w-full max-w-xs rounded border border-slate-300"/><p className="text-slate-600">다른 카드와 사진도 내려받은 파일에서 확인해 주세요.</p></details>}</div>;
+ return <div className="mt-2 text-sm text-slate-900" aria-label={`저장본 v${version} 파일`}><div className="flex flex-wrap gap-2"><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('svg')}>{busy?'저장 파일 확인 중…':`저장본 v${version} SVG·캡션 받기`}</button><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('png')}>{busy?'저장 파일 확인 중…':`저장본 v${version} PNG·캡션 받기`}</button></div><p className="text-slate-600">저장한 버전만 받습니다. PNG는 이 브라우저의 글꼴로 변환되므로 모양을 확인해 주세요. 영상·게시 승인 파일은 아닙니다.</p>{message&&<p role="status">{message}</p>}{preview?.key===key&&!blocked&&<details className="mt-2"><summary>첫 PNG 확인 · 저장본 v{version}</summary><img src={preview.url} alt={`저장본 v${version} 첫 PNG 카드`} className="mt-2 h-auto w-full max-w-xs rounded border border-slate-300"/><p className="text-slate-600">다른 카드와 사진도 내려받은 파일에서 확인해 주세요.</p></details>}</div>;
 }
