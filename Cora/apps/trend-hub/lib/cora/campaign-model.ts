@@ -52,11 +52,13 @@ export function validateContentPlan(value: unknown, brief: StrategyBrief): Conte
   return {...(sourceQuotes.length?{sourceQuotes}:{}),title:text('title',80,true),readerQuestion:text('readerQuestion',500),angle:text('angle',1000),outline:text('outline',3000),captionNotes:text('captionNotes',1000),sourceIds:v.sourceIds as string[],format:v.format as ContentPlan['format'],count:Number(v.count),slideCount:Number(v.slideCount)};
 }
 /** AI proposals describe one card/scene per step; manual and historical text remains editable. */
-export function validateProposedContentPlan(value: unknown, brief: StrategyBrief): ContentPlan {
+export function validateProposedContentPlan(value: unknown, brief: StrategyBrief, requireSourceQuotes=false): ContentPlan {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('AI_OUTPUT_FORMAT');
   const v = value as Record<string, unknown>;
   // Keep source, format and quantity checks identical to the human-edited plan contract.
-  const plan = validateContentPlan({...v, outline: ''}, brief);
+  let plan:ContentPlan;
+  try {plan = validateContentPlan({...v, outline: ''}, brief);} catch(e) {if(requireSourceQuotes)throw new Error('AI_OUTPUT_FORMAT');throw e;}
+  if(requireSourceQuotes&&plan.sourceIds.some(id=>!plan.sourceQuotes?.some(q=>q.sourceId===id)))throw new Error('AI_OUTPUT_FORMAT');
   if (!Array.isArray(v.outlineSteps) || v.outlineSteps.length !== plan.slideCount) throw new Error('AI_OUTPUT_FORMAT');
   const steps: string[] = [];
   for (const step of v.outlineSteps) {

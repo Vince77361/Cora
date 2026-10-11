@@ -16,6 +16,7 @@ export function proposalFollowupContext(s:CoraStore,p:PreparationStore,strategy:
  if(!facts.some(f=>f.text.trim().length>=10)||facts.reduce((n,f)=>n+f.title.length+f.text.length+4,0)>20000)blockers.push({code:'SOURCES',message:'선택 사실 자료의 원문을 확인하세요. 충분한 원문이 필요하고 합계20000자 이내입니다.'});
  if(operations.running)blockers.push({code:'BUSY',message:'현재 고객사에서 처리 중인 요청을 먼저 확인하세요.'});
  if(!operations.clientCalls.remaining||!operations.accountCalls.remaining)blockers.push({code:'CALL_LIMIT',message:'현재 호출 예약 한도에 여유가 없습니다.'});
- const snapshot={owner,client,parentId,state:parent.state,error:parent.error,briefId:brief.id,briefVersion:brief.version,brandVersion:brand.version,profileVersion:profile.version,memory:p.memoryVersion(owner,client),count,sourceIds:ids};
- return {parent,brief,brand,profile,count,sourceIds:ids,facts,operations,blockers,context:createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')};
+ const requireSourceQuotes=parent.data.requireSourceQuotes===true;
+ const snapshot={requireSourceQuotes,owner,client,parentId,state:parent.state,error:parent.error,briefId:brief.id,briefVersion:brief.version,brandVersion:brand.version,profileVersion:profile.version,memory:p.memoryVersion(owner,client),count,sourceIds:ids};
+ return {requireSourceQuotes,parent,brief,brand,profile,count,sourceIds:ids,facts,operations,blockers,context:createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')};
 }
