@@ -61,13 +61,17 @@ export function snapshotForFormat(s:AccountSnapshot,format?:string):AccountSnaps
 export function comparisonFormat(s:AccountSnapshot,value?:string){if(value===undefined)return undefined;if(typeof value!=='string'||!snapshotFormats(s).includes(value))throw new Error('진단 대상에 존재하는 게시물 형식을 선택해 주세요.');return value;}
 export function comparePeers(s:AccountSnapshot,peers:AccountSnapshot[],format?:string){
  comparisonFormat(s,format);const own=diagnose(snapshotForFormat(s,format)),identity=(p:AccountSnapshot)=>p.platform+':'+p.handle.trim().replace(/^@/,'').toLowerCase();
- const seen=new Set<string>(),eligible:AccountSnapshot[]=[],audit:{handle:string;platform:Platform;observedAt:string;eligible:boolean;reasons:string[];measuredCount:number}[]=[];
+ const seen=new Set<string>(),eligible:AccountSnapshot[]=[],audit:{handle:string;platform:Platform;accountType:AccountSnapshot['accountType'];source:AccountSnapshot['source'];observedAt:string;eligible:boolean;reasons:string[];measuredCount:number}[]=[];
  // Use the latest supplied observation, never pick an older high-performing row to improve the cohort.
  const ordered=[...peers].sort((a,b)=>Date.parse(b.observedAt)-Date.parse(a.observedAt)||JSON.stringify(a).localeCompare(JSON.stringify(b)));
  for(const p of ordered){const reasons:string[]=[],key=identity(p),scoped=snapshotForFormat(p,format),d=diagnose(scoped);
   if(seen.has(key))reasons.push('같은 계정의 이전 또는 중복 관측');seen.add(key);
   if(key===identity(s))reasons.push('진단 대상과 같은 계정');
   if(p.platform!==s.platform)reasons.push('플랫폼 불일치');
+  // The official API currently identifies only an unclassified professional account.
+  // Never infer business/creator from its metrics, handle or source, including for the target.
+  if(s.accountType==='professional'||p.accountType==='professional')reasons.push('비즈니스·크리에이터 등 세부 계정 유형 미확인');
+  else if(p.accountType!==s.accountType)reasons.push('계정 유형 불일치');
   if(p.theme!==s.theme)reasons.push('주제 태그 불일치');
   if(Date.parse(p.periodStart)!==Date.parse(s.periodStart)||Date.parse(p.periodEnd)!==Date.parse(s.periodEnd))reasons.push('분석 기간 불일치');
   if(p.timezone!==s.timezone)reasons.push('시간대 불일치');
@@ -76,15 +80,17 @@ export function comparePeers(s:AccountSnapshot,peers:AccountSnapshot[],format?:s
   if(format&&!scoped.posts.length)reasons.push('선택한 형식의 게시물 없음');
   if(!format&&JSON.stringify(snapshotFormats(s))!==JSON.stringify(snapshotFormats(p)))reasons.push('게시물 형식 종류 불일치');
   if(d.measuredCount<3||d.engagementRate===null)reasons.push('참여율 유효 게시물 3개 미만 또는 분모 없음');
-  audit.push({handle:p.handle,platform:p.platform,observedAt:p.observedAt,eligible:!reasons.length,reasons,measuredCount:d.measuredCount});if(!reasons.length)eligible.push(scoped);
+  audit.push({handle:p.handle,platform:p.platform,accountType:p.accountType,source:p.source,observedAt:p.observedAt,eligible:!reasons.length,reasons,measuredCount:d.measuredCount});if(!reasons.length)eligible.push(scoped);
  }
  const values=eligible.map(p=>diagnose(p).engagementRate!).sort((a,b)=>a-b),median=values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null;
  const warnings=['등록된 계정 표본만 비교합니다. 무작위 모집단 표본이 아니며 전체 플랫폼 순위·성장 원인을 뜻하지 않습니다.','유효 게시물 3개·다른 계정 5개는 표시 제한 규칙이며 통계적 신뢰도를 보증하는 표본 크기가 아닙니다.'];
+ warnings.push('계정 유형은 등록 자료의 분류입니다. 유형 일치는 실제 소유권·업종·독자·광고 여부의 검증이 아닙니다.');
+ if(s.accountType==='professional')warnings.push('대상의 세부 계정 유형이 미확인이라 동급 중앙값·백분위·레퍼런스를 표시하지 않습니다. 대상의 등록 지표와 주제별 관측은 계속 볼 수 있습니다.');
  if(!format&&snapshotFormats(s).length>1)warnings.push('형식 종류는 같아도 형식별 비중은 다를 수 있습니다. 형식별로 다시 비교하세요.');
  const observationGapDays=eligible.length?Math.max(...eligible.map(p=>Math.abs(Date.parse(p.observedAt)-Date.parse(s.observedAt))/86400000)):null;
  if(observationGapDays)warnings.push('관측 시각이 다릅니다. 누적 반응의 게시 경과일·수집 시점 차이는 보정하지 않았습니다.');
  if(eligible.some(p=>p.source!==s.source))warnings.push('소유자 내보내기와 공개 관찰이 섞인 자료입니다. 좋아요·댓글의 공통 정의만 비교하며 비공개 지표는 비교하지 않습니다.');
- return {eligible,median,percentile:values.length>=5&&own.measuredCount>=3&&own.engagementRate!==null?100*values.filter(v=>v<=own.engagementRate!).length/values.length:null,audit,format:format??null,observationGapDays,warnings,method:'동일 플랫폼·주제·기간·시간대, 팔로워 0.5–2배, 같은 형식 종류 또는 선택한 단일 형식, 유효 게시물 3개 이상. 계정별 최신 관측만 사용. 백분위는 다른 계정 5개 이상이며 대상 유효 게시물 3개 이상일 때만 표시하고 가져온 표본에 한정합니다.'};
+ return {methodVersion:'account-type-cohort-v1' as const,targetAccountType:s.accountType,targetAccountTypeClassified:s.accountType!=='professional',eligible,median,percentile:values.length>=5&&own.measuredCount>=3&&own.engagementRate!==null?100*values.filter(v=>v<=own.engagementRate!).length/values.length:null,audit,format:format??null,observationGapDays,warnings,method:'동일 플랫폼·분류된 계정 유형·주제·기간·시간대, 팔로워 0.5–2배, 같은 형식 종류 또는 선택한 단일 형식, 유효 게시물 3개 이상. 미분류 프로페셔널 계정은 비교에서 제외. 계정별 최신 관측만 사용. 백분위는 다른 계정 5개 이상이며 대상 유효 게시물 3개 이상일 때만 표시하고 가져온 표본에 한정합니다.'};
 }
 export function validateProposal(v:unknown,knowledge:Knowledge[]):Proposal {
  if(!object(v)||!Array.isArray(v.series)||v.series.length<1||v.series.length>5||!Array.isArray(v.questions)||v.questions.length>5)throw new Error('AI 제안 형식을 확인해 주세요.');
@@ -92,5 +98,6 @@ export function validateProposal(v:unknown,knowledge:Knowledge[]):Proposal {
  return {summary:text(v.summary,2000,true),series,questions:v.questions.map(q=>text(q,500,true))};
 }
 
-export const snapshotSourceLabel=(s:AccountSnapshot)=>s.source==='official_api'?'공식 Instagram API 수집 기록':s.source==='owner_export'?'사용자가 소유자 내보내기로 등록한 자료':'사용자가 공개 관찰로 등록한 자료';
+export const snapshotSourceLabel=(s:Pick<AccountSnapshot,'source'>)=>s.source==='official_api'?'공식 Instagram API 수집 기록':s.source==='owner_export'?'사용자가 소유자 내보내기로 등록한 자료':'사용자가 공개 관찰로 등록한 자료';
+export const snapshotAccountTypeLabel=(type:AccountSnapshot['accountType'])=>({business:'비즈니스',creator:'크리에이터',personal:'개인',professional:'프로페셔널 · 세부 유형 미확인'}[type]);
 export function protectOfficialSnapshots(before:StrategyDraft,after:StrategyDraft){for(const s of after.snapshots.filter(s=>s.source==='official_api'))if(!before.snapshots.some(p=>p.source==='official_api'&&JSON.stringify(p)===JSON.stringify(s)))throw new Error('공식 수집 자료는 연결 계정 가져오기에서 등록합니다. 수치를 바꾼 사본은 별도 출처로 등록해 주세요.');}
