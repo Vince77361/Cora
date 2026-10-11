@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "case": "legacy manual unchanged",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "anonymous denied",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "origin denied",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "actor mismatch",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "foreign client denied",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "case": "editor proposal denied",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "nonboolean rejected None",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "nonboolean rejected true",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "nonboolean rejected 1",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "nonboolean rejected {}",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "unknown source rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "missing quotation whole candidate rejected",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "failed run persisted",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "failed replay no call",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "same key cannot relax",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "case": "strict exact quotation saved",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "success replay no call",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "exact quote immutable export",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "manual history preserved",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "followup strict preview",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "caller relax ignored by server",
+      "expected": 400,
+      "actual": 400
+    },
+    {
+      "case": "followup repeat no call",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "strict failure retained",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "passed": 23,
+  "fixtureProviderCalls": 3,
+  "CoraLiveAI": 0,
+  "SNS": 0,
+  "publishing": 0,
+  "rawPrivateDataShared": false
+}

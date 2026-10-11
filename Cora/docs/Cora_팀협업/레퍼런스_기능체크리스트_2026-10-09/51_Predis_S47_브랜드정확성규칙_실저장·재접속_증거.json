@@ -1,0 +1,47 @@
+{
+  "stage": "S47",
+  "site": "Predis",
+  "recordedAt": "2026-10-11T09:15:02+09:00",
+  "IDs": [
+    "APP-020"
+  ],
+  "explicitGenerationRequests": 0,
+  "explicitSave": 1,
+  "input": "Existing synthetic observation brand; one new Product accuracy Do rule about exact source comparison and missing price/trial/growth facts. Existing introduction and rules preserved.",
+  "observed": [
+    "Brand Details contains 11 pitch fields including Offer facts and Product accuracy",
+    "Product accuracy Do 0/10 became1/10; one synthetic rule typed and Save Changes clicked",
+    "Save Changes returned disabled after saving",
+    "Reload and reopening Brand Details/Product accuracy retained exact rule",
+    "Prior synthetic brand introduction and ad rules persisted unchanged"
+  ],
+  "scope": "Authenticated explicit synthetic brand accuracy rule save and reload persistence only. No generation/application/render quality proven.",
+  "remaining": [
+    "Actual ad generation applying this new rule",
+    "Combinations of pitch fields and Korean quality",
+    "Other user isolation",
+    "File/render/export"
+  ],
+  "files": [
+    {
+      "relativePath": "로그인앱_추가확보_S47_2026-10-11/predis-reopened.png",
+      "bytes": 66695,
+      "sha256": "0a323d971c4fa29dae5a8ec74d1d30dce8e9c1dd554b8c349e93623ad6a02a18"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S47_2026-10-11/predis-reopened.txt",
+      "bytes": 6831,
+      "sha256": "0e5a28214838a6b6d559bfc255a4cc22f50a7677faaae2daf0fab9a458244799"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S47_2026-10-11/predis-saved.png",
+      "bytes": 68503,
+      "sha256": "0b3061a143836363efdccd819c22d9c974de2f3f8ab3eaf2927bab2b6aa8f371"
+    },
+    {
+      "relativePath": "로그인앱_추가확보_S47_2026-10-11/predis-saved.txt",
+      "bytes": 6824,
+      "sha256": "d4f7c24d855f526e993b37ad6550d903ab347f316de9e748a31a95ca00968abe"
+    }
+  ]
+}

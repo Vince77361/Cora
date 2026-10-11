@@ -1,0 +1,19 @@
+{
+  "stage": "S47",
+  "cases": [
+    "existing synthetic login",
+    "default required option checked",
+    "option uncheck",
+    "option check",
+    "history four strict rows",
+    "failed request preview keeps rule",
+    "new request disabled until explicit cost consent",
+    "final build reload persists server run flags",
+    "service purpose and S47 disclaimer"
+  ],
+  "passed": 9,
+  "consoleErrors": 0,
+  "additionalProviderCalls": 0,
+  "viewport": "desktop 1200x900",
+  "mobileVerified": false
+}
