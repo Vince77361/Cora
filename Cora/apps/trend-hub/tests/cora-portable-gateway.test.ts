@@ -11,7 +11,7 @@ const response=(content='{"ok":true}',finish='stop',model=reviewModel)=>new Resp
 async function fixture(fn:(dir:string)=>Promise<void>){const dir=mkdtempSync(join(tmpdir(),'cora-portable-'));try{await fn(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
 test('portable gateway uses verified cheap route once and caches per owner and credential',()=>fixture(async dir=>{
  let calls=0;const fetcher:typeof fetch=async(url,options)=>{calls++;assert.equal(url,'https://api.deepseek.com/chat/completions');assert.equal(options?.redirect,'error');assert.equal(new Headers(options?.headers).get('Authorization'),'Bearer '+key);const p=JSON.parse(String(options?.body));assert.equal(p.model,'deepseek-flash');assert.equal(p.temperature,0);assert.deepEqual(p.thinking,{type:'disabled'});assert.deepEqual(p.response_format,{type:'json_object'});return response();};
- const opts={fetch:fetcher,key,cacheDir:dir};const a=await portableGeneration('owner','prompt','json',system,opts);assert.equal(a.cost,null);assert.deepEqual(await portableGeneration('owner','prompt','json',system,opts),a);assert.equal(calls,1);
+ const opts={fetch:fetcher,key,cacheDir:dir};const a=await portableGeneration('owner','prompt','json',system,opts);assert.equal(a.cost,null);assert.equal(a.usage.source,'not_reported');const cached=await portableGeneration('owner','prompt','json',system,opts);assert.deepEqual({...cached,usage:undefined},{...a,usage:undefined});assert.equal(cached.usage.source,'local_cache');assert.equal(cached.usage.inputTokens,null);assert.equal(calls,1);
  await portableGeneration('other-owner','prompt','json',system,opts);assert.equal(calls,2);
  await portableGeneration('owner','prompt','json',system,{...opts,key:'another-synthetic-key',fetch:async()=>{calls++;return response();}});assert.equal(calls,3);
 }));
@@ -20,7 +20,7 @@ test('provider rejection is redacted and never retried or cached',()=>fixture(as
 }));
 test('invalid JSON response keeps route receipt with no answer and no JSON repair',()=>fixture(async dir=>{
  let calls=0,error;try{await portableGeneration('owner','prompt','json',system,{key,cacheDir:dir,fetch:async()=>{calls++;return response('```json\n{"ok":true}\n```');}});}catch(e){error=e;}
- assert.equal((error as Error).message,'AI_OUTPUT_FORMAT');assert.deepEqual(generationReceipt(error),{provider:'deepseek',model:'deepseek-flash',cost:null});assert.doesNotMatch(JSON.stringify(error),/ok|```/);assert.equal(calls,1);
+ assert.equal((error as Error).message,'AI_OUTPUT_FORMAT');const r=generationReceipt(error)!;assert.deepEqual({provider:r.provider,model:r.model,cost:r.cost},{provider:'deepseek',model:'deepseek-flash',cost:null});assert.equal((r.usage as {source:string}).source,'not_reported');assert.equal(r.providerCost,undefined);assert.doesNotMatch(JSON.stringify(error),/"ok"|```/);assert.equal(calls,1);
 }));
 test('truncated or unexpected route responses cannot be used as a successful generation',()=>fixture(async dir=>{
  for(const value of [response('{}','length'),response('{}','stop','unexpected-expensive-model')])await assert.rejects(portableGeneration('owner',String(Math.random()),'json',system,{key,cacheDir:dir,fetch:async()=>value}),/AI_OUTPUT_FORMAT/);

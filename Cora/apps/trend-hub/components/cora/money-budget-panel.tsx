@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {appendBudgetPage,budgetBlockers,reservationRemaining,reservationStatus,type BudgetResponse} from '@/lib/cora/budget-view';
+import {appendBudgetPage,budgetBlockers,reservationRemaining,reservationStatus,settlementLines,type BudgetResponse} from '@/lib/cora/budget-view';
 const won=(n:number)=>n.toLocaleString('ko-KR')+'원';
 export function MoneyBudgetPanel({actorId,onIdentityLost}:{actorId:string;onIdentityLost:()=>void}){
  const [data,setData]=useState<BudgetResponse|null>(null),[month,setMonth]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -40,7 +40,13 @@ export function MoneyBudgetPanel({actorId,onIdentityLost}:{actorId:string;onIden
     <details><summary>예약 기록 {h.records.length}건 펼치기</summary><ul className="space-y-2">{h.records.map(r=><li key={r.id} className="rounded-lg border p-3 break-words"><b>{r.title} · {reservationStatus[r.status]}</b><p>{r.createdAt} · {r.clientId?'고객사 작업':'개인 작업'}</p><p>기록 ID {r.id}</p>{r.reservation?<p>예약 {won(r.reservation.reservedWon)} · 당시 월 한도 {won(r.reservation.monthlyLimitWon)}</p>:<p>예약액 확인 불가</p>}</li>)}</ul></details>
     {h.next&&<button disabled={busy} onClick={()=>void read(h.next!)}>이전 예약 기록 더 보기</button>}
    </div>
+   {data.settlement&&<div className="rounded-lg border p-3" aria-label="선택 월 사용량과 정산 근거"><h3>선택한 월의 사용량·비용 근거 · {data.settlement.period}</h3>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">{settlementLines(data.settlement).map(([k,v])=><div key={k} className="contents"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    {data.settlement.conflicts.calls>0&&<p role="status">같은 호출에 서로 다른 금액 기록 {data.settlement.conflicts.records}건이 있어 처음 기록을 유지하고 정산을 확정하지 않습니다.</p>}
+    {data.settlement.invalidRecords>0&&<p role="status">읽을 수 없는 근거 기록 {data.settlement.invalidRecords}건은 합계에서 제외했고 0원으로 처리하지 않았습니다.</p>}
+    <p className="text-sm">{data.settlementNote}</p>
+   </div>}
   </>}
-  <p className="text-sm">실제 청구액: 미확인 · 정산: 미검증 · 공급사 실제 과금 상한: 미검증. 원화 예약액은 공급사 가격·환율·청구액을 검증한 값이 아닙니다. 실패·중단·비용 미확인도 예약을 유지합니다. 이 화면은 예약 조회만 하며 호출 결과의 성공·실패를 판정하지 않습니다.</p>
+  <p className="text-sm">실제 청구액: {data?.settlement?.settlementVerified?'선택 월 전체 청구서 대조 완료':'미확인'} · 정산: {data?.settlement?.settlementVerified?'선택 월 확인':'미검증'} · 공급사 실제 과금 상한: 미검증. 원화 예약액은 공급사 가격·환율·청구액을 검증한 값이 아닙니다. 실패·중단·비용 미확인도 예약을 유지합니다. 이 화면은 예약 조회만 하며 호출 결과의 성공·실패를 판정하지 않습니다.</p>
  </section>;
 }
