@@ -38,7 +38,7 @@ export function SavedFileLibrary({scope,blocked}: {scope:FileScope;blocked:boole
     else setMessage('현재 조회 시점에는 파일이 보관되어 있습니다. 이전 삭제 요청이 처리 중일 수 있으므로 삭제 결과를 다시 조회하세요. 삭제를 자동으로 반복하지 않습니다.');
    }else if(action==='save'){
     if(pending||activeDeletion||activeClassification||editing)return;const request=await prepareFileRequest(scope,options);if(!request||!current())return;remember(request);
-    const receipt=await retainFileRequest(request,options);if(!receipt||!current())return;remember(null);setList(null);setMessage(`저장본 v${receipt.projectVersion} ${label}을 자료함에 보관했습니다. 파일은 아래 목록에서 받을 수 있습니다.`);
+    const receipt=await retainFileRequest(request,options);if(!receipt||!current())return;remember(null);setList(null);setMessage(`저장본 v${receipt.projectVersion} ${label} 파일을 자료함에 보관했습니다. 파일은 아래 목록에서 받을 수 있습니다.`);
    }else if(action==='check'){
     if(!pending)return;const result=await checkFileRequest(pending,options);if(!result||!current())return;
     if(result.receipt){remember(null);setList(null);setMessage(`요청한 ${label} v${result.receipt.projectVersion}이 보관되어 있습니다. 다시 만들지 않았습니다.`);}else setMessage('아직 보관 영수증이 없습니다. 진행 중인 요청이 끝난 뒤 다시 확인하세요. 자동으로 다시 만들지 않습니다.');

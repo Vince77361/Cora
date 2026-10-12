@@ -121,16 +121,17 @@ export async function retainSavedPngFile(s:CoraStore,actor:string,b:Record<strin
  return saveProducedFile(s,actor,source,out,String(b.requestId),currentActor,'png');
 }
 /** Current permissions and project identity gate old files. Later edits do not rewrite the receipt or render again. */
-export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown;folder?:unknown;tag?:unknown;fileKind?:unknown}={}){
+export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown;folder?:unknown;tag?:unknown;fileKind?:unknown;search?:unknown}={}){
  const client=id(clientId),file=fileId===undefined?undefined:id(fileId),project=options.projectId===undefined?undefined:id(options.projectId),files=module(s);
- const kind=options.fileKind??'video';if(!['video','svg','png'].includes(String(kind)))throw new Error('INVALID_FILE_REQUEST');
+ const kind=options.fileKind??'video';if(!['video','svg','png','all'].includes(String(kind))||(kind==='all'&&file))throw new Error('INVALID_FILE_REQUEST');
+ const search=options.search===undefined?undefined:organizationLabel(options.search,80);if(search===''||(file&&search!==undefined))throw new Error('INVALID_FILE_REQUEST');
  const folder=options.folder===undefined?undefined:organizationLabel(options.folder,80),tag=options.tag===undefined?undefined:organizationLabel(options.tag,32);
  if(tag===''||(file&&(folder!==undefined||tag!==undefined)))throw new Error('INVALID_FILE_REQUEST');
  return s.withClientAccess(actor,client,owner=>{
   if(project){const p=s.get(owner,project);if(!p||p.clientId!==client)throw new Error('NOT_FOUND');}
   if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
   let where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id"+files.active('f.');
-  where+=files.kindColumn()?" AND f.file_kind='"+kind+"'":kind!=='video'?' AND 0':'';
+  if(kind!=='all')where+=files.kindColumn()?" AND f.file_kind='"+kind+"'":kind!=='video'?' AND 0':'';
   if(file){
    const selected=options.metadata?files.selectColumns('f.'):'f.*';
    const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
@@ -141,10 +142,13 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
    return {receipt:receipt(r,r.current_version),bytes:r.bytes};
   }
   let filter=where+(project?' AND f.project_id=?':'');const args:string[]=project?[owner,client,project]:[owner,client];
+  // A mixed total must not count an unsupported kind hidden beyond the latest page/search.
+  if(kind==='all'&&files.kindColumn())for(const r of files.db.prepare('SELECT DISTINCT f.file_kind FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).all(...args) as Row[])rowKind(r);
   // Validate scoped classification before filtering: damaged tags must not silently disappear from results.
   if(files.organizationsExist())for(const r of files.db.prepare('SELECT f.id FROM saved_video_files f JOIN projects p ON p.id=f.project_id JOIN saved_video_file_organizations o ON o.file_id=f.id WHERE '+filter).all(...args) as {id:string}[])files.organization(r.id);
   if(folder!==undefined){if(files.organizationsExist()){filter+=" AND COALESCE((SELECT o.folder FROM saved_video_file_organizations o WHERE o.file_id=f.id),'')=?";args.push(folder);}else if(folder!=='')filter+=' AND 0';}
   if(tag!==undefined){if(files.organizationsExist()){filter+=" AND EXISTS(SELECT 1 FROM saved_video_file_organizations o,json_each(CASE WHEN json_valid(o.tags) THEN o.tags ELSE '[]' END) t WHERE o.file_id=f.id AND t.value=?)";args.push(tag);}else filter+=' AND 0';}
+  if(search!==undefined){filter+=" AND (instr(f.filename,?)>0 OR instr(CASE WHEN json_valid(p.body) THEN COALESCE(json_extract(p.body,'$.idea'),'') ELSE '' END,?)>0)";args.push(search,search);}
   const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).get(...args) as {n:number}).n);
   const rows=files.db.prepare('SELECT '+files.selectColumns('f.')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(...args) as (Row&{current_version:number})[];
   return {total,items:rows.map(r=>({...receipt(r,r.current_version),organization:files.organization(r.id),canManage:actor===owner||actor===r.actor_id}))};

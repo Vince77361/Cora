@@ -56,6 +56,19 @@ export async function listBrandSavedFiles(s:BrandFileScope,o:Options,filter:{fol
  const seen=new Set<string>(),items=v.items.map((r:unknown)=>{const scope=storedFileScope(s,r),file=receiptOf(r,scope);if(seen.has(file.id))throw new Error('보관 파일 목록이 중복되었습니다.');seen.add(file.id);return file;});
  if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
 }
+/** Mixed retained-file list is one explicit server snapshot, never three independently fetched lists. */
+export function storedFileKind(value:unknown):StoredFileKind {
+ const f=(value as FileReceipt)?.format;
+ if(f==='cora-saved-video-file-v1')return 'video';if(f==='cora-saved-svg-file-v1')return 'svg';if(f==='cora-saved-png-file-v1')return 'png';throw new Error('보관 파일 종류를 확인하지 못했습니다.');
+}
+export async function listBrandRetainedFiles(s:Pick<BrandFileScope,'actorId'|'clientId'>,o:Options,filter:{fileKind?:StoredFileKind|'all';folder?:string;tag?:string;search?:string}={}){
+ const kind=filter.fileKind??'all';if(!['all','video','svg','png'].includes(kind))throw new Error('보관 파일 종류를 확인하지 못했습니다.');
+ const extra:Record<string,string>={fileKind:kind};if(filter.folder!==undefined)extra.folder=organizationLabel(filter.folder,80);if(filter.tag!==undefined){extra.tag=organizationLabel(filter.tag,32);if(!extra.tag)throw new Error('조회할 태그를 입력해 주세요.');}if(filter.search!==undefined){extra.search=organizationLabel(filter.search,80);if(!extra.search)throw new Error('검색어를 입력해 주세요.');}
+ const c=context(s,o),v=await c.json(c.url(extra));if(!v)return null;
+ if(!Number.isSafeInteger(v.total)||v.total<0||!Array.isArray(v.items)||v.items.length>30||v.items.length>v.total)throw new Error('보관 파일 목록을 확인하지 못했습니다.');
+ const seen=new Set<string>(),items=v.items.map((r:unknown)=>{const actual=storedFileKind(r);if(kind!=='all'&&actual!==kind)throw new Error('조회한 파일 종류가 다릅니다.');const scope=storedFileScope({...s,fileKind:actual},r),file=receiptOf(r,scope);if(seen.has(file.id))throw new Error('보관 파일 목록이 중복되었습니다.');seen.add(file.id);return file;});
+ if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
+}
 /** Persist this request identity before POST; an ambiguous response is checked with GET, never replayed. */
 export async function prepareFileRequest(s:FileScope,o:Options):Promise<FileRequest|null>{
  const c=context(s,o),v=await c.json(exportUrl(s)+'&format='+kindOf(s)+'-check');if(!v)return null;

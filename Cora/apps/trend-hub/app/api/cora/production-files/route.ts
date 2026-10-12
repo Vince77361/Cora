@@ -25,8 +25,8 @@ export async function GET(req:NextRequest){
    if(keys.some(k=>!['actorId','clientId','projectId','version','snapshotHash','requestId','fileKind'].includes(k))||!q.get('version')?.match(/^[1-9][0-9]*$/)||!Number.isSafeInteger(Number(q.get('version')))||!q.get('snapshotHash')?.match(/^[a-f0-9]{64}$/))throw new Error('INVALID_FILE_REQUEST');
    return json({receipt:savedVideoFileReuse(store(),u.id,{clientId:q.get('clientId'),projectId:q.get('projectId'),version:Number(q.get('version')),snapshotHash:q.get('snapshotHash'),requestId:q.get('requestId'),fileKind:q.get('fileKind')??undefined})});
   }
-  if(keys.some(k=>!['actorId','clientId','fileId','projectId','metadata','folder','tag','fileKind'].includes(k))||(q.has('metadata')&&(q.get('metadata')!=='1'||!q.has('fileId'))))throw new Error('INVALID_FILE_REQUEST');
-  const out=savedVideoFiles(store(),u.id,q.get('clientId'),q.get('fileId')??undefined,{metadata:q.get('metadata')==='1',projectId:q.get('projectId')??undefined,folder:q.get('folder')??undefined,tag:q.get('tag')??undefined,fileKind:q.get('fileKind')??undefined});
+  if(keys.some(k=>!['actorId','clientId','fileId','projectId','metadata','folder','tag','fileKind','search'].includes(k))||(q.has('metadata')&&(q.get('metadata')!=='1'||!q.has('fileId'))))throw new Error('INVALID_FILE_REQUEST');
+  const out=savedVideoFiles(store(),u.id,q.get('clientId'),q.get('fileId')??undefined,{metadata:q.get('metadata')==='1',projectId:q.get('projectId')??undefined,folder:q.get('folder')??undefined,tag:q.get('tag')??undefined,fileKind:q.get('fileKind')??undefined,search:q.get('search')??undefined});
   if('bytes' in out&&out.bytes&&out.receipt)return new Response(new Uint8Array(out.bytes).buffer,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.receipt.filename}"`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Cora-File-SHA256':out.receipt.sha256}});
   return json(out);
  }catch(e){return failure(e);}
