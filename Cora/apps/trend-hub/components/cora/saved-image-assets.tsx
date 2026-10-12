@@ -2,8 +2,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {savedExportKey,type SavedExportScope} from '@/lib/cora/saved-export-download';
 import {inspectSavedImages,downloadSavedImages,type SavedImageSource} from '@/lib/cora/saved-image-download';
-export function SavedImageAssets({scope,blocked=false}:{scope:SavedExportScope;blocked?:boolean}){
- const key=savedExportKey(scope),live=useRef({key,blocked});live.current={key,blocked};
+export function SavedImageAssets({scope,blocked=false,expectedSnapshotHash}:{scope:SavedExportScope;blocked?:boolean;expectedSnapshotHash?:string}){
+ const key=JSON.stringify([savedExportKey(scope),expectedSnapshotHash]),live=useRef({key,blocked});live.current={key,blocked};
  const controller=useRef<AbortController|null>(null),mounted=useRef(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState<{key:string;text:string}|null>(null),[result,setResult]=useState<{key:string;source:SavedImageSource}|null>(null);
  useEffect(()=>{mounted.current=true;setResult(null);setMessage(null);setBusy(false);return()=>{mounted.current=false;controller.current?.abort();controller.current=null;};},[key]);
@@ -16,7 +16,7 @@ export function SavedImageAssets({scope,blocked=false}:{scope:SavedExportScope;b
    if(download){if(result?.key!==key)return;const delivered=await downloadSavedImages(scope,result.source,{current,signal:pending.signal,save:(bytes,filename)=>{
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    }});if(current()&&delivered)setMessage({key,text:'저장 사진·로고 ZIP을 브라우저에 전달했습니다. 다운로드 목록에서 파일을 확인하세요.'});}
-   else{setResult(null);const source=await inspectSavedImages(scope,{current,signal:pending.signal});if(current()&&source)setResult({key,source});}
+   else{setResult(null);const source=await inspectSavedImages(scope,{current,signal:pending.signal,expectedSnapshotHash});if(current()&&source)setResult({key,source});}
   }catch(e){if(current()){setResult(null);setMessage({key,text:e instanceof Error?e.message:'저장 사진을 확인하지 못했습니다.'});}}
   finally{if(controller.current===pending){controller.current=null;if(mounted.current)setBusy(false);}}
  }

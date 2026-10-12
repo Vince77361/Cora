@@ -4,7 +4,7 @@ export interface SavedImageSource {
  assets:{name:string;mime:string;bytes:number;sha256:string;references:{slideId:string;slideIndex:number;slot:'photo'|'image'|'logo';layerId?:string;hidden:boolean}[]}[];
  policy:{originalUploadRecovered:false;rendered:false;publishing:false;hosted:false;includesHiddenLayers:true;imageDecodeQualityVerified:false};
 }
-interface Options {current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch}
+interface Options {current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch;expectedSnapshotHash?:string}
 const hashPattern=/^[a-f0-9]{64}$/;
 function sourceOf(v:unknown,s:SavedExportScope):SavedImageSource{
  const p=v as SavedImageSource,fail=()=>{throw new Error('저장 사진 목록의 버전과 형식을 확인하지 못했습니다.');};
@@ -28,7 +28,7 @@ function context(s:SavedExportScope,o:Options){
 }
 /** Only explicit user inspection; late metadata never appears under a changed screen/account. */
 export async function inspectSavedImages(s:SavedExportScope,o:Options):Promise<SavedImageSource|null>{
- if(!o.current()||o.signal.aborted)return null;const c=context(s,o),v=await c.read('image-source');if(!c.valid())return null;const p=sourceOf(v,s);if(!await c.session()||!c.valid())return null;return p;
+ if(!o.current()||o.signal.aborted)return null;const c=context(s,o),v=await c.read('image-source');if(!c.valid())return null;const p=sourceOf(v,s);if(o.expectedSnapshotHash!==undefined&&p.snapshotHash!==o.expectedSnapshotHash)throw new Error('사진 목록을 조회한 뒤 저장 사진이 바뀌었습니다. 브랜드 목록을 다시 조회해 주세요.');if(!await c.session()||!c.valid())return null;return p;
 }
 /** Declared package hash and asset snapshot are checked before final rights and fresh browser session. */
 export async function downloadSavedImages(s:SavedExportScope,source:SavedImageSource,o:Options&{save:(bytes:ArrayBuffer,filename:string)=>void}){
