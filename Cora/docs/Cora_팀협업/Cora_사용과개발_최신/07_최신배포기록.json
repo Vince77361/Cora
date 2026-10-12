@@ -6555,90 +6555,203 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S109",
-    "codeCommit": "a0f55b6206a83d5a1e549d0a4dd502fee1fca857",
-    "report": "144_기본영역겹침_S109_사진상자·본문글자·현재검사_체크포인트_2026-10-13.md",
-    "recordedAt": "2026-10-13T05:20:15+09:00",
+    "stage": "S110",
+    "codeCommit": "5dbce10700b81151b2fd596f1c56abe618cbfb29",
+    "report": "145_저장영상바이트_S110_실해시·현재로그인·명시제작_체크포인트_2026-10-13.md",
+    "recordedAt": "2026-10-13T05:37:02+09:00",
     "productionUpdated": false,
     "zipUpdated": false,
     "verification": {
-      "stage": "S109",
-      "codeCommit": "a0f55b6206a83d5a1e549d0a4dd502fee1fca857",
+      "stage": "S110",
+      "codeCommit": "5dbce10700b81151b2fd596f1c56abe618cbfb29",
       "tests": {
-        "new": 5,
-        "related": 42,
-        "passed": 42,
+        "new": 4,
+        "related": 44,
+        "passed": 44,
         "failed": 0,
+        "initialRelatedAlsoPassed": 44,
         "sequentialTypeBuildPostType": "passed",
-        "goldenSVG217Same": true,
         "fullSuiteRerun": false,
         "previousS107Full": {
           "total": 1343,
           "pass": 1342,
           "existingSkipped": 1
-        }
+        },
+        "reproductionBeforeFixFailed": 2,
+        "reproductionAfterFixPassed": 2
       },
-      "newHTTPChecks": 0,
+      "HTTP": {
+        "requests": 10,
+        "logins": 2,
+        "calls": [
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 401
+          },
+          {
+            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 409
+          },
+          {
+            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=2&format=video-check",
+            "method": "GET",
+            "status": 409
+          },
+          {
+            "url": "/api/cora/production-video",
+            "method": "POST",
+            "status": 400
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-video",
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "helperFlow": [
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-video",
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=video-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "delivered": true,
+        "saved": 1,
+        "zipBytes": 111906,
+        "zipSha256": "9e41d970a47b3588182d522caa11cbd47df959a6e9e0224f664f415db62b33a8",
+        "responseHeaders": {
+          "cache-control": "private, no-store",
+          "connection": "keep-alive",
+          "content-disposition": "attachment; filename=\"cora-6a18d263-1735-444d-833e-140e0872eb24-v3-video.zip\"",
+          "content-type": "application/zip",
+          "date": "Mon, 12 Oct 2026 20:31:42 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          "x-content-type-options": "nosniff",
+          "x-cora-package-bytes": "111906",
+          "x-cora-package-sha256": "9e41d970a47b3588182d522caa11cbd47df959a6e9e0224f664f415db62b33a8",
+          "x-cora-video-source": "4c59e2647961b321e27f2f4cbc542ae6e51e0472b4adff3d59e578774e84392e"
+        },
+        "synthetic26TablesSame": true,
+        "realFFmpeg": 1,
+        "newRetention": 0,
+        "AI": 0,
+        "external": 0,
+        "originalDataUsed": false
+      },
+      "initialHTTP": {
+        "requests": 5,
+        "logins": 2,
+        "render": 0,
+        "failure": "Snapshot helper could not JSON-serialize synthetic retained ZIP BLOB; canonical blob hex support added without omitting tables."
+      },
+      "media": {
+        "zipCRC": true,
+        "entries": 5,
+        "entryHashesSame": true,
+        "sourceHashSame": true,
+        "MP4Bytes": 108558,
+        "MP4Sha256": "717fce936bc395942d13824fdb8217448bb490e072876602ed6a9f4916065be0",
+        "width": 1080,
+        "height": 1920,
+        "video": "h264",
+        "audio": "aac",
+        "duration": 7,
+        "subtitleLanguage": "kor",
+        "decodeExit": 0,
+        "captionExact": true,
+        "SRTObserved": true,
+        "listening": false,
+        "OSArrivalBytes": false
+      },
       "browser": {
-        "successfulScenarioGroups": 8,
+        "successfulScenarioGroups": 7,
         "syntheticLogin": 1,
         "ownTabs": [
-          54,
-          55
+          56
         ],
-        "finalVerifiedTab": 55,
-        "measurements": 4,
+        "explicitRender": 1,
+        "deliveryStatus": 1,
         "scenarios": [
-          "photo rectangle1/base text0 at y450",
-          "base photo0/text1 at y180",
-          "edit clears old result; undo returns y450/result0",
-          "y950 gives no base overlap",
-          "explicit UI save v2",
-          "reload and reselect preserves y950/current no-overlap result",
-          "card change clears result and temporary measurement DOM0",
-          "logout visibly removes current actor and shows account form; tab55 closes"
+          "existing synthetic owner login",
+          "open saved v3 with audio/timing/subtitles",
+          "dirty actual caption retained and MP4 disabled",
+          "undo restores exact caption/button",
+          "single MP4 click and verified delivery status",
+          "logout visibly shows account form without actor",
+          "own tab56 close succeeded"
         ],
-        "PNG": 3,
-        "consoleWarnErrorFinalTab": 0,
+        "PNG": 1,
+        "consoleWarnErrorBeforeAndAfterLogout": 0,
         "logoutConfirmed": true,
-        "ownTabsCloseToolSucceeded": true,
-        "historicalInvalidFixtureTab54Error": 1,
+        "ownTabCloseSucceeded": true,
         "OSBytesVerified": false,
         "forcedBrowserRace": false,
         "newActorCookieRace": false,
         "operatingUserTabsTouched": false,
-        "old42_44_48_50_51Untouched": true,
-        "brandChangeTestedThisStage": false
-      },
-      "savedDraft": {
-        "syntheticOnly": true,
-        "revisionVersions": [
-          1,
-          2
-        ],
-        "savedLayerY": 950,
-        "draftPreservedExceptPositionAndExistingEditorDefaults": true,
-        "existingEditorZNormalization": [
-          70,
-          1,
-          1,
-          0
-        ],
-        "comparisonNormalizesHistoricalInvalidFixtureAlign": true,
-        "existingEditorDefaults": {
-          "workStatus": "draft",
-          "reviewNotes": ""
-        },
-        "newHTTPChecks": 0,
-        "explicitUISave": 1,
-        "diagnosticDBPersistence": false
+        "old42_44_48_50_51Untouched": true
       },
       "sourceOriginal": {
-        "files": 784,
-        "workingIsolatedBytesSame": true,
-        "originalTables": 26,
-        "schemaEntries": 66,
-        "originalBeforeAfterS108Same": true
+        "gitRuntimeAppFilesSame": 784,
+        "originalTablesSame": 26,
+        "originalSchemaSame": 66,
+        "baselineStage": "S109",
+        "originalDataRestored": false,
+        "operatingModified": false
+      },
+      "FFmpeg": {
+        "initialRelatedUnit": 2,
+        "finalRelatedUnit": 2,
+        "finalHTTP": 1,
+        "browser": 1
       },
       "productionUpdated": false,
       "ZIPUpdated": false,
@@ -6646,8 +6759,7 @@
       "productionSession": 25944,
       "actualLLM": 0,
       "SNS": 0,
-      "newFFmpeg": 0,
-      "raster": 0,
+      "newRetention": 0,
       "fullMediaQualityVerified": false,
       "final93_119_58AuditComplete": false,
       "MVPComplete": false
@@ -6809,7 +6921,7 @@
       "final93_119_58AuditComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T05:20:15+09:00",
+  "checkpointRecordedAt": "2026-10-13T05:37:02+09:00",
   "checkpointDriveEvidence": {
     "files": 15,
     "byteComparison": "passed",
@@ -6824,5 +6936,5 @@
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "144_기본영역겹침_S109_사진상자·본문글자·현재검사_체크포인트_2026-10-13.md"
+  "checkpointReport": "145_저장영상바이트_S110_실해시·현재로그인·명시제작_체크포인트_2026-10-13.md"
 }
