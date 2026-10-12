@@ -5,6 +5,7 @@ import {figmaExport} from './editor/figma-export';
 import {zip} from './export';
 import {artwork} from './artwork';
 import {timeline,sceneSpans,subtitles} from './timeline';
+import {savedAudioBytes} from './saved-audio';
 
 const enc=new TextEncoder();
 const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
@@ -32,7 +33,8 @@ export function savedVideoSourceData(p:Project,client:string,project:string,expe
   const scenes=draft.slides.map((slide,i)=>({id:slide.id,svg:cards[i].svg,seconds:slide.seconds!,subtitle:slide.subtitle!,...(slide.keyword?{keyword:slide.keyword}:{}),...spans[i]}));
   const data={format:'cora-saved-video-source-v1' as const,clientId:client,projectId:project,projectVersion:expected,width:1080,height,ratio:draft.design?.ratio??'4:5',
    scenes,rendererTimeline,totalSeconds:spans[spans.length-1].end,subtitles:subtitles(rendererTimeline),caption:draft.caption,
-   policy:{rendered:false,publishing:false,approvalCopied:false,hosted:false,audioIncluded:false}};
+   ...(draft.backgroundAudio?{audio:draft.backgroundAudio}:{}),
+   policy:{rendered:false,publishing:false,approvalCopied:false,hosted:false,audioIncluded:!!draft.backgroundAudio}};
   const encoded=enc.encode(JSON.stringify(data));if(encoded.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
   return {...data,snapshotHash:sha(encoded)};
 }
@@ -42,10 +44,11 @@ export function productionVideoPackage(s:CoraStore,actor:string,clientId:unknown
  const entries=source.scenes.map((scene,i)=>({name:`scenes/scene-${String(i+1).padStart(2,'0')}.svg`,bytes:enc.encode(scene.svg)}));
  entries.push({name:'timeline.json',bytes:enc.encode(JSON.stringify({format:'cora-video-timeline-v1',scenes:source.scenes.map(({svg,...scene},i)=>({...scene,file:entries[i].name})),rendererTimeline:source.rendererTimeline,totalSeconds:source.totalSeconds,ratio:source.ratio,width:source.width,height:source.height},null,2))},
   {name:'subtitles.srt',bytes:enc.encode(source.subtitles)},{name:'caption.txt',bytes:enc.encode(source.caption)});
+ if(source.audio)entries.push({name:'background.wav',bytes:savedAudioBytes(source.audio.data)},{name:'audio.json',bytes:enc.encode(JSON.stringify({name:source.audio.name,license:source.audio.license,volume:source.audio.volume,fadeOut:source.audio.fadeOut}))});
  const manifest={format:'cora-saved-video-package-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash,
   files:entries.map(e=>({name:e.name,bytes:e.bytes.byteLength,sha256:sha(e.bytes)})),policy:source.policy};
  entries.push({name:'manifest.json',bytes:enc.encode(JSON.stringify(manifest,null,2))},
-  {name:'README.txt',bytes:enc.encode('저장 영상 장면의 편집/렌더 입력입니다. MP4·소리·렌더 완료·게시 승인이 아닙니다.\n장면 SVG의 사진/문안은 포함됩니다. 추가 자료 원문 필드·프로젝트 JSON·이메일은 넣지 않습니다.\ntimeline.json은 저장 자막과 기존 렌더기가 정규화한 자막을 구분합니다. 비어 있는 자막도 시간에는 포함됩니다.\n렌더 뒤 전달하기 직전에 같은 고객사/프로젝트/버전의 video-check snapshotHash와 현재 로그인 사용자를 다시 확인해야 합니다.\n이미 받은 파일은 권한 철회로 회수되지 않습니다. 설치된 글꼴에 따라 배치가 달라질 수 있습니다.\n')});
+  {name:'README.txt',bytes:enc.encode('저장 영상 장면의 편집/렌더 입력입니다. MP4·소리·렌더 완료·게시 승인이 아닙니다.\n장면 SVG의 사진/문안은 포함됩니다. 추가 자료 원문 필드·프로젝트 JSON·이메일은 넣지 않습니다.\n저장된 배경음악이 있으면 background.wav와 이름·이용조건 메모·음량·끝 페이드 설정의 audio.json이 포함됩니다. 메모는 이용권한 검증이 아닙니다.\n timeline.json은 저장 자막과 기존 렌더기가 정규화한 자막을 구분합니다. 비어 있는 자막도 시간에는 포함됩니다.\n렌더 뒤 전달하기 직전에 같은 고객사/프로젝트/버전의 video-check snapshotHash와 현재 로그인 사용자를 다시 확인해야 합니다.\n이미 받은 파일은 권한 철회로 회수되지 않습니다. 설치된 글꼴에 따라 배치가 달라질 수 있습니다.\n')});
  const bytes=zip(entries);if(bytes.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
  return {bytes,manifest,filename:`cora-${source.projectId}-v${source.projectVersion}-video-source.zip`};
 }
