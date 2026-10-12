@@ -3724,5 +3724,29 @@
     "productionAccountLogin": 0,
     "testDataInOriginal": false,
     "userInputTabTouched": false
+  },
+  "developmentCheckpoint": {
+    "stage": "S77",
+    "codeCommit": "36523412d8c06baf524ff584df6d823f4f73c969",
+    "recordedAt": "2026-10-12T17:04:28+09:00",
+    "report": "113_파일삭제화면_S77_체크포인트·양성상태조회·브라우저미검수_2026-10-12.md",
+    "status": "code/unit/API checked; browser functional verification pending; not deployed",
+    "tests": {
+      "new": 4,
+      "related": 27,
+      "full": 1144,
+      "passed": 1143,
+      "skipped": 1,
+      "typecheck": "passed",
+      "isolatedBuild": "passed",
+      "syntheticHTTP": 19
+    },
+    "productionUpdated": false,
+    "zipUpdated": false,
+    "browserScreenshots": 1,
+    "browserDeletionVerified": false,
+    "originalTables": 26,
+    "originalSchemaUnchanged": true,
+    "next": "Verify confirmation/cancel/dirty/current login/uncertain deletion in browser; continue classification/full library."
   }
 }
