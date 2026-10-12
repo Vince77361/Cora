@@ -4,12 +4,23 @@ import {json,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
 import {productionSvgFileSource,productionSvgExport,productionPngSource,productionVideoSource,productionVideoPackage} from '@/lib/cora/production-export';
 import {productionImageAssets,brandImageAssets} from '@/lib/cora/production-image-assets';
+import {savedMaterialAssets,savedMaterialText} from '@/lib/cora/saved-material-assets';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  if(req.nextUrl.searchParams.get('actorId')!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
  try{
+  const query=req.nextUrl.searchParams,materialFormat=query.get('format');
+  if(materialFormat==='material-list'||materialFormat==='material-source'||materialFormat==='material-text'){
+   const allowed=materialFormat==='material-list'?['actorId','clientId','format','search','cursor']:['actorId','clientId','format','kind','materialId','snapshotHash'];
+   if([...query.keys()].some(k=>!allowed.includes(k))||allowed.some(k=>query.getAll(k).length>1))throw new Error('INVALID_EXPORT');
+   const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+   if(materialFormat==='material-list')return Response.json(savedMaterialAssets(store(),u.id,query.get('clientId'),{...(query.has('search')?{search:query.get('search')}:{}),...(query.has('cursor')?{cursor:query.get('cursor')}:{})}),{headers});
+   const out=savedMaterialText(store(),u.id,query.get('clientId'),query.get('kind'),query.get('materialId'),query.get('snapshotHash'));
+   if(materialFormat==='material-source')return Response.json(out.source,{headers});
+   return new Response(Uint8Array.from(out.bytes).buffer,{headers:{...headers,'Content-Type':'text/plain; charset=utf-8','Content-Disposition':`attachment; filename="${out.filename}"`,'X-Cora-Material-Snapshot':out.source.snapshotHash!,'X-Cora-Package-SHA256':out.source.textSha256!}});
+  }
   if(req.nextUrl.searchParams.get('format')==='brand-image-source'){
    if(req.nextUrl.searchParams.has('projectId')||req.nextUrl.searchParams.has('version'))throw new Error('INVALID_EXPORT');
    const query=req.nextUrl.searchParams;
@@ -42,6 +53,6 @@ export function GET(req:NextRequest){
  }catch(e){
   const m=e instanceof Error?e.message:'INVALID_EXPORT';
   const labels:Record<string,string>={EXPORT_IMAGE_INVALID:'저장 사진의 형식과 바이트를 확인해 주세요.',EXPORT_IMAGES_EMPTY:'이 저장 버전에 포함된 사진·로고가 없습니다.',NOT_FOUND:'고객사 또는 콘텐츠를 찾을 수 없습니다.',CONFLICT:'저장 버전이 바뀌었습니다. 현재 콘텐츠를 확인한 뒤 다시 선택해 주세요.',INVALID_EXPORT:'고객사·프로젝트 ID와 저장 버전을 확인해 주세요.',EXPORT_TIMING_REQUIRED:'장면별 시간과 자막을 확인하고 저장해 주세요.',EXPORT_OVERFLOW:'카드의 글이 넘칩니다. 문안을 수정하고 저장해 주세요.',EXPORT_TOO_LARGE:'사진을 줄이고 저장한 뒤 내보내 주세요.'};
-  return json({error:labels[m]??'저장 콘텐츠를 내보낼 수 없습니다.'},m==='NOT_FOUND'?404:m==='CONFLICT'?409:400);
+  return json({error:({MATERIAL_INVALID:'저장 자료가 손상되어 반출할 수 없습니다. 원래 자료를 확인해 주세요.',MATERIAL_LIMIT:'저장 자료의 기술 한도를 확인해 주세요.'} as Record<string,string>)[m]??labels[m]??'저장 콘텐츠를 내보낼 수 없습니다.'},m==='NOT_FOUND'?404:m==='CONFLICT'?409:400);
  }
 }
