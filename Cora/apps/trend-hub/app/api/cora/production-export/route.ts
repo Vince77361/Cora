@@ -1,7 +1,7 @@
 import {NextRequest} from 'next/server';
 import {json,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
-import {productionSvgExport,productionPngSource,productionVideoSource,productionVideoPackage} from '@/lib/cora/production-export';
+import {productionSvgFileSource,productionSvgExport,productionPngSource,productionVideoSource,productionVideoPackage} from '@/lib/cora/production-export';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export function GET(req:NextRequest){
@@ -11,7 +11,11 @@ export function GET(req:NextRequest){
   const raw=req.nextUrl.searchParams.get('version');
   if(!raw||!/^[1-9][0-9]*$/.test(raw))throw new Error('INVALID_EXPORT');
   const format=req.nextUrl.searchParams.get('format');
-  if(format&&!['png-source','png-check','video-source','video-check','video-package'].includes(format))throw new Error('INVALID_EXPORT');
+  if(format&&!['svg-check','png-source','png-check','video-source','video-check','video-package'].includes(format))throw new Error('INVALID_EXPORT');
+  if(format==='svg-check'){
+   const source=productionSvgFileSource(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw));
+   return Response.json({format:'cora-saved-svg-check-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash},{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
   if(format==='video-source'||format==='video-check'){
    const source=productionVideoSource(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw));
    return Response.json(format==='video-check'?{format:'cora-saved-video-check-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash}:source,{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});

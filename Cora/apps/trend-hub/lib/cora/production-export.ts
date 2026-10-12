@@ -71,6 +71,11 @@ export function productionSvgExport(s:CoraStore,actor:string,clientId:unknown,pr
   const p=s.get(owner,project);
   if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
   if(p.version!==expected)throw new Error('CONFLICT');
+  return savedSvgExportData(p,client,project,expected);
+ });
+}
+/** Exact deterministic saved SVG bytes; caller checks current scope/version in its transaction. */
+export function savedSvgExportData(p:Project,client:string,project:string,expected:number){
   // Validate old stored data as well: only embedded raster images, escaped text and known layers.
   const draft=validateDraft(p),rendered=figmaExport(draft);
   if(rendered.cards.some(c=>c.overflow))throw new Error('EXPORT_OVERFLOW');
@@ -78,7 +83,7 @@ export function productionSvgExport(s:CoraStore,actor:string,clientId:unknown,pr
    {name:'frames.svg',bytes:enc.encode(rendered.frames)},
    {name:'caption.txt',bytes:enc.encode(draft.caption)}];
   if(entries.reduce((n,e)=>n+e.bytes.byteLength,0)>20_000_000)throw new Error('EXPORT_TOO_LARGE');
-  const manifest={format:'cora-saved-svg-export-v1',clientId:client,projectId:project,projectVersion:p.version,
+  const manifest={format:'cora-saved-svg-export-v1',clientId:client,projectId:project,projectVersion:expected,
    width:1080,height:rendered.height,cardCount:rendered.cards.length,
    files:entries.map(e=>({name:e.name,bytes:e.bytes.byteLength,sha256:sha(e.bytes)})),
    policy:{publishing:false,approvalCopied:false,hosted:false,pngVerified:false,videoVerified:false},
@@ -86,5 +91,9 @@ export function productionSvgExport(s:CoraStore,actor:string,clientId:unknown,pr
   entries.push({name:'manifest.json',bytes:enc.encode(JSON.stringify(manifest,null,2))},
    {name:'README.txt',bytes:enc.encode('Cora 저장 버전의 SVG 카드·캡션\n\nmanifest.json의 프로젝트 ID·버전과 파일 바이트·SHA256을 확인하세요.\n현재 저장 버전을 서버에서 읽어 생성한 파일입니다. 내보내기는 저장·검토·게시 승인이 아닙니다.\nSVG 글자는 text로 유지하며 설치된 글꼴에 따라 모양이 달라질 수 있습니다. 사진·로고는 데이터로 포함됩니다.\n브랜드 원문 자료 필드·프로젝트 JSON·이메일·자격증명은 추가로 포함하지 않습니다. 카드 문안과 사진에는 선택한 자료가 담길 수 있습니다.\nPNG·MP4 파일과 유비 모듈의 실제 렌더 통합은 이 계약에 포함되지 않습니다.\n')});
   return {bytes:zip(entries),manifest,filename:`cora-${project}-v${expected}-svg.zip`};
- });
+}
+/** SVG retention checks the exact export bytes; no card timings or browser-uploaded file is required. */
+export function productionSvgFileSource(s:CoraStore,actor:string,client:unknown,project:unknown,expected:unknown){
+ const out=productionSvgExport(s,actor,client,project,expected);
+ return {...out,clientId:out.manifest.clientId,projectId:out.manifest.projectId,projectVersion:out.manifest.projectVersion,snapshotHash:sha(out.bytes)};
 }
