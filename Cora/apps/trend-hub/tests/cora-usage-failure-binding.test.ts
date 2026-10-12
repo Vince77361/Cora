@@ -62,3 +62,22 @@ test('strategy path records failure usage on its reserved run without changing t
   assert.equal((usageSettlement(s).detail(u.id,runs[1].id).layers.usage as UsageEvidence).source,'not_reported');
  }finally{s.close();}
 });
+
+test('card generation: adapter answers with usage, then card validation fails; usage and provider cost stay on the run',async()=>{
+ const {generateCards}=await import('../lib/cora/content-generation');const {usageBoundCall}=await import('../lib/cora/usage-settlement');
+ const s=new CoraStore(':memory:');try{
+  const u=s.signup('cards-usage@synthetic.test','synthetic-password'),m=usageSettlement(s);
+  const base={id:'synthetic-draft',idea:'합성 카드',brief:{brand:'합성 브랜드',audience:'합성 독자',goal:'합성 목표',accent:'#205b4a'},slides:[{id:'a',headline:'1',body:'1'},{id:'b',headline:'2',body:'2'},{id:'c',headline:'3',body:'3'}],caption:'',workStatus:'draft'};
+  const evidence={source:'provider_response',provider:'deepseek',model:'deepseek-flash',inputTokens:900,outputTokens:40,cacheHitInputTokens:100,cacheMissInputTokens:800,partial:false};
+  const cost={currency:'USD',amount:'0.0012',source:'provider_response'};
+  let calls=0;const adapter=async(_owner:string,_prompt:string,_format:'text'|'json')=>{calls++;return {text:JSON.stringify({slides:[{headline:'한 장만',body:'장수가 맞지 않는 응답'}],caption:'x'}),provider:'deepseek',model:'deepseek-flash',cost:null,usage:evidence,providerCost:cost};};
+  const run=s.reserveGeneration(u.id,null,'AI 카드 생성',{});
+  let generation:Awaited<ReturnType<typeof adapter>>|undefined;
+  await assert.rejects(generateCards(base as never,'',undefined,'',async prompt=>{generation=await usageBoundCall(s,u.id,run.id,adapter)(u.id,prompt,'json');return generation.text;}),/장수/);
+  assert.equal(calls,1);assert.ok(generation);
+  const d=m.detail(u.id,run.id);assert.deepEqual(d.layers.usage,evidence);assert.deepEqual(d.layers.provider,cost);assert.deepEqual(d.conflicts,[]);
+  const failing=s.reserveGeneration(u.id,null,'AI 카드 생성',{});
+  await assert.rejects(generateCards(base as never,'',undefined,'',async prompt=>(await usageBoundCall(s,u.id,failing.id,async(_prompt:string)=>{throw new Error('AI 연결에 실패했습니다.');})(prompt)) as never),/연결/);
+  assert.equal((m.detail(u.id,failing.id).layers.usage as UsageEvidence).source,'not_reported');
+ }finally{s.close();}
+});

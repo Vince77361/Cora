@@ -187,5 +187,10 @@ export function recordRunUsage(s:CoraStore,owner:string,runId:string|undefined,r
 }
 /** Failure path (reject, timeout, unusable answer, later validation error): keeps any usage the failed response carried,
  * otherwise records "not reported"; an earlier success record of the same run is kept unchanged. */
+/** Wraps one adapter call for one reserved run: usage is recorded as soon as the adapter answers,
+ * before any later content validation can fail; an adapter failure records its own evidence. */
+export function usageBoundCall<P extends unknown[],R>(s:CoraStore,owner:string,runId:string,call:(...args:P)=>Promise<R>){
+ return async(...args:P):Promise<R>=>{let result:R;try{result=await call(...args);}catch(e){recordRunFailureUsage(s,owner,runId,e);throw e;}recordRunUsage(s,owner,runId,result);return result;};
+}
 export function recordRunFailureUsage(s:CoraStore,owner:string,runId:string|undefined,error:unknown,now=Date.now()){recordRunUsage(s,owner,runId,generationReceipt(error)??{},now,true);}
 export const settlementNote='공급사 보고 사용량·보고액·단가표 추정액·원화 환산액·확인된 정산액을 따로 기록합니다. 원화 예약액과 Cora 크레딧은 별도 장부이며, 자체 예약 한도는 공급사 청구 상한을 증명하지 않습니다.';
