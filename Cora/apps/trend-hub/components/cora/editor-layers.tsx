@@ -25,7 +25,7 @@ function readImage(file: File): Promise<string> {
 }
 
 /** Layer list and property editor for one card. Every change goes through onChange with a new Slide. */
-export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, background, previewSvg }: { slide: Slide; onChange: (s: Slide) => void; scopeKey?:string; disabled?:boolean; background?:string|null; previewSvg?:string }) {
+export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, background, previewSvg, renderSlide }: { slide: Slide; onChange: (s: Slide) => void; scopeKey?:string; disabled?:boolean; background?:string|null; previewSvg?:string; renderSlide?:(s:Slide)=>string }) {
   const [selectedId, setSelectedId] = useState(''); const [error, setError] = useState('');
   const context=useRef({slide,scopeKey,disabled});
   const uploadSequence=useRef(0);
@@ -93,7 +93,7 @@ export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, backg
               <button type="button" style={btn} disabled={disabled||!!selected.locked||textLayout.fits} onClick={()=>{if(context.current.disabled||context.current.slide!==slide||context.current.scopeKey!==scopeKey)return;run(()=>fitLayerText(slide,selected.id));}}>상자에 글자 맞추기</button>
               <small>문구는 유지하고 글자 크기만 줄입니다. 글꼴의 실제 폭·회전·사진 겹침은 미리보기에서 확인한 뒤 저장하세요.</small>
             </div>}
-            {previewSvg&&<LayerTextInspection svg={previewSvg} layer={selected} slide={slide} scopeKey={scopeKey} disabled={disabled}/> }
+            {previewSvg&&<LayerTextInspection svg={previewSvg} layer={selected} slide={slide} scopeKey={scopeKey} disabled={disabled} renderSlide={renderSlide} onChange={onChange}/> }
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>글자 색<input type="color" aria-label="글자 색" disabled={!!selected.locked} value={selected.color ?? '#193b32'} onChange={e => patch(selected.id, { color: e.currentTarget.value })} /></label>
             <div style={{display:'grid',gap:6}}>
               <div style={row} role="group" aria-label="글자 색 빠른 선택">
