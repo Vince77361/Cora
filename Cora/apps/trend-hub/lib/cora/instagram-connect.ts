@@ -17,7 +17,11 @@ import { IG_API_VERSION } from './publishing/instagram';
 export const IG_SCOPES = ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights', 'instagram_business_manage_comments'];
 export const IG_READ_SCOPES = ['instagram_business_basic', 'instagram_business_manage_insights'];
 export const IG_ENV = IG_OAUTH_ENV;
-const DAY = 86400000, STATE_TTL = 10 * 60000;
+const DAY = 86400000, STATE_TTL = 10 * 60000, MAX_TOKEN_SECONDS = 60 * 86400;
+/** Provider expiry in seconds, never later than the documented 60 days; missing/invalid values keep that default. */
+const tokenSeconds = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_TOKEN_SECONDS) : MAX_TOKEN_SECONDS; };
+/** The provider refused the token itself (revoked, withdrawn permission). Rate limits and outages are not this. */
+const tokenRejected = (e: unknown) => [400, 401, 403].includes((e as { httpStatus?: number })?.httpStatus ?? 0);
 type Env = Record<string, string | undefined>;
 export function igConfig(env: Env = process.env) {
   return { ...instagramOAuthConfig(env), appId: env.CORA_IG_APP_ID ?? '', secret: env.CORA_IG_APP_SECRET ?? '', redirect: env.CORA_IG_REDIRECT_URI ?? '', key: env.CORA_SECRET_KEY ?? '' };
@@ -84,7 +88,7 @@ export class InstagramConnections {
     try { r = await this.transport(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(20000) }); }
     catch { throw Object.assign(new Error('Instagram 연결 요청에 실패했습니다. 잠시 후 다시 연결해 주세요.'), { status: 502 }); }
     let body: Record<string, unknown> | null = null; try { body = await r.json() as Record<string, unknown>; } catch { /* non-JSON */ }
-    if (!r.ok || !body) throw Object.assign(new Error(`Instagram 응답 오류(HTTP ${r.status})`), { status: 502 });
+    if (!r.ok || !body) throw Object.assign(new Error(`Instagram 응답 오류(HTTP ${r.status})`), { status: 502, httpStatus: r.status });
     return body;
   }
   /** Callback: checks state (same user, unexpired, single use), exchanges the code, upgrades to a 60-day token, stores it encrypted. */
@@ -103,7 +107,7 @@ export class InstagramConnections {
     const longUrl = new URL('https://graph.instagram.com/access_token'); longUrl.searchParams.set('grant_type', 'ig_exchange_token'); longUrl.searchParams.set('client_secret', c.secret); longUrl.searchParams.set('access_token', first.access_token);
     const long = await this.json(longUrl.href);
     if (typeof long.access_token !== 'string') throw Object.assign(new Error('Instagram 장기 토큰을 받지 못했습니다.'), { status: 502 });
-    const token = long.access_token; const expiresIn = Number(long.expires_in) > 0 ? Number(long.expires_in) : 60 * 86400;
+    const token = long.access_token; const expiresIn = tokenSeconds(long.expires_in);
     const me = await this.json(`https://graph.instagram.com/${IG_API_VERSION}/me?fields=user_id,username`, { headers: { Authorization: `Bearer ${token}` } });
     const igId = String(me.user_id ?? me.id ?? ''); if (!/^[0-9]{1,40}$/.test(igId)) throw Object.assign(new Error('Instagram 계정 ID를 확인하지 못했습니다.'), { status: 502 });
     const t = this.now();
@@ -122,18 +126,29 @@ export class InstagramConnections {
     const c = igConfig(this.env); const accounts = this.accounts(user); const first = accounts.find(a => a.active) ?? accounts[0];
     return { configured: c.configured, missing: c.missing, invalid: c.invalid, connected: accounts.some(a => a.active), accounts, username: first?.username ?? null, igUserId: first?.igUserId ?? null, expiresAt: first?.expiresAt ?? null, connectedAt: first?.connectedAt ?? null };
   }
-  /** Decrypted token for server-side calls (a given account, or the first one); refreshes when fewer than 7 days remain and the token is at least 24h old. */
+  /** Decrypted token for server-side calls (a given account, or the first one); refreshes when fewer than 7 days remain and the token is at least 24h old.
+   * A refresh outcome is applied only if the row still holds the encrypted token read before the request (compare-and-set).
+   * Disconnect, reconnect, another refresh or expiry during the await all win over the late outcome. No retry. */
   async token(user: string, igUserId?: string) {
     const c = this.cfg(false);
     const r = (igUserId ? this.db.prepare('SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND ig_user_id=?').get(user, igUserId) : this.db.prepare('SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND expires_at>? ORDER BY connected').get(user, this.now())) as { ig_user_id: string; token: string; expires_at: number; refreshed: number } | undefined;
     if (!r) return null; const t = this.now(); if (r.expires_at <= t) return null;
-    let token = unseal(r.token, c.key);
-    if (r.expires_at - t < 7 * DAY && t - r.refreshed >= DAY) {
-      const u = new URL('https://graph.instagram.com/refresh_access_token'); u.searchParams.set('grant_type', 'ig_refresh_token'); u.searchParams.set('access_token', token);
-      try { const b = await this.json(u.href); if (typeof b.access_token === 'string') { token = b.access_token; const exp = t + (Number(b.expires_in) > 0 ? Number(b.expires_in) : 60 * 86400) * 1000; this.db.prepare('UPDATE ig_accounts SET token=?,expires_at=?,refreshed=? WHERE user_id=? AND ig_user_id=?').run(seal(token, c.key), exp, t, user, r.ig_user_id); } }
-      catch { /* keep the current token until it expires; the status screen shows the expiry */ }
+    if (!(r.expires_at - t < 7 * DAY && t - r.refreshed >= DAY)) return unseal(r.token, c.key);
+    // Current state of this account after the await: whatever is stored now, if still valid.
+    const current = () => { const row = this.db.prepare('SELECT token,expires_at FROM ig_accounts WHERE user_id=? AND ig_user_id=?').get(user, r.ig_user_id) as { token: string; expires_at: number } | undefined; return row && row.expires_at > this.now() ? unseal(row.token, c.key) : null; };
+    const u = new URL('https://graph.instagram.com/refresh_access_token'); u.searchParams.set('grant_type', 'ig_refresh_token'); u.searchParams.set('access_token', unseal(r.token, c.key));
+    let b: Record<string, unknown>;
+    try { b = await this.json(u.href); }
+    catch (e) {
+      // A rejected token is not handed out again: the account shows as needing re-approval, unless it was replaced meanwhile.
+      if (tokenRejected(e)) this.db.prepare('UPDATE ig_accounts SET expires_at=? WHERE user_id=? AND ig_user_id=? AND token=?').run(Math.min(this.now(), r.expires_at), user, r.ig_user_id, r.token);
+      /* rate limit, outage or network failure: keep the current token until it expires; the status screen shows the expiry */
+      return current();
     }
-    return token;
+    if (typeof b.access_token !== 'string') return current();
+    const done = this.now(), sealed = seal(b.access_token, c.key);
+    const changed = this.db.prepare('UPDATE ig_accounts SET token=?,expires_at=?,refreshed=? WHERE user_id=? AND ig_user_id=? AND token=?').run(sealed, done + tokenSeconds(b.expires_in) * 1000, done, user, r.ig_user_id, r.token).changes;
+    return changed === 1 ? b.access_token : current();
   }
   /** Removes one account, or every account of this user when no id is given. */
   disconnect(user: string, igUserId?: string) { return (igUserId ? this.db.prepare('DELETE FROM ig_accounts WHERE user_id=? AND ig_user_id=?').run(user, igUserId) : this.db.prepare('DELETE FROM ig_accounts WHERE user_id=?').run(user)).changes > 0; }
