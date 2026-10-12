@@ -76,19 +76,24 @@ export async function retainSavedVideoFile(s:CoraStore,actor:string,b:Record<str
  return saveRenderedVideoFile(s,actor,source,out,String(requestId),currentActor);
 }
 /** Current permissions and project identity gate old files. Later edits do not rewrite the receipt or render again. */
-export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown){
- const client=id(clientId),file=fileId===undefined?undefined:id(fileId),files=module(s);
+export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown}={}){
+ const client=id(clientId),file=fileId===undefined?undefined:id(fileId),project=options.projectId===undefined?undefined:id(options.projectId),files=module(s);
  return s.withClientAccess(actor,client,owner=>{
+  if(project){const p=s.get(owner,project);if(!p||p.clientId!==client)throw new Error('NOT_FOUND');}
   if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
   const where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id";
   if(file){
-   const r=files.db.prepare('SELECT f.*,p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
+   const selected=options.metadata?columns.split(',').map(c=>'f.'+c).join(','):'f.*';
+   const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
    if(!r)throw new Error('NOT_FOUND');
+   if(project&&r.project_id!==project)throw new Error('NOT_FOUND');
+   if(options.metadata)return {receipt:receipt(r,r.current_version)};
    if(!r.bytes||r.bytes.byteLength!==r.byte_length||sha(r.bytes)!==r.sha256)throw new Error('FILE_CORRUPT');
    return {receipt:receipt(r,r.current_version),bytes:r.bytes};
   }
-  const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where).get(owner,client) as {n:number}).n);
-  const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(owner,client) as (Row&{current_version:number})[];
+  const filter=where+(project?' AND f.project_id=?':''),args=project?[owner,client,project]:[owner,client];
+  const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).get(...args) as {n:number}).n);
+  const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(...args) as (Row&{current_version:number})[];
   return {total,items:rows.map(r=>receipt(r,r.current_version))};
  });
 }

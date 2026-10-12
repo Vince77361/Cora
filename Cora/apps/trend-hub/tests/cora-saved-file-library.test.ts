@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {FileStorageRejected,checkFileRequest,downloadStoredFile,listSavedFiles,prepareFileRequest,retainFileRequest,validFileRequest} from '../lib/cora/saved-file-library';
+const s={actorId:'actor-1',clientId:'client-1',projectId:'project-1',version:2},bytes=new Uint8Array([80,75,3,4,1]),sha=createHash('sha256').update(bytes).digest('hex');
+const file={id:'file-1',clientId:s.clientId,projectId:s.projectId,projectVersion:1,currentProjectVersion:2,actorId:s.actorId,createdAt:'2026-10-12T00:00:00Z',filename:'cora-project-1-v1-video.zip',bytes:5,sha256:sha,snapshotHash:'a'.repeat(64),format:'cora-saved-video-file-v1' as const};
+const req={...s,requestId:'request-1',snapshotHash:'a'.repeat(64)},newFile={...file,projectVersion:2,filename:'cora-project-1-v2-video.zip'};
+const check={format:'cora-saved-video-check-v1',clientId:s.clientId,projectId:s.projectId,projectVersion:s.version,snapshotHash:req.snapshotHash};
+const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}}),auth=()=>json({user:{id:s.actorId}});
+const packed=()=>new Response(bytes,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${file.filename}"`,'X-Cora-File-SHA256':sha}});
+function harness(rs:Response[]){const calls:{url:string;init?:RequestInit}[]=[],saved:unknown[]=[];return {calls,saved,o:{current:()=>true,signal:new AbortController().signal,save:(b:ArrayBuffer,n:string)=>saved.push([b,n]),fetcher:(async(input,init)=>{calls.push({url:String(input),init});assert.ok(rs.length,'unexpected retry');return rs.shift()!;}) as typeof fetch}};}
+test('explicit prepare checks saved source and fresh session; stable request is separate from one render-and-save POST',async()=>{
+ const h=harness([json(check),auth(),json({receipt:newFile}),auth()]);const r=await prepareFileRequest(s,h.o);assert.ok(r);assert.ok(validFileRequest(r,s));assert.equal(h.calls.length,2);assert.equal(await retainFileRequest(r,h.o) instanceof Object,true);assert.equal(h.calls.length,4);const b=JSON.parse(h.calls[2].init!.body as string);assert.deepEqual(b,{...r,action:'render-and-save',confirm:true});assert.equal(h.calls.filter(x=>x.init?.method==='POST').length,1);
+});
+test('ambiguous or failed storage never retries; explicit GET request status has no render and permits original stored version',async()=>{
+ const h=harness([json({error:'failed'},500)]);await assert.rejects(retainFileRequest(req,h.o),/failed/);assert.equal(h.calls.length,1);const rejected=harness([json({error:'blocked'},409)]);await assert.rejects(retainFileRequest(req,rejected.o),FileStorageRejected);assert.equal(rejected.calls.length,1);
+ for(const receipt of [newFile,null]){const c=harness([json({receipt}),auth()]);assert.deepEqual(await checkFileRequest(req,c.o),{receipt});assert.equal(c.calls.length,2);assert.match(c.calls[0].url,/requestId=request-1.*version=2.*snapshotHash=/);assert.ok(c.calls.every(x=>!x.init?.method));}
+ const changed=harness([json({receipt:file})]);await assert.rejects(checkFileRequest(req,changed.o));
+});
+test('scoped list validates records/count and fresh actor; no list result appears after account change',async()=>{
+ const h=harness([json({items:[file],total:31}),auth()]);assert.deepEqual(await listSavedFiles(s,h.o),{items:[file],total:31});assert.match(h.calls[0].url,/projectId=project-1/);
+ for(const rs of [[json({items:[{...file,clientId:'other'}],total:1})],[json({items:[file],total:0})],[json({items:[file],total:1}),json({user:{id:'other'}})]]){const c=harness(rs);await assert.rejects(listSavedFiles(s,c.o));}
+});
+test('stored old-v ZIP is byte-hashed and rechecks current metadata and browser actor; no render POST',async()=>{
+ const h=harness([packed(),json({receipt:{...file,currentProjectVersion:3}}),auth()]),original=h.o.fetcher;h.o.fetcher=(function(this:unknown,input:RequestInfo|URL,init?:RequestInit){assert.equal(this,undefined,'native fetch must not receive context object as this');return original(input,init);}) as typeof fetch;assert.equal(await downloadStoredFile(s,file,h.o),true);assert.equal(h.saved.length,1);assert.equal(h.calls.length,3);assert.match(h.calls[1].url,/metadata=1/);assert.ok(h.calls.every(x=>!x.init?.method));
+});
+test('wrong byte hash/identity/current grants/new cookie discard stored files without repair or retry',async()=>{
+ const broken=packed();broken.arrayBuffer=async()=>new Uint8Array([80,75,3,4,2]).buffer;
+ for(const rs of [[broken],[packed(),json({error:'revoked'},404)],[packed(),json({receipt:{...file,sha256:'b'.repeat(64)}})],[packed(),json({receipt:file}),json({user:{id:'another'}})]]){const h=harness(rs);await assert.rejects(downloadStoredFile(s,file,h.o));assert.equal(h.saved.length,0);assert.ok(h.calls.length<=3);}
+});
+test('late scope changes and abort discard every library request boundary including byte and session decoding',async()=>{
+ const operations=[{rs:()=>[json({items:[file],total:1}),auth()],run:listSavedFiles},{rs:()=>[json(check),auth()],run:prepareFileRequest},{rs:()=>[json({receipt:newFile}),auth()],run:(scope:typeof s,o:any)=>retainFileRequest(req,o)},{rs:()=>[json({receipt:newFile}),auth()],run:(scope:typeof s,o:any)=>checkFileRequest(req,o)},{rs:()=>[packed(),json({receipt:file}),auth()],run:(scope:typeof s,o:any)=>downloadStoredFile(scope,file,o)}];
+ for(const op of operations)for(let step=0;step<op.rs().length;step++)for(const aborting of [false,true]){const h=harness(op.rs()),abort=new AbortController();let live=true,resolve!:(v:Response)=>void,entered!:()=>void,n=0;const waiting=new Promise<void>(r=>entered=r);
+ const fetcher=(async(input,init)=>{const v=await h.o.fetcher(input,init);if(n++===step){entered();return new Promise<Response>(r=>resolve=()=>r(v));}return v;}) as typeof fetch;
+ const p=op.run(s,{...h.o,signal:abort.signal,current:()=>live,fetcher});await waiting;if(aborting)abort.abort();else live=false;resolve(null!);const value=await p;assert.ok(value===null||value===false);assert.equal(h.saved.length,0);assert.equal(h.calls.length,step+1);}
+ for(const boundary of ['bytes','metadata','session']){const h=harness([packed(),json({receipt:file}),auth()]);let live=true,finish!:(v:any)=>void,entered!:()=>void;const waiting=new Promise<void>(r=>entered=r),original=h.o.fetcher;let i=0;
+ h.o.fetcher=(async(input,init)=>{const r=await original(input,init);if(i++===['bytes','metadata','session'].indexOf(boundary)){if(boundary==='bytes')r.arrayBuffer=()=>{entered();return new Promise(res=>finish=res);};else r.json=()=>{entered();return new Promise(res=>finish=res);};}return r;}) as typeof fetch;
+ const p=downloadStoredFile(s,file,{...h.o,current:()=>live});await waiting;live=false;finish(boundary==='bytes'?bytes.buffer:boundary==='metadata'?{receipt:file}:{user:{id:s.actorId}});assert.equal(await p,false);assert.equal(h.saved.length,0);}
+});
+test('invalid source, invalid saved pending request, and blocked callers do not render',async()=>{
+ assert.equal(validFileRequest({...req,actorId:'another'},s),false);assert.equal(validFileRequest({...req,requestId:'../oops'},s),false);
+ const h=harness([json({...check,projectVersion:1})]);await assert.rejects(prepareFileRequest(s,h.o));assert.equal(h.calls.length,1);
+ const b=harness([]);assert.equal(await listSavedFiles(s,{...b.o,current:()=>false}),null);assert.equal(await downloadStoredFile(s,file,{...b.o,current:()=>false}),false);assert.equal(b.calls.length,0);
+});

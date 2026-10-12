@@ -48,3 +48,11 @@ test('latest30 is separate from total; project movement hides files and owner ac
  assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id).total,0);assert.equal(savedVideoFiles(f.s,f.owner.id,other.id).total,0);assert.throws(()=>savedVideoFiles(f.s,f.owner.id,other.id,all.items![0].id),/NOT_FOUND/);
  await f.s.module('account',db=>new AccountService(db)).delete(f.owner.id);assert.equal(f.inspect.rows().length,0);
  }finally{f.s.close();}});
+test('project-scoped list and metadata remain read-only; metadata excludes bytes and current access gates old versions',async()=>{const f=fixture();try{
+ const before=f.inspect.snapshot();assert.deepEqual(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{projectId:f.p.id}),{total:0,items:[]});assert.equal(f.inspect.snapshot(),before);
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),another=f.s.save(f.owner.id,f.draft)!;
+ assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{projectId:another.id}).total,0);
+ assert.throws(()=>savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id,{metadata:true,projectId:another.id}),/NOT_FOUND/);
+ f.s.save(f.owner.id,{...f.draft,caption:'edited'},f.p.id,1);const row=savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true,projectId:f.p.id});assert.equal('bytes' in row,false);assert.equal(row.receipt!.projectVersion,1);assert.equal(row.receipt!.currentProjectVersion,2);
+ f.s.team.remove(f.owner.id,f.grant.id,f.grant.version);assert.throws(()=>savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true}),/NOT_FOUND/);
+ }finally{f.s.close();}});
