@@ -1,5 +1,8 @@
+import {validateOrganization,organizationLabel,type ResultOrganization} from './result-organization';
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
-export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1'}
+export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1';organization?:FileOrganization;canManage?:boolean}
+export interface FileOrganization extends ResultOrganization {version:number;updatedAt:string|null;updatedBy:string|null}
+export interface FileClassificationRequest extends FileDeletionRequest {expectedVersion:number;organization:ResultOrganization}
 export interface FileRequest extends SavedExportScope {requestId:string;snapshotHash:string}
 export interface FileDeletionRequest {actorId:string;clientId:string;projectId:string;fileId:string;sha256:string;projectVersion:number;filename:string}
 export class FileStorageRejected extends Error {}
@@ -10,6 +13,7 @@ const version=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
 function receiptOf(v:unknown,s:SavedExportScope):FileReceipt{
  const r=v as FileReceipt;
  if(!r||r.format!=='cora-saved-video-file-v1'||!identifier(r.id)||!identifier(r.actorId)||r.clientId!==s.clientId||r.projectId!==s.projectId||!version(r.projectVersion)||!version(r.currentProjectVersion)||r.filename!==`cora-${s.projectId}-v${r.projectVersion}-video.zip`||!Number.isSafeInteger(r.bytes)||r.bytes<4||r.bytes>20_000_000||!hash(r.sha256)||!hash(r.snapshotHash)||typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))throw new Error('보관 파일의 정보와 버전을 확인하지 못했습니다.');
+ if(r.organization!==undefined)fileOrganization(r.organization);if(r.canManage!==undefined&&typeof r.canManage!=='boolean')throw new Error('파일 관리 권한을 확인하지 못했습니다.');
  return r;
 }
 function context(s:SavedExportScope,o:Options){
@@ -25,8 +29,9 @@ function context(s:SavedExportScope,o:Options){
  return {fetcher,valid,url,json,session};
 }
 /** Explicit read only. No render, schema creation or storage retry. */
-export async function listSavedFiles(s:SavedExportScope,o:Options){
- const c=context(s,o),v=await c.json(c.url());if(!v)return null;
+export async function listSavedFiles(s:SavedExportScope,o:Options,filter:{folder?:string;tag?:string}={}){
+ const extra:Record<string,string>={};if(filter.folder!==undefined)extra.folder=organizationLabel(filter.folder,80);if(filter.tag!==undefined){extra.tag=organizationLabel(filter.tag,32);if(!extra.tag)throw new Error('조회할 태그를 입력해 주세요.');}
+ const c=context(s,o),v=await c.json(c.url(extra));if(!v)return null;
  if(!Number.isSafeInteger(v.total)||v.total<0||!Array.isArray(v.items)||v.items.length>30||v.items.length>v.total)throw new Error('보관 파일 목록을 확인하지 못했습니다.');
  const items=v.items.map((r:unknown)=>receiptOf(r,s));if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
 }
@@ -83,4 +88,37 @@ export async function downloadStoredFile(s:SavedExportScope,input:FileReceipt,o:
  const v=await c.json(c.url({fileId:file.id,metadata:'1'}));if(!v)return false;const latest=receiptOf(v.receipt,s);
  if(latest.id!==file.id||latest.projectVersion!==file.projectVersion||latest.sha256!==file.sha256||latest.bytes!==file.bytes||latest.snapshotHash!==file.snapshotHash)throw new Error('보관 파일 정보가 바뀌었습니다. 파일을 전달하지 않았습니다.');
  if(!await c.session()||!c.valid())return false;o.save(bytes,file.filename);return true;
+}
+
+/** Stored values are strict; old file lists may omit classification, but editing requires current server metadata. */
+export function fileOrganization(value:unknown):FileOrganization {
+ const r=value as FileOrganization;if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('파일 분류 정보를 확인하지 못했습니다.');
+ const valid=validateOrganization({folder:r.folder,tags:r.tags});
+ if(!Number.isSafeInteger(r.version)||r.version<0||valid.folder!==r.folder||JSON.stringify(valid.tags)!==JSON.stringify(r.tags)||(r.version===0?(r.folder!==''||r.tags.length!==0||r.updatedAt!==null||r.updatedBy!==null):(!identifier(r.updatedBy)||typeof r.updatedAt!=='string'||!Number.isFinite(Date.parse(r.updatedAt)))))throw new Error('파일 분류 정보를 확인하지 못했습니다.');
+ return {...valid,version:r.version,updatedAt:r.updatedAt,updatedBy:r.updatedBy};
+}
+
+export function fileClassificationRequest(s:SavedExportScope,file:FileReceipt,organization:unknown):FileClassificationRequest {
+ const r=receiptOf(file,s);if(r.canManage!==true)throw new Error('현재 파일 작성자 또는 소유자만 분류할 수 있습니다.');
+ const prior=fileOrganization(r.organization);return {...fileDeletionRequest(s,r),expectedVersion:prior.version,organization:validateOrganization(organization)};
+}
+export function validFileClassificationRequest(value:unknown,s:SavedExportScope):value is FileClassificationRequest {
+ const r=value as FileClassificationRequest;try{if(!validFileDeletionRequest(r,s)||!Number.isSafeInteger(r.expectedVersion)||r.expectedVersion<0)return false;const valid=validateOrganization(r.organization);return valid.folder===r.organization.folder&&JSON.stringify(valid.tags)===JSON.stringify(r.organization.tags);}catch{return false;}
+}
+/** Metadata GET + fresh browser actor only; never resends an uncertain classification POST. */
+export async function readFileClassification(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+ if(!validFileDeletionRequest(r,s))throw new Error('분류할 파일 정보를 확인하지 못했습니다.');
+ const c=context(s,o),v=await c.json(c.url({fileId:r.fileId,metadata:'1'}));if(!v)return null;const file=receiptOf(v.receipt,s);
+ if(file.id!==r.fileId||file.sha256!==r.sha256||file.projectVersion!==r.projectVersion||file.filename!==r.filename)throw new Error('파일 분류 조회의 대상이 다릅니다.');
+ const organization=fileOrganization(file.organization);if(!await c.session())return null;return {file:{...file,organization},organization};
+}
+export async function classifyStoredFile(s:SavedExportScope,r:FileClassificationRequest,o:Options){
+ if(!validFileClassificationRequest(r,s))throw new Error('파일 분류 요청을 확인하지 못했습니다.');
+ const before=await readFileClassification(s,r,o);if(!before)return null;
+ if(before.file.canManage!==true)throw new FileStorageRejected('현재 파일 작성자 또는 소유자만 분류할 수 있습니다.');
+ if(before.organization.version!==r.expectedVersion)throw new FileStorageRejected('다른 곳에서 파일 분류가 바뀌었습니다. 입력을 유지하고 현재 분류를 다시 조회해 주세요.');
+ const c=context(s,o),v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'classify-stored-file',confirm:true,actorId:r.actorId,clientId:r.clientId,projectId:r.projectId,fileId:r.fileId,sha256:r.sha256,expectedVersion:r.expectedVersion,organization:r.organization})});if(!v)return null;
+ const organization=fileOrganization(v.organization);
+ if(v.fileId!==r.fileId||typeof v.changed!=='boolean'||organization.version!==r.expectedVersion+Number(v.changed)||organization.folder!==r.organization.folder||JSON.stringify(organization.tags)!==JSON.stringify(r.organization.tags)||(v.changed&&organization.updatedBy!==r.actorId))throw new Error('파일 분류 저장 응답을 확인하지 못했습니다. 결과 조회로 확인해 주세요.');
+ if(!await c.session())return null;return {organization,changed:v.changed as boolean};
 }

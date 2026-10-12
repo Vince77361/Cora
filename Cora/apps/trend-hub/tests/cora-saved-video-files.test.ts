@@ -148,7 +148,7 @@ test('classification CAS is separate from immutable file bytes, stored/current p
  const same=classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1,organization:{folder:'가',tags:['검토','완료']}},()=>f.owner.id);assert.equal(same.changed,false);assert.deepEqual(same.organization,first.organization);
  f.s.save(f.owner.id,{...f.draft,caption:'new edit'},f.p.id,1);
  const cleared=classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1,organization:{folder:'',tags:[]}},()=>f.owner.id);assert.equal(cleared.organization.version,2);
- const meta=savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true});assert.equal(meta.receipt!.projectVersion,1);assert.equal(meta.receipt!.currentProjectVersion,2);assert.equal(readOrganization(meta).version,2);
+ const meta=savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true});assert.equal(meta.receipt!.projectVersion,1);assert.equal(meta.receipt!.currentProjectVersion,2);assert.equal(readOrganization(meta).version,2);assert.ok(meta.receipt&&'canManage' in meta.receipt);assert.equal(meta.receipt.canManage,false);const own=savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id,{metadata:true});assert.ok(own.receipt&&'canManage' in own.receipt);assert.equal(own.receipt.canManage,true);
  assert.equal(JSON.stringify(f.inspect.rows()),rows);assert.deepEqual(new Uint8Array(savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id).bytes!),f.bytes);assert.deepEqual(f.inspect.db.prepare('SELECT * FROM revisions').all().slice(0,revs.length),revs);assert.equal(p!.version,1);assert.equal(f.calls(),1);
  }finally{f.s.close();}});
 test('only current creator or owner classifies; changed session, grants, deletion and project movement block mutation',async()=>{const f=fixture();try{

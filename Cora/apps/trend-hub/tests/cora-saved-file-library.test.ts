@@ -68,3 +68,28 @@ test('deletion late scope/abort discards results at every boundary and cannot se
   await waiting;if(aborting)abort.abort();else live=false;finish(null!);assert.equal(await p,null);assert.equal(h.calls.length,step+1);
  }
 });
+
+test('classification and exact filters validate canonical metadata; wrong scope, corrupt metadata and changed browser are rejected',async()=>{
+ const org={folder:'교육',tags:['확인'],version:1,updatedAt:'2026-10-12T01:00:00Z',updatedBy:s.actorId},classified={...file,organization:org,canManage:true};
+ const h=harness([json({items:[classified],total:31}),auth()]);assert.equal((await listSavedFiles(s,h.o,{folder:' 교육 ',tag:'확인'}))?.total,31);assert.equal(new URL(h.calls[0].url,'http://localhost').searchParams.get('folder'),'교육');assert.equal(new URL(h.calls[0].url,'http://localhost').searchParams.get('tag'),'확인');
+ for(const organization of [{...org,version:0},{...org,tags:['확인','확인']},{...org,updatedBy:null},{...org,folder:' 교육 '}]){const bad=harness([json({items:[{...classified,organization}],total:1})]);await assert.rejects(listSavedFiles(s,bad.o));assert.equal(bad.calls.length,1);}
+ const invalid=harness([]);await assert.rejects(listSavedFiles(s,invalid.o,{tag:''}));assert.equal(invalid.calls.length,0);
+});
+test('classification edit reads current file and actor before one CAS POST; immutable file version survives newer project version',async()=>{
+ const {fileClassificationRequest,classifyStoredFile}=await import('../lib/cora/saved-file-library'),org={folder:'',tags:[],version:0,updatedAt:null,updatedBy:null},current={...file,currentProjectVersion:3,organization:org,canManage:true},r=fileClassificationRequest(s,current,{folder:'  교육 ',tags:[' 확인 ','확인']});
+ assert.deepEqual(r.organization,{folder:'교육',tags:['확인']});const next={...r.organization,version:1,updatedAt:'2026-10-12T01:00:00Z',updatedBy:s.actorId};
+ const h=harness([json({receipt:current}),auth(),json({fileId:file.id,organization:next,changed:true}),auth()]);assert.deepEqual(await classifyStoredFile(s,r,h.o),{organization:next,changed:true});assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);assert.equal(h.calls.length,4);const b=JSON.parse(h.calls[2].init!.body as string);assert.equal(b.expectedVersion,0);assert.equal(b.fileId,file.id);assert.equal(b.sha256,sha);assert.equal('version' in b,false);assert.equal('projectVersion' in b,false);
+});
+test('classification stale CAS/no management/new browser fails before POST; uncertain save only supports explicit metadata GET',async()=>{
+ const {fileClassificationRequest,classifyStoredFile,readFileClassification,validFileClassificationRequest}=await import('../lib/cora/saved-file-library'),org={folder:'',tags:[],version:0,updatedAt:null,updatedBy:null},current={...file,organization:org,canManage:true},r=fileClassificationRequest(s,current,{folder:'교육',tags:[]});
+ assert.equal(validFileClassificationRequest(r,{...s,version:3}),true);assert.equal(validFileClassificationRequest({...r,actorId:'other'},s),false);assert.equal(validFileClassificationRequest({...r,organization:{folder:' 교육 ',tags:[]}},s),false);
+ for(const rs of [[json({receipt:{...current,canManage:false}}),auth()],[json({receipt:{...current,organization:{...org,version:1,updatedBy:s.actorId,updatedAt:'2026-10-12T01:00:00Z'}}}),auth()],[json({receipt:current}),json({user:{id:'other'}})]]){const h=harness(rs);await assert.rejects(classifyStoredFile(s,r,h.o));assert.ok(h.calls.every(c=>c.init?.method!=='POST'));}
+ const lost=harness([json({receipt:current}),auth(),json({error:'uncertain'},500)]);await assert.rejects(classifyStoredFile(s,r,lost.o),/uncertain/);assert.equal(lost.calls.filter(c=>c.init?.method==='POST').length,1);
+ const read=harness([json({receipt:current}),auth()]);assert.equal((await readFileClassification(s,r,read.o))?.organization.version,0);assert.ok(read.calls.every(c=>!c.init?.method));
+ const gone=harness([json({error:'not found'},404)]);await assert.rejects(readFileClassification(s,r,gone.o));assert.equal(gone.calls.length,1);
+});
+test('classification response mismatch and late scope/abort are discarded at every boundary without a retry',async()=>{
+ const {fileClassificationRequest,classifyStoredFile}=await import('../lib/cora/saved-file-library'),org={folder:'',tags:[],version:0,updatedAt:null,updatedBy:null},current={...file,organization:org,canManage:true},r=fileClassificationRequest(s,current,{folder:'교육',tags:[]}),next={...r.organization,version:1,updatedAt:'2026-10-12T01:00:00Z',updatedBy:s.actorId},done={fileId:file.id,organization:next,changed:true};
+ for(const patch of [{fileId:'another'},{organization:{...next,version:2}},{organization:{...next,updatedBy:'other'}},{organization:{...next,folder:'wrong'}},{changed:false}]){const h=harness([json({receipt:current}),auth(),json({...done,...patch})]);await assert.rejects(classifyStoredFile(s,r,h.o));assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);}
+ for(let step=0;step<4;step++)for(const aborting of [true,false]){const h=harness([json({receipt:current}),auth(),json(done),auth()]),abort=new AbortController();let live=true,n=0,finish!:(v:Response)=>void,entered!:()=>void;const waiting=new Promise<void>(res=>entered=res);const p=classifyStoredFile(s,r,{...h.o,signal:abort.signal,current:()=>live,fetcher:(async(input,init)=>{const response=await h.o.fetcher(input,init);if(n++===step){entered();return new Promise<Response>(res=>finish=()=>res(response));}return response;}) as typeof fetch});await waiting;if(aborting)abort.abort();else live=false;finish(null!);assert.equal(await p,null);assert.equal(h.calls.length,step+1);}
+});

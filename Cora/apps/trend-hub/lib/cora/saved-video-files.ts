@@ -105,7 +105,7 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
    const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
    if(!r)throw new Error('NOT_FOUND');
    if(project&&r.project_id!==project)throw new Error('NOT_FOUND');
-   if(options.metadata)return {receipt:{...receipt(r,r.current_version),organization:files.organization(r.id)}};
+   if(options.metadata)return {receipt:{...receipt(r,r.current_version),organization:files.organization(r.id),canManage:actor===owner||actor===r.actor_id}};
    if(!r.bytes||r.bytes.byteLength!==r.byte_length||sha(r.bytes)!==r.sha256)throw new Error('FILE_CORRUPT');
    return {receipt:receipt(r,r.current_version),bytes:r.bytes};
   }
@@ -116,7 +116,7 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
   if(tag!==undefined){if(files.organizationsExist()){filter+=" AND EXISTS(SELECT 1 FROM saved_video_file_organizations o,json_each(CASE WHEN json_valid(o.tags) THEN o.tags ELSE '[]' END) t WHERE o.file_id=f.id AND t.value=?)";args.push(tag);}else filter+=' AND 0';}
   const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).get(...args) as {n:number}).n);
   const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(...args) as (Row&{current_version:number})[];
-  return {total,items:rows.map(r=>({...receipt(r,r.current_version),organization:files.organization(r.id)}))};
+  return {total,items:rows.map(r=>({...receipt(r,r.current_version),organization:files.organization(r.id),canManage:actor===owner||actor===r.actor_id}))};
  });
 }
 
