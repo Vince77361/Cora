@@ -7086,14 +7086,14 @@
     }
   },
   "claudeDReceivedCheckpoint": {
-    "recordedAt": "2026-10-13T08:10:37.795944+09:00",
-    "kind": "ClaudeDReceivedReviewPendingAndRF049Regression",
-    "claudeDCommit": "35e33a4",
+    "recordedAt": "2026-10-13T08:44:12.168409+09:00",
+    "kind": "ClaudeDPreauditArtifactAcceptedAndRF049Regression",
+    "claudeDCommit": "57115b1",
     "DReceived": true,
     "DVerdictsAccepted": false,
     "DProductChanges": 0,
-    "DCherryPicked": false,
-    "recheck": "233 non-complete plus all58 test bodies in progress",
+    "DCherryPicked": true,
+    "recheck": "Claude all270 preaudit rows delivered; root artifact structure/criteria/bytes reviewed; final integrated270 pending",
     "originalLedgers": "270 IDs/order/criteria/root-Claude bytes same",
     "permissionIncident": "auto mode recurred after earlier manual restoration; oldPID33249 terminated exit143; same UUID resumed with explicit --permission-mode manual; UI manual and JSONL default observed; prior6agents interrupted with partial outputs preserved",
     "permissionEvidence": "d-permission-incident-checkpoint.json",
@@ -7124,8 +7124,28 @@
     "oldTerminal": 53252,
     "newTerminal": 46312,
     "resumeNotDuplicate": true,
-    "DRecheckComplete": false,
+    "DRecheckComplete": true,
     "newProcessId": 24682,
-    "recurrenceEvidence": "d-permission-recurrence.json"
+    "recurrenceEvidence": "d-permission-recurrence.json",
+    "claudeDCommits": [
+      "35e33a4",
+      "c6de78e",
+      "57115b1"
+    ],
+    "DArtifactAccepted": true,
+    "DArtifactCodexCommit": "3fab63c",
+    "DFileCount": 28,
+    "DCodeBaseline": "S112+A/B/C b0e179a; excludes S113/RF049 root follow-up",
+    "DProposalCounts": {
+      "complete": 22,
+      "partial": 192,
+      "unverified": 51,
+      "external": 5
+    },
+    "DGapCandidates": 243,
+    "DGapCandidatesOverlap": true,
+    "DBoundedReadNotFoundRows": 31,
+    "artifactIntakeEvidence": "d-v2-artifact-intake.json",
+    "claudeStatus": "ready_for_integration"
   }
 }
