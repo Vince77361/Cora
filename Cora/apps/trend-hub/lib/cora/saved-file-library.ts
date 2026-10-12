@@ -1,8 +1,8 @@
 import {validateOrganization,organizationLabel,type ResultOrganization} from './result-organization';
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
-export type StoredFileKind='video'|'svg';
+export type StoredFileKind='video'|'svg'|'png';
 export interface FileScope extends SavedExportScope {fileKind?:StoredFileKind}
-export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1'|'cora-saved-svg-file-v1';organization?:FileOrganization;canManage?:boolean}
+export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1'|'cora-saved-svg-file-v1'|'cora-saved-png-file-v1';organization?:FileOrganization;canManage?:boolean}
 export interface FileOrganization extends ResultOrganization {version:number;updatedAt:string|null;updatedBy:string|null}
 export interface BrandFileScope {actorId:string;clientId:string;fileKind?:StoredFileKind}
 export interface FileClassificationRequest extends FileDeletionRequest {expectedVersion:number;organization:ResultOrganization}
@@ -13,12 +13,12 @@ type Options={current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch};
 const identifier=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(v);
 const hash=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const version=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
-const kindOf=(s:{fileKind?:StoredFileKind})=>{const k=s.fileKind??'video';if(!['video','svg'].includes(k))throw new Error('보관 파일 종류를 확인하지 못했습니다.');return k;};
+const kindOf=(s:{fileKind?:StoredFileKind})=>{const k=s.fileKind??'video';if(!['video','svg','png'].includes(k))throw new Error('보관 파일 종류를 확인하지 못했습니다.');return k;};
 const exportUrl=(s:FileScope)=>savedExportUrl({actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,version:s.version});
 function receiptOf(v:unknown,s:FileScope):FileReceipt{
  const kind=kindOf(s);
  const r=v as FileReceipt;
- if(!r||r.format!==(kind==='svg'?'cora-saved-svg-file-v1':'cora-saved-video-file-v1')||!identifier(r.id)||!identifier(r.actorId)||r.clientId!==s.clientId||r.projectId!==s.projectId||!version(r.projectVersion)||!version(r.currentProjectVersion)||r.filename!==`cora-${s.projectId}-v${r.projectVersion}-${kind}.zip`||!Number.isSafeInteger(r.bytes)||r.bytes<4||r.bytes>20_000_000||!hash(r.sha256)||!hash(r.snapshotHash)||typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))throw new Error('보관 파일의 정보와 버전을 확인하지 못했습니다.');
+ if(!r||r.format!==('cora-saved-'+kind+'-file-v1')||!identifier(r.id)||!identifier(r.actorId)||r.clientId!==s.clientId||r.projectId!==s.projectId||!version(r.projectVersion)||!version(r.currentProjectVersion)||r.filename!==`cora-${s.projectId}-v${r.projectVersion}-${kind}.zip`||!Number.isSafeInteger(r.bytes)||r.bytes<4||r.bytes>20_000_000||!hash(r.sha256)||!hash(r.snapshotHash)||typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))throw new Error('보관 파일의 정보와 버전을 확인하지 못했습니다.');
  if(r.organization!==undefined)fileOrganization(r.organization);if(r.canManage!==undefined&&typeof r.canManage!=='boolean')throw new Error('파일 관리 권한을 확인하지 못했습니다.');
  return r;
 }
@@ -26,7 +26,7 @@ function context(s:FileScope|BrandFileScope,o:Options){
  const kind=kindOf(s);
  if('projectId' in s)exportUrl(s);else if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함을 조회할 브랜드를 먼저 선택해 주세요.');
  const fetcher=o.fetcher??fetch,valid=()=>o.current()&&!o.signal.aborted;
- const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,...('projectId' in s?{projectId:s.projectId}:{}),...(kind==='svg'&&!extra.deletionStatus?{fileKind:kind}:{}),...extra});
+ const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,...('projectId' in s?{projectId:s.projectId}:{}),...(kind!=='video'&&!extra.deletionStatus?{fileKind:kind}:{}),...extra});
  async function json(url:string,init:RequestInit={}){
   if(!valid())return null;const response=await fetcher(url,{...init,cache:'no-store',signal:o.signal});if(!valid())return null;
   const value=await response.json();if(!valid())return null;
@@ -59,14 +59,14 @@ export async function listBrandSavedFiles(s:BrandFileScope,o:Options,filter:{fol
 /** Persist this request identity before POST; an ambiguous response is checked with GET, never replayed. */
 export async function prepareFileRequest(s:FileScope,o:Options):Promise<FileRequest|null>{
  const c=context(s,o),v=await c.json(exportUrl(s)+'&format='+kindOf(s)+'-check');if(!v)return null;
- if(v.format!==(kindOf(s)==='svg'?'cora-saved-svg-check-v1':'cora-saved-video-check-v1')||v.clientId!==s.clientId||v.projectId!==s.projectId||v.projectVersion!==s.version||!hash(v.snapshotHash))throw new Error('현재 저장 장면을 다시 확인해 주세요.');
+ if(v.format!==('cora-saved-'+kindOf(s)+'-check-v1')||v.clientId!==s.clientId||v.projectId!==s.projectId||v.projectVersion!==s.version||!hash(v.snapshotHash))throw new Error('현재 저장 장면을 다시 확인해 주세요.');
  if(!await c.session())return null;return {...s,requestId:crypto.randomUUID(),snapshotHash:v.snapshotHash};
 }
-export function validFileRequest(v:unknown,s:FileScope):v is FileRequest {const r=v as FileRequest;return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&r.version===s.version&&(r.fileKind??'video')===(s.fileKind??'video')&&['video','svg'].includes(r.fileKind??'video')&&identifier(r.requestId)&&hash(r.snapshotHash);}
+export function validFileRequest(v:unknown,s:FileScope):v is FileRequest {const r=v as FileRequest;return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&r.version===s.version&&(r.fileKind??'video')===(s.fileKind??'video')&&['video','svg','png'].includes(r.fileKind??'video')&&identifier(r.requestId)&&hash(r.snapshotHash);}
 export async function retainFileRequest(r:FileRequest,o:Options){
  const c=context(r,o);if(!validFileRequest(r,r))throw new Error('보관 요청을 확인하지 못했습니다.');
  const {fileKind,...body}=r;
- const v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action:kindOf(r)==='svg'?'save-saved-svg':'render-and-save',confirm:true})});if(!v)return null;
+ const v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action:kindOf(r)==='png'?'render-and-save-png':kindOf(r)==='svg'?'save-saved-svg':'render-and-save',confirm:true})});if(!v)return null;
  const receipt=receiptOf(v.receipt,r);if(receipt.projectVersion!==r.version||receipt.snapshotHash!==r.snapshotHash||receipt.actorId!==r.actorId)throw new Error('보관 요청의 결과가 다릅니다.');
  if(!await c.session())return null;return receipt;
 }
@@ -79,10 +79,10 @@ export async function checkFileRequest(r:FileRequest,o:Options){
 }
 export function validFileDeletionRequest(v:unknown,s:FileScope):v is FileDeletionRequest {
  const r=v as FileDeletionRequest;
- return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&identifier(r.fileId)&&hash(r.sha256)&&version(r.projectVersion)&&['video','svg'].includes(r.fileKind??'video')&&(r.fileKind??'video')===(s.fileKind??'video')&&r.filename===`cora-${s.projectId}-v${r.projectVersion}-${r.fileKind??'video'}.zip`;
+ return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&identifier(r.fileId)&&hash(r.sha256)&&version(r.projectVersion)&&['video','svg','png'].includes(r.fileKind??'video')&&(r.fileKind??'video')===(s.fileKind??'video')&&r.filename===`cora-${s.projectId}-v${r.projectVersion}-${r.fileKind??'video'}.zip`;
 }
 export function fileDeletionRequest(s:FileScope,file:FileReceipt):FileDeletionRequest {
- const r=receiptOf(file,s);return {actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:r.id,sha256:r.sha256,projectVersion:r.projectVersion,filename:r.filename,...(kindOf(s)==='svg'?{fileKind:'svg' as const}:{})};
+ const r=receiptOf(file,s);return {actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:r.id,sha256:r.sha256,projectVersion:r.projectVersion,filename:r.filename,...(kindOf(s)!=='video'?{fileKind:kindOf(s)}:{})};
 }
 /** An uncertain POST is resolved only by this explicit GET, never by a missing list item/404. */
 export async function checkFileDeletion(s:FileScope,r:FileDeletionRequest,o:Options){

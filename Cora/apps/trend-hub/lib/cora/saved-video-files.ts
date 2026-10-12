@@ -1,19 +1,20 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CoraStore} from './store';
-import {productionVideoSource,savedVideoSourceData,productionSvgFileSource,savedSvgExportData} from './production-export';
+import {productionVideoSource,savedVideoSourceData,productionSvgFileSource,savedSvgExportData,productionPngSource,savedPngSourceData} from './production-export';
 import {savedVideoInput,renderSavedVideo,assertSavedVideoCurrent} from './production-video';
+import {renderSavedPng} from './production-png';
 import {organizationLabel,validateOrganization} from './result-organization';
 
 type Source=ReturnType<typeof productionVideoSource>;
 type Output=Awaited<ReturnType<typeof renderSavedVideo>>;
-type FileKind='video'|'svg';
+type FileKind='video'|'svg'|'png';
 type Row={file_kind?:FileKind;id:string;user_id:string;client_id:string;project_id:string;project_version:number;actor_id:string;request_id:string;snapshot_hash:string;sha256:string;byte_length:number;filename:string;created:string;bytes?:Uint8Array};
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 const id=(v:unknown)=>{if(typeof v!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(v))throw new Error('INVALID_FILE_REQUEST');return v;};
 const columns='id,user_id,client_id,project_id,project_version,actor_id,request_id,snapshot_hash,sha256,byte_length,filename,created';
-const rowKind=(r:Row):FileKind=>{if(r.file_kind!==undefined&&!['video','svg'].includes(r.file_kind))throw new Error('FILE_CORRUPT');return r.file_kind??'video';};
-const receipt=(r:Row,currentVersion:number)=>({id:r.id,clientId:r.client_id,projectId:r.project_id,projectVersion:r.project_version,currentProjectVersion:currentVersion,actorId:r.actor_id,createdAt:r.created,filename:r.filename,bytes:r.byte_length,sha256:r.sha256,snapshotHash:r.snapshot_hash,format:rowKind(r)==='svg'?'cora-saved-svg-file-v1' as const:'cora-saved-video-file-v1' as const,policy:{stored:true,osDownloadVerified:false,publishing:false,approvalCopied:false,pixelQualityVerified:false}});
+const rowKind=(r:Row):FileKind=>{if(r.file_kind!==undefined&&!['video','svg','png'].includes(r.file_kind))throw new Error('FILE_CORRUPT');return r.file_kind??'video';};
+const receipt=(r:Row,currentVersion:number)=>({id:r.id,clientId:r.client_id,projectId:r.project_id,projectVersion:r.project_version,currentProjectVersion:currentVersion,actorId:r.actor_id,createdAt:r.created,filename:r.filename,bytes:r.byte_length,sha256:r.sha256,snapshotHash:r.snapshot_hash,format:rowKind(r)==='png'?'cora-saved-png-file-v1' as const:rowKind(r)==='svg'?'cora-saved-svg-file-v1' as const:'cora-saved-video-file-v1' as const,policy:{stored:true,osDownloadVerified:false,publishing:false,approvalCopied:false,pixelQualityVerified:false}});
 /** Blob and receipt share SQLite durability/backup. Reads never create this optional table. */
 class VideoFiles {
  constructor(readonly db:DatabaseSync){}
@@ -29,7 +30,7 @@ class VideoFiles {
    snapshot_hash TEXT NOT NULL,sha256 TEXT NOT NULL,byte_length INTEGER NOT NULL,filename TEXT NOT NULL,created TEXT NOT NULL,bytes BLOB NOT NULL,
    UNIQUE(actor_id,request_id));`);
   this.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-video-files-v1',new Date().toISOString());
-  if(kind==='svg'&&!this.kindColumn()){this.db.exec("ALTER TABLE saved_video_files ADD COLUMN file_kind TEXT NOT NULL DEFAULT 'video'");this.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-file-kinds-v1',new Date().toISOString());}
+  if(kind!=='video'&&!this.kindColumn()){this.db.exec("ALTER TABLE saved_video_files ADD COLUMN file_kind TEXT NOT NULL DEFAULT 'video'");this.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-file-kinds-v1',new Date().toISOString());}
  }
  deletionsExist(){return !!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saved_video_file_deletions'").get();}
  deleted(file:string){return this.deletionsExist()?this.db.prepare('SELECT actor_id,deleted_at FROM saved_video_file_deletions WHERE file_id=?').get(file) as {actor_id:string;deleted_at:string}|undefined:undefined;}
@@ -49,7 +50,7 @@ class VideoFiles {
 const module=(s:CoraStore)=>s.module('saved-video-files',db=>new VideoFiles(db));
 /** Exact retries return the existing receipt without rendering or restoring a deleted/moved project. */
 export function savedVideoFileReuse(s:CoraStore,actor:string,b:Record<string,unknown>){
- const request=id(b.requestId),client=id(b.clientId),project=id(b.projectId),files=module(s),kind=b.fileKind??'video';if(!['video','svg'].includes(String(kind)))throw new Error('INVALID_FILE_REQUEST');
+ const request=id(b.requestId),client=id(b.clientId),project=id(b.projectId),files=module(s),kind=b.fileKind??'video';if(!['video','svg','png'].includes(String(kind)))throw new Error('INVALID_FILE_REQUEST');
  return s.withClientAccess(actor,client,owner=>{
   const r=files.row(actor,request);if(!r)return null;
   const p=s.get(owner,project);
@@ -77,7 +78,7 @@ function saveProducedFile(s:CoraStore,actor:string,source:{clientId:string;proje
   // Do not nest withClientAccess: compare the same server source under this transaction.
   const p=s.get(owner,source.projectId);if(!p||p.clientId!==source.clientId)throw new Error('NOT_FOUND');
   if(p.version!==source.projectVersion)throw new Error('CONFLICT');
-  const currentHash=kind==='video'?savedVideoSourceData(p,source.clientId,source.projectId,source.projectVersion).snapshotHash:sha(savedSvgExportData(p,source.clientId,source.projectId,source.projectVersion).bytes);
+  const currentHash=kind==='video'?savedVideoSourceData(p,source.clientId,source.projectId,source.projectVersion).snapshotHash:kind==='png'?savedPngSourceData(p,source.clientId,source.projectId,source.projectVersion).snapshotHash:sha(savedSvgExportData(p,source.clientId,source.projectId,source.projectVersion).bytes);
   if(currentHash!==source.snapshotHash)throw new Error('CONFLICT');
   const used=files.exists()?files.db.prepare('SELECT count(*) n,COALESCE(sum(byte_length),0) bytes FROM saved_video_files WHERE user_id=?'+files.active()).get(owner) as {n:number;bytes:number}:{n:0,bytes:0};
   if(used.n>=100||used.bytes+out.bytes.byteLength>200_000_000)throw new Error('FILE_STORAGE_LIMIT');
@@ -108,17 +109,28 @@ export async function retainSavedSvgFile(s:CoraStore,actor:string,b:Record<strin
  if(source.snapshotHash!==b.snapshotHash)throw new Error('CONFLICT');
  return saveProducedFile(s,actor,source,{bytes:source.bytes,filename:source.filename,manifest:{snapshotHash:source.snapshotHash}},String(b.requestId),currentActor,'svg');
 }
+/** Explicit server PNG retention. Browser/caller PNG bytes are never accepted. */
+export async function retainSavedPngFile(s:CoraStore,actor:string,b:Record<string,unknown>,currentActor:()=>string|undefined,render=renderSavedPng){
+ if(Object.keys(b).some(k=>!['action','confirm','actorId','clientId','projectId','version','snapshotHash','requestId'].includes(k))||b.action!=='render-and-save-png'||b.confirm!==true||b.actorId!==actor)throw new Error('INVALID_FILE_REQUEST');
+ id(b.requestId);if(!Number.isSafeInteger(b.version)||Number(b.version)<1||typeof b.snapshotHash!=='string'||!/^[a-f0-9]{64}$/.test(b.snapshotHash))throw new Error('INVALID_FILE_REQUEST');
+ if(currentActor()!==actor)throw new Error('SESSION_CHANGED');
+ const previous=savedVideoFileReuse(s,actor,{...b,fileKind:'png'});if(previous)return {receipt:previous,reused:true};
+ const source=productionPngSource(s,actor,b.clientId,b.projectId,b.version);
+ if(source.snapshotHash!==b.snapshotHash)throw new Error('CONFLICT');
+ const out=await render(source,actor);
+ return saveProducedFile(s,actor,source,out,String(b.requestId),currentActor,'png');
+}
 /** Current permissions and project identity gate old files. Later edits do not rewrite the receipt or render again. */
 export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown;folder?:unknown;tag?:unknown;fileKind?:unknown}={}){
  const client=id(clientId),file=fileId===undefined?undefined:id(fileId),project=options.projectId===undefined?undefined:id(options.projectId),files=module(s);
- const kind=options.fileKind??'video';if(!['video','svg'].includes(String(kind)))throw new Error('INVALID_FILE_REQUEST');
+ const kind=options.fileKind??'video';if(!['video','svg','png'].includes(String(kind)))throw new Error('INVALID_FILE_REQUEST');
  const folder=options.folder===undefined?undefined:organizationLabel(options.folder,80),tag=options.tag===undefined?undefined:organizationLabel(options.tag,32);
  if(tag===''||(file&&(folder!==undefined||tag!==undefined)))throw new Error('INVALID_FILE_REQUEST');
  return s.withClientAccess(actor,client,owner=>{
   if(project){const p=s.get(owner,project);if(!p||p.clientId!==client)throw new Error('NOT_FOUND');}
   if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
   let where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id"+files.active('f.');
-  where+=files.kindColumn()?" AND f.file_kind='"+kind+"'":kind==='svg'?' AND 0':'';
+  where+=files.kindColumn()?" AND f.file_kind='"+kind+"'":kind!=='video'?' AND 0':'';
   if(file){
    const selected=options.metadata?files.selectColumns('f.'):'f.*';
    const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;

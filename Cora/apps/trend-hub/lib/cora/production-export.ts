@@ -56,13 +56,17 @@ export function productionPngSource(s:CoraStore,actor:string,clientId:unknown,pr
   const p=s.get(owner,project);
   if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
   if(p.version!==expected)throw new Error('CONFLICT');
+  return savedPngSourceData(p,client,project,expected);
+ });
+}
+/** Pure saved PNG snapshot; callers check access and version in their current transaction. */
+export function savedPngSourceData(p:Project,client:string,project:string,expected:number){
   const draft=validateDraft(p),cards=draft.slides.map((slide,i)=>artwork(slide,draft,i));
   if(cards.some(c=>c.overflow))throw new Error('EXPORT_OVERFLOW');
   const height=Number(/height="(\d+)"/.exec(cards[0].svg)![1]);
   const data={format:'cora-saved-png-source-v1' as const,clientId:client,projectId:project,projectVersion:expected,width:1080,height,cards:cards.map(c=>c.svg),caption:draft.caption};
   const encoded=enc.encode(JSON.stringify(data));if(encoded.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
   return {...data,snapshotHash:sha(encoded)};
- });
 }
 /** Explicit export of one current saved version. No project, receipt, approval or hosted asset is written. */
 export function productionSvgExport(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,expectedVersion:unknown){

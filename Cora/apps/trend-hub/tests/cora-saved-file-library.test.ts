@@ -15,6 +15,12 @@ test('SVG preparation uses exact SVG check and kind-bound pending identity; POST
  assert.equal((await retainFileRequest(request,h.o))?.format,'cora-saved-svg-file-v1');const body=JSON.parse(h.calls[2].init!.body as string);assert.equal(body.action,'save-saved-svg');assert.equal('fileKind' in body,false);assert.equal('bytes' in body,false);assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);
  const video=harness([json(check)]);await assert.rejects(prepareFileRequest(svgScope,video.o));assert.equal(video.calls.length,1);
 });
+test('PNG preparation uses exact PNG check and kind-bound pending identity; POST never sends caller fileKind/bytes',async()=>{
+ const pngScope={...s,fileKind:'png' as const},pngFile={...newFile,format:'cora-saved-png-file-v1' as const,filename:'cora-project-1-v2-png.zip'},pngCheck={...check,format:'cora-saved-png-check-v1'};
+ const h=harness([json(pngCheck),auth(),json({receipt:pngFile}),auth()]),request=await prepareFileRequest(pngScope,h.o);assert.ok(request);assert.equal(validFileRequest(request,s),false);assert.equal(validFileRequest(request,pngScope),true);assert.match(h.calls[0].url,/format=png-check/);assert.equal(new URL(h.calls[0].url,'http://localhost').searchParams.has('fileKind'),false);
+ assert.equal((await retainFileRequest(request,h.o))?.format,'cora-saved-png-file-v1');const body=JSON.parse(h.calls[2].init!.body as string);assert.equal(body.action,'render-and-save-png');assert.equal('fileKind' in body,false);assert.equal('bytes' in body,false);assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);
+ const video=harness([json(check)]);await assert.rejects(prepareFileRequest(pngScope,video.o));assert.equal(video.calls.length,1);
+});
 test('SVG list/reuse/download carry explicit kind and reject cross-kind receipts before delivery',async()=>{
  const svgScope={...s,fileKind:'svg' as const},svgFile={...file,format:'cora-saved-svg-file-v1' as const,filename:'cora-project-1-v1-svg.zip'},svgNew={...svgFile,projectVersion:2,filename:'cora-project-1-v2-svg.zip'};
  const list=harness([json({items:[svgFile],total:1}),auth()]);assert.equal((await listSavedFiles(svgScope,list.o))?.total,1);assert.match(list.calls[0].url,/fileKind=svg/);
