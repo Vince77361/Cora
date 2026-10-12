@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {CoraStore} from './store';
-import {validateDraft} from './model';
+import {validateDraft,type Project} from './model';
 import {figmaExport} from './editor/figma-export';
 import {zip} from './export';
 import {artwork} from './artwork';
@@ -17,6 +17,11 @@ export function productionVideoSource(s:CoraStore,actor:string,clientId:unknown,
   const p=s.get(owner,project);
   if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
   if(p.version!==expected)throw new Error('CONFLICT');
+  return savedVideoSourceData(p,client,project,expected);
+ });
+}
+/** Pure renderer snapshot used only after the caller has checked owner/client/project/version under a transaction. */
+export function savedVideoSourceData(p:Project,client:string,project:string,expected:number){
   const draft=validateDraft(p);
   if(draft.slides.some(slide=>slide.seconds===undefined||slide.subtitle===undefined))throw new Error('EXPORT_TIMING_REQUIRED');
   // The existing renderer normalizes subtitle whitespace; retain the stored text separately.
@@ -30,7 +35,6 @@ export function productionVideoSource(s:CoraStore,actor:string,clientId:unknown,
    policy:{rendered:false,publishing:false,approvalCopied:false,hosted:false,audioIncluded:false}};
   const encoded=enc.encode(JSON.stringify(data));if(encoded.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
   return {...data,snapshotHash:sha(encoded)};
- });
 }
 /** Offline renderer handoff only: SVG scenes plus timing and SRT, never a rendered video receipt. */
 export function productionVideoPackage(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,expectedVersion:unknown){

@@ -1,0 +1,94 @@
+import {createHash,randomUUID} from 'node:crypto';
+import type {DatabaseSync} from 'node:sqlite';
+import type {CoraStore} from './store';
+import {productionVideoSource,savedVideoSourceData} from './production-export';
+import {savedVideoInput,renderSavedVideo,assertSavedVideoCurrent} from './production-video';
+
+type Source=ReturnType<typeof productionVideoSource>;
+type Output=Awaited<ReturnType<typeof renderSavedVideo>>;
+type Row={id:string;user_id:string;client_id:string;project_id:string;project_version:number;actor_id:string;request_id:string;snapshot_hash:string;sha256:string;byte_length:number;filename:string;created:string;bytes?:Uint8Array};
+const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
+const id=(v:unknown)=>{if(typeof v!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(v))throw new Error('INVALID_FILE_REQUEST');return v;};
+const columns='id,user_id,client_id,project_id,project_version,actor_id,request_id,snapshot_hash,sha256,byte_length,filename,created';
+const receipt=(r:Row,currentVersion:number)=>({id:r.id,clientId:r.client_id,projectId:r.project_id,projectVersion:r.project_version,currentProjectVersion:currentVersion,actorId:r.actor_id,createdAt:r.created,filename:r.filename,bytes:r.byte_length,sha256:r.sha256,snapshotHash:r.snapshot_hash,format:'cora-saved-video-file-v1' as const,policy:{stored:true,osDownloadVerified:false,publishing:false,approvalCopied:false,pixelQualityVerified:false}});
+/** Blob and receipt share SQLite durability/backup. Reads never create this optional table. */
+class VideoFiles {
+ constructor(readonly db:DatabaseSync){}
+ exists(){return !!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saved_video_files'").get();}
+ ensure(){
+  // Caller holds withClientAccess's write transaction: DDL, marker and first file commit together.
+  this.db.exec(`CREATE TABLE IF NOT EXISTS saved_video_files(
+   id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+   client_id TEXT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,project_id TEXT NOT NULL,
+   project_version INTEGER NOT NULL,actor_id TEXT NOT NULL REFERENCES users(id),request_id TEXT NOT NULL,
+   snapshot_hash TEXT NOT NULL,sha256 TEXT NOT NULL,byte_length INTEGER NOT NULL,filename TEXT NOT NULL,created TEXT NOT NULL,bytes BLOB NOT NULL,
+   UNIQUE(actor_id,request_id));`);
+  this.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-video-files-v1',new Date().toISOString());
+ }
+ row(actor:string,request:string){return this.exists()?this.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE actor_id=? AND request_id=?').get(actor,request) as Row|undefined:undefined;}
+}
+const module=(s:CoraStore)=>s.module('saved-video-files',db=>new VideoFiles(db));
+/** Exact retries return the existing receipt without rendering or restoring a deleted/moved project. */
+export function savedVideoFileReuse(s:CoraStore,actor:string,b:Record<string,unknown>){
+ const request=id(b.requestId),client=id(b.clientId),project=id(b.projectId),files=module(s);
+ return s.withClientAccess(actor,client,owner=>{
+  const r=files.row(actor,request);if(!r)return null;
+  const p=s.get(owner,project);
+  if(r.user_id!==owner||r.client_id!==client||r.project_id!==project||r.project_version!==b.version||r.snapshot_hash!==b.snapshotHash)throw new Error('CONFLICT');
+  if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
+  return receipt(r,p.version);
+ });
+}
+/** Called only with server-rendered output, never with client uploaded files/metadata. */
+export function saveRenderedVideoFile(s:CoraStore,actor:string,source:Source,out:Output,requestId:string,currentActor:()=>string|undefined){
+ id(requestId);
+ if(out.filename!==`cora-${source.projectId}-v${source.projectVersion}-video.zip`||out.manifest.snapshotHash!==source.snapshotHash||out.bytes.byteLength<4||out.bytes.byteLength>20_000_000||Buffer.from(out.bytes.subarray(0,4)).readUInt32LE()!==0x04034b50)throw new Error('INVALID_FILE_OUTPUT');
+ const files=module(s),digest=sha(out.bytes);
+ return s.withClientAccess(actor,source.clientId,owner=>{
+  if(currentActor()!==actor)throw new Error('SESSION_CHANGED');
+  const prior=files.row(actor,requestId);
+  if(prior){
+   if(prior.user_id!==owner||prior.client_id!==source.clientId||prior.project_id!==source.projectId||prior.project_version!==source.projectVersion||prior.snapshot_hash!==source.snapshotHash)throw new Error('CONFLICT');
+   const p=s.get(owner,source.projectId);if(!p||p.clientId!==source.clientId)throw new Error('NOT_FOUND');
+   return {receipt:receipt(prior,p.version),reused:true};
+  }
+  // Do not nest withClientAccess: compare the same server source under this transaction.
+  const p=s.get(owner,source.projectId);if(!p||p.clientId!==source.clientId)throw new Error('NOT_FOUND');
+  if(p.version!==source.projectVersion)throw new Error('CONFLICT');
+  const current=savedVideoSourceData(p,source.clientId,source.projectId,source.projectVersion);
+  if(current.snapshotHash!==source.snapshotHash)throw new Error('CONFLICT');
+  const used=files.exists()?files.db.prepare('SELECT count(*) n,COALESCE(sum(byte_length),0) bytes FROM saved_video_files WHERE user_id=?').get(owner) as {n:number;bytes:number}:{n:0,bytes:0};
+  if(used.n>=100||used.bytes+out.bytes.byteLength>200_000_000)throw new Error('FILE_STORAGE_LIMIT');
+  files.ensure();
+  const fileId=randomUUID(),created=new Date().toISOString();
+  files.db.prepare('INSERT INTO saved_video_files(id,user_id,client_id,project_id,project_version,actor_id,request_id,snapshot_hash,sha256,byte_length,filename,created,bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(fileId,owner,source.clientId,source.projectId,source.projectVersion,actor,requestId,source.snapshotHash,digest,out.bytes.byteLength,out.filename,created,out.bytes);
+  const r=files.row(actor,requestId)!;return {receipt:receipt(r,p.version),reused:false};
+ });
+}
+export async function retainSavedVideoFile(s:CoraStore,actor:string,b:Record<string,unknown>,currentActor:()=>string|undefined,render=renderSavedVideo){
+ if(Object.keys(b).some(k=>!['action','confirm','actorId','clientId','projectId','version','snapshotHash','requestId'].includes(k))||b.action!=='render-and-save'||b.confirm!==true||b.actorId!==actor)throw new Error('INVALID_FILE_REQUEST');
+ id(b.requestId);if(!Number.isSafeInteger(b.version)||Number(b.version)<1||typeof b.snapshotHash!=='string'||!/^[a-f0-9]{64}$/.test(b.snapshotHash))throw new Error('INVALID_FILE_REQUEST');
+ if(currentActor()!==actor)throw new Error('SESSION_CHANGED');
+ const previous=savedVideoFileReuse(s,actor,b);if(previous)return {receipt:previous,reused:true};
+ const {requestId,...input}=b,source=savedVideoInput(s,actor,{...input,action:'render-saved-scenes'});
+ assertSavedVideoCurrent(s,actor,source,currentActor);
+ const out=await render(source,actor);
+ return saveRenderedVideoFile(s,actor,source,out,String(requestId),currentActor);
+}
+/** Current permissions and project identity gate old files. Later edits do not rewrite the receipt or render again. */
+export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown){
+ const client=id(clientId),file=fileId===undefined?undefined:id(fileId),files=module(s);
+ return s.withClientAccess(actor,client,owner=>{
+  if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
+  const where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id";
+  if(file){
+   const r=files.db.prepare('SELECT f.*,p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
+   if(!r)throw new Error('NOT_FOUND');
+   if(!r.bytes||r.bytes.byteLength!==r.byte_length||sha(r.bytes)!==r.sha256)throw new Error('FILE_CORRUPT');
+   return {receipt:receipt(r,r.current_version),bytes:r.bytes};
+  }
+  const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where).get(owner,client) as {n:number}).n);
+  const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(owner,client) as (Row&{current_version:number})[];
+  return {total,items:rows.map(r=>receipt(r,r.current_version))};
+ });
+}
