@@ -7060,10 +7060,29 @@
     "operatingUpdated": false,
     "ZIPUpdated": false,
     "realOAuthVerified": false,
-    "CAdditionalSyntheticHTTP": "Claude same session in progress",
+    "CAdditionalSyntheticHTTP": "8/8 reviewed; script accepted; real OAuth unverified",
     "DReceived": false,
     "final270AuditComplete": false,
     "report": "151_ClaudeOAuthC_만료·연결해제경합·통합회귀_개발검수_2026-10-13.md",
-    "evidence": "Claude_병렬개발_2026-10-12/codex-review/integration-c-checkpoint.json"
+    "evidence": "Claude_병렬개발_2026-10-12/codex-review/integration-c-checkpoint.json",
+    "additionalSettingsEmptyHTTP": {
+      "source": "Claude same manual session53252; independently read script/log and read-only synthetic DB count",
+      "HTTPIncludingLogin": 8,
+      "passed": 8,
+      "exitCode": 0,
+      "account": "existing synthetic reused",
+      "accountCount": 1,
+      "oauthStatesCreatedForAccount": 0,
+      "settingsCleared": true,
+      "productSourceChanges": 0,
+      "realOAuthVerified": false,
+      "providerCalls": "none; settings-empty path, based on source guards",
+      "initialFailure": "fixture secret-name regex false positive/actual localConfigReady corrected",
+      "operatingUpdated": false,
+      "Dreceived": false,
+      "claudeCommit": "b0e179a",
+      "acceptedCodexCommit": "1e07d61",
+      "sameScriptBytes": true
+    }
   }
 }

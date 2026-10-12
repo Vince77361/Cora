@@ -15,3 +15,7 @@ Claude 자체 C 관련90/90 및 전군1405 중1400통과/4 offline gateway fixtu
 근거: codex-review/integration-c-checkpoint.json, c-tested-byte-proof.json, c-await-three-before-corrected.log, integration-c-related.log/type.log/build.log/post-build-type.log, integration-abc-full-except-local-stub.log 및 integration-abc-local-gateway-stub.log. 기존93/119/58 체크·상태·완료 기준과 운영 사용자/학생/유비 원본·승인·시크릿은 보존했다. A 신규 원장2표는 앞선 격리 합성 DB에서만 초기화됐고 운영 원본에 적용하지 않았다.
 
 Claude는 같은 Opus5.5/medium 수동 permission 세션53252에서 설정 없는 합성 OAuth HTTP 확인과 D93/119/58 사전대조를 계속한다. C 추가 HTTP와 D는 아직 인수되지 않았다. 최초 prepared만 확인됐던 실제 실행 누락을 정정한 이력을 보존한다. 전용 checkout/DB/3214·3215만 사용하며 운영/Codex writer/원본 DB/시크릿 쓰기·중복 launch·auto/bypass·사용자에게 반복 시작 요청은0. 실제 HTTPS callback/origin·제공사 OAuth·정산 청구·전체 사진글꼴소리·OS 도착byte·최종270행/MVP는 미검증이며 독립 작업이 남아 ACTIVE다.
+
+## 추가 합성 HTTP 인수
+
+Claude b0e179a의 설정 없는 OAuth 검수 스크립트를 독립 읽기 검수 후1e07d61로 통합했다. 첫 실행은 설정명 CORA_IG_APP_SECRET을 값 누출로 오인한 마지막 fixture 검사로 실패했다. 실제 localConfigReady/checks와 token 값 형태 검사로 정정하고 최초 합성 계정만 재사용했다. 로그인 포함8/8·exit0·합성계정 수1·해당OAuth state0을 확인했다. 미로그인401/준비false/설정없는 시작503/콜백 login·expired307/cross-origin 해제403/연결없는 해제false200은 실제 외부 OAuth 연결 증거가 아니다. 초기와 최종 로그·script는 codex-review/C-additional-HTTP-reviewed.json과 claude-c-http-initial-failed.log/claude-c-http-final.log/claude-c-http-oauth.mts로 보존했다. 위의 추가HTTP 진행 중은 당시 이력이며 현재 이 좁은 구간만 인수됐다. 제품소스 추가 변경·운영 적용0. D270행 사전대조 결과는 아직 미수신·미인수다.
