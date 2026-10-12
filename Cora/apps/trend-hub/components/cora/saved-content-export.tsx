@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {downloadSavedExport,savedExportKey,type SavedExportScope} from '@/lib/cora/saved-export-download';
 import {downloadSavedPng} from '@/lib/cora/saved-png-download';
+import {downloadSavedVideo} from '@/lib/cora/saved-video-download';
 export function SavedContentExport({actorId,clientId,projectId,version,blocked=false}:SavedExportScope&{blocked?:boolean}){
  const scope={actorId,clientId,projectId,version},key=savedExportKey(scope);
  const live=useRef({key,blocked});live.current={key,blocked};
@@ -10,19 +11,19 @@ export function SavedContentExport({actorId,clientId,projectId,version,blocked=f
  const clearPreview=()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);previewUrl.current=null;setPreview(null);};
  useEffect(()=>{mounted.current=true;setBusy(false);setMessage('');clearPreview();return()=>{mounted.current=false;controller.current?.abort();controller.current=null;if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);previewUrl.current=null;};},[key]);
  useEffect(()=>{if(blocked){controller.current?.abort();controller.current=null;setBusy(false);setMessage('');clearPreview();}},[blocked]);
- async function download(kind:'svg'|'png'){
+ async function download(kind:'svg'|'png'|'video'){
   if(blocked||controller.current)return;
   const pending=new AbortController();controller.current=pending;setBusy(true);setMessage('');clearPreview();
   const current=()=>mounted.current&&live.current.key===key&&!live.current.blocked&&controller.current===pending;
   const options={signal:pending.signal,current,save:(bytes:ArrayBuffer,filename:string)=>{
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }};
-  try{const delivered=kind==='svg'?await downloadSavedExport(scope,options):await downloadSavedPng(scope,{...options,preview:cards=>{
+  try{const delivered=kind==='svg'?await downloadSavedExport(scope,options):kind==='video'?await downloadSavedVideo(scope,options):await downloadSavedPng(scope,{...options,preview:cards=>{
    if(!current())return;const url=URL.createObjectURL(new Blob([Uint8Array.from(cards[0]).buffer],{type:'image/png'}));previewUrl.current=url;setPreview({url,key});
-  }});if(current()&&delivered)setMessage(`저장본 v${version}의 ${kind==='svg'?'SVG':'PNG'}·캡션 ZIP을 브라우저에 전달했습니다. 다운로드 목록에서 파일을 확인하세요.`);}
+  }});if(current()&&delivered)setMessage(`저장본 v${version}의 ${kind==='svg'?'SVG':kind==='png'?'PNG':'MP4·자막'}·캡션 ZIP을 브라우저에 전달했습니다. 다운로드 목록에서 파일을 확인하세요.`);}
   catch(e){if(current()){clearPreview();setMessage(e instanceof Error?e.message:'파일을 받지 못했습니다.');}}
   finally{if(controller.current===pending){controller.current=null;if(mounted.current)setBusy(false);}}
  }
  const button='rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:cursor-not-allowed disabled:opacity-50';
- return <div className="mt-2 text-sm text-slate-900" aria-label={`저장본 v${version} 파일`}><div className="flex flex-wrap gap-2"><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('svg')}>{busy?'저장 파일 확인 중…':`저장본 v${version} SVG·캡션 받기`}</button><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('png')}>{busy?'저장 파일 확인 중…':`저장본 v${version} PNG·캡션 받기`}</button></div><p className="text-slate-600">저장한 버전만 받습니다. PNG는 이 브라우저의 글꼴로 변환되므로 모양을 확인해 주세요. 영상·게시 승인 파일은 아닙니다.</p>{message&&<p role="status">{message}</p>}{preview?.key===key&&!blocked&&<details className="mt-2"><summary>첫 PNG 확인 · 저장본 v{version}</summary><img src={preview.url} alt={`저장본 v${version} 첫 PNG 카드`} className="mt-2 h-auto w-full max-w-xs rounded border border-slate-300"/><p className="text-slate-600">다른 카드와 사진도 내려받은 파일에서 확인해 주세요.</p></details>}</div>;
+ return <div className="mt-2 text-sm text-slate-900" aria-label={`저장본 v${version} 파일`}><div className="flex flex-wrap gap-2"><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('svg')}>{busy?'저장 파일 확인 중…':`저장본 v${version} SVG·캡션 받기`}</button><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('png')}>{busy?'저장 파일 확인 중…':`저장본 v${version} PNG·캡션 받기`}</button><button className={button} type="button" disabled={blocked||busy} onClick={()=>void download('video')}>{busy?'저장 파일 확인 중…':`저장본 v${version} MP4·자막 받기`}</button></div><p className="text-slate-600">저장한 버전만 받습니다. PNG는 이 브라우저의 글꼴로 변환되므로 모양을 확인해 주세요. MP4는 장면별 시간과 자막을 저장한 콘텐츠에서만 만들며, 소리는 포함하지 않습니다. 자막은 선택 가능한 트랙과 SRT 파일로 제공합니다. 파일을 받은 뒤 모양과 자막을 확인해 주세요. 게시 승인과는 별개입니다.</p>{message&&<p role="status">{message}</p>}{preview?.key===key&&!blocked&&<details className="mt-2"><summary>첫 PNG 확인 · 저장본 v{version}</summary><img src={preview.url} alt={`저장본 v${version} 첫 PNG 카드`} className="mt-2 h-auto w-full max-w-xs rounded border border-slate-300"/><p className="text-slate-600">다른 카드와 사진도 내려받은 파일에서 확인해 주세요.</p></details>}</div>;
 }
