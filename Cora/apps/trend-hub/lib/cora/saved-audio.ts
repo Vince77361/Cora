@@ -4,7 +4,7 @@ export interface SavedAudio {name:string;license:string;data:string;volume:numbe
 export const MAX_SAVED_AUDIO_BYTES=2*1024*1024;
 const invalid=()=>new Error('INVALID_SAVED_AUDIO');
 export function savedAudioBytes(data:unknown){
- if(typeof data!=='string'||data.length>Math.ceil(MAX_SAVED_AUDIO_BYTES/3)*4||!/^data:audio\/wav;base64,([A-Za-z0-9+/]+={0,2})$/.test(data))throw invalid();
+ if(typeof data!=='string'||data.length>22+Math.ceil(MAX_SAVED_AUDIO_BYTES/3)*4||!/^data:audio\/wav;base64,([A-Za-z0-9+/]+={0,2})$/.test(data))throw invalid();
  const encoded=data.slice(22);let binary:string;
  try{binary=atob(encoded);}catch{throw invalid();}
  if(!binary.length||binary.length>MAX_SAVED_AUDIO_BYTES||btoa(binary)!==encoded)throw invalid();

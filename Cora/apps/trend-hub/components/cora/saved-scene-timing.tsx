@@ -10,6 +10,6 @@ export function SavedSceneTiming({draft,selected,disabled,onPatch}:{draft:Draft;
  <label style={{display:"flex",alignItems:"center",gap:8}}><input style={{width:"auto",margin:0}} type="checkbox" aria-label="이 장면은 자막 없이 저장" checked={slide.subtitle===''} onChange={e=>onPatch(e.target.checked?{subtitle:'',keyword:undefined}:{subtitle:undefined})}/>이 장면은 자막 없이 저장</label>
  <label>영상 자막의 강조 단어<input aria-label="영상 자막의 강조 단어" maxLength={30} value={slide.keyword??''} onChange={e=>onPatch({keyword:e.target.value})}/></label></fieldset>
  <p role="status">{missing.length?('시간·자막 확인이 필요한 장면: '+missing.join(', ')):('현재 편집 영상 길이: '+draft.slides.reduce((n,s)=>n+s.seconds!,0)+'초')}</p>
- <p className={styles.hint}>각 장면의 시간을 직접 입력하고 자막을 쓰거나 자막 없음에 체크해 주세요. 비워 둔 시간을 임의로 채우지 않습니다. 강조 단어는 그 장면 자막 안에 있어야 합니다. 저장한 뒤 MP4·자막 버튼으로 파일을 받으세요. 무음 영상이며 자막은 선택 가능한 트랙과 SRT입니다.</p></section>;
+ <p className={styles.hint}>각 장면의 시간을 직접 입력하고 자막을 쓰거나 자막 없음에 체크해 주세요. 비워 둔 시간을 임의로 채우지 않습니다. 강조 단어는 그 장면 자막 안에 있어야 합니다. 저장한 뒤 MP4·자막 버튼으로 파일을 받으세요. 배경음악을 선택해 저장하면 그 음원·음량·끝 페이드를 적용하고, 없으면 무음입니다. 자막은 선택 가능한 트랙과 SRT입니다.</p></section>;
 }
 
