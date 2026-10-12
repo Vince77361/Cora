@@ -4414,12 +4414,35 @@
     "serverCodeCommit": "f78bd30b813b81454644e00e98f827720f07bb64"
   },
   "developmentCheckpoint": {
-    "stage": "S86",
-    "codeCommit": "8bfd0cae215a670e0b8a114d7022de0063acfeb3",
-    "status": "Saved image API/browser access integrated/deployed; full asset library/quality/final audit pending",
-    "productionUpdated": true,
-    "zipUpdated": true,
-    "report": "121_저장사진화면_S86_숨긴로고·바이트검사·현재로그인_구현검수_2026-10-12.md"
+    "stage": "S87",
+    "codeCommit": "9cf3656d46c8aced93a546180a436d041cef4cf8",
+    "status": "Brand current saved-image metadata API tested; UI/integrated deploy pending; operating and ZIP remain S86",
+    "productionUpdated": false,
+    "zipUpdated": false,
+    "report": "122_브랜드저장사진_S87_현재범위·페이지·빈사진·손상구분_체크포인트_2026-10-12.md",
+    "verification": {
+      "new": 6,
+      "related": 24,
+      "failed": 0,
+      "typecheck": "passed",
+      "isolatedProductionBuild": "passed",
+      "syntheticHTTP": 19,
+      "fullSuiteRunThisCheckpoint": false,
+      "lastFullStage": "S86",
+      "lastFullCount": 1199,
+      "lastFullPassed": 1198,
+      "lastExistingSkipped": 1,
+      "interfaceChanged": false,
+      "browser": 0,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "originalTablesCompared": 26,
+      "schemaUnchanged": true,
+      "AI": 0,
+      "FFmpeg": 0,
+      "conversion": 0,
+      "publishing": 0
+    }
   },
   "verification": {
     "stage": "S86",
@@ -4464,5 +4487,19 @@
     "mobile390Verified": false,
     "darkVerified": false
   },
-  "serverCodeCommit": "1406c0f1b7ac4ff9572bcc2773e9a3237cfb8e4e"
+  "serverCodeCommit": "1406c0f1b7ac4ff9572bcc2773e9a3237cfb8e4e",
+  "previousDevelopmentCheckpoint": {
+    "stage": "S86",
+    "codeCommit": "8bfd0cae215a670e0b8a114d7022de0063acfeb3",
+    "status": "Saved image API/browser access integrated/deployed; full asset library/quality/final audit pending",
+    "productionUpdated": true,
+    "zipUpdated": true,
+    "report": "121_저장사진화면_S86_숨긴로고·바이트검사·현재로그인_구현검수_2026-10-12.md"
+  },
+  "checkpointRecordedAt": "2026-10-12T20:23:36+09:00",
+  "checkpointDriveEvidence": {
+    "files": 5,
+    "byteComparison": "passed",
+    "cloudReceiverVerified": false
+  }
 }
