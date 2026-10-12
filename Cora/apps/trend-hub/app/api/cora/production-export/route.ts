@@ -3,13 +3,18 @@ import {createHash} from 'node:crypto';
 import {json,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
 import {productionSvgFileSource,productionSvgExport,productionPngSource,productionVideoSource,productionVideoPackage} from '@/lib/cora/production-export';
-import {productionImageAssets} from '@/lib/cora/production-image-assets';
+import {productionImageAssets,brandImageAssets} from '@/lib/cora/production-image-assets';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  if(req.nextUrl.searchParams.get('actorId')!==u.id)return json({error:'로그인 사용자가 바뀌었습니다.'},409);
  try{
+  if(req.nextUrl.searchParams.get('format')==='brand-image-source'){
+   if(req.nextUrl.searchParams.has('projectId')||req.nextUrl.searchParams.has('version'))throw new Error('INVALID_EXPORT');
+   const query=req.nextUrl.searchParams;
+   return Response.json(brandImageAssets(store(),u.id,query.get('clientId'),{...(query.has('cursor')?{cursor:query.get('cursor')}:{}),...(query.has('search')?{search:query.get('search')}:{})}),{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
   const raw=req.nextUrl.searchParams.get('version');
   if(!raw||!/^[1-9][0-9]*$/.test(raw))throw new Error('INVALID_EXPORT');
   const format=req.nextUrl.searchParams.get('format');
