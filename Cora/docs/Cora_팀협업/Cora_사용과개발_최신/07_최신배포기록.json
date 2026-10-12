@@ -7061,7 +7061,7 @@
     "ZIPUpdated": false,
     "realOAuthVerified": false,
     "CAdditionalSyntheticHTTP": "8/8 reviewed; script accepted; real OAuth unverified",
-    "DReceived": false,
+    "DReceived": true,
     "final270AuditComplete": false,
     "report": "151_ClaudeOAuthC_만료·연결해제경합·통합회귀_개발검수_2026-10-13.md",
     "evidence": "Claude_병렬개발_2026-10-12/codex-review/integration-c-checkpoint.json",
@@ -7084,5 +7084,42 @@
       "acceptedCodexCommit": "1e07d61",
       "sameScriptBytes": true
     }
+  },
+  "claudeDReceivedCheckpoint": {
+    "recordedAt": "2026-10-13T08:10:37.795944+09:00",
+    "kind": "ClaudeDReceivedReviewPendingAndRF049Regression",
+    "claudeDCommit": "35e33a4",
+    "DReceived": true,
+    "DVerdictsAccepted": false,
+    "DProductChanges": 0,
+    "DCherryPicked": false,
+    "recheck": "233 non-complete plus all58 test bodies in progress",
+    "originalLedgers": "270 IDs/order/criteria/root-Claude bytes same",
+    "permissionIncident": "auto observed; stopped and manual restored twice; auto0 not claimed; per-command approval attribution unknown",
+    "permissionEvidence": "d-permission-incident-checkpoint.json",
+    "regressionCommit": "3cb4bf8",
+    "regressionRelated": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "regressionTypeExitCode": 0,
+    "initialTypeError": "audio number[] omitted in test fixture; fixed, initial log retained",
+    "firstProofRender": 1,
+    "relatedNewRender": 1,
+    "relatedExistingRender": 3,
+    "wholeSuiteRepeated": false,
+    "goldenRepeated": false,
+    "productionCodeChanges": 0,
+    "operating": "S111 addb541/79d4e76",
+    "operatingUpdated": false,
+    "ZIPUpdated": false,
+    "RF049FullRowComplete": false,
+    "final270AuditComplete": false,
+    "MVPComplete": false,
+    "original26Tables66SchemaRecomparedThisTurn": false,
+    "realLLMCalls": 0,
+    "report": "152_Claude원장D_사전대조·판정정정·18초영상_개발체크포인트_2026-10-13.md"
   }
 }
