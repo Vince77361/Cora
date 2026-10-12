@@ -6555,195 +6555,131 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S111",
-    "codeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
-    "report": "146_저장SVG바이트_S111_실해시·현재권한·연결구간통합_구현검수_2026-10-13.md",
-    "recordedAt": "2026-10-13T05:50:17+09:00",
-    "productionUpdated": true,
-    "zipUpdated": true,
+    "stage": "S112",
+    "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
+    "report": "147_비율사본_S112_원문·회전·잠금·새저장주소_체크포인트_2026-10-13.md",
+    "recordedAt": "2026-10-13T06:12:42+09:00",
+    "productionUpdated": false,
+    "zipUpdated": false,
     "verification": {
-      "stage": "S111",
-      "codeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
-      "integratedPreviousStages": [
-        "S108",
-        "S109",
-        "S110"
-      ],
+      "stage": "S112",
+      "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
       "tests": {
-        "new": 5,
-        "related": 43,
-        "passed": 43,
+        "new": 7,
+        "initialRelated": 31,
+        "finalRelated": 36,
+        "passed": 36,
         "failed": 0,
-        "fullTotal": 1363,
-        "fullPass": 1362,
-        "existingSkipped": 1,
-        "sequentialTypeBuildPostType": "passed",
-        "finalType": "passed",
+        "fullSuiteRepeated": false,
+        "previousFullEvidence": "S111:1363 total/1362 pass/1 existing skip",
+        "sequentialFinalTypeBuildPostType": "passed",
         "goldenCases": 217,
-        "reproductionBeforeFixFailed": 2,
-        "reproductionAfterFixPassed": 2,
-        "initialFullWrongCwd": {
-          "total": 1356,
-          "pass": 1321,
-          "fail": 34,
-          "skip": 1
-        }
+        "initialNewFixtureFailure": 1
       },
       "HTTP": {
-        "requests": 9,
-        "logins": 2,
-        "calls": [
+        "HTTP": 4,
+        "login": 1,
+        "unauthSource": 401,
+        "authenticatedSource": 200,
+        "list": 200,
+        "firstCopy": 200,
+        "sourceFullProjectExactBeforeAfter": true,
+        "copyFieldProof": "read-only synthetic SQLite both copies",
+        "initialProofError": "layer index1 assumed text; actual index0; no additional HTTP/export/render",
+        "logoutThisHTTPAccountVerified": false,
+        "copies": [
           {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 401
+            "id": "e601e0de-bb0b-4e23-a401-df933f839a2d",
+            "ratio": "1:1",
+            "cards": 2,
+            "fontSize": 31.5,
+            "sourceUnchanged": true,
+            "mediaAndScenesExact": true,
+            "captionExact": true
           },
           {
-            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 409
-          },
-          {
-            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 404
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=2&format=svg-check",
-            "method": "GET",
-            "status": 409
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200
+            "id": "936b2d41-beb0-4b2c-870d-9e6f2b368392",
+            "ratio": "4:5",
+            "cards": 2,
+            "fontSize": 39.375,
+            "sourceUnchanged": true,
+            "mediaAndScenesExact": true,
+            "captionExact": true
           }
         ],
-        "helperFlow": [
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200
-          }
-        ],
-        "delivered": true,
-        "saved": 1,
-        "zipBytes": 6834,
-        "zipSha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-        "responseHeaders": {
-          "cache-control": "private, no-store",
-          "connection": "keep-alive",
-          "content-disposition": "attachment; filename=\"cora-6a18d263-1735-444d-833e-140e0872eb24-v3-svg.zip\"",
-          "content-type": "application/zip",
-          "date": "Mon, 12 Oct 2026 20:46:32 GMT",
-          "keep-alive": "timeout=5",
-          "transfer-encoding": "chunked",
-          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
-          "x-content-type-options": "nosniff",
-          "x-cora-package-bytes": "6834",
-          "x-cora-package-sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-          "x-cora-svg-source": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5"
-        },
-        "sourceHash": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-        "synthetic26TablesSame": true,
-        "realFFmpeg": 0,
-        "newRetention": 0,
-        "AI": 0,
-        "external": 0,
-        "originalDataUsed": false
-      },
-      "ZIP": {
-        "entries": 6,
-        "CRC": "passed",
-        "manifestFiles": 4,
-        "manifestHashes": "passed",
-        "version": 3,
-        "cardCount": 2,
-        "captionExact": true,
-        "bytes": 6834,
-        "sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-        "FFmpeg": 0,
-        "rasterized": false
+        "renderExportRetentionAI": 0
       },
       "browser": {
-        "successfulScenarioGroups": 7,
         "syntheticLogin": 1,
-        "ownTabs": [
-          57
-        ],
-        "explicitSvgExport": 1,
-        "deliveryStatus": 1,
-        "PNG": 1,
-        "dirtyActualValuePreserved": true,
-        "undoExactCaption": true,
-        "consoleWarnErrorBeforeAndAfterLogout": 0,
-        "logoutConfirmed": true,
+        "ownTab": 58,
+        "copiesOpened": 2,
+        "explicitNewProjectSaves": 2,
+        "actualTextMeasurements": 2,
+        "reloads": 2,
+        "sameRatioDisabled": true,
+        "lockedOutOfCanvasRefused": true,
+        "undoLock": true,
+        "dirtyCaptionCopied": true,
+        "firstCopySavedButOriginalURLBugReproduced": true,
+        "final4x5SaveURLAndReloadCopyIdentityVerified": true,
+        "secondCardOriginalWordsAnd4Seconds": true,
+        "PNG": 3,
+        "consoleWarnErrorBeforeAfterLogout": 0,
+        "logoutAccountScreenConfirmed": true,
         "ownTabCloseSucceeded": true,
-        "OSBytesVerified": false,
+        "oldTabsUntouched": true,
         "forcedBrowserRace": false,
-        "newActorCookieRace": false,
-        "operatingUserTabsTouched": false,
-        "old42_44_48_50_51Untouched": true
+        "OSBytesVerified": false,
+        "measurements": [
+          {
+            "ratio": "1:1",
+            "fontSize": 31.5,
+            "actualSVG": {
+              "width": 144.0,
+              "height": 76.0
+            },
+            "box": {
+              "width": 337.5,
+              "height": 101.25
+            }
+          },
+          {
+            "ratio": "4:5",
+            "fontSize": 39.375,
+            "actualSVG": {
+              "width": 180.3,
+              "height": 95.2
+            },
+            "box": {
+              "width": 421.875,
+              "height": 126.5625
+            }
+          }
+        ],
+        "wholePixelQuality": false
       },
       "sourceOriginal": {
-        "gitRuntimeAppFilesSame": 784,
-        "originalTablesSame": 26,
-        "originalSchemaSame": 66,
-        "baselineStage": "S110",
-        "originalDataRestored": false,
-        "operatingModified": true,
-        "productionSession": 59104
+        "sourceFiles": 787,
+        "GitWorkingSourceIsolatedBytesSame": true,
+        "tables": 26,
+        "schema": 66,
+        "S111BeforeAfterSame": true,
+        "productionUpdated": false,
+        "ZIPUpdated": false,
+        "sourceProjectExactBeforeAfter": true
       },
-      "productionHTTP": 60,
-      "LAN": 1,
-      "productionUpdated": true,
-      "ZIPUpdated": true,
-      "productionSession": 59104,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "currentOperatingStage": "S111",
+      "currentOperatingCode": "addb541",
+      "currentOperatingSession": 59104,
+      "currentOperatingAppFiles": 784,
+      "currentInstallerEntries": 795,
+      "GitIsolatedAppFiles": 787,
       "actualLLM": 0,
-      "SNS": 0,
-      "newHTTPBrowserFFmpeg": 0,
-      "newRetention": 0,
-      "fullMediaQualityVerified": false,
+      "PNGConversion": 0,
+      "FFmpeg": 0,
+      "exportRetention": 0,
       "final93_119_58AuditComplete": false,
       "MVPComplete": false
     }
@@ -6975,22 +6911,22 @@
       "final93_119_58AuditComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T05:50:17+09:00",
+  "checkpointRecordedAt": "2026-10-13T06:12:42+09:00",
   "checkpointDriveEvidence": {
-    "files": 10,
+    "files": 9,
     "byteComparison": "passed",
     "receiverCloudSyncVerified": false,
-    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S111_저장SVG통합_2026-10-13"
+    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S112_비율사본_2026-10-13"
   },
   "checkpointDocumentShare": {
     "primaryDocuments": 8,
     "commonRootAliasCompared": true,
     "byteComparison": "passed",
-    "ZIPUpdated": true,
+    "ZIPUpdated": false,
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "146_저장SVG바이트_S111_실해시·현재권한·연결구간통합_구현검수_2026-10-13.md",
+  "checkpointReport": "147_비율사본_S112_원문·회전·잠금·새저장주소_체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
