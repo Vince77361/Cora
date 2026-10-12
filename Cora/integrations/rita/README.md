@@ -1,13 +1,13 @@
 # Rita 에이전트 공통 계약 (E210)
 
-Cora 기능을 Rita 에이전트가 같은 형식으로 주고받기 위한 작업 봉투(task envelope)입니다. 현재 Cora 코드에는 이 봉투를 만들어 내보내는 곳이 없습니다. 이 폴더는 형식과 검증기만 제공하며, 봉투를 채우는 어댑터는 아직 없습니다.
+Cora 기능을 Rita 에이전트가 같은 형식으로 주고받기 위한 작업 봉투(task envelope)입니다. 현재 Cora 코드에는 이 봉투를 만들어 내보내는 곳이 없습니다. 이 폴더는 형식과 검증기를 제공합니다. `apps/trend-hub/lib/cora/platform/rita-adapter.ts`의 `taskEnvelopeFromRun`은 Cora 실행 기록 값을 봉투로 바꾸는 순수 변환 함수이며, 크레딧이 미확인이면 0을 쓰지 않고 봉투 생성을 거절합니다. 이 함수를 호출하는 API·Rita 실연결은 아직 없습니다.
 
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
 | `contract.schema.json` | JSON Schema(2020-12). 항목: 작업 번호, 에이전트, 입력, 출력, 상태, 비용, 출처 기록(provenance), 사람 승인 |
-| `apps/trend-hub/lib/cora/platform/rita-contract.ts` | 같은 규칙을 손으로 옮긴 검증기 `validateTaskEnvelope`. 스키마에 없는 항목과 교차 규칙 8개를 검사 |
+| `apps/trend-hub/lib/cora/platform/rita-contract.ts` | 같은 규칙을 손으로 옮긴 검증기 `validateTaskEnvelope`. 스키마에 없는 항목과 교차 규칙 15개를 검사 |
 | `MCP.md` | 로컬 MCP 서버 연결 방법 |
 
 ## 교차 규칙

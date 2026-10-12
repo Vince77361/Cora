@@ -55,5 +55,18 @@ export function validateTaskEnvelope(v: unknown): { ok: true; value: TaskEnvelop
   if (v.agent === 'publish-sim' && isObj(v.provenance) && v.provenance.origin !== 'simulated') add('$.provenance.origin', 'publish-sim 작업은 simulated여야 합니다(실제 게시가 아닙니다)');
   if (v.agent === 'publish-sim' && isObj(v.approval) && v.approval.required !== true) add('$.approval.required', 'publish-sim 작업은 사람 승인이 필요합니다');
   if (v.status === 'succeeded' && isObj(v.approval) && v.approval.required === true && v.approval.state !== 'approved') add('$.status', '승인이 필요한 작업은 approved 전에 succeeded가 될 수 없습니다');
+  // Claim-safety rules (additive; contract version unchanged).
+  if (['queued', 'running', 'failed', 'cancelled'].includes(String(v.status)) && v.output !== null) add('$.output', `${String(v.status)} 상태에는 output이 없어야 합니다(취소·실패·진행 중 결과를 적용하지 않습니다)`);
+  if (v.error !== undefined && !['failed', 'cancelled'].includes(String(v.status))) add('$.error', 'error는 failed 또는 cancelled 상태에만 둘 수 있습니다');
+  if (v.status === 'needs_approval' && isObj(v.approval) && (v.approval.required !== true || v.approval.state !== 'pending')) add('$.approval', 'needs_approval 상태에는 required=true, state=pending이 필요합니다');
+  if (v.agent !== 'publish-sim' && isObj(v.provenance) && v.provenance.origin === 'simulated') add('$.provenance.origin', 'simulated 결과는 publish-sim에만 쓸 수 있습니다(모의 결과를 실제 결과로 표시하지 않습니다)');
+  if (v.agent === 'diagnose' && v.status === 'succeeded' && isObj(v.provenance) && Array.isArray(v.provenance.sources) && v.provenance.sources.length === 0) add('$.provenance.sources', '성공한 진단에는 근거 출처가 1개 이상 필요합니다');
+  const created = iso(v.createdAt) ? Date.parse(v.createdAt as string) : null, updated = iso(v.updatedAt) ? Date.parse(v.updatedAt as string) : null;
+  if (isObj(v.approval) && iso(v.approval.decidedAt) && created !== null && updated !== null) { const t = Date.parse(v.approval.decidedAt as string); if (t < created || t > updated) add('$.approval.decidedAt', 'createdAt과 updatedAt 사이여야 합니다'); }
+  if (isObj(v.provenance) && Array.isArray(v.provenance.sources)) {
+    const seen = new Set<string>();
+    v.provenance.sources.forEach((src, i) => { if (!isObj(src)) return; const key = `${String(src.kind)}\u0000${String(src.ref)}`; if (seen.has(key)) add(`$.provenance.sources[${i}]`, '중복된 출처입니다'); seen.add(key);
+      if (iso(src.fetchedAt) && updated !== null && Date.parse(src.fetchedAt as string) > updated) add(`$.provenance.sources[${i}].fetchedAt`, 'updatedAt보다 늦을 수 없습니다'); });
+  }
   return e.length ? { ok: false, errors: e } : { ok: true, value: v as unknown as TaskEnvelope };
 }

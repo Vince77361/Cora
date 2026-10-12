@@ -65,6 +65,13 @@
     "approval.state approved or rejected requires approver and decidedAt",
     "provenance.sources of kind url require fetchedAt",
     "agent=publish-sim requires provenance.origin=simulated and approval.required=true (Cora publishes nothing to real accounts)",
-    "status=succeeded with approval.required=true requires approval.state=approved"
+    "status=succeeded with approval.required=true requires approval.state=approved",
+    "status=queued, running, failed or cancelled requires output=null",
+    "error is allowed only when status=failed or cancelled",
+    "status=needs_approval requires approval.required=true and approval.state=pending",
+    "provenance.origin=simulated is allowed only for agent=publish-sim",
+    "agent=diagnose with status=succeeded requires at least one provenance source",
+    "approval.decidedAt lies between createdAt and updatedAt; provenance fetchedAt is not later than updatedAt",
+    "provenance.sources contain no duplicate kind+ref"
   ]
 }
