@@ -2,6 +2,7 @@ import {validateOrganization,organizationLabel,type ResultOrganization} from './
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
 export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1';organization?:FileOrganization;canManage?:boolean}
 export interface FileOrganization extends ResultOrganization {version:number;updatedAt:string|null;updatedBy:string|null}
+export interface BrandFileScope {actorId:string;clientId:string}
 export interface FileClassificationRequest extends FileDeletionRequest {expectedVersion:number;organization:ResultOrganization}
 export interface FileRequest extends SavedExportScope {requestId:string;snapshotHash:string}
 export interface FileDeletionRequest {actorId:string;clientId:string;projectId:string;fileId:string;sha256:string;projectVersion:number;filename:string}
@@ -16,9 +17,10 @@ function receiptOf(v:unknown,s:SavedExportScope):FileReceipt{
  if(r.organization!==undefined)fileOrganization(r.organization);if(r.canManage!==undefined&&typeof r.canManage!=='boolean')throw new Error('파일 관리 권한을 확인하지 못했습니다.');
  return r;
 }
-function context(s:SavedExportScope,o:Options){
- savedExportUrl(s);const fetcher=o.fetcher??fetch,valid=()=>o.current()&&!o.signal.aborted;
- const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,...extra});
+function context(s:SavedExportScope|BrandFileScope,o:Options){
+ if('projectId' in s)savedExportUrl(s);else if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함을 조회할 브랜드를 먼저 선택해 주세요.');
+ const fetcher=o.fetcher??fetch,valid=()=>o.current()&&!o.signal.aborted;
+ const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,...('projectId' in s?{projectId:s.projectId}:{}),...extra});
  async function json(url:string,init:RequestInit={}){
   if(!valid())return null;const response=await fetcher(url,{...init,cache:'no-store',signal:o.signal});if(!valid())return null;
   const value=await response.json();if(!valid())return null;
@@ -34,6 +36,19 @@ export async function listSavedFiles(s:SavedExportScope,o:Options,filter:{folder
  const c=context(s,o),v=await c.json(c.url(extra));if(!v)return null;
  if(!Number.isSafeInteger(v.total)||v.total<0||!Array.isArray(v.items)||v.items.length>30||v.items.length>v.total)throw new Error('보관 파일 목록을 확인하지 못했습니다.');
  const items=v.items.map((r:unknown)=>receiptOf(r,s));if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
+}
+/** A brand list contains multiple projects. Validate each identity before reusing scoped delivery. */
+export function storedFileScope(s:BrandFileScope,value:unknown):SavedExportScope {
+ if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함 브랜드를 확인하지 못했습니다.');
+ const r=value as FileReceipt;if(!r||!identifier(r.projectId)||!version(r.currentProjectVersion))throw new Error('보관 콘텐츠 정보를 확인하지 못했습니다.');
+ const scope={...s,projectId:r.projectId,version:r.currentProjectVersion};receiptOf(value,scope);return scope;
+}
+export async function listBrandSavedFiles(s:BrandFileScope,o:Options,filter:{folder?:string;tag?:string}={}){
+ const extra:Record<string,string>={};if(filter.folder!==undefined)extra.folder=organizationLabel(filter.folder,80);if(filter.tag!==undefined){extra.tag=organizationLabel(filter.tag,32);if(!extra.tag)throw new Error('조회할 태그를 입력해 주세요.');}
+ const c=context(s,o),v=await c.json(c.url(extra));if(!v)return null;
+ if(!Number.isSafeInteger(v.total)||v.total<0||!Array.isArray(v.items)||v.items.length>30||v.items.length>v.total)throw new Error('브랜드 보관 파일 목록을 확인하지 못했습니다.');
+ const seen=new Set<string>(),items=v.items.map((r:unknown)=>{const scope=storedFileScope(s,r),file=receiptOf(r,scope);if(seen.has(file.id))throw new Error('보관 파일 목록이 중복되었습니다.');seen.add(file.id);return file;});
+ if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
 }
 /** Persist this request identity before POST; an ambiguous response is checked with GET, never replayed. */
 export async function prepareFileRequest(s:SavedExportScope,o:Options):Promise<FileRequest|null>{
