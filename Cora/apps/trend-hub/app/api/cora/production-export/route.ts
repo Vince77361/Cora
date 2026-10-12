@@ -56,7 +56,8 @@ export function GET(req:NextRequest){
    return Response.json(format==='png-check'?{format:'cora-saved-png-check-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash}:source,{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   }
   const out=(format==='video-package'?productionVideoPackage:productionSvgExport)(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw));
-  return new Response(out.bytes.buffer as ArrayBuffer,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.filename}"`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  const hash=createHash('sha256').update(out.bytes).digest('hex');
+  return new Response(new Uint8Array(out.bytes).buffer,{headers:{'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.filename}"`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...(!format?{'X-Cora-SVG-Source':hash,'X-Cora-Package-SHA256':hash,'X-Cora-Package-Bytes':String(out.bytes.byteLength)}:{})}});
  }catch(e){
   const m=e instanceof Error?e.message:'INVALID_EXPORT';
   const labels:Record<string,string>={DOCUMENT_INVALID:'저장 문안의 형식과 문서에 담을 수 없는 문자를 확인해 주세요.',EXPORT_IMAGE_INVALID:'저장 사진의 형식과 바이트를 확인해 주세요.',EXPORT_IMAGES_EMPTY:'이 저장 버전에 포함된 사진·로고가 없습니다.',NOT_FOUND:'고객사 또는 콘텐츠를 찾을 수 없습니다.',CONFLICT:'저장 버전이 바뀌었습니다. 현재 콘텐츠를 확인한 뒤 다시 선택해 주세요.',INVALID_EXPORT:'고객사·프로젝트 ID와 저장 버전을 확인해 주세요.',EXPORT_TIMING_REQUIRED:'장면별 시간과 자막을 확인하고 저장해 주세요.',EXPORT_OVERFLOW:'카드의 글이 넘칩니다. 문안을 수정하고 저장해 주세요.',EXPORT_TOO_LARGE:'사진을 줄이고 저장한 뒤 내보내 주세요.'};
