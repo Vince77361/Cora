@@ -7146,6 +7146,60 @@
     "DGapCandidatesOverlap": true,
     "DBoundedReadNotFoundRows": 31,
     "artifactIntakeEvidence": "d-v2-artifact-intake.json",
-    "claudeStatus": "ready_for_integration"
+    "claudeStatus": "ready_for_integration",
+    "postAuditRF023Regression": {
+      "recordedAt": "2026-10-13T08:48:49.991509+09:00",
+      "kind": "RF023 held/excluded approval separation regression",
+      "commit": "98468c7",
+      "newTests": 2,
+      "related": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "exitCode": 0
+      },
+      "typeExitCode": 0,
+      "sourceFiles": [
+        {
+          "path": "tests/cora-preparation.test.ts",
+          "sha256": "ae48076fb42c16d70c5b61bf9147a325bb310ec4a9b741abab10f51f85d3197b"
+        },
+        {
+          "path": "tests/cora-production-requests.test.ts",
+          "sha256": "69f6d73b71d91ff02398822e39d55283f1d362f93cf758d9c22c677e9e00a651"
+        }
+      ],
+      "behavior": [
+        "held/excluded fresh handoff refused without request row mutation; old packet immutable/current false",
+        "selection held/excluded leave stored draft/project bytes and other item unchanged; no review or publication rows",
+        "candidate CAS stale update refused; injected generator called once for fixture only"
+      ],
+      "environment": "isolated integration-runtime; synthetic memory/temp DB; offline gateway; scheduler/AI0; local Python fixture",
+      "productSourceChanges": 0,
+      "realLLMCalls": 0,
+      "newHTTPBrowserCalls": 0,
+      "FFmpegRenders": 0,
+      "operatingUpdated": false,
+      "ZIPUpdated": false,
+      "wholeSuiteRepeated": false,
+      "originalLedgersChanged": false,
+      "RF023FullRowComplete": false,
+      "final270Complete": false,
+      "checkpointScriptInitialError": "Python stdin encoding declaration absent; parse failed before writes; corrected UTF-8 header, not a product test failure",
+      "postAuditBaselineComparison": {
+        "ClaudeTrackedAppPaths": 795,
+        "same": 790,
+        "differences": [
+          "Cora/apps/trend-hub/lib/cora/saved-png-download.ts",
+          "Cora/apps/trend-hub/tests/cora-browser-render-images.test.ts",
+          "Cora/apps/trend-hub/tests/cora-preparation.test.ts",
+          "Cora/apps/trend-hub/tests/cora-production-requests.test.ts",
+          "Cora/apps/trend-hub/tests/cora-saved-png-download.test.ts"
+        ],
+        "rootExtraRF049Test": true,
+        "note": "prior d-v2-app-byte-review.json 792/795 is intake snapshot before RF023. After two test additions 790/795 same; three S113 plus two RF023 tests. No current full app equivalence claim."
+      }
+    }
   }
 }
