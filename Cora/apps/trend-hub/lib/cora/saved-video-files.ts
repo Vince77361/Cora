@@ -107,6 +107,19 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
  * Current client access, file creator or owner, hash and session are checked in the same transaction.
  * Already downloaded copies and SQLite free pages/backups cannot be recalled or securely erased here.
  */
+/** Read-only positive deletion status; absence/denied access is never evidence of deletion. */
+export function savedVideoFileDeletionStatus(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,fileId:unknown,hash:unknown){
+ const client=id(clientId),project=id(projectId),file=id(fileId),files=module(s);
+ if(typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))throw new Error('INVALID_FILE_REQUEST');
+ return s.withClientAccess(actor,client,owner=>{
+  const p=s.get(owner,project);if(!p||p.clientId!==client||!files.exists())throw new Error('NOT_FOUND');
+  const r=files.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE id=?').get(file) as Row|undefined;
+  if(!r||r.user_id!==owner||r.client_id!==client||r.project_id!==project||(actor!==owner&&actor!==r.actor_id))throw new Error('NOT_FOUND');
+  if(r.sha256!==hash)throw new Error('CONFLICT');
+  const deleted=files.deleted(file);
+  return {format:'cora-file-deletion-status-v1' as const,clientId:client,projectId:project,fileId:file,sha256:r.sha256,deleted:!!deleted,deletedAt:deleted?.deleted_at??null,deletedBy:deleted?.actor_id??null};
+ });
+}
 export function deleteSavedVideoFile(s:CoraStore,actor:string,b:Record<string,unknown>,currentActor:()=>string|undefined){
  if(Object.keys(b).some(k=>!['action','confirm','actorId','clientId','projectId','fileId','sha256'].includes(k))||b.action!=='delete-stored-file'||b.confirm!==true||b.actorId!==actor||typeof b.sha256!=='string'||!/^[a-f0-9]{64}$/.test(b.sha256))throw new Error('INVALID_FILE_REQUEST');
  const client=id(b.clientId),project=id(b.projectId),file=id(b.fileId),files=module(s);

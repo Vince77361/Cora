@@ -42,3 +42,29 @@ test('invalid source, invalid saved pending request, and blocked callers do not 
  const h=harness([json({...check,projectVersion:1})]);await assert.rejects(prepareFileRequest(s,h.o));assert.equal(h.calls.length,1);
  const b=harness([]);assert.equal(await listSavedFiles(s,{...b.o,current:()=>false}),null);assert.equal(await downloadStoredFile(s,file,{...b.o,current:()=>false}),false);assert.equal(b.calls.length,0);
 });
+
+test('confirmed deletion binds original file/hash, checks current rights/session, sends one POST and verifies fresh browser actor',async()=>{
+ const {fileDeletionRequest,deleteStoredFile,validFileDeletionRequest}=await import('../lib/cora/saved-file-library');
+ const r=fileDeletionRequest(s,file),status={format:'cora-file-deletion-status-v1',clientId:s.clientId,projectId:s.projectId,fileId:file.id,sha256:file.sha256,deleted:false,deletedAt:null,deletedBy:null};
+ assert.equal(validFileDeletionRequest(r,{...s,version:3}),true);assert.equal(validFileDeletionRequest(r,{...s,actorId:'other'}),false);
+ const done={deleted:true,fileId:file.id,deletedAt:'2026-10-12T01:00:00Z',deletedBy:s.actorId,reused:false};
+ const h=harness([json(status),auth(),json(done),auth()]);assert.deepEqual(await deleteStoredFile(s,r,h.o),{deleted:true,deletedAt:done.deletedAt});assert.equal(h.calls.length,4);assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);
+ assert.deepEqual(JSON.parse(h.calls[2].init!.body as string),{action:'delete-stored-file',confirm:true,actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:file.id,sha256:sha});
+});
+test('uncertain deletion uses only explicit positive GET; saved/404/wrong identity/account never imply deletion or automatic retry',async()=>{
+ const {fileDeletionRequest,deleteStoredFile,checkFileDeletion}=await import('../lib/cora/saved-file-library'),r=fileDeletionRequest(s,file);
+ const status={format:'cora-file-deletion-status-v1',clientId:s.clientId,projectId:s.projectId,fileId:file.id,sha256:sha,deleted:false,deletedAt:null,deletedBy:null};
+ const h=harness([json(status),auth(),json({error:'uncertain'},500)]);await assert.rejects(deleteStoredFile(s,r,h.o),/uncertain/);assert.equal(h.calls.filter(c=>c.init?.method==='POST').length,1);
+ const saved=harness([json(status),auth()]);assert.deepEqual(await checkFileDeletion(s,r,saved.o),{deleted:false,deletedAt:null});assert.ok(saved.calls.every(c=>!c.init?.method));
+ const gone={...status,deleted:true,deletedAt:'2026-10-12T01:00:00Z',deletedBy:s.actorId},g=harness([json(gone),auth()]);assert.equal((await deleteStoredFile(s,r,g.o))?.deleted,true);assert.equal(g.calls.length,2);assert.ok(g.calls.every(c=>!c.init?.method));
+ for(const rs of [[json({error:'not found'},404)],[json({...gone,fileId:'another'})],[json({...gone,deletedAt:null})],[json(status),json({user:{id:'other'}})]]){const b=harness(rs);await assert.rejects(checkFileDeletion(s,r,b.o));assert.ok(b.calls.every(c=>!c.init?.method));}
+ const rejected=harness([json(status),auth(),json({error:'denied'},404)]);await assert.rejects(deleteStoredFile(s,r,rejected.o),FileStorageRejected);
+});
+test('deletion late scope/abort discards results at every boundary and cannot send a later POST',async()=>{
+ const {fileDeletionRequest,deleteStoredFile,checkFileDeletion}=await import('../lib/cora/saved-file-library'),r=fileDeletionRequest(s,file),status={format:'cora-file-deletion-status-v1',clientId:s.clientId,projectId:s.projectId,fileId:file.id,sha256:sha,deleted:false,deletedAt:null,deletedBy:null},done={deleted:true,fileId:file.id,deletedAt:'2026-10-12T01:00:00Z',deletedBy:s.actorId,reused:false};
+ for(const run of [deleteStoredFile,checkFileDeletion])for(let step=0;step<(run===deleteStoredFile?4:2);step++)for(const aborting of [true,false]){
+  const h=harness([json(status),auth(),json(done),auth()]),abort=new AbortController();let live=true,n=0,finish!:(v:Response)=>void,entered!:()=>void;const waiting=new Promise<void>(r=>entered=r);
+  const p=run(s,r,{...h.o,signal:abort.signal,current:()=>live,fetcher:(async(input,init)=>{const response=await h.o.fetcher(input,init);if(n++===step){entered();return new Promise<Response>(r=>finish=()=>r(response));}return response;}) as typeof fetch});
+  await waiting;if(aborting)abort.abort();else live=false;finish(null!);assert.equal(await p,null);assert.equal(h.calls.length,step+1);
+ }
+});

@@ -1,6 +1,7 @@
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
 export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1'}
 export interface FileRequest extends SavedExportScope {requestId:string;snapshotHash:string}
+export interface FileDeletionRequest {actorId:string;clientId:string;projectId:string;fileId:string;sha256:string;projectVersion:number;filename:string}
 export class FileStorageRejected extends Error {}
 type Options={current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch};
 const identifier=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(v);
@@ -48,6 +49,27 @@ export async function checkFileRequest(r:FileRequest,o:Options){
  const receipt=v.receipt===null?null:receiptOf(v.receipt,r);
  if(receipt&&(receipt.projectVersion!==r.version||receipt.snapshotHash!==r.snapshotHash||receipt.actorId!==r.actorId))throw new Error('보관 요청의 결과가 다릅니다.');
  if(!await c.session())return null;return {receipt};
+}
+export function validFileDeletionRequest(v:unknown,s:SavedExportScope):v is FileDeletionRequest {
+ const r=v as FileDeletionRequest;
+ return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&identifier(r.fileId)&&hash(r.sha256)&&version(r.projectVersion)&&r.filename===`cora-${s.projectId}-v${r.projectVersion}-video.zip`;
+}
+export function fileDeletionRequest(s:SavedExportScope,file:FileReceipt):FileDeletionRequest {
+ const r=receiptOf(file,s);return {actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:r.id,sha256:r.sha256,projectVersion:r.projectVersion,filename:r.filename};
+}
+/** An uncertain POST is resolved only by this explicit GET, never by a missing list item/404. */
+export async function checkFileDeletion(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+ if(!validFileDeletionRequest(r,s))throw new Error('삭제할 보관 파일 정보를 확인하지 못했습니다.');
+ const c=context(s,o),v=await c.json(c.url({fileId:r.fileId,sha256:r.sha256,deletionStatus:'1'}));if(!v)return null;
+ if(v.format!=='cora-file-deletion-status-v1'||v.clientId!==r.clientId||v.projectId!==r.projectId||v.fileId!==r.fileId||v.sha256!==r.sha256||typeof v.deleted!=='boolean'||(v.deleted?(!identifier(v.deletedBy)||typeof v.deletedAt!=='string'||!Number.isFinite(Date.parse(v.deletedAt))):(v.deletedAt!==null||v.deletedBy!==null)))throw new Error('삭제 상태의 파일 정보가 다릅니다.');
+ if(!await c.session())return null;return {deleted:v.deleted as boolean,deletedAt:v.deletedAt as string|null};
+}
+/** Human confirmation invokes exactly one POST, after current deletion rights and browser actor. */
+export async function deleteStoredFile(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+ const before=await checkFileDeletion(s,r,o);if(!before)return null;if(before.deleted)return before;
+ const c=context(s,o),v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-stored-file',confirm:true,actorId:r.actorId,clientId:r.clientId,projectId:r.projectId,fileId:r.fileId,sha256:r.sha256})});if(!v)return null;
+ if(v.deleted!==true||v.fileId!==r.fileId||typeof v.deletedAt!=='string'||!Number.isFinite(Date.parse(v.deletedAt))||!identifier(v.deletedBy)||typeof v.reused!=='boolean')throw new Error('삭제 응답을 확인하지 못했습니다. 삭제 결과 확인으로 조회해 주세요.');
+ if(!await c.session())return null;return {deleted:true,deletedAt:v.deletedAt as string};
 }
 /** Deliver immutable old-version bytes only after current access and a fresh browser session. */
 export async function downloadStoredFile(s:SavedExportScope,input:FileReceipt,o:Options&{save:(bytes:ArrayBuffer,filename:string)=>void}){

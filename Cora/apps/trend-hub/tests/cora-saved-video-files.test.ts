@@ -8,7 +8,7 @@ import {CoraStore} from '../lib/cora/store';
 import {outline,ideasFor,sampleBrief} from '../lib/cora/model';
 import {productionVideoSource} from '../lib/cora/production-export';
 import {renderSavedVideo} from '../lib/cora/production-video';
-import {retainSavedVideoFile,savedVideoFiles,deleteSavedVideoFile,savedVideoFileReuse} from '../lib/cora/saved-video-files';
+import {retainSavedVideoFile,savedVideoFiles,deleteSavedVideoFile,savedVideoFileReuse,savedVideoFileDeletionStatus} from '../lib/cora/saved-video-files';
 import {zip} from '../lib/cora/export';
 import {AccountService} from '../lib/cora/account';
 import {releaseDenial} from '../lib/cora/release';
@@ -115,3 +115,15 @@ test('deleted files remain deleted after reopen; account export excludes bytes a
  await acc.delete(f.owner.id);const db=reopened.module('delete-check',db=>db);assert.equal((db.prepare('SELECT count(*) n FROM saved_video_file_deletions').get() as any).n,0);assert.equal((db.prepare('SELECT count(*) n FROM saved_video_files').get() as any).n,0);
  }finally{reopened?.close();try{f.s.close();}catch{}rmSync(dir,{recursive:true,force:true});}
 });
+
+test('positive deletion status is scoped and hash-bound; absent modules/denials never migrate and 404 is not deletion',async()=>{const f=fixture();try{
+ const read=(actor:string,file:string,hash:string)=>savedVideoFileDeletionStatus(f.s,actor,f.c.id,f.p.id,file,hash),before=f.inspect.snapshot();
+ assert.throws(()=>read(f.owner.id,'absent','a'.repeat(64)),/NOT_FOUND/);assert.equal(f.inspect.snapshot(),before);
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());
+ const saved=read(f.owner.id,out.receipt.id,out.receipt.sha256);assert.equal(saved.deleted,false);assert.equal(saved.deletedAt,null);assert.equal(saved.deletedBy,null);assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);
+ assert.throws(()=>read(f.editor.id,out.receipt.id,out.receipt.sha256),/NOT_FOUND/);assert.throws(()=>read(f.other.id,out.receipt.id,out.receipt.sha256),/NOT_FOUND/);assert.throws(()=>read(f.owner.id,out.receipt.id,'b'.repeat(64)),/CONFLICT/);
+ const deleted=deleteSavedVideoFile(f.s,f.owner.id,deletion(f,out.receipt),()=>f.owner.id),after=f.inspect.snapshot(),afterRows=JSON.stringify(f.inspect.rows());
+ f.s.save(f.owner.id,{...f.draft,caption:'later edit'},f.p.id,1);
+ const status=read(f.owner.id,out.receipt.id,out.receipt.sha256);assert.equal(status.deleted,true);assert.equal(status.deletedAt,deleted.deletedAt);assert.equal(status.deletedBy,f.owner.id);assert.equal('bytes' in status,false);assert.equal(f.inspect.snapshot(),after);assert.equal(JSON.stringify(f.inspect.rows()),afterRows);assert.equal(f.calls(),1);
+ f.s.delete(f.owner.id,f.p.id,2);assert.throws(()=>read(f.owner.id,out.receipt.id,out.receipt.sha256),/NOT_FOUND/);
+ }finally{f.s.close();}});
