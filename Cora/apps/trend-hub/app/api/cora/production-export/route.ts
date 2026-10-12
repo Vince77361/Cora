@@ -1,4 +1,5 @@
 import {NextRequest} from 'next/server';
+import {createHash} from 'node:crypto';
 import {json,user} from '@/lib/cora/http';
 import {store} from '@/lib/cora/store';
 import {productionSvgFileSource,productionSvgExport,productionPngSource,productionVideoSource,productionVideoPackage} from '@/lib/cora/production-export';
@@ -16,7 +17,7 @@ export function GET(req:NextRequest){
   if(format==='image-source'||format==='image-check'||format==='image-package'){
    const out=productionImageAssets(store(),u.id,req.nextUrl.searchParams.get('clientId'),req.nextUrl.searchParams.get('projectId'),Number(raw),format==='image-package');
    const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
-   if(format==='image-package')return new Response(out.bytes!.buffer as ArrayBuffer,{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.filename}"`}});
+   if(format==='image-package')return new Response(out.bytes!.buffer as ArrayBuffer,{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${out.filename}"`,'X-Cora-Image-Snapshot':out.source.snapshotHash,'X-Cora-Package-SHA256':createHash('sha256').update(out.bytes!).digest('hex')}});
    return Response.json(format==='image-check'?{format:'cora-saved-image-check-v1',clientId:out.source.clientId,projectId:out.source.projectId,projectVersion:out.source.projectVersion,snapshotHash:out.source.snapshotHash}:out.source,{headers});
   }
   if(format==='svg-check'){
