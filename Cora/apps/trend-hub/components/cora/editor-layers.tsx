@@ -7,6 +7,7 @@ import { addLayer, duplicateLayer, moveLayer, orderedLayers, removeLayer, toggle
 
 import {layerTextContrast,recommendedLayerTextColor} from '@/lib/cora/editor/layer-text-color';
 import {completeLayerImageUpload} from '@/lib/cora/editor/layer-image-upload';
+import {fitLayerText,layerTextLayout} from '@/lib/cora/editor/layer-text-fit';
 
 const KIND: Record<LayerType, string> = { text: '텍스트', image: '이미지', logo: '로고', shape: '도형' };
 const box = { display: 'grid', gap: 8, padding: 12, border: '1px solid #d9d6cb', borderRadius: 12, background: '#fff' } as const;
@@ -34,6 +35,7 @@ export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, backg
   const selected = layers.find(l => l.id === selectedId) ?? null;
   const recommendation=recommendedLayerTextColor(background);
   const contrast=selected?.type==='text'&&background?layerTextContrast(selected.color??'#193b32',background,selected.opacity??1):null;
+  const textLayout=selected?.type==='text'?layerTextLayout(selected):null;
   const run = (fn: () => Slide) => { try { onChange(fn()); setError(''); } catch (e) { setError(e instanceof Error ? e.message : '요소를 바꾸지 못했습니다.'); } };
   const add = (type: LayerType) => run(() => { const next = addLayer(slide, type, type==='text'&&recommendedLayerTextColor(background)?{color:recommendedLayerTextColor(background)!}:{}); setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); return next; });
   async function pick(e: ChangeEvent<HTMLInputElement>,type:'image'|'logo') {
@@ -85,6 +87,11 @@ export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, backg
           {selected.type === 'text' && <>
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>문구<textarea aria-label="요소 문구" rows={2} maxLength={300} disabled={!!selected.locked} value={selected.text ?? ''} onChange={e => patch(selected.id, { text: e.currentTarget.value })} /></label>
             {numField(selected, 'fontSize', '글자 크기')}
+            {textLayout&&<div style={{display:'grid',gap:6}}>
+              <p style={{margin:0,fontSize:12,color:textLayout.fits?'#53665c':'#a33'}} role={textLayout.fits?'status':'alert'}>줄 배치 참고: {textLayout.lineCount}줄 · 마지막 기준선 {Math.round(textLayout.baselineExtent)}px / 상자 높이 {selected.h}px{textLayout.fits?'':' · 상자 높이를 넘습니다.'}</p>
+              <button type="button" style={btn} disabled={disabled||!!selected.locked||textLayout.fits} onClick={()=>{if(context.current.disabled||context.current.slide!==slide||context.current.scopeKey!==scopeKey)return;run(()=>fitLayerText(slide,selected.id));}}>상자에 글자 맞추기</button>
+              <small>문구는 유지하고 글자 크기만 줄입니다. 글꼴의 실제 폭·회전·사진 겹침은 미리보기에서 확인한 뒤 저장하세요.</small>
+            </div>}
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>글자 색<input type="color" aria-label="글자 색" disabled={!!selected.locked} value={selected.color ?? '#193b32'} onChange={e => patch(selected.id, { color: e.currentTarget.value })} /></label>
             <div style={{display:'grid',gap:6}}>
               <div style={row} role="group" aria-label="글자 색 빠른 선택">
