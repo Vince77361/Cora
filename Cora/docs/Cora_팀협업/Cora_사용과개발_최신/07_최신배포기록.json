@@ -4709,12 +4709,38 @@
     }
   },
   "developmentCheckpoint": {
-    "stage": "S90",
-    "codeCommit": "d1f2186beb4b911e37b63a978ec81876defeb7ec",
-    "status": "Server+browser embedded-image decode guards integrated/deployed",
-    "productionUpdated": true,
-    "zipUpdated": true,
-    "report": "125_PNG사진검사_S90_브라우저디코딩·전묶음차단·현재범위_구현검수_2026-10-12.md"
+    "stage": "S91",
+    "codeCommit": "f1cc7cde458f1ab8f4ce1d4dc50458aeffec9a8f",
+    "report": "126_저장자료_S91_현재원문·출처·정확바이트_체크포인트_2026-10-12.md",
+    "verification": {
+      "new": 8,
+      "related": 39,
+      "failed": 0,
+      "sequentialTypecheckBuild": "passed",
+      "syntheticHTTP": 19,
+      "syntheticLogins": 2,
+      "fullSuiteRunThisCheckpoint": false,
+      "lastFullStage": "S90",
+      "lastFullCount": 1227,
+      "lastFullPassed": 1226,
+      "lastExistingSkipped": 1,
+      "browser": 0,
+      "screenshots": 0,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "originalTables": 26,
+      "schemaUnchanged": true,
+      "AI": 0,
+      "FFmpeg": 0,
+      "externalFetch": 0,
+      "publishing": 0,
+      "sourceFiles": 738,
+      "originalUploadRecovered": false,
+      "finalAuditComplete": false
+    },
+    "productionUpdated": false,
+    "zipUpdated": false,
+    "status": "saved-material API checkpoint; UI and integrated deployment pending; operating S90 preserved"
   },
   "verification": {
     "stage": "S90",
@@ -4756,22 +4782,21 @@
   },
   "serverCodeCommit": "fb1c68166011687ab2e4a5f3840a0be3cfe68d77",
   "previousDevelopmentCheckpoint": {
-    "stage": "S88",
-    "codeCommit": "b7e9988e4b421aec51828191b52f74a4225ee035",
-    "status": "Brand saved photos API+screen integrated/deployed; full assets/quality/final audit pending",
+    "stage": "S90",
+    "codeCommit": "d1f2186beb4b911e37b63a978ec81876defeb7ec",
+    "status": "Server+browser embedded-image decode guards integrated/deployed",
     "productionUpdated": true,
     "zipUpdated": true,
-    "report": "123_브랜드사진화면_S88_제목검색·페이지·숨긴로고·현재버전_구현검수_2026-10-12.md"
+    "report": "125_PNG사진검사_S90_브라우저디코딩·전묶음차단·현재범위_구현검수_2026-10-12.md"
   },
-  "checkpointRecordedAt": "2026-10-12T21:01:57+09:00",
+  "checkpointRecordedAt": "2026-10-12T21:38:22+09:00",
   "checkpointDriveEvidence": {
     "files": 7,
     "byteComparison": "passed",
     "cloudReceiverVerified": false
   },
   "checkpointDocumentShare": {
-    "documents": 7,
-    "commonRootAlias": 1,
-    "byteComparison": "passed"
+    "primaryDocuments": 8,
+    "commonRootAlias": true
   }
 }
