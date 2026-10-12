@@ -1,3 +1,9 @@
+## 2026-10-13 실제 실행 확인 — 준비 이력보다 우선
+Codex가 전용 Claude Code 세션을 실제 시작했다. Opus 5.5 / medium 화면과 실행 응답, 프롬프트 읽기, STATUS running 기록, 전용 브랜치의 S112 문서 HEAD 29421c3 fast-forward를 확인했다. 이전 prepared 기록은 시작 전 이력이다.
+현재 담당은 정산·진단/Rita·OAuth 준비·93/119/58 독립 대조다. 아직 새 구현 커밋·검수 결과·통합 완료는 확인하지 않았다. 일반 manual permission mode로 범위 내 요청만 검토하며 bypass/자동모드 전환은 하지 않는다. 첫 background 실행은 workspace trust 거부로 모델 호출 없이 종료했고, 정상 interactive trust 흐름 뒤 실제 실행했다.
+실행 session f40d889a-30d0-4abe-80f1-f8016e9a3a6a / terminal session 53252. 실행 환경은 최초 실패한 wrapper와 다르므로 테스트·서버마다 전용 synthetic-data와 제품AI offline/스케줄러 비활성을 명시해야 한다. Codex가 보완 메시지를 전달했고 Claude가 환경 변수 확인을 시작했다. 운영3210/3211·원본DB·시크릿·Codex writer는 제외한다.
+운영은 S111, 개발은 S112 그대로 유지하며 이번 실행 조율은 제품 검수·배포·MVP 완료 증거가 아니다. 결과 STATUS/inbox/실제 커밋과 diff를 별도 확인한 뒤 통합한다. 이미 실행 중이므로 launch_claude.py를 다시 실행하지 않는다.
+
 # Claude 병렬 개발 시작과 Codex 통합
 이 폴더의 00_클로드_실행프롬프트.md가 그대로 전달할 전체 프롬프트다. 모델 조사 근거와 담당·경로·검수·인계 계약을 포함한다.
 권장: Claude Code / Claude Opus5.5 / Medium. 비용·권한·복구 검토는 High.

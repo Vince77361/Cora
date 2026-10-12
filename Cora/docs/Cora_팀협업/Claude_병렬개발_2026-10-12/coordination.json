@@ -32,6 +32,25 @@
   },
   "exchange": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/Claude_병렬개발_2026-10-12",
   "prompt": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/docs/Cora_팀협업/Claude_병렬개발_2026-10-12/00_클로드_실행프롬프트.md",
-  "status": "prepared",
-  "claudeLaunched": false
+  "status": "running_baseline_checked",
+  "claudeLaunched": true,
+  "latestCodexBaseCommit": "29421c3a8260cdc329f119284f994dfe2b7ee500",
+  "launchRequestedAt": "2026-10-13T06:18:35+09:00",
+  "launchMechanism": "Claude Code normal manual permissions, no bypass",
+  "actualModelObserved": "Opus 5.5",
+  "actualEffortObserved": "medium",
+  "sessionId": "f40d889a-30d0-4abe-80f1-f8016e9a3a6a",
+  "processId": 33249,
+  "terminalSessionId": 53252,
+  "observedAt": "2026-10-13T06:21:25.118642+09:00",
+  "launchNotes": [
+    "Background first attempt refused untrusted workspace with no model call; normal interactive trust accepted.",
+    "Actual prompt read and Claude task acknowledgement observed; scoped initial read command approved in normal manual mode.",
+    "Claude wrote STATUS running; dedicated HEAD independently verified 29421c3. No implementation commit or validation result yet.",
+    "Interactive launch does not inherit synthetic environment from failed wrapper; every test/server must explicitly set own synthetic CORA_DATA_DIR and disable product AI/schedulers."
+  ],
+  "verifiedClaudeHead": "29421c3a8260cdc329f119284f994dfe2b7ee500",
+  "claudeStatusObserved": "running",
+  "implementationCommitsObserved": 0,
+  "validationResultsObserved": 0
 }
