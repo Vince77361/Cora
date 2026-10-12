@@ -5,6 +5,7 @@ import type { Layer, LayerType, Slide } from '@/lib/cora/model';
 import { MAX_LAYERS } from '@/lib/cora/model';
 import { addLayer, duplicateLayer, moveLayer, orderedLayers, removeLayer, toggleHidden, toggleLocked, updateLayer, type LayerPatch } from '@/lib/cora/editor/layers';
 
+import {layerTextContrast,recommendedLayerTextColor} from '@/lib/cora/editor/layer-text-color';
 import {completeLayerImageUpload} from '@/lib/cora/editor/layer-image-upload';
 
 const KIND: Record<LayerType, string> = { text: '텍스트', image: '이미지', logo: '로고', shape: '도형' };
@@ -22,7 +23,7 @@ function readImage(file: File): Promise<string> {
 }
 
 /** Layer list and property editor for one card. Every change goes through onChange with a new Slide. */
-export function LayerPanel({ slide, onChange, scopeKey='', disabled=false }: { slide: Slide; onChange: (s: Slide) => void; scopeKey?:string; disabled?:boolean }) {
+export function LayerPanel({ slide, onChange, scopeKey='', disabled=false, background }: { slide: Slide; onChange: (s: Slide) => void; scopeKey?:string; disabled?:boolean; background?:string|null }) {
   const [selectedId, setSelectedId] = useState(''); const [error, setError] = useState('');
   const context=useRef({slide,scopeKey,disabled});
   const uploadSequence=useRef(0);
@@ -31,8 +32,10 @@ export function LayerPanel({ slide, onChange, scopeKey='', disabled=false }: { s
   useEffect(()=>()=>{uploadSequence.current++;},[]);
   const layers = orderedLayers(slide).slice().reverse(); // front layer first
   const selected = layers.find(l => l.id === selectedId) ?? null;
+  const recommendation=recommendedLayerTextColor(background);
+  const contrast=selected?.type==='text'&&background?layerTextContrast(selected.color??'#193b32',background,selected.opacity??1):null;
   const run = (fn: () => Slide) => { try { onChange(fn()); setError(''); } catch (e) { setError(e instanceof Error ? e.message : '요소를 바꾸지 못했습니다.'); } };
-  const add = (type: LayerType) => run(() => { const next = addLayer(slide, type); setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); return next; });
+  const add = (type: LayerType) => run(() => { const next = addLayer(slide, type, type==='text'&&recommendedLayerTextColor(background)?{color:recommendedLayerTextColor(background)!}:{}); setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); return next; });
   async function pick(e: ChangeEvent<HTMLInputElement>,type:'image'|'logo') {
     const file = e.target.files?.[0]; e.target.value = '';
     if (!file || disabled) return;
@@ -83,6 +86,14 @@ export function LayerPanel({ slide, onChange, scopeKey='', disabled=false }: { s
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>문구<textarea aria-label="요소 문구" rows={2} maxLength={300} disabled={!!selected.locked} value={selected.text ?? ''} onChange={e => patch(selected.id, { text: e.currentTarget.value })} /></label>
             {numField(selected, 'fontSize', '글자 크기')}
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>글자 색<input type="color" aria-label="글자 색" disabled={!!selected.locked} value={selected.color ?? '#193b32'} onChange={e => patch(selected.id, { color: e.currentTarget.value })} /></label>
+            <div style={{display:'grid',gap:6}}>
+              <div style={row} role="group" aria-label="글자 색 빠른 선택">
+                <button type="button" style={btn} disabled={disabled||!!selected.locked} onClick={()=>patch(selected.id,{color:'#ffffff'})}>흰 글자</button>
+                <button type="button" style={btn} disabled={disabled||!!selected.locked} onClick={()=>patch(selected.id,{color:'#193b32'})}>짙은 글자</button>
+                {recommendation&&<button type="button" style={btn} disabled={disabled||!!selected.locked} onClick={()=>patch(selected.id,{color:recommendation})}>바탕에 맞춘 글자 색</button>}
+              </div>
+              {contrast!==null&&<p style={{margin:0,fontSize:12,color:'#53665c'}}>단색 바탕 기준 대비 {contrast.toFixed(1)}:1 · 사진이나 다른 요소 위에서는 미리보기를 확인하세요.</p>}
+            </div>
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>글자 굵기<select aria-label="글자 굵기" disabled={!!selected.locked} value={selected.weight ?? 700} onChange={e => patch(selected.id, { weight: Number(e.currentTarget.value) as Layer['weight'] })}>{[400, 500, 600, 700, 800].map(w => <option key={w} value={w}>{w}</option>)}</select></label>
             <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>정렬<select aria-label="요소 문자 정렬" disabled={!!selected.locked} value={selected.align ?? 'left'} onChange={e => patch(selected.id, { align: e.currentTarget.value as Layer['align'] })}><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></label>
           </>}
