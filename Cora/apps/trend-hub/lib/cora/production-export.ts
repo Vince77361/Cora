@@ -4,11 +4,47 @@ import {validateDraft} from './model';
 import {figmaExport} from './editor/figma-export';
 import {zip} from './export';
 import {artwork} from './artwork';
+import {timeline,sceneSpans,subtitles} from './timeline';
 
 const enc=new TextEncoder();
 const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const id=(v:unknown)=>{if(typeof v!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(v))throw new Error('INVALID_EXPORT');return v;};
 const version=(v:unknown)=>{if(!Number.isSafeInteger(v)||Number(v)<1)throw new Error('INVALID_EXPORT');return Number(v);};
+/** Exact stored scene input for the editor renderer. Missing timings are never filled from legacy defaults. */
+export function productionVideoSource(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,expectedVersion:unknown){
+ const client=id(clientId),project=id(projectId),expected=version(expectedVersion);
+ return s.withClientAccess(actor,client,owner=>{
+  const p=s.get(owner,project);
+  if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
+  if(p.version!==expected)throw new Error('CONFLICT');
+  const draft=validateDraft(p);
+  if(draft.slides.some(slide=>slide.seconds===undefined||slide.subtitle===undefined))throw new Error('EXPORT_TIMING_REQUIRED');
+  // The existing renderer normalizes subtitle whitespace; retain the stored text separately.
+  const rendererTimeline=timeline(draft.slides.length,draft.slides),spans=sceneSpans(rendererTimeline);
+  const cards=draft.slides.map((slide,i)=>artwork(slide,draft,i));
+  if(cards.some(card=>card.overflow))throw new Error('EXPORT_OVERFLOW');
+  const height=Number(/height="(\d+)"/.exec(cards[0].svg)![1]);
+  const scenes=draft.slides.map((slide,i)=>({id:slide.id,svg:cards[i].svg,seconds:slide.seconds!,subtitle:slide.subtitle!,...(slide.keyword?{keyword:slide.keyword}:{}),...spans[i]}));
+  const data={format:'cora-saved-video-source-v1' as const,clientId:client,projectId:project,projectVersion:expected,width:1080,height,ratio:draft.design?.ratio??'4:5',
+   scenes,rendererTimeline,totalSeconds:spans[spans.length-1].end,subtitles:subtitles(rendererTimeline),caption:draft.caption,
+   policy:{rendered:false,publishing:false,approvalCopied:false,hosted:false,audioIncluded:false}};
+  const encoded=enc.encode(JSON.stringify(data));if(encoded.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
+  return {...data,snapshotHash:sha(encoded)};
+ });
+}
+/** Offline renderer handoff only: SVG scenes plus timing and SRT, never a rendered video receipt. */
+export function productionVideoPackage(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,expectedVersion:unknown){
+ const source=productionVideoSource(s,actor,clientId,projectId,expectedVersion);
+ const entries=source.scenes.map((scene,i)=>({name:`scenes/scene-${String(i+1).padStart(2,'0')}.svg`,bytes:enc.encode(scene.svg)}));
+ entries.push({name:'timeline.json',bytes:enc.encode(JSON.stringify({format:'cora-video-timeline-v1',scenes:source.scenes.map(({svg,...scene},i)=>({...scene,file:entries[i].name})),rendererTimeline:source.rendererTimeline,totalSeconds:source.totalSeconds,ratio:source.ratio,width:source.width,height:source.height},null,2))},
+  {name:'subtitles.srt',bytes:enc.encode(source.subtitles)},{name:'caption.txt',bytes:enc.encode(source.caption)});
+ const manifest={format:'cora-saved-video-package-v1',clientId:source.clientId,projectId:source.projectId,projectVersion:source.projectVersion,snapshotHash:source.snapshotHash,
+  files:entries.map(e=>({name:e.name,bytes:e.bytes.byteLength,sha256:sha(e.bytes)})),policy:source.policy};
+ entries.push({name:'manifest.json',bytes:enc.encode(JSON.stringify(manifest,null,2))},
+  {name:'README.txt',bytes:enc.encode('저장 영상 장면의 편집/렌더 입력입니다. MP4·소리·렌더 완료·게시 승인이 아닙니다.\n장면 SVG의 사진/문안은 포함됩니다. 추가 자료 원문 필드·프로젝트 JSON·이메일은 넣지 않습니다.\ntimeline.json은 저장 자막과 기존 렌더기가 정규화한 자막을 구분합니다. 비어 있는 자막도 시간에는 포함됩니다.\n렌더 뒤 전달하기 직전에 같은 고객사/프로젝트/버전의 video-check snapshotHash와 현재 로그인 사용자를 다시 확인해야 합니다.\n이미 받은 파일은 권한 철회로 회수되지 않습니다. 설치된 글꼴에 따라 배치가 달라질 수 있습니다.\n')});
+ const bytes=zip(entries);if(bytes.byteLength>20_000_000)throw new Error('EXPORT_TOO_LARGE');
+ return {bytes,manifest,filename:`cora-${source.projectId}-v${source.projectVersion}-video-source.zip`};
+}
 /** A bounded saved snapshot for the existing browser PNG renderer. Recomputed for the final delivery check. */
 export function productionPngSource(s:CoraStore,actor:string,clientId:unknown,projectId:unknown,expectedVersion:unknown){
  const client=id(clientId),project=id(projectId),expected=version(expectedVersion);
