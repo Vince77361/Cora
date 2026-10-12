@@ -1,6 +1,7 @@
 import {png} from './artwork';
 import {zip} from './export';
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
+import {assertBrowserRenderImages} from './browser-render-images';
 
 interface PngSource {format:'cora-saved-png-source-v1';clientId:string;projectId:string;projectVersion:number;width:number;height:number;cards:string[];caption:string;snapshotHash:string}
 const enc=new TextEncoder();
@@ -29,6 +30,7 @@ export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,f
   return data;
  }
  const data=await read('png-source');if(!valid())return false;const source=sourceOf(data,s);
+ try{await assertBrowserRenderImages(source.cards);}catch(e){if(!valid())return false;throw e;}if(!valid())return false;
  await fontsReady();if(!valid())return false;
  const cards:Uint8Array[]=[],entries:{name:string;bytes:Uint8Array}[]=[];
  for(const [i,svg] of source.cards.entries()){

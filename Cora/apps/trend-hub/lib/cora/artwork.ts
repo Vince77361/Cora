@@ -1,4 +1,5 @@
 import { defaultDesign, type Draft, type Slide, type Layer } from './model';
+import {assertBrowserRenderImages} from './browser-render-images';
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]!));
 export function wrap(s: string, units: number): string[] {
   const lines: string[] = [];
@@ -57,6 +58,7 @@ export function artwork(slide: Slide, draft: Draft, index: number) {
   return { svg, overflow, url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
 }
 export async function png(svg: string): Promise<Uint8Array> {
+  await assertBrowserRenderImages([svg]);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const img = new Image(); img.src = url; await img.decode();
