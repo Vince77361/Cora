@@ -1,12 +1,12 @@
 'use client';
 import {useState} from 'react';
-import {diagnosisBundle} from '@/lib/cora/diagnosis-model';
+import {diagnosisBundle,targetInsufficientNote} from '@/lib/cora/diagnosis-model';
 import {snapshotSourceLabel,snapshotAccountTypeLabel,snapshotFormats,type AccountSnapshot} from '@/lib/cora/strategy-model';
 const number=(n:number|null|undefined)=>n==null?'자료 없음':n.toLocaleString('ko-KR',{maximumFractionDigits:2});
 const labels={likes:'좋아요',comments:'댓글',views:'조회',shares:'공유',saves:'저장',reach:'도달'};
 export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapshot[];reportLink:(q:Record<string,string>)=>string}){
  const [format,setFormat]=useState('');const target=snapshots[0],formats=snapshotFormats(target),selected=formats.includes(format)?format:undefined;
- const result=diagnosisBundle(target,snapshots.slice(1),selected),{diagnosis:d,comparison:c,assessment:a,references}=result;
+ const result=diagnosisBundle(target,snapshots.slice(1),selected),{diagnosis:d,comparison:c,assessment:a,references,referenceStatus}=result;
  const scope:Record<string,string>=selected?{format:selected}:{};
  return <section aria-label="자료 근거와 동급 비교"><h2>{target.handle} · 저장한 자료 진단</h2>
  <p>{target.platform} · {snapshotAccountTypeLabel(target.accountType)} · {snapshotSourceLabel(target)} · 관측 {target.observedAt}</p><p>기간 {target.periodStart} – {target.periodEnd} · {target.timezone}</p>
@@ -26,7 +26,8 @@ export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapsh
  {!c.eligible.length&&<p>비교 조건을 통과한 계정이 없습니다. 순위나 성장 평가를 만들지 않습니다.</p>}
  <details><summary>비교 후보의 포함·제외 근거 ({c.audit.length}건)</summary>{c.audit.map((row,i)=><div className="bubble" key={i}><b>{row.handle} · {row.platform}</b><p>{row.eligible?'비교 조건 통과':row.reasons.join(' · ')} · 유효 게시물 {row.measuredCount}개</p><p>계정 유형 {snapshotAccountTypeLabel(row.accountType)} · {snapshotSourceLabel(row)}</p><p>관측 {row.observedAt}</p></div>)}</details>
  <h3>검토할 실제 게시물 사례</h3><p>등록 표본에서만 고릅니다. 자동으로 새 계정을 검색하거나 성장 성공을 보장하지 않습니다. 첫 장·내용 구성·행동 요청이 내 브랜드에 맞는지는 원문을 보고 판단하세요.</p>
- {!references.length&&<p>같은 조건의 계정 자료를 등록하면 근거와 함께 사례를 보여줍니다.</p>}
- {references.map(r=><div className="bubble" key={r.platform+':'+r.handle}><h4>{r.handle}</h4><p>{snapshotAccountTypeLabel(r.accountType)} · {snapshotSourceLabel(r)}</p><p>팔로워 {number(r.followers)} · 참여율 {number(r.engagementRate)}% · 유효 게시물 {r.measuredCount}개</p><p>{r.reason}</p><p>대상과 관측 시각 차이 {number(r.observationGapDays)}일</p>{r.posts.map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt} · 원문 확인 ↗</a> — 좋아요 {number(p.likes)} / 댓글 {number(p.comments)}</p>)}</div>)}
+ {referenceStatus==='target_insufficient'&&<p>{targetInsufficientNote}</p>}
+ {referenceStatus==='no_eligible'&&<p>같은 조건의 계정 자료를 등록하면 근거와 함께 사례를 보여줍니다.</p>}
+ {references.map(r=><div className="bubble" key={r.platform+':'+r.handle}><h4>{r.handle}</h4><p>{snapshotAccountTypeLabel(r.accountType)} · {snapshotSourceLabel(r)}</p><p>팔로워 {number(r.followers)} · 참여율 {number(r.engagementRate)}% · 유효 게시물 {r.measuredCount}개</p><p>{r.reason}</p><p>대상과 관측 시각 차이 {number(r.observationGapDays)}일</p><p className="muted">{r.postSelectionMethod} (반응 수가 있는 게시물 {r.postsConsidered}개 중)</p>{r.posts.map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt} · 원문 확인 ↗</a> — 좋아요 {number(p.likes)} / 댓글 {number(p.comments)}</p>)}</div>)}
  </section>;
 }
