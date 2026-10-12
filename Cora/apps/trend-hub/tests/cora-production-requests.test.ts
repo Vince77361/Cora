@@ -95,6 +95,25 @@ test('only selected plans may enqueue; queue reads after creation do not change 
   assert.equal(releaseDenial('/api/cora/production-requests','POST',{action:'enqueue'}),null);assert.ok(releaseDenial('/api/cora/production-requests','POST',{action:'publish'}));
  }finally{f.s.close();}
 });
+test('held and excluded plans block fresh handoff and invalidate earlier handoff without granting publication approval',()=>{
+ for(const stage of ['held','excluded'] as const){
+  const f=fixture();try{
+   const original=productionRequestAction(f.s,f.owner.id,f.c.id,f.enqueue).request;
+   const packet=JSON.stringify(original.packet);
+   const changed=campaignAction(f.s,f.owner.id,f.c.id,{action:'update',id:f.selected.id,version:2,plan:f.plan,stage,decision:'제작 후보에서 보류 또는 제외'}).entry;
+   const before=f.tables().rows();
+   assert.throws(()=>productionRequestAction(f.s,f.owner.id,f.c.id,{...f.enqueue,campaignVersion:changed.version}),/선택한/);
+   assert.equal(f.tables().rows(),before);
+   const view=productionRequestState(f.s,f.owner.id,f.c.id,original.id).view!;
+   assert.equal(view.current,false);
+   assert.equal(JSON.stringify(view.packet),packet);
+   assert.deepEqual(view.packet.policy,{automaticGeneration:false,publishing:false});
+   assert.deepEqual(f.s.reviews(f.owner.id),[]);
+   assert.deepEqual(f.s.publications(f.owner.id),[]);
+   assert.ok(releaseDenial('/api/cora/production-requests','POST',{action:'publish'}));
+  }finally{f.s.close();}
+ }
+});
 test('handoff is preserved on reconnect, account export and database backup/restore',()=>{
  const dir=mkdtempSync(path.join(os.tmpdir(),'production-queue-')),file=path.join(dir,'studio.sqlite'),f=fixture(file);
  try{

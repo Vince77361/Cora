@@ -27,6 +27,28 @@ test('integrated settings, curated batch, inbox decisions, edit, scoped memory, 
 test('idempotency, malformed response atomic rollback, no retry or model fallback',async()=>{const f=setup();try{let n=0;const generate:PrepGenerator=async(u,p)=>{n++;return fake(u,p);};await batch(f,'same',generate);assert.equal((await batch(f,'same',generate)).reused,true);assert.equal(n,1);
  await assert.rejects(batch(f,'bad',async()=>({...await fake('',''),text:JSON.stringify({candidates:[data.candidates[0],{...data.candidates[1],sourceIds:['foreign']}]})})),/출처/);assert.equal(state(f).items.length,2);assert.equal(f.s.list(f.owner.id).length,2);assert.equal(state(f).runs[0].state,'failed');assert.equal((await batch(f,'bad',generate)).reused,true);assert.equal(n,1);assert.equal(state(f).calls,2);
  }finally{f.s.close();}});
+test('candidate selection, hold and exclusion never mark a draft ready or create review/publication approval',async()=>{
+ const f=setup();try{
+  let calls=0;await batch(f,'decisions',async(u,p)=>{calls++;return fake(u,p);});
+  const initial=state(f).items[0],project=f.s.get(f.owner.id,initial.project!.id)!;
+  assert.equal(project.workStatus,'draft');
+  const untouched=state(f).items.find(i=>i.id!==initial.id)!;
+  for(const status of ['selected','held','excluded'] as const){
+   const item=state(f).items.find(i=>i.id===initial.id)!;
+   action(f,{action:'decide',itemId:item.id,version:item.version,status});
+   const after=state(f).items.find(i=>i.id===initial.id)!;
+   assert.equal(after.status,status);
+   assert.equal(after.version,item.version+1);
+   assert.deepEqual(f.s.get(f.owner.id,project.id),project);
+   assert.deepEqual(state(f).items.find(i=>i.id===untouched.id),untouched);
+   assert.deepEqual(f.s.reviews(f.owner.id),[]);
+   assert.deepEqual(f.s.publications(f.owner.id),[]);
+   assert.equal(calls,1);
+   assert.throws(()=>action(f,{action:'decide',itemId:item.id,version:item.version,status:'selected'}),/CONFLICT/);
+   assert.equal(state(f).items.find(i=>i.id===initial.id)!.status,status);
+  }
+ }finally{f.s.close();}
+});
 test('partial revision changes named target only, resets approval and captures exact feedback',async()=>{const f=setup();try{await batch(f);const item=state(f).items[0],project=item.project!;f.s.save(f.owner.id,{...project,workStatus:'ready'},project.id,project.version);const ready=f.s.get(f.owner.id,project.id)!;
  const r=await revisePrepared(f.s,f.owner.id,f.a.id,{itemId:item.id,version:ready.version,target:'headline',scope:'brand',note:'더 구체적인 첫 제목',requestKey:'edit-first'},{generate:async()=>({text:JSON.stringify({headline:'구체적인 실무 제목',caption:'버려야 할 변경',slides:[]}),provider:'contract',model:'fixture',cost:null})});
  assert.ok('project' in r);const out=f.s.get(f.owner.id,project.id)!;assert.equal(out.slides[0].headline,'구체적인 실무 제목');assert.equal(out.slides[0].body,ready.slides[0].body);assert.deepEqual(out.slides.slice(1),ready.slides.slice(1));assert.equal(out.caption,ready.caption);assert.equal(out.workStatus,'draft');assert.equal(out.slides[0].id,ready.slides[0].id);assert.equal(state(f).memory[0].scope,'brand');
