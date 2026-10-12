@@ -5058,7 +5058,12 @@
       "publishing": 0,
       "automatic": 0,
       "fullSoundQualityVerified": false,
-      "final93_119_58AuditComplete": false
+      "final93_119_58AuditComplete": false,
+      "initialRelated18Passed": true,
+      "additionalRelated42Passed": true,
+      "finalRelated76Passed": true,
+      "totalNewAudioUnitRenders": 2,
+      "totalHTTPAudioRenders": 1
     },
     "operatingStage": "S94",
     "operatingSession": 8405,
