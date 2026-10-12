@@ -175,7 +175,7 @@ export class CoraStore {
     if(id){
       const current=this.get(userId,id);if(!current)return null;
       if(current.version!==version)throw new Error('CONFLICT');
-      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
+      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules,current.backgroundAudio])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules,body.backgroundAudio])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
       this.db.prepare('UPDATE projects SET body=?,version=version+1,updated=? WHERE id=? AND user_id=?').run(encoded,time,id,userId);
     }else{id=randomUUID();this.db.prepare('INSERT INTO projects VALUES (?,?,?,?,?,?)').run(id,userId,encoded,1,time,time);}
     const result=this.get(userId,id)!;
