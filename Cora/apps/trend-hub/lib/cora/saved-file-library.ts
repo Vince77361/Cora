@@ -1,26 +1,32 @@
 import {validateOrganization,organizationLabel,type ResultOrganization} from './result-organization';
 import {savedExportUrl,type SavedExportScope} from './saved-export-download';
-export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1';organization?:FileOrganization;canManage?:boolean}
+export type StoredFileKind='video'|'svg';
+export interface FileScope extends SavedExportScope {fileKind?:StoredFileKind}
+export interface FileReceipt {id:string;clientId:string;projectId:string;projectVersion:number;currentProjectVersion:number;actorId:string;createdAt:string;filename:string;bytes:number;sha256:string;snapshotHash:string;format:'cora-saved-video-file-v1'|'cora-saved-svg-file-v1';organization?:FileOrganization;canManage?:boolean}
 export interface FileOrganization extends ResultOrganization {version:number;updatedAt:string|null;updatedBy:string|null}
-export interface BrandFileScope {actorId:string;clientId:string}
+export interface BrandFileScope {actorId:string;clientId:string;fileKind?:StoredFileKind}
 export interface FileClassificationRequest extends FileDeletionRequest {expectedVersion:number;organization:ResultOrganization}
-export interface FileRequest extends SavedExportScope {requestId:string;snapshotHash:string}
-export interface FileDeletionRequest {actorId:string;clientId:string;projectId:string;fileId:string;sha256:string;projectVersion:number;filename:string}
+export interface FileRequest extends FileScope {requestId:string;snapshotHash:string}
+export interface FileDeletionRequest {actorId:string;clientId:string;projectId:string;fileId:string;sha256:string;projectVersion:number;filename:string;fileKind?:StoredFileKind}
 export class FileStorageRejected extends Error {}
 type Options={current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch};
 const identifier=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(v);
 const hash=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const version=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
-function receiptOf(v:unknown,s:SavedExportScope):FileReceipt{
+const kindOf=(s:{fileKind?:StoredFileKind})=>{const k=s.fileKind??'video';if(!['video','svg'].includes(k))throw new Error('보관 파일 종류를 확인하지 못했습니다.');return k;};
+const exportUrl=(s:FileScope)=>savedExportUrl({actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,version:s.version});
+function receiptOf(v:unknown,s:FileScope):FileReceipt{
+ const kind=kindOf(s);
  const r=v as FileReceipt;
- if(!r||r.format!=='cora-saved-video-file-v1'||!identifier(r.id)||!identifier(r.actorId)||r.clientId!==s.clientId||r.projectId!==s.projectId||!version(r.projectVersion)||!version(r.currentProjectVersion)||r.filename!==`cora-${s.projectId}-v${r.projectVersion}-video.zip`||!Number.isSafeInteger(r.bytes)||r.bytes<4||r.bytes>20_000_000||!hash(r.sha256)||!hash(r.snapshotHash)||typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))throw new Error('보관 파일의 정보와 버전을 확인하지 못했습니다.');
+ if(!r||r.format!==(kind==='svg'?'cora-saved-svg-file-v1':'cora-saved-video-file-v1')||!identifier(r.id)||!identifier(r.actorId)||r.clientId!==s.clientId||r.projectId!==s.projectId||!version(r.projectVersion)||!version(r.currentProjectVersion)||r.filename!==`cora-${s.projectId}-v${r.projectVersion}-${kind}.zip`||!Number.isSafeInteger(r.bytes)||r.bytes<4||r.bytes>20_000_000||!hash(r.sha256)||!hash(r.snapshotHash)||typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))throw new Error('보관 파일의 정보와 버전을 확인하지 못했습니다.');
  if(r.organization!==undefined)fileOrganization(r.organization);if(r.canManage!==undefined&&typeof r.canManage!=='boolean')throw new Error('파일 관리 권한을 확인하지 못했습니다.');
  return r;
 }
-function context(s:SavedExportScope|BrandFileScope,o:Options){
- if('projectId' in s)savedExportUrl(s);else if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함을 조회할 브랜드를 먼저 선택해 주세요.');
+function context(s:FileScope|BrandFileScope,o:Options){
+ const kind=kindOf(s);
+ if('projectId' in s)exportUrl(s);else if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함을 조회할 브랜드를 먼저 선택해 주세요.');
  const fetcher=o.fetcher??fetch,valid=()=>o.current()&&!o.signal.aborted;
- const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,...('projectId' in s?{projectId:s.projectId}:{}),...extra});
+ const url=(extra:Record<string,string>={})=>'/api/cora/production-files?'+new URLSearchParams({actorId:s.actorId,clientId:s.clientId,...('projectId' in s?{projectId:s.projectId}:{}),...(kind==='svg'&&!extra.deletionStatus?{fileKind:kind}:{}),...extra});
  async function json(url:string,init:RequestInit={}){
   if(!valid())return null;const response=await fetcher(url,{...init,cache:'no-store',signal:o.signal});if(!valid())return null;
   const value=await response.json();if(!valid())return null;
@@ -31,14 +37,14 @@ function context(s:SavedExportScope|BrandFileScope,o:Options){
  return {fetcher,valid,url,json,session};
 }
 /** Explicit read only. No render, schema creation or storage retry. */
-export async function listSavedFiles(s:SavedExportScope,o:Options,filter:{folder?:string;tag?:string}={}){
+export async function listSavedFiles(s:FileScope,o:Options,filter:{folder?:string;tag?:string}={}){
  const extra:Record<string,string>={};if(filter.folder!==undefined)extra.folder=organizationLabel(filter.folder,80);if(filter.tag!==undefined){extra.tag=organizationLabel(filter.tag,32);if(!extra.tag)throw new Error('조회할 태그를 입력해 주세요.');}
  const c=context(s,o),v=await c.json(c.url(extra));if(!v)return null;
  if(!Number.isSafeInteger(v.total)||v.total<0||!Array.isArray(v.items)||v.items.length>30||v.items.length>v.total)throw new Error('보관 파일 목록을 확인하지 못했습니다.');
  const items=v.items.map((r:unknown)=>receiptOf(r,s));if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
 }
 /** A brand list contains multiple projects. Validate each identity before reusing scoped delivery. */
-export function storedFileScope(s:BrandFileScope,value:unknown):SavedExportScope {
+export function storedFileScope(s:BrandFileScope,value:unknown):FileScope {
  if(!identifier(s.actorId)||!identifier(s.clientId))throw new Error('자료함 브랜드를 확인하지 못했습니다.');
  const r=value as FileReceipt;if(!r||!identifier(r.projectId)||!version(r.currentProjectVersion))throw new Error('보관 콘텐츠 정보를 확인하지 못했습니다.');
  const scope={...s,projectId:r.projectId,version:r.currentProjectVersion};receiptOf(value,scope);return scope;
@@ -51,15 +57,16 @@ export async function listBrandSavedFiles(s:BrandFileScope,o:Options,filter:{fol
  if(!await c.session())return null;return {total:v.total as number,items:items as FileReceipt[]};
 }
 /** Persist this request identity before POST; an ambiguous response is checked with GET, never replayed. */
-export async function prepareFileRequest(s:SavedExportScope,o:Options):Promise<FileRequest|null>{
- const c=context(s,o),v=await c.json(savedExportUrl(s)+'&format=video-check');if(!v)return null;
- if(v.format!=='cora-saved-video-check-v1'||v.clientId!==s.clientId||v.projectId!==s.projectId||v.projectVersion!==s.version||!hash(v.snapshotHash))throw new Error('현재 저장 장면을 다시 확인해 주세요.');
+export async function prepareFileRequest(s:FileScope,o:Options):Promise<FileRequest|null>{
+ const c=context(s,o),v=await c.json(exportUrl(s)+'&format='+kindOf(s)+'-check');if(!v)return null;
+ if(v.format!==(kindOf(s)==='svg'?'cora-saved-svg-check-v1':'cora-saved-video-check-v1')||v.clientId!==s.clientId||v.projectId!==s.projectId||v.projectVersion!==s.version||!hash(v.snapshotHash))throw new Error('현재 저장 장면을 다시 확인해 주세요.');
  if(!await c.session())return null;return {...s,requestId:crypto.randomUUID(),snapshotHash:v.snapshotHash};
 }
-export function validFileRequest(v:unknown,s:SavedExportScope):v is FileRequest {const r=v as FileRequest;return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&r.version===s.version&&identifier(r.requestId)&&hash(r.snapshotHash);}
+export function validFileRequest(v:unknown,s:FileScope):v is FileRequest {const r=v as FileRequest;return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&r.version===s.version&&(r.fileKind??'video')===(s.fileKind??'video')&&['video','svg'].includes(r.fileKind??'video')&&identifier(r.requestId)&&hash(r.snapshotHash);}
 export async function retainFileRequest(r:FileRequest,o:Options){
  const c=context(r,o);if(!validFileRequest(r,r))throw new Error('보관 요청을 확인하지 못했습니다.');
- const v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...r,action:'render-and-save',confirm:true})});if(!v)return null;
+ const {fileKind,...body}=r;
+ const v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action:kindOf(r)==='svg'?'save-saved-svg':'render-and-save',confirm:true})});if(!v)return null;
  const receipt=receiptOf(v.receipt,r);if(receipt.projectVersion!==r.version||receipt.snapshotHash!==r.snapshotHash||receipt.actorId!==r.actorId)throw new Error('보관 요청의 결과가 다릅니다.');
  if(!await c.session())return null;return receipt;
 }
@@ -70,29 +77,29 @@ export async function checkFileRequest(r:FileRequest,o:Options){
  if(receipt&&(receipt.projectVersion!==r.version||receipt.snapshotHash!==r.snapshotHash||receipt.actorId!==r.actorId))throw new Error('보관 요청의 결과가 다릅니다.');
  if(!await c.session())return null;return {receipt};
 }
-export function validFileDeletionRequest(v:unknown,s:SavedExportScope):v is FileDeletionRequest {
+export function validFileDeletionRequest(v:unknown,s:FileScope):v is FileDeletionRequest {
  const r=v as FileDeletionRequest;
- return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&identifier(r.fileId)&&hash(r.sha256)&&version(r.projectVersion)&&r.filename===`cora-${s.projectId}-v${r.projectVersion}-video.zip`;
+ return !!r&&r.actorId===s.actorId&&r.clientId===s.clientId&&r.projectId===s.projectId&&identifier(r.fileId)&&hash(r.sha256)&&version(r.projectVersion)&&['video','svg'].includes(r.fileKind??'video')&&(r.fileKind??'video')===(s.fileKind??'video')&&r.filename===`cora-${s.projectId}-v${r.projectVersion}-${r.fileKind??'video'}.zip`;
 }
-export function fileDeletionRequest(s:SavedExportScope,file:FileReceipt):FileDeletionRequest {
- const r=receiptOf(file,s);return {actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:r.id,sha256:r.sha256,projectVersion:r.projectVersion,filename:r.filename};
+export function fileDeletionRequest(s:FileScope,file:FileReceipt):FileDeletionRequest {
+ const r=receiptOf(file,s);return {actorId:s.actorId,clientId:s.clientId,projectId:s.projectId,fileId:r.id,sha256:r.sha256,projectVersion:r.projectVersion,filename:r.filename,...(kindOf(s)==='svg'?{fileKind:'svg' as const}:{})};
 }
 /** An uncertain POST is resolved only by this explicit GET, never by a missing list item/404. */
-export async function checkFileDeletion(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+export async function checkFileDeletion(s:FileScope,r:FileDeletionRequest,o:Options){
  if(!validFileDeletionRequest(r,s))throw new Error('삭제할 보관 파일 정보를 확인하지 못했습니다.');
  const c=context(s,o),v=await c.json(c.url({fileId:r.fileId,sha256:r.sha256,deletionStatus:'1'}));if(!v)return null;
  if(v.format!=='cora-file-deletion-status-v1'||v.clientId!==r.clientId||v.projectId!==r.projectId||v.fileId!==r.fileId||v.sha256!==r.sha256||typeof v.deleted!=='boolean'||(v.deleted?(!identifier(v.deletedBy)||typeof v.deletedAt!=='string'||!Number.isFinite(Date.parse(v.deletedAt))):(v.deletedAt!==null||v.deletedBy!==null)))throw new Error('삭제 상태의 파일 정보가 다릅니다.');
  if(!await c.session())return null;return {deleted:v.deleted as boolean,deletedAt:v.deletedAt as string|null};
 }
 /** Human confirmation invokes exactly one POST, after current deletion rights and browser actor. */
-export async function deleteStoredFile(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+export async function deleteStoredFile(s:FileScope,r:FileDeletionRequest,o:Options){
  const before=await checkFileDeletion(s,r,o);if(!before)return null;if(before.deleted)return before;
  const c=context(s,o),v=await c.json('/api/cora/production-files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete-stored-file',confirm:true,actorId:r.actorId,clientId:r.clientId,projectId:r.projectId,fileId:r.fileId,sha256:r.sha256})});if(!v)return null;
  if(v.deleted!==true||v.fileId!==r.fileId||typeof v.deletedAt!=='string'||!Number.isFinite(Date.parse(v.deletedAt))||!identifier(v.deletedBy)||typeof v.reused!=='boolean')throw new Error('삭제 응답을 확인하지 못했습니다. 삭제 결과 확인으로 조회해 주세요.');
  if(!await c.session())return null;return {deleted:true,deletedAt:v.deletedAt as string};
 }
 /** Deliver immutable old-version bytes only after current access and a fresh browser session. */
-export async function downloadStoredFile(s:SavedExportScope,input:FileReceipt,o:Options&{save:(bytes:ArrayBuffer,filename:string)=>void}){
+export async function downloadStoredFile(s:FileScope,input:FileReceipt,o:Options&{save:(bytes:ArrayBuffer,filename:string)=>void}){
  const c=context(s,o),file=receiptOf(input,s);if(!c.valid())return false;
  const fetcher=c.fetcher;const response=await fetcher(c.url({fileId:file.id}),{cache:'no-store',signal:o.signal});if(!c.valid())return false;
  if(!response.ok){const v=await response.json().catch(()=>null);if(!c.valid())return false;throw new Error(typeof v?.error==='string'?v.error:'보관 파일을 받지 못했습니다.');}
@@ -113,21 +120,21 @@ export function fileOrganization(value:unknown):FileOrganization {
  return {...valid,version:r.version,updatedAt:r.updatedAt,updatedBy:r.updatedBy};
 }
 
-export function fileClassificationRequest(s:SavedExportScope,file:FileReceipt,organization:unknown):FileClassificationRequest {
+export function fileClassificationRequest(s:FileScope,file:FileReceipt,organization:unknown):FileClassificationRequest {
  const r=receiptOf(file,s);if(r.canManage!==true)throw new Error('현재 파일 작성자 또는 소유자만 분류할 수 있습니다.');
  const prior=fileOrganization(r.organization);return {...fileDeletionRequest(s,r),expectedVersion:prior.version,organization:validateOrganization(organization)};
 }
-export function validFileClassificationRequest(value:unknown,s:SavedExportScope):value is FileClassificationRequest {
+export function validFileClassificationRequest(value:unknown,s:FileScope):value is FileClassificationRequest {
  const r=value as FileClassificationRequest;try{if(!validFileDeletionRequest(r,s)||!Number.isSafeInteger(r.expectedVersion)||r.expectedVersion<0)return false;const valid=validateOrganization(r.organization);return valid.folder===r.organization.folder&&JSON.stringify(valid.tags)===JSON.stringify(r.organization.tags);}catch{return false;}
 }
 /** Metadata GET + fresh browser actor only; never resends an uncertain classification POST. */
-export async function readFileClassification(s:SavedExportScope,r:FileDeletionRequest,o:Options){
+export async function readFileClassification(s:FileScope,r:FileDeletionRequest,o:Options){
  if(!validFileDeletionRequest(r,s))throw new Error('분류할 파일 정보를 확인하지 못했습니다.');
  const c=context(s,o),v=await c.json(c.url({fileId:r.fileId,metadata:'1'}));if(!v)return null;const file=receiptOf(v.receipt,s);
  if(file.id!==r.fileId||file.sha256!==r.sha256||file.projectVersion!==r.projectVersion||file.filename!==r.filename)throw new Error('파일 분류 조회의 대상이 다릅니다.');
  const organization=fileOrganization(file.organization);if(!await c.session())return null;return {file:{...file,organization},organization};
 }
-export async function classifyStoredFile(s:SavedExportScope,r:FileClassificationRequest,o:Options){
+export async function classifyStoredFile(s:FileScope,r:FileClassificationRequest,o:Options){
  if(!validFileClassificationRequest(r,s))throw new Error('파일 분류 요청을 확인하지 못했습니다.');
  const before=await readFileClassification(s,r,o);if(!before)return null;
  if(before.file.canManage!==true)throw new FileStorageRejected('현재 파일 작성자 또는 소유자만 분류할 수 있습니다.');
