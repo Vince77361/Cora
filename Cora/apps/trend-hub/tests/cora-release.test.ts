@@ -22,6 +22,8 @@ test('release defaults fail closed, opt-in labs preserves modules and cannot be 
  }
  assert.ok(releaseDenial('/api/cora/video?mode=labs','GET',undefined,'focused'));
  assert.equal(releaseDenial('/api/cora/projects/valid-id','GET',undefined,'focused'),null);
+ assert.equal(releaseDenial('/api/cora/review-video','GET',undefined,'focused'),null);
+ for(const method of ['POST','PUT','DELETE'])assert.ok(releaseDenial('/api/cora/review-video',method,undefined,'focused'));
  assert.ok(releaseDenial('/api/cora/projects/valid-id/future','GET',undefined,'focused'));
 });
 test('release rejects archived POST actions before effects, including unknown actions and forged saving kinds',()=>{
@@ -41,7 +43,7 @@ test('release rejects archived POST actions before effects, including unknown ac
 test('every current API route has an explicit first-release classification; additions fail this inventory check',()=>{
  const base=path.join(process.cwd(),'app/api/cora');
  const walk=(dir:string):string[]=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):e.name==='route.ts'?[path.relative(base,path.join(dir,e.name)).replace(/\/route.ts$/,'').replace(/^route.ts$/,'')]:[]);
- const allowed=new Set(['production-files','production-video','production-export','content-feedback-history','campaign-content-feedback','campaign-results','home','budget','results','executions','production-requests','production-claims','production-results','campaign','strategy','preparation','weekly','recovery','session','projects','projects/[id]','client-accounts','clients','brands','generate','reviews','team','library','ideas','revisions','workbench','publications','settings','account','contact','integrations','ad-creative','ops-analytics','ops-report','connect/instagram','connect/instagram/callback']);
+ const allowed=new Set(['review-video','production-files','production-video','production-export','content-feedback-history','campaign-content-feedback','campaign-results','home','budget','results','executions','production-requests','production-claims','production-results','campaign','strategy','preparation','weekly','recovery','session','projects','projects/[id]','client-accounts','clients','brands','generate','reviews','team','library','ideas','revisions','workbench','publications','settings','account','contact','integrations','ad-creative','ops-analytics','ops-report','connect/instagram','connect/instagram/callback']);
  const preserved=new Set(['content-list','ops-insights','video-audio/[id]','video-audio','video/[id]','video','video-templates/[id]','billing','ops-recipes','platform-style','import','loop','video-templates','video-templates/[id]/apply','linkpage','video-sources/[id]','ops-calendar','platform-knowledge','apikeys','video-sources','video-motion','export-svg','platform-reference','platform-referral','video-narration','video-sources/[id]/srt','video-sources/[id]/complete','video-sources/[id]/chunk','video-clips','video-shorts','scheduler','video-clips/[id]','ops-threads','platform-script','platform-design','publications/simulation']);
  for(const route of walk(base)){
   assert.ok(allowed.has(route)||preserved.has(route),'Classify new route: '+route);
