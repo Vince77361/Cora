@@ -4555,12 +4555,43 @@
     }
   },
   "developmentCheckpoint": {
-    "stage": "S88",
-    "codeCommit": "b7e9988e4b421aec51828191b52f74a4225ee035",
-    "status": "Brand saved photos API+screen integrated/deployed; full assets/quality/final audit pending",
-    "productionUpdated": true,
-    "zipUpdated": true,
-    "report": "123_브랜드사진화면_S88_제목검색·페이지·숨긴로고·현재버전_구현검수_2026-10-12.md"
+    "stage": "S89",
+    "codeCommit": "fb1c68166011687ab2e4a5f3840a0be3cfe68d77",
+    "status": "Server image decode/pixel checkpoint; production+ZIP S88 unchanged; browser direct PNG/quality integration pending",
+    "productionUpdated": false,
+    "zipUpdated": false,
+    "report": "124_사진렌더검사_S89_누락차단·디코딩·레이어픽셀_체크포인트_2026-10-12.md",
+    "verification": {
+      "stage": "S89",
+      "sourceCommit": "fb1c68166011687ab2e4a5f3840a0be3cfe68d77",
+      "sourceFiles": 734,
+      "GitRuntimeBytesMatch": true,
+      "newTests": 8,
+      "relatedTests": 41,
+      "failed": 0,
+      "typecheck": "passed before and after build",
+      "isolatedProductionBuild": "passed",
+      "fullSuiteRunThisCheckpoint": false,
+      "lastFullStage": "S88",
+      "lastFullTotal": 1211,
+      "lastFullPassed": 1210,
+      "existingSkipped": 1,
+      "syntheticHTTP": 11,
+      "invalidPNGAndVideoRejected": 3,
+      "HTTPPNGStored": 1,
+      "HTTPFFmpeg": 0,
+      "relatedExistingFFmpegRegression": 2,
+      "AI": 0,
+      "browser": 0,
+      "screenshots": 0,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "originalTables": 26,
+      "originalSchemaSame": true,
+      "pixelProofScope": "synthetic image/logo slice/meet, rotation, opacity, hidden, canvas 1:1/4:5/9:16; PNG and video-frame bytes same for one case",
+      "fullPhotoFontQualityVerified": false,
+      "OSArrivalBytesVerified": false
+    }
   },
   "verification": {
     "stage": "S88",
@@ -4607,17 +4638,22 @@
   },
   "serverCodeCommit": "9cf3656d46c8aced93a546180a436d041cef4cf8",
   "previousDevelopmentCheckpoint": {
-    "stage": "S86",
-    "codeCommit": "8bfd0cae215a670e0b8a114d7022de0063acfeb3",
-    "status": "Saved image API/browser access integrated/deployed; full asset library/quality/final audit pending",
+    "stage": "S88",
+    "codeCommit": "b7e9988e4b421aec51828191b52f74a4225ee035",
+    "status": "Brand saved photos API+screen integrated/deployed; full assets/quality/final audit pending",
     "productionUpdated": true,
     "zipUpdated": true,
-    "report": "121_저장사진화면_S86_숨긴로고·바이트검사·현재로그인_구현검수_2026-10-12.md"
+    "report": "123_브랜드사진화면_S88_제목검색·페이지·숨긴로고·현재버전_구현검수_2026-10-12.md"
   },
-  "checkpointRecordedAt": "2026-10-12T20:23:36+09:00",
+  "checkpointRecordedAt": "2026-10-12T21:01:57+09:00",
   "checkpointDriveEvidence": {
-    "files": 5,
+    "files": 7,
     "byteComparison": "passed",
     "cloudReceiverVerified": false
+  },
+  "checkpointDocumentShare": {
+    "documents": 7,
+    "commonRootAlias": 1,
+    "byteComparison": "passed"
   }
 }
