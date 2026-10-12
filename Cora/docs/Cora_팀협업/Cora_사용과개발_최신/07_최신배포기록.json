@@ -7095,7 +7095,7 @@
     "DCherryPicked": false,
     "recheck": "233 non-complete plus all58 test bodies in progress",
     "originalLedgers": "270 IDs/order/criteria/root-Claude bytes same",
-    "permissionIncident": "auto observed; stopped and manual restored twice; auto0 not claimed; per-command approval attribution unknown",
+    "permissionIncident": "auto mode recurred after earlier manual restoration; oldPID33249 terminated exit143; same UUID resumed with explicit --permission-mode manual; UI manual and JSONL default observed; prior6agents interrupted with partial outputs preserved",
     "permissionEvidence": "d-permission-incident-checkpoint.json",
     "regressionCommit": "3cb4bf8",
     "regressionRelated": {
@@ -7120,6 +7120,12 @@
     "MVPComplete": false,
     "original26Tables66SchemaRecomparedThisTurn": false,
     "realLLMCalls": 0,
-    "report": "152_Claude원장D_사전대조·판정정정·18초영상_개발체크포인트_2026-10-13.md"
+    "report": "152_Claude원장D_사전대조·판정정정·18초영상_개발체크포인트_2026-10-13.md",
+    "oldTerminal": 53252,
+    "newTerminal": 46312,
+    "resumeNotDuplicate": true,
+    "DRecheckComplete": false,
+    "newProcessId": 24682,
+    "recurrenceEvidence": "d-permission-recurrence.json"
   }
 }

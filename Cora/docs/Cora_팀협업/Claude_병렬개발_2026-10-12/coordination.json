@@ -40,8 +40,8 @@
   "actualModelObserved": "Opus 5.5",
   "actualEffortObserved": "medium",
   "sessionId": "f40d889a-30d0-4abe-80f1-f8016e9a3a6a",
-  "processId": 33249,
-  "terminalSessionId": 53252,
+  "processId": 24682,
+  "terminalSessionId": 46312,
   "observedAt": "2026-10-13T08:10:37.795944+09:00",
   "launchNotes": [
     "Background first attempt refused untrusted workspace with no model call; normal interactive trust accepted.",
@@ -95,7 +95,9 @@
   },
   "DReceived": true,
   "DVerdictsAccepted": false,
-  "permissionModeHistory": "auto observed; stopped and manual restored twice; auto0 not claimed; per-command approval attribution unknown",
+  "permissionModeHistory": "auto mode recurred after earlier manual restoration; oldPID33249 terminated exit143; same UUID resumed with explicit --permission-mode manual; UI manual and JSONL default observed; prior6agents interrupted with partial outputs preserved",
   "DSourceScope": "development pre-audit; not final integrated audit",
-  "RF049RegressionCommit": "3cb4bf8"
+  "RF049RegressionCommit": "3cb4bf8",
+  "oldProcessTerminationExit": 143,
+  "resumedSameSession": true
 }
