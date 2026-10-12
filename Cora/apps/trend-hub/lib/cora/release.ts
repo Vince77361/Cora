@@ -3,6 +3,7 @@ import {isCoraGuidePath} from './legacy-access';
 export type ProductMode = 'focused' | 'labs';
 export function productMode(value = process.env.CORA_PRODUCT_MODE): ProductMode { return value === 'labs' ? 'labs' : 'focused'; }
 const methods: Record<string, string[]> = {
+ 'review-video':['GET'],
  'production-files':['GET','POST'], 'production-video':['POST'], 'production-export':['GET'], 'content-feedback-history':['GET','POST'], 'campaign-content-feedback':['GET'], 'campaign-results':['GET'], home:['GET'], budget:['GET'],
  results:['GET'], executions:['GET','POST'], 'production-requests':['GET','POST'], 'production-claims':['GET','POST'], 'production-results':['GET','POST'], campaign:['GET','POST'], strategy:['GET','POST'], preparation:['GET','POST'], weekly:['GET','POST'], recovery:['GET','POST'], session:['GET','POST','DELETE'], projects:['GET','POST'], clients:['GET','POST'],
  brands:['GET','POST'], generate:['POST'], reviews:['GET','POST'], team:['GET','POST'],
