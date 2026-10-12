@@ -1,0 +1,497 @@
+{
+  "kind": "claude-d-preaudit-v2",
+  "createdAt": "2026-10-13T08:33:32+09:00",
+  "sourceCommit": "35e33a4 (앱 코드는 b0e179a와 같음). 기준 커밋 사전 감사이며 Codex 이후 커밋(예: 3cb4bf8)의 상태를 판정하지 않는다.",
+  "note": "사전 독립 대조. 원장 원래 체크·상태·완료 기준을 덮어쓰지 않으며 통합 후 최종 전수 검수·운영 검수가 아니다. \"검색 범위 안 코드 경로 미발견\"은 제품 전체 미구현 단정이 아니다.",
+  "rows": 270,
+  "byLedger": {
+    "93": 93,
+    "119": 119,
+    "58": 58
+  },
+  "byStatus": {
+    "93": {
+      "완료": 5,
+      "부분 구현": 62,
+      "외부 입력 대기": 3,
+      "미검증": 23
+    },
+    "119": {
+      "부분 구현": 92,
+      "외부 입력 대기": 1,
+      "미검증": 26
+    },
+    "58": {
+      "부분 구현": 38,
+      "완료": 17,
+      "미검증": 2,
+      "외부 입력 대기": 1
+    }
+  },
+  "total": {
+    "완료": 22,
+    "부분 구현": 192,
+    "외부 입력 대기": 5,
+    "미검증": 51
+  },
+  "externalOnly": 5,
+  "independentWorkRemaining": 243,
+  "codePathNotFoundInReadScope": 31,
+  "gapByOwner": {
+    "Codex(파일·자료함·유비 제작편집·통합)": 147,
+    "Claude(A정산/B진단·Rita/C OAuth)": 96
+  },
+  "v2Recheck": {
+    "rows": 270,
+    "transitions": {
+      "부분 구현→부분 구현": 180,
+      "외부 입력 대기→외부 입력 대기": 4,
+      "미검증→미검증": 50,
+      "미검증→부분 구현": 1,
+      "부분 구현→외부 입력 대기": 1,
+      "외부 입력 대기→부분 구현": 6,
+      "완료→완료": 22,
+      "완료→부분 구현": 5,
+      "부분 구현→미검증": 1
+    },
+    "changes": [
+      {
+        "ledger": "93",
+        "original_id": "RF031",
+        "from": "미검증",
+        "to": "부분 구현",
+        "note": "미검증→부분 구현: 카드 레이어와 반출이 외부 이미지를 거부하는 단언(cora-editor-layers.test.ts:35, cora-production-export.test.ts:82-83)과 영상 미디어 출처 기록 코드를 이번에 확인했다."
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF042",
+        "from": "부분 구현",
+        "to": "외부 입력 대기",
+        "note": "부분 구현→외부 입력 대기: 수정 자막과 렌더 자막의 일치가 두 시험의 연결(cora-saved-scene-edit.test.ts:17, cora-production-video.test.ts:40)로 확인되고 남은 것은 전사 엔진과 한국어 표본 검수다."
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF074",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기→부분 구현: 큐 구현이 모의 전용으로 고정되어 있어 실제 어댑터 연결이라는 Cora 코드 작업이 남는다."
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF003",
+        "from": "완료",
+        "to": "부분 구현",
+        "note": "완료에서 부분 구현으로 바꿨다: 수정 후 확정 저장은 단언되지만, 가상 자료를 매출·고객 사실로 바꾸지 않는 부분은 프롬프트 지시뿐이고 단언이 없다."
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF023",
+        "from": "완료",
+        "to": "부분 구현",
+        "note": "완료에서 부분 구현으로 바꿨다: 보류와 후보 복귀는 단언되지만 제외 단계가 승인으로 해석되지 않음은 코드 검사만 있고 단언이 없다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F093",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기→부분 구현: 원본 범위의 플랫폼 선택은 Instagram만 구현돼 있고 현재 코드 화면 검수도 남아 Cora 코드로 할 일이 있다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F024",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기→부분 구현: 화면 증거가 과거 기록뿐이라 현재 화면 검수가 Cora 쪽 할 일로 남는다. 담당은 제작편집 영역이라 Codex로 통일했다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F057",
+        "from": "부분 구현",
+        "to": "미검증",
+        "note": "부분 구현→미검증: 이전 근거였던 text-edit 시험은 글 수정 기능이라 이 기준을 확인하지 않고, 고급 입력 단언이 없다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "E204",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기→부분 구현: 큐 단언은 충분하지만 실행 경로가 모의 provider에 묶여 있고 실제 어댑터 연결이 Cora 코드 할 일로 남는다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F068",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기→부분 구현: 예약은 모의 전용(simulationOnly)이고 화면 증거가 과거 기록뿐이라 Cora 코드로 할 연결·검수가 남는다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-008",
+        "from": "완료",
+        "to": "부분 구현",
+        "note": "완료→부분 구현: 무자료 거절과 분모 표기는 단언으로 확인했으나 기간 명시를 확인하는 단언이 없다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-031",
+        "from": "완료",
+        "to": "부분 구현",
+        "note": "판정 유지: 이전에는 시험 제목과 로그로 판정했으나 이번에 단언 4곳과 scope 구현으로 확인했다. / Claude 상위 확인: 인용한 tests/cora-engagement-metrics.test.ts:10-13은 비율 평균 산식, 관측 0과 결측·도달 누락·도달 0의 구분, 공개 관찰 제한을 단언한다. 완료 기준의 추정값 구분과 네트워크 필드 저장을 단언하는 줄은 인용 범위에서 확인되지 않았다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-039",
+        "from": "완료",
+        "to": "부분 구현",
+        "note": "완료에서 부분 구현으로 낮췄다: 기간과 집계 상태는 코드에 있으나 이를 확인하는 단언이 없어 기준 전체가 단언으로 확인되지 않는다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-056",
+        "from": "외부 입력 대기",
+        "to": "부분 구현",
+        "note": "외부 입력 대기에서 부분 구현으로 바꿨다: 실제 어댑터가 게시 대기열에 연결돼 있지 않아 Cora 코드로 할 일이 남아 있다."
+      }
+    ]
+  },
+  "v1": {
+    "total": {
+      "완료": 27,
+      "부분 구현": 182,
+      "외부 입력 대기": 10,
+      "미검증": 51
+    },
+    "claudeRecheck": [
+      {
+        "ledger": "93",
+        "original_id": "RF001",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF003",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 1
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF007",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 6
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF013",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 4
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF014",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF023",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "93",
+        "original_id": "RF028",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 4
+      },
+      {
+        "ledger": "119",
+        "original_id": "E208",
+        "from": "외부 입력 대기",
+        "to": "외부 입력 대기",
+        "why": "원래 기준(사용자 경로→실제 저장/외부 결과→실패 복구까지 테스트)을 유지한다. 유경·유비의 GitHub write 권한은 이미 확인됐으므로(Cora/CLAUDE.md S25·S32, 팀55·62) 재초대·재인증·사용자명 재요구는 남은 입력이 아니다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F002",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "카드 대본 가져오기 저장 증거만 있다. 원본 범위인 영상·블로그 각 제작기의 직접 입력 경로 증거가 없고, 기본 focused 모드에서는 labs 전용 경로다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "E206",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "사본·JSON 복원·반출 로직은 현재 시험이 단언한다. 사용자 경로와 실패 복구의 화면 증거는 과거 operations-proof 기록이다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F022",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "편집 로직은 현재 시험이 단언한다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F023",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "편집 로직은 현재 시험이 단언한다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F026",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "편집 로직은 현재 시험이 단언한다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F029",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "편집 로직은 현재 시험이 단언한다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "119",
+        "original_id": "F032",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "편집 로직은 현재 시험이 단언한다. 완료 기준이 화면 입력→실행→결과→재접속 후 유지를 요구한다. 화면 증거는 과거 커밋의 브라우저 기록(proof JSON)뿐이고 현재 코드 화면은 재검수하지 않았다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-004",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "결과·파일 목록의 유형·버전 구분은 시험이 단언한다. 기준의 후속 편집 진입은 화면 경로이며 현재 코드 화면 증거가 없다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-008",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-009",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-013",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "선택된 기획만 제작 대기열에 들어가는 순서는 시험이 단언한다. 기준의 계획 먼저 표시는 화면 요구이며 현재 코드 화면 증거가 없다."
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-014",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-017",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-020",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-023",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-025",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-026",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-027",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-028",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-029",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-031",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 1
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-032",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-033",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-035",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 1
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-037",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-039",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-040",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-042",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 2
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-051",
+        "from": "완료",
+        "to": "완료",
+        "why": "[Claude 재대조] 인용 시험 파일이 존재하고, HEAD 9f3d5a9 코드의 전체 시험(test-full-c.log)에서 실패 0이다(전체 실패 4건은 모두 gateway 영수증 시험). 화면·운영 검수는 아니다.",
+        "evidenceAdded": 3
+      },
+      {
+        "ledger": "58",
+        "original_id": "APP-052",
+        "from": "완료",
+        "to": "부분 구현",
+        "why": "인계 묶음 계약(cora-editor-handoff-v1)과 카드 초안 원자 저장은 시험이 단언한다. 유비 템플릿이 이 계약을 소비하는지는 확인하지 않았다(Codex 영역)."
+      }
+    ],
+    "agentStatusBeforeRecheck": {
+      "93": {
+        "완료": 7,
+        "부분 구현": 59,
+        "미검증": 24,
+        "외부 입력 대기": 3
+      },
+      "119": {
+        "완료": 7,
+        "부분 구현": 82,
+        "미검증": 25,
+        "외부 입력 대기": 5
+      },
+      "58": {
+        "완료": 23,
+        "부분 구현": 31,
+        "미검증": 2,
+        "외부 입력 대기": 2
+      }
+    }
+  },
+  "sideFindings": [
+    {
+      "ledgerRow": "93/RF069",
+      "finding": "v2 재대조 agent는 같은 승인으로 계정 라벨만 다른 게시 준비 51건(extra-0~50)이 재승인 없이 만들어진다고 보고했다. 정정: 이 라벨은 게시 대상 계정 메모 문자열이다(publications.tsx:19 \"게시 대상 계정 메모\", \"계정 메모는 실제 SNS 계정 ID가 아닙니다\"; store.ts:247-251 정규화한 메모). 따라서 실제 인증 계정 변경 오류의 재현이 아니다. 기준 커밋에서 남은 범위는 실제 게시 대상 인증 계정과 승인 snapshot의 연결, 그리고 계정 변경 시 재승인 조건이다.",
+      "evidence": "apps/trend-hub/tests/cora-publishing.test.ts:5; apps/trend-hub/components/cora/publications.tsx:19; apps/trend-hub/lib/cora/store.ts:247-251; codex-review/rf069-account-memo-review.json",
+      "handling": "Codex가 기존 기준과 코드로 독립 판단한다. Claude는 D 읽기 전용 범위를 유지하고 제품 코드를 수정하지 않았다."
+    },
+    {
+      "ledgerRow": "58 재대조 범위 밖",
+      "finding": "tests/cora-production-results.test.ts:107-109는 영상 기획이 카드 제출 경로로 결과를 저장하지 못한다고 단언하고, 영상 장면은 별도 submit-scenes 경로가 받는다. 결과함이 영상 결과를 어떻게 표시하는지는 이번 재대조에서 확인하지 않았다.",
+      "evidence": "apps/trend-hub/tests/cora-production-results.test.ts:107-109",
+      "handling": "미확인 사항으로 기록만 했다. 원장 행의 기준·상태는 바꾸지 않았다."
+    }
+  ],
+  "searchLimit": "v2 재대조 agent는 Grep·Glob 없이 Read만 썼다. 코드 경로 미발견은 각 행에 적은 실제로 연 파일·키워드 범위 안의 판단이다.",
+  "method": "v1: 감사 agent 5개 대조 후 Claude가 완료 37행 재대조. v2: 비완료 233행 전부와 58 원장 58행 전부(완료 20행 포함)를 시험 본문 assert 줄과 구현 코드를 읽어 다시 판정(시험·서버 실행 없음). 93 원장 완료 7행도 같은 기준으로 다시 판정했다. 세션 재개 전 저장된 15행(93 원장 완료 7행, 58 원장 8행)은 형식 검사를 거쳐 보존했고, 나머지 255행은 manual로 재개한 세션에서 다시 대조했다."
+}
