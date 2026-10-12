@@ -7015,5 +7015,55 @@
     "final270AuditComplete": false,
     "report": "150_Claude진단RitaB_독립재현·실화면·개발통합_2026-10-13.md",
     "evidence": "Claude_병렬개발_2026-10-12/codex-review/integration-b-checkpoint.json"
+  },
+  "claudeCDevelopmentIntegration": {
+    "recordedAt": "2026-10-13T07:42:58.511793+09:00",
+    "area": "C OAuth token refresh protection",
+    "claudeCommit": "9f3d5a9",
+    "acceptedCodexCommit": "b6e205b",
+    "independentBeforeCorrected": {
+      "total": 3,
+      "passed": 0,
+      "failed": 3
+    },
+    "afterRelated": {
+      "total": 93,
+      "passed": 93,
+      "failed": 0
+    },
+    "typeBuildPostType": [
+      0,
+      0,
+      0
+    ],
+    "segmentedABCRegression": {
+      "main": {
+        "total": 1402,
+        "passed": 1401,
+        "failed": 0,
+        "skipped": 1
+      },
+      "localGatewayFixtureOnly": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "uniqueTotal": 1410,
+      "passed": 1409,
+      "existingSkipped": 1,
+      "singlePass": false,
+      "productRealLLMCalls": 0
+    },
+    "testedChangedFiles": 3,
+    "sameBytes": true,
+    "operating": "S111 addb541/79d4e76",
+    "operatingUpdated": false,
+    "ZIPUpdated": false,
+    "realOAuthVerified": false,
+    "CAdditionalSyntheticHTTP": "Claude same session in progress",
+    "DReceived": false,
+    "final270AuditComplete": false,
+    "report": "151_ClaudeOAuthC_만료·연결해제경합·통합회귀_개발검수_2026-10-13.md",
+    "evidence": "Claude_병렬개발_2026-10-12/codex-review/integration-c-checkpoint.json"
   }
 }
