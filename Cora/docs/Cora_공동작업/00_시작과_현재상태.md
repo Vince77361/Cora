@@ -1,3 +1,9 @@
+## Claude 병렬 개발·Codex 총괄 · 2026-10-12
+사용자 요청으로 Claude 실행 프롬프트와 별도 checkout/브랜치/합성DB/교환 경로를 준비했다. Claude Code Opus5.5 Medium 기본·권한/정산/복구검토 High 권장; 로컬CLI2.1.287 및model/effort옵션 확인·계정모델가용성/실행미검증. 아직 Claude시작/모델호출/새구현0.
+실행 지시: docs/Cora_팀협업/Claude_병렬개발_2026-10-12/00_클로드_실행프롬프트.md 와coordination.json.
+Claude는정산·진단Rita·OAuth준비·93/119/58독립대조, Codex는파일삭제UX/전체자료함/PNG·SVG보관·유비편집제작통합·최종운영/GitHub/Drive반영을맡는다. 별도checkout의Claude작업으로Codex자동화를pause하지않으며같은checkout/SQLite/.next동시쓰기금지는유지한다.
+교환: /Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/Claude_병렬개발_2026-10-12/STATUS.json·inbox. prepared는실행전이다. 검수된커밋·실증거를Codex가독립확인후통합·원장판정. 사전270행대조는통합후최종전수검수아님. 사용자최신선택으로cora ACTIVE/15분간격으로갱신;30분선택은후속15분지시로대체됐다. 작은수정마다전체ZIP/문서반복생성대신연결사용흐름통합구간별전체회귀·빌드·배포·공유를묶는다. 기존S76제품/운영90416/원본26표/학생·시크릿보존·이번앱코드/DB/화면0. 원문자동화이력은개인백업에보존하고현재지시문은최신정본문서참조로정리했다.
+
 ## S76 보관 영상 파일 삭제 계약 · 2026-10-12T16:00:27+09:00
 S76 46c2994·팀112 우선. 명시 delete-stored-file API→현재 고객사/프로젝트·파일 작성자 또는 소유자·SHA256·session 검사와 삭제 이력/ZIP BLOB 비우기 같은 트랜잭션. 영수증/원래 requestId/당시v/hash 보존·목록/metadata/다운로드 제외·동일 생성요청404/재렌더0·명시 새request만 별도 보관. 활성 파일100개/200MB 한도에서 삭제본 제외·SQLite 물리축소/보안완전삭제/기존 다운로드회수 아님. 새7/관련31/전체1140중1139통과1기존제외·타입/격리운영빌드·합성HTTP28/mock0/실FFmpeg1/보관1/동시삭제 새1+재확인1·서버재시작뒤 삭제지속. 삭제전 ZIP5항목 CRC/hash/H2641080×1920/5초/무음/SRT 검수. 운영HTTP28/LAN1·원본26표/전후스키마동일/파일·삭제DDL0·3210 session90416·사설3211 S55·합성3212종료. 새 삭제버튼/화면/브라우저0·파일삭제UI/분류/PNG·SVG보관/전체품질·정산/진단Rita/실OAuth/93·119·58전수검수미완료·AI/체험/SNS/게시/자동/public0·독립구현남아ACTIVE.
 

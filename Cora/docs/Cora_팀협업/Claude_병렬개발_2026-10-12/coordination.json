@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "c50f16086a6e772370ca3b4b86b8043828313bad",
+  "productCommit": "46c29947def0d94649b52ff4f2ade83e30a0682b",
+  "claude": {
+    "checkout": "/Users/boramlim/.local/state/cora/claude-work/cora-parallel-2026-10-12",
+    "branch": "cora/claude-mvp-completion-2026-10-12",
+    "requestedModel": "claude-opus-5-5",
+    "requestedEffort": "medium",
+    "reviewEffort": "high",
+    "port": 3214,
+    "secondaryPort": 3215,
+    "areas": [
+      "cost-settlement",
+      "diagnosis-rita",
+      "oauth-readiness",
+      "audit-93-119-58"
+    ]
+  },
+  "codex": {
+    "checkout": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source",
+    "branch": "cora/founder-work",
+    "areas": [
+      "file-library-ui",
+      "saved-assets",
+      "yubi-editor-integration",
+      "final-regression",
+      "production-github-drive"
+    ],
+    "automationId": "cora",
+    "requestedIntervalMinutes": 15
+  },
+  "exchange": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/Claude_병렬개발_2026-10-12",
+  "prompt": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/work/cora-source/Cora/docs/Cora_팀협업/Claude_병렬개발_2026-10-12/00_클로드_실행프롬프트.md",
+  "status": "prepared",
+  "claudeLaunched": false
+}
