@@ -6555,21 +6555,22 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S108",
-    "codeCommit": "0758176413e797abc693dddf70c79218c00aea9e",
-    "report": "143_진단보고서버전_S108_화면수치·저장입력·브랜드변경_체크포인트_2026-10-13.md",
-    "recordedAt": "2026-10-13T05:06:26+09:00",
+    "stage": "S109",
+    "codeCommit": "a0f55b6206a83d5a1e549d0a4dd502fee1fca857",
+    "report": "144_기본영역겹침_S109_사진상자·본문글자·현재검사_체크포인트_2026-10-13.md",
+    "recordedAt": "2026-10-13T05:20:15+09:00",
     "productionUpdated": false,
     "zipUpdated": false,
     "verification": {
-      "stage": "S108",
-      "codeCommit": "0758176413e797abc693dddf70c79218c00aea9e",
+      "stage": "S109",
+      "codeCommit": "a0f55b6206a83d5a1e549d0a4dd502fee1fca857",
       "tests": {
-        "new": 6,
-        "related": 34,
-        "passed": 34,
+        "new": 5,
+        "related": 42,
+        "passed": 42,
         "failed": 0,
         "sequentialTypeBuildPostType": "passed",
+        "goldenSVG217Same": true,
         "fullSuiteRerun": false,
         "previousS107Full": {
           "total": 1343,
@@ -6577,71 +6578,67 @@
           "existingSkipped": 1
         }
       },
-      "HTTP": {
-        "requests": 20,
-        "logins": 3,
-        "HTMLJSONSavedNumbersSame": true,
-        "v1": {
-          "followers": 1000,
-          "engagement": 1.5,
-          "views": 0,
-          "posts": 3,
-          "measured": 2
-        },
-        "v2": {
-          "followers": 2000,
-          "engagement": 0.75
-        },
-        "oldVersionBoth409": true,
-        "queryInvalid400": true,
-        "other404": true,
-        "actor409": true,
-        "revoked404": true,
-        "noLogin401": true,
-        "beforeAfterReportStateSame": true,
-        "HTMLBytes": 7741,
-        "JSONBytes": 10219,
-        "HTMLSHA256": "0085aab2766fc6efff3ec39edf2dbefff3160e366071e4597ff568233ce456d1",
-        "JSONSHA256": "cacab4445fc6ce21dedb6f4901454fb373a5e73d345f2720b55036586b50267e",
-        "explicitSyntheticProfileEdit": 1,
-        "explicitSyntheticGrantRemoval": 1,
-        "legacyLatestContractPreserved": true,
-        "AI": 0,
-        "FFmpeg": 0,
-        "OSBytesVerified": false
-      },
+      "newHTTPChecks": 0,
       "browser": {
-        "successfulScenarioGroups": 5,
+        "successfulScenarioGroups": 8,
         "syntheticLogin": 1,
         "ownTabs": [
-          52,
-          53
+          54,
+          55
         ],
+        "finalVerifiedTab": 55,
+        "measurements": 4,
         "scenarios": [
-          "saved v1 HTML/JSON href pair on screen",
-          "carousel filter screen and report link agree",
-          "observed HTML href opened: v1 carousel 1000/1.5/0/3/2",
-          "explicit saved reload after synthetic edit: v2/current href, format resets to whole",
-          "observed v2 HTML href opened: 2000/2.15/0/4/3"
+          "photo rectangle1/base text0 at y450",
+          "base photo0/text1 at y180",
+          "edit clears old result; undo returns y450/result0",
+          "y950 gives no base overlap",
+          "explicit UI save v2",
+          "reload and reselect preserves y950/current no-overlap result",
+          "card change clears result and temporary measurement DOM0",
+          "logout visibly removes current actor and shows account form; tab55 closes"
         ],
-        "PNG": 2,
-        "consoleWarnErrorBeforeClose": 0,
+        "PNG": 3,
+        "consoleWarnErrorFinalTab": 0,
+        "logoutConfirmed": true,
         "ownTabsCloseToolSucceeded": true,
-        "logoutConfirmed": false,
-        "staleReloadErrorConfirmed": false,
-        "boundary": "stale report reload left previously delivered v1 DOM; no repeat or successful stale-error claim. Logout click succeeded but wrong-heading assertion did not confirm state; tabs52/53 close calls succeeded.",
+        "historicalInvalidFixtureTab54Error": 1,
         "OSBytesVerified": false,
         "forcedBrowserRace": false,
         "newActorCookieRace": false,
         "operatingUserTabsTouched": false,
-        "old42_44_48_50_51Untouched": true
+        "old42_44_48_50_51Untouched": true,
+        "brandChangeTestedThisStage": false
+      },
+      "savedDraft": {
+        "syntheticOnly": true,
+        "revisionVersions": [
+          1,
+          2
+        ],
+        "savedLayerY": 950,
+        "draftPreservedExceptPositionAndExistingEditorDefaults": true,
+        "existingEditorZNormalization": [
+          70,
+          1,
+          1,
+          0
+        ],
+        "comparisonNormalizesHistoricalInvalidFixtureAlign": true,
+        "existingEditorDefaults": {
+          "workStatus": "draft",
+          "reviewNotes": ""
+        },
+        "newHTTPChecks": 0,
+        "explicitUISave": 1,
+        "diagnosticDBPersistence": false
       },
       "sourceOriginal": {
-        "files": 783,
+        "files": 784,
         "workingIsolatedBytesSame": true,
         "originalTables": 26,
         "schemaEntries": 66,
-        "originalBeforeAfterS107Same": true
+        "originalBeforeAfterS108Same": true
       },
       "productionUpdated": false,
       "ZIPUpdated": false,
@@ -6812,7 +6809,7 @@
       "final93_119_58AuditComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T05:06:26+09:00",
+  "checkpointRecordedAt": "2026-10-13T05:20:15+09:00",
   "checkpointDriveEvidence": {
     "files": 15,
     "byteComparison": "passed",
@@ -6827,5 +6824,5 @@
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "143_진단보고서버전_S108_화면수치·저장입력·브랜드변경_체크포인트_2026-10-13.md"
+  "checkpointReport": "144_기본영역겹침_S109_사진상자·본문글자·현재검사_체크포인트_2026-10-13.md"
 }
