@@ -6555,134 +6555,55 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S112",
-    "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
-    "report": "147_비율사본_S112_원문·회전·잠금·새저장주소_체크포인트_2026-10-13.md",
-    "recordedAt": "2026-10-13T06:12:42+09:00",
-    "productionUpdated": false,
-    "zipUpdated": false,
+    "stage": "S113",
+    "recordedAt": "2026-10-13T06:48:27+09:00",
+    "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
+    "report": "148_저장PNG현재로그인_S113_변환전확인·늦은응답·원본보존_체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S112",
-      "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
+      "stage": "S113",
+      "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
       "tests": {
-        "new": 7,
-        "initialRelated": 31,
-        "finalRelated": 36,
-        "passed": 36,
-        "failed": 0,
-        "fullSuiteRepeated": false,
-        "previousFullEvidence": "S111:1363 total/1362 pass/1 existing skip",
+        "new": 2,
+        "finalRelated": 44,
+        "pass": 44,
+        "fail": 0,
+        "beforeFixCorrectedReproductionFailures": 2,
+        "initialNewFixtureError": "incorrect request sequence; corrected URL dispatch reproduced both defects",
+        "initialRelatedFailures": 2,
+        "initialRelatedFailureReason": "existing browser-image mocks returned source for new session lookup; adjusted to actual session contract",
         "sequentialFinalTypeBuildPostType": "passed",
-        "goldenCases": 217,
-        "initialNewFixtureFailure": 1
-      },
-      "HTTP": {
-        "HTTP": 4,
-        "login": 1,
-        "unauthSource": 401,
-        "authenticatedSource": 200,
-        "list": 200,
-        "firstCopy": 200,
-        "sourceFullProjectExactBeforeAfter": true,
-        "copyFieldProof": "read-only synthetic SQLite both copies",
-        "initialProofError": "layer index1 assumed text; actual index0; no additional HTTP/export/render",
-        "logoutThisHTTPAccountVerified": false,
-        "copies": [
-          {
-            "id": "e601e0de-bb0b-4e23-a401-df933f839a2d",
-            "ratio": "1:1",
-            "cards": 2,
-            "fontSize": 31.5,
-            "sourceUnchanged": true,
-            "mediaAndScenesExact": true,
-            "captionExact": true
-          },
-          {
-            "id": "936b2d41-beb0-4b2c-870d-9e6f2b368392",
-            "ratio": "4:5",
-            "cards": 2,
-            "fontSize": 39.375,
-            "sourceUnchanged": true,
-            "mediaAndScenesExact": true,
-            "captionExact": true
-          }
-        ],
-        "renderExportRetentionAI": 0
-      },
-      "browser": {
-        "syntheticLogin": 1,
-        "ownTab": 58,
-        "copiesOpened": 2,
-        "explicitNewProjectSaves": 2,
-        "actualTextMeasurements": 2,
-        "reloads": 2,
-        "sameRatioDisabled": true,
-        "lockedOutOfCanvasRefused": true,
-        "undoLock": true,
-        "dirtyCaptionCopied": true,
-        "firstCopySavedButOriginalURLBugReproduced": true,
-        "final4x5SaveURLAndReloadCopyIdentityVerified": true,
-        "secondCardOriginalWordsAnd4Seconds": true,
-        "PNG": 3,
-        "consoleWarnErrorBeforeAfterLogout": 0,
-        "logoutAccountScreenConfirmed": true,
-        "ownTabCloseSucceeded": true,
-        "oldTabsUntouched": true,
-        "forcedBrowserRace": false,
-        "OSBytesVerified": false,
-        "measurements": [
-          {
-            "ratio": "1:1",
-            "fontSize": 31.5,
-            "actualSVG": {
-              "width": 144.0,
-              "height": 76.0
-            },
-            "box": {
-              "width": 337.5,
-              "height": 101.25
-            }
-          },
-          {
-            "ratio": "4:5",
-            "fontSize": 39.375,
-            "actualSVG": {
-              "width": 180.3,
-              "height": 95.2
-            },
-            "box": {
-              "width": 421.875,
-              "height": 126.5625
-            }
-          }
-        ],
-        "wholePixelQuality": false
+        "fullSuiteRepeated": false,
+        "previousFullSuite": "S111 1363 total/1362 pass/1 existing skip",
+        "goldenRepeated": false,
+        "existingServerPNGRasterRegressionRuns": 2
       },
       "sourceOriginal": {
-        "sourceFiles": 787,
-        "GitWorkingSourceIsolatedBytesSame": true,
-        "tables": 26,
+        "stage": "S113",
+        "appFiles": 787,
+        "GitIsolatedBytesSame": true,
+        "originalTables": 26,
         "schema": 66,
-        "S111BeforeAfterSame": true,
+        "S112BaselineSame": true,
         "productionUpdated": false,
         "ZIPUpdated": false,
-        "sourceProjectExactBeforeAfter": true
+        "initialByteScriptError": "git quoted Unicode filenames; corrected with NUL-delimited paths"
       },
+      "HTTP": 0,
+      "browser": 0,
+      "actualLLM": 0,
+      "FFmpeg": 0,
+      "UIChanged": false,
       "productionUpdated": false,
       "ZIPUpdated": false,
-      "currentOperatingStage": "S111",
-      "currentOperatingCode": "addb541",
-      "currentOperatingSession": 59104,
-      "currentOperatingAppFiles": 784,
-      "currentInstallerEntries": 795,
-      "GitIsolatedAppFiles": 787,
-      "actualLLM": 0,
-      "PNGConversion": 0,
-      "FFmpeg": 0,
-      "exportRetention": 0,
+      "operatingStage": "S111",
+      "operatingSession": 59104,
+      "installerEntries": 795,
+      "operatingAppFiles": 784,
       "final93_119_58AuditComplete": false,
       "MVPComplete": false
-    }
+    },
+    "productionUpdated": false,
+    "ZIPUpdated": false
   },
   "verification": {
     "stage": "S111",
@@ -6872,61 +6793,153 @@
   },
   "serverCodeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
   "previousDevelopmentCheckpoint": {
-    "stage": "S99-checkpoint",
-    "codeCommit": "f20642c887e365d8b6049d1a93f846238d37d0b2",
+    "stage": "S112",
+    "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
+    "report": "147_비율사본_S112_원문·회전·잠금·새저장주소_체크포인트_2026-10-13.md",
+    "recordedAt": "2026-10-13T06:12:42+09:00",
     "productionUpdated": false,
     "zipUpdated": false,
-    "report": "134_검토회수확인_S99_화면내확인·취소·응답불명_체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S99-checkpoint",
-      "codeCommit": "f20642c887e365d8b6049d1a93f846238d37d0b2",
-      "newTests": 0,
-      "related": 44,
-      "full": 1274,
-      "passed": 1273,
-      "failed": 0,
-      "existingSkipped": 1,
-      "sequentialTypeBuildPostBuildType": "passed",
-      "existingFullSuiteFFmpegRegressionSeparate": true,
-      "syntheticHTTP": 8,
-      "HTTPLogins": 2,
-      "explicitSyntheticAPICancellations": 1,
-      "syntheticUISuccess": false,
-      "operatingUpdated": false,
-      "operatingSession": 90870,
-      "operatingCode": "0f889e1",
+      "stage": "S112",
+      "codeCommit": "3653ac1b129384ac15d4e8dd52495e744e8c31e3",
+      "tests": {
+        "new": 7,
+        "initialRelated": 31,
+        "finalRelated": 36,
+        "passed": 36,
+        "failed": 0,
+        "fullSuiteRepeated": false,
+        "previousFullEvidence": "S111:1363 total/1362 pass/1 existing skip",
+        "sequentialFinalTypeBuildPostType": "passed",
+        "goldenCases": 217,
+        "initialNewFixtureFailure": 1
+      },
+      "HTTP": {
+        "HTTP": 4,
+        "login": 1,
+        "unauthSource": 401,
+        "authenticatedSource": 200,
+        "list": 200,
+        "firstCopy": 200,
+        "sourceFullProjectExactBeforeAfter": true,
+        "copyFieldProof": "read-only synthetic SQLite both copies",
+        "initialProofError": "layer index1 assumed text; actual index0; no additional HTTP/export/render",
+        "logoutThisHTTPAccountVerified": false,
+        "copies": [
+          {
+            "id": "e601e0de-bb0b-4e23-a401-df933f839a2d",
+            "ratio": "1:1",
+            "cards": 2,
+            "fontSize": 31.5,
+            "sourceUnchanged": true,
+            "mediaAndScenesExact": true,
+            "captionExact": true
+          },
+          {
+            "id": "936b2d41-beb0-4b2c-870d-9e6f2b368392",
+            "ratio": "4:5",
+            "cards": 2,
+            "fontSize": 39.375,
+            "sourceUnchanged": true,
+            "mediaAndScenesExact": true,
+            "captionExact": true
+          }
+        ],
+        "renderExportRetentionAI": 0
+      },
+      "browser": {
+        "syntheticLogin": 1,
+        "ownTab": 58,
+        "copiesOpened": 2,
+        "explicitNewProjectSaves": 2,
+        "actualTextMeasurements": 2,
+        "reloads": 2,
+        "sameRatioDisabled": true,
+        "lockedOutOfCanvasRefused": true,
+        "undoLock": true,
+        "dirtyCaptionCopied": true,
+        "firstCopySavedButOriginalURLBugReproduced": true,
+        "final4x5SaveURLAndReloadCopyIdentityVerified": true,
+        "secondCardOriginalWordsAnd4Seconds": true,
+        "PNG": 3,
+        "consoleWarnErrorBeforeAfterLogout": 0,
+        "logoutAccountScreenConfirmed": true,
+        "ownTabCloseSucceeded": true,
+        "oldTabsUntouched": true,
+        "forcedBrowserRace": false,
+        "OSBytesVerified": false,
+        "measurements": [
+          {
+            "ratio": "1:1",
+            "fontSize": 31.5,
+            "actualSVG": {
+              "width": 144.0,
+              "height": 76.0
+            },
+            "box": {
+              "width": 337.5,
+              "height": 101.25
+            }
+          },
+          {
+            "ratio": "4:5",
+            "fontSize": 39.375,
+            "actualSVG": {
+              "width": 180.3,
+              "height": 95.2
+            },
+            "box": {
+              "width": 421.875,
+              "height": 126.5625
+            }
+          }
+        ],
+        "wholePixelQuality": false
+      },
+      "sourceOriginal": {
+        "sourceFiles": 787,
+        "GitWorkingSourceIsolatedBytesSame": true,
+        "tables": 26,
+        "schema": 66,
+        "S111BeforeAfterSame": true,
+        "productionUpdated": false,
+        "ZIPUpdated": false,
+        "sourceProjectExactBeforeAfter": true
+      },
+      "productionUpdated": false,
       "ZIPUpdated": false,
-      "appSourceFiles": 757,
-      "originalTables": 26,
-      "schemaEntries": 66,
-      "originalUnchanged": true,
-      "newAIProviderCalls": 0,
-      "newRender": 0,
-      "newFFmpeg": 0,
-      "SNS": 0,
-      "publishing": 0,
-      "externalMessages": 0,
-      "screenChanged": true,
-      "screenshots": 0,
-      "final93_119_58AuditComplete": false
+      "currentOperatingStage": "S111",
+      "currentOperatingCode": "addb541",
+      "currentOperatingSession": 59104,
+      "currentOperatingAppFiles": 784,
+      "currentInstallerEntries": 795,
+      "GitIsolatedAppFiles": 787,
+      "actualLLM": 0,
+      "PNGConversion": 0,
+      "FFmpeg": 0,
+      "exportRetention": 0,
+      "final93_119_58AuditComplete": false,
+      "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T06:12:42+09:00",
+  "checkpointRecordedAt": "2026-10-13T06:48:27+09:00",
   "checkpointDriveEvidence": {
-    "files": 9,
+    "files": 10,
     "byteComparison": "passed",
     "receiverCloudSyncVerified": false,
-    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S112_비율사본_2026-10-13"
+    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S113_저장PNG현재로그인_2026-10-13"
   },
   "checkpointDocumentShare": {
-    "primaryDocuments": 8,
+    "primaryDocuments": 6,
     "commonRootAliasCompared": true,
     "byteComparison": "passed",
     "ZIPUpdated": false,
-    "receiverCloudSyncVerified": false
+    "receiverCloudSyncVerified": false,
+    "rootInstructionHistoryPreserved": true,
+    "initialMirrorPathError": "Extra Cora prefix corrected; only exact newly-created duplicates removed"
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "147_비율사본_S112_원문·회전·잠금·새저장주소_체크포인트_2026-10-13.md",
+  "checkpointReport": "148_저장PNG현재로그인_S113_변환전확인·늦은응답·원본보존_체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
