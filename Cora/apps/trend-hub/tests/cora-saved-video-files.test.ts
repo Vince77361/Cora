@@ -8,7 +8,7 @@ import {CoraStore} from '../lib/cora/store';
 import {outline,ideasFor,sampleBrief} from '../lib/cora/model';
 import {productionVideoSource} from '../lib/cora/production-export';
 import {renderSavedVideo} from '../lib/cora/production-video';
-import {retainSavedVideoFile,savedVideoFiles,deleteSavedVideoFile,savedVideoFileReuse,savedVideoFileDeletionStatus} from '../lib/cora/saved-video-files';
+import {retainSavedVideoFile,savedVideoFiles,deleteSavedVideoFile,savedVideoFileReuse,savedVideoFileDeletionStatus,classifySavedVideoFile} from '../lib/cora/saved-video-files';
 import {zip} from '../lib/cora/export';
 import {AccountService} from '../lib/cora/account';
 import {releaseDenial} from '../lib/cora/release';
@@ -127,3 +127,68 @@ test('positive deletion status is scoped and hash-bound; absent modules/denials 
  const status=read(f.owner.id,out.receipt.id,out.receipt.sha256);assert.equal(status.deleted,true);assert.equal(status.deletedAt,deleted.deletedAt);assert.equal(status.deletedBy,f.owner.id);assert.equal('bytes' in status,false);assert.equal(f.inspect.snapshot(),after);assert.equal(JSON.stringify(f.inspect.rows()),afterRows);assert.equal(f.calls(),1);
  f.s.delete(f.owner.id,f.p.id,2);assert.throws(()=>read(f.owner.id,out.receipt.id,out.receipt.sha256),/NOT_FOUND/);
  }finally{f.s.close();}});
+
+function readOrganization(out:ReturnType<typeof savedVideoFiles>){assert.ok(out.receipt&&'organization' in out.receipt);return out.receipt.organization;}
+function classification(f:ReturnType<typeof fixture>,r:{id:string;sha256:string},actor=f.owner.id,expectedVersion=0,organization={folder:'캠페인',tags:['검토']}){return {...deletion(f,r,actor),action:'classify-stored-file',expectedVersion,organization};}
+test('file classification defaults and explicit empty no-op do not create schema; invalid writes preserve receipts',async()=>{const f=fixture();try{
+ const empty=savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:''});assert.equal(empty.total,0);
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=classification(f,out.receipt),schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());
+ const meta=savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id,{metadata:true});assert.deepEqual(readOrganization(meta),{version:0,folder:'',tags:[],updatedAt:null,updatedBy:null});
+ assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:'없음'}).total,0);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{tag:'검토'}).total,0);
+ const noop=classifySavedVideoFile(f.s,f.owner.id,{...b,organization:{folder:'',tags:[]}},()=>f.owner.id);assert.equal(noop.changed,false);
+ for(const patch of [{confirm:false},{actorId:f.other.id},{expectedVersion:-1},{expectedVersion:0.5},{expectedVersion:1},{sha256:'0'.repeat(64)},{organization:{folder:'x',tags:['']}},{organization:{folder:'x'.repeat(81),tags:[]}},{organization:{folder:'x',tags:Array(9).fill('a')}},{organization:{folder:'x',tags:['a\nb']}},{organization:{folder:'x',tags:[],extra:true}},{version:1}])assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,{...b,...patch},()=>f.owner.id));
+ assert.throws(()=>savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{tag:''}));assert.throws(()=>savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id,{folder:''}));
+ assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);assert.equal(f.calls(),1);
+ assert.equal(releaseDenial('/api/cora/production-files','POST',b,'focused'),null);
+ }finally{f.s.close();}});
+test('classification CAS is separate from immutable file bytes, stored/current project versions and revisions',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),rows=JSON.stringify(f.inspect.rows()),revs=f.inspect.db.prepare('SELECT * FROM revisions').all(),p=f.s.get(f.owner.id,f.p.id),b=classification(f,out.receipt);
+ const first=classifySavedVideoFile(f.s,f.owner.id,{...b,organization:{folder:'  가  ',tags:[' 검토 ','검토','완료']}},()=>f.owner.id);assert.equal(first.organization.folder,'가');assert.deepEqual(first.organization.tags,['검토','완료']);assert.equal(first.organization.version,1);
+ assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id),/CONFLICT/);
+ const same=classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1,organization:{folder:'가',tags:['검토','완료']}},()=>f.owner.id);assert.equal(same.changed,false);assert.deepEqual(same.organization,first.organization);
+ f.s.save(f.owner.id,{...f.draft,caption:'new edit'},f.p.id,1);
+ const cleared=classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1,organization:{folder:'',tags:[]}},()=>f.owner.id);assert.equal(cleared.organization.version,2);
+ const meta=savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true});assert.equal(meta.receipt!.projectVersion,1);assert.equal(meta.receipt!.currentProjectVersion,2);assert.equal(readOrganization(meta).version,2);
+ assert.equal(JSON.stringify(f.inspect.rows()),rows);assert.deepEqual(new Uint8Array(savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id).bytes!),f.bytes);assert.deepEqual(f.inspect.db.prepare('SELECT * FROM revisions').all().slice(0,revs.length),revs);assert.equal(p!.version,1);assert.equal(f.calls(),1);
+ }finally{f.s.close();}});
+test('only current creator or owner classifies; changed session, grants, deletion and project movement block mutation',async()=>{const f=fixture();try{
+ const own=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=classification(f,own.receipt),schema=f.inspect.snapshot();
+ assert.throws(()=>classifySavedVideoFile(f.s,f.editor.id,classification(f,own.receipt,f.editor.id),()=>f.editor.id),/NOT_FOUND/);assert.throws(()=>classifySavedVideoFile(f.s,f.other.id,classification(f,own.receipt,f.other.id),()=>f.other.id),/NOT_FOUND/);assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,b,()=>f.other.id),/SESSION_CHANGED/);assert.equal(f.inspect.snapshot(),schema);
+ const created=await retainSavedVideoFile(f.s,f.editor.id,{...f.b,actorId:f.editor.id,requestId:randomUUID()},()=>f.editor.id,f.render);classifySavedVideoFile(f.s,f.editor.id,classification(f,created.receipt,f.editor.id),()=>f.editor.id);
+ f.s.team.remove(f.owner.id,f.grant.id,f.grant.version);assert.throws(()=>classifySavedVideoFile(f.s,f.editor.id,classification(f,created.receipt,f.editor.id,1),()=>f.editor.id),/NOT_FOUND/);
+ classifySavedVideoFile(f.s,f.owner.id,classification(f,created.receipt,f.owner.id,1,{folder:'소유자',tags:[]}),()=>f.owner.id);
+ deleteSavedVideoFile(f.s,f.owner.id,deletion(f,created.receipt),()=>f.owner.id);assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,classification(f,created.receipt,f.owner.id,2),()=>f.owner.id),/NOT_FOUND/);
+ const other=f.s.clients.save(f.owner.id,{...f.c,name:'이동'});f.s.save(f.owner.id,{...f.draft,clientId:other.id},f.p.id,1);assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id),/NOT_FOUND/);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:'소유자'}).total,0);
+ }finally{f.s.close();}});
+test('folder/tag filters precede latest30 and total, use exact bound values, preserve unclassified defaults',async()=>{const f=fixture();try{
+ const ids=[] as string[];for(let i=0;i<33;i++){const r=await retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:randomUUID()},()=>f.owner.id,f.render);ids.push(r.receipt.id);if(i<31)classifySavedVideoFile(f.s,f.owner.id,classification(f,r.receipt,f.owner.id,0,{folder:"교육' OR 1=1 --",tags:['a','가']}),()=>f.owner.id);}
+ const all=savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:"교육' OR 1=1 --",tag:'가'});assert.equal(all.total,31);assert.equal(all.items!.length,30);assert.ok(all.items!.every(r=>ids.slice(0,31).includes(r.id)));
+ assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:''}).total,2);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{tag:'aa'}).total,0);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{folder:'wrong',tag:'가'}).total,0);
+ const schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());savedVideoFiles(f.s,f.editor.id,f.c.id,undefined,{tag:'가'});assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);
+ deleteSavedVideoFile(f.s,f.owner.id,deletion(f,{id:ids[0],sha256:all.items![0].sha256}),()=>f.owner.id);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,{tag:'가'}).total,30);
+ }finally{f.s.close();}});
+test('classification insert failure rolls back optional schema and marker; update failure preserves previous CAS',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=classification(f,out.receipt);
+ f.inspect.db.exec("CREATE TRIGGER fail_class_marker BEFORE INSERT ON cora_schema_steps WHEN NEW.id='saved-video-file-organizations-v1' BEGIN SELECT RAISE(ABORT,'classification-failure'); END");
+ const schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id),/classification-failure/);assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);
+ f.inspect.db.exec('DROP TRIGGER fail_class_marker');const one=classifySavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id);
+ f.inspect.db.exec("CREATE TRIGGER fail_class_update BEFORE UPDATE ON saved_video_file_organizations BEGIN SELECT RAISE(ABORT,'update-failure'); END");assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1,organization:{folder:'새 분류',tags:[]}},()=>f.owner.id),/update-failure/);assert.deepEqual(readOrganization(savedVideoFiles(f.s,f.owner.id,f.c.id,out.receipt.id,{metadata:true})),one.organization);
+ }finally{f.s.close();}});
+test('damaged classification fails scoped reads including filters and writes without repair',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=classification(f,out.receipt);classifySavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id);
+ for(const patch of [{tags:'invalid'},{tags:'{}'},{tags:'["a", "a"]'},{version:0},{folder:' x '},{user_id:f.other.id}]){
+ f.inspect.db.prepare('UPDATE saved_video_file_organizations SET version=1,folder=?,tags=?,user_id=? WHERE file_id=?').run('캠페인','["검토"]',f.owner.id,out.receipt.id);
+ const [key,value]=Object.entries(patch)[0];f.inspect.db.prepare(`UPDATE saved_video_file_organizations SET ${key}=? WHERE file_id=?`).run(value,out.receipt.id);
+ const before=JSON.stringify(f.inspect.db.prepare('SELECT * FROM saved_video_file_organizations').all());
+ for(const options of [{},{folder:'elsewhere'},{tag:'missing'},{folder:'',tag:'검토'}])assert.throws(()=>savedVideoFiles(f.s,f.owner.id,f.c.id,undefined,options),/FILE_CLASSIFICATION_CORRUPT/);
+ assert.throws(()=>classifySavedVideoFile(f.s,f.owner.id,{...b,expectedVersion:1},()=>f.owner.id),/FILE_CLASSIFICATION_CORRUPT/);assert.equal(JSON.stringify(f.inspect.db.prepare('SELECT * FROM saved_video_file_organizations').all()),before);
+ }
+ }finally{f.s.close();}});
+test('classification persists across restart; account JSON omits file bytes and owner deletion cleans classification',async()=>{
+ const dir=mkdtempSync(path.join(os.tmpdir(),'cora-classification-')),f=fixture(path.join(dir,'studio.sqlite'));let reopened:CoraStore|undefined;
+ try{const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render);const org=classifySavedVideoFile(f.s,f.owner.id,classification(f,out.receipt),()=>f.owner.id);f.s.close();reopened=new CoraStore(path.join(dir,'studio.sqlite'));
+ assert.deepEqual(readOrganization(savedVideoFiles(reopened,f.owner.id,f.c.id,out.receipt.id,{metadata:true})),org.organization);
+ const acc=reopened.module('account',db=>new AccountService(db)),exp=acc.export(f.owner.id);assert.equal(exp.tables.saved_video_file_organizations.length,1);assert.equal('bytes' in (exp.tables.saved_video_files[0] as object),false);
+ await acc.delete(f.owner.id);const db=reopened.module('inspect',db=>db);assert.equal((db.prepare('SELECT count(*) n FROM saved_video_file_organizations').get() as any).n,0);
+ }finally{reopened?.close();try{f.s.close();}catch{}rmSync(dir,{recursive:true,force:true});}
+});

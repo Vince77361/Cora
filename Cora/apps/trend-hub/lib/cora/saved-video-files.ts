@@ -3,6 +3,7 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {CoraStore} from './store';
 import {productionVideoSource,savedVideoSourceData} from './production-export';
 import {savedVideoInput,renderSavedVideo,assertSavedVideoCurrent} from './production-video';
+import {organizationLabel,validateOrganization} from './result-organization';
 
 type Source=ReturnType<typeof productionVideoSource>;
 type Output=Awaited<ReturnType<typeof renderSavedVideo>>;
@@ -29,6 +30,16 @@ class VideoFiles {
  deleted(file:string){return this.deletionsExist()?this.db.prepare('SELECT actor_id,deleted_at FROM saved_video_file_deletions WHERE file_id=?').get(file) as {actor_id:string;deleted_at:string}|undefined:undefined;}
  active(alias=''){return this.deletionsExist()?` AND NOT EXISTS(SELECT 1 FROM saved_video_file_deletions d WHERE d.file_id=${alias}id)`:'';}
  row(actor:string,request:string){return this.exists()?this.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE actor_id=? AND request_id=?').get(actor,request) as Row|undefined:undefined;}
+ organizationsExist(){return !!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saved_video_file_organizations'").get();}
+ organization(file:string){
+  const r=this.organizationsExist()?this.db.prepare('SELECT o.*,f.user_id file_owner FROM saved_video_file_organizations o JOIN saved_video_files f ON f.id=o.file_id WHERE o.file_id=?').get(file) as {version:number;folder:string;tags:string;updated_at:string;actor_id:string;user_id:string;file_owner:string}|undefined:undefined;
+  if(!r)return {version:0,folder:'',tags:[] as string[],updatedAt:null,updatedBy:null};
+  try{
+   const tags=JSON.parse(r.tags),valid=validateOrganization({folder:r.folder,tags});
+   if(!Number.isSafeInteger(r.version)||r.version<1||valid.folder!==r.folder||JSON.stringify(valid.tags)!==r.tags||!Number.isFinite(Date.parse(r.updated_at))||!r.actor_id||r.user_id!==r.file_owner)throw new Error();
+   return {...valid,version:r.version,updatedAt:r.updated_at,updatedBy:r.actor_id};
+  }catch{throw new Error('FILE_CLASSIFICATION_CORRUPT');}
+ }
 }
 const module=(s:CoraStore)=>s.module('saved-video-files',db=>new VideoFiles(db));
 /** Exact retries return the existing receipt without rendering or restoring a deleted/moved project. */
@@ -81,8 +92,10 @@ export async function retainSavedVideoFile(s:CoraStore,actor:string,b:Record<str
  return saveRenderedVideoFile(s,actor,source,out,String(requestId),currentActor);
 }
 /** Current permissions and project identity gate old files. Later edits do not rewrite the receipt or render again. */
-export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown}={}){
+export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId?:unknown,options:{metadata?:boolean;projectId?:unknown;folder?:unknown;tag?:unknown}={}){
  const client=id(clientId),file=fileId===undefined?undefined:id(fileId),project=options.projectId===undefined?undefined:id(options.projectId),files=module(s);
+ const folder=options.folder===undefined?undefined:organizationLabel(options.folder,80),tag=options.tag===undefined?undefined:organizationLabel(options.tag,32);
+ if(tag===''||(file&&(folder!==undefined||tag!==undefined)))throw new Error('INVALID_FILE_REQUEST');
  return s.withClientAccess(actor,client,owner=>{
   if(project){const p=s.get(owner,project);if(!p||p.clientId!==client)throw new Error('NOT_FOUND');}
   if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
@@ -92,14 +105,41 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
    const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
    if(!r)throw new Error('NOT_FOUND');
    if(project&&r.project_id!==project)throw new Error('NOT_FOUND');
-   if(options.metadata)return {receipt:receipt(r,r.current_version)};
+   if(options.metadata)return {receipt:{...receipt(r,r.current_version),organization:files.organization(r.id)}};
    if(!r.bytes||r.bytes.byteLength!==r.byte_length||sha(r.bytes)!==r.sha256)throw new Error('FILE_CORRUPT');
    return {receipt:receipt(r,r.current_version),bytes:r.bytes};
   }
-  const filter=where+(project?' AND f.project_id=?':''),args=project?[owner,client,project]:[owner,client];
+  let filter=where+(project?' AND f.project_id=?':'');const args:string[]=project?[owner,client,project]:[owner,client];
+  // Validate scoped classification before filtering: damaged tags must not silently disappear from results.
+  if(files.organizationsExist())for(const r of files.db.prepare('SELECT f.id FROM saved_video_files f JOIN projects p ON p.id=f.project_id JOIN saved_video_file_organizations o ON o.file_id=f.id WHERE '+filter).all(...args) as {id:string}[])files.organization(r.id);
+  if(folder!==undefined){if(files.organizationsExist()){filter+=" AND COALESCE((SELECT o.folder FROM saved_video_file_organizations o WHERE o.file_id=f.id),'')=?";args.push(folder);}else if(folder!=='')filter+=' AND 0';}
+  if(tag!==undefined){if(files.organizationsExist()){filter+=" AND EXISTS(SELECT 1 FROM saved_video_file_organizations o,json_each(CASE WHEN json_valid(o.tags) THEN o.tags ELSE '[]' END) t WHERE o.file_id=f.id AND t.value=?)";args.push(tag);}else filter+=' AND 0';}
   const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).get(...args) as {n:number}).n);
   const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(...args) as (Row&{current_version:number})[];
-  return {total,items:rows.map(r=>receipt(r,r.current_version))};
+  return {total,items:rows.map(r=>({...receipt(r,r.current_version),organization:files.organization(r.id)}))};
+ });
+}
+
+/** Human file classification is separate from immutable bytes, source, receipt and project revisions. */
+export function classifySavedVideoFile(s:CoraStore,actor:string,b:Record<string,unknown>,currentActor:()=>string|undefined){
+ if(Object.keys(b).some(k=>!['action','confirm','actorId','clientId','projectId','fileId','sha256','expectedVersion','organization'].includes(k))||b.action!=='classify-stored-file'||b.confirm!==true||b.actorId!==actor||typeof b.sha256!=='string'||!/^[a-f0-9]{64}$/.test(b.sha256)||!Number.isSafeInteger(b.expectedVersion)||Number(b.expectedVersion)<0)throw new Error('INVALID_FILE_REQUEST');
+ const client=id(b.clientId),project=id(b.projectId),file=id(b.fileId),value=validateOrganization(b.organization),files=module(s);
+ return s.withClientAccess(actor,client,owner=>{
+  if(currentActor()!==actor)throw new Error('SESSION_CHANGED');
+  const p=s.get(owner,project);if(!p||p.clientId!==client||!files.exists())throw new Error('NOT_FOUND');
+  const r=files.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE id=?').get(file) as Row|undefined;
+  if(!r||r.user_id!==owner||r.client_id!==client||r.project_id!==project||(actor!==owner&&actor!==r.actor_id)||files.deleted(file))throw new Error('NOT_FOUND');
+  if(r.sha256!==b.sha256)throw new Error('CONFLICT');
+  const prior=files.organization(file);if(prior.version!==b.expectedVersion)throw new Error('CONFLICT');
+  if(prior.folder===value.folder&&JSON.stringify(prior.tags)===JSON.stringify(value.tags))return {fileId:file,organization:prior,changed:false};
+  files.db.exec(`CREATE TABLE IF NOT EXISTS saved_video_file_organizations(
+   file_id TEXT PRIMARY KEY REFERENCES saved_video_files(id) ON DELETE CASCADE,
+   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_id TEXT NOT NULL REFERENCES users(id),
+   version INTEGER NOT NULL,folder TEXT NOT NULL,tags TEXT NOT NULL,updated_at TEXT NOT NULL);`);
+  const at=new Date().toISOString(),version=prior.version+1;
+  files.db.prepare('INSERT INTO saved_video_file_organizations(file_id,user_id,actor_id,version,folder,tags,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(file_id) DO UPDATE SET actor_id=excluded.actor_id,version=excluded.version,folder=excluded.folder,tags=excluded.tags,updated_at=excluded.updated_at').run(file,owner,actor,version,value.folder,JSON.stringify(value.tags),at);
+  files.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-video-file-organizations-v1',at);
+  return {fileId:file,organization:{...value,version,updatedAt:at,updatedBy:actor},changed:true};
  });
 }
 
