@@ -3,11 +3,13 @@ import sharp from 'sharp';
 import type {productionPngSource} from './production-export';
 import {zip} from './export';
 import {withUserLock} from './video/lock';
+import {assertRenderImages} from './render-image-integrity';
 type Source=ReturnType<typeof productionPngSource>;
 const enc=new TextEncoder(),sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 /** Server rasterization is distinct from the existing browser PNG download and can use different fonts. */
 export async function renderSavedPng(source:Source,actor:string){
  return withUserLock(actor,async()=>{
+  await assertRenderImages(source.cards);
   const entries:{name:string;bytes:Uint8Array}[]=[],cards:{name:string;svgSha256:string;width:number;height:number}[]=[];
   let total=0;
   for(const [i,svg] of source.cards.entries()){
@@ -26,4 +28,3 @@ export async function renderSavedPng(source:Source,actor:string){
   return {bytes,manifest,filename:`cora-${source.projectId}-v${source.projectVersion}-png.zip`};
  });
 }
-

@@ -8,6 +8,7 @@ import {renderVideo,videoPath} from './video';
 import {probe} from './video/ffmpeg';
 import {withUserLock} from './video/lock';
 import {zip} from './export';
+import {assertRenderImages} from './render-image-integrity';
 
 type Source=ReturnType<typeof productionVideoSource>;
 const enc=new TextEncoder(),sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
@@ -23,6 +24,7 @@ export function savedVideoInput(s:CoraStore,actor:string,b:Record<string,unknown
 }
 /** Sharp is declared directly; server fonts can differ from the browser. Geometry/bytes do not prove design quality. */
 export async function rasterSavedScenes(source:Source){
+ await assertRenderImages(source.scenes.map(scene=>scene.svg));
  const frames:string[]=[],files:{sceneId:string;svgSha256:string;pngSha256:string;pngBytes:number}[]=[];
  for(const scene of source.scenes){
   const svg=Buffer.from(scene.svg,'utf8');
