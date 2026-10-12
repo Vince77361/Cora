@@ -6161,16 +6161,16 @@
   },
   "checkpointRecordedAt": "2026-10-13T02:48:30+09:00",
   "checkpointDriveEvidence": {
-    "files": 10,
+    "files": 8,
     "byteComparison": "passed",
     "receiverCloudSyncVerified": false,
-    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S104_텍스트実測맞춤_2026-10-13"
+    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S105_저장카드PDF_2026-10-13"
   },
   "checkpointDocumentShare": {
     "primaryDocuments": 8,
     "commonRootAliasCompared": true,
     "byteComparison": "passed",
-    "ZIPUpdated": true,
+    "ZIPUpdated": false,
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
