@@ -25,6 +25,9 @@ class VideoFiles {
    UNIQUE(actor_id,request_id));`);
   this.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-video-files-v1',new Date().toISOString());
  }
+ deletionsExist(){return !!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saved_video_file_deletions'").get();}
+ deleted(file:string){return this.deletionsExist()?this.db.prepare('SELECT actor_id,deleted_at FROM saved_video_file_deletions WHERE file_id=?').get(file) as {actor_id:string;deleted_at:string}|undefined:undefined;}
+ active(alias=''){return this.deletionsExist()?` AND NOT EXISTS(SELECT 1 FROM saved_video_file_deletions d WHERE d.file_id=${alias}id)`:'';}
  row(actor:string,request:string){return this.exists()?this.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE actor_id=? AND request_id=?').get(actor,request) as Row|undefined:undefined;}
 }
 const module=(s:CoraStore)=>s.module('saved-video-files',db=>new VideoFiles(db));
@@ -36,6 +39,7 @@ export function savedVideoFileReuse(s:CoraStore,actor:string,b:Record<string,unk
   const p=s.get(owner,project);
   if(r.user_id!==owner||r.client_id!==client||r.project_id!==project||r.project_version!==b.version||r.snapshot_hash!==b.snapshotHash)throw new Error('CONFLICT');
   if(!p||p.clientId!==client)throw new Error('NOT_FOUND');
+  if(files.deleted(r.id))throw new Error('FILE_DELETED');
   return receipt(r,p.version);
  });
 }
@@ -50,6 +54,7 @@ export function saveRenderedVideoFile(s:CoraStore,actor:string,source:Source,out
   if(prior){
    if(prior.user_id!==owner||prior.client_id!==source.clientId||prior.project_id!==source.projectId||prior.project_version!==source.projectVersion||prior.snapshot_hash!==source.snapshotHash)throw new Error('CONFLICT');
    const p=s.get(owner,source.projectId);if(!p||p.clientId!==source.clientId)throw new Error('NOT_FOUND');
+   if(files.deleted(prior.id))throw new Error('FILE_DELETED');
    return {receipt:receipt(prior,p.version),reused:true};
   }
   // Do not nest withClientAccess: compare the same server source under this transaction.
@@ -57,7 +62,7 @@ export function saveRenderedVideoFile(s:CoraStore,actor:string,source:Source,out
   if(p.version!==source.projectVersion)throw new Error('CONFLICT');
   const current=savedVideoSourceData(p,source.clientId,source.projectId,source.projectVersion);
   if(current.snapshotHash!==source.snapshotHash)throw new Error('CONFLICT');
-  const used=files.exists()?files.db.prepare('SELECT count(*) n,COALESCE(sum(byte_length),0) bytes FROM saved_video_files WHERE user_id=?').get(owner) as {n:number;bytes:number}:{n:0,bytes:0};
+  const used=files.exists()?files.db.prepare('SELECT count(*) n,COALESCE(sum(byte_length),0) bytes FROM saved_video_files WHERE user_id=?'+files.active()).get(owner) as {n:number;bytes:number}:{n:0,bytes:0};
   if(used.n>=100||used.bytes+out.bytes.byteLength>200_000_000)throw new Error('FILE_STORAGE_LIMIT');
   files.ensure();
   const fileId=randomUUID(),created=new Date().toISOString();
@@ -81,7 +86,7 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
  return s.withClientAccess(actor,client,owner=>{
   if(project){const p=s.get(owner,project);if(!p||p.clientId!==client)throw new Error('NOT_FOUND');}
   if(!files.exists()){if(file)throw new Error('NOT_FOUND');return {total:0,items:[]};}
-  const where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id";
+  const where="f.user_id=? AND f.client_id=? AND p.user_id=f.user_id AND CASE WHEN json_valid(p.body) THEN json_extract(p.body,'$.clientId') END=f.client_id"+files.active('f.');
   if(file){
    const selected=options.metadata?columns.split(',').map(c=>'f.'+c).join(','):'f.*';
    const r=files.db.prepare('SELECT '+selected+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+where+' AND f.id=?').get(owner,client,file) as (Row&{current_version:number})|undefined;
@@ -95,5 +100,31 @@ export function savedVideoFiles(s:CoraStore,actor:string,clientId:unknown,fileId
   const total=Number((files.db.prepare('SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter).get(...args) as {n:number}).n);
   const rows=files.db.prepare('SELECT '+columns.split(',').map(c=>'f.'+c).join(',')+',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE '+filter+' ORDER BY f.created DESC,f.id DESC LIMIT 30').all(...args) as (Row&{current_version:number})[];
   return {total,items:rows.map(r=>receipt(r,r.current_version))};
+ });
+}
+
+/** Explicit deletion clears the live ZIP BLOB but retains the original request/receipt identity.
+ * Current client access, file creator or owner, hash and session are checked in the same transaction.
+ * Already downloaded copies and SQLite free pages/backups cannot be recalled or securely erased here.
+ */
+export function deleteSavedVideoFile(s:CoraStore,actor:string,b:Record<string,unknown>,currentActor:()=>string|undefined){
+ if(Object.keys(b).some(k=>!['action','confirm','actorId','clientId','projectId','fileId','sha256'].includes(k))||b.action!=='delete-stored-file'||b.confirm!==true||b.actorId!==actor||typeof b.sha256!=='string'||!/^[a-f0-9]{64}$/.test(b.sha256))throw new Error('INVALID_FILE_REQUEST');
+ const client=id(b.clientId),project=id(b.projectId),file=id(b.fileId),files=module(s);
+ return s.withClientAccess(actor,client,owner=>{
+  if(currentActor()!==actor)throw new Error('SESSION_CHANGED');
+  const p=s.get(owner,project);if(!p||p.clientId!==client||!files.exists())throw new Error('NOT_FOUND');
+  const r=files.db.prepare('SELECT '+columns+' FROM saved_video_files WHERE id=?').get(file) as Row|undefined;
+  if(!r||r.user_id!==owner||r.client_id!==client||r.project_id!==project||(actor!==owner&&actor!==r.actor_id))throw new Error('NOT_FOUND');
+  if(r.sha256!==b.sha256)throw new Error('CONFLICT');
+  const prior=files.deleted(file);if(prior)return {deleted:true as const,fileId:file,deletedAt:prior.deleted_at,deletedBy:prior.actor_id,reused:true};
+  files.db.exec(`CREATE TABLE IF NOT EXISTS saved_video_file_deletions(
+   file_id TEXT PRIMARY KEY REFERENCES saved_video_files(id) ON DELETE CASCADE,
+   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+   actor_id TEXT NOT NULL REFERENCES users(id),deleted_at TEXT NOT NULL);`);
+  const at=new Date().toISOString();
+  files.db.prepare('INSERT INTO saved_video_file_deletions(file_id,user_id,actor_id,deleted_at) VALUES(?,?,?,?)').run(file,owner,actor,at);
+  files.db.prepare('UPDATE saved_video_files SET bytes=zeroblob(0) WHERE id=?').run(file);
+  files.db.prepare('INSERT OR IGNORE INTO cora_schema_steps(id,applied_at) VALUES(?,?)').run('saved-video-file-deletions-v1',at);
+  return {deleted:true as const,fileId:file,deletedAt:at,deletedBy:actor,reused:false};
  });
 }

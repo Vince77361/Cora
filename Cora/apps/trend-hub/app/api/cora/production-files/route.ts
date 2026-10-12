@@ -3,14 +3,14 @@ import {json,user,sameOrigin} from '@/lib/cora/http';
 import {bigJson} from '@/lib/cora/video/http';
 import {BusyError} from '@/lib/cora/video/lock';
 import {store} from '@/lib/cora/store';
-import {retainSavedVideoFile,savedVideoFiles,savedVideoFileReuse} from '@/lib/cora/saved-video-files';
+import {retainSavedVideoFile,savedVideoFiles,savedVideoFileReuse,deleteSavedVideoFile} from '@/lib/cora/saved-video-files';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-function failure(e:unknown){const m=e instanceof Error?e.message:'';return json({error:m==='FILE_STORAGE_LIMIT'?'저장 영상 자료함 한도에 도달했습니다. 새 파일을 저장하지 않았습니다.':m==='FILE_CORRUPT'?'저장 파일의 바이트 검사가 실패했습니다. 다시 생성하지 않았습니다.':m==='NOT_FOUND'?'고객사 또는 저장 파일을 찾을 수 없습니다.':m==='CONFLICT'?'현재 저장 버전 또는 요청이 다릅니다. 새로 조회해 주세요.':'저장 영상 파일 요청에 실패했습니다. 자동으로 다시 실행하지 않습니다.'},e instanceof BusyError||['CONFLICT','SESSION_CHANGED','ACTOR_CHANGED'].includes(m)?409:m==='NOT_FOUND'?404:400);}
+function failure(e:unknown){const m=e instanceof Error?e.message:'';return json({error:m==='FILE_STORAGE_LIMIT'?'저장 영상 자료함 한도에 도달했습니다. 새 파일을 저장하지 않았습니다.':m==='FILE_DELETED'?'삭제한 보관 파일입니다. 같은 요청으로 다시 생성하지 않습니다.':m==='FILE_CORRUPT'?'저장 파일의 바이트 검사가 실패했습니다. 다시 생성하지 않았습니다.':m==='NOT_FOUND'?'고객사 또는 저장 파일을 찾을 수 없습니다.':m==='CONFLICT'?'현재 저장 버전 또는 요청이 다릅니다. 새로 조회해 주세요.':'저장 영상 파일 요청에 실패했습니다. 자동으로 다시 실행하지 않습니다.'},e instanceof BusyError||['CONFLICT','SESSION_CHANGED','ACTOR_CHANGED'].includes(m)?409:['NOT_FOUND','FILE_DELETED'].includes(m)?404:400);}
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
- try{return json(await retainSavedVideoFile(store(),u.id,await bigJson(req,32768),()=>user(req)?.id));}catch(e){return failure(e);}
+ try{const b=await bigJson(req,32768);return json(b.action==='delete-stored-file'?deleteSavedVideoFile(store(),u.id,b,()=>user(req)?.id):await retainSavedVideoFile(store(),u.id,b,()=>user(req)?.id));}catch(e){return failure(e);}
 }
 export async function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);

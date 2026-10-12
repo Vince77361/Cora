@@ -8,7 +8,7 @@ import {CoraStore} from '../lib/cora/store';
 import {outline,ideasFor,sampleBrief} from '../lib/cora/model';
 import {productionVideoSource} from '../lib/cora/production-export';
 import {renderSavedVideo} from '../lib/cora/production-video';
-import {retainSavedVideoFile,savedVideoFiles} from '../lib/cora/saved-video-files';
+import {retainSavedVideoFile,savedVideoFiles,deleteSavedVideoFile,savedVideoFileReuse} from '../lib/cora/saved-video-files';
 import {zip} from '../lib/cora/export';
 import {AccountService} from '../lib/cora/account';
 import {releaseDenial} from '../lib/cora/release';
@@ -56,3 +56,62 @@ test('project-scoped list and metadata remain read-only; metadata excludes bytes
  f.s.save(f.owner.id,{...f.draft,caption:'edited'},f.p.id,1);const row=savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true,projectId:f.p.id});assert.equal('bytes' in row,false);assert.equal(row.receipt!.projectVersion,1);assert.equal(row.receipt!.currentProjectVersion,2);
  f.s.team.remove(f.owner.id,f.grant.id,f.grant.version);assert.throws(()=>savedVideoFiles(f.s,f.editor.id,f.c.id,out.receipt.id,{metadata:true}),/NOT_FOUND/);
  }finally{f.s.close();}});
+
+function deletion(f:ReturnType<typeof fixture>,r:{id:string;sha256:string},actor=f.owner.id){return {action:'delete-stored-file',confirm:true,actorId:actor,clientId:f.c.id,projectId:f.p.id,fileId:r.id,sha256:r.sha256};}
+test('file deletion is explicit and invalid/absent requests neither migrate nor mutate old receipts',async()=>{const f=fixture();try{
+ const missing=deletion(f,{id:'absent',sha256:'0'.repeat(64)}),before=f.inspect.snapshot();assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,missing,()=>f.owner.id),/NOT_FOUND/);assert.equal(f.inspect.snapshot(),before);
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=deletion(f,out.receipt),schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());
+ for(const patch of [{confirm:false},{actorId:f.other.id},{fileId:''},{sha256:'invalid'},{sha256:'0'.repeat(64)},{bytes:[]},{projectId:'absent'},{clientId:'absent'}])assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,{...b,...patch},()=>f.owner.id));
+ assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.other.id),/SESSION_CHANGED/);assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);
+ assert.equal(releaseDenial('/api/cora/production-files','POST',b,'focused'),null);
+ }finally{f.s.close();}});
+test('creator or current owner may delete; another accepted editor and revoked creator cannot',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=deletion(f,out.receipt,f.editor.id),schema=f.inspect.snapshot();
+ assert.throws(()=>deleteSavedVideoFile(f.s,f.editor.id,b,()=>f.editor.id),/NOT_FOUND/);assert.equal(f.inspect.snapshot(),schema);
+ const edited=await retainSavedVideoFile(f.s,f.editor.id,{...f.b,actorId:f.editor.id,requestId:randomUUID()},()=>f.editor.id,f.render);
+ assert.equal(deleteSavedVideoFile(f.s,f.editor.id,deletion(f,edited.receipt,f.editor.id),()=>f.editor.id).deleted,true);
+ f.s.team.remove(f.owner.id,f.grant.id,f.grant.version);assert.throws(()=>deleteSavedVideoFile(f.s,f.editor.id,deletion(f,edited.receipt,f.editor.id),()=>f.editor.id),/NOT_FOUND/);
+ assert.equal(deleteSavedVideoFile(f.s,f.owner.id,deletion(f,out.receipt),()=>f.owner.id).deleted,true);
+ }finally{f.s.close();}});
+test('deletion atomically clears only selected BLOB and preserves original receipt/request/content/revision',async()=>{const f=fixture();try{
+ const one=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),two=await retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:randomUUID()},()=>f.owner.id,f.render);
+ const before=f.inspect.rows().find((r:any)=>r.id===one.receipt.id) as Record<string,unknown>,project=f.s.get(f.owner.id,f.p.id),revisions=f.inspect.db.prepare('SELECT * FROM revisions').all();
+ f.s.save(f.owner.id,{...f.draft,caption:'edited after stored'},f.p.id,1);const current=f.s.get(f.owner.id,f.p.id),newRevisions=f.inspect.db.prepare('SELECT * FROM revisions').all();
+ const b=deletion(f,one.receipt),out=deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id);assert.equal(out.reused,false);
+ const after=f.inspect.rows().find((r:any)=>r.id===one.receipt.id) as Record<string,unknown>;assert.deepEqual({...after,bytes:undefined},{...before,bytes:undefined});assert.equal((after.bytes as Uint8Array).byteLength,0);
+ assert.deepEqual(f.s.get(f.owner.id,f.p.id),current);assert.deepEqual(f.inspect.db.prepare('SELECT * FROM revisions').all(),newRevisions);assert.ok(project);assert.ok(revisions.length);
+ const again=deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id);assert.deepEqual({...again,reused:false},out);
+ assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id).total,1);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id).items![0].id,two.receipt.id);
+ for(const metadata of [false,true])assert.throws(()=>savedVideoFiles(f.s,f.owner.id,f.c.id,one.receipt.id,{metadata}),/NOT_FOUND/);
+ assert.throws(()=>savedVideoFileReuse(f.s,f.owner.id,f.b),/FILE_DELETED/);await assert.rejects(retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),/FILE_DELETED/);assert.equal(f.calls(),2);
+ assert.deepEqual(new Uint8Array(savedVideoFiles(f.s,f.owner.id,f.c.id,two.receipt.id).bytes!),f.bytes);
+ }finally{f.s.close();}});
+test('first deletion schema/marker and BLOB roll back together on a storage failure',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render);
+ f.inspect.db.exec("CREATE TRIGGER fail_clear BEFORE UPDATE OF bytes ON saved_video_files BEGIN SELECT RAISE(ABORT,'injected-delete-failure'); END");
+ const schema=f.inspect.snapshot(),rows=JSON.stringify(f.inspect.rows());assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,deletion(f,out.receipt),()=>f.owner.id),/injected-delete-failure/);
+ assert.equal(f.inspect.snapshot(),schema);assert.equal(JSON.stringify(f.inspect.rows()),rows);assert.equal(f.inspect.db.prepare("SELECT 1 FROM cora_schema_steps WHERE id='saved-video-file-deletions-v1'").get(),undefined);
+ f.inspect.db.exec('DROP TRIGGER fail_clear');assert.equal(deleteSavedVideoFile(f.s,f.owner.id,deletion(f,out.receipt),()=>f.owner.id).reused,false);
+ }finally{f.s.close();}});
+test('deleted bytes release active storage capacity while immutable request identity still blocks delayed persistence',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render);f.inspect.db.prepare('UPDATE saved_video_files SET byte_length=? WHERE id=?').run(200_000_000,out.receipt.id);
+ await assert.rejects(retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:randomUUID()},()=>f.owner.id,f.render),/FILE_STORAGE_LIMIT/);
+ deleteSavedVideoFile(f.s,f.owner.id,deletion(f,out.receipt),()=>f.owner.id);
+ const newFile=await retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:randomUUID()},()=>f.owner.id,f.render);assert.equal(newFile.reused,false);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id).total,1);
+ // A render that began before another process committed the same request must not resurrect its tombstone.
+ let calls=0;const render=async()=>{calls++;const stored=await retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:'race-request'},()=>f.owner.id,f.render);deleteSavedVideoFile(f.s,f.owner.id,deletion(f,stored.receipt),()=>f.owner.id);return f.render();};
+ await assert.rejects(retainSavedVideoFile(f.s,f.owner.id,{...f.b,requestId:'race-request'},()=>f.owner.id,render),/FILE_DELETED/);assert.equal(calls,1);assert.equal(savedVideoFiles(f.s,f.owner.id,f.c.id).total,1);
+ }finally{f.s.close();}});
+test('deletion is scoped to original client/project and does not erase moved or deleted project history',async()=>{const f=fixture();try{
+ const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render),b=deletion(f,out.receipt),other=f.s.clients.save(f.owner.id,{...f.c,name:'other'});
+ f.s.save(f.owner.id,{...f.draft,clientId:other.id},f.p.id,1);const schema=f.inspect.snapshot();assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id),/NOT_FOUND/);assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,{...b,clientId:other.id},()=>f.owner.id),/NOT_FOUND/);assert.equal(f.inspect.snapshot(),schema);
+ f.s.delete(f.owner.id,f.p.id,2);assert.throws(()=>deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id),/NOT_FOUND/);assert.equal(f.inspect.rows().length,1);assert.ok((f.inspect.rows()[0] as any).bytes.byteLength);
+ }finally{f.s.close();}});
+test('deleted files remain deleted after reopen; account export excludes bytes and owner deletion clears tombstones',async()=>{
+ const dir=mkdtempSync(path.join(os.tmpdir(),'cora-file-delete-')),file=path.join(dir,'studio.sqlite'),f=fixture(file);let reopened:CoraStore|undefined;
+ try{const out=await retainSavedVideoFile(f.s,f.owner.id,f.b,()=>f.owner.id,f.render);const b=deletion(f,out.receipt),gone=deleteSavedVideoFile(f.s,f.owner.id,b,()=>f.owner.id);f.s.close();reopened=new CoraStore(file);
+ assert.equal(savedVideoFiles(reopened,f.owner.id,f.c.id).total,0);assert.throws(()=>savedVideoFileReuse(reopened!,f.owner.id,f.b),/FILE_DELETED/);assert.equal(deleteSavedVideoFile(reopened,f.owner.id,b,()=>f.owner.id).deletedAt,gone.deletedAt);
+ const acc=reopened.module('account',db=>new AccountService(db)),exp=acc.export(f.owner.id);assert.equal(exp.tables.saved_video_file_deletions.length,1);assert.equal('bytes' in (exp.tables.saved_video_files[0] as object),false);
+ await acc.delete(f.owner.id);const db=reopened.module('delete-check',db=>db);assert.equal((db.prepare('SELECT count(*) n FROM saved_video_file_deletions').get() as any).n,0);assert.equal((db.prepare('SELECT count(*) n FROM saved_video_files').get() as any).n,0);
+ }finally{reopened?.close();try{f.s.close();}catch{}rmSync(dir,{recursive:true,force:true});}
+});
