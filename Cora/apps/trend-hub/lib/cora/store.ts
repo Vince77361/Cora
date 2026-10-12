@@ -233,17 +233,17 @@ export class CoraStore {
     if(row.owner_id!==userId&&snapshot.clientId&&!this.team.canReviewClient(userId,row.owner_id,snapshot.clientId))return null;
     return {...row,snapshot,effectiveStatus:row.status==='cancelled'?'cancelled':row.version!==row.current_version?'stale':row.status};
   }
-  decideReview(userId:string,id:string,status:string,comment:string){
+  decideReview(userId:string,id:string,status:string,comment:string,clientId?:string){
     if(!['approved','changes_requested'].includes(status)||typeof comment!=='string'||comment.length>3000)throw new Error('검토 결과 형식을 확인해 주세요.');
     if(status==='changes_requested'&&!comment.trim())throw new Error('수정할 내용을 적어 주세요.');
     this.db.exec('BEGIN IMMEDIATE');try{
-      const r=this.review(userId,id);if(!r||r.reviewer_id!==userId)throw new Error('NOT_FOUND');
+      const r=this.review(userId,id);if(!r||r.reviewer_id!==userId||(clientId!==undefined&&r.snapshot.clientId!==clientId))throw new Error('NOT_FOUND');
       if(r.status!=='pending'||r.effectiveStatus==='stale')throw new Error('CONFLICT');
       this.db.prepare('UPDATE reviews SET status=?,comment=?,decided=? WHERE id=?').run(status,comment.trim(),new Date().toISOString(),id);
       this.db.exec('COMMIT');return this.review(userId,id);
     }catch(e){this.db.exec('ROLLBACK');throw e;}
   }
-  cancelReview(userId:string,id:string){return this.db.prepare("UPDATE reviews SET status='cancelled' WHERE id=? AND owner_id=? AND status!='cancelled'").run(id,userId).changes>0;}
+  cancelReview(userId:string,id:string,clientId?:string){return this.db.prepare("UPDATE reviews SET status='cancelled' WHERE id=? AND owner_id=? AND status!='cancelled' AND (? IS NULL OR json_extract(snapshot,'$.clientId')=?)").run(id,userId,clientId??null,clientId??null).changes>0;}
   preparePublication(userId:string,reviewId:string,accountLabel:string,scheduledAt:string){
     if(typeof accountLabel!=='string'||!accountLabel.trim()||accountLabel.length>100||typeof scheduledAt!=='string')throw new Error('게시 대상과 시각을 확인해 주세요.');
     let when='';if(scheduledAt){if(!/(Z|[+-]\d{2}:\d{2})$/.test(scheduledAt)||!Number.isFinite(Date.parse(scheduledAt))||Date.parse(scheduledAt)<=Date.now())throw new Error('시간대가 있는 미래 시각이 필요합니다.');when=new Date(scheduledAt).toISOString();}
