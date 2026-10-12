@@ -44,8 +44,9 @@ export function LayerTextInspection({svg,layer,slide,scopeKey,disabled,renderSli
         <p>{r.boxOverflow?'글자 영역이 상자 경계를 넘습니다. 너비·높이·크기를 확인하세요.':'글자 영역은 상자 경계 안에 있습니다.'}</p>
         <p>{r.canvasOverflow?'회전한 글자 영역이 캔버스 경계를 넘습니다. 위치·회전을 확인하세요.':'회전한 글자 영역은 캔버스 경계 안에 있습니다.'}</p>
         <p>{r.overlapIds.length?`다른 요소 ${r.overlapIds.length}개의 영역과 겹칠 수 있습니다. 미리보기에서 사진·도형·문구를 확인하세요.`:'다른 추가 요소 영역과의 겹침은 없습니다.'}</p>
+        <p>{r.baseOverlapCounts.photo||r.baseOverlapCounts.text?`기본 사진 상자 ${r.baseOverlapCounts.photo}개 · 기본 글자 영역 ${r.baseOverlapCounts.text}개와 겹칠 수 있습니다. 미리보기에서 배치를 확인하세요.`:'기본 사진 상자·글자 영역과의 겹침은 없습니다.'}</p>
       </>}
     </div>}
-    <small>실측 맞춤은 원문을 유지하고 크기만 최소 8까지 줄입니다. 위치·회전·겹침은 바꾸지 않으며 저장해야 반영됩니다. 현재 브라우저 서체의 SVG 영역입니다. 겹침은 사각 영역 참고이며 사진 내용·본문·실제 가림·서버 서체·글리프 품질 검사는 아닙니다. 편집하면 다시 확인하세요.</small>
+    <small>실측 맞춤은 원문을 유지하고 크기만 최소 8까지 줄입니다. 위치·회전·겹침은 바꾸지 않으며 저장해야 반영됩니다. 현재 브라우저 서체의 SVG 영역입니다. 기본 글자도 영역을 측정하고 사진은 선언된 상자만 비교합니다. 겹침은 사각 영역 참고이며 사진 내용·실제 가림·서버 서체·글리프 품질 검사는 아닙니다. 편집하면 다시 확인하세요.</small>
   </div>;
 }
