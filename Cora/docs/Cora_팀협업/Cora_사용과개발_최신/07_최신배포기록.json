@@ -4284,12 +4284,28 @@
     "serverCodeCommit": "7702cdc420109c3ac261748242a07a4b0cc9538e"
   },
   "developmentCheckpoint": {
-    "stage": "S84",
-    "codeCommit": "f78bd30b813b81454644e00e98f827720f07bb64",
-    "status": "Unified retained-files integrated/deployed; raw assets/quality/final audit pending",
-    "productionUpdated": true,
-    "zipUpdated": true,
-    "report": "119_통합보관자료함_S84_종류·제목검색·현재범위_구현검수_2026-10-12.md"
+    "stage": "S85",
+    "codeCommit": "1406c0f1b7ac4ff9572bcc2773e9a3237cfb8e4e",
+    "status": "Saved embedded image API tested; UI/final browser checks pending; operating/package S84 unchanged",
+    "productionUpdated": false,
+    "zipUpdated": false,
+    "report": "120_저장사진_S85_바이트·숨긴로고·원본경계_체크포인트_2026-10-12.md",
+    "checks": {
+      "new": 5,
+      "related": 14,
+      "full": 1191,
+      "passed": 1190,
+      "existingSkipped": 1,
+      "failed": 0,
+      "typecheck": "passed",
+      "isolatedProductionBuild": "passed"
+    },
+    "syntheticHTTP": 19,
+    "screenshots": 0,
+    "operatingStage": "S84",
+    "productionSession": 98595,
+    "runtime": "/Users/boramlim/.local/state/cora/private-checks/s85-saved-image-assets-2026-10-12/runtime",
+    "appSourceFiles": 725
   },
   "verification": {
     "stage": "S84",
