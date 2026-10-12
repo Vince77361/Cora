@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Layer, LayerType, Slide } from '@/lib/cora/model';
 import { MAX_LAYERS } from '@/lib/cora/model';
 import { addLayer, duplicateLayer, moveLayer, orderedLayers, removeLayer, toggleHidden, toggleLocked, updateLayer, type LayerPatch } from '@/lib/cora/editor/layers';
+
+import {completeLayerImageUpload} from '@/lib/cora/editor/layer-image-upload';
 
 const KIND: Record<LayerType, string> = { text: '텍스트', image: '이미지', logo: '로고', shape: '도형' };
 const box = { display: 'grid', gap: 8, padding: 12, border: '1px solid #d9d6cb', borderRadius: 12, background: '#fff' } as const;
@@ -20,17 +22,24 @@ function readImage(file: File): Promise<string> {
 }
 
 /** Layer list and property editor for one card. Every change goes through onChange with a new Slide. */
-export function LayerPanel({ slide, onChange }: { slide: Slide; onChange: (s: Slide) => void }) {
-  const [selectedId, setSelectedId] = useState(''); const [error, setError] = useState(''); const [pending, setPending] = useState<'image' | 'logo' | ''>('');
+export function LayerPanel({ slide, onChange, scopeKey='', disabled=false }: { slide: Slide; onChange: (s: Slide) => void; scopeKey?:string; disabled?:boolean }) {
+  const [selectedId, setSelectedId] = useState(''); const [error, setError] = useState('');
+  const context=useRef({slide,scopeKey,disabled});
+  const uploadSequence=useRef(0);
+  if(context.current.slide!==slide||context.current.scopeKey!==scopeKey||context.current.disabled!==disabled)uploadSequence.current++;
+  context.current={slide,scopeKey,disabled};
+  useEffect(()=>()=>{uploadSequence.current++;},[]);
   const layers = orderedLayers(slide).slice().reverse(); // front layer first
   const selected = layers.find(l => l.id === selectedId) ?? null;
   const run = (fn: () => Slide) => { try { onChange(fn()); setError(''); } catch (e) { setError(e instanceof Error ? e.message : '요소를 바꾸지 못했습니다.'); } };
   const add = (type: LayerType) => run(() => { const next = addLayer(slide, type); setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); return next; });
-  async function pick(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]; const type = pending; e.target.value = ''; setPending('');
-    if (!file || !type) return;
-    try { const src = await readImage(file); const next = addLayer(slide, type, { src }); setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); onChange(next); setError(''); }
-    catch (err) { setError(err instanceof Error ? err.message : '사진을 추가하지 못했습니다.'); }
+  async function pick(e: ChangeEvent<HTMLInputElement>,type:'image'|'logo') {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file || disabled) return;
+    const sequence=++uploadSequence.current;
+    const isCurrent=()=>uploadSequence.current===sequence&&context.current.slide===slide&&context.current.scopeKey===scopeKey&&!context.current.disabled;
+    try { const next=await completeLayerImageUpload(slide,type,()=>readImage(file),isCurrent); if(!next)return; setSelectedId(next.layers!.find(l => !slide.layers?.some(o => o.id === l.id))!.id); onChange(next); setError(''); }
+    catch (err) { if(isCurrent())setError(err instanceof Error ? err.message : '사진을 추가하지 못했습니다.'); }
   }
   const patch = (id: string, p: LayerPatch) => run(() => updateLayer(slide, id, p));
   const numField = (l: Layer, k: 'x' | 'y' | 'w' | 'h' | 'rotation' | 'fontSize' | 'radius', label: string) => (
@@ -43,8 +52,8 @@ export function LayerPanel({ slide, onChange }: { slide: Slide; onChange: (s: Sl
       <div style={row} role="group" aria-label="요소 추가">
         <button type="button" style={btn} onClick={() => add('text')}>텍스트 추가</button>
         <button type="button" style={btn} onClick={() => add('shape')}>도형 추가</button>
-        <label style={btn}>이미지 추가<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="이미지 요소 사진 선택" hidden onClickCapture={() => setPending('image')} onChange={pick} /></label>
-        <label style={btn}>로고 추가<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="로고 요소 사진 선택" hidden onClickCapture={() => setPending('logo')} onChange={pick} /></label>
+        <label style={btn}>이미지 추가<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="이미지 요소 사진 선택" hidden disabled={disabled} onChange={e=>void pick(e,'image')} /></label>
+        <label style={btn}>로고 추가<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="로고 요소 사진 선택" hidden disabled={disabled} onChange={e=>void pick(e,'logo')} /></label>
       </div>
       {error && <p role="alert" style={{ margin: 0, color: '#a33' }}>{error}</p>}
       {!layers.length && <p style={{ margin: 0, color: '#53665c' }}>아직 추가한 요소가 없습니다. 위 버튼으로 텍스트, 이미지, 로고, 도형을 카드 위에 올릴 수 있습니다.</p>}
