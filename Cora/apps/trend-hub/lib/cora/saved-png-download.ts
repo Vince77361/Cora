@@ -29,7 +29,14 @@ export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,f
   if(r.headers.get('content-type')?.split(';')[0].trim()!=='application/json')throw new Error('저장 파일 응답이 아닙니다.');
   return data;
  }
+ async function session(){
+  const r=await fetcher('/api/cora/session',{cache:'no-store',signal});if(!valid())return false;
+  const auth=await r.json();if(!valid())return false;
+  if(!r.ok||auth.user?.id!==s.actorId)throw new Error('로그인 사용자가 바뀌었습니다. 파일을 전달하지 않았습니다.');return true;
+ }
  const data=await read('png-source');if(!valid())return false;const source=sourceOf(data,s);
+ // Recheck the browser actor before decoding photos, waiting for fonts or converting cards.
+ if(!await session()||!valid())return false;
  try{await assertBrowserRenderImages(source.cards);}catch(e){if(!valid())return false;throw e;}if(!valid())return false;
  await fontsReady();if(!valid())return false;
  const cards:Uint8Array[]=[],entries:{name:string;bytes:Uint8Array}[]=[];
@@ -46,7 +53,6 @@ export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,f
  // Rendering is asynchronous: recheck current rights, exact version and source after rasterization.
  const check=await read('png-check');if(!valid())return false;
  if(check?.format!=='cora-saved-png-check-v1'||check.clientId!==s.clientId||check.projectId!==s.projectId||check.projectVersion!==s.version||check.snapshotHash!==source.snapshotHash)throw new Error('저장 콘텐츠가 바뀌었습니다. 파일을 전달하지 않았습니다.');
- const session=await fetcher('/api/cora/session',{cache:'no-store',signal}),auth=await session.json();if(!valid())return false;
- if(!session.ok||auth.user?.id!==s.actorId)throw new Error('로그인 사용자가 바뀌었습니다. 파일을 전달하지 않았습니다.');
+ if(!await session()||!valid())return false;
  preview?.(cards);save(packed.buffer as ArrayBuffer,`cora-${s.projectId}-v${s.version}-png.zip`);return true;
 }
