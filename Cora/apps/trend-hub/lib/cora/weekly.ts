@@ -9,6 +9,23 @@ const text=(x:unknown,max:number,label:string,min=0)=>{if(typeof x!=='string'||x
 const ids=(x:unknown,min:number,max:number)=>{if(!Array.isArray(x)||x.length<min||x.length>max||x.some(v=>typeof v!=='string'||!v||v.length>80)||new Set(x).size!==x.length)throw new Error('선택한 자료를 확인해 주세요.');return x as string[];};
 export function sourceUrl(value:unknown){const v=text(value??'',1500,'출처 URL');if(!v)return '';const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||(u.port&&u.port!=='443'))throw new Error('출처는 자격정보 없는 HTTPS 주소여야 합니다.');return u.href;}
 export function sourceFingerprint(value:string){return createHash('sha256').update(value.normalize('NFKC').toLocaleLowerCase().replace(/\s+/gu,' ').trim()).digest('hex');}
+
+/** Comparison only: retain the recorded link and every unrecognised query/path/hash route. */
+function sourceComparisonUrl(value:string){
+ if(!value)return '';try{
+  const u=new URL(sourceUrl(value));
+  const tracking=new Set(['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','gclid','fbclid','msclkid']);
+  const query=u.search.slice(1).split('&').filter(part=>{try{return !tracking.has(decodeURIComponent(part.split('=')[0]));}catch{return true;}});
+  u.search=query.join('&');
+  // A document anchor is not sent to the source reader. Hash routes may identify other content.
+  try{if(!/[/?=!]/.test(decodeURIComponent(u.hash.slice(1))))u.hash='';}catch{/* Keep malformed hash evidence distinct. */}
+  return u.href;
+ }catch{return '';}
+}
+function sameSource(fingerprint:string,url:string,otherFingerprint:string,otherUrl:string){
+ if(fingerprint===otherFingerprint)return true;
+ const key=sourceComparisonUrl(url);return !!key&&key===sourceComparisonUrl(otherUrl);
+}
 const ANGLES=['소개와 핵심 안내','독자가 확인할 질문','실무에서 볼 체크 항목','조건을 비교하는 구성','다음 행동 안내'];
 /** Evidence-backed editorial directions, not fabricated trends or an LLM result. */
 export class WeeklyStore{
@@ -28,7 +45,7 @@ export class WeeklyStore{
  addSource(user:string,client:string,input:unknown,kind:WeeklySource['kind']='manual',truncated=false){
   this.own(user,client);if(!rec(input))throw new Error('자료를 확인해 주세요.');const body=text(input.text,20000,'원문',10),url=sourceUrl(input.url),publishedOn=text(input.publishedOn??'',10,'게시일');if(publishedOn&&!validDay(publishedOn))throw new Error('게시일을 확인해 주세요.');
   const old=this.sources(user,client);if(old.length>=100)throw new Error('고객사별 자료100개 한도입니다.');const fingerprint=sourceFingerprint(body),id=randomUUID(),collectedAt=new Date(this.now()).toISOString();
-  const source:WeeklySource={id,clientId:client,title:text(input.title||body.split('\n')[0].slice(0,80),200,'자료 이름',1),text:body,url,publishedOn,collectedAt,kind,truncated,fingerprint,duplicateIds:old.filter(x=>x.fingerprint===fingerprint||(url&&x.url===url)).map(x=>x.id)};
+  const source:WeeklySource={id,clientId:client,title:text(input.title||body.split('\n')[0].slice(0,80),200,'자료 이름',1),text:body,url,publishedOn,collectedAt,kind,truncated,fingerprint,duplicateIds:old.filter(x=>sameSource(fingerprint,url,x.fingerprint,x.url)).map(x=>x.id)};
   this.db.prepare('INSERT INTO weekly_sources VALUES(?,?,?,?,?)').run(id,user,client,JSON.stringify(source),collectedAt);return source;
  }
  candidate(user:string,client:string,id:string){const r=this.db.prepare('SELECT body FROM weekly_candidates WHERE user_id=? AND client_id=? AND id=?').get(user,client,id) as {body:string}|undefined;return r?JSON.parse(r.body) as MaterialCandidate:null;}
@@ -38,7 +55,7 @@ export class WeeklyStore{
   const old=(this.db.prepare('SELECT id,body FROM weekly_candidates WHERE user_id=? AND client_id=? ORDER BY rowid DESC LIMIT 250').all(user,client) as {id:string;body:string}[]).map(r=>({id:r.id,c:JSON.parse(r.body) as MaterialCandidate}));
   const count=(this.db.prepare('SELECT COUNT(*) n FROM weekly_batches WHERE user_id=? AND client_id=?').get(user,client) as {n:number}).n;if(count>=50)throw new Error('고객사별 후보 묶음50개 한도입니다.');
   const batchId=randomUUID(),createdAt=new Date(this.now()).toISOString();const out=ANGLES.map((angle,i)=>{const s=sources[i%sources.length],chars=Array.from(s.text),excerpt=chars.slice(0,1200).join('');const matches=rules.pillars.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>=2&&s.text.toLocaleLowerCase().includes(x.toLocaleLowerCase()));
-   return {id:randomUUID(),batchId,clientId:client,sourceId:s.id,title:`${s.title.slice(0,50)} · ${angle}`,angle,excerpt,excerptOnly:chars.length>1200||s.truncated,fitReason:`${matches.length?`고객사 주제 표현 일치: ${matches.join(', ').slice(0,200)}`:'주제 적합성은 직접 확인 필요'}. ${rules.goal?`고객사 목표: ${rules.goal}. `:''}${angle}로 같은 사실을 구성하는 편집 제안입니다.`,sourceUrl:s.url,sourceTitle:s.title,publishedOn:s.publishedOn,collectedAt:s.collectedAt,createdAt,freshness:freshness(s.publishedOn,this.now()),fingerprint:s.fingerprint,duplicateIds:old.filter(x=>x.c.fingerprint===s.fingerprint||(s.url&&x.c.sourceUrl===s.url)).map(x=>x.id),sameSourceInBatch:sources.length<5||sources.some(x=>x.id!==s.id&&x.fingerprint===s.fingerprint),brandVersion:rules.version} satisfies MaterialCandidate;});
+   return {id:randomUUID(),batchId,clientId:client,sourceId:s.id,title:`${s.title.slice(0,50)} · ${angle}`,angle,excerpt,excerptOnly:chars.length>1200||s.truncated,fitReason:`${matches.length?`고객사 주제 표현 일치: ${matches.join(', ').slice(0,200)}`:'주제 적합성은 직접 확인 필요'}. ${rules.goal?`고객사 목표: ${rules.goal}. `:''}${angle}로 같은 사실을 구성하는 편집 제안입니다.`,sourceUrl:s.url,sourceTitle:s.title,publishedOn:s.publishedOn,collectedAt:s.collectedAt,createdAt,freshness:freshness(s.publishedOn,this.now()),fingerprint:s.fingerprint,duplicateIds:old.filter(x=>sameSource(s.fingerprint,s.url,x.c.fingerprint,x.c.sourceUrl)).map(x=>x.id),sameSourceInBatch:sources.length<5||sources.some(x=>x.id!==s.id&&sameSource(s.fingerprint,s.url,x.fingerprint,x.url)),brandVersion:rules.version} satisfies MaterialCandidate;});
   this.db.prepare('INSERT INTO weekly_batches VALUES(?,?,?,?)').run(batchId,user,client,createdAt);for(const c of out)this.db.prepare('INSERT INTO weekly_candidates VALUES(?,?,?,?,?,?,?)').run(c.id,user,client,batchId,c.sourceId,JSON.stringify(c),createdAt);return out;
  }
  plan(user:string,client:string,id:string){const r=this.db.prepare('SELECT * FROM weekly_plans WHERE user_id=? AND client_id=? AND id=?').get(user,client,id) as {body:string;id:string;version:number;created:string;updated:string}|undefined;return r?{...JSON.parse(r.body),id:r.id,version:r.version,createdAt:r.created,updatedAt:r.updated} as WeekPlan:null;}
@@ -57,7 +74,7 @@ export class WeeklyStore{
   return this.write(user,client,{clientId:client,weekStart,goal,pool,selected},id,old?.version);
  }
  present(user:string,client:string,p:WeekPlan,eligible:(id:string)=>boolean):PresentedPlan{
-  const candidates=p.pool.map(id=>this.candidate(user,client,id)).filter((c):c is MaterialCandidate=>!!c);const others=this.plans(user,client).filter(x=>x.id!==p.id),overlapWarnings=p.selected.flatMap(slot=>{const c=this.candidate(user,client,slot.candidateId);return c&&others.some(o=>o.selected.some(s=>this.candidate(user,client,s.candidateId)?.fingerprint===c.fingerprint))?[`${c.title}: 다른 주간 계획에도 같은 원문이 있습니다. 같은 게시물인지 직접 확인하세요.`]:[];});
+  const candidates=p.pool.map(id=>this.candidate(user,client,id)).filter((c):c is MaterialCandidate=>!!c);const others=this.plans(user,client).filter(x=>x.id!==p.id),overlapWarnings=p.selected.flatMap(slot=>{const c=this.candidate(user,client,slot.candidateId);return c&&others.some(o=>o.selected.some(s=>{const other=this.candidate(user,client,s.candidateId);return !!other&&sameSource(c.fingerprint,c.sourceUrl,other.fingerprint,other.sourceUrl);}))?[`${c.title}: 다른 주간 계획에도 같은 원문이 있습니다. 같은 게시물인지 직접 확인하세요.`]:[];});
   const slots=p.selected.map(slot=>{const r=slot.projectId?this.db.prepare('SELECT body,version FROM projects WHERE user_id=? AND id=?').get(user,slot.projectId) as {body:string;version:number}|undefined:undefined;const d=r?JSON.parse(r.body) as Draft:undefined;const project=d&&d.clientId===client?{id:slot.projectId!,version:r!.version,title:d.idea,workStatus:d.workStatus??'draft'}:null;return{...slot,assigneeAvailable:!!slot.assigneeId&&eligible(slot.assigneeId),project,missingProject:!!slot.projectId&&!project};});
   return {...p,candidates,slots,prepared:slots.length===3&&slots.every(x=>x.reason&&x.deadline&&x.assigneeAvailable),overlapWarnings};
  }

@@ -93,3 +93,50 @@ test('plan link failure rolls back newly saved project and project revision toge
 test('weekly module is included in account export/deletion and repeated database restore migration',async()=>{
  const dir=mkdtempSync('/tmp/cora-weekly-backup-'),file=dir+'/studio.sqlite',f=setup(file);try{grant(f);const p=plan(f);const svc=f.s.module('account',db=>new AccountService(db));assert.equal(svc.export(f.ed.id).tables.weekly_sources,undefined);assert.equal(svc.export(f.owner.id).tables.weekly_candidates.length,5);backupDatabase(file,dir+'/backup');restoreDatabase(dir+'/backup',dir+'/restored');migrateDatabase(dir+'/restored/studio.sqlite');const restored=new CoraStore(dir+'/restored/studio.sqlite');try{assert.equal(weeklyState(restored,f.ed.id,f.a.id).current?.id,p.id);restored.module('check',db=>{assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);return true;});}finally{restored.close();}await svc.delete(f.ed.id);assert.equal(f.w.candidates(f.owner.id,f.a.id).length,5);await svc.delete(f.owner.id);assert.equal(f.w.sources(f.owner.id,f.a.id).length,0);assert.equal(f.w.plans(f.owner.id,f.a.id).length,0);}finally{f.s.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('tracking variants mark source duplicates without changing either original link or text',()=>{
+ const f=setup();try{
+  const first=f.w.addSource(f.owner.id,f.a.id,{text:'책을 안내하는 첫 원문입니다.',url:'https://Example.test/article?id=12&utm_source=newsletter#comments'});
+  const before=JSON.stringify(first),second=f.w.addSource(f.owner.id,f.a.id,{text:'같은 기사 추출문이 변경됐습니다.',url:'https://example.test/article?id=12&fbclid=click&utm_campaign=autumn'});
+  assert.deepEqual(second.duplicateIds,[first.id]);
+  assert.equal(first.url,'https://example.test/article?id=12&utm_source=newsletter#comments');
+  assert.equal(second.url,'https://example.test/article?id=12&fbclid=click&utm_campaign=autumn');
+  assert.equal(JSON.stringify(f.w.source(f.owner.id,f.a.id,first.id)),before);
+  assert.equal(f.w.source(f.owner.id,f.a.id,second.id)?.text,'같은 기사 추출문이 변경됐습니다.');
+ }finally{f.s.close();}
+});
+test('tracking comparison preserves meaningful query, path, host and hash routes and client boundaries',()=>{
+ const f=setup();try{
+  const first=f.w.addSource(f.owner.id,f.a.id,{text:'비교 기준의 기사 원문입니다.',url:'https://example.test/article?id=12&utm_source=a'});
+  const distinct=['https://example.test/article?id=13&utm_source=a','https://example.test/article?id=12&edition=2','https://other.test/article?id=12','https://example.test/Article?id=12','https://example.test/article/?id=12','https://example.test/article?id=12#/story/1','https://example.test/article?id=12#?story=1','https://example.test/article?id=12&utm_custom=meaningful'];
+  distinct.forEach((url,i)=>assert.deepEqual(f.w.addSource(f.owner.id,f.a.id,{text:`서로 다른 기사 내용 ${i}입니다.`,url}).duplicateIds,[]));
+  assert.deepEqual(f.w.addSource(f.owner.id,f.b.id,{text:'다른 고객사의 같은 주소입니다.',url:first.url}).duplicateIds,[]);
+  assert.deepEqual(f.w.addSource(f.other.id,f.foreign.id,{text:'다른 소유자의 같은 주소입니다.',url:first.url}).duplicateIds,[]);
+ }finally{f.s.close();}
+});
+test('candidate history and full five-source batch detect tracking variants without rewriting evidence',()=>{
+ const f=setup();try{
+  const a=f.w.addSource(f.owner.id,f.a.id,{text:'먼저 모은 원문이 있습니다.',url:'https://example.test/article?id=12&utm_source=a'});
+  const rules=f.s.clients.rules(f.owner.id,f.a.id),old=f.w.createCandidates(f.owner.id,f.a.id,[a.id],rules),before=old.map(c=>JSON.stringify(c));
+  const b=f.w.addSource(f.owner.id,f.a.id,{text:'두 번째 수집 본문은 다릅니다.',url:'https://example.test/article?id=12&gclid=click#top'});
+  const extra=[0,1,2].map(i=>f.w.addSource(f.owner.id,f.a.id,{text:`독립된 다른 자료 ${i} 원문입니다.`,url:`https://example.test/other${i}`}));
+  const current=f.w.createCandidates(f.owner.id,f.a.id,[a.id,b.id,...extra.map(x=>x.id)],rules);
+  assert.equal(current.length,5);
+  assert.equal(current[1].sameSourceInBatch,true);
+  assert.deepEqual(current[1].duplicateIds,old.map(c=>c.id).reverse());
+  assert.equal(current[1].sourceUrl,b.url);
+  assert.equal(current[2].sameSourceInBatch,false);
+  old.forEach((c,i)=>assert.equal(JSON.stringify(f.w.candidate(f.owner.id,f.a.id,c.id)),before[i]));
+ }finally{f.s.close();}
+});
+test('weekly overlap reads tracking identity from old immutable candidates with changed extraction text',()=>{
+ const f=setup();try{
+  const old=candidates(f,'먼저 수집한 주간 자료 원문입니다.','https://example.test/article?id=12&utm_medium=email');
+  const p=plan(f,old.map(c=>c.id)),before=JSON.stringify(f.w.plan(f.owner.id,f.a.id,p.id));
+  const next=candidates(f,'나중에 수집한 다른 추출 원문입니다.','https://example.test/article?id=12&msclkid=click#comments');
+  const later=f.w.savePlan(f.owner.id,f.a.id,{weekStart:'2026-10-12',goal:'다음 주 검토',pool:next.map(c=>c.id),selected:next.slice(0,3).map(c=>({candidateId:c.id,reason:'원문 대조',assigneeId:f.owner.id,deadline:'2026-10-14'}))},()=>true);
+  assert.equal(f.w.present(f.owner.id,f.a.id,later,()=>true).overlapWarnings.length,3);
+  assert.equal(JSON.stringify(f.w.plan(f.owner.id,f.a.id,p.id)),before);
+  assert.equal(f.s.list(f.owner.id).length,0);
+ }finally{f.s.close();}
+});
