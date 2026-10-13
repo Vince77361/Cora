@@ -6555,43 +6555,44 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S130",
-    "recordedAt": "2026-10-13T15:15:30.089032+09:00",
-    "codeCommit": "6deb4437c1dc236df5026e91216f365668c110c3",
-    "report": "169_제작채널_S130_복수선택·재확정·제작전달_개발체크포인트_2026-10-13.md",
+    "stage": "S131",
+    "recordedAt": "2026-10-13T15:38:35.071623+09:00",
+    "codeCommit": "9c0685096a6d6cd409881795bb6e0799fe42a4ac",
+    "report": "170_광고주장근거_S131_금액·후기인용·역사보존_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S130",
-      "codeCommit": "6deb4437c1dc236df5026e91216f365668c110c3",
-      "baseline": "60c1ad7/S129",
-      "newTests": 10,
+      "stage": "S131",
+      "codeCommit": "9c0685096a6d6cd409881795bb6e0799fe42a4ac",
+      "baseline": "9bc7795/S130",
+      "newTests": 9,
       "before": {
-        "newTests": 7,
-        "pass": 0,
-        "fail": 7,
-        "firstWrapper": "root checkout tsx absent; tests not started; separate"
+        "initial": {
+          "tests": 7,
+          "pass": 0,
+          "fail": 7,
+          "actualMissingRejections": 5,
+          "preGenerationFixtureFailures": 2
+        },
+        "corrected": {
+          "tests": 7,
+          "pass": 1,
+          "fail": 6
+        },
+        "fixtureCorrection": "facts minimum length; assertions and old tests retained; corrected before product patch"
       },
-      "additionalTestsAfter": 3,
+      "additionalTestsAfter": 2,
       "related": {
         "files": [
-          "tests/cora-production-channels.test.ts",
-          "tests/cora-strategy.test.ts",
-          "tests/cora-strategy-chat.test.ts",
-          "tests/cora-strategy-recovery.test.ts",
-          "tests/cora-strategy-next.test.ts",
-          "tests/cora-current-brief-sources.test.ts",
-          "tests/cora-campaign.test.ts",
-          "tests/cora-campaign-followup.test.ts",
-          "tests/cora-production-requests.test.ts",
-          "tests/cora-production-results.test.ts",
-          "tests/cora-production-claims.test.ts",
+          "tests/cora-ad-claim-evidence.test.ts",
           "tests/cora-ad-creative.test.ts",
           "tests/cora-ad-brief-request.test.ts",
           "tests/cora-ad-draft-reference.test.ts",
-          "tests/cora-preparation.test.ts",
-          "tests/cora-strategy-receipt.test.ts"
+          "tests/cora-production-channels.test.ts",
+          "tests/cora-brand-rules.test.ts",
+          "tests/cora-usage-settlement.test.ts",
+          "tests/cora-usage-failure-binding.test.ts"
         ],
-        "tests": 194,
-        "pass": 194,
+        "tests": 81,
+        "pass": 81,
         "fail": 0,
         "skip": 0
       },
@@ -6600,153 +6601,72 @@
         "buildExit": 0,
         "postTypeExit": 0
       },
-      "beforeUISequenceSeparate": true,
-      "dependencyRecovery": {
-        "initialTargetDisappeared": true,
-        "afterUIWrapper": "module missing; no tests started",
-        "ownRuntimeOnly": true,
-        "offlineNpmCiPackages": 122,
-        "exit": 0,
-        "operatingWrites": 0
-      },
-      "channels": {
-        "allowed": [
-          "instagram",
-          "youtube",
-          "tiktok"
+      "scope": {
+        "newAIOutputOnly": true,
+        "sourceText": [
+          "input facts",
+          "explicit current brief enabled knowledge.text"
         ],
-        "optional": true,
-        "absentPreserved": true,
-        "emptyExplicitClear": true,
-        "snapshotInferred": false,
-        "aliasesNormalized": false,
-        "duplicatesRemoved": false,
-        "oldBriefReadUpgrade": false,
+        "notSource": [
+          "account captions",
+          "human goals",
+          "brand rules",
+          "knowledge titles"
+        ],
+        "comparison": "whitespace/case only, limited currency expressions and labelled quoted Korean testimonials",
+        "entireResponseRejectedBeforeSave": true,
+        "oldResultsReadUnchanged": true,
         "legacyPromptExact": true,
-        "legacyAdFields": 7,
-        "explicitAdChannelsFields": 8,
-        "adDraftReferenceFields": 7,
-        "platformRoutingChanged": false,
-        "OAuthOrPublishingCapabilityClaim": false
+        "selectedFailureProviderCost": {
+          "currency": "USD",
+          "amount": "0.002"
+        },
+        "automaticRepair": 0,
+        "automaticRetry": 0,
+        "automaticProjectSave": 0,
+        "automaticApproval": 0,
+        "automaticPublishing": 0,
+        "semanticTruthOrAllLanguagesVerified": false
       },
-      "browser": {
-        "tab": 75,
-        "login": 1,
-        "logout": 1,
-        "closed": true,
-        "explicitSaves": 2,
-        "explicitConfirms": 2,
-        "versions": [
-          3,
-          4
-        ],
-        "multipleChannels": [
-          "youtube",
-          "instagram"
-        ],
-        "currentChannels": [
-          "youtube"
-        ],
-        "nextStageDisplays": 2,
-        "reload": 1,
-        "unsavedClearAndManualReturn": 1,
-        "labelsPx": [
-          44,
-          44,
-          44
-        ],
-        "PNG": 5,
-        "consoleWarningErrors": 0,
-        "networkTotalExactClaim": false
-      },
+      "testsEnvironment": "isolated memory/tempDB, mock generation executed; offline/scheduler0",
+      "HTTP": 0,
+      "directNextRequest": 0,
+      "browser": 0,
       "providerAI": 0,
       "productRealLLM": 0,
-      "browserGeneration": 0,
       "FFmpeg": 0,
       "export": 0,
       "newDDLSource": 0,
-      "automaticSelection": 0,
-      "automaticRepair": 0,
-      "automaticRetry": 0,
-      "automaticProjectSave": 0,
-      "automaticApproval": 0,
-      "automaticPublishing": 0,
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
       "operatingApplied": false,
       "ZIPRegenerated": false,
       "operatingStage": "S111",
-      "RF002FullyComplete": false,
+      "RF034FullyComplete": false,
       "originalCriteriaStatusPreserved": true,
       "final270Complete": false,
       "MVPComplete": false,
       "automationStatus": "ACTIVE",
+      "recordedAt": "2026-10-13T15:38:35.071623+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S129BeforeAfterExact": true,
-        "runtimeFilesExact": 818,
-        "existingUnchanged": 807,
-        "changedExistingFiles": [
-          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx",
-          "Cora/apps/trend-hub/lib/cora/ad-brief-request.ts",
-          "Cora/apps/trend-hub/lib/cora/ad-creative.ts",
-          "Cora/apps/trend-hub/lib/cora/ad-strategy-binding.ts",
-          "Cora/apps/trend-hub/lib/cora/campaign.ts",
-          "Cora/apps/trend-hub/lib/cora/production-request-model.ts",
-          "Cora/apps/trend-hub/lib/cora/production-requests.ts",
-          "Cora/apps/trend-hub/lib/cora/strategy-chat.ts",
-          "Cora/apps/trend-hub/lib/cora/strategy-model.ts",
-          "Cora/apps/trend-hub/lib/cora/strategy.ts"
-        ],
-        "newFiles": 1,
-        "DExact": 28
-      },
-      "syntheticDelta": {
-        "seedNoninternal": 37,
-        "finalNoninternal": 43,
-        "newTables": [
-          "campaign_plan_history",
-          "campaign_plans",
-          "campaign_recovery",
-          "strategy_chat_threads",
-          "strategy_chat_turns",
-          "strategy_recovery"
-        ],
-        "newTableRows": {
-          "campaign_plan_history": 0,
-          "campaign_plans": 0,
-          "campaign_recovery": 0,
-          "strategy_chat_threads": 0,
-          "strategy_chat_turns": 0,
-          "strategy_recovery": 0
-        },
+        "S130BeforeAfterExact": true,
+        "runtimeFilesExact": 820,
+        "existingUnchanged": 817,
         "changedExisting": [
-          "cora_schema_steps",
-          "strategy_briefs",
-          "strategy_profiles"
+          "Cora/apps/trend-hub/lib/cora/ad-creative.ts"
         ],
-        "oldBriefBodiesExact": 2,
-        "sixAnswersFactsSnapshotsExact": true,
-        "currentChannels": [
-          "youtube"
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/ad-claim-evidence.ts",
+          "Cora/apps/trend-hub/tests/cora-ad-claim-evidence.test.ts"
         ],
-        "latestBriefVersion": 4,
-        "previousSelectedChannels": [
-          "youtube",
-          "instagram"
-        ],
-        "sessionsExact": true,
-        "schemaAfterInitialReadCaptured": true,
-        "seedSchema": 94,
-        "finalSchema": 109,
-        "newSchemaEntries": 15,
-        "existingSchemaExact": true,
-        "S129SeedLogical38Exact": true
-      },
-      "browserFixtureNewGenerations": 0,
-      "testMockGenerations": "Executed by isolated tests; not included in browser fixture zero; no supplier calls",
-      "metadataScopeClarification": "Zero applies to new browser fixture generation only. Test counts/results/logs unchanged."
+        "DExact": 28,
+        "adPromptDDLHistoryReadExact": true,
+        "UIRouteSourceExact": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      }
     }
   },
   "verification": {
@@ -7044,22 +6964,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T15:15:30.089032+09:00",
+  "checkpointRecordedAt": "2026-10-13T15:38:35.071623+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S130",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s130-production-channels-contract-2026-10-13/drive-evidence-proof.json",
+    "stage": "S131",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s131-ad-claim-evidence-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S130",
+    "stage": "S131",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s130-production-channels-contract-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s131-ad-claim-evidence-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "169_제작채널_S130_복수선택·재확정·제작전달_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "170_광고주장근거_S131_금액·후기인용·역사보존_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -9415,5 +9335,217 @@
       "receiverCloudSyncVerified": false
     },
     "checkpointReport": "168_광고초안참조_S129_명시가져오기·저장복구·원문보존_개발체크포인트_2026-10-13.md"
+  },
+  "previousS130DevelopmentCheckpoint": {
+    "stage": "S130",
+    "recordedAt": "2026-10-13T15:15:30.089032+09:00",
+    "codeCommit": "6deb4437c1dc236df5026e91216f365668c110c3",
+    "report": "169_제작채널_S130_복수선택·재확정·제작전달_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S130",
+      "codeCommit": "6deb4437c1dc236df5026e91216f365668c110c3",
+      "baseline": "60c1ad7/S129",
+      "newTests": 10,
+      "before": {
+        "newTests": 7,
+        "pass": 0,
+        "fail": 7,
+        "firstWrapper": "root checkout tsx absent; tests not started; separate"
+      },
+      "additionalTestsAfter": 3,
+      "related": {
+        "files": [
+          "tests/cora-production-channels.test.ts",
+          "tests/cora-strategy.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-strategy-recovery.test.ts",
+          "tests/cora-strategy-next.test.ts",
+          "tests/cora-current-brief-sources.test.ts",
+          "tests/cora-campaign.test.ts",
+          "tests/cora-campaign-followup.test.ts",
+          "tests/cora-production-requests.test.ts",
+          "tests/cora-production-results.test.ts",
+          "tests/cora-production-claims.test.ts",
+          "tests/cora-ad-creative.test.ts",
+          "tests/cora-ad-brief-request.test.ts",
+          "tests/cora-ad-draft-reference.test.ts",
+          "tests/cora-preparation.test.ts",
+          "tests/cora-strategy-receipt.test.ts"
+        ],
+        "tests": 194,
+        "pass": 194,
+        "fail": 0,
+        "skip": 0
+      },
+      "finalSequence": {
+        "typeExit": 0,
+        "buildExit": 0,
+        "postTypeExit": 0
+      },
+      "beforeUISequenceSeparate": true,
+      "dependencyRecovery": {
+        "initialTargetDisappeared": true,
+        "afterUIWrapper": "module missing; no tests started",
+        "ownRuntimeOnly": true,
+        "offlineNpmCiPackages": 122,
+        "exit": 0,
+        "operatingWrites": 0
+      },
+      "channels": {
+        "allowed": [
+          "instagram",
+          "youtube",
+          "tiktok"
+        ],
+        "optional": true,
+        "absentPreserved": true,
+        "emptyExplicitClear": true,
+        "snapshotInferred": false,
+        "aliasesNormalized": false,
+        "duplicatesRemoved": false,
+        "oldBriefReadUpgrade": false,
+        "legacyPromptExact": true,
+        "legacyAdFields": 7,
+        "explicitAdChannelsFields": 8,
+        "adDraftReferenceFields": 7,
+        "platformRoutingChanged": false,
+        "OAuthOrPublishingCapabilityClaim": false
+      },
+      "browser": {
+        "tab": 75,
+        "login": 1,
+        "logout": 1,
+        "closed": true,
+        "explicitSaves": 2,
+        "explicitConfirms": 2,
+        "versions": [
+          3,
+          4
+        ],
+        "multipleChannels": [
+          "youtube",
+          "instagram"
+        ],
+        "currentChannels": [
+          "youtube"
+        ],
+        "nextStageDisplays": 2,
+        "reload": 1,
+        "unsavedClearAndManualReturn": 1,
+        "labelsPx": [
+          44,
+          44,
+          44
+        ],
+        "PNG": 5,
+        "consoleWarningErrors": 0,
+        "networkTotalExactClaim": false
+      },
+      "providerAI": 0,
+      "productRealLLM": 0,
+      "browserGeneration": 0,
+      "FFmpeg": 0,
+      "export": 0,
+      "newDDLSource": 0,
+      "automaticSelection": 0,
+      "automaticRepair": 0,
+      "automaticRetry": 0,
+      "automaticProjectSave": 0,
+      "automaticApproval": 0,
+      "automaticPublishing": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "operatingStage": "S111",
+      "RF002FullyComplete": false,
+      "originalCriteriaStatusPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "automationStatus": "ACTIVE",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S129BeforeAfterExact": true,
+        "runtimeFilesExact": 818,
+        "existingUnchanged": 807,
+        "changedExistingFiles": [
+          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx",
+          "Cora/apps/trend-hub/lib/cora/ad-brief-request.ts",
+          "Cora/apps/trend-hub/lib/cora/ad-creative.ts",
+          "Cora/apps/trend-hub/lib/cora/ad-strategy-binding.ts",
+          "Cora/apps/trend-hub/lib/cora/campaign.ts",
+          "Cora/apps/trend-hub/lib/cora/production-request-model.ts",
+          "Cora/apps/trend-hub/lib/cora/production-requests.ts",
+          "Cora/apps/trend-hub/lib/cora/strategy-chat.ts",
+          "Cora/apps/trend-hub/lib/cora/strategy-model.ts",
+          "Cora/apps/trend-hub/lib/cora/strategy.ts"
+        ],
+        "newFiles": 1,
+        "DExact": 28
+      },
+      "syntheticDelta": {
+        "seedNoninternal": 37,
+        "finalNoninternal": 43,
+        "newTables": [
+          "campaign_plan_history",
+          "campaign_plans",
+          "campaign_recovery",
+          "strategy_chat_threads",
+          "strategy_chat_turns",
+          "strategy_recovery"
+        ],
+        "newTableRows": {
+          "campaign_plan_history": 0,
+          "campaign_plans": 0,
+          "campaign_recovery": 0,
+          "strategy_chat_threads": 0,
+          "strategy_chat_turns": 0,
+          "strategy_recovery": 0
+        },
+        "changedExisting": [
+          "cora_schema_steps",
+          "strategy_briefs",
+          "strategy_profiles"
+        ],
+        "oldBriefBodiesExact": 2,
+        "sixAnswersFactsSnapshotsExact": true,
+        "currentChannels": [
+          "youtube"
+        ],
+        "latestBriefVersion": 4,
+        "previousSelectedChannels": [
+          "youtube",
+          "instagram"
+        ],
+        "sessionsExact": true,
+        "schemaAfterInitialReadCaptured": true,
+        "seedSchema": 94,
+        "finalSchema": 109,
+        "newSchemaEntries": 15,
+        "existingSchemaExact": true,
+        "S129SeedLogical38Exact": true
+      },
+      "browserFixtureNewGenerations": 0,
+      "testMockGenerations": "Executed by isolated tests; not included in browser fixture zero; no supplier calls",
+      "metadataScopeClarification": "Zero applies to new browser fixture generation only. Test counts/results/logs unchanged."
+    }
+  },
+  "previousS130CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S130",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s130-production-channels-contract-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S130",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s130-production-channels-contract-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "169_제작채널_S130_복수선택·재확정·제작전달_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T15:15:30.089032+09:00"
   }
 }
