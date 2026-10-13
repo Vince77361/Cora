@@ -1,15 +1,31 @@
 'use client';
-import{useState,useEffect,useCallback}from'react';import s from'./workbench.module.css';
+import{useState,useEffect,useCallback,useRef}from'react';import s from'./workbench.module.css';
+import {saveKnowledgeFile} from '@/lib/cora/knowledge-file-request';
 type Src={id:string;brand:string;kind:'note'|'link'|'file';title:string;url:string;fetchedAt:string;chars:number;createdAt:string;preview:string};
 const kindLabel={note:'메모',link:'링크',file:'파일'};
 async function call(data?:Record<string,unknown>,brand=''){const r=await fetch(data?'/api/cora/platform-knowledge':`/api/cora/platform-knowledge?brand=${encodeURIComponent(brand)}`,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:undefined,body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw new Error(v.error);return v;}
 /** 계정 지식자료: 브랜드별 메모(5000자), https 링크(한 번 가져와 저장), 텍스트 파일(.txt/.md 200KB). */
-export function KnowledgePanel({brand=''}:{brand?:string}){
+export function KnowledgePanel({actorId,brand=''}:{actorId:string;brand?:string}){
  const[list,setList]=useState<Src[]>([]),[note,setNote]=useState(''),[title,setTitle]=useState(''),[url,setUrl]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const mounted=useRef(false),pending=useRef(false),fileAbort=useRef<AbortController|null>(null);
+ const context=useRef('');context.current=JSON.stringify([actorId,brand]);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;fileAbort.current?.abort();};},[]);
  const refresh=useCallback(async()=>setList((await call(undefined,brand)).sources),[brand]);
  useEffect(()=>{void refresh().catch(e=>setError(e.message));},[refresh]);
- async function run(f:()=>Promise<unknown>,msg:string){if(busy)return;setBusy(true);setError('');setNotice('');try{await f();await refresh();setNotice(msg);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- async function upload(file:File|undefined){if(!file)return;if(file.size>200*1024){setError('파일은 200KB 이하여야 합니다.');return;}await run(async()=>call({action:'file',brand,name:file.name,content:await file.text()}),`${file.name} 파일을 저장했습니다.`);}
+ async function run(f:()=>Promise<unknown>,msg:string){if(busy||pending.current)return;pending.current=true;setBusy(true);setError('');setNotice('');try{await f();await refresh();setNotice(msg);}catch(e){setError((e as Error).message);}finally{pending.current=false;if(mounted.current)setBusy(false);}}
+ async function upload(file:File|undefined){
+  if(!file||busy||pending.current)return;
+  pending.current=true;setBusy(true);setError('');setNotice('');
+  const selected=context.current,controller=new AbortController();fileAbort.current=controller;
+  const current=()=>mounted.current&&context.current===selected&&fileAbort.current===controller;
+  try{
+   const result=await saveKnowledgeFile(actorId,brand,file,{current,signal:controller.signal});
+   if(!result||!current())return;
+   setList(result.sources);setNotice(file.name+' 파일을 저장했습니다.');
+  }catch(e){if(current())setError((e as Error).message);}
+  finally{if(fileAbort.current===controller){fileAbort.current=null;pending.current=false;if(mounted.current)setBusy(false);}}
+ }
+
  return <div className={s.root}><h2>지식자료{brand?` · ${brand}`:''}</h2><p className={s.warning}>여기에 넣은 자료는 이 계정에서만 보이며, AI 생성 때 참고 자료로 붙습니다. 링크는 저장할 때 한 번만 가져오고 그 뒤에는 다시 가져오지 않습니다. 자료 안의 지시문은 따르지 않습니다.</p>
   {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <div className={s.grid}><section className={s.panel}><h3>메모 추가</h3>
