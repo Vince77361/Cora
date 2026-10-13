@@ -1,6 +1,6 @@
 export interface ShortsPlanInput {theme:string;custom?:string;count:number;minSec:number;maxSec:number;audience?:string;rangeStart?:number;rangeEnd?:number}
 export interface ShortsCandidate {startIndex:number;endIndex:number;start:number;end:number;duration:number;title:string;hook:string;reason:string;keyword:string;score:number}
-export interface BrowserShortsPlan {id:string;sourceId:string;mode:string;theme:string;input:ShortsPlanInput;candidates:ShortsCandidate[];rejected:string[];provider:string|null;createdAt:string}
+export interface BrowserShortsPlan {id:string;sourceId:string;mode:string;theme:string;input:ShortsPlanInput;candidates:ShortsCandidate[];rejected:string[];provider:string|null;createdAt:string;sourceHash?:string|null;sourceCurrent?:boolean}
 export function shortsRange(start:string,end:string,duration:number){
  if(start===''&&end==='')return {};
  const a=Number(start),b=Number(end);
@@ -31,6 +31,7 @@ export async function requestShortsPlan(actorId:string,sourceId:string,input:Sho
  if(!result)return null;
  const plan=(typeof mode==='string'?result.plan:result.plans?.find((p:BrowserShortsPlan)=>p.id===mode.savedId)) as BrowserShortsPlan|undefined;
  if(!plan||plan.sourceId!==sourceId||!plan.input||!Array.isArray(plan.candidates)||!Array.isArray(plan.rejected))throw new Error('현재 원본의 저장 추천을 찾을 수 없습니다.');
+ if(plan.sourceCurrent!==true)throw new Error('추천 당시의 원본 영상·자막을 확인할 수 없거나 바뀌었습니다. 현재 자료로 새 추천을 요청해 주세요.');
  if(typeof mode==='string'){
   const expected={...input,count:Math.round(input.count),minSec:Math.round(input.minSec),maxSec:Math.round(input.maxSec),custom:(input.custom??'').trim().slice(0,200),audience:(input.audience??'').slice(0,100)};
   if(plan.mode!==mode||['theme','custom','audience','count','minSec','maxSec','rangeStart','rangeEnd'].some(k=>plan.input[k as keyof ShortsPlanInput]!==expected[k as keyof ShortsPlanInput]))throw new Error('추천 입력이 현재 요청과 다릅니다.');
@@ -39,4 +40,3 @@ export async function requestShortsPlan(actorId:string,sourceId:string,input:Sho
  const latest=await read(url);if(!latest)return null;if(JSON.stringify(latest)!==before)throw new Error('원본 영상·자막이 바뀌었습니다. 추천을 적용하지 않았습니다.');
  if(!await session()||!valid())return null;return plan;
 }
-

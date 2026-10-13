@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { store } from '../store';
@@ -125,11 +125,28 @@ export function rulePlan(segments: Segment[], input: PlanInput) {
 
 export class ShortsPlans {
   constructor(private db: DatabaseSync) { db.exec(`CREATE TABLE IF NOT EXISTS video_short_plans(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),source_id TEXT NOT NULL,theme TEXT NOT NULL,mode TEXT NOT NULL,input TEXT NOT NULL,candidates TEXT NOT NULL,rejected TEXT NOT NULL,provider TEXT,created TEXT NOT NULL)`); }
-  add(userId: string, sourceId: string, input: PlanInput, mode: 'ai' | 'rules', r: { candidates: Candidate[]; rejected: string[] }, provider: string | null) { const id = randomUUID(); this.db.prepare('INSERT INTO video_short_plans VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, userId, sourceId, input.theme, mode, JSON.stringify(input), JSON.stringify(r.candidates), JSON.stringify(r.rejected), provider, new Date().toISOString()); return this.get(userId, id)!; }
-  get(userId: string, id: string) { const r = this.db.prepare('SELECT * FROM video_short_plans WHERE id=? AND user_id=?').get(id, userId) as Record<string, string> | undefined; return r ? { id: r.id, sourceId: r.source_id, theme: r.theme, mode: r.mode, input: JSON.parse(r.input) as PlanInput, candidates: JSON.parse(r.candidates) as Candidate[], rejected: JSON.parse(r.rejected) as string[], provider: r.provider, createdAt: r.created } : null; }
+  add(userId: string, sourceId: string, input: PlanInput, mode: 'ai' | 'rules', r: { candidates: Candidate[]; rejected: string[] }, provider: string | null, sourceHash?: string) { const id = randomUUID(); this.db.prepare('INSERT INTO video_short_plans VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, userId, sourceId, input.theme, mode, JSON.stringify({...input,_sourceHash:sourceHash}), JSON.stringify(r.candidates), JSON.stringify(r.rejected), provider, new Date().toISOString()); return this.get(userId, id)!; }
+  get(userId: string, id: string) {
+    const r = this.db.prepare('SELECT * FROM video_short_plans WHERE id=? AND user_id=?').get(id, userId) as Record<string, string> | undefined;
+    if (!r) return null;
+    const {_sourceHash, ...input} = JSON.parse(r.input) as PlanInput & {_sourceHash?: unknown};
+    const sourceHash = typeof _sourceHash === 'string' && /^[a-f0-9]{64}$/.test(_sourceHash) ? _sourceHash : null;
+    const source = videoStore().getSource(userId,r.source_id);
+    return { id:r.id, sourceId:r.source_id, theme:r.theme, mode:r.mode, input:input as PlanInput, candidates:JSON.parse(r.candidates) as Candidate[], rejected:JSON.parse(r.rejected) as string[], provider:r.provider, createdAt:r.created, sourceHash, sourceCurrent:!!sourceHash && !!source && source.status==='ready' && !!source.srt?.length && shortsSourceHash(source)===sourceHash };
+  }
   list(userId: string, sourceId?: string) { return (this.db.prepare(`SELECT id FROM video_short_plans WHERE user_id=? ${sourceId ? 'AND source_id=?' : ''} ORDER BY created DESC LIMIT 30`).all(...(sourceId ? [userId, sourceId] : [userId])) as { id: string }[]).map(r => this.get(userId, r.id)!); }
 }
 export const shortsPlans = () => store().module('video-shorts', db => new ShortsPlans(db));
+
+/** Stored metadata and full original SRT only; this is not a hash of the uploaded media file. */
+export function shortsSourceHash(source:SourceRow) { return createHash('sha256').update(JSON.stringify(source)).digest('hex'); }
+/** Legacy plans remain readable, but cannot certify the source used at creation. No silent upgrade. */
+export function currentShortsPlan(userId:string,planId:string,sourceId:string) {
+  const plan=shortsPlans().get(userId,planId);
+  if(!plan||plan.sourceId!==sourceId)throw new Error('현재 계정·원본의 저장 추천을 찾을 수 없습니다.');
+  if(!plan.sourceCurrent)throw new Error('추천 당시의 원본 영상·자막을 확인할 수 없거나 바뀌었습니다. 현재 자료로 새 추천을 요청해 주세요.');
+  return plan;
+}
 
 export function readySource(userId: string, sourceId: string) {
   const s = videoStore().getSource(userId, sourceId); if (!s || s.status !== 'ready') throw new Error('원본 영상을 찾을 수 없습니다.');
@@ -141,12 +158,13 @@ export async function planShorts(userId: string, sourceId: string, input: PlanIn
   if (input.rangeEnd !== undefined && input.rangeEnd > s.duration) throw new Error('추출 시간 구간이 원본 영상 길이를 벗어났습니다.');
   const segments = planSegments(s.srt, input), rules = rulePlan(segments, input);
   if (!rules.candidates.length) throw new Error('선택 구간의 온전한 자막으로 길이 조건을 맞출 수 없습니다. 구간 또는 최소·최대 길이를 수정해 주세요.');
-  if (mode === 'rules') return shortsPlans().add(userId, sourceId, input, 'rules', rules, null);
+  const sourceHash=shortsSourceHash(s);
+  if (mode === 'rules') return shortsPlans().add(userId, sourceId, input, 'rules', rules, null,sourceHash);
   if (!generate) throw new Error('AI 생성기가 연결되지 않았습니다.');
   const r = await generate(userId, planPrompt(segments, input)); const parsed = parsePlan(r.text, segments, input);
   if (!parsed.candidates.length) throw new Error(`AI가 조건에 맞는 구간을 찾지 못했습니다. ${parsed.rejected.slice(0, 3).join(' / ')}`);
   if (JSON.stringify(readySource(userId, sourceId)) !== JSON.stringify(s)) throw new Error('원본 영상·자막이 바뀌었습니다. 현재 자료로 다시 구간을 검토해 주세요.');
-  return shortsPlans().add(userId, sourceId, input, 'ai', parsed, `${r.provider}/${r.model}`);
+  return shortsPlans().add(userId, sourceId, input, 'ai', parsed, `${r.provider}/${r.model}`,sourceHash);
 }
 
 export interface ShortRender { start: number; end: number; title?: string; keyword?: string; hook?: string }
