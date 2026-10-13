@@ -1,3 +1,8 @@
+## S122 고객사 스킬 화면 개발 체크포인트 · 2026-10-13T11:56:12+09:00
+
+제품a9b690c·팀161/개인s122: 기존S121 backend에 템플릿·로고 화면의 스킬 저장/버전 선택/현재 저장 작업 명시 호출 사본 연결. 세션·작업전후/입력세대·dirty·abort·unmount/늦은결과폐기·무재요청·현재폼/옛사본分離. 새11/관련26(3파일)·최종순차type/격리focusedbuild/후type0. 별도HTTP읽기11GET+login2/signup0·49표同·IAB68·69·70/login3/logout닫음/정의4버전·호출1/문안보존undo/PNG10DOM1/콘솔0. 초기기록import·Python bytes 직렬화/대조가정/DOM selector 별도정정·제품완화0. 기존library合成DDL3빈표+index9/step1 및 recovery1로 최종52비내부표/기존45표同·원본저장project·옛스킬/호출exact. Git격리808同/S121상속·현재前後原本26/schema66同/原本쓰기복원0. S121 backend·route·DDL소스保留/실prompt적용未완료·운영DDL0/운영ZIP S111/session59104/795app784維持·全群golden未반복·Claudeidlemanual/권한사고保留/새tasklaunch0·RF055/최종270/MVP未완료·ACTIVE.
+문서: 161_고객사스킬화면_S122_명시저장·버전선택·현재작업호출_개발체크포인트_2026-10-13.md
+
 ## S121 고객사 스킬 계약 개발 체크포인트 · 2026-10-13T11:12:44+09:00
 
 제품63d1bc2·팀160/개인s121: 절차·템플릿·금지·검수 기준 고객사별 소유자 버전 저장/현재 편집자 명시 고정호출 준비·old스킬/호출bytes保留·stale/중지/회수차단·선택무실행. 新2表 only合成/운영DDL0·빈조회無DDL·계정내보내기삭제포함. 새10/관련28(3파일)/최종순차type·격리focusedbuild·후type0·초기시험COUNT타입exit2정정/backupsetup·loginfixture400別保留·수정전제품시험수 조작0. HTTP20(GET9POST11)+login2/signup0·fixture고객사2/project1·정의v3/use1·기존47/차단49表同(내부sqlite_sequence1除外; S12048과집계기준差). Git격리805/S120상속baseline·현재原本26/schema66同·原本쓰기복원0. UI/브라우저/실AI/FFmpeg외부0·화면·실제prompt연결未완료·RF055 원래기준상태保留. 운영ZIP S111/session59104/795app784維持·全群golden未반복·Claudeidlemanual/권한사고保留/새tasklaunch0·최종270/MVP未완료·다음기존작업실에스킬명시선택연결/ACTIVE.
