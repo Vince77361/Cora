@@ -1,11 +1,28 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/cora/store';
 import { validateDraft } from '@/lib/cora/model';
+import {savedLogoLayout} from '@/lib/cora/saved-logo-layout';
 import { json, user, sameOrigin, body } from '@/lib/cora/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
-export async function GET(req: NextRequest, ctx: Ctx) { const u = user(req); if (!u) return json({ error: '로그인이 필요합니다.' }, 401); const p = store().getAccessible(u.id, (await ctx.params).id); return p ? json({ project: p }) : json({ error: '작업을 찾을 수 없습니다.' }, 404); }
+export async function GET(req: NextRequest, ctx: Ctx) {
+ const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
+ if(req.nextUrl.searchParams.get('format')!=='logo-layout'){
+  const p=store().getAccessible(u.id,(await ctx.params).id);return p?json({project:p}):json({error:'작업을 찾을 수 없습니다.'},404);
+ }
+ try{
+  const q=req.nextUrl.searchParams,allowed=['format','actorId','clientId','version','snapshotHash'];
+  if([...q.keys()].some(k=>!allowed.includes(k))||allowed.some(k=>q.getAll(k).length!==1)||q.get('actorId')!==u.id)throw new Error('INVALID_LOGO_LAYOUT');
+  const raw=q.get('version')!;if(!/^[1-9][0-9]*$/.test(raw))throw new Error('INVALID_LOGO_LAYOUT');
+  const id=(await ctx.params).id;
+  const out=savedLogoLayout(store(),u.id,id,q.get('clientId')||null,Number(raw),q.get('snapshotHash')!,()=>user(req)?.id===u.id);
+  return json(out);
+ }catch(e){
+  const m=e instanceof Error?e.message:'';
+  return json({error:m==='UNAUTHORIZED'?'현재 로그인으로 다시 확인해 주세요.':m==='NOT_FOUND'?'작업을 찾을 수 없습니다.':m==='CONFLICT'?'저장 버전이나 내용이 바뀌었습니다. 저장본을 다시 확인해 주세요.':'로고 배치를 확인할 사용자·고객사·저장 버전과 전체 저장 내용 해시를 확인해 주세요.'},m==='UNAUTHORIZED'?401:m==='NOT_FOUND'?404:m==='CONFLICT'?409:400);
+ }
+}
 export async function PUT(req: NextRequest, ctx: Ctx) {
   if (!sameOrigin(req)) return json({ error: '허용되지 않은 요청입니다.' }, 403);
   const u = user(req); if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
