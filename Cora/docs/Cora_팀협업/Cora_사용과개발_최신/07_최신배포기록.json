@@ -6967,16 +6967,16 @@
   },
   "checkpointRecordedAt": "2026-10-14T00:27:06.173949+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S155",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s155-knowledge-file-screen-2026-10-13/drive-evidence-proof.json",
+    "stage": "S156",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s156-knowledge-command-actor-2026-10-14/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S155",
+    "stage": "S156",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s155-knowledge-file-screen-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s156-knowledge-command-actor-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
