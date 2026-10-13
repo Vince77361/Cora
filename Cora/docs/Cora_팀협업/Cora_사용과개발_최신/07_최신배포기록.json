@@ -13478,5 +13478,29 @@
         "Node tty reporter # versus ℹ; raw counts/results unchanged"
       ]
     }
+  },
+  "parallelClaudeCheckpoint": {
+    "recordedAt": "2026-10-13T15:45:08.331827+00:00",
+    "sessionId": "f40d889a-30d0-4abe-80f1-f8016e9a3a6a",
+    "terminalSessionId": 17054,
+    "pid": 69354,
+    "modelObserved": "claude-opus-5-5",
+    "effortObserved": "medium",
+    "permissionUIObserved": "manual",
+    "permissionJSONLObserved": "default",
+    "requestDeliveredRead": true,
+    "worktree": "/Users/boramlim/.local/state/cora/claude-work/cora-parallel-2026-10-12/.claude-runtime/e-latest-worktree",
+    "baseline": "5caf2ed",
+    "appGitExact": 868,
+    "environmentSetupConfirmed": true,
+    "scope": [
+      "RF051",
+      "RF056",
+      "RF058"
+    ],
+    "status": "code_and_criteria_review",
+    "productCommitIntakeComplete": false,
+    "proof": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/Claude_병렬개발_2026-10-12/codex-review/E-resume-delivery-checkpoint-2026-10-14.json",
+    "oldPermissionIncidentAndDeliveryFailurePreserved": true
   }
 }
