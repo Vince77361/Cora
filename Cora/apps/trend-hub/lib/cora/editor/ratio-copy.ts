@@ -31,7 +31,7 @@ export function copyDraftForRatio(source:Draft,target:CardRatio):Draft{
  const fromRatio=source.design?.ratio??defaultDesign.ratio;
  if(fromRatio===target)throw new Error('원본과 다른 비율을 선택해 주세요.');
  const from=ratioHeight(fromRatio),to=ratioHeight(target);
- const copied={...importDraft(source),...(source.clientId?{clientId:source.clientId}:{}),
+ const copied={...importDraft(source),...(source.clientId?{clientId:source.clientId}:{}),...(source.adBriefReference?{adBriefReference:{...source.adBriefReference},brandRules:source.brandRules}:{}),
   design:{...defaultDesign,...source.design,ratio:target}};
  copied.slides=copied.slides.map(sl=>({...sl,...(sl.layers?{layers:validateLayers(sl.layers.map(l=>reflow(l,from,to)))}:{})}));
  if(copied.slides.some((sl,i)=>artwork(sl,copied,i).overflow))throw new Error('새 비율에서 기본 본문이 넘칩니다. 문구·사진 설정을 조정한 뒤 다시 시도해 주세요.');

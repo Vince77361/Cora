@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { AccessibleClient } from '@/lib/cora/clients';
 import type { Draft } from '@/lib/cora/model';
 import type { AdAccount, AdBrief, AdResult } from '@/lib/cora/ad-creative';
-import {requestAdBrief,requestBriefAd,type AdBriefView} from '@/lib/cora/ad-brief-request';
+import {requestAdBrief,requestBriefAd,requestAdDraft,type AdBriefView} from '@/lib/cora/ad-brief-request';
 import {SkillIdentityError} from '@/lib/cora/client-skill-request';
-import {validateDraft} from '@/lib/cora/model';
 import {BrandReference} from './brand-reference';
 import s from './workbench.module.css';
 
@@ -56,7 +55,7 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
   function reset(){changed();setAccount(initialAccount);setBrief(initialBrief);setBriefId('');setBaseline(JSON.stringify({account:initialAccount,brief:initialBrief}));}
   async function readBrief(id?:string){await run(async options=>{const v=await requestAdBrief(actorId,clientId,id,options);if(!v||!options.current())return;setBriefs(v.briefs);setBinding(id?v:null);setNotice(id?(v.current?'현재 확정 브리프를 확인했습니다. 생성 버튼을 직접 눌러 사용하세요.':'이전 또는 자료가 바뀐 확정본입니다. 기록만 읽을 수 있습니다.'):'확정 브리프 목록을 읽었습니다. 사용할 버전을 직접 선택하세요.');});}
   async function generateSelected(){if(!binding?.current||!binding.brief)return;await run(async options=>{const r=await requestBriefAd(actorId,clientId,binding,data(),brief,options);if(r&&options.current()){setSelected(r);setResults(old=>[r,...old]);setBinding(null);setNotice('선택한 확정 브리프로 광고안 3개를 만들었습니다. 사실과 문안을 검토한 뒤 직접 저장하세요.');}});}
-  async function bringDraft(result:AdResult,draft:Draft){await run(async options=>{const v=await call(undefined,options);if(!v||!options.current())return;const stored=v.results.find((x:AdResult)=>x.id===result.id);if(!stored||JSON.stringify(stored)!==JSON.stringify(result))throw new Error('저장된 광고 결과가 바뀌었습니다. 목록을 다시 읽어 주세요.');onDirtyChange(false);onDraft(validateDraft(draft));});}
+  async function bringDraft(result:AdResult,index:number){await run(async options=>{const draft=await requestAdDraft(actorId,clientId,result,index,options);if(!draft||!options.current())return;onDirtyChange(false);onDraft(draft);});}
 
   return <div className={s.root}><h1>계정에 어울리는 광고 만들기</h1><p>{clientId?`고객사: ${client?.name??clientId} · 광고안과 결과도 이 고객사에 저장됩니다.`:'고객사 미지정 개인 작업입니다. 고객사 광고는 먼저 고객사를 선택하세요.'}</p><p>평소 게시물의 주제·말투·시각 규칙을 먼저 기록하고, 광고 목적과 확인된 상품 사실을 넣어 광고안 3개를 만듭니다. 계정 적합성 점검은 편집 판단을 돕는 규칙 검사이며 성과 예측이 아닙니다.</p>
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
@@ -92,6 +91,6 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
     </section>}
     <button disabled={busy||blocked} onClick={reset}>광고 입력 비우기</button>
     {results.length>0&&<section className={s.panel}><h2>저장된 광고 기획</h2><label>결과 선택<select aria-label="광고 결과 선택" value={selected?.id??''} onChange={e=>{changed();setSelected(results.find(r=>r.id===e.target.value)??null);}}><option value="">결과 선택</option>{results.map(r=><option key={r.id} value={r.id}>@{r.account.handle} · {r.brief.product} · {new Date(r.createdAt).toLocaleString('ko-KR')}</option>)}</select></label></section>}
-    {selected&&<section className={s.panel}><h2>3. 계정 적합성 검토 후 편집</h2><BrandReference rules={selected.brandRules} currentVersion={client?.version}/><p>입력한 기존 캡션 {selected.account.captions.length}개와 계정 규칙을 근거로 점검했습니다. 사진·영상은 아직 검사하지 못했으므로 편집 화면에서 반드시 비교하세요.</p>{selected.concepts.map(({concept,checks,draft},i)=><article key={i} className={s.row}><h3>{i+1}. {concept.name}</h3><p><b>첫 장:</b> {concept.hook}</p><p style={{whiteSpace:'pre-wrap'}}>{concept.caption}</p><details><summary>카드 {concept.slides.length}장과 적합성 점검</summary>{concept.slides.map((slide,j)=><p key={j}>{j+1}장. <b>{slide.headline}</b> — {slide.body}</p>)}<ul>{checks.map(c=><li key={c.id}><b>{c.status==='block'?'수정 필요':c.status==='review'?'직접 확인':'확인됨'}</b> · {c.detail}</li>)}</ul></details><button disabled={busy||blocked} onClick={()=>void bringDraft(selected,draft)}>이 광고안을 카드 편집기로 가져오기</button></article>)}</section>}
+    {selected&&<section className={s.panel}><h2>3. 계정 적합성 검토 후 편집</h2><BrandReference rules={selected.brandRules} currentVersion={client?.version}/><p>입력한 기존 캡션 {selected.account.captions.length}개와 계정 규칙을 근거로 점검했습니다. 사진·영상은 아직 검사하지 못했으므로 편집 화면에서 반드시 비교하세요.</p>{selected.concepts.map(({concept,checks,draft},i)=><article key={i} className={s.row}><h3>{i+1}. {concept.name}</h3><p><b>첫 장:</b> {concept.hook}</p><p style={{whiteSpace:'pre-wrap'}}>{concept.caption}</p><details><summary>카드 {concept.slides.length}장과 적합성 점검</summary>{concept.slides.map((slide,j)=><p key={j}>{j+1}장. <b>{slide.headline}</b> — {slide.body}</p>)}<ul>{checks.map(c=><li key={c.id}><b>{c.status==='block'?'수정 필요':c.status==='review'?'직접 확인':'확인됨'}</b> · {c.detail}</li>)}</ul></details><button disabled={busy||blocked} onClick={()=>void bringDraft(selected,i)}>이 광고안을 카드 편집기로 가져오기</button></article>)}</section>}
   </div>;
 }

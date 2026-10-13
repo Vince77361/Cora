@@ -1,3 +1,5 @@
+import {adDraftReference,validateAdDraftReference} from './ad-draft-reference';
+import type {AdResult} from './ad-creative';
 import {schemaStep} from './schema';
 import {moneyBudgetState,moneyBudgetRecords,reserveMoneyBudget} from './money-budget';
 import { DatabaseSync } from 'node:sqlite';
@@ -167,15 +169,25 @@ export class CoraStore {
   /** Caller must hold a write transaction, and already have resolved owner/grants. */
   private writeDraft(userId:string,body:Draft,id?:string,version?:number):Project|null {
     const time=new Date().toISOString();
-    const previous=id?this.get(userId,id):null;if(previous&&previous.clientId!==body.clientId)body={...body,brandRules:undefined};
+    const previous=id?this.get(userId,id):null;if(previous&&previous.clientId!==body.clientId)body={...body,brandRules:undefined,adBriefReference:undefined};
     if(body.clientId&&!this.clients.get(userId,body.clientId))throw new Error('고객사를 찾을 수 없습니다.');
     // Persist canonical historical rules, never a caller-forged evidence/confirmation snapshot.
     if(body.clientId){if(body.brandRules&&body.brandRules.clientId!==body.clientId)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');body={...body,brandRules:this.clients.rules(userId,body.clientId,body.brandRules?.version)};}else if(body.brandRules)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');
+    if(body.adBriefReference!==undefined){
+      const ref=validateAdDraftReference(body.adBriefReference,body.clientId,body.brandRules?.version);
+      // Existing table only: saving a reference never initializes advertising modules or DDL.
+      if(!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ad_creatives'").get())throw new Error('광고 결과를 찾을 수 없습니다.');
+      const row=this.db.prepare('SELECT body FROM ad_creatives WHERE id=? AND user_id=? AND client_id=?').get(ref.adId,userId,ref.clientId) as {body:string}|undefined;
+      if(!row)throw new Error('광고 결과를 찾을 수 없습니다.');
+      const result=JSON.parse(row.body) as AdResult;
+      if(result.id!==ref.adId||JSON.stringify(adDraftReference(result,ref.conceptIndex))!==JSON.stringify(ref))throw new Error('저장된 광고 결과와 브리프 참조가 다릅니다.');
+      body={...body,adBriefReference:ref};
+    }
     let encoded=JSON.stringify(body);
     if(id){
       const current=this.get(userId,id);if(!current)return null;
       if(current.version!==version)throw new Error('CONFLICT');
-      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules,current.backgroundAudio])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules,body.backgroundAudio])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
+      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules,current.backgroundAudio,current.adBriefReference])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules,body.backgroundAudio,body.adBriefReference])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
       this.db.prepare('UPDATE projects SET body=?,version=version+1,updated=? WHERE id=? AND user_id=?').run(encoded,time,id,userId);
     }else{id=randomUUID();this.db.prepare('INSERT INTO projects VALUES (?,?,?,?,?,?)').run(id,userId,encoded,1,time,time);}
     const result=this.get(userId,id)!;

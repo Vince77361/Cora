@@ -1,6 +1,7 @@
 import type {AdAccount,AdBrief,AdResult,AdStrategyBrief} from './ad-creative';
 import type {StrategyBrief,Knowledge} from './strategy-model';
 import {validateDraft} from './model';
+import {adDraftReference} from './ad-draft-reference';
 import {SkillIdentityError} from './client-skill-request';
 type Options={current:()=>boolean;signal:AbortSignal;fetcher?:typeof fetch};
 export type AdBriefView={briefs:StrategyBrief[];brief:StrategyBrief|null;current:boolean;source:string};
@@ -62,5 +63,34 @@ export async function requestBriefAd(actorId:string,clientId:string,selected:AdB
   if(!record(r)||r.clientId!==clientId||typeof r.id!=='string'||typeof r.createdAt!=='string'||!record(r.strategyBrief)||Object.keys(r.strategyBrief).length!==keys.length||JSON.stringify(r.strategyBrief)!==JSON.stringify(adBriefSnapshot(selected.brief))||!record(r.account)||!record(r.brief)||!Array.isArray(r.concepts)||r.concepts.length!==3)throw new Error('선택한 확정 브리프와 광고 결과가 다릅니다.');
   for(const item of r.concepts){if(!record(item)||!record(item.concept)||!Array.isArray(item.checks))throw new Error('광고안 응답을 확인해 주세요.');const d=validateDraft(item.draft);if(d.clientId!==clientId||d.origin!=='llmgw'||d.workStatus!=='draft'||d.brandRules?.version!==selected.brief.brandVersion)throw new Error('현재 고객사의 광고 초안을 확인해 주세요.');}
   return t.valid()?r as AdResult:null;
+ }catch(e){if(!t.valid())return null;throw e;}
+}
+
+/** Explicit import is read-only; provenance is attached only to the selected stored concept. */
+export async function requestAdDraft(actorId:string,clientId:string,result:AdResult,conceptIndex:number,options:Options){
+ const t=transport(actorId,options);
+ try{
+  if(!t.valid())return null;
+  if((result.clientId??'')!==clientId||!Number.isInteger(conceptIndex)||conceptIndex<0||conceptIndex>=result.concepts.length)throw new Error('선택한 고객사의 광고안을 확인해 주세요.');
+  const b=result.strategyBrief;
+  const before=b?await requestAdBrief(actorId,clientId,b.id,options):null;
+  if(b&&!before)return null;
+  const matches=(v:AdBriefView|null)=>!!v?.current&&!!v.brief&&JSON.stringify(adBriefSnapshot(v.brief))===JSON.stringify(b);
+  if(b&&!matches(before))throw new Error('현재 확정 브리프와 광고 결과가 다릅니다. 현재 버전으로 만든 광고안을 선택해 주세요.');
+  async function stored(){
+   const r=await t.read('/api/cora/ad-creative?'+new URLSearchParams({clientId}));if(!r)return false;
+   if(!r.ok||!Array.isArray(r.value.results)||!r.value.results.some(x=>record(x)&&x.id===result.id&&JSON.stringify(x)===JSON.stringify(result)))throw new Error('저장된 광고 결과가 바뀌었습니다. 목록을 다시 읽어 주세요.');
+   return true;
+  }
+  if(!await t.session()||!await stored())return null;
+  if(b){
+   const after=await requestAdBrief(actorId,clientId,b.id,options);if(!after)return null;
+   if(!matches(after)||after.source!==before!.source)throw new Error('가져오는 중 브리프·브랜드·자료가 바뀌어 초안을 적용하지 않았습니다.');
+   if(!await stored())return null;
+  }
+  if(!await t.session()||!t.valid())return null;
+  const draft=validateDraft(result.concepts[conceptIndex].draft);
+  if((draft.clientId??'')!==clientId)throw new Error('광고 초안의 고객사가 다릅니다.');
+  return b?validateDraft({...draft,adBriefReference:adDraftReference(result,conceptIndex)}):draft;
  }catch(e){if(!t.valid())return null;throw e;}
 }
