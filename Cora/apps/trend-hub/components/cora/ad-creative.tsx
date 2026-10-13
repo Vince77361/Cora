@@ -6,6 +6,8 @@ import type { AdAccount, AdBrief, AdResult } from '@/lib/cora/ad-creative';
 import {requestAdBrief,requestBriefAd,requestAdDraft,type AdBriefView} from '@/lib/cora/ad-brief-request';
 import {SkillIdentityError} from '@/lib/cora/client-skill-request';
 import {BrandReference} from './brand-reference';
+import {requestAdMessages,type AdMessageView} from '@/lib/cora/ad-message-request';
+import {AdMessageComparison} from './ad-message-comparison';
 import s from './workbench.module.css';
 
 type AccountForm = Omit<AdAccount,'pillars'|'avoid'|'captions'|'updatedAt'> & {pillars:string;avoid:string;captions:string};
@@ -21,10 +23,12 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
   const [personalProfiles,setPersonalProfiles]=useState<AdAccount[]>([]),[account,setAccount]=useState<AccountForm>(initialAccount),[brief,setBrief]=useState<AdBrief>(initialBrief),[profiles,setProfiles]=useState<AdAccount[]>([]),[results,setResults]=useState<AdResult[]>([]),[selected,setSelected]=useState<AdResult|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [briefs,setBriefs]=useState<AdBriefView['briefs']>([]),[briefId,setBriefId]=useState(''),[binding,setBinding]=useState<AdBriefView|null>(null);
+  const [comparison,setComparison]=useState<(AdMessageView&{inputKey:string})|null>(null);
   const [baseline,setBaseline]=useState(JSON.stringify({account:initialAccount,brief:initialBrief}));
   const live=useRef(true),pending=useRef(false),generation=useRef(0),controller=useRef<AbortController|null>(null),scope=useRef('');
   const key=JSON.stringify({actorId,clientId,client,blocked,account,brief,briefId,selected});
   if(scope.current!==key){scope.current=key;generation.current++;}
+  useEffect(()=>{setComparison(null);},[key]);
   const context=useRef({blocked});context.current={blocked};
   const dirty=JSON.stringify({account,brief})!==baseline;
   useEffect(()=>{onDirtyChange(dirty);},[dirty,onDirtyChange]);
@@ -32,11 +36,11 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
   useEffect(()=>{controller.current?.abort();setBinding(null);},[actorId,clientId,client,blocked]);
   const withClient=(a:AccountForm):AccountForm=>client?{...a,brand:client.name,voice:client.voice,visualRules:client.visualRules,pillars:client.pillars,avoid:client.avoid,accent:client.accent}:a;
   const data=()=>({handle:account.handle,brand:account.brand,pillars:lines(account.pillars),voice:account.voice,visualRules:account.visualRules,avoid:lines(account.avoid),captions:samples(account.captions),accent:account.accent});
-  function changed(){generation.current++;controller.current?.abort();setBinding(null);setError('');setNotice('');}
+  function changed(){setComparison(null);generation.current++;controller.current?.abort();setBinding(null);setError('');setNotice('');}
   const update=(key:keyof AccountForm,value:string)=>{changed();setAccount(a=>({...a,[key]:value}));};
   const updateBrief=(key:keyof AdBrief,value:string)=>{changed();setBrief(b=>({...b,[key]:value}));};
   async function run(f:(options:{current:()=>boolean;signal:AbortSignal})=>Promise<void>){
-    if(pending.current||context.current.blocked)return;pending.current=true;setBusy(true);onBusyChange(true);setError('');setNotice('');
+    if(pending.current||context.current.blocked)return;setComparison(null);pending.current=true;setBusy(true);onBusyChange(true);setError('');setNotice('');
     const expected=generation.current,c=new AbortController();controller.current=c;
     const current=()=>live.current&&!context.current.blocked&&expected===generation.current&&!c.signal.aborted;
     try{await f({current,signal:c.signal});}catch(e){if(current()){if(e instanceof SkillIdentityError){setBinding(null);setBriefs([]);setResults([]);setSelected(null);}setError(e instanceof Error?e.message:'광고 요청 실패. 입력을 유지합니다.');}}
@@ -55,6 +59,7 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
   function reset(){changed();setAccount(initialAccount);setBrief(initialBrief);setBriefId('');setBaseline(JSON.stringify({account:initialAccount,brief:initialBrief}));}
   async function readBrief(id?:string){await run(async options=>{const v=await requestAdBrief(actorId,clientId,id,options);if(!v||!options.current())return;setBriefs(v.briefs);setBinding(id?v:null);setNotice(id?(v.current?'현재 확정 브리프를 확인했습니다. 생성 버튼을 직접 눌러 사용하세요.':'이전 또는 자료가 바뀐 확정본입니다. 기록만 읽을 수 있습니다.'):'확정 브리프 목록을 읽었습니다. 사용할 버전을 직접 선택하세요.');});}
   async function generateSelected(){if(!binding?.current||!binding.brief)return;await run(async options=>{const r=await requestBriefAd(actorId,clientId,binding,data(),brief,options);if(r&&options.current()){setSelected(r);setResults(old=>[r,...old]);setBinding(null);setNotice('선택한 확정 브리프로 광고안 3개를 만들었습니다. 사실과 문안을 검토한 뒤 직접 저장하세요.');}});}
+  async function compareMessages(){if(!selected)return;await run(async options=>{const view=await requestAdMessages(actorId,clientId,selected,options);if(view&&options.current())setComparison({...view,inputKey:key});});}
   async function bringDraft(result:AdResult,index:number){await run(async options=>{const draft=await requestAdDraft(actorId,clientId,result,index,options);if(!draft||!options.current())return;onDirtyChange(false);onDraft(draft);});}
 
   return <div className={s.root}><h1>계정에 어울리는 광고 만들기</h1><p>{clientId?`고객사: ${client?.name??clientId} · 광고안과 결과도 이 고객사에 저장됩니다.`:'고객사 미지정 개인 작업입니다. 고객사 광고는 먼저 고객사를 선택하세요.'}</p><p>평소 게시물의 주제·말투·시각 규칙을 먼저 기록하고, 광고 목적과 확인된 상품 사실을 넣어 광고안 3개를 만듭니다. 계정 적합성 점검은 편집 판단을 돕는 규칙 검사이며 성과 예측이 아닙니다.</p>
@@ -91,6 +96,6 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
     </section>}
     <button disabled={busy||blocked} onClick={reset}>광고 입력 비우기</button>
     {results.length>0&&<section className={s.panel}><h2>저장된 광고 기획</h2><label>결과 선택<select aria-label="광고 결과 선택" value={selected?.id??''} onChange={e=>{changed();setSelected(results.find(r=>r.id===e.target.value)??null);}}><option value="">결과 선택</option>{results.map(r=><option key={r.id} value={r.id}>@{r.account.handle} · {r.brief.product} · {new Date(r.createdAt).toLocaleString('ko-KR')}</option>)}</select></label></section>}
-    {selected&&<section className={s.panel}><h2>3. 계정 적합성 검토 후 편집</h2><BrandReference rules={selected.brandRules} currentVersion={client?.version}/><p>입력한 기존 캡션 {selected.account.captions.length}개와 계정 규칙을 근거로 점검했습니다. 사진·영상은 아직 검사하지 못했으므로 편집 화면에서 반드시 비교하세요.</p>{selected.concepts.map(({concept,checks,draft},i)=><article key={i} className={s.row}><h3>{i+1}. {concept.name}</h3><p><b>첫 장:</b> {concept.hook}</p><p style={{whiteSpace:'pre-wrap'}}>{concept.caption}</p><details><summary>카드 {concept.slides.length}장과 적합성 점검</summary>{concept.slides.map((slide,j)=><p key={j}>{j+1}장. <b>{slide.headline}</b> — {slide.body}</p>)}<ul>{checks.map(c=><li key={c.id}><b>{c.status==='block'?'수정 필요':c.status==='review'?'직접 확인':'확인됨'}</b> · {c.detail}</li>)}</ul></details><button disabled={busy||blocked} onClick={()=>void bringDraft(selected,i)}>이 광고안을 카드 편집기로 가져오기</button></article>)}</section>}
+    {selected&&<section className={s.panel}><h2>3. 계정 적합성 검토 후 편집</h2><button style={{minHeight:44}} disabled={busy||blocked} onClick={()=>void compareMessages()}>저장 광고안 문안 비교</button><p>선택한 저장 광고안끼리 비교합니다. 현재 입력란의 미저장 내용은 비교에 포함하지 않습니다.</p>{comparison?.inputKey===key&&<AdMessageComparison view={comparison} onClose={()=>setComparison(null)}/>}<BrandReference rules={selected.brandRules} currentVersion={client?.version}/><p>입력한 기존 캡션 {selected.account.captions.length}개와 계정 규칙을 근거로 점검했습니다. 사진·영상은 아직 검사하지 못했으므로 편집 화면에서 반드시 비교하세요.</p>{selected.concepts.map(({concept,checks,draft},i)=><article key={i} className={s.row}><h3>{i+1}. {concept.name}</h3><p><b>첫 장:</b> {concept.hook}</p><p style={{whiteSpace:'pre-wrap'}}>{concept.caption}</p><details><summary>카드 {concept.slides.length}장과 적합성 점검</summary>{concept.slides.map((slide,j)=><p key={j}>{j+1}장. <b>{slide.headline}</b> — {slide.body}</p>)}<ul>{checks.map(c=><li key={c.id}><b>{c.status==='block'?'수정 필요':c.status==='review'?'직접 확인':'확인됨'}</b> · {c.detail}</li>)}</ul></details><button disabled={busy||blocked} onClick={()=>void bringDraft(selected,i)}>이 광고안을 카드 편집기로 가져오기</button></article>)}</section>}
   </div>;
 }
