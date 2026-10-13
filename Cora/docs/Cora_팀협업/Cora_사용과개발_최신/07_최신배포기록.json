@@ -1,6 +1,6 @@
 {
-  "stage": "S164",
-  "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+  "stage": "S165",
+  "recordedAt": "2026-10-14T04:55:20.923631+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
   "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
@@ -47,7 +47,7 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S112–S163 integrated into operating runtime and current installation ZIP; final row audit/media quality/external inputs incomplete",
+  "deliveryStatus": "S164 operating runtime and ZIP retained; S165 two partial row reviews/browser evidence; remaining268 integrated row audits and external/quality checks incomplete",
   "driveByteComparison": {
     "localFilesCompared": 15,
     "byteComparison": "see S164 drive-document-proof.json",
@@ -6567,182 +6567,206 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S164",
-    "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+    "stage": "S165",
+    "recordedAt": "2026-10-14T04:55:20.923631+09:00",
     "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-    "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+    "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
     "verification": {
-      "stage": "S164",
-      "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+      "stage": "S165",
+      "recordedAt": "2026-10-14T04:55:20.923631+09:00",
       "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-      "sourceHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
-      "changeKind": "connected-regression-operating-package",
-      "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
-      "newProductCode": 0,
-      "regression": {
-        "main": {
-          "tests": 1836,
-          "pass": 1835,
-          "fail": 0,
-          "skipped": 1
+      "sourceHEAD": "ccdbc466abec78977252d2b876fafc34d841ad8a",
+      "changeKind": "integrated-row-audit-browser-evidence",
+      "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+      "productChanges": 0,
+      "oldTestsChanged": 0,
+      "newTests": 0,
+      "newBuild": 0,
+      "priorIntegratedTests": "S164 split 1836+8; 1843 pass/1 existing skip/0 fail; not repeated",
+      "browser": {
+        "stage": "S165",
+        "browser": "IAB3",
+        "tab": "6",
+        "syntheticPort": 3212,
+        "runtimeBuild": "S164 copied exact",
+        "login": 1,
+        "signup": 0,
+        "logoutAccountScreenConfirmed": true,
+        "ownTabClosed": true,
+        "ownServerStopped": true,
+        "operatingTabTouched": false,
+        "text": {
+          "explicitMeasurements": 5,
+          "initialS148FixtureMeasurements": 3,
+          "validS165FixtureMeasurements": 2,
+          "cards": 3,
+          "excludedHiddenTransparentEmpty": 3,
+          "measuredLocked": 2,
+          "boxOverflow": 1,
+          "rotatedCanvasOutside": 1,
+          "measuredPixels": [
+            [
+              36.3,
+              564.5
+            ],
+            [
+              298.8,
+              44.5
+            ],
+            [
+              184.6,
+              96.5
+            ]
+          ],
+          "selectionChangeCleared": true,
+          "captionEdits": 2,
+          "manualOriginalReturns": 2,
+          "dirtyInputPreserved": true,
+          "dirtyMeasureDisabled": true,
+          "noAutoRevival": true,
+          "sameURLReload": 1,
+          "validReportAfterReloadExact": true,
+          "close": 1,
+          "readButtonHeightPx": 44
         },
-        "mainFiles": 221,
-        "localGatewayStub": {
-          "tests": 8,
-          "pass": 8,
-          "fail": 0,
-          "skipped": 0
+        "ads": {
+          "explicitComparisons": 6,
+          "resultSelections": 6,
+          "sameWordingDifferentNameVerified": true,
+          "changedWordingSameRatioVerified": true,
+          "pairsPerResult": 3,
+          "expandedChangedFields": 3,
+          "literalAngleBracketsAndAmpersandEscaped": true,
+          "lineBreaksPreserved": true,
+          "productInputEdits": 1,
+          "manualOriginalReturns": 1,
+          "dirtyInputPreservedDuringComparison": true,
+          "selectionChangeCleared": true,
+          "clientChanges": 2,
+          "returnDidNotAutoRevive": true,
+          "sameURLReload": 1,
+          "close": 2,
+          "performanceAndABNotAssessedLabel": true,
+          "readButtonHeightPx": 44,
+          "generateButtonClicks": 0,
+          "importButtonClicks": 0,
+          "profileSaves": 0
         },
-        "localGatewayStubFiles": 1,
-        "uniqueTotal": 1844,
-        "passed": 1843,
-        "existingSkipped": 1,
-        "failed": 0,
-        "singleEnvironmentRun": false,
-        "goldenSVG": 217,
-        "existingFFmpegIncluded": true,
-        "realProviderAI": 0
-      },
-      "sequence": {
-        "type": 0,
-        "build": 0,
-        "post-type": 0
-      },
-      "environment": {
-        "CORA_PRODUCT_MODE": "focused",
-        "CORA_GATEWAY": "offline",
-        "CORA_GATEWAY_OFFLINE": "1",
-        "CORA_SCHEDULER": "0",
-        "CORA_SCHEDULER_AI": "0",
-        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/test-data",
-        "CORA_PYTHON": "/usr/bin/python3"
+        "screenshots": [
+          "ad-different-overview.png",
+          "ad-different.png",
+          "ad-same.png",
+          "text-report-rows.png",
+          "text-report.png",
+          "valid-text-dirty.png",
+          "valid-text-report.png"
+        ],
+        "capturedConsoleLogs": {
+          "initial-fixture-console.json": [],
+          "final-console.json": [],
+          "logout-console.json": []
+        },
+        "fullNetworkCountVerified": false,
+        "UIRecoveryErrorObserved": true,
+        "forcedBrowserRace": false,
+        "otherActorCookieRace": false,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "newPNGExport": 0,
+        "operatingHTTP": 0,
+        "recordedAt": "2026-10-14T04:53:14.819307+09:00"
       },
       "preservation": {
         "originalTablesExact": 26,
         "originalSchemaExact": 66,
-        "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-        "currentHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
-        "sourceGitDevelopmentRuntimeOperatingRuntimeZIPExact": 887,
-        "DGitBlobExact": 28,
-        "originalLedgersGitAndRootExact": 4,
-        "newProductCode": 0,
-        "oldTestsChanged": 0,
         "originalWrites": 0,
         "originalRestores": 0,
+        "syntheticSourceTablesExact": 54,
+        "syntheticSourceSchemaExact": 137,
+        "syntheticSourceWrites": 0,
+        "syntheticFinalSchemaExact": 137,
+        "syntheticChangedTables": [
+          "ad_creatives",
+          "projects",
+          "recovery_drafts",
+          "revisions"
+        ],
+        "otherSyntheticTablesExact": 50,
+        "oldRowsInChangedTablesExact": {
+          "ad_creatives": 3,
+          "projects": 4,
+          "recovery_drafts": 7,
+          "revisions": 6
+        },
+        "fixtureAndRecoveryAdditions": {
+          "ad_creatives": 1,
+          "projects": 1,
+          "recovery_drafts": 1,
+          "revisions": 1
+        },
+        "sessionsFinal": 0,
+        "sessionRowsSeedExact": true,
+        "appGitDevOperatingPrivateExact": 887,
+        "oldTestsChanged": 0,
+        "DGitBlobExact": 28,
+        "originalLedgersExact": 4,
         "wholeRootPhysicalVerified": false,
         "wholeGitStatusVerified": false,
-        "priorRootReadBoundaryPreserved": true
+        "port3212ListenerAfterStop": false,
+        "operatingStage": "S164",
+        "newZIP": 0,
+        "newDeployment": 0
       },
-      "synthetic": {
-        "unauthHTTP": 65,
-        "authenticatedGET": 6,
-        "login": 1,
-        "logout": 1,
-        "signup": 0,
-        "decisionPOST": 0,
-        "tablesSchemaExact": {
-          "tablesExact": 53,
-          "schemaExact": 131,
-          "allSavedFilesFullRowsExact": true,
-          "sessionsFinal": 0,
-          "fullReadOnlyLogicalSnapshotExact": true
-        },
-        "serverStopped": true
+      "errors": {
+        "setupSnapshot": "S164-specific saved_video_files extra absent in S148 seed; generic all-table hashes/schema retained, optional extra corrected before HTTP/browser",
+        "initialNavigation": "project query ignored; source workspace-links.ts verified and corrected to projectId; no policy bypass",
+        "oldSyntheticFixture": "S148 shape fill #ddd rejected by validateLayers six-digit color rule; recovery failure visible; original old fixture unchanged",
+        "newFixtureFirstAttempt": "importDraft validates input before later mutation; initial import failed before save; corrected cloned input first, new project saved once",
+        "productCodeChanged": 0,
+        "oldTestsOrAssertionsWeakened": 0,
+        "beforeProductFailureCountClaim": false,
+        "fullNetwork400CountVerified": false
       },
-      "production": {
-        "newOperatingSession": 78809,
-        "newOperatingPID": 84649,
-        "port": 3210,
-        "mode": "focused",
-        "scheduler": 0,
-        "schedulerAI": 0,
-        "sourceCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-        "sourceFiles": 887,
-        "runtime": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/runtime",
-        "launcher": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/launch-production.mjs",
-        "oldOperatingStopped": true,
-        "oldRuntimeZIPPreserved": true,
-        "originalTablesExact": 26,
-        "originalSchemaExact": 66,
-        "originalDataWrites": 0,
-        "originalRestores": 0,
-        "originalLogin": 0,
-        "originalSignup": 0,
-        "operatingBrowserTabTouched": false,
-        "operatingDDL": 0,
-        "private3211Restarted": false,
-        "synthetic3212Stopped": true,
-        "productionHTTP": 65,
-        "providerAI": 0,
-        "FFmpegProduction": 0
-      },
-      "package": {
-        "stage": "S164",
-        "name": "Cora_로컬테스트_최신.zip",
-        "privateArchive": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/Cora_로컬테스트_S164.zip",
-        "files": 898,
-        "appSourceFiles": 887,
-        "sha256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
-        "appSourceSHA256": "c505aa13b2524eab98d150556388f7fc5c313e425e01967a3385668e3fd7fd9c",
-        "bytes": 2394714,
-        "CRCVerified": true,
-        "allAppBytesGitAndRuntimeExact": true,
-        "launcherUnixExecutable": true,
-        "forbiddenFiles": 0,
-        "personalDBOrSecretsIncluded": false,
-        "freshInstallTested": false,
-        "studentMacTested": false,
-        "cloudReceived": false,
-        "guideFiles": 9,
-        "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
-      },
-      "oldOperatingPreservation": {
-        "oldRuntimeSource784Exact": true,
-        "oldZIP795Exact": true,
-        "newRuntimeSource887Exact": true,
-        "original26Schema66Exact": true,
-        "synthetic53Schema131Exact": true,
-        "oldRuntimeRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
-        "oldZIPRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/Cora_로컬테스트_S111.zip",
-        "previousSession": 36007,
-        "previousPID": 96780
-      },
-      "browserThisStage": 0,
-      "previousBrowser": "S163 own IAB3/tab5 final fixed build evidence, no repeated browser run",
-      "initialInspectionErrors": {
-        "preRunExecJSSyntaxErrors": 2,
-        "missingGlobReadBeforeTest": "tests/cora-focused*.test.ts",
-        "productTestsStartedBeforeCorrection": false,
-        "assertionsChanged": false,
-        "additionalReadOnlyMissingPaths": [
-          "tests/cora-editor-golden.test.ts",
-          "06_현재상태와_다음작업.md"
+      "audit": {
+        "inventory": 270,
+        "reviewedPartial": 2,
+        "completed": 0,
+        "remainingNotReviewed": 268,
+        "ids": [
+          "RF029",
+          "RF036"
         ],
-        "correctedExistingPaths": [
-          "tests/cora-editor-layers.test.ts",
-          "06_검수와배포상태.md"
-        ]
+        "originalCriteriaChecksStatusesPreserved": true,
+        "full270Complete": false,
+        "priorClaudeDFinalVerdictsAdopted": false
+      },
+      "operating": {
+        "stage": "S164",
+        "session": 78809,
+        "pid": 84649,
+        "appFiles": 887,
+        "ZIPEntries": 898,
+        "zipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "newDeployment": 0,
+        "newZIP": 0
       },
       "boundaries": {
-        "final270Complete": false,
         "MVPComplete": false,
         "all119Complete": false,
-        "realMediaQualityCertified": false,
-        "freshZIPInstallation": false,
+        "final270Complete": false,
+        "realMediaQuality": false,
+        "OSDownloadBytes": false,
+        "freshZIPInstall": false,
         "studentMac": false,
         "cloudRecipient": false,
-        "OSDownloadBytes": false,
         "realOAuthRitaBilling": false,
         "forcedBrowserRace": false,
-        "originalWrites": 0,
-        "originalRestores": 0,
+        "otherActorCookie": false,
         "newClaudeTask": 0,
         "automation": "ACTIVE"
       },
-      "next": "Team72 final row-by-row criteria/code/behavior/evidence audit against integrated93/119/58; implement only remaining independent gaps; preserve original statuses"
-    },
-    "operatingUpdated": true,
-    "zipUpdated": true
+      "next": "Continue Team72 integrated row audit for remaining268 rows; preserve original criteria, implement only independently demonstrated missing behavior"
+    }
   },
   "verification": {
     "stage": "S164",
@@ -7023,20 +7047,20 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T04:24:02.253711+09:00",
+  "checkpointRecordedAt": "2026-10-14T04:55:20.923631+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s164-connected-regression-2026-10-14",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s165-integrated-row-audit-2026-10-14",
     "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S164",
+    "stage": "S165",
     "localCopies": 15,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s165-integrated-row-audit-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+  "checkpointReport": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
   "integratedPreviousStages": [
     "S112",
     "S113",
@@ -15592,5 +15616,198 @@
       "next": "Compare remaining real gaps with existing implementation, connected regression/operating ZIP/final row audit"
     },
     "operatingUnchanged": "S111 source784/ZIP795"
+  },
+  "previousS164DevelopmentCheckpoint": {
+    "stage": "S164",
+    "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+    "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+    "verification": {
+      "stage": "S164",
+      "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+      "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "sourceHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+      "changeKind": "connected-regression-operating-package",
+      "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+      "newProductCode": 0,
+      "regression": {
+        "main": {
+          "tests": 1836,
+          "pass": 1835,
+          "fail": 0,
+          "skipped": 1
+        },
+        "mainFiles": 221,
+        "localGatewayStub": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0
+        },
+        "localGatewayStubFiles": 1,
+        "uniqueTotal": 1844,
+        "passed": 1843,
+        "existingSkipped": 1,
+        "failed": 0,
+        "singleEnvironmentRun": false,
+        "goldenSVG": 217,
+        "existingFFmpegIncluded": true,
+        "realProviderAI": 0
+      },
+      "sequence": {
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "environment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/test-data",
+        "CORA_PYTHON": "/usr/bin/python3"
+      },
+      "preservation": {
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+        "currentHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+        "sourceGitDevelopmentRuntimeOperatingRuntimeZIPExact": 887,
+        "DGitBlobExact": 28,
+        "originalLedgersGitAndRootExact": 4,
+        "newProductCode": 0,
+        "oldTestsChanged": 0,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "priorRootReadBoundaryPreserved": true
+      },
+      "synthetic": {
+        "unauthHTTP": 65,
+        "authenticatedGET": 6,
+        "login": 1,
+        "logout": 1,
+        "signup": 0,
+        "decisionPOST": 0,
+        "tablesSchemaExact": {
+          "tablesExact": 53,
+          "schemaExact": 131,
+          "allSavedFilesFullRowsExact": true,
+          "sessionsFinal": 0,
+          "fullReadOnlyLogicalSnapshotExact": true
+        },
+        "serverStopped": true
+      },
+      "production": {
+        "newOperatingSession": 78809,
+        "newOperatingPID": 84649,
+        "port": 3210,
+        "mode": "focused",
+        "scheduler": 0,
+        "schedulerAI": 0,
+        "sourceCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+        "sourceFiles": 887,
+        "runtime": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/runtime",
+        "launcher": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/launch-production.mjs",
+        "oldOperatingStopped": true,
+        "oldRuntimeZIPPreserved": true,
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "originalDataWrites": 0,
+        "originalRestores": 0,
+        "originalLogin": 0,
+        "originalSignup": 0,
+        "operatingBrowserTabTouched": false,
+        "operatingDDL": 0,
+        "private3211Restarted": false,
+        "synthetic3212Stopped": true,
+        "productionHTTP": 65,
+        "providerAI": 0,
+        "FFmpegProduction": 0
+      },
+      "package": {
+        "stage": "S164",
+        "name": "Cora_로컬테스트_최신.zip",
+        "privateArchive": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/Cora_로컬테스트_S164.zip",
+        "files": 898,
+        "appSourceFiles": 887,
+        "sha256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "appSourceSHA256": "c505aa13b2524eab98d150556388f7fc5c313e425e01967a3385668e3fd7fd9c",
+        "bytes": 2394714,
+        "CRCVerified": true,
+        "allAppBytesGitAndRuntimeExact": true,
+        "launcherUnixExecutable": true,
+        "forbiddenFiles": 0,
+        "personalDBOrSecretsIncluded": false,
+        "freshInstallTested": false,
+        "studentMacTested": false,
+        "cloudReceived": false,
+        "guideFiles": 9,
+        "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
+      },
+      "oldOperatingPreservation": {
+        "oldRuntimeSource784Exact": true,
+        "oldZIP795Exact": true,
+        "newRuntimeSource887Exact": true,
+        "original26Schema66Exact": true,
+        "synthetic53Schema131Exact": true,
+        "oldRuntimeRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
+        "oldZIPRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/Cora_로컬테스트_S111.zip",
+        "previousSession": 36007,
+        "previousPID": 96780
+      },
+      "browserThisStage": 0,
+      "previousBrowser": "S163 own IAB3/tab5 final fixed build evidence, no repeated browser run",
+      "initialInspectionErrors": {
+        "preRunExecJSSyntaxErrors": 2,
+        "missingGlobReadBeforeTest": "tests/cora-focused*.test.ts",
+        "productTestsStartedBeforeCorrection": false,
+        "assertionsChanged": false,
+        "additionalReadOnlyMissingPaths": [
+          "tests/cora-editor-golden.test.ts",
+          "06_현재상태와_다음작업.md"
+        ],
+        "correctedExistingPaths": [
+          "tests/cora-editor-layers.test.ts",
+          "06_검수와배포상태.md"
+        ]
+      },
+      "boundaries": {
+        "final270Complete": false,
+        "MVPComplete": false,
+        "all119Complete": false,
+        "realMediaQualityCertified": false,
+        "freshZIPInstallation": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "OSDownloadBytes": false,
+        "realOAuthRitaBilling": false,
+        "forcedBrowserRace": false,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "newClaudeTask": 0,
+        "automation": "ACTIVE"
+      },
+      "next": "Team72 final row-by-row criteria/code/behavior/evidence audit against integrated93/119/58; implement only remaining independent gaps; preserve original statuses"
+    },
+    "operatingUpdated": true,
+    "zipUpdated": true
+  },
+  "previousS164CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "directory": "outputs/00_Cora_팀공유/개발검수증거/s164-connected-regression-2026-10-14",
+      "proof": "drive-evidence-proof.json",
+      "cloudRecipientVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S164",
+      "localCopies": 15,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+    "checkpointRecordedAt": "2026-10-14T04:24:02.253711+09:00"
   }
 }

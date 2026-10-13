@@ -1,3 +1,9 @@
+## S165 통합판 행별 검수·글자/광고 비교 실화면 · 2026-10-14
+
+S164 제품190e6c2/887파일·검수 빌드에서 S148 전체 추가 글자 검사와 S151 저장 광고 문안 비교의 실제 화면 검수 공백을 보완했다. IAB3 자체tab6 기존login1/signup0/logout계정화면close·글자명시조회5/광고비교6·PNG7·미저장 입력 보존/선택·고객사 변경 결과 해제/명시 재열기·닫기/reload2·44px. 새제품/시험/type/build/전군반복0·실providerAI/FFmpeg/반출0. 옛 S148 합성 fixture의 #ddd 색상 때문에 recovery 거부를 관찰했고 원본 보존 후 새 합성 사본만6자리색상으로 정정했다. 신규 fixture project1/고정mock광고1·recovery1, old fullrow/다른50표/schema137·원합성54/137·원본26/66·Git개발운영S165앱887·D28Gitblob·기준4exact. 전체network합산/강제browserrace/다른actorcookie/전체glyph·의미품질 인증0.
+
+270행 원문을 별도 작업원장에 보존했고 이번 RF029/RF036은 좁은 범위 부분검토2/완료0·나머지268행 대조 전이다. 원래 체크·상태·기준 변경0/Claude D 제안판정 인수0. 운영 S164/session78809/PID84649 및 ZIP898/app887 유지·새배포ZIP0. 새설치/학생Mac/OS수신/cloud/실OAuthRita청구·최종270/MVP 미완료. 팀204·개인s165 checkpoint/browser/preservation/row-audit-progress를 우선하고 나머지 실제행 대조를 계속한다. 같은 Claude manual idle·추가지시/맹목Enter/새CLI/auto/bypass0·독립ACTIVE.
+
 ## S164 누적 연결 통합·운영·설치 ZIP · 2026-10-14
 
 S164는 S163 제품190e6c2/문서7813d7f의 앱 소스887파일을 전군 검사하고 별도 운영 runtime으로 빌드·배포한 연결 통합이다. S112 이후 비율 사본·저장 파일/이미지/문서·브리프/광고/스킬/템플릿·자료 현재성·문안 검색·소유자 보관파일 정리 및 S161–S163 추천 조회 안전장치·보류/다시 보기, Claude A/B/C/E/F의 독립 인수 변경을 포함한다. 새 제품 구현·기존시험 수정은0이며 D 사전감사의 최종 완료 판정 인수는 아니다.
