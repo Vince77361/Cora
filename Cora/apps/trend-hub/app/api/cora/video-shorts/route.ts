@@ -9,7 +9,7 @@ export const runtime = 'nodejs'; export const maxDuration = 900;
 /** GET ?sourceId= : saved plans, theme presets and whether local transcription is available. */
 export function GET(req: NextRequest) { const a = auth(req, false); if ('res' in a) return a.res; return json({ plans: shortsPlans().list(a.u.id, req.nextUrl.searchParams.get('sourceId') ?? undefined), themes: Object.entries(THEMES).map(([id, t]) => ({ id, label: t.label, guide: t.guide })), whisper: whisperConfigured() }); }
 /**
- * POST {action:'plan', sourceId, mode:'ai'|'rules', theme, custom?, count, minSec, maxSec, audience?}
+ * POST {action:'plan', sourceId, mode:'ai'|'rules', theme, custom?, count, minSec, maxSec, audience?, rangeStart?, rangeEnd?}
  * POST {action:'render', sourceId, items:[{start,end,title?,keyword?,hook?}], fit?, burn?, hookCard?, bgmId?, bgmVolume?, voiceVolume?, fadeOut?}
  * POST {action:'transcribe', sourceId, lang?}
  */
@@ -19,8 +19,11 @@ export async function POST(req: NextRequest) {
     const b = await body(req); if (typeof b.sourceId !== 'string') throw new Error('원본 영상이 필요합니다.');
     if (b.action === 'plan') {
       const input = validatePlanInput(b); const mode = b.mode === 'rules' ? 'rules' : 'ai';
-      if (mode === 'ai') { if (store().generationCount(u.id) >= 10) return json({ error: '로컬 시험용 하루 10회 AI 한도입니다. 규칙 기반 추천은 계속 쓸 수 있습니다.' }, 429); store().addItem(u.id, 'run', 'AI 숏츠 구간 추천', { sourceId: b.sourceId }); }
-      return json({ plan: await planShorts(u.id, b.sourceId, input, mode, generateText) }, 201);
+      if (mode === 'ai' && store().generationCount(u.id) >= 10) return json({ error: '로컬 시험용 하루 10회 AI 한도입니다. 규칙 기반 추천은 계속 쓸 수 있습니다.' }, 429);
+      return json({ plan: await planShorts(u.id, b.sourceId, input, mode, async (userId, prompt) => {
+        store().addItem(userId, 'run', 'AI 숏츠 구간 추천', { sourceId: b.sourceId });
+        return generateText(userId, prompt);
+      }) }, 201);
     }
     if (b.action === 'render') {
       if (!Array.isArray(b.items) || !b.items.length || b.items.length > 8) throw new Error('만들 숏츠 구간을 1~8개 골라 주세요.');
