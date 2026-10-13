@@ -6555,197 +6555,82 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S142",
-    "recordedAt": "2026-10-13T20:05:54.767037+09:00",
-    "codeCommit": "1bd8815846034f06ee64ddf82933fe639c33afb6",
-    "commitKind": "guarded UI connection and regression tests",
-    "report": "181_템플릿모드화면_S142_명시적용·기준차이·늦은응답_개발검수_2026-10-13.md",
+    "stage": "S143",
+    "recordedAt": "2026-10-13T20:20:58.285465+09:00",
+    "codeCommit": "0c9d1b6e8dd2ba3f3d7e7f4d734f144dbf0b948d",
+    "commitKind": "independent test-only platform metric regression",
+    "report": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
     "verification": {
-      "stage": "S142",
-      "codeCommit": "1bd8815846034f06ee64ddf82933fe639c33afb6",
-      "baseline": "453427d026b299e30aa934d24b30b3b041e90758/S141",
-      "newTests": 10,
-      "related": {
-        "files": 12,
-        "total": 92,
-        "pass": 92,
+      "stage": "S143",
+      "newTests": {
+        "count": 4,
+        "pass": 4,
         "fail": 0,
-        "skipped": 0
+        "firstRunPass": true,
+        "files": [
+          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
+        ]
       },
-      "finalSequence": {
+      "related": {
+        "count": 52,
+        "pass": 52,
+        "fail": 0,
+        "skipped": 0,
+        "actualFiles": [
+          "tests/cora-platform-metric-regression.test.ts",
+          "tests/cora-engagement-metrics.test.ts",
+          "tests/cora-topic-diagnosis.test.ts",
+          "tests/cora-peer-types.test.ts",
+          "tests/cora-diagnosis-evidence.test.ts",
+          "tests/cora-diagnosis-report-version.test.ts",
+          "tests/cora-strategy.test.ts"
+        ]
+      },
+      "sequentialExit": {
         "related": 0,
-        "type": 0,
-        "build": 0,
-        "postType": 0
+        "type": 0
       },
-      "initial": {
-        "newTests": 10,
-        "newPass": 10,
-        "firstRelated": 0,
-        "firstType": 2,
-        "firstBuildExecuted": false,
-        "secondRelated": 0,
-        "secondType": 1,
-        "secondBuildExecuted": false,
-        "fixtureDiagnostic": "test UUID-inferred variable narrowed to UUID string type; explicit string fixture correction",
-        "secondSequenceStartedBeforeFixtureWriteCompletionConfirmed": true,
-        "oldTestsChanged": 0,
-        "beforeProductFailureCountClaim": false
+      "testOnly": true,
+      "existingTestsChanged": 0,
+      "productFilesChanged": 0,
+      "buildRepeated": false,
+      "fullGroupRepeated": false,
+      "SVGGoldenGroupRepeated": false,
+      "productBeforeFailureCountClaim": false,
+      "scope": {
+        "memoryDB": true,
+        "accountMethodFixtures": 4,
+        "explicitStrategySaves": 4,
+        "explicitConfirms": 2,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "browser": 0,
+        "providerAI": 0,
+        "newFFmpeg": 0,
+        "external": 0,
+        "operatingWrites": 0
       },
-      "UIChanged": true,
-      "backendAPIModelPromptRendererExporterReleaseDDLChanged": false,
-      "layoutUIConnected": true,
-      "scope": "captured saved design and per-card text/photo settings; custom layers/text/emphasis/card count outside rules",
-      "requests": {
-        "savedWorkGET": 7,
-        "unsavedWorkGET": 5,
-        "explicitPOST": 1,
-        "failureFreshSessionExtraGETMax": 1,
-        "browserRawBytesVerified": false,
-        "automaticRetry": false,
-        "automaticSaveGenerateApprovePublish": false
-      },
-      "browser": {
-        "tabs": [
-          82
-        ],
-        "login": 1,
-        "signup": 0,
-        "explicitApply": 2,
-        "strictApply": 1,
-        "flexibleApply": 1,
-        "save": 2,
-        "versions": [
-          2,
-          3
-        ],
-        "reload": 2,
-        "localModeChanges": 3,
-        "explicitStrictRestore": 1,
-        "cardOrderChanges": 2,
-        "orderReturned": true,
-        "captionHumanEdit": 1,
-        "originalTitlePreserved": true,
-        "strictFontAlignDisabled": true,
-        "flexibleDifferenceCount": 2,
-        "applyButtonHeight": 44,
-        "PNG": 3,
-        "consoleBeforeAndPreLogout": 0,
-        "logoutAttempts": 1,
-        "logoutCompletedVerified": false,
-        "closeAttempts": 1,
-        "closeCompletedVerified": false,
+      "criterionBoundary": "Only explicitly null imported fields are excluded. No complete platform-specific support catalogue, automatic unsupported-field classification, actual API/collection quality, or RF012 completion acceptance.",
+      "DfinalVerdictAccepted": false,
+      "S142BrowserBoundaryPreserved": {
+        "tab": 82,
+        "logoutVerified": false,
+        "closedVerified": false,
         "finalConsoleVerified": false,
-        "dialogReadAfterTimeout": "undefined",
-        "boundary": "Input dispatch timeout; later DOM/close focus timeout. No repeated click/close, old tabs untouched.",
-        "AI": 0,
-        "FFmpeg": 0,
-        "upload": 0,
-        "export": 0,
-        "externalProvider": 0,
-        "allNetworkExactAggregate": false,
-        "forcedAwaitRace": false,
-        "otherActorCookie": false
+        "retries": 0
       },
-      "synthetic": {
-        "seedStage": "S139",
-        "seedTables": 51,
-        "seedSchema": 125,
-        "newFixtureTemplate": 1,
-        "newFixtureProjects": 0,
-        "newAccounts": 0,
-        "existingLibraryDDLInitialization": {
-          "newTables": 3,
-          "newSchemaEntries": 12,
-          "existingSchemaEntriesPreserved": true,
-          "schemaStepChanged": true
-        },
-        "beforeUITables": 54,
-        "beforeUISchema": 137,
-        "UIChangedTables": [
-          "projects",
-          "revisions",
-          "recovery_drafts",
-          "sessions"
-        ],
-        "other50Exact": true,
-        "UIAllSchemaExact": true,
-        "otherProjectExact": true,
-        "oldRevisionFullRowsExact": true,
-        "savedTemplateSourceExact": true,
-        "sessionRowsBefore": 0,
-        "sessionRowsAfter": 1,
-        "finalSessionsExact": false,
-        "sourceReadonlyBackupExact": true,
-        "ownDestinationColdWALReadonlyFailure": true,
-        "ownDestinationDeleteJournalAndIntegrityChecked": true,
-        "templateCreatedOnce": true,
-        "sourceBackupNeverWritten": true
-      },
-      "originalTables": 26,
-      "originalSchema": 66,
-      "originalWrites": 0,
-      "originalRestores": 0,
-      "relatedExisting": {
-        "finalFFmpegRender": 1,
-        "initialRelatedExecutions": 2,
-        "fullGroupGoldenRepeated": false
-      },
-      "operating": {
-        "stage": "S111",
-        "session": 59104,
-        "ZIPFiles": 795,
-        "appFiles": 784,
-        "applied": false,
-        "ZIPRegenerated": false,
-        "developmentOperatingAllBytesEqualClaim": false,
-        "operatingDDL": 0,
-        "own3212Started": true,
-        "own3212Stopped": true,
-        "operatingTabs": 0,
-        "labsActivated": false
-      },
-      "Claude": {
-        "status": "ready_for_integration",
-        "head": "57115b1",
-        "PID": 24682,
-        "newLaunch": 0,
-        "idleManual": true,
-        "ABCDevelopmentAccepted": true,
-        "DPreauditAccepted": true,
-        "DFinalVerdictAccepted": false,
-        "permissionIncidentHistoryPreserved": true
-      },
-      "RF026FullComplete": false,
-      "final270Complete": false,
-      "MVPComplete": false,
-      "status": "ACTIVE",
-      "remaining": [
-        "full RF026 layout/brand semantic quality",
-        "strict rules cover stored fields only",
-        "real AI and complete photo/glyph/audio quality",
-        "browser forced await race and other cookie",
-        "whole current Drive root physical read boundary",
-        "logout/close/final console for own tab82",
-        "OS delivery/new install/student Mac/cloud receipt",
-        "remaining D candidates and final per-row acceptance"
-      ],
-      "recordedAt": "2026-10-13T20:05:54.767037+09:00",
+      "wholeRootPhysicalBytesVerified": false,
+      "recordedAt": "2026-10-13T20:20:58.285465+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S141BeforeAfterExact": true,
-        "runtimeFiles": 843,
-        "GitHEADRuntimePreservedExistingFilesExact": 838,
-        "plannedRootFilesExact": 5,
-        "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/library.tsx",
-          "Cora/apps/trend-hub/components/cora/studio.tsx"
-        ],
+        "S142BeforeAfterExact": true,
+        "runtimeFiles": 844,
+        "GitHEADRuntimePreservedExistingFilesExact": 843,
+        "plannedRootFilesExact": 1,
+        "changedExisting": [],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/template-layout-request.ts",
-          "Cora/apps/trend-hub/components/cora/template-layout.tsx",
-          "Cora/apps/trend-hub/tests/cora-template-layout-request.test.ts"
+          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6755,7 +6640,9 @@
         "modelsAndSelectedSaveRoutesChanged": false,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
-        "originalRestores": 0
+        "originalRestores": 0,
+        "currentGitHEADRuntimeExact": 844,
+        "checkedOriginalLedgerFilesGitAndRootExact": 4
       }
     }
   },
@@ -7054,22 +6941,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T20:05:54.767037+09:00",
+  "checkpointRecordedAt": "2026-10-13T20:20:58.285465+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S142",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s142-template-layout-screen-2026-10-13/drive-evidence-proof.json",
+    "stage": "S143",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S142",
+    "stage": "S143",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s142-template-layout-screen-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "181_템플릿모드화면_S142_명시적용·기준차이·늦은응답_개발검수_2026-10-13.md",
+  "checkpointReport": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -11023,5 +10910,227 @@
     },
     "checkpointReport": "180_템플릿모드_S141_저장설정·고정검사·유연차이_개발계약_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T19:41:28.870503+09:00"
+  },
+  "previousS142DevelopmentCheckpoint": {
+    "stage": "S142",
+    "recordedAt": "2026-10-13T20:05:54.767037+09:00",
+    "codeCommit": "1bd8815846034f06ee64ddf82933fe639c33afb6",
+    "commitKind": "guarded UI connection and regression tests",
+    "report": "181_템플릿모드화면_S142_명시적용·기준차이·늦은응답_개발검수_2026-10-13.md",
+    "verification": {
+      "stage": "S142",
+      "codeCommit": "1bd8815846034f06ee64ddf82933fe639c33afb6",
+      "baseline": "453427d026b299e30aa934d24b30b3b041e90758/S141",
+      "newTests": 10,
+      "related": {
+        "files": 12,
+        "total": 92,
+        "pass": 92,
+        "fail": 0,
+        "skipped": 0
+      },
+      "finalSequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "postType": 0
+      },
+      "initial": {
+        "newTests": 10,
+        "newPass": 10,
+        "firstRelated": 0,
+        "firstType": 2,
+        "firstBuildExecuted": false,
+        "secondRelated": 0,
+        "secondType": 1,
+        "secondBuildExecuted": false,
+        "fixtureDiagnostic": "test UUID-inferred variable narrowed to UUID string type; explicit string fixture correction",
+        "secondSequenceStartedBeforeFixtureWriteCompletionConfirmed": true,
+        "oldTestsChanged": 0,
+        "beforeProductFailureCountClaim": false
+      },
+      "UIChanged": true,
+      "backendAPIModelPromptRendererExporterReleaseDDLChanged": false,
+      "layoutUIConnected": true,
+      "scope": "captured saved design and per-card text/photo settings; custom layers/text/emphasis/card count outside rules",
+      "requests": {
+        "savedWorkGET": 7,
+        "unsavedWorkGET": 5,
+        "explicitPOST": 1,
+        "failureFreshSessionExtraGETMax": 1,
+        "browserRawBytesVerified": false,
+        "automaticRetry": false,
+        "automaticSaveGenerateApprovePublish": false
+      },
+      "browser": {
+        "tabs": [
+          82
+        ],
+        "login": 1,
+        "signup": 0,
+        "explicitApply": 2,
+        "strictApply": 1,
+        "flexibleApply": 1,
+        "save": 2,
+        "versions": [
+          2,
+          3
+        ],
+        "reload": 2,
+        "localModeChanges": 3,
+        "explicitStrictRestore": 1,
+        "cardOrderChanges": 2,
+        "orderReturned": true,
+        "captionHumanEdit": 1,
+        "originalTitlePreserved": true,
+        "strictFontAlignDisabled": true,
+        "flexibleDifferenceCount": 2,
+        "applyButtonHeight": 44,
+        "PNG": 3,
+        "consoleBeforeAndPreLogout": 0,
+        "logoutAttempts": 1,
+        "logoutCompletedVerified": false,
+        "closeAttempts": 1,
+        "closeCompletedVerified": false,
+        "finalConsoleVerified": false,
+        "dialogReadAfterTimeout": "undefined",
+        "boundary": "Input dispatch timeout; later DOM/close focus timeout. No repeated click/close, old tabs untouched.",
+        "AI": 0,
+        "FFmpeg": 0,
+        "upload": 0,
+        "export": 0,
+        "externalProvider": 0,
+        "allNetworkExactAggregate": false,
+        "forcedAwaitRace": false,
+        "otherActorCookie": false
+      },
+      "synthetic": {
+        "seedStage": "S139",
+        "seedTables": 51,
+        "seedSchema": 125,
+        "newFixtureTemplate": 1,
+        "newFixtureProjects": 0,
+        "newAccounts": 0,
+        "existingLibraryDDLInitialization": {
+          "newTables": 3,
+          "newSchemaEntries": 12,
+          "existingSchemaEntriesPreserved": true,
+          "schemaStepChanged": true
+        },
+        "beforeUITables": 54,
+        "beforeUISchema": 137,
+        "UIChangedTables": [
+          "projects",
+          "revisions",
+          "recovery_drafts",
+          "sessions"
+        ],
+        "other50Exact": true,
+        "UIAllSchemaExact": true,
+        "otherProjectExact": true,
+        "oldRevisionFullRowsExact": true,
+        "savedTemplateSourceExact": true,
+        "sessionRowsBefore": 0,
+        "sessionRowsAfter": 1,
+        "finalSessionsExact": false,
+        "sourceReadonlyBackupExact": true,
+        "ownDestinationColdWALReadonlyFailure": true,
+        "ownDestinationDeleteJournalAndIntegrityChecked": true,
+        "templateCreatedOnce": true,
+        "sourceBackupNeverWritten": true
+      },
+      "originalTables": 26,
+      "originalSchema": 66,
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "relatedExisting": {
+        "finalFFmpegRender": 1,
+        "initialRelatedExecutions": 2,
+        "fullGroupGoldenRepeated": false
+      },
+      "operating": {
+        "stage": "S111",
+        "session": 59104,
+        "ZIPFiles": 795,
+        "appFiles": 784,
+        "applied": false,
+        "ZIPRegenerated": false,
+        "developmentOperatingAllBytesEqualClaim": false,
+        "operatingDDL": 0,
+        "own3212Started": true,
+        "own3212Stopped": true,
+        "operatingTabs": 0,
+        "labsActivated": false
+      },
+      "Claude": {
+        "status": "ready_for_integration",
+        "head": "57115b1",
+        "PID": 24682,
+        "newLaunch": 0,
+        "idleManual": true,
+        "ABCDevelopmentAccepted": true,
+        "DPreauditAccepted": true,
+        "DFinalVerdictAccepted": false,
+        "permissionIncidentHistoryPreserved": true
+      },
+      "RF026FullComplete": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE",
+      "remaining": [
+        "full RF026 layout/brand semantic quality",
+        "strict rules cover stored fields only",
+        "real AI and complete photo/glyph/audio quality",
+        "browser forced await race and other cookie",
+        "whole current Drive root physical read boundary",
+        "logout/close/final console for own tab82",
+        "OS delivery/new install/student Mac/cloud receipt",
+        "remaining D candidates and final per-row acceptance"
+      ],
+      "recordedAt": "2026-10-13T20:05:54.767037+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S141BeforeAfterExact": true,
+        "runtimeFiles": 843,
+        "GitHEADRuntimePreservedExistingFilesExact": 838,
+        "plannedRootFilesExact": 5,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/library.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/template-layout-request.ts",
+          "Cora/apps/trend-hub/components/cora/template-layout.tsx",
+          "Cora/apps/trend-hub/tests/cora-template-layout-request.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelsAndSelectedSaveRoutesChanged": false,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      }
+    }
+  },
+  "previousS142CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S142",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s142-template-layout-screen-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S142",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s142-template-layout-screen-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "181_템플릿모드화면_S142_명시적용·기준차이·늦은응답_개발검수_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T20:05:54.767037+09:00"
   }
 }
