@@ -6555,22 +6555,28 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S144",
-    "recordedAt": "2026-10-13T20:38:48.022834+09:00",
-    "codeCommit": "6c3cb242d6a1e00ef92953eb95055767225a9461",
-    "commitKind": "explicit saved logo layout inspection",
-    "report": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
+    "stage": "S145",
+    "recordedAt": "2026-10-13T21:02:51.024514+09:00",
+    "codeCommit": "539aaf4551e34b69d9f8344fdf5672fe57222eb9",
+    "commitKind": "explicit saved logo layout screen inspection",
+    "report": "184_저장로고화면_S145_명시조회·입력세대·카드별결과_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S144",
+      "stage": "S145",
       "newTests": {
         "tests": 10,
         "pass": 10,
         "fail": 0,
-        "firstRun": true
+        "firstRun": false,
+        "initial": {
+          "tests": 10,
+          "pass": 3,
+          "fail": 7,
+          "cause": "synthetic src/radius fields and undefined-key JSON clone fixture; product assertions retained"
+        }
       },
       "related": {
-        "tests": 64,
-        "pass": 64,
+        "tests": 84,
+        "pass": 84,
         "fail": 0,
         "files": [
           "tests/cora-logo-layout.test.ts",
@@ -6580,7 +6586,9 @@
           "tests/cora-card-style.test.ts",
           "tests/cora-client-access.test.ts",
           "tests/cora-template-layout.test.ts",
-          "tests/cora-release.test.ts"
+          "tests/cora-release.test.ts",
+          "tests/cora-logo-layout-request.test.ts",
+          "tests/cora-template-layout-request.test.ts"
         ]
       },
       "sequentialExit": {
@@ -6591,20 +6599,38 @@
       },
       "productFilesChanged": 3,
       "existingTestsChanged": 0,
-      "scope": "declared rotated custom-layer rectangles only; explicit saved GET query with full Project JSON hash and current session/access",
-      "criterionBoundary": "RF006 remains partial; no UI, actual pixels, image decoding, basic card text/photo, Korean glyph or semantic quality certification",
-      "directNextRequest": {
-        "initialGET": 11,
-        "relatedNewGET": 11,
-        "actualHTTP": 0,
-        "loginHTTP": 0,
-        "signupHTTP": 0
+      "scope": "explicit saved all-card custom-logo declared rectangle inspection UI with actor/full source/input generation protection",
+      "criterionBoundary": "RF006 partial: no actual pixel/basic-card/glyph/semantic quality certification",
+      "browser": {
+        "tab84": true,
+        "wrongRouteTab83ClosedVerified": false,
+        "inspectionReads": 4,
+        "inheritedSyntheticSession": true,
+        "login": 0,
+        "logout": 1,
+        "closed": true,
+        "consoleBeforeAfter": 0,
+        "PNG": 4,
+        "reload": 2,
+        "captionEdit": 1,
+        "logoVisibilityEdit": 1,
+        "undo": 2,
+        "selectionClears": true,
+        "manualClose": 1,
+        "save": 0,
+        "generate": 0,
+        "export": 0,
+        "actualForcedRace": false,
+        "otherActorCookie": false
       },
-      "browser": 0,
+      "directNextRequest": {
+        "new": 0,
+        "relatedExistingS144GET": 11
+      },
       "providerAI": 0,
       "FFmpeg": 0,
       "external": 0,
-      "DDL": 0,
+      "newDDL": 0,
       "fullGroupRepeated": false,
       "SVGGoldenFullGroupRepeated": false,
       "relatedExisting217SVGPassed": true,
@@ -6612,21 +6638,24 @@
       "DfinalVerdictAccepted": false,
       "S142BrowserBoundaryPreserved": true,
       "wholeRootPhysicalBytesVerified": false,
-      "recordedAt": "2026-10-13T20:38:48.022834+09:00",
+      "initialSequenceAllZero": true,
+      "beforeNumberFixSecondSequenceAllZero": true,
+      "failedWriteBeforeSecondSequencePreserved": true,
+      "recordedAt": "2026-10-13T21:02:51.024514+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S143BeforeAfterExact": true,
-        "runtimeFiles": 847,
-        "GitHEADRuntimePreservedExistingFilesExact": 843,
+        "S144BeforeAfterExact": true,
+        "runtimeFiles": 850,
+        "GitHEADRuntimePreservedExistingFilesExact": 846,
         "plannedRootFilesExact": 4,
         "changedExisting": [
-          "Cora/apps/trend-hub/app/api/cora/projects/[id]/route.ts"
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/editor/logo-layout.ts",
-          "Cora/apps/trend-hub/lib/cora/saved-logo-layout.ts",
-          "Cora/apps/trend-hub/tests/cora-logo-layout.test.ts"
+          "Cora/apps/trend-hub/components/cora/logo-layout-inspection.tsx",
+          "Cora/apps/trend-hub/lib/cora/logo-layout-request.ts",
+          "Cora/apps/trend-hub/tests/cora-logo-layout-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6634,12 +6663,13 @@
         "rootUnreadFileWrittenOrRestored": false,
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
-        "projectGETOptionalBranchChanged": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": true,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0,
-        "currentGitHEADRuntimeExact": 847,
+        "currentGitHEADRuntimeExact": 850,
         "checkedOriginalLedgerFilesGitAndRootExact": 4
       }
     }
@@ -6939,22 +6969,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T20:38:48.022834+09:00",
+  "checkpointRecordedAt": "2026-10-13T21:02:51.024514+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S144",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-evidence-proof.json",
+    "stage": "S145",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s145-logo-layout-screen-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S144",
+    "stage": "S145",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s145-logo-layout-screen-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "184_저장로고화면_S145_명시조회·입력세대·카드별결과_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -11239,5 +11269,112 @@
     },
     "checkpointReport": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T20:20:58.285465+09:00"
+  },
+  "previousS144DevelopmentCheckpoint": {
+    "stage": "S144",
+    "recordedAt": "2026-10-13T20:38:48.022834+09:00",
+    "codeCommit": "6c3cb242d6a1e00ef92953eb95055767225a9461",
+    "commitKind": "explicit saved logo layout inspection",
+    "report": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S144",
+      "newTests": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "firstRun": true
+      },
+      "related": {
+        "tests": 64,
+        "pass": 64,
+        "fail": 0,
+        "files": [
+          "tests/cora-logo-layout.test.ts",
+          "tests/cora-layer-base-overlap.test.ts",
+          "tests/cora-layer-text-measure.test.ts",
+          "tests/cora-editor-layers.test.ts",
+          "tests/cora-card-style.test.ts",
+          "tests/cora-client-access.test.ts",
+          "tests/cora-template-layout.test.ts",
+          "tests/cora-release.test.ts"
+        ]
+      },
+      "sequentialExit": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "productFilesChanged": 3,
+      "existingTestsChanged": 0,
+      "scope": "declared rotated custom-layer rectangles only; explicit saved GET query with full Project JSON hash and current session/access",
+      "criterionBoundary": "RF006 remains partial; no UI, actual pixels, image decoding, basic card text/photo, Korean glyph or semantic quality certification",
+      "directNextRequest": {
+        "initialGET": 11,
+        "relatedNewGET": 11,
+        "actualHTTP": 0,
+        "loginHTTP": 0,
+        "signupHTTP": 0
+      },
+      "browser": 0,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "external": 0,
+      "DDL": 0,
+      "fullGroupRepeated": false,
+      "SVGGoldenFullGroupRepeated": false,
+      "relatedExisting217SVGPassed": true,
+      "productBeforeFailureCountClaim": false,
+      "DfinalVerdictAccepted": false,
+      "S142BrowserBoundaryPreserved": true,
+      "wholeRootPhysicalBytesVerified": false,
+      "recordedAt": "2026-10-13T20:38:48.022834+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S143BeforeAfterExact": true,
+        "runtimeFiles": 847,
+        "GitHEADRuntimePreservedExistingFilesExact": 843,
+        "plannedRootFilesExact": 4,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/projects/[id]/route.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/editor/logo-layout.ts",
+          "Cora/apps/trend-hub/lib/cora/saved-logo-layout.ts",
+          "Cora/apps/trend-hub/tests/cora-logo-layout.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": true,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "currentGitHEADRuntimeExact": 847,
+        "checkedOriginalLedgerFilesGitAndRootExact": 4
+      }
+    }
+  },
+  "previousS144CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S144",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S144",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T20:38:48.022834+09:00"
   }
 }
