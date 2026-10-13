@@ -6555,93 +6555,91 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S143",
-    "recordedAt": "2026-10-13T20:20:58.285465+09:00",
-    "codeCommit": "0c9d1b6e8dd2ba3f3d7e7f4d734f144dbf0b948d",
-    "commitKind": "independent test-only platform metric regression",
-    "report": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
+    "stage": "S144",
+    "recordedAt": "2026-10-13T20:38:48.022834+09:00",
+    "codeCommit": "6c3cb242d6a1e00ef92953eb95055767225a9461",
+    "commitKind": "explicit saved logo layout inspection",
+    "report": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S143",
+      "stage": "S144",
       "newTests": {
-        "count": 4,
-        "pass": 4,
+        "tests": 10,
+        "pass": 10,
         "fail": 0,
-        "firstRunPass": true,
-        "files": [
-          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
-        ]
+        "firstRun": true
       },
       "related": {
-        "count": 52,
-        "pass": 52,
+        "tests": 64,
+        "pass": 64,
         "fail": 0,
-        "skipped": 0,
-        "actualFiles": [
-          "tests/cora-platform-metric-regression.test.ts",
-          "tests/cora-engagement-metrics.test.ts",
-          "tests/cora-topic-diagnosis.test.ts",
-          "tests/cora-peer-types.test.ts",
-          "tests/cora-diagnosis-evidence.test.ts",
-          "tests/cora-diagnosis-report-version.test.ts",
-          "tests/cora-strategy.test.ts"
+        "files": [
+          "tests/cora-logo-layout.test.ts",
+          "tests/cora-layer-base-overlap.test.ts",
+          "tests/cora-layer-text-measure.test.ts",
+          "tests/cora-editor-layers.test.ts",
+          "tests/cora-card-style.test.ts",
+          "tests/cora-client-access.test.ts",
+          "tests/cora-template-layout.test.ts",
+          "tests/cora-release.test.ts"
         ]
       },
       "sequentialExit": {
         "related": 0,
-        "type": 0
+        "type": 0,
+        "build": 0,
+        "post-type": 0
       },
-      "testOnly": true,
+      "productFilesChanged": 3,
       "existingTestsChanged": 0,
-      "productFilesChanged": 0,
-      "buildRepeated": false,
+      "scope": "declared rotated custom-layer rectangles only; explicit saved GET query with full Project JSON hash and current session/access",
+      "criterionBoundary": "RF006 remains partial; no UI, actual pixels, image decoding, basic card text/photo, Korean glyph or semantic quality certification",
+      "directNextRequest": {
+        "initialGET": 11,
+        "relatedNewGET": 11,
+        "actualHTTP": 0,
+        "loginHTTP": 0,
+        "signupHTTP": 0
+      },
+      "browser": 0,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "external": 0,
+      "DDL": 0,
       "fullGroupRepeated": false,
-      "SVGGoldenGroupRepeated": false,
+      "SVGGoldenFullGroupRepeated": false,
+      "relatedExisting217SVGPassed": true,
       "productBeforeFailureCountClaim": false,
-      "scope": {
-        "memoryDB": true,
-        "accountMethodFixtures": 4,
-        "explicitStrategySaves": 4,
-        "explicitConfirms": 2,
-        "HTTP": 0,
-        "directNextRequest": 0,
-        "browser": 0,
-        "providerAI": 0,
-        "newFFmpeg": 0,
-        "external": 0,
-        "operatingWrites": 0
-      },
-      "criterionBoundary": "Only explicitly null imported fields are excluded. No complete platform-specific support catalogue, automatic unsupported-field classification, actual API/collection quality, or RF012 completion acceptance.",
       "DfinalVerdictAccepted": false,
-      "S142BrowserBoundaryPreserved": {
-        "tab": 82,
-        "logoutVerified": false,
-        "closedVerified": false,
-        "finalConsoleVerified": false,
-        "retries": 0
-      },
+      "S142BrowserBoundaryPreserved": true,
       "wholeRootPhysicalBytesVerified": false,
-      "recordedAt": "2026-10-13T20:20:58.285465+09:00",
+      "recordedAt": "2026-10-13T20:38:48.022834+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S142BeforeAfterExact": true,
-        "runtimeFiles": 844,
+        "S143BeforeAfterExact": true,
+        "runtimeFiles": 847,
         "GitHEADRuntimePreservedExistingFilesExact": 843,
-        "plannedRootFilesExact": 1,
-        "changedExisting": [],
+        "plannedRootFilesExact": 4,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/projects/[id]/route.ts"
+        ],
         "newFiles": [
-          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
+          "Cora/apps/trend-hub/lib/cora/editor/logo-layout.ts",
+          "Cora/apps/trend-hub/lib/cora/saved-logo-layout.ts",
+          "Cora/apps/trend-hub/tests/cora-logo-layout.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
         "interruptedRootRead": "lib/cora/production-document.ts",
         "rootUnreadFileWrittenOrRestored": false,
         "unchangedAppFilesRuntimeGitExact": true,
-        "modelsAndSelectedSaveRoutesChanged": false,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": true,
+        "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0,
-        "currentGitHEADRuntimeExact": 844,
+        "currentGitHEADRuntimeExact": 847,
         "checkedOriginalLedgerFilesGitAndRootExact": 4
       }
     }
@@ -6941,22 +6939,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T20:20:58.285465+09:00",
+  "checkpointRecordedAt": "2026-10-13T20:38:48.022834+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S143",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-evidence-proof.json",
+    "stage": "S144",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S143",
+    "stage": "S144",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s144-logo-layout-contract-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
+  "checkpointReport": "183_저장로고배치_S144_선언상자·회전·현재권한_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -11132,5 +11130,114 @@
     },
     "checkpointReport": "181_템플릿모드화면_S142_명시적용·기준차이·늦은응답_개발검수_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T20:05:54.767037+09:00"
+  },
+  "previousS143DevelopmentCheckpoint": {
+    "stage": "S143",
+    "recordedAt": "2026-10-13T20:20:58.285465+09:00",
+    "codeCommit": "0c9d1b6e8dd2ba3f3d7e7f4d734f144dbf0b948d",
+    "commitKind": "independent test-only platform metric regression",
+    "report": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
+    "verification": {
+      "stage": "S143",
+      "newTests": {
+        "count": 4,
+        "pass": 4,
+        "fail": 0,
+        "firstRunPass": true,
+        "files": [
+          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
+        ]
+      },
+      "related": {
+        "count": 52,
+        "pass": 52,
+        "fail": 0,
+        "skipped": 0,
+        "actualFiles": [
+          "tests/cora-platform-metric-regression.test.ts",
+          "tests/cora-engagement-metrics.test.ts",
+          "tests/cora-topic-diagnosis.test.ts",
+          "tests/cora-peer-types.test.ts",
+          "tests/cora-diagnosis-evidence.test.ts",
+          "tests/cora-diagnosis-report-version.test.ts",
+          "tests/cora-strategy.test.ts"
+        ]
+      },
+      "sequentialExit": {
+        "related": 0,
+        "type": 0
+      },
+      "testOnly": true,
+      "existingTestsChanged": 0,
+      "productFilesChanged": 0,
+      "buildRepeated": false,
+      "fullGroupRepeated": false,
+      "SVGGoldenGroupRepeated": false,
+      "productBeforeFailureCountClaim": false,
+      "scope": {
+        "memoryDB": true,
+        "accountMethodFixtures": 4,
+        "explicitStrategySaves": 4,
+        "explicitConfirms": 2,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "browser": 0,
+        "providerAI": 0,
+        "newFFmpeg": 0,
+        "external": 0,
+        "operatingWrites": 0
+      },
+      "criterionBoundary": "Only explicitly null imported fields are excluded. No complete platform-specific support catalogue, automatic unsupported-field classification, actual API/collection quality, or RF012 completion acceptance.",
+      "DfinalVerdictAccepted": false,
+      "S142BrowserBoundaryPreserved": {
+        "tab": 82,
+        "logoutVerified": false,
+        "closedVerified": false,
+        "finalConsoleVerified": false,
+        "retries": 0
+      },
+      "wholeRootPhysicalBytesVerified": false,
+      "recordedAt": "2026-10-13T20:20:58.285465+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S142BeforeAfterExact": true,
+        "runtimeFiles": 844,
+        "GitHEADRuntimePreservedExistingFilesExact": 843,
+        "plannedRootFilesExact": 1,
+        "changedExisting": [],
+        "newFiles": [
+          "Cora/apps/trend-hub/tests/cora-platform-metric-regression.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelsAndSelectedSaveRoutesChanged": false,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "currentGitHEADRuntimeExact": 844,
+        "checkedOriginalLedgerFilesGitAndRootExact": 4
+      }
+    }
+  },
+  "previousS143CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S143",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S143",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s143-platform-metric-regression-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "182_플랫폼지표_S143_결측·조회도달분리·브리프보존_독립검수_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T20:20:58.285465+09:00"
   }
 }
