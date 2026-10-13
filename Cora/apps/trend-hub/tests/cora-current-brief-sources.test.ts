@@ -32,7 +32,7 @@ function remove(f:Fixture,mode:'delete'|'disable'){
 }
 function response(f:Fixture,kind:'proposal'|'batch',source='removed',brief=f.brief){
  return {provider:'local-contract-fixture',model:'fixture',cost:0,text:JSON.stringify(kind==='proposal'
-  ?{plans:[{...f.plan,sourceIds:[source],outlineSteps:['독자의 질문','자료의 사실','확인할 행동']}]}
+  ?{plans:[{...f.plan,angle:'선택한 사실을 독자의 질문에 연결하는 합성 기획입니다.',sourceIds:[source],outlineSteps:['독자의 질문','자료의 사실','확인할 행동']}]}
   :{candidates:[{title:'자료를 확인하는 기준',reason:'사람이 선택한 사실',sourceIds:['strategy:'+brief.id+':'+source],slides:Array.from({length:3},(_,i)=>({headline:'자료 기준 '+i,body:'서로 다른 확인 방법 '+i})),caption:'기록한 출처를 확인해 보세요.'}]})};
 }
 const input=(f:Fixture,key:string,brief=f.brief,source='removed')=>({requestKey:key,briefId:brief.id,count:1,sourceIds:[source]});

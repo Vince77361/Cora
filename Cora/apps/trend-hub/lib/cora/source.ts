@@ -21,7 +21,7 @@ async function read(url:string,depth=0):Promise<{title:string;text:string;url:st
  let resolved:{address:string;family:number}[];
  try{resolved=await dependencies.lookup(u.hostname,{all:true,family:4});}catch{throw sourceError('원문 서버 주소를 확인할 수 없습니다.');}
  if(!resolved.length||resolved.some(a=>!publicIPv4(a.address)))throw new Error('내부 네트워크 주소는 가져올 수 없습니다.');
- const result=await new Promise<{status:number;location?:string;content:string}>((resolve,reject)=>{
+ const result=await new Promise<{status:number;location?:string;content:string;mime?:string}>((resolve,reject)=>{
   const req=dependencies.get(u,{family:4,headers:{'User-Agent':'Cora/0.1 source reader','Accept':'text/html,text/plain'},lookup:(_hostname,_options,cb)=>cb(null,resolved[0].address,4)},res=>{
    res.on('error',()=>reject(sourceError('본문을 읽는 동안 연결이 끊어졌습니다.')));
    if([301,302,303,307,308].includes(res.statusCode||0)){res.resume();resolve({status:res.statusCode!,location:res.headers.location,content:''});return;}
@@ -41,7 +41,7 @@ async function read(url:string,depth=0):Promise<{title:string;text:string;url:st
    res.on('data',c=>{total+=c.length;if(total>2_000_000){req.destroy();reject(sourceError('원문이 너무 큽니다.'));}else chunks.push(c);});
    res.on('end',()=>{
     if(total>2_000_000)return;
-    try{resolve({status:200,content:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(chunks))});}
+    try{resolve({status:200,mime,content:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(chunks))});}
     catch{reject(sourceError('원문을 UTF-8 텍스트로 읽을 수 없습니다.'));}
    });
    res.on('aborted',()=>reject(sourceError('본문을 읽는 동안 연결이 끊어졌습니다.')));
@@ -53,6 +53,12 @@ async function read(url:string,depth=0):Promise<{title:string;text:string;url:st
   if(!result.location)throw sourceError('원문 리디렉션 주소가 없습니다.');
   let redirected:string;try{redirected=new URL(result.location,u).href;}catch{throw sourceError('원문 리디렉션 주소를 확인해 주세요.');}
   return read(redirected,depth+1);
+ }
+ // Plain text has no HTML tags or entities: preserve its literal interior before the existing bound.
+ if(result.mime==='text/plain'){
+  const text=result.content.trim();
+  if(text.length<30)throw new Error('추출한 본문이 부족합니다. 직접 입력해 주세요.');
+  return{title:u.hostname,text:text.slice(0,16000),url:u.href,truncated:text.length>16000};
  }
  const decode=(s:string)=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
  const title=decode(result.content.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g,' ')||u.hostname).trim();
