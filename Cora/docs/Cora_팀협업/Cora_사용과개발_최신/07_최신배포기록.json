@@ -6555,524 +6555,58 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S152",
-    "recordedAt": "2026-10-13T23:10:32.423731+09:00",
-    "codeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
-    "commitKind": "existing ad comparison real HTTP audit; product unchanged; actual browser unverified",
-    "report": "191_광고문안HTTP_S152_실조회·로그인변경·원문보존_독립검수_2026-10-13.md",
+    "stage": "S153",
+    "recordedAt": "2026-10-13T23:24:51.513569+09:00",
+    "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
+    "commitKind": "local chat question starters; no selection request; actual screen and attachments unverified",
+    "report": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S152",
-      "baseline": "S151/dabce679",
-      "appCodeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
-      "newHTTPChecks": 13,
-      "cleanupCases": 1,
-      "HTTPGET": 38,
-      "HTTPDELETE": 2,
-      "HTTPPOST": 0,
-      "HTTPLogin": 0,
-      "HTTPSignup": 0,
-      "seedAccountsReused": 2,
-      "seedAdsReused": 3,
-      "methodSessions": {
-        "initialFailedSetups": 4,
-        "finalSetup": 2
-      },
-      "failureHistory": {
-        "cachedSnapshotFixture": 2,
-        "UTF8HeaderWriteFailureBeforeWrite": 1,
-        "secondSetupBeforeWritingConfirmed": true,
-        "HTTPBeforeSetupFailure": 0,
-        "ownFailedSyntheticSessionsRemoved": 4,
-        "other37TablesAndSchemaPreserved": true,
-        "correctedFullWritingConfirmedBeforeFinalRun": true
-      },
-      "http": {
-        "stage": "S152",
-        "cases": [
-          {
-            "name": "stored result 0 current/history exact",
-            "passed": true,
-            "requests": 5,
-            "GET": 5,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "stored result 1 current/history exact",
-            "passed": true,
-            "requests": 5,
-            "GET": 5,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "stored result 2 current/history exact",
-            "passed": true,
-            "requests": 5,
-            "GET": 5,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "other active session rejects expected owner",
-            "passed": true,
-            "requests": 1,
-            "GET": 1,
-            "DELETE": 0,
-            "statuses": [
-              200
-            ]
-          },
-          {
-            "name": "other actor cannot read owner client",
-            "passed": true,
-            "requests": 3,
-            "GET": 3,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              404,
-              200
-            ]
-          },
-          {
-            "name": "same ID changed local body rejected against saved original",
-            "passed": true,
-            "requests": 3,
-            "GET": 3,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "actor changes after stored response 2",
-            "passed": true,
-            "requests": 3,
-            "GET": 3,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "actor changes after stored response 4",
-            "passed": true,
-            "requests": 5,
-            "GET": 5,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "changed current input discards real pending response",
-            "passed": true,
-            "requests": 1,
-            "GET": 1,
-            "DELETE": 0,
-            "statuses": [
-              200
-            ]
-          },
-          {
-            "name": "abort after real response discards result",
-            "passed": true,
-            "requests": 1,
-            "GET": 1,
-            "DELETE": 0,
-            "statuses": [
-              200
-            ]
-          },
-          {
-            "name": "same selected object mutated after real response is discarded",
-            "passed": true,
-            "requests": 3,
-            "GET": 3,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              200,
-              200
-            ]
-          },
-          {
-            "name": "late forbidden response discarded after context change",
-            "passed": true,
-            "requests": 2,
-            "GET": 2,
-            "DELETE": 0,
-            "statuses": [
-              200,
-              404
-            ]
-          },
-          {
-            "name": "explicit owner logout makes next fresh session reject",
-            "passed": true,
-            "requests": 2,
-            "GET": 1,
-            "DELETE": 1,
-            "statuses": [
-              200,
-              200
-            ]
-          },
-          {
-            "name": "cleanup other test session",
-            "passed": true,
-            "requests": 1,
-            "GET": 0,
-            "DELETE": 1,
-            "statuses": [
-              200
-            ]
-          }
+      "stage": "S153",
+      "recordedAt": "2026-10-13T23:22:50.758686+09:00",
+      "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
+      "baseline": "S152/bd5ce3909f95653689c58efcf539f42cc0f0962b",
+      "scope": "local chat question starters only; attachment access and actual screen remain separate",
+      "newTests": 5,
+      "related": {
+        "tests": 37,
+        "passed": 36,
+        "failed": 0,
+        "skipped": 1,
+        "files": [
+          "tests/cora-chat-prompt-templates.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-platform-features.test.ts",
+          "tests/recipe.test.ts"
         ],
-        "requests": [
-          {
-            "case": "stored result 0 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 0 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 0 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 0 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 0 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 1 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 1 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 1 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 1 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 1 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 2 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 2 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 2 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 2 current/history exact",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "stored result 2 current/history exact",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "other active session rejects expected owner",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "other"
-          },
-          {
-            "case": "other actor cannot read owner client",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "other"
-          },
-          {
-            "case": "other actor cannot read owner client",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 404,
-            "role": "other"
-          },
-          {
-            "case": "other actor cannot read owner client",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "other"
-          },
-          {
-            "case": "same ID changed local body rejected against saved original",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "same ID changed local body rejected against saved original",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "same ID changed local body rejected against saved original",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 2",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 2",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 2",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "other"
-          },
-          {
-            "case": "actor changes after stored response 4",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 4",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 4",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 4",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "actor changes after stored response 4",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "other"
-          },
-          {
-            "case": "changed current input discards real pending response",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "abort after real response discards result",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "same selected object mutated after real response is discarded",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "same selected object mutated after real response is discarded",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "same selected object mutated after real response is discarded",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "late forbidden response discarded after context change",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "late forbidden response discarded after context change",
-            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
-            "method": "GET",
-            "status": 404,
-            "role": "other"
-          },
-          {
-            "case": "explicit owner logout makes next fresh session reject",
-            "url": "/api/cora/session",
-            "method": "DELETE",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "explicit owner logout makes next fresh session reject",
-            "url": "/api/cora/session",
-            "method": "GET",
-            "status": 200,
-            "role": "owner"
-          },
-          {
-            "case": "cleanup other test session",
-            "url": "/api/cora/session",
-            "method": "DELETE",
-            "status": 200,
-            "role": "other"
-          }
-        ],
-        "passed": 14,
-        "GET": 38,
-        "DELETE": 2,
-        "POST": 0,
-        "HTTPLogin": 0,
-        "HTTPSignup": 0,
-        "methodSessions": 2,
-        "seedUsersReused": 2,
-        "seedAdsReused": 3,
-        "initialTables": 38,
-        "initialSchema": 94,
-        "readingAllTablesAndSchemaExact": true,
-        "finalSeedAllTablesAndSchemaExact": true,
-        "oldAdsProjectsRevisionsBriefsFullRowExact": true,
-        "requestBodiesChanged": 0,
-        "newFixtureAds": 0,
-        "providerAI": 0,
-        "FFmpeg": 0,
-        "browser": false,
-        "realBrowserCookieRace": false,
-        "notes": "Node real HTTP adapter deliberately changes its cookie selection after actual responses. It is not a browser cookie race. Full-row digests compare every initialized table; raw user/session rows and cookie values are never exported."
+        "skipReason": "existing recipe observation DB required"
       },
-      "schemaRowsBeforeAfterReadExact": true,
-      "finalAllSeedRowsSchemaExact": true,
-      "sourceSyntheticReadOnlyBeforeAfterExact": true,
-      "originalCriteriaFilesGitRootExact": 4,
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "initialNewPass": 5,
+      "oldTestsChanged": false,
+      "beforeProductFailureCountClaimed": false,
+      "newFiles": 2,
+      "modifiedExistingUIFiles": 1,
+      "APIModelPromptServerRendererExporterDDLChanged": false,
+      "existingChatFileMinusImportAndStarterElementExact": true,
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S151BeforeAfterExact": true,
-        "runtimeFiles": 862,
-        "GitHEADRuntimePreservedExistingFilesExact": 862,
-        "plannedRootFilesExact": 0,
-        "changedExisting": [],
-        "newFiles": [],
+        "S152BeforeAfterExact": true,
+        "runtimeFiles": 864,
+        "GitHEADRuntimePreservedExistingFilesExact": 861,
+        "plannedRootFilesExact": 3,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/strategy-chat.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/components/cora/chat-prompt-templates.tsx",
+          "Cora/apps/trend-hub/tests/cora-chat-prompt-templates.test.ts"
+        ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
         "interruptedRootRead": "lib/cora/production-document.ts",
@@ -7080,43 +6614,34 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": false,
+        "UIChanged": true,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0
       },
-      "server": {
-        "session": 21151,
-        "pidObserved": 87624,
-        "build": "S151 existing focused build",
-        "port": 3212,
-        "started": true,
-        "stoppedExit": 0,
-        "finalLISTEN": 0
-      },
-      "newAppFiles": 0,
-      "appProductChanged": false,
-      "APIChanged": false,
-      "UIChanged": false,
-      "oldTestsChanged": false,
-      "typecheckRepeated": false,
-      "buildRepeated": false,
-      "fullSuiteRepeated": false,
-      "goldenRepeated": false,
-      "browser": false,
-      "realBrowserCookieRace": false,
-      "operatingStage": "S111",
-      "operatingApplied": false,
-      "ZIPRegenerated": false,
+      "runtimeGitAllFilesExact": 864,
+      "originalCriteria4Exact": true,
+      "newHTTP": 0,
+      "newBrowser": false,
+      "newServer": false,
       "providerAI": 0,
       "FFmpeg": 0,
       "newPNGZIP": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingStage": "S111",
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "RF052Complete": false,
       "final270Complete": false,
-      "RF036Complete": false,
       "MVPComplete": false,
       "status": "ACTIVE",
-      "recordedAt": "2026-10-13T23:10:32.423731+09:00"
+      "inspectionErrorsSeparate": {
+        "GitWrongRuntimeCwd": 1,
+        "MissingPathReads": true,
+        "productTestsUnaffected": true
+      }
     }
   },
   "verification": {
@@ -7414,22 +6939,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T23:10:32.423731+09:00",
+  "checkpointRecordedAt": "2026-10-13T23:24:51.513569+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S152",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s152-ad-message-http-regression-2026-10-13/drive-evidence-proof.json",
+    "stage": "S153",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S152",
+    "stage": "S153",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s152-ad-message-http-regression-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "191_광고문안HTTP_S152_실조회·로그인변경·원문보존_독립검수_2026-10-13.md",
+  "checkpointReport": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -12923,5 +12448,587 @@
     },
     "checkpointReport": "190_광고문안화면_S151_저장원문·현재로그인·화면미검증_개발체크포인트_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T22:49:03.524140+09:00"
+  },
+  "previousS152DevelopmentCheckpoint": {
+    "stage": "S152",
+    "recordedAt": "2026-10-13T23:10:32.423731+09:00",
+    "codeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
+    "commitKind": "existing ad comparison real HTTP audit; product unchanged; actual browser unverified",
+    "report": "191_광고문안HTTP_S152_실조회·로그인변경·원문보존_독립검수_2026-10-13.md",
+    "verification": {
+      "stage": "S152",
+      "baseline": "S151/dabce679",
+      "appCodeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
+      "newHTTPChecks": 13,
+      "cleanupCases": 1,
+      "HTTPGET": 38,
+      "HTTPDELETE": 2,
+      "HTTPPOST": 0,
+      "HTTPLogin": 0,
+      "HTTPSignup": 0,
+      "seedAccountsReused": 2,
+      "seedAdsReused": 3,
+      "methodSessions": {
+        "initialFailedSetups": 4,
+        "finalSetup": 2
+      },
+      "failureHistory": {
+        "cachedSnapshotFixture": 2,
+        "UTF8HeaderWriteFailureBeforeWrite": 1,
+        "secondSetupBeforeWritingConfirmed": true,
+        "HTTPBeforeSetupFailure": 0,
+        "ownFailedSyntheticSessionsRemoved": 4,
+        "other37TablesAndSchemaPreserved": true,
+        "correctedFullWritingConfirmedBeforeFinalRun": true
+      },
+      "http": {
+        "stage": "S152",
+        "cases": [
+          {
+            "name": "stored result 0 current/history exact",
+            "passed": true,
+            "requests": 5,
+            "GET": 5,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "stored result 1 current/history exact",
+            "passed": true,
+            "requests": 5,
+            "GET": 5,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "stored result 2 current/history exact",
+            "passed": true,
+            "requests": 5,
+            "GET": 5,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "other active session rejects expected owner",
+            "passed": true,
+            "requests": 1,
+            "GET": 1,
+            "DELETE": 0,
+            "statuses": [
+              200
+            ]
+          },
+          {
+            "name": "other actor cannot read owner client",
+            "passed": true,
+            "requests": 3,
+            "GET": 3,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              404,
+              200
+            ]
+          },
+          {
+            "name": "same ID changed local body rejected against saved original",
+            "passed": true,
+            "requests": 3,
+            "GET": 3,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "actor changes after stored response 2",
+            "passed": true,
+            "requests": 3,
+            "GET": 3,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "actor changes after stored response 4",
+            "passed": true,
+            "requests": 5,
+            "GET": 5,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "changed current input discards real pending response",
+            "passed": true,
+            "requests": 1,
+            "GET": 1,
+            "DELETE": 0,
+            "statuses": [
+              200
+            ]
+          },
+          {
+            "name": "abort after real response discards result",
+            "passed": true,
+            "requests": 1,
+            "GET": 1,
+            "DELETE": 0,
+            "statuses": [
+              200
+            ]
+          },
+          {
+            "name": "same selected object mutated after real response is discarded",
+            "passed": true,
+            "requests": 3,
+            "GET": 3,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              200,
+              200
+            ]
+          },
+          {
+            "name": "late forbidden response discarded after context change",
+            "passed": true,
+            "requests": 2,
+            "GET": 2,
+            "DELETE": 0,
+            "statuses": [
+              200,
+              404
+            ]
+          },
+          {
+            "name": "explicit owner logout makes next fresh session reject",
+            "passed": true,
+            "requests": 2,
+            "GET": 1,
+            "DELETE": 1,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          {
+            "name": "cleanup other test session",
+            "passed": true,
+            "requests": 1,
+            "GET": 0,
+            "DELETE": 1,
+            "statuses": [
+              200
+            ]
+          }
+        ],
+        "requests": [
+          {
+            "case": "stored result 0 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 0 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 0 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 0 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 0 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 1 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 1 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 1 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 1 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 1 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 2 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 2 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 2 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 2 current/history exact",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "stored result 2 current/history exact",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "other active session rejects expected owner",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "other"
+          },
+          {
+            "case": "other actor cannot read owner client",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "other"
+          },
+          {
+            "case": "other actor cannot read owner client",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 404,
+            "role": "other"
+          },
+          {
+            "case": "other actor cannot read owner client",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "other"
+          },
+          {
+            "case": "same ID changed local body rejected against saved original",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "same ID changed local body rejected against saved original",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "same ID changed local body rejected against saved original",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 2",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 2",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 2",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "other"
+          },
+          {
+            "case": "actor changes after stored response 4",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 4",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 4",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 4",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "actor changes after stored response 4",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "other"
+          },
+          {
+            "case": "changed current input discards real pending response",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "abort after real response discards result",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "same selected object mutated after real response is discarded",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "same selected object mutated after real response is discarded",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "same selected object mutated after real response is discarded",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "late forbidden response discarded after context change",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "late forbidden response discarded after context change",
+            "url": "/api/cora/ad-creative?clientId=784c2a55-b15a-4276-96be-39e943ce47cf",
+            "method": "GET",
+            "status": 404,
+            "role": "other"
+          },
+          {
+            "case": "explicit owner logout makes next fresh session reject",
+            "url": "/api/cora/session",
+            "method": "DELETE",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "explicit owner logout makes next fresh session reject",
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200,
+            "role": "owner"
+          },
+          {
+            "case": "cleanup other test session",
+            "url": "/api/cora/session",
+            "method": "DELETE",
+            "status": 200,
+            "role": "other"
+          }
+        ],
+        "passed": 14,
+        "GET": 38,
+        "DELETE": 2,
+        "POST": 0,
+        "HTTPLogin": 0,
+        "HTTPSignup": 0,
+        "methodSessions": 2,
+        "seedUsersReused": 2,
+        "seedAdsReused": 3,
+        "initialTables": 38,
+        "initialSchema": 94,
+        "readingAllTablesAndSchemaExact": true,
+        "finalSeedAllTablesAndSchemaExact": true,
+        "oldAdsProjectsRevisionsBriefsFullRowExact": true,
+        "requestBodiesChanged": 0,
+        "newFixtureAds": 0,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "browser": false,
+        "realBrowserCookieRace": false,
+        "notes": "Node real HTTP adapter deliberately changes its cookie selection after actual responses. It is not a browser cookie race. Full-row digests compare every initialized table; raw user/session rows and cookie values are never exported."
+      },
+      "schemaRowsBeforeAfterReadExact": true,
+      "finalAllSeedRowsSchemaExact": true,
+      "sourceSyntheticReadOnlyBeforeAfterExact": true,
+      "originalCriteriaFilesGitRootExact": 4,
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S151BeforeAfterExact": true,
+        "runtimeFiles": 862,
+        "GitHEADRuntimePreservedExistingFilesExact": 862,
+        "plannedRootFilesExact": 0,
+        "changedExisting": [],
+        "newFiles": [],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": false,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "server": {
+        "session": 21151,
+        "pidObserved": 87624,
+        "build": "S151 existing focused build",
+        "port": 3212,
+        "started": true,
+        "stoppedExit": 0,
+        "finalLISTEN": 0
+      },
+      "newAppFiles": 0,
+      "appProductChanged": false,
+      "APIChanged": false,
+      "UIChanged": false,
+      "oldTestsChanged": false,
+      "typecheckRepeated": false,
+      "buildRepeated": false,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "browser": false,
+      "realBrowserCookieRace": false,
+      "operatingStage": "S111",
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "newPNGZIP": 0,
+      "final270Complete": false,
+      "RF036Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE",
+      "recordedAt": "2026-10-13T23:10:32.423731+09:00"
+    }
+  },
+  "previousS152CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S152",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s152-ad-message-http-regression-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S152",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s152-ad-message-http-regression-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "191_광고문안HTTP_S152_실조회·로그인변경·원문보존_독립검수_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T23:10:32.423731+09:00"
   }
 }
