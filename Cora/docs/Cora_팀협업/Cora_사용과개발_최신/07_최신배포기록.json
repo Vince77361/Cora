@@ -1,6 +1,6 @@
 {
-  "stage": "S168",
-  "recordedAt": "2026-10-14T05:48:59.685511+09:00",
+  "stage": "S169",
+  "recordedAt": "2026-10-14T06:03:53.883421+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
   "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
@@ -47,7 +47,7 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 UI and S167/S168 server validation verified in development; sixteen partial rows and remaining254; final MVP incomplete",
+  "deliveryStatus": "S164 operating runtime and ZIP retained; S166–S169 development changes await connected integration; nineteen partial rows and remaining251; final MVP incomplete",
   "driveByteComparison": {
     "localFilesCompared": 15,
     "byteComparison": "see S164 drive-document-proof.json",
@@ -6567,32 +6567,46 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S168",
-    "recordedAt": "2026-10-14T05:48:59.685511+09:00",
-    "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
-    "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+    "stage": "S169",
+    "recordedAt": "2026-10-14T06:03:53.883421+09:00",
+    "codeCommit": "b9e12f756cd765d75a5f29feec7179e8e328e302",
+    "report": "208_일반텍스트자료_S169_원문보존·자료탐색재활용3행_개발검수_2026-10-14.md",
     "verification": {
-      "stage": "S168",
-      "recordedAt": "2026-10-14T05:48:59.685511+09:00",
-      "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
-      "sourceHEAD": "96372aa0a7e1c27e4bd3e7d7bb410e25f91ee409",
-      "changeKind": "new-AI-campaign-reason-required",
-      "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+      "stage": "S169",
+      "recordedAt": "2026-10-14T06:03:53.883421+09:00",
+      "codeCommit": "b9e12f756cd765d75a5f29feec7179e8e328e302",
+      "sourceHEAD": "467a545a05931aad4774a09112f191a673750cb3",
+      "changeKind": "preserve-text-plain-literal-source",
+      "report": "208_일반텍스트자료_S169_원문보존·자료탐색재활용3행_개발검수_2026-10-14.md",
       "productFiles": 1,
       "newTestFiles": 1,
       "newTests": 5,
-      "oldTestsChanged": 0,
+      "existingTestFixtureFilesChanged": 1,
+      "existingAssertionsChanged": 0,
       "before": {
         "tests": 5,
-        "pass": 2,
-        "fail": 3,
-        "failure": "Missing expected rejection of blank or whitespace recommendation reason",
+        "pass": 1,
+        "fail": 4,
+        "failure": "text/plain was incorrectly parsed as HTML, losing literal content or falsely rejecting short extracted text",
         "realProviderCalls": 0
       },
+      "initialRelated": {
+        "files": 12,
+        "tests": 116,
+        "pass": 112,
+        "fail": 4,
+        "typeBuildStarted": false,
+        "cause": "Existing mocked AI plan response lacked S168-required angle; fixture corrected without changing assertions."
+      },
+      "fixtureCorrected": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0
+      },
       "related": {
-        "files": 19,
-        "tests": 163,
-        "pass": 163,
+        "files": 13,
+        "tests": 121,
+        "pass": 121,
         "fail": 0,
         "skip": 0
       },
@@ -6607,17 +6621,21 @@
         "originalSchema": 66,
         "originalBeforeAfterExact": true,
         "originalWritesOrRestore": 0,
-        "existingAppFiles": 889,
+        "existingAppFiles": 890,
         "existingAppUnchanged": 888,
         "changedProduct": [
-          "lib/cora/campaign-model.ts"
+          "lib/cora/source.ts"
         ],
         "newTests": [
-          "tests/cora-campaign-reason.test.ts"
+          "tests/cora-plain-source.test.ts"
         ],
-        "devPrivateFiles": 890,
-        "selectedRootExact": 2,
-        "oldTestsChanged": 0,
+        "changedExistingTestFixture": [
+          "tests/cora-current-brief-sources.test.ts"
+        ],
+        "devPrivateFiles": 891,
+        "selectedRootExact": 3,
+        "oldTestFilesChanged": 1,
+        "oldAssertionLinesChanged": 0,
         "operatingStage": "S164",
         "operatingFilesPreserved": 887,
         "operatingZipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
@@ -6636,15 +6654,13 @@
       },
       "audit": {
         "originalRows": 270,
-        "reviewedPartial": 16,
+        "reviewedPartial": 19,
         "completed": 0,
-        "remainingNotReviewed": 254,
+        "remainingNotReviewed": 251,
         "newReviewedIds": [
-          "RF020",
-          "RF021",
-          "RF022",
-          "RF023",
-          "RF024"
+          "RF017",
+          "RF018",
+          "RF019"
         ],
         "originalCriteriaChecksStatusesPreserved": true,
         "full270Complete": false,
@@ -6679,7 +6695,7 @@
         "fullGroupRepeated": false,
         "automation": "ACTIVE"
       },
-      "next": "Continue remaining254 Team72 row audits; S166 UI and S167/S168 server validation await next connected operating/ZIP integration."
+      "next": "Continue remaining251 Team72 row audits; review independent discovery-deduplication and performance-reuse gaps; S166–S169 await next connected operating/ZIP integration."
     }
   },
   "verification": {
@@ -6961,20 +6977,20 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T05:48:59.685511+09:00",
+  "checkpointRecordedAt": "2026-10-14T06:03:53.883421+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s168-campaign-reason-2026-10-14",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s169-plain-source-text-2026-10-14",
     "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S168",
+    "stage": "S169",
     "localCopies": 15,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s168-campaign-reason-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s169-plain-source-text-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+  "checkpointReport": "208_일반텍스트자료_S169_원문보존·자료탐색재활용3행_개발검수_2026-10-14.md",
   "integratedPreviousStages": [
     "S112",
     "S113",
@@ -16286,5 +16302,136 @@
     },
     "checkpointReport": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
     "checkpointRecordedAt": "2026-10-14T05:34:10.322860+09:00"
+  },
+  "previousS168DevelopmentCheckpoint": {
+    "stage": "S168",
+    "recordedAt": "2026-10-14T05:48:59.685511+09:00",
+    "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
+    "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+    "verification": {
+      "stage": "S168",
+      "recordedAt": "2026-10-14T05:48:59.685511+09:00",
+      "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
+      "sourceHEAD": "96372aa0a7e1c27e4bd3e7d7bb410e25f91ee409",
+      "changeKind": "new-AI-campaign-reason-required",
+      "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+      "productFiles": 1,
+      "newTestFiles": 1,
+      "newTests": 5,
+      "oldTestsChanged": 0,
+      "before": {
+        "tests": 5,
+        "pass": 2,
+        "fail": 3,
+        "failure": "Missing expected rejection of blank or whitespace recommendation reason",
+        "realProviderCalls": 0
+      },
+      "related": {
+        "files": 19,
+        "tests": 163,
+        "pass": 163,
+        "fail": 0,
+        "skip": 0
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "originalBeforeAfterExact": true,
+        "originalWritesOrRestore": 0,
+        "existingAppFiles": 889,
+        "existingAppUnchanged": 888,
+        "changedProduct": [
+          "lib/cora/campaign-model.ts"
+        ],
+        "newTests": [
+          "tests/cora-campaign-reason.test.ts"
+        ],
+        "devPrivateFiles": 890,
+        "selectedRootExact": 2,
+        "oldTestsChanged": 0,
+        "operatingStage": "S164",
+        "operatingFilesPreserved": 887,
+        "operatingZipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "DOriginalArtifacts": 28,
+        "originalLedgerFiles": 4,
+        "originalChecksStatusesCriteriaChanged": 0,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "browser": 0,
+        "HTTP": 0,
+        "providerAI": 0,
+        "realOAuth": 0,
+        "FFmpeg": 0,
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "audit": {
+        "originalRows": 270,
+        "reviewedPartial": 16,
+        "completed": 0,
+        "remainingNotReviewed": 254,
+        "newReviewedIds": [
+          "RF020",
+          "RF021",
+          "RF022",
+          "RF023",
+          "RF024"
+        ],
+        "originalCriteriaChecksStatusesPreserved": true,
+        "full270Complete": false,
+        "priorClaudeDFinalVerdictsAdopted": false
+      },
+      "operating": {
+        "stage": "S164",
+        "product": "190e6c2",
+        "session": 78809,
+        "pid": 84649,
+        "appFiles": 887,
+        "ZIPEntries": 898,
+        "zipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "boundaries": {
+        "UIChanged": false,
+        "browserThisStage": 0,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "realOAuth": 0,
+        "realProviderAI": 0,
+        "FFmpeg": 0,
+        "MVPComplete": false,
+        "all119Complete": false,
+        "newClaudeTask": 0,
+        "freshZIPInstall": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "operatingEqualsLatestDevelopment": false,
+        "fullGroupRepeated": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Continue remaining254 Team72 row audits; S166 UI and S167/S168 server validation await next connected operating/ZIP integration."
+    }
+  },
+  "previousS168CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "directory": "outputs/00_Cora_팀공유/개발검수증거/s168-campaign-reason-2026-10-14",
+      "proof": "drive-evidence-proof.json",
+      "cloudRecipientVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S168",
+      "localCopies": 15,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s168-campaign-reason-2026-10-14/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
+    "checkpointRecordedAt": "2026-10-14T05:48:59.685511+09:00"
   }
 }

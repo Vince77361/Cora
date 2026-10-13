@@ -1,3 +1,13 @@
+## S169 일반 텍스트 URL 원문·자료탐색재활용3행 대조 · 2026-10-14
+
+제품b9e12f75 · RF017 대조 중 text/plain 응답을 HTML로 처리해 부등호·꺾쇠 문구·entity 문자열·공백/개행을 지우는 누락을 새5 중1통과/4실패로 재현했다. 최종 응답 MIME에 따라 일반 텍스트 내부 원문을 보존한다. 기존 앞뒤 trim/최소길이/16000자·2MB·HTTPS/publicIP/리디렉션 제한과 HTML 추출을 유지한다. 새5/5에서 UTF8 청크·리디렉션·잘림·미리보기 무쓰기·사람의 자료 저장/확정/주간 저장·옛 자료 보존을 확인했다. 실제 외부 URL·원본 응답 byte 보관·모든 문서/의미 품질 인증은 아니다.
+
+제품 source1+새시험1, 기존시험1의 모의 AI 응답에 S168 필수 이유만 추가했다. 최초 관련12파일116 중112통과/4실패는 이 옛 fixture의 빈 angle에서 발생했으며 타입/빌드는 시작 전이다. 기존 단언 전부 보존 후 해당8/8, 최종 관련13파일121/121·canonical focused/offline/scheduler0/AI0 순차 related/type/build/후type0. 새시험 주입 HTTPS 요청은 수정전6/새최종7/관련 내 새시험7이며 전체 mock 합산0·실HTTP/NextRequest/browser/providerAI/FFmpeg0·전군golden 미반복이다.
+
+RF017–RF019 원래 기준·최신 코드·합성 동작을 각각 부분 대조했다. 주간 고정5편집방향은 같은 원문 경고가 있어도 독립 기사 중복 방지 완료가 아니며, 주제별 최근 사례와 비교 표본의 원시 반응 정렬은 성과 기반 재활용 완료가 아니다. 누적 부분19/완료0/대조전251, 원래270 rawrow·순서·기준·체크·상태 변경0/ClaudeD최종판정 인수0. 원본26/schema66 exact·쓰기복원0·기존앱888보존+제품1/시험fixture1변경+새시험1=891 Git/dev/private exact·ROOT선택3·D28Gitblob/기준4 보존. 전체ROOTphysical/fullgitstatus 경계 유지.
+
+운영 S164/session78809/PID84649 app887/ZIP898/SHA256061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf 유지·S166–S169 다음 연결 통합 대상·새배포ZIP0. 실제 탐색/재활용·추천/미디어 품질·OAuth/Rita청구·새설치학생Mac/cloud·최종270/MVP 미완료. 팀208·개인s169 checkpoint/row-audit/row-review-notes/preservation/final-source 우선·Claude새지시/CLI0·독립ACTIVE.
+
 ## S168 새 기획의 추천 이유·기획초안판단5행 대조 · 2026-10-14
 
 제품5078424d · RF020 원래 기준과 현재 코드를 대조하여 새 AI 기획의 추천 근거 angle이 빈 문자열·공백이어도 저장되는 누락을 재현했다. 새5시험 중2통과/3실패(카드1/영상1/둘째 후보 누락1) 뒤 새 AI 응답 검증에 비어 있지 않은 이유를 요구한다. 실패한 묶음은 후보를 하나도 저장하지 않고 AI_OUTPUT_FORMAT/예약·보고 비용을 보존한다. 자동 수정·재요청0, 사람의 미완성 기획·옛 빈 이유와 이력은 기존 계약 그대로다. 이유의 존재 확인이며 의미 적합·사실성 검증은 아니다.
