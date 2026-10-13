@@ -6557,24 +6557,29 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S154",
-    "recordedAt": "2026-10-13T23:47:56.491488+09:00",
-    "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
-    "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
-    "report": "193_자료첨부권한_S154_본문대기·로그인회수·쓰기롤백_개발체크포인트_2026-10-13.md",
+    "stage": "S155",
+    "recordedAt": "2026-10-14T00:11:58.840651+09:00",
+    "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
+    "report": "194_자료첨부화면_S155_계정결합·파일대기·늦은응답_개발체크포인트_2026-10-14.md",
     "verification": {
-      "stage": "S154",
-      "recordedAt": "2026-10-13T23:45:21.079481+09:00",
-      "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
-      "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
-      "baseline": "S153/c369c90",
-      "newTests": 7,
+      "stage": "S155",
+      "recordedAt": "2026-10-14T00:11:58.840651+09:00",
+      "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
+      "baseline": "S154/a0d4900",
+      "newTests": 10,
+      "beforeProductReproduction": {
+        "tests": 2,
+        "passed": 1,
+        "failed": 1,
+        "directPOST": 3
+      },
       "related": {
-        "tests": 35,
-        "passed": 35,
+        "tests": 45,
+        "passed": 45,
         "failed": 0,
-        "skipped": 0,
         "files": [
+          "tests/cora-knowledge-file-actor.test.ts",
+          "tests/cora-knowledge-file-request.test.ts",
           "tests/cora-knowledge-session-access.test.ts",
           "tests/cora-platform-features.test.ts",
           "tests/cora-strategy-chat.test.ts",
@@ -6587,50 +6592,80 @@
         "build": 0,
         "post-type": 0
       },
-      "beforeProductReproduction": {
-        "tests": 6,
-        "passed": 1,
-        "failed": 5,
-        "noExternalFetch": true
+      "finalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_PYTHON": "/usr/bin/python3"
       },
-      "initialAfter": {
-        "tests": 6,
-        "passed": 6
+      "initialSequencePassedButCanonicalEnvironmentNamesOmitted": true,
+      "initialLogsPreserved": true,
+      "newDirectPOST": 6,
+      "relatedNewDirectPOST": 6,
+      "relatedS154DirectPOST": 14,
+      "helperFetchMocked": true,
+      "browser": {
+        "browser": "IAB3",
+        "selfTab": "1",
+        "createdTabs": 1,
+        "login": 1,
+        "signup": 0,
+        "fileSelections": 2,
+        "fileSaved": 1,
+        "emptyFileRejected": true,
+        "sameURLReload": 1,
+        "reopenedFileCount": 1,
+        "logoutConfirmed": true,
+        "ownTabClosed": true,
+        "warnErrorConsoleBeforeAfter": 0,
+        "finalSessions": 0,
+        "afterFileFinalChangedTables": [
+          "sessions"
+        ],
+        "savedRawTextExact": true,
+        "other45TablesExactExceptLogoutSession": true,
+        "seedTables": 38,
+        "finalTables": 46,
+        "seedChangedTables": [],
+        "newTables": [
+          "idea_states",
+          "knowledge_sources",
+          "notification_prefs",
+          "notifications",
+          "referral_codes",
+          "referrals",
+          "style_profiles",
+          "user_settings"
+        ],
+        "screenshots": [
+          "file-saved.jpg",
+          "file-saved-viewport.jpg",
+          "file-result.jpg"
+        ],
+        "fullPageScreenshotLayoutBoundary": true,
+        "realForcedBrowserRaceVerified": false,
+        "browserNetworkExactSumVerified": false,
+        "rawFileByteHashVerified": false,
+        "fixtureComparisonInitialAssertion": "used different row serialization; corrected to existing snapshot canonical method; product unchanged"
       },
-      "initialRelatedFixtureFailure": {
-        "tests": 34,
-        "passed": 28,
-        "failed": 6,
-        "duplicateMethodFixtureEmails": true,
-        "typeBuildNotStarted": true
-      },
-      "finalSevenDirectPOST": 14,
-      "finalRelatedNewDirectPOST": 14,
-      "networkHTTPTest": false,
-      "loginHTTP": 0,
-      "signupHTTP": 0,
-      "linkFetcherInjected": true,
-      "providerAI": 0,
-      "FFmpeg": 0,
-      "newPNGZIP": 0,
-      "newBrowser": false,
-      "UIChanged": false,
-      "newAppFiles": 1,
-      "existingAppFilesChanged": 2,
-      "runtimeGitExact": 865,
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S153BeforeAfterExact": true,
-        "runtimeFiles": 865,
+        "S154BeforeAfterExact": true,
+        "runtimeFiles": 868,
         "GitHEADRuntimePreservedExistingFilesExact": 862,
-        "plannedRootFilesExact": 3,
+        "plannedRootFilesExact": 6,
         "changedExisting": [
           "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts",
-          "Cora/apps/trend-hub/lib/cora/platform/knowledge.ts"
+          "Cora/apps/trend-hub/components/cora/platform-knowledge.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/tests/cora-knowledge-session-access.test.ts"
+          "Cora/apps/trend-hub/lib/cora/knowledge-file-request.ts",
+          "Cora/apps/trend-hub/tests/cora-knowledge-file-actor.test.ts",
+          "Cora/apps/trend-hub/tests/cora-knowledge-file-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6639,59 +6674,41 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": false,
+        "UIChanged": true,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0
       },
       "originalCriteria4Exact": true,
-      "DDLSourcePreserved": true,
-      "fileNoteDeleteFirstDDLInCurrentTransaction": true,
-      "lateLinkBeforeFetchDDLInitializationLegacyPreserved": true,
-      "newLinkFetchOutsideTransaction": true,
-      "awaitLongRunningRequestCancellationGuaranteed": false,
-      "realBrowserRaceVerified": false,
+      "GitRuntimeExact": 868,
+      "existingAppFilesChanged": 3,
+      "newAppFiles": 3,
+      "fileActorBindingOptionalLegacyPreserved": true,
+      "rawFileTextExact": true,
+      "browserAfterCommittedPOSTRollbackGuaranteed": false,
+      "abortServerRequestCancellationGuaranteed": false,
+      "otherNoteLinkDeleteBrowserCurrentnessComplete": false,
+      "automaticRetry": 0,
       "oldTestsChanged": false,
       "assertionsRelaxed": false,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "ZIPRegenerated": false,
       "wholeSuiteRepeated": false,
       "goldenRepeated": false,
-      "operatingRestart": {
-        "operatingStage": "S111",
-        "restartSession": 36007,
-        "childPIDObserved": 96780,
-        "HTTP": [
-          {
-            "path": "/",
-            "status": 200,
-            "bytes": 12248
-          },
-          {
-            "path": "/workspace",
-            "status": 200,
-            "bytes": 12248
-          }
-        ],
-        "original26Schema66BeforeAfterExact": true,
-        "productSourceReplaced": false,
-        "latestDevelopmentDeployed": false,
-        "newLoginSignupRenderAI": 0,
-        "port3211S55CurrentlyStopped": true,
-        "ClaudeOldPID24682CurrentlyStopped": true,
-        "ClaudeRelaunch": false,
-        "previousSession59104Historical": true,
-        "startupWarnings": [
-          "existing multiple lockfiles",
-          "Node SQLite experimental"
-        ]
-      },
-      "operatingSource784GitExact": true,
       "latestDevelopmentDeployed": false,
-      "ZIPRegenerated": false,
+      "operating": "S111/session36007 metadata retained; no S155 operating request",
+      "ClaudeEStarted": false,
+      "ClaudeAutoRelaunch": false,
       "RF052Complete": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "status": "ACTIVE"
+      "status": "ACTIVE",
+      "recordingAssertionCorrections": [
+        "browser row serializer mismatch; final existing canonical serializer",
+        "Node tty reporter # versus ℹ; raw counts/results unchanged"
+      ]
     }
   },
   "verification": {
@@ -6989,7 +7006,7 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T23:47:56.491488+09:00",
+  "checkpointRecordedAt": "2026-10-14T00:11:58.840651+09:00",
   "checkpointDriveEvidence": {
     "stage": "S154",
     "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-evidence-proof.json",
@@ -7004,7 +7021,7 @@
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "193_자료첨부권한_S154_본문대기·로그인회수·쓰기롤백_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "194_자료첨부화면_S155_계정결합·파일대기·늦은응답_개발체크포인트_2026-10-14.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -13194,5 +13211,143 @@
     "launch": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/launch-production.mjs",
     "LAN": "S55 unchanged",
     "originalDBPathPreserved": true
+  },
+  "previousS154DevelopmentCheckpoint": {
+    "stage": "S154",
+    "recordedAt": "2026-10-13T23:47:56.491488+09:00",
+    "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
+    "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
+    "report": "193_자료첨부권한_S154_본문대기·로그인회수·쓰기롤백_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S154",
+      "recordedAt": "2026-10-13T23:45:21.079481+09:00",
+      "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
+      "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
+      "baseline": "S153/c369c90",
+      "newTests": 7,
+      "related": {
+        "tests": 35,
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "files": [
+          "tests/cora-knowledge-session-access.test.ts",
+          "tests/cora-platform-features.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-chat-prompt-templates.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "beforeProductReproduction": {
+        "tests": 6,
+        "passed": 1,
+        "failed": 5,
+        "noExternalFetch": true
+      },
+      "initialAfter": {
+        "tests": 6,
+        "passed": 6
+      },
+      "initialRelatedFixtureFailure": {
+        "tests": 34,
+        "passed": 28,
+        "failed": 6,
+        "duplicateMethodFixtureEmails": true,
+        "typeBuildNotStarted": true
+      },
+      "finalSevenDirectPOST": 14,
+      "finalRelatedNewDirectPOST": 14,
+      "networkHTTPTest": false,
+      "loginHTTP": 0,
+      "signupHTTP": 0,
+      "linkFetcherInjected": true,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "newPNGZIP": 0,
+      "newBrowser": false,
+      "UIChanged": false,
+      "newAppFiles": 1,
+      "existingAppFilesChanged": 2,
+      "runtimeGitExact": 865,
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S153BeforeAfterExact": true,
+        "runtimeFiles": 865,
+        "GitHEADRuntimePreservedExistingFilesExact": 862,
+        "plannedRootFilesExact": 3,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts",
+          "Cora/apps/trend-hub/lib/cora/platform/knowledge.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/tests/cora-knowledge-session-access.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": false,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalCriteria4Exact": true,
+      "DDLSourcePreserved": true,
+      "fileNoteDeleteFirstDDLInCurrentTransaction": true,
+      "lateLinkBeforeFetchDDLInitializationLegacyPreserved": true,
+      "newLinkFetchOutsideTransaction": true,
+      "awaitLongRunningRequestCancellationGuaranteed": false,
+      "realBrowserRaceVerified": false,
+      "oldTestsChanged": false,
+      "assertionsRelaxed": false,
+      "wholeSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingRestart": {
+        "operatingStage": "S111",
+        "restartSession": 36007,
+        "childPIDObserved": 96780,
+        "HTTP": [
+          {
+            "path": "/",
+            "status": 200,
+            "bytes": 12248
+          },
+          {
+            "path": "/workspace",
+            "status": 200,
+            "bytes": 12248
+          }
+        ],
+        "original26Schema66BeforeAfterExact": true,
+        "productSourceReplaced": false,
+        "latestDevelopmentDeployed": false,
+        "newLoginSignupRenderAI": 0,
+        "port3211S55CurrentlyStopped": true,
+        "ClaudeOldPID24682CurrentlyStopped": true,
+        "ClaudeRelaunch": false,
+        "previousSession59104Historical": true,
+        "startupWarnings": [
+          "existing multiple lockfiles",
+          "Node SQLite experimental"
+        ]
+      },
+      "operatingSource784GitExact": true,
+      "latestDevelopmentDeployed": false,
+      "ZIPRegenerated": false,
+      "RF052Complete": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE"
+    }
   }
 }
