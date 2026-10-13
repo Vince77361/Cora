@@ -1,4 +1,5 @@
 import {brandRulesPrompt,type BrandRules,RULE_TEXT_LIMIT} from './brand-rules';
+import {assertAdClaimEvidence} from './ad-claim-evidence';
 import {schemaStep} from './schema';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
@@ -126,6 +127,7 @@ export class AdCreativeStore {
     catch(e){binding?.assertCurrent();throw e;}
     binding?.assertCurrent();
     const concepts=parseConcepts(output);
+    assertAdClaimEvidence(concepts,brief.facts,strategyBrief);
     const result:AdResult={...(strategyBrief?{strategyBrief}:{}),...(rules?{brandRules:rules}:{}),...(this.clientId?{clientId:this.clientId}:{}),id:randomUUID(),account,brief,concepts:concepts.map(concept=>{const checks=checkAdFit(account,brief,concept);return{concept,checks,draft:{...adConceptToDraft(account,brief,concept,checks),...(rules?{brandRules:rules}:{}),...(this.clientId?{clientId:this.clientId}:{})}};}),createdAt:new Date().toISOString()};
     return commit(()=>{binding?.assertCurrent();this.db.prepare('INSERT INTO ad_creatives(id,user_id,handle,body,created,client_id) VALUES (?,?,?,?,?,?)').run(result.id,user,account.handle,JSON.stringify(result),result.createdAt,this.clientId);return result;});
   }
