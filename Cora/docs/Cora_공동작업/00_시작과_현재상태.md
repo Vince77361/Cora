@@ -1,3 +1,8 @@
+## S123 명시 스킬 카드 생성 서버 연결 · 2026-10-13T12:28:34+09:00
+
+제품0168383·팀162/개인s123: optional skillUseId의 현재actor/준비actor·고객사·enabled 스킬/v·저장work/v·전체Draft 대조→run예약前 차단·명시 사본5필드 prompt 적용·전후rawhash/권한/session 재대조·늦은 결과/오류 폐기·무재요청. run/API는참조만/본문은기존권한사본保留. 수정전직접NextRequest1 stale입력무시 run0→1/offline400·초기loginfixture401別. 새14/관련54(6파일)/최종순차type·격리focusedbuild·후type0·초기새12중1fixture실패/type2·build0別·미커밋run본문권한회수시험1실패→참조수정後通過. HTTP초기7상태fixtureassert실패/후속6 exit0/참조보완後별도최종2 exit0=15(GET3POST12)+login5/signup0·단일全script成功주장0/성공POST반복0·유효offline run1씩2DB別·실AI0. 차단52표/schema同·기존Aledger合成2표+autoindex2/step1·최종各54비내부/기존48표同·project/옛스킬·사본保留. Git격리810/보존11·legacy분기본문同·S122baseline/코딩前/後原本26/schema66同/원본쓰기복원0/D28同. UI변경/브라우저0·화면생성선택연결未완료·운영DDL0/운영ZIP S111/session59104/795app784維持·全群golden未반복·3212종료/3211S55/운영탭0·Claudeidlemanual/권한사고保留/새tasklaunch0·RF055/최종270/MVP未완료·ACTIVE.
+문서: 162_스킬카드생성_S123_명시사본·현재원본·권한회수_개발체크포인트_2026-10-13.md
+
 ## S122 고객사 스킬 화면 개발 체크포인트 · 2026-10-13T11:56:12+09:00
 
 제품a9b690c·팀161/개인s122: 기존S121 backend에 템플릿·로고 화면의 스킬 저장/버전 선택/현재 저장 작업 명시 호출 사본 연결. 세션·작업전후/입력세대·dirty·abort·unmount/늦은결과폐기·무재요청·현재폼/옛사본分離. 새11/관련26(3파일)·최종순차type/격리focusedbuild/후type0. 별도HTTP읽기11GET+login2/signup0·49표同·IAB68·69·70/login3/logout닫음/정의4버전·호출1/문안보존undo/PNG10DOM1/콘솔0. 초기기록import·Python bytes 직렬화/대조가정/DOM selector 별도정정·제품완화0. 기존library合成DDL3빈표+index9/step1 및 recovery1로 최종52비내부표/기존45표同·원본저장project·옛스킬/호출exact. Git격리808同/S121상속·현재前後原本26/schema66同/原本쓰기복원0. S121 backend·route·DDL소스保留/실prompt적용未완료·운영DDL0/운영ZIP S111/session59104/795app784維持·全群golden未반복·Claudeidlemanual/권한사고保留/새tasklaunch0·RF055/최종270/MVP未완료·ACTIVE.
