@@ -1,3 +1,15 @@
+## S158 결과 문안 검색 · 2026-10-14
+
+S158 제품 2ea52e6: Claude E의 RF051 결과함 검색 수정안을 Codex가 S157 기준에서 독립 재현·검수하여 개발 통합했다. 카드 전체 JSON을 검색하던 누락을 카드 제목·본문·자막·추가 text 요소의 실제 저장 문자열만 검색하도록 좁혔다. 숨김 text도 보존하며 카드 ID·JSON 키·사진 data URL·색상 등은 검색 대상에서 제외한다. 같은 문자열이 실제 문안에 있으면 검색한다. 저장 후보 제목·추천 이유·현재 프로젝트 제목/캡션, 현재 권한·고객사 조인, 상태별 수·정확한 폴더/태그·페이지 필터 순서는 유지한다. 문자열 검색이며 의미 검색·순위·RF051 전체 완료 인증은 아니다.
+
+Codex 수정 전 새2/2 실패를 S157에서 직접 확인했고, 수정 뒤 Claude 시험2 + Codex 독립3 = 새5/5를 통과했다. 따옴표·줄바꿈·역슬래시·%/_ 원문, 25개 일치 후보 앞에 비일치22개가 있어도 첫20/다음5와 상태 수25, 당시 revision 보존/현재 문안 변경·삭제 뒤 접근/조회 전후 초기화된 전체 schema-row 불변을 확인했다. 최종 관련94/94 실제12파일, canonical focused/offline/scheduler0 순차 related/type/build/후type 모두0. 첫 관련94 통과 뒤 type2(시험 Layer 타입3/unknown row2 진단)에서 중단하여 build 미실행; 시험 타입만 정정 후 최종 순차 통과, 초기 로그 보존·단언/기존 시험 완화0.
+
+Claude의 초기2실패에는 문안에 실제 존재한 단일 따옴표를 음성으로 둔 fixture 오류가 포함되어 별도 보존했다. 정정한 수정전2실패와 개별 검색어20중14 불일치(구조12/따옴표 문안2), 패치 뒤20/20 및 관련91/91 실제11파일은 Claude의 별도 증거다. zsh 문자열 시험목록 분리 실패는 시험 시작 전 실행 명령 오류로 별도 보존한다. Claude 최초 type3 진단과 Codex 최초 type5 진단을 합산하지 않는다. Claude e-patch-check의 preparation.ts 제안은 인수했으며, E branch preparation.ts 직접 변경/별도 E 제품커밋 인수는 아직 없다. Codex 인수 제품 SHA만 실제 통합 결과다.
+
+새 제품1·시험2만 변경, 기존 UI/API route/model/prompt/renderer/exporter/DDL/oldtests 보존. 메모리 DB와 계정 생성 method fixture만 사용했으며 실 HTTP/NextRequest/loginHTTP/signupHTTP/browser/providerAI/FFmpeg/외부0. 전군/golden 재실행0. S157 원본26표/schema66 코딩 전후 exact·원본 쓰기/복원0. Git/격리873 및 기존870 보존, ROOT 선택3 exact/D28 Gitblob 보존. 전체 ROOT 물리·production-document.ts·옛 PNG/fullgitstatus 경계 유지. 운영 S111 source784/ZIP795 유지, 이번 배포/새ZIP0.
+
+S157 제품e02dcdc/문서d6e12ea의 자료 명령 화면과 실제 합성 검수는 보존한다. Claude 같은 terminal17054/PID69354 manual 세션은 RF056/RF058 남은 대조를 이어간다. Codex의 읽기 어려운 popup Esc 취소를 사람 거부로 해석하지 않도록 후속 전달/JSONL 확인했다. 권한 자동 모드/acceptEdits/bypass 전환0, 기존 사고 이력 유지. 최종93/119/58/20 원래 기준·상태·체크를 보존하고 최종270/MVP 미완료, 독립 작업 ACTIVE.
+
 ## S157 자료 명령 화면 현재성 · 2026-10-14
 
 S157 제품 e02dcdc가 S156 뒤 최신 개발 상태다. 기존 메모·링크·삭제는 선택 actorId를 명시 전송하고, 전후 fresh session·현재 actor/brand·입력 세대·abort/unmount·fetch/JSON 전후를 확인한다. 한 명시 POST만 보내며 자동 재시도는 없다. 입력을 바꾸면 늦은 성공·실패가 새 입력을 지우거나 결과를 되살리지 않는다. 처음 목록도 계정 전후 확인, 파일 저장 시작과 명령 시작은 늦은 초기 목록을 폐기한다. 이미 서버에서 성공한 쓰기의 취소 롤백/서버 중단 보증은 아니다. 기존 S155 파일 helper와 S156 서버·store·DDL·renderer는 보존했다.
