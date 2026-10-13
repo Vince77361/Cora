@@ -6555,125 +6555,114 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S117",
-    "recordedAt": "2026-10-13T10:00:58.549451+09:00",
-    "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
-    "report": "156_숏츠구간화면_S117_현재원본·저장추천·수정범위_개발체크포인트_2026-10-13.md",
+    "stage": "S118",
+    "recordedAt": "2026-10-13T10:18:20.745307+09:00",
+    "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
+    "report": "157_숏츠추천원본_S118_생성기준·변경차단·이전추천보존_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S117",
-      "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
-      "newTests": 9,
-      "relatedTests": 22,
-      "relatedActualFiles": 3,
-      "pass": 22,
+      "stage": "S118",
+      "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
+      "newTests": 8,
+      "correctedBefore": {
+        "tests": 6,
+        "pass": 1,
+        "fail": 5
+      },
+      "initialSetupError": "root checkout has no tsx dependencies; first attempt module-not-found, corrected isolated runtime cwd, not product test result",
+      "relatedTests": 36,
+      "relatedActualFiles": 5,
+      "pass": 36,
       "fail": 0,
       "skip": 0,
-      "sequentialFinalTypeBuildPostType": "exit0",
-      "initialTypeBuildPostType": "exit0; before manual candidate generation invalidation tweak",
+      "sequentialTypeBuildPostType": "exit0",
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
       "HTTP": {
         "requests": 8,
-        "GET": 1,
-        "POST": 7,
+        "GET": 4,
+        "POST": 4,
         "separateLogins": 2,
         "signup": 0,
+        "newRulePlans": 1,
         "allPassed": true,
         "blockedTables": 44,
         "blockedTablesExact": true,
-        "newFFmpeg": 0,
-        "proof": "http-proof.json"
+        "metadataSrtSHA256IndependentlyMatched": true,
+        "AI": 0,
+        "FFmpeg": 0
       },
       "browser": {
-        "initialTab": 65,
-        "finalTab": 66,
-        "separateLogins": 2,
-        "newRulePlans": 1,
-        "impossibleRuleAttempts": 1,
-        "savedPlanLoads": 2,
-        "manualRenderBlocks": 4,
-        "actualRender": 0,
-        "initialChecks": [
-          "40~80 range; 8~16 min/max; two candidates",
-          "start39 refused",
-          "duration7 refused",
-          "40~46 impossible guidance",
-          "savedplan read",
-          "title retained on block",
-          "incomplete range refused"
-        ],
-        "finalChecks": [
-          "savedplan read with its own conditions despite current defaults",
-          "title retained on start39 block",
-          "planning input closes old candidates",
-          "logout account screen"
-        ],
+        "tab": 67,
+        "login": 1,
+        "savedReads": 3,
+        "legacyRejected": 1,
+        "currentAccepted": 1,
+        "changedRejected": 1,
+        "manualRenderBlocked": 1,
+        "editedActualTitleRetained": true,
+        "PNG": 2,
+        "DOM": 1,
         "consoleBeforeAfterLogout": 0,
-        "own65_66LogoutClose": true,
-        "screenshots": 4,
-        "initialConnectionRefusedTab64": true,
-        "tab64ClosureUnconfirmed": true,
-        "oldTabsAccessed": false,
-        "forcedBrowserAwaitRace": false,
-        "otherActorCookieRace": false
+        "logoutAccountScreenAndOwnTabClosed": true,
+        "newPlan": 0,
+        "FFmpeg": 0,
+        "oldTabsAccessed": false
+      },
+      "sourceSnapshot": {
+        "scope": "full stored source metadata + exact SRT",
+        "storedInExistingInputJSON": true,
+        "newDDL": false,
+        "mediaFileHash": false,
+        "legacyHistoryPreserved": true,
+        "legacyNoAutomaticUpgrade": true,
+        "renderWithoutPlanIdPreserved": true,
+        "perItemPreflight": true,
+        "longRenderingAtomicFence": false
       },
       "original": {
         "tables": 26,
         "schema": 66,
-        "inheritedS116BaselineCurrentReadExact": true,
+        "S117BaselineBeforeAfterExact": true,
         "writes": 0,
-        "restores": 0,
-        "initialSchemaScriptFilterMismatch": "SQL-null autoindexes omitted; initial35 vs baseline66; corrected all-object query66 exact, no actual schema difference"
-      },
-      "sourceRuntime": {
-        "files": 800,
-        "allBytesExact": true
+        "restores": 0
       },
       "synthetic": {
         "tables": 44,
-        "changedFromS116": [
+        "changedFromS117": [
           "sessions",
           "video_short_plans"
         ],
-        "newBrowserRulePlans": 1,
-        "sourceAndOtherTablesExact": true
+        "sourceAndOther42TablesExact": true,
+        "temporarySrtChangesAndRestore": "synthetic fixture only"
       },
-      "APIRenderBehaviorChanged": true,
-      "legacyWithoutPlanIdPreserved": true,
-      "rendererModelDDLGoldenFilesChanged": false,
-      "actualProductLLM": 0,
-      "newUpload": 0,
-      "HTTPBrowserFFmpeg": 0,
-      "external": 0,
-      "newRetention": 0,
+      "sourceRuntime": {
+        "files": 801,
+        "allBytesExact": true,
+        "initialManifestQuotingErrorCorrected": true
+      },
       "productionUpdated": false,
       "ZIPUpdated": false,
       "operatingStage": "S111",
       "operatingSession": 59104,
       "installerEntries": 795,
       "operatingAppFiles": 784,
+      "rendererModelDDLGodenFilesChanged": false,
+      "actualProductLLM": 0,
+      "newUpload": 0,
+      "HTTPBrowserFFmpeg": 0,
+      "external": 0,
       "RF039OriginalStatusCriteriaUnchanged": true,
-      "final270AuditComplete": false,
+      "final270Complete": false,
       "MVPComplete": false,
+      "ClaudeNewTaskOrLaunch": 0,
       "limitations": [
-        "savedplan creation-time source snapshot not stored; source compared before/after current request only",
-        "manual planId preflight does not fence subsequent long rendering/source mutation",
-        "forced browser race unverified; mocked request tests only",
-        "metadata/SRT fixture not actual media timestamp quality",
-        "lab UI only in synthetic runtime; operating focused unchanged"
+        "stored metadata/SRT fingerprint is not media-file byte verification",
+        "long rendering source mutation is not atomic; prior completed clips are not rolled back",
+        "forced browser await race/new actor cookie unverified",
+        "synthetic source does not certify uploaded media timestamp or picture/glyph/listening quality",
+        "OS bytes/new install/student Mac/cloud receiver/native Word Pages/390dark/LANcrypto/final270/MVP remain unverified"
       ]
-    },
-    "productionUpdated": false,
-    "ZIPUpdated": false,
-    "originalNextBaseline": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-after.json",
-    "originalNextSchema": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-schema-after.json",
-    "syntheticServerStopped": true,
-    "ClaudeABCAcceptedDevelopment": true,
-    "ClaudeDArtifactAcceptedButFinalVerdictsNotAccepted": true,
-    "ClaudeNewTaskSent": false,
-    "independentWorkRemaining": true,
-    "automation": "ACTIVE",
-    "pending": "remaining actual code gaps, connected integration regression/deployment, final row audit"
+    }
   },
   "verification": {
     "stage": "S111",
@@ -6992,7 +6981,7 @@
       "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T10:00:58.549451+09:00",
+  "checkpointRecordedAt": "2026-10-13T10:18:20.745307+09:00",
   "checkpointDriveEvidence": "S117_숏츠구간화면_2026-10-13",
   "checkpointDocumentShare": {
     "primaryDocuments": 8,
@@ -7003,7 +6992,7 @@
     "rootInstructionHistoryPreserved": true
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "156_숏츠구간화면_S117_현재원본·저장추천·수정범위_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "157_숏츠추천원본_S118_생성기준·변경차단·이전추천보존_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -7763,5 +7752,126 @@
     "independentWorkRemaining": true,
     "automation": "ACTIVE",
     "pending": "range UI/current saved-plan/source/session integration, manual candidate render contract and actual browser verification"
+  },
+  "previousS117DevelopmentCheckpoint": {
+    "stage": "S117",
+    "recordedAt": "2026-10-13T10:00:58.549451+09:00",
+    "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
+    "report": "156_숏츠구간화면_S117_현재원본·저장추천·수정범위_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S117",
+      "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
+      "newTests": 9,
+      "relatedTests": 22,
+      "relatedActualFiles": 3,
+      "pass": 22,
+      "fail": 0,
+      "skip": 0,
+      "sequentialFinalTypeBuildPostType": "exit0",
+      "initialTypeBuildPostType": "exit0; before manual candidate generation invalidation tweak",
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "HTTP": {
+        "requests": 8,
+        "GET": 1,
+        "POST": 7,
+        "separateLogins": 2,
+        "signup": 0,
+        "allPassed": true,
+        "blockedTables": 44,
+        "blockedTablesExact": true,
+        "newFFmpeg": 0,
+        "proof": "http-proof.json"
+      },
+      "browser": {
+        "initialTab": 65,
+        "finalTab": 66,
+        "separateLogins": 2,
+        "newRulePlans": 1,
+        "impossibleRuleAttempts": 1,
+        "savedPlanLoads": 2,
+        "manualRenderBlocks": 4,
+        "actualRender": 0,
+        "initialChecks": [
+          "40~80 range; 8~16 min/max; two candidates",
+          "start39 refused",
+          "duration7 refused",
+          "40~46 impossible guidance",
+          "savedplan read",
+          "title retained on block",
+          "incomplete range refused"
+        ],
+        "finalChecks": [
+          "savedplan read with its own conditions despite current defaults",
+          "title retained on start39 block",
+          "planning input closes old candidates",
+          "logout account screen"
+        ],
+        "consoleBeforeAfterLogout": 0,
+        "own65_66LogoutClose": true,
+        "screenshots": 4,
+        "initialConnectionRefusedTab64": true,
+        "tab64ClosureUnconfirmed": true,
+        "oldTabsAccessed": false,
+        "forcedBrowserAwaitRace": false,
+        "otherActorCookieRace": false
+      },
+      "original": {
+        "tables": 26,
+        "schema": 66,
+        "inheritedS116BaselineCurrentReadExact": true,
+        "writes": 0,
+        "restores": 0,
+        "initialSchemaScriptFilterMismatch": "SQL-null autoindexes omitted; initial35 vs baseline66; corrected all-object query66 exact, no actual schema difference"
+      },
+      "sourceRuntime": {
+        "files": 800,
+        "allBytesExact": true
+      },
+      "synthetic": {
+        "tables": 44,
+        "changedFromS116": [
+          "sessions",
+          "video_short_plans"
+        ],
+        "newBrowserRulePlans": 1,
+        "sourceAndOtherTablesExact": true
+      },
+      "APIRenderBehaviorChanged": true,
+      "legacyWithoutPlanIdPreserved": true,
+      "rendererModelDDLGoldenFilesChanged": false,
+      "actualProductLLM": 0,
+      "newUpload": 0,
+      "HTTPBrowserFFmpeg": 0,
+      "external": 0,
+      "newRetention": 0,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "operatingStage": "S111",
+      "operatingSession": 59104,
+      "installerEntries": 795,
+      "operatingAppFiles": 784,
+      "RF039OriginalStatusCriteriaUnchanged": true,
+      "final270AuditComplete": false,
+      "MVPComplete": false,
+      "limitations": [
+        "savedplan creation-time source snapshot not stored; source compared before/after current request only",
+        "manual planId preflight does not fence subsequent long rendering/source mutation",
+        "forced browser race unverified; mocked request tests only",
+        "metadata/SRT fixture not actual media timestamp quality",
+        "lab UI only in synthetic runtime; operating focused unchanged"
+      ]
+    },
+    "productionUpdated": false,
+    "ZIPUpdated": false,
+    "originalNextBaseline": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-after.json",
+    "originalNextSchema": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-schema-after.json",
+    "syntheticServerStopped": true,
+    "ClaudeABCAcceptedDevelopment": true,
+    "ClaudeDArtifactAcceptedButFinalVerdictsNotAccepted": true,
+    "ClaudeNewTaskSent": false,
+    "independentWorkRemaining": true,
+    "automation": "ACTIVE",
+    "pending": "remaining actual code gaps, connected integration regression/deployment, final row audit"
   }
 }
