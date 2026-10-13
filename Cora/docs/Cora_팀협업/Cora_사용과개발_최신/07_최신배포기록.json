@@ -6555,126 +6555,161 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S150",
-    "recordedAt": "2026-10-13T22:39:00.083978+09:00",
-    "codeCommit": "de0c4c434016e9803f20486847da16375d1c8dae",
-    "commitKind": "literal ad message comparison helper; UI/API not connected",
-    "report": "189_광고문안비교_S150_이름·비율·원문차이_개발체크포인트_2026-10-13.md",
+    "stage": "S151",
+    "recordedAt": "2026-10-13T22:49:03.524140+09:00",
+    "codeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
+    "commitKind": "ad comparison UI code connected; actual browser unverified",
+    "report": "190_광고문안화면_S151_저장원문·현재로그인·화면미검증_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S150",
+      "stage": "S151",
       "criterion": "RF036",
-      "baseline": "7c9cb2c/S149",
-      "codeCommit": "de0c4c434016e9803f20486847da16375d1c8dae",
-      "originalCompletionCriterion": "단순 크기 복제와 메시지 변형을 구분하고 A/B 결과를 근거 없이 붙이지 않는다.",
-      "scope": "pure typed literal-message comparison helper only",
-      "newPaths": [
-        "Cora/apps/trend-hub/lib/cora/ad-message-comparison.ts",
-        "Cora/apps/trend-hub/tests/cora-ad-message-comparison.test.ts"
+      "baseline": "c7658e0/S150",
+      "codeCommit": "9a984aae4f17c4754ef2426659daaf574e72171f",
+      "scope": "existing ad desk explicit historical stored message comparison code connection; actual browser unverified",
+      "newAndChangedPaths": [
+        "Cora/apps/trend-hub/lib/cora/ad-message-request.ts",
+        "Cora/apps/trend-hub/components/cora/ad-message-comparison.tsx",
+        "Cora/apps/trend-hub/components/cora/ad-creative.tsx",
+        "Cora/apps/trend-hub/tests/cora-ad-message-request.test.ts"
       ],
-      "existingProductFilesChanged": 0,
-      "UIConnected": false,
-      "APIConnected": false,
+      "UIConnectedInCode": true,
+      "actualUIVerified": false,
+      "APIChanged": false,
+      "modelChanged": false,
+      "promptChanged": false,
+      "rendererChanged": false,
+      "exporterChanged": false,
+      "DDLChanged": false,
       "RF036Complete": false,
-      "DFinalVerdictAccepted": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "comparison": {
-        "fields": [
-          "caption",
-          "ordered slide headline/body/subtitle",
-          "stable stacking order text layer strings including hidden locked transparent empty",
-          "proposed concept hook/caption/slides"
-        ],
-        "namesSeparate": true,
-        "ratioSeparate": true,
-        "whitespaceCaseUnicodeNormalization": false,
-        "missingPath": null,
+      "contract": {
+        "GETSuccess": 5,
+        "GETMaximumIncludingFailureSessionRecheck": 6,
+        "storedWholeDecodedJSONComparedBeforeAndAfter": true,
+        "sessionActorChecks": 3,
+        "clientExplicit": true,
+        "resultDuplicatesRejected": true,
+        "fullSelectedObjectMutationGuard": true,
+        "everyFetchJSONCurrentAbortFence": true,
+        "inputSelectionActorClientContextKey": true,
+        "oldResultHiddenSynchronously": true,
+        "changedInputDoesNotAutoRestore": true,
+        "unmountAbort": true,
+        "pendingDuplicateGuard": true,
+        "unconfirmedFormExcluded": true,
+        "dirtyFormPreserved": true,
+        "historicalBriefCurrentCertified": false,
+        "automaticActions": 0,
         "performanceEvidence": "not-assessed",
-        "semanticEquivalenceCertified": false,
-        "sizeOnlyArtworkCertified": false,
-        "inputMutation": false,
-        "automaticActions": 0
+        "minimumButtonHeightDeclared": 44,
+        "buttonHeightMeasured": false
       },
       "checks": {
         "new": {
-          "tests": 6,
-          "pass": 6,
+          "tests": 11,
+          "pass": 11,
           "fail": 0
         },
-        "initial": {
-          "tests": 6,
-          "pass": 4,
-          "fail": 2,
-          "cause": "new fixture omitted required text color/weight/align/fontSize; ratio-copy validation before comparison",
-          "productBeforeFailureClaim": false
+        "initial": [
+          {
+            "tests": 10,
+            "pass": 9,
+            "fail": 1,
+            "cause": "React not defined in tsx static renderer; two runs before import fix"
+          },
+          {
+            "tests": 10,
+            "pass": 9,
+            "fail": 1,
+            "cause": "new fixture shared concept slides; pop removed a card from all candidates"
+          },
+          {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0
+          }
+        ],
+        "firstSequence": {
+          "tests": 69,
+          "pass": 69,
+          "related": 0,
+          "type": 0,
+          "build": 0,
+          "postType": 0
         },
-        "related": {
-          "tests": 59,
-          "pass": 59,
+        "finalSequence": {
+          "tests": 70,
+          "pass": 70,
           "fail": 0,
           "skipped": 0,
           "files": [
+            "tests/cora-ad-message-request.test.ts",
             "tests/cora-ad-message-comparison.test.ts",
             "tests/cora-ad-creative.test.ts",
             "tests/cora-ad-claim-evidence.test.ts",
             "tests/cora-ratio-copy.test.ts",
             "tests/cora-ad-draft-reference.test.ts",
             "tests/cora-ad-brief-request.test.ts"
-          ]
-        },
-        "sequence": {
+          ],
           "related": 0,
           "type": 0,
-          "isolatedFocusedBuild": 0,
+          "build": 0,
           "postType": 0
         },
         "oldTestsChanged": 0,
         "guardsRelaxed": 0,
+        "productBeforeFailureCountClaim": false,
         "fullSuiteRepeated": false,
         "SVG217Repeated": false
       },
       "execution": {
-        "eachNewTestRun": "one memory DB, two method-created synthetic accounts, one injected mock ad generation, two stored projects in test6; initial/final/related separate",
+        "newTests": "injected fetch/JSON fixture and static React markup only; not HTTP/browser",
         "HTTP": 0,
         "NextRequest": 0,
         "browser": 0,
+        "browserAttempt": 0,
         "providerAI": 0,
         "Sharp": 0,
         "PNG": 0,
         "ZIP": 0,
         "FFmpeg": 0,
         "external": 0,
-        "operatingWrite": 0,
+        "syntheticBrowserFixture": 0,
         "originalWrite": 0,
         "originalRestore": 0,
-        "originalDDL": 0,
-        "syntheticBrowserFixture": 0
+        "operatingWrite": 0,
+        "operatingDDL": 0
       },
       "boundaries": {
-        "S149SVGScopeCorrectionPreserved": true,
-        "S148ActualBrowserUnverified": true,
+        "S148BrowserConnectionFailureUnchanged": true,
+        "oldTabClosureUnverifiedPreserved": true,
+        "ClaudeStatus": "ready_for_integration",
+        "ClaudeHead": "57115b1",
         "ClaudeERequestDelivered": false,
         "ClaudeEStarted": false,
         "ClaudeNewLaunch": 0,
-        "automationLoadFailureCount": 5,
-        "automationPromptUpdated": false,
+        "DFinalVerdictAccepted": false,
         "rootWholeDiskExact": false,
         "fullGitStatusVerified": false,
         "cloudReceiverVerified": false
       },
-      "next": "existing ad comparison UI explicit read, current actor/client/result fullbody/input-generation/dirty/abort/late response guards and synthetic actual browser verification when available; then connected regression/operating ZIP/final row audit",
-      "recordedAt": "2026-10-13T22:39:00.083978+09:00",
+      "next": "actual synthetic ad comparison UI verification when browser connection state changes; existing S148 actual all-card inspection UI remains unverified; continue remaining independent audit and connected regression/operating ZIP/final270",
+      "recordedAt": "2026-10-13T22:49:03.524140+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S149BeforeAfterExact": true,
-        "runtimeFiles": 859,
-        "GitHEADRuntimePreservedExistingFilesExact": 857,
-        "plannedRootFilesExact": 2,
-        "changedExisting": [],
+        "S150BeforeAfterExact": true,
+        "runtimeFiles": 862,
+        "GitHEADRuntimePreservedExistingFilesExact": 858,
+        "plannedRootFilesExact": 4,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/ad-creative.tsx"
+        ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/ad-message-comparison.ts",
-          "Cora/apps/trend-hub/tests/cora-ad-message-comparison.test.ts"
+          "Cora/apps/trend-hub/lib/cora/ad-message-request.ts",
+          "Cora/apps/trend-hub/components/cora/ad-message-comparison.tsx",
+          "Cora/apps/trend-hub/tests/cora-ad-message-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6683,12 +6718,12 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": false,
+        "UIChanged": true,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0,
-        "currentGitHEADRuntimeExact": 859,
+        "currentGitHEADRuntimeExact": 862,
         "checkedOriginalLedgerFilesGitAndRootExact": 4
       }
     }
@@ -6988,22 +7023,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T22:39:00.083978+09:00",
+  "checkpointRecordedAt": "2026-10-13T22:49:03.524140+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S150",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s150-ad-message-comparison-2026-10-13/drive-evidence-proof.json",
+    "stage": "S151",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s151-ad-message-screen-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S150",
+    "stage": "S151",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s150-ad-message-comparison-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s151-ad-message-screen-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "189_광고문안비교_S150_이름·비율·원문차이_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "190_광고문안화면_S151_저장원문·현재로그인·화면미검증_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -12150,5 +12185,161 @@
     },
     "checkpointReport": "188_추가요소PNG_S149_저장좌표·서체선언·기준비교정정_독립검수_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T22:18:06.007289+09:00"
+  },
+  "previousS150DevelopmentCheckpoint": {
+    "stage": "S150",
+    "recordedAt": "2026-10-13T22:39:00.083978+09:00",
+    "codeCommit": "de0c4c434016e9803f20486847da16375d1c8dae",
+    "commitKind": "literal ad message comparison helper; UI/API not connected",
+    "report": "189_광고문안비교_S150_이름·비율·원문차이_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S150",
+      "criterion": "RF036",
+      "baseline": "7c9cb2c/S149",
+      "codeCommit": "de0c4c434016e9803f20486847da16375d1c8dae",
+      "originalCompletionCriterion": "단순 크기 복제와 메시지 변형을 구분하고 A/B 결과를 근거 없이 붙이지 않는다.",
+      "scope": "pure typed literal-message comparison helper only",
+      "newPaths": [
+        "Cora/apps/trend-hub/lib/cora/ad-message-comparison.ts",
+        "Cora/apps/trend-hub/tests/cora-ad-message-comparison.test.ts"
+      ],
+      "existingProductFilesChanged": 0,
+      "UIConnected": false,
+      "APIConnected": false,
+      "RF036Complete": false,
+      "DFinalVerdictAccepted": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "comparison": {
+        "fields": [
+          "caption",
+          "ordered slide headline/body/subtitle",
+          "stable stacking order text layer strings including hidden locked transparent empty",
+          "proposed concept hook/caption/slides"
+        ],
+        "namesSeparate": true,
+        "ratioSeparate": true,
+        "whitespaceCaseUnicodeNormalization": false,
+        "missingPath": null,
+        "performanceEvidence": "not-assessed",
+        "semanticEquivalenceCertified": false,
+        "sizeOnlyArtworkCertified": false,
+        "inputMutation": false,
+        "automaticActions": 0
+      },
+      "checks": {
+        "new": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0
+        },
+        "initial": {
+          "tests": 6,
+          "pass": 4,
+          "fail": 2,
+          "cause": "new fixture omitted required text color/weight/align/fontSize; ratio-copy validation before comparison",
+          "productBeforeFailureClaim": false
+        },
+        "related": {
+          "tests": 59,
+          "pass": 59,
+          "fail": 0,
+          "skipped": 0,
+          "files": [
+            "tests/cora-ad-message-comparison.test.ts",
+            "tests/cora-ad-creative.test.ts",
+            "tests/cora-ad-claim-evidence.test.ts",
+            "tests/cora-ratio-copy.test.ts",
+            "tests/cora-ad-draft-reference.test.ts",
+            "tests/cora-ad-brief-request.test.ts"
+          ]
+        },
+        "sequence": {
+          "related": 0,
+          "type": 0,
+          "isolatedFocusedBuild": 0,
+          "postType": 0
+        },
+        "oldTestsChanged": 0,
+        "guardsRelaxed": 0,
+        "fullSuiteRepeated": false,
+        "SVG217Repeated": false
+      },
+      "execution": {
+        "eachNewTestRun": "one memory DB, two method-created synthetic accounts, one injected mock ad generation, two stored projects in test6; initial/final/related separate",
+        "HTTP": 0,
+        "NextRequest": 0,
+        "browser": 0,
+        "providerAI": 0,
+        "Sharp": 0,
+        "PNG": 0,
+        "ZIP": 0,
+        "FFmpeg": 0,
+        "external": 0,
+        "operatingWrite": 0,
+        "originalWrite": 0,
+        "originalRestore": 0,
+        "originalDDL": 0,
+        "syntheticBrowserFixture": 0
+      },
+      "boundaries": {
+        "S149SVGScopeCorrectionPreserved": true,
+        "S148ActualBrowserUnverified": true,
+        "ClaudeERequestDelivered": false,
+        "ClaudeEStarted": false,
+        "ClaudeNewLaunch": 0,
+        "automationLoadFailureCount": 5,
+        "automationPromptUpdated": false,
+        "rootWholeDiskExact": false,
+        "fullGitStatusVerified": false,
+        "cloudReceiverVerified": false
+      },
+      "next": "existing ad comparison UI explicit read, current actor/client/result fullbody/input-generation/dirty/abort/late response guards and synthetic actual browser verification when available; then connected regression/operating ZIP/final row audit",
+      "recordedAt": "2026-10-13T22:39:00.083978+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S149BeforeAfterExact": true,
+        "runtimeFiles": 859,
+        "GitHEADRuntimePreservedExistingFilesExact": 857,
+        "plannedRootFilesExact": 2,
+        "changedExisting": [],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/ad-message-comparison.ts",
+          "Cora/apps/trend-hub/tests/cora-ad-message-comparison.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": false,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "currentGitHEADRuntimeExact": 859,
+        "checkedOriginalLedgerFilesGitAndRootExact": 4
+      }
+    }
+  },
+  "previousS150CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S150",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s150-ad-message-comparison-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S150",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s150-ad-message-comparison-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "189_광고문안비교_S150_이름·비율·원문차이_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T22:39:00.083978+09:00"
   }
 }
