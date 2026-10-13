@@ -6555,19 +6555,19 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S136",
-    "recordedAt": "2026-10-13T17:54:31.853093+09:00",
-    "codeCommit": "dd2a22a8f05f7ae00e65706dc60aa98c885749fe",
-    "report": "175_브랜드문안검수_S136_텍스트요소·자막·일치위치_개발체크포인트_2026-10-13.md",
+    "stage": "S137",
+    "recordedAt": "2026-10-13T18:05:29.327446+09:00",
+    "codeCommit": "b6fc87e68ce78bee35ed722fb5eea65299f3d21a",
+    "report": "176_KPI미정_S137_명시선택·저장·확정·사람수정_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S136",
-      "codeCommit": "dd2a22a8f05f7ae00e65706dc60aa98c885749fe",
-      "baseline": "47b12be/S135",
+      "stage": "S137",
+      "codeCommit": "b6fc87e68ce78bee35ed722fb5eea65299f3d21a",
+      "baseline": "5c8117b/S136",
       "newTests": 5,
       "related": {
-        "files": 4,
-        "total": 29,
-        "pass": 29,
+        "files": 5,
+        "total": 56,
+        "pass": 56,
         "fail": 0
       },
       "finalSequence": {
@@ -6576,33 +6576,39 @@
         "build": 0,
         "postType": 0
       },
-      "scope": "stored literal text field review and synthetic IAB",
+      "scope": "explicit human undecided KPI answer with existing save/confirm contracts",
       "UIChanged": true,
       "backendChanged": false,
       "newDDLSource": 0,
+      "modelQuestionsHintsExact": true,
+      "APIShapeExact": true,
       "browser": {
-        "tab": 78,
+        "tab": 79,
         "login": 1,
         "logout": 1,
         "closed": true,
-        "hide": 1,
-        "textEdit": 1,
-        "subtitleEdit": 1,
-        "undo": 3,
+        "explicitUndecidedChoice": 1,
+        "manualClearBeforeChoice": 1,
+        "save": 1,
+        "confirm": 1,
+        "profileVersion": 7,
+        "briefVersion": 5,
+        "reload": 1,
+        "manualEditUnsaved": 1,
+        "manualValueReturn": 1,
         "PNG": 3,
         "console": 0,
-        "save": 0,
-        "select": 0,
-        "handoff": 0,
         "generation": 0,
+        "exports": 0,
         "forcedRaceVerified": false,
         "rawHTTPBytesVerified": false
       },
       "fixture": {
-        "signup": 0,
-        "newSyntheticClient": 1,
-        "newProject": 1,
-        "method": "importDraft of existing project, explicit new synthetic client avoid literal, owner reused; copied old llmgw origin is historical and not new generation"
+        "newAccounts": 0,
+        "newClients": 0,
+        "newProjects": 0,
+        "newDBFixtureWrites": 0,
+        "method": "S136 readonly synthetic backup, existing owner/client/profile and stored fact files reused"
       },
       "directHTTP": 0,
       "directNextRequest": 0,
@@ -6612,30 +6618,28 @@
       "export": 0,
       "productExternalFetch": 0,
       "fullSuiteRepeated": false,
-      "goldenRepeated": true,
-      "goldenScope": "existing related editor-layers test 217 SVGs exact; not whole quality verification",
+      "goldenRepeated": false,
       "operatingApplied": false,
       "ZIPRegenerated": false,
       "operatingStage": "S111",
-      "RF005FullyComplete": false,
+      "RF004FullyComplete": false,
       "originalCriteriaStatusPreserved": true,
       "final270Complete": false,
       "MVPComplete": false,
       "automationStatus": "ACTIVE",
-      "recordedAt": "2026-10-13T17:54:31.853093+09:00",
+      "recordedAt": "2026-10-13T18:05:29.327446+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S135BeforeAfterExact": true,
-        "runtimeFilesExact": 830,
-        "existingUnchanged": 826,
+        "S136BeforeAfterExact": true,
+        "runtimeFilesExact": 832,
+        "existingUnchanged": 829,
         "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/brand-reference.tsx",
-          "Cora/apps/trend-hub/components/cora/studio.tsx"
+          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/draft-brand-review.ts",
-          "Cora/apps/trend-hub/tests/cora-draft-brand-review.test.ts"
+          "Cora/apps/trend-hub/lib/cora/kpi-answer.ts",
+          "Cora/apps/trend-hub/tests/cora-undecided-kpi.test.ts"
         ],
         "DExact": 28,
         "BackendRouteOfficeURLPDFExporterServicesExact": true,
@@ -6939,22 +6943,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T17:54:31.853093+09:00",
+  "checkpointRecordedAt": "2026-10-13T18:05:29.327446+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S136",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s136-brand-layer-text-review-2026-10-13/drive-evidence-proof.json",
+    "stage": "S137",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s137-undecided-kpi-choice-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S136",
+    "stage": "S137",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s136-brand-layer-text-review-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s137-undecided-kpi-choice-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "175_브랜드문안검수_S136_텍스트요소·자막·일치위치_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "176_KPI미정_S137_명시선택·저장·확정·사람수정_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -10150,5 +10154,112 @@
     },
     "checkpointReport": "174_기획후보방향_S135_당시브리프·대상·목적·선택소재_개발체크포인트_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T17:30:24.344623+09:00"
+  },
+  "previousS136DevelopmentCheckpoint": {
+    "stage": "S136",
+    "recordedAt": "2026-10-13T17:54:31.853093+09:00",
+    "codeCommit": "dd2a22a8f05f7ae00e65706dc60aa98c885749fe",
+    "report": "175_브랜드문안검수_S136_텍스트요소·자막·일치위치_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S136",
+      "codeCommit": "dd2a22a8f05f7ae00e65706dc60aa98c885749fe",
+      "baseline": "47b12be/S135",
+      "newTests": 5,
+      "related": {
+        "files": 4,
+        "total": 29,
+        "pass": 29,
+        "fail": 0
+      },
+      "finalSequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "postType": 0
+      },
+      "scope": "stored literal text field review and synthetic IAB",
+      "UIChanged": true,
+      "backendChanged": false,
+      "newDDLSource": 0,
+      "browser": {
+        "tab": 78,
+        "login": 1,
+        "logout": 1,
+        "closed": true,
+        "hide": 1,
+        "textEdit": 1,
+        "subtitleEdit": 1,
+        "undo": 3,
+        "PNG": 3,
+        "console": 0,
+        "save": 0,
+        "select": 0,
+        "handoff": 0,
+        "generation": 0,
+        "forcedRaceVerified": false,
+        "rawHTTPBytesVerified": false
+      },
+      "fixture": {
+        "signup": 0,
+        "newSyntheticClient": 1,
+        "newProject": 1,
+        "method": "importDraft of existing project, explicit new synthetic client avoid literal, owner reused; copied old llmgw origin is historical and not new generation"
+      },
+      "directHTTP": 0,
+      "directNextRequest": 0,
+      "providerAI": 0,
+      "productRealLLM": 0,
+      "FFmpeg": 0,
+      "export": 0,
+      "productExternalFetch": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": true,
+      "goldenScope": "existing related editor-layers test 217 SVGs exact; not whole quality verification",
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "operatingStage": "S111",
+      "RF005FullyComplete": false,
+      "originalCriteriaStatusPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "automationStatus": "ACTIVE",
+      "recordedAt": "2026-10-13T17:54:31.853093+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S135BeforeAfterExact": true,
+        "runtimeFilesExact": 830,
+        "existingUnchanged": 826,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/brand-reference.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/draft-brand-review.ts",
+          "Cora/apps/trend-hub/tests/cora-draft-brand-review.test.ts"
+        ],
+        "DExact": 28,
+        "BackendRouteOfficeURLPDFExporterServicesExact": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      }
+    }
+  },
+  "previousS136CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S136",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s136-brand-layer-text-review-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S136",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s136-brand-layer-text-review-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "175_브랜드문안검수_S136_텍스트요소·자막·일치위치_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T17:54:31.853093+09:00"
   }
 }
