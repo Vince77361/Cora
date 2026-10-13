@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import type {CoraStore} from './store';
 import type {PreparationRun,PreparationStore} from './preparation';
-import type {StrategyStore} from './strategy';
+import {assertCurrentBriefSources,type StrategyStore} from './strategy';
 import {operationSnapshot} from './operations-status';
 export const proposalFollowupKey=(parent:string)=>'campaign-followup:'+parent;
 export const proposalFollowupEligible=(run:PreparationRun)=>run.kind==='batch'&&run.data.campaignProposal===true&&run.state==='failed'&&['AI_OUTPUT_FORMAT','STALE_CONTEXT'].includes(run.error);
@@ -9,6 +9,7 @@ export function proposalFollowupContext(s:CoraStore,p:PreparationStore,strategy:
  const parent=p.runById(owner,client,parentId);if(!parent)throw new Error('NOT_FOUND');if(!proposalFollowupEligible(parent))throw new Error('FOLLOWUP_UNAVAILABLE');
  const brief=strategy.briefs(owner,client)[0],brand=s.clients.rules(owner,client),profile=p.profile(owner,client);
  if(!brief||brief.brandVersion!==brand.version)throw new Error('STALE_CONTEXT');
+ assertCurrentBriefSources(strategy,owner,client,brief);
  const count=selection.count??1,sourceIds=selection.sourceIds??brief.knowledge.slice(0,5).map(f=>f.id);
  if(!Number.isSafeInteger(count)||count<1||count>3||!Array.isArray(sourceIds)||sourceIds.length<1||sourceIds.length>5||sourceIds.some(id=>typeof id!=='string'||!id)||new Set(sourceIds).size!==sourceIds.length)throw new Error('FOLLOWUP_INVALID');
  const ids=[...sourceIds].sort(),facts=brief.knowledge.filter(f=>ids.includes(f.id));if(facts.length!==ids.length)throw new Error('FOLLOWUP_INVALID');

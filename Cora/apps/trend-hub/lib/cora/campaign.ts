@@ -6,7 +6,7 @@ import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CoraStore} from './store';
 import {schemaStep} from './schema';
-import {strategyModule} from './strategy';
+import {strategyModule,assertCurrentBriefSources} from './strategy';
 import {validateContentPlan,validateProposedContentPlan,validateStage,type CampaignEntry,type ContentPlan} from './campaign-model';
 import type {StrategyBrief} from './strategy-model';
 import {PreparationStore} from './preparation';
@@ -69,6 +69,7 @@ export function campaignModule(s:CoraStore) {strategyModule(s);return s.module('
 export function currentCampaignBrief(s:CoraStore,owner:string,client:string,id:unknown) {
   const b=strategyModule(s).briefs(owner,client)[0];
   if(!b||b.id!==id||s.clients.get(owner,client)?.version!==b.brandVersion)throw new Error('STALE_CONTEXT');
+  assertCurrentBriefSources(strategyModule(s),owner,client,b);
   return b;
 }
 export function campaignState(s:CoraStore,actor:string,client:string,id?:string,viewVersion?:number) {
