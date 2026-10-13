@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
+import {ChatPromptTemplates} from './chat-prompt-templates';
 import {questions,type StrategyProfile} from '@/lib/cora/strategy-model';
 import {validateChatLocal,type ChatChoice,type ChatState,type ChatTurn} from '@/lib/cora/strategy-chat-model';
 type Props={actorId:string;clientId:string;brandVersion:number;profile:StrategyProfile;owner:boolean;blocked:boolean;onApplied:()=>Promise<unknown>};
@@ -31,6 +32,7 @@ export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocke
  {t.decision==='pending'?<><p className="muted">선택 반영은 운영 초안 저장입니다. 확정·제작·게시 승인이 아닙니다. 이전 방향의 시리즈는 새 초안과 분리됩니다.</p>{(t.profileVersion!==profile.version||t.brandVersion!==brandVersion)&&<p className="notice">이 변경안 이후 운영 입력 또는 브랜드 규칙이 바뀌었습니다. 새 대화로 현재 방향을 다시 확인하세요.</p>}<div className="row"><button className="primary" disabled={busy||blocked||pending||t.profileVersion!==profile.version||t.brandVersion!==brandVersion||!rows(t).some(c=>c.selected)} onClick={()=>run(async()=>{await request({action:'chat-apply',turnId:t.id,revision:t.revision,version:profile.version,changes:rows(t).filter(c=>c.selected).map(({key,value})=>({key,value}))});if(!mounted.current)return;discardChoices(t.id);await onApplied();if(!mounted.current)return;await reload();setNote('선택한 항목을 운영 초안에 저장했습니다. 브리프를 다시 확정하면 다음 제작에 반영됩니다.');})}>선택한 변경을 초안에 반영</button><button disabled={busy||pending} onClick={()=>run(async()=>{await request({action:'chat-dismiss',turnId:t.id,revision:t.revision});if(!mounted.current)return;discardChoices(t.id);await reload();setNote('변경안을 사용하지 않기로 기록했습니다. 운영 입력은 그대로입니다.');})}>이 변경안 사용하지 않기</button></div></>:<p className="tag">{t.decision==='applied'?`선택 반영 완료 · 운영 입력 v${t.appliedVersion}`:'사용하지 않은 변경안'}</p>}
  {t.appliedChanges.length>0&&<details><summary>실제로 바꾼 내용 보기</summary>{t.appliedChanges.map(c=><div className="my-3" key={c.key}><b>{title(c.key)}</b><p>이전: {c.before||'입력 없음'}</p><p>반영: {c.after||'입력 없음'}</p></div>)}</details>}</div>}
  </>}</div>)}
+ <ChatPromptTemplates input={input} disabled={!ready||!chat||busy||blocked||!!pending} onSelect={setInput}/>
  <label>AI에게 이야기하기<textarea aria-label="컨셉 자유 대화 입력" maxLength={3000} value={input} disabled={busy} onChange={e=>setInput(e.target.value)} placeholder="예: Cora를 알리고 싶지만 도구 광고만 하는 계정은 싫어요. 다음 소재를 고르는 방법을 알려주는 계정으로 만들고 싶어요."/></label>
  <button className="primary" disabled={!ready||!chat||busy||blocked||pending||!input.trim()} onClick={()=>run(async()=>{const message=input,key=crypto.randomUUID();let failure:unknown;try{await request({action:'chat',message,requestKey:key,version:profile.version,conversationVersion:chat!.version});}catch(e){failure=e;}if(!mounted.current)return;try{const saved=await reload();if(saved?.turns.some(t=>t.requestKey===key))setInput('');}catch(e){if(!failure)failure=e;}if(failure)throw failure;setNote('대화를 저장했습니다. 변경안의 이유를 확인하고 반영할 항목을 선택하세요.');})}>{busy?'대화 처리 중…':'대화 보내기'}</button>
  <p className="muted mt-3">저렴한 테스트 모델 · 캐시 유지 · 자동 재시도/고급 모델 전환 없음 · 시리즈/제작과 하루 호출 한도 공유. 최신50개 대화를 표시하며 고객사당200개 기록을 보관합니다.</p>
