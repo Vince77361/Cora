@@ -26,6 +26,7 @@ import { PublicationDesk } from './publications';
 import { ReviewInbox } from './reviews';
 import { TeamDesk } from './team';
 import { LibraryDesk } from './library';
+import {ClientSkillDesk} from './client-skills';
 import { IdeasBoard } from './ideas-board';
 import { BillingDesk } from './billing';
 import { SettingsDesk } from './settings';
@@ -61,13 +62,14 @@ function Arrow(){return <span aria-hidden="true">↗</span>}
 
 export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  const focused=productMode==='focused';
- const [weeklyDirty,setWeeklyDirty]=useState(false);
- function navigate(v:View){if(weeklyDirty&&v!=='weekly'&&!window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 이동할까요?'))return;setView(v);}
+ const [weeklyDirty,setWeeklyDirty]=useState(false),[skillsDirty,setSkillsDirty]=useState(false);
+ function leaveSkills(){if(!skillsDirty)return true;setError('스킬 입력을 먼저 저장하거나 입력 비우고 새 스킬을 눌러 주세요.');return false;}
+ function navigate(v:View){if(v!=='assets'&&!leaveSkills())return;if(weeklyDirty&&v!=='weekly'&&!window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 이동할까요?'))return;setView(v);}
  const [clientsLoaded,setClientsLoaded]=useState(false);
  const [clients,setClients]=useState<AccessibleClient[]>([]),[clientId,setClientId]=useState(''),[clientFilter,setClientFilter]=useState('');
  function clientBrief(c:Client):Brief{return {...blankBrief,brand:c.name,audience:c.audience,goal:c.goal,accent:c.accent};}
- async function startClient(c:Client){if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 고객사 새 작업을 시작할까요?'))return;await run(async()=>{await recovery.checkpoint();setClientId(c.id);currentBriefBaseline.current=clientBrief(c);setBrief(clientBrief(c));setDraft(null);setProject(null);setSaved('');setView('brief');setNotice('고객사 맥락을 불러왔습니다. 이번 콘텐츠 자료를 넣어 주세요.');});}
- function assignClient(id:string){if(weeklyDirty&&!window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 고객사를 바꿀까요?'))return;setClientId(id);if(view==='library')setClientFilter(id||'unassigned');if(draft)setDraft({...draft,clientId:id||undefined,brandRules:id===draft.clientId?draft.brandRules:undefined});else {const c=clients.find(x=>x.id===id);if(c)setBrief({...brief,...clientBrief(c),material:brief.material,sourceUrl:brief.sourceUrl});}}
+ async function startClient(c:Client){if(!leaveSkills())return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 고객사 새 작업을 시작할까요?'))return;await run(async()=>{await recovery.checkpoint();setClientId(c.id);currentBriefBaseline.current=clientBrief(c);setBrief(clientBrief(c));setDraft(null);setProject(null);setSaved('');setView('brief');setNotice('고객사 맥락을 불러왔습니다. 이번 콘텐츠 자료를 넣어 주세요.');});}
+ function assignClient(id:string){if(!leaveSkills())return;if(weeklyDirty&&!window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 고객사를 바꿀까요?'))return;setClientId(id);if(view==='library')setClientFilter(id||'unassigned');if(draft)setDraft({...draft,clientId:id||undefined,brandRules:id===draft.clientId?draft.brandRules:undefined});else {const c=clients.find(x=>x.id===id);if(c)setBrief({...brief,...clientBrief(c),material:brief.material,sourceUrl:brief.sourceUrl});}}
  const [user,setUser]=useState<Account|null>(null),[loaded,setLoaded]=useState(false),[mode,setMode]=useState<'signup'|'login'>('signup');
  const [view,setView]=useState<View>(focused?'clients':'brief'),[brief,setBrief]=useState<Brief>({...blankBrief}),[draft,setDraft]=useState<Draft|null>(null),[project,setProject]=useState<(Project&{access?:'owner'|'editor';ownerEmail?:string})|null>(null); const sharedFrom=project?.access==='editor'?(project.ownerEmail||'다른 소유자'):''; const [videoOptions,setVideoOptions]=useState<VideoOptionsValue>(defaultVideoOptions);
  useEffect(()=>{if(!focused&&new URLSearchParams(window.location.search).get('view')==='loop')setView('loop');},[]);
@@ -75,6 +77,7 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  const [selected,setSelected]=useState(0),[projects,setProjects]=useState<Summary[]>([]),[saved,setSaved]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [brands,setBrands]=useState<BrandProfile[]>([]),[brandNotes,setBrandNotes]=useState(''),[brandFilter,setBrandFilter]=useState(''),[statusFilter,setStatusFilter]=useState('');
  const [reviewEmail,setReviewEmail]=useState('');
+ useEffect(()=>{if(!skillsDirty)setError(old=>old==='스킬 입력을 먼저 저장하거나 입력 비우고 새 스킬을 눌러 주세요.'?'':old);},[skillsDirty]);
  const [cardCount,setCardCount]=useState(6);
  const currentBriefBaseline=useRef<Brief>({...blankBrief});
  const dirty=!!draft&&JSON.stringify(draft)!==saved;
@@ -84,7 +87,7 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  const briefDirty=!draft&&JSON.stringify(brief)!==JSON.stringify(currentBriefBaseline.current);
  const recoveryPayload:RecoveryPayload|null=draft?{kind:'cards',draft,source:project?{projectId:project.id,version:project.version}:null}:briefDirty?{kind:'brief',brief,...(clientId?{clientId}:{})}:null;
  const recovery=useDraftRecovery(user?.id??null,recoveryPayload,project?.id??draft?.slides[0]?.id??'brief:'+clientId,dirty||briefDirty);
- const entryAttempt=useRef(''),entryActor=useRef(user?.id),entryDirty=useRef(dirty||briefDirty);entryActor.current=user?.id;entryDirty.current=dirty||briefDirty;
+ const entryAttempt=useRef(''),entryActor=useRef(user?.id),entryDirty=useRef(dirty||briefDirty||skillsDirty);entryActor.current=user?.id;entryDirty.current=dirty||briefDirty||skillsDirty;
  useEffect(()=>{
   if(!user||!clientsLoaded)return;if(!focused&&new URLSearchParams(window.location.search).get('view')==='loop')return;let entry;try{entry=studioEntry(window.location.search);}catch(e){setError((e as Error).message);return;}
   if(!entry.hasEntry)return;
@@ -115,14 +118,14 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  useEffect(()=>{if(user)api('/brands').then(r=>setBrands(r.brands)).catch(e=>setError(e.message));else setBrands([]);},[user]);
  useEffect(()=>{let live=true;setClientsLoaded(false);if(user)api('/clients').then(r=>{if(live){setClients(r.clients);setClientsLoaded(true);}}).catch(e=>{if(live){setError(e.message);setClientsLoaded(true);}});else {setClients([]);setClientId('');setClientFilter('');}return()=>{live=false;};},[user]);
  useEffect(()=>{if(user)api('/projects').then(r=>setProjects(r.projects)).catch(e=>setError(e.message));},[user]);
- useEffect(()=>{const f=(e:BeforeUnloadEvent)=>{if(dirty||briefDirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',f);return()=>window.removeEventListener('beforeunload',f);},[dirty,briefDirty]);
+ useEffect(()=>{const f=(e:BeforeUnloadEvent)=>{if(dirty||briefDirty||skillsDirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',f);return()=>window.removeEventListener('beforeunload',f);},[dirty,briefDirty,skillsDirty]);
  const ideas=useMemo(()=>ideasFor(brief),[brief]);
  const preview=draft&&draft.slides[selected]?artwork(draft.slides[selected],draft,selected):null;
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'작업을 완료하지 못했습니다.');}finally{setBusy(false);}}
- async function newWork(){if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 새 작업을 시작할까요?'))return;await run(async()=>{await recovery.checkpoint();setDraft(null);setProject(null);setSaved('');setClientId(activeClientId);currentBriefBaseline.current=currentClient?clientBrief(currentClient):{...blankBrief};setBrief(currentBriefBaseline.current);setView('brief');setError('');setNotice('');});}
+ async function newWork(){if(!leaveSkills())return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 새 작업을 시작할까요?'))return;await run(async()=>{await recovery.checkpoint();setDraft(null);setProject(null);setSaved('');setClientId(activeClientId);currentBriefBaseline.current=currentClient?clientBrief(currentClient):{...blankBrief};setBrief(currentBriefBaseline.current);setView('brief');setError('');setNotice('');});}
  async function auth(e:FormEvent<HTMLFormElement>){e.preventDefault();const data=new FormData(e.currentTarget);await run(async()=>{const r=await api('/session','POST',{mode,ref:new URLSearchParams(window.location.search).get('ref')??undefined,email:data.get('email'),password:data.get('password')});setUser(r.user);});}
  async function save(){if(!draft)return;const snapshot=JSON.stringify(recoveryPayload),submitted=draft;await run(async()=>{await recovery.checkpoint().catch(()=>{});const checked=validateDraft(draft);const r=await api(project?`/projects/${project.id}`:'/projects',project?'PUT':'POST',{...checked,...(project?{version:project.version}:{})});const next=draftOnly(r.project);await recovery.saved(snapshot);if(currentDraft.current===submitted){setDraft(next);if(!project&&entryActor.current===user?.id){const link=studioLink({clientId:next.clientId,projectId:r.project.id});window.history.replaceState(window.history.state,'',link);entryAttempt.current=(user?.id??'')+':'+new URL(link,window.location.href).search;}}setProject(r.project);setSaved(JSON.stringify(next));setProjects((await api('/projects')).projects);setNotice(`버전 ${r.project.version} 저장 완료`);});}
- async function recoverDraft(id:string,asNew:boolean){if((dirty||briefDirty||weeklyDirty)&&!window.confirm(weeklyDirty?'주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 저장한 뒤 초안을 여세요. 그대로 열까요?':'현재 변경은 복구함에 보관하고 선택한 초안을 열까요?'))return;await run(async()=>{
+ async function recoverDraft(id:string,asNew:boolean){if(!leaveSkills())return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm(weeklyDirty?'주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 저장한 뒤 초안을 여세요. 그대로 열까요?':'현재 변경은 복구함에 보관하고 선택한 초안을 열까요?'))return;await run(async()=>{
   await recovery.checkpoint();const p=await recovery.load(id);
   if(p.kind==='brief'){recovery.attach('brief:'+(p.clientId??''));setDraft(null);setProject(null);setSaved('');setClientId(p.clientId??'');currentBriefBaseline.current={...blankBrief};setBrief(p.brief);setView('brief');setNotice('제작 자료를 복구했습니다.');return;}
   if(p.kind==='preparation'||p.kind==='classification')throw new Error('브랜드·자동 제작·분류 입력은 자동 준비 화면에서 복구해 주세요.');
@@ -131,9 +134,9 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
   else {d={...importDraft(d),clientId:d.clientId};setNotice('초안을 새 사본으로 복구했습니다. 저장본과 승인 이력은 유지됩니다.');}
   recovery.attach(source?.id??d.slides[0].id);setProject(source);setDraft(d);setClientId(d.clientId??'');setBrief(d.brief);setSaved('');setSelected(0);setView('edit');
  });}
- async function logout(){if((dirty||briefDirty||weeklyDirty)&&!window.confirm(weeklyDirty?'주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 계획·자료를 저장한 뒤 로그아웃하세요. 그대로 로그아웃할까요?':'미저장 변경을 복구함에 보관하고 로그아웃할까요?'))return;await run(async()=>{await recovery.checkpoint();await api('/session','DELETE');setUser(null);setDraft(null);setProject(null);setSaved('');setProjects([]);setBrief({...blankBrief});currentBriefBaseline.current={...blankBrief};setView(focused?'clients':'brief');setSelected(0);setBrandNotes('');setBrandFilter('');setStatusFilter('');setReviewEmail('');});}
- async function open(id:string){if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 저장된 작업을 열까요?'))return;await run(async()=>{await recovery.checkpoint();const p=(await api(`/projects/${id}`)).project;const d=draftOnly(p);setProject(p);setClientId(d.clientId??'');setDraft(d);setBrief(d.brief);setSaved(JSON.stringify(d));setSelected(0);setView('edit');});}
- async function restore(file?:File){if(!file)return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 백업을 열까요?'))return;await run(async()=>{await recovery.checkpoint();if(file.size>3_000_000)throw new Error('3MB 이하의 Cora JSON 파일을 선택해 주세요.');const d=importDraft(JSON.parse(await file.text()));setClientId('');setDraft(d);setProject(null);setSaved('');setBrief(d.brief);setSelected(0);setView('edit');setNotice('백업을 새 작업으로 열었습니다. 저장해야 보관함에 남습니다.');});}
+ async function logout(){if(!leaveSkills())return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm(weeklyDirty?'주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 계획·자료를 저장한 뒤 로그아웃하세요. 그대로 로그아웃할까요?':'미저장 변경을 복구함에 보관하고 로그아웃할까요?'))return;await run(async()=>{await recovery.checkpoint();await api('/session','DELETE');setUser(null);setDraft(null);setProject(null);setSaved('');setProjects([]);setBrief({...blankBrief});currentBriefBaseline.current={...blankBrief};setView(focused?'clients':'brief');setSelected(0);setBrandNotes('');setBrandFilter('');setStatusFilter('');setReviewEmail('');});}
+ async function open(id:string){if(!leaveSkills())return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 저장된 작업을 열까요?'))return;await run(async()=>{await recovery.checkpoint();const p=(await api(`/projects/${id}`)).project;const d=draftOnly(p);setProject(p);setClientId(d.clientId??'');setDraft(d);setBrief(d.brief);setSaved(JSON.stringify(d));setSelected(0);setView('edit');});}
+ async function restore(file?:File){if(!leaveSkills())return;if(!file)return;if((dirty||briefDirty||weeklyDirty)&&!window.confirm('저장하지 않은 변경이 있습니다. 백업을 열까요?'))return;await run(async()=>{await recovery.checkpoint();if(file.size>3_000_000)throw new Error('3MB 이하의 Cora JSON 파일을 선택해 주세요.');const d=importDraft(JSON.parse(await file.text()));setClientId('');setDraft(d);setProject(null);setSaved('');setBrief(d.brief);setSelected(0);setView('edit');setNotice('백업을 새 작업으로 열었습니다. 저장해야 보관함에 남습니다.');});}
  async function copyWork(){if(!draft)return;await run(async()=>{await recovery.checkpoint();const d={...importDraft(draft),clientId:draft.clientId};setDraft(d);setProject(null);setSaved('');setSelected(0);setNotice('새 사본입니다. 원래 저장본은 유지됩니다.');});}
  async function copyRatio(target:CardRatio){
   if(!draft||busy||audioReading||ratioCopyPending.current)return;
@@ -182,7 +185,7 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
     {view==='publications'&&<PublicationDesk key={'publications:'+user.id+':'+activeClientId} focused={focused} userId={user.id} clientId={focused?activeClientId:''}/>}
     {view==='reviews'&&<ReviewInbox key={'reviews:'+user.id+':'+activeClientId} userId={user.id} clientId={focused?activeClientId:''}/>}
     {view==='team'&&<><TeamDesk focused={focused} onChanged={()=>{void Promise.all([api('/clients'),api('/projects')]).then(([c,p])=>{setClients(c.clients);setProjects(p.projects);}).catch(e=>setError(e.message));}} onOpen={id=>void open(id)}/></>}
-    {view==='assets'&&<LibraryDesk key={`assets:${user?.id}:${activeClientId}`} clientId={activeClientId} onApply={draft?templateId=>void run(async()=>{const r=await fetch('/api/cora/library',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'apply-template',templateId,draft,clientId:activeClientId})});const v=await r.json();if(!r.ok)throw new Error(v.error);setDraft(v.draft);setView('edit');}):undefined}/>}
+    {view==='assets'&&<><LibraryDesk key={`assets:${user?.id}:${activeClientId}`} clientId={activeClientId} onApply={draft?templateId=>{if(!leaveSkills())return;void run(async()=>{const r=await fetch('/api/cora/library',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'apply-template',templateId,draft,clientId:activeClientId})});const v=await r.json();if(!r.ok)throw new Error(v.error);setDraft(v.draft);setView('edit');});}:undefined}/>{activeClientId?<ClientSkillDesk key={'skills:'+user.id+':'+activeClientId} actorId={user.id} clientId={activeClientId} isOwner={currentClient?.access==='owner'} projectId={project?.clientId===activeClientId&&draft?.clientId===activeClientId?project.id:undefined} projectVersion={project?.clientId===activeClientId&&draft?.clientId===activeClientId?project.version:undefined} projectDirty={dirty} blocked={busy||audioReading} onDirtyChange={setSkillsDirty}/>:<section className={styles.panel}><h2>고객사 작업 스킬</h2><p>작업 고객사를 먼저 선택해 주세요.</p></section>}</>}
     {!focused&&view==='ideas'&&<IdeasBoard/>}
     {view==='billing'&&<BillingDesk/>}
     {view==='settings'&&<><SettingsDesk/>{!focused&&<><KnowledgePanel brand={brief.brand}/><StylePanel brand={brief.brand}/><ReferralPanel/></>}<AccountPanel/></>}
