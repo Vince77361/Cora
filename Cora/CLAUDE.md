@@ -1,3 +1,8 @@
+## S121 고객사 스킬 계약 개발 체크포인트 · 2026-10-13T11:12:44+09:00
+
+제품63d1bc2·팀160/개인s121: 절차·템플릿·금지·검수 기준 고객사별 소유자 버전 저장/현재 편집자 명시 고정호출 준비·old스킬/호출bytes保留·stale/중지/회수차단·선택무실행. 新2表 only合成/운영DDL0·빈조회無DDL·계정내보내기삭제포함. 새10/관련28(3파일)/최종순차type·격리focusedbuild·후type0·초기시험COUNT타입exit2정정/backupsetup·loginfixture400別保留·수정전제품시험수 조작0. HTTP20(GET9POST11)+login2/signup0·fixture고객사2/project1·정의v3/use1·기존47/차단49表同(내부sqlite_sequence1除外; S12048과집계기준差). Git격리805/S120상속baseline·현재原本26/schema66同·原本쓰기복원0. UI/브라우저/실AI/FFmpeg외부0·화면·실제prompt연결未완료·RF055 원래기준상태保留. 운영ZIP S111/session59104/795app784維持·全群golden未반복·Claudeidlemanual/권한사고保留/새tasklaunch0·최종270/MVP未완료·다음기존작업실에스킬명시선택연결/ACTIVE.
+문서: 160_고객사스킬계약_S121_절차·검수·고정호출_개발체크포인트_2026-10-13.md
+
 ## S120 문체 학습 현재성 개발 체크포인트 · 2026-10-13T10:50:31+09:00
 
 제품cc6b226·팀159/개인s120: 늦은 요약/fallback의 삭제 부활·새 저장 덮어쓰기 CAS 차단·기존body JSON revision/내용 지운 삭제표식·공개형태/옛 JSON 읽기保留·명시 재학습만. 새9/최종관련18(2파일)·순차type/격리focusedbuild/후type0. 수정전7중2통과5실패/초기 list revision 노출/없는row ABA 추가누락 정정 이력保留. 직접 NextRequest 라우트 중간12+최종12=24/login4/signup0·지연fixture각1/실HTTP브라우저AI0·최종차단/조회48표同. Git격리802/S119baseline·前後原本26/schema66同·원본쓰기복원0/DDL0. 운영ZIP S111/session59104/795app784維持·全群golden이번미반복·F014 전체/사람품질/최종270/MVP未완료·원래기준상태保留·Claudeidlemanual/권한사고保留/새tasklaunch0·ACTIVE.

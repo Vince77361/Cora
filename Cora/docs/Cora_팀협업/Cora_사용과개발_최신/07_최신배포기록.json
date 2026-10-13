@@ -6555,113 +6555,119 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S120",
-    "recordedAt": "2026-10-13T10:50:31+09:00",
-    "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
-    "report": "159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md",
+    "stage": "S121",
+    "recordedAt": "2026-10-13T11:12:44+09:00",
+    "codeCommit": "63d1bc2236baab59f4b0c977667bf98b8a5f8a15",
+    "report": "160_고객사스킬계약_S121_절차·검수·고정호출_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S120",
-      "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
-      "newTests": 9,
-      "correctedBefore": {
-        "tests": 7,
-        "pass": 2,
-        "fail": 5
-      },
-      "initialBefore": {
-        "tests": 6,
-        "pass": 2,
-        "fail": 4
-      },
-      "initialRelated": {
-        "tests": 15,
-        "pass": 14,
-        "fail": 1,
-        "cause": "product list() still exposed internal revision; corrected product, original tests unchanged"
-      },
-      "intermediateRelated": {
-        "tests": 16,
-        "pass": 16,
-        "fail": 0
-      },
-      "absentABABefore": {
-        "tests": 8,
-        "pass": 7,
-        "fail": 1,
-        "cause": "initial absent snapshot could not detect another saved-and-deleted profile; fixed content-erasing deletion marker"
-      },
+      "stage": "S121",
+      "codeCommit": "63d1bc2236baab59f4b0c977667bf98b8a5f8a15",
+      "newTests": 10,
       "related": {
         "files": [
-          "tests/cora-style-profile-current.test.ts",
-          "tests/cora-platform-features.test.ts"
+          "tests/cora-client-skills.test.ts",
+          "tests/cora-client-content.test.ts",
+          "tests/cora-release.test.ts"
         ],
-        "tests": 18,
-        "pass": 18,
+        "tests": 28,
+        "pass": 28,
         "fail": 0,
         "skip": 0
       },
+      "preChangeProductTestCount": 0,
+      "beforeScope": "Dedicated client skill contract absent in inspected module paths; no fabricated pre-change failing product test counts",
       "typeExit": 0,
       "buildExit": 0,
       "postbuildTypeExit": 0,
-      "routeContract": {
-        "finalCalls": 12,
-        "intermediateCalls": 12,
-        "totalCalls": 24,
-        "finalLogin": 2,
-        "totalLogin": 4,
-        "signup": 0,
-        "HTTP": 0,
-        "actualAI": 0,
-        "syntheticDelayFixtureCallsPerRun": 1,
-        "automaticRetry": 0,
-        "finalExit": 0,
-        "intermediateExit": 0,
-        "isolatedModuleDirectCalls": true,
-        "fixtureModuleMethodInjection": true,
-        "blockedTables": 48,
-        "blockedAllTablesExact": true,
-        "readAllTablesExact": true,
-        "changedSincePostLoginBaseline": [
-          "style_profiles"
-        ]
+      "initialType": {
+        "exit": 2,
+        "cause": "new test SQLite COUNT return type {} missing n; added explicit test-side {n:number} casts, assertions/product unchanged"
       },
-      "GitRuntimeFiles": 802,
-      "GitRuntimeAllBytesExact": true,
+      "initialBuildExit": 0,
+      "initialSequenceWasNotAllSuccess": true,
+      "initialFixture": {
+        "started": false,
+        "cause": "Python backup setup omitted URI flag then backup read failed; no fixture/HTTP started; closed standalone synthetic snapshot copied byte-exact with integrity_check ok"
+      },
+      "HTTP": {
+        "calls": 20,
+        "GET": 9,
+        "POST": 11,
+        "login": 2,
+        "signup": 0,
+        "initialLogin": {
+          "attempts": 1,
+          "status": 400,
+          "cause": "fixture action instead of session mode; no client-skills request or business mutation"
+        },
+        "clientFixtures": 2,
+        "projectFixture": 1,
+        "versions": 3,
+        "uses": 1,
+        "initialTables": 47,
+        "blockedTables": 49,
+        "sqliteInternalTablesExcluded": true,
+        "sqliteSequenceExcluded": 1,
+        "blockedAllTablesExact": true,
+        "existingAllTablesExact": true,
+        "emptyReadNoDDL": true,
+        "oldVersionExact": true,
+        "oldUseSnapshotExact": true,
+        "mode": "focused",
+        "exit": 0
+      },
+      "syntheticSchemaAdded": {
+        "tables": [
+          "client_skill_versions",
+          "client_skill_uses"
+        ],
+        "namedIndexes": 2,
+        "automaticIndexes": 2
+      },
+      "operatingDDLChanged": false,
       "originalTables": 26,
       "schemaObjects": 66,
-      "S119BaselineBeforeAfterExact": true,
+      "S120InheritedBaselineBeforeHTTPAfterExact": true,
+      "firstCurrentOriginalRead": "after memory tests, before HTTP; not claimed as pre-coding capture",
       "originalWrites": 0,
       "originalRestores": 0,
-      "UIEdits": 0,
+      "GitRuntimeFiles": 805,
+      "GitRuntimeAllBytesExact": true,
+      "UIChanged": false,
       "browser": 0,
       "AI": 0,
       "external": 0,
       "FFmpeg": 0,
-      "serverStarted": 0,
-      "DDLChanges": 0,
-      "privateJSONRevisionAdded": true,
-      "deletion": "profile content cleared; internal UUID/deleted marker retained in existing body JSON, not physical row removal or forensic erasure",
-      "legacyReadNoUpgrade": true,
-      "publicProfileShapePreserved": true,
+      "automaticRequestRetry": 0,
+      "UIConnected": false,
+      "actualProductionPromptApplied": false,
+      "automaticExecutionEnabled": false,
+      "clientSkillReadOnlySelectionNoRequest": true,
+      "newRoute": "/api/cora/client-skills",
+      "releaseActionAllowlist": [
+        "save",
+        "prepare-use"
+      ],
+      "ownerOnlyDefinitionWrites": true,
+      "currentAcceptedEditorPreparationAllowed": true,
+      "pastUseReadRequiresCurrentClientPermission": true,
+      "oldWorkOrPublicationModified": false,
+      "accountExportDeleteCovered": true,
+      "otherSQLiteConnectionConflictCovered": true,
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
       "operating": "S111 unchanged",
       "ZIP": "795 entries/app784 unchanged",
+      "synthetic3212Stopped": true,
       "ClaudeStatus": "ready_for_integration",
       "ClaudePID": 24682,
       "ClaudeNewTaskOrLaunch": 0,
-      "F014FinalComplete": false,
+      "DVerdictsAccepted": false,
       "originalLedgerChecksStatusCriteriaPreserved": true,
+      "RF055FinalComplete": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "limitations": [
-        "real generator cancellation not guaranteed",
-        "session logout/expiry during generation not verified",
-        "prompt use/human voice quality/full F014 acceptance still pending",
-        "no real HTTP/browser race evidence",
-        "no operating deployment"
-      ],
-      "initialSetupError": "Python stdin UTF8 header missing; fixture/script never created and direct-route checks did not start; corrected before run; log retained"
+      "next": "Connect existing client/studio flow to saved skill fields and explicit current-project preparation with actor/dirty/source/late-result guards, then real synthetic browser verification; preserve backend instead of reimplementing"
     }
   },
   "verification": {
@@ -6981,7 +6987,7 @@
       "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T10:50:31+09:00",
+  "checkpointRecordedAt": "2026-10-13T11:12:44+09:00",
   "checkpointDriveEvidence": "S117_숏츠구간화면_2026-10-13",
   "checkpointDocumentShare": {
     "primaryDocuments": 8,
@@ -6992,7 +6998,7 @@
     "rootInstructionHistoryPreserved": true
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "160_고객사스킬계약_S121_절차·검수·고정호출_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -8114,6 +8120,116 @@
       "RF018OriginalChecksStatusCriteriaPreserved": true,
       "final270Complete": false,
       "MVPComplete": false
+    }
+  },
+  "previousS120DevelopmentCheckpoint": {
+    "stage": "S120",
+    "recordedAt": "2026-10-13T10:50:31+09:00",
+    "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
+    "report": "159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S120",
+      "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
+      "newTests": 9,
+      "correctedBefore": {
+        "tests": 7,
+        "pass": 2,
+        "fail": 5
+      },
+      "initialBefore": {
+        "tests": 6,
+        "pass": 2,
+        "fail": 4
+      },
+      "initialRelated": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1,
+        "cause": "product list() still exposed internal revision; corrected product, original tests unchanged"
+      },
+      "intermediateRelated": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "absentABABefore": {
+        "tests": 8,
+        "pass": 7,
+        "fail": 1,
+        "cause": "initial absent snapshot could not detect another saved-and-deleted profile; fixed content-erasing deletion marker"
+      },
+      "related": {
+        "files": [
+          "tests/cora-style-profile-current.test.ts",
+          "tests/cora-platform-features.test.ts"
+        ],
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "skip": 0
+      },
+      "typeExit": 0,
+      "buildExit": 0,
+      "postbuildTypeExit": 0,
+      "routeContract": {
+        "finalCalls": 12,
+        "intermediateCalls": 12,
+        "totalCalls": 24,
+        "finalLogin": 2,
+        "totalLogin": 4,
+        "signup": 0,
+        "HTTP": 0,
+        "actualAI": 0,
+        "syntheticDelayFixtureCallsPerRun": 1,
+        "automaticRetry": 0,
+        "finalExit": 0,
+        "intermediateExit": 0,
+        "isolatedModuleDirectCalls": true,
+        "fixtureModuleMethodInjection": true,
+        "blockedTables": 48,
+        "blockedAllTablesExact": true,
+        "readAllTablesExact": true,
+        "changedSincePostLoginBaseline": [
+          "style_profiles"
+        ]
+      },
+      "GitRuntimeFiles": 802,
+      "GitRuntimeAllBytesExact": true,
+      "originalTables": 26,
+      "schemaObjects": 66,
+      "S119BaselineBeforeAfterExact": true,
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "UIEdits": 0,
+      "browser": 0,
+      "AI": 0,
+      "external": 0,
+      "FFmpeg": 0,
+      "serverStarted": 0,
+      "DDLChanges": 0,
+      "privateJSONRevisionAdded": true,
+      "deletion": "profile content cleared; internal UUID/deleted marker retained in existing body JSON, not physical row removal or forensic erasure",
+      "legacyReadNoUpgrade": true,
+      "publicProfileShapePreserved": true,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operating": "S111 unchanged",
+      "ZIP": "795 entries/app784 unchanged",
+      "ClaudeStatus": "ready_for_integration",
+      "ClaudePID": 24682,
+      "ClaudeNewTaskOrLaunch": 0,
+      "F014FinalComplete": false,
+      "originalLedgerChecksStatusCriteriaPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "limitations": [
+        "real generator cancellation not guaranteed",
+        "session logout/expiry during generation not verified",
+        "prompt use/human voice quality/full F014 acceptance still pending",
+        "no real HTTP/browser race evidence",
+        "no operating deployment"
+      ],
+      "initialSetupError": "Python stdin UTF8 header missing; fixture/script never created and direct-route checks did not start; corrected before run; log retained"
     }
   }
 }
