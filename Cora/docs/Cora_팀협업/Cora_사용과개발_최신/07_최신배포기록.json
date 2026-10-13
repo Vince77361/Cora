@@ -6557,27 +6557,29 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S155",
-    "recordedAt": "2026-10-14T00:11:58.840651+09:00",
-    "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
-    "report": "194_자료첨부화면_S155_계정결합·파일대기·늦은응답_개발체크포인트_2026-10-14.md",
+    "stage": "S156",
+    "recordedAt": "2026-10-14T00:27:06.173949+09:00",
+    "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
+    "report": "195_자료명령계정_S156_메모·링크·삭제_서버계약·Claude병렬재개_개발체크포인트_2026-10-14.md",
     "verification": {
-      "stage": "S155",
-      "recordedAt": "2026-10-14T00:11:58.840651+09:00",
-      "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
-      "baseline": "S154/a0d4900",
-      "newTests": 10,
+      "stage": "S156",
+      "recordedAt": "2026-10-14T00:27:06.173949+09:00",
+      "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
+      "baseline": "S155/5caf2ed",
+      "newTests": 4,
       "beforeProductReproduction": {
-        "tests": 2,
+        "tests": 4,
         "passed": 1,
-        "failed": 1,
-        "directPOST": 3
+        "failed": 3,
+        "directPOST": 7,
+        "linkWasInvalidHTTPURL_NoExternalFetch": true
       },
       "related": {
-        "tests": 45,
-        "passed": 45,
+        "tests": 49,
+        "passed": 49,
         "failed": 0,
         "files": [
+          "tests/cora-knowledge-command-actor.test.ts",
           "tests/cora-knowledge-file-actor.test.ts",
           "tests/cora-knowledge-file-request.test.ts",
           "tests/cora-knowledge-session-access.test.ts",
@@ -6600,72 +6602,24 @@
         "CORA_SCHEDULER_AI": "0",
         "CORA_PYTHON": "/usr/bin/python3"
       },
-      "initialSequencePassedButCanonicalEnvironmentNamesOmitted": true,
+      "initialSequencePassedButUsedNonCanonicalCORA_RELEASE_MODE": true,
       "initialLogsPreserved": true,
-      "newDirectPOST": 6,
-      "relatedNewDirectPOST": 6,
+      "newDirectPOST": 7,
+      "relatedNewDirectPOST": 7,
+      "relatedS155DirectPOST": 6,
       "relatedS154DirectPOST": 14,
-      "helperFetchMocked": true,
-      "browser": {
-        "browser": "IAB3",
-        "selfTab": "1",
-        "createdTabs": 1,
-        "login": 1,
-        "signup": 0,
-        "fileSelections": 2,
-        "fileSaved": 1,
-        "emptyFileRejected": true,
-        "sameURLReload": 1,
-        "reopenedFileCount": 1,
-        "logoutConfirmed": true,
-        "ownTabClosed": true,
-        "warnErrorConsoleBeforeAfter": 0,
-        "finalSessions": 0,
-        "afterFileFinalChangedTables": [
-          "sessions"
-        ],
-        "savedRawTextExact": true,
-        "other45TablesExactExceptLogoutSession": true,
-        "seedTables": 38,
-        "finalTables": 46,
-        "seedChangedTables": [],
-        "newTables": [
-          "idea_states",
-          "knowledge_sources",
-          "notification_prefs",
-          "notifications",
-          "referral_codes",
-          "referrals",
-          "style_profiles",
-          "user_settings"
-        ],
-        "screenshots": [
-          "file-saved.jpg",
-          "file-saved-viewport.jpg",
-          "file-result.jpg"
-        ],
-        "fullPageScreenshotLayoutBoundary": true,
-        "realForcedBrowserRaceVerified": false,
-        "browserNetworkExactSumVerified": false,
-        "rawFileByteHashVerified": false,
-        "fixtureComparisonInitialAssertion": "used different row serialization; corrected to existing snapshot canonical method; product unchanged"
-      },
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S154BeforeAfterExact": true,
-        "runtimeFiles": 868,
-        "GitHEADRuntimePreservedExistingFilesExact": 862,
-        "plannedRootFilesExact": 6,
+        "S155BeforeAfterExact": true,
+        "runtimeFiles": 869,
+        "GitHEADRuntimePreservedExistingFilesExact": 867,
+        "plannedRootFilesExact": 2,
         "changedExisting": [
-          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts",
-          "Cora/apps/trend-hub/components/cora/platform-knowledge.tsx",
-          "Cora/apps/trend-hub/components/cora/studio.tsx"
+          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/knowledge-file-request.ts",
-          "Cora/apps/trend-hub/tests/cora-knowledge-file-actor.test.ts",
-          "Cora/apps/trend-hub/tests/cora-knowledge-file-request.test.ts"
+          "Cora/apps/trend-hub/tests/cora-knowledge-command-actor.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6674,20 +6628,30 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": true,
+        "UIChanged": false,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0
       },
       "originalCriteria4Exact": true,
-      "GitRuntimeExact": 868,
-      "existingAppFilesChanged": 3,
-      "newAppFiles": 3,
-      "fileActorBindingOptionalLegacyPreserved": true,
-      "rawFileTextExact": true,
-      "browserAfterCommittedPOSTRollbackGuaranteed": false,
-      "abortServerRequestCancellationGuaranteed": false,
+      "GitRuntimeExact": 869,
+      "existingAppFilesChanged": 1,
+      "newAppFiles": 1,
+      "optionalSelectedActorBinding": [
+        "file",
+        "note",
+        "link",
+        "delete"
+      ],
+      "actorIdAbsentLegacyPreserved": true,
+      "sameActorNoteDeleteExactConfirmed": true,
+      "validLinkFetchNotAdded": true,
+      "UIChanged": false,
+      "browserThisStage": 0,
+      "networkHTTP": 0,
+      "loginHTTPSignupHTTP": 0,
+      "serverBoundBeforeFirstDDL": true,
       "otherNoteLinkDeleteBrowserCurrentnessComplete": false,
       "automaticRetry": 0,
       "oldTestsChanged": false,
@@ -6698,17 +6662,12 @@
       "wholeSuiteRepeated": false,
       "goldenRepeated": false,
       "latestDevelopmentDeployed": false,
-      "operating": "S111/session36007 metadata retained; no S155 operating request",
-      "ClaudeEStarted": false,
-      "ClaudeAutoRelaunch": false,
+      "operating": "S111 source784/ZIP795 and restart session36007 metadata retained; S156 operating requests0",
+      "ClaudeResume": "same UUID, terminal17054/PID69354, Opus5.5 medium/manual, request delivered and read; E code and intake incomplete",
       "RF052Complete": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "status": "ACTIVE",
-      "recordingAssertionCorrections": [
-        "browser row serializer mismatch; final existing canonical serializer",
-        "Node tty reporter # versus ℹ; raw counts/results unchanged"
-      ]
+      "status": "ACTIVE"
     }
   },
   "verification": {
@@ -7006,7 +6965,7 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T00:11:58.840651+09:00",
+  "checkpointRecordedAt": "2026-10-14T00:27:06.173949+09:00",
   "checkpointDriveEvidence": {
     "stage": "S155",
     "proof": "/Users/boramlim/.local/state/cora/private-checks/s155-knowledge-file-screen-2026-10-13/drive-evidence-proof.json",
@@ -7021,7 +6980,7 @@
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "194_자료첨부화면_S155_계정결합·파일대기·늦은응답_개발체크포인트_2026-10-14.md",
+  "checkpointReport": "195_자료명령계정_S156_메모·링크·삭제_서버계약·Claude병렬재개_개발체크포인트_2026-10-14.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -13363,6 +13322,161 @@
       "sharedAliases": 2,
       "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-document-proof.json",
       "receiverCloudSyncVerified": false
+    }
+  },
+  "previousS155DevelopmentCheckpoint": {
+    "stage": "S155",
+    "recordedAt": "2026-10-14T00:11:58.840651+09:00",
+    "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
+    "report": "194_자료첨부화면_S155_계정결합·파일대기·늦은응답_개발체크포인트_2026-10-14.md",
+    "verification": {
+      "stage": "S155",
+      "recordedAt": "2026-10-14T00:11:58.840651+09:00",
+      "codeCommit": "9fdd5173eb6710c57f512ca2f1d82f3e3c17b9eb",
+      "baseline": "S154/a0d4900",
+      "newTests": 10,
+      "beforeProductReproduction": {
+        "tests": 2,
+        "passed": 1,
+        "failed": 1,
+        "directPOST": 3
+      },
+      "related": {
+        "tests": 45,
+        "passed": 45,
+        "failed": 0,
+        "files": [
+          "tests/cora-knowledge-file-actor.test.ts",
+          "tests/cora-knowledge-file-request.test.ts",
+          "tests/cora-knowledge-session-access.test.ts",
+          "tests/cora-platform-features.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-chat-prompt-templates.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "finalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_PYTHON": "/usr/bin/python3"
+      },
+      "initialSequencePassedButCanonicalEnvironmentNamesOmitted": true,
+      "initialLogsPreserved": true,
+      "newDirectPOST": 6,
+      "relatedNewDirectPOST": 6,
+      "relatedS154DirectPOST": 14,
+      "helperFetchMocked": true,
+      "browser": {
+        "browser": "IAB3",
+        "selfTab": "1",
+        "createdTabs": 1,
+        "login": 1,
+        "signup": 0,
+        "fileSelections": 2,
+        "fileSaved": 1,
+        "emptyFileRejected": true,
+        "sameURLReload": 1,
+        "reopenedFileCount": 1,
+        "logoutConfirmed": true,
+        "ownTabClosed": true,
+        "warnErrorConsoleBeforeAfter": 0,
+        "finalSessions": 0,
+        "afterFileFinalChangedTables": [
+          "sessions"
+        ],
+        "savedRawTextExact": true,
+        "other45TablesExactExceptLogoutSession": true,
+        "seedTables": 38,
+        "finalTables": 46,
+        "seedChangedTables": [],
+        "newTables": [
+          "idea_states",
+          "knowledge_sources",
+          "notification_prefs",
+          "notifications",
+          "referral_codes",
+          "referrals",
+          "style_profiles",
+          "user_settings"
+        ],
+        "screenshots": [
+          "file-saved.jpg",
+          "file-saved-viewport.jpg",
+          "file-result.jpg"
+        ],
+        "fullPageScreenshotLayoutBoundary": true,
+        "realForcedBrowserRaceVerified": false,
+        "browserNetworkExactSumVerified": false,
+        "rawFileByteHashVerified": false,
+        "fixtureComparisonInitialAssertion": "used different row serialization; corrected to existing snapshot canonical method; product unchanged"
+      },
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S154BeforeAfterExact": true,
+        "runtimeFiles": 868,
+        "GitHEADRuntimePreservedExistingFilesExact": 862,
+        "plannedRootFilesExact": 6,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts",
+          "Cora/apps/trend-hub/components/cora/platform-knowledge.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/knowledge-file-request.ts",
+          "Cora/apps/trend-hub/tests/cora-knowledge-file-actor.test.ts",
+          "Cora/apps/trend-hub/tests/cora-knowledge-file-request.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": true,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalCriteria4Exact": true,
+      "GitRuntimeExact": 868,
+      "existingAppFilesChanged": 3,
+      "newAppFiles": 3,
+      "fileActorBindingOptionalLegacyPreserved": true,
+      "rawFileTextExact": true,
+      "browserAfterCommittedPOSTRollbackGuaranteed": false,
+      "abortServerRequestCancellationGuaranteed": false,
+      "otherNoteLinkDeleteBrowserCurrentnessComplete": false,
+      "automaticRetry": 0,
+      "oldTestsChanged": false,
+      "assertionsRelaxed": false,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "ZIPRegenerated": false,
+      "wholeSuiteRepeated": false,
+      "goldenRepeated": false,
+      "latestDevelopmentDeployed": false,
+      "operating": "S111/session36007 metadata retained; no S155 operating request",
+      "ClaudeEStarted": false,
+      "ClaudeAutoRelaunch": false,
+      "RF052Complete": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE",
+      "recordingAssertionCorrections": [
+        "browser row serializer mismatch; final existing canonical serializer",
+        "Node tty reporter # versus ℹ; raw counts/results unchanged"
+      ]
     }
   }
 }

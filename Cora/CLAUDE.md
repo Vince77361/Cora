@@ -1,3 +1,11 @@
+## S156 자료 명령 계정·Claude 병렬 재개 · 2026-10-14T00:27:06.173949+09:00
+
+S156 제품dba718b · 기존 note/link/delete의 선택 actorId와 전송 cookie 계정 불일치 누락을 직접 NextRequest로 재현(새4 중1통과3실패, 직접POST7)하고 첫 DDL/URL검사/쓰기 전 선택 actor를 대조했다. actorId 없는 legacy caller 및 같은 계정의 메모 원문·삭제는 보존한다. 링크의 초기 실패는 외부 fetch가 없는 http URL fixture의 400→401 우선순위 검수이며 유효 외부 URL 수집 재현은 아니다.
+새4/관련49 실제7파일 · 최종 canonical CORA_PRODUCT_MODE=focused/GATEWAY=offline/GATEWAY_OFFLINE=1/SCHEDULER=0/SCHEDULER_AI=0 순차 related/type/build/후type0. 최초 순차도 통과했으나 잘못된 CORA_RELEASE_MODE 명칭을 쓴 기록은 별도 보존하고 정확한 이름으로 다시 검수했다. 새 최종 직접POST7/관련새7, 관련S155직접6 및 S154직접14는 별개다. 제품 route1·새시험1만 변경, 기존시험/단언 완화0. UI/helper/store/서비스/GET/model/prompt/renderer/exporter/DDL 소스 보존. note/link/delete 브라우저 actor 전송·입력세대·늦은 응답 보호는 다음 연결 단계이며 전체RF052 완료가 아니다. 실 HTTP/login/signup/browser/providerAI/FFmpeg/외부0, 전군/golden 이번 미반복.
+S155 기준 원본26/schema66 전후 exact·쓰기복원0, Git/격리869 및 기존867 보존, ROOT 선택2 exact/D28 Gitblob/원래 기준4 exact. 전체ROOT물리/production-document.ts/옛PNG/fullgitstatus 경계는 유지한다. 운영S111 source784/ZIP795·재실행session36007/PID96780 metadata 유지, 개발 운영배포/새ZIP0. 사설3211 중지 상태를 유지한다.
+사용자 최신 2026-10-14 병렬 요청에 따라 종료된 Claude UUID f40d889a를 정상 manual로 재개했다. terminal17054/PID69354, Opus5.5 medium/manual UI 및 JSONL default, 새 요청 실제 전달·지시서 읽기 확인. RF051 통합검색/RF056 출처파생물/RF058 추천 후 사람검토를 별도 E worktree/합성DB에서 대조하도록 전달했다. 현재 기준5caf2ed의 local fetch/작업공간 준비이며 새 E 제품 구현·완료·인수는 미확인. 과거 E 전달 정책 거부와 권한 사고는 보존하며 auto/bypass 전환0. Codex는 RF052를 별도 진행한다.
+93/119/58/20 원래 체크·상태·완료기준 보존, D 최종판정/최종270/MVP 미완료. 다음 자료 메모·링크·삭제의 명시 actor 전송과 화면 현재성 보호 연결 → 연결 통합 회귀/운영ZIP → 최종 각행 검수. 독립 작업 ACTIVE.
+
 ## S155 자료첨부 화면·계정 결합 · 2026-10-14T00:11:58.840651+09:00
 
 S155 제품9fdd517 · 파일 선택 actor와 전송 cookie actor가 달라도 저장되는 누락을 직접 NextRequest로 재현(새2 중1통과1실패) 후 선택 actorId를 서버 첫 DDL 전 대조한다. actorId 없는 기존 file caller는 보존한다. 브라우저 File.text 전후 fresh session, actor/brand keyed remount, 현재 입력·abort/unmount, fetch/JSON 전후 보호로 늦은 결과·오류를 버린다. 명시 선택1회 POST만, 자동 재시도0. 이미 성공한 POST의 브라우저 취소 롤백/서버 중단 보증은 아니다. 기존 메모·링크·삭제 브라우저 경로 전체 현재성 인증은 아니다.
