@@ -1,3 +1,17 @@
+## S157 자료 명령 화면 현재성 · 2026-10-14
+
+S157 제품 e02dcdc가 S156 뒤 최신 개발 상태다. 기존 메모·링크·삭제는 선택 actorId를 명시 전송하고, 전후 fresh session·현재 actor/brand·입력 세대·abort/unmount·fetch/JSON 전후를 확인한다. 한 명시 POST만 보내며 자동 재시도는 없다. 입력을 바꾸면 늦은 성공·실패가 새 입력을 지우거나 결과를 되살리지 않는다. 처음 목록도 계정 전후 확인, 파일 저장 시작과 명령 시작은 늦은 초기 목록을 폐기한다. 이미 서버에서 성공한 쓰기의 취소 롤백/서버 중단 보증은 아니다. 기존 S155 파일 helper와 S156 서버·store·DDL·renderer는 보존했다.
+
+새 helper mock 시험 12/12, 관련 61/61 실제 8파일, canonical focused/offline/scheduler0 순차 related/type/build/후type 모두0. 첫 새 시험부터 통과했으며 수정 전 제품 실패 수 주장은 없다. 기존 시험/단언 완화0, 새 providerAI·FFmpeg0, 전군/golden 미반복. 관련 기존 S156 직접POST7/S1556/S15414와 새 mock 검수는 별도다.
+
+IAB3 자체 tab3에서 기존 합성 계정 login1/signup0, 메모 저장1(한국어·공백·줄바꿈 27자 exact), http 링크 거부1(외부 fetch0/입력 보존), 같은 주소 reload2(첫1은 합성 runtime labs 전환, 둘째1은 저장본 재열기), 삭제1·새 미저장 입력1/안내 해제·직접 비우기1·로그아웃 계정화면·자체 tab2/3 close, console warn/error0. 삭제 click Input timeout 뒤 재클릭 없이 DOM 성공·DB 삭제를 확인했고 native confirm 응답 자체는 독립 관찰하지 못했다. 잘못된 /cora 주소 차단 뒤 실제 소스 /studio로 정정, summary를 button으로 찾은 초기 selector 오류는 별도 보존. 합성 서버만 labs로 검수했고 운영 focused/코드는 그대로다. 강제 실 browser race/다른 actor cookie·network exact 합산·유효 외부 URL 수집은 미검증이다.
+
+S155 합성 readonly backup 46표 exact. 저장 전→후 knowledge_sources만 변경/다른45 exact, 삭제 후46표 exact·로그아웃 후 원seed46표 최종 exact/session0. 원본26/schema66 S156 전후 exact/쓰기·복원0. Git/격리871·기존868 보존, ROOT선정3 exact/D28 Gitblob/원래기준4 exact. 전체ROOT물리/production-document.ts/옛PNG/fullgitstatus 경계를 유지한다. 자신3212 종료 LISTEN0. 운영 S111 source784/ZIP795·재실행 session36007 metadata 유지, 최신 개발 배포·ZIP 생성0.
+
+Claude E는 같은 UUID/terminal17054/PID69354 manual에서 RF051/056/058을 대조 중이다. RF051 새 시험 초기2실패 중 첫 음성 따옴표 단언은 fixture 본문에 같은 따옴표가 있어 오류임을 Codex가 지적했다. 첫 로그 보존·문안/구조 검색 분리 및 공통 preparation.ts는 직접쓰기 대신 좁은 patch 인계를 지시했다. 새 E 구현·검수·커밋 최종 인수0. 전체 명령이 잘린 probe는 Codex가 Esc 취소했으며 사람/정책 거부와 구분한다. 기존 fetch 기다리기 shell은 자체 background limit 종료 이력이며 새 fetch 반복0. auto/bypass/acceptEdits0.
+
+공유 outputs의 07 JSON alias가 이전 S156 report Markdown으로 잘못 복사된 것을 확인했다. 이전 bytes를 개인 증거에 보존하고 canonical 07 JSON으로 정정한다. 당시 byte-equality 결과와 JSON 형식 유효성은 구분하며 제품 시험 실패가 아니다. 93/119/58/20 원래 체크·상태·기준/최종270/MVP 미완료, 독립 작업 ACTIVE. 다음 Claude E 실제 결과 독립 인수와 남은 코드 갭 → 연결 통합 회귀/운영ZIP → 최종 각행 검수.
+
 ## S156 자료 명령 계정·Claude 병렬 재개 · 2026-10-14T00:27:06.173949+09:00
 
 S156 제품dba718b · 기존 note/link/delete의 선택 actorId와 전송 cookie 계정 불일치 누락을 직접 NextRequest로 재현(새4 중1통과3실패, 직접POST7)하고 첫 DDL/URL검사/쓰기 전 선택 actor를 대조했다. actorId 없는 legacy caller 및 같은 계정의 메모 원문·삭제는 보존한다. 링크의 초기 실패는 외부 fetch가 없는 http URL fixture의 400→401 우선순위 검수이며 유효 외부 URL 수집 재현은 아니다.

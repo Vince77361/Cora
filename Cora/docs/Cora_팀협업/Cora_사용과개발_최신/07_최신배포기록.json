@@ -6557,28 +6557,24 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S156",
-    "recordedAt": "2026-10-14T00:27:06.173949+09:00",
-    "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
-    "report": "195_자료명령계정_S156_메모·링크·삭제_서버계약·Claude병렬재개_개발체크포인트_2026-10-14.md",
+    "stage": "S157",
+    "recordedAt": "2026-10-14T01:06:28.835341+09:00",
+    "codeCommit": "e02dcdca0c0b0b7b0909f7b08b57659420dac850",
+    "report": "196_자료명령화면_S157_현재계정·입력보존·늦은결과_개발체크포인트_2026-10-14.md",
     "verification": {
-      "stage": "S156",
-      "recordedAt": "2026-10-14T00:27:06.173949+09:00",
-      "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
-      "baseline": "S155/5caf2ed",
-      "newTests": 4,
-      "beforeProductReproduction": {
-        "tests": 4,
-        "passed": 1,
-        "failed": 3,
-        "directPOST": 7,
-        "linkWasInvalidHTTPURL_NoExternalFetch": true
-      },
+      "stage": "S157",
+      "recordedAt": "2026-10-14T01:06:28.835341+09:00",
+      "codeCommit": "e02dcdca0c0b0b7b0909f7b08b57659420dac850",
+      "baseline": "S156/da7b681",
+      "newTests": 12,
+      "firstNewTestsPassed": 12,
+      "beforeProductFailureClaim": false,
       "related": {
-        "tests": 49,
-        "passed": 49,
+        "tests": 61,
+        "passed": 61,
         "failed": 0,
         "files": [
+          "tests/cora-knowledge-command-request.test.ts",
           "tests/cora-knowledge-command-actor.test.ts",
           "tests/cora-knowledge-file-actor.test.ts",
           "tests/cora-knowledge-file-request.test.ts",
@@ -6594,32 +6590,73 @@
         "build": 0,
         "post-type": 0
       },
-      "finalEnvironment": {
+      "canonicalEnvironment": {
         "CORA_PRODUCT_MODE": "focused",
         "CORA_GATEWAY": "offline",
         "CORA_GATEWAY_OFFLINE": "1",
         "CORA_SCHEDULER": "0",
-        "CORA_SCHEDULER_AI": "0",
-        "CORA_PYTHON": "/usr/bin/python3"
+        "CORA_SCHEDULER_AI": "0"
       },
-      "initialSequencePassedButUsedNonCanonicalCORA_RELEASE_MODE": true,
-      "initialLogsPreserved": true,
-      "newDirectPOST": 7,
-      "relatedNewDirectPOST": 7,
-      "relatedS155DirectPOST": 6,
-      "relatedS154DirectPOST": 14,
+      "browser": {
+        "browser": "IAB3",
+        "selfTabs": [
+          "2 (wrong route blank)",
+          "3 (successful)"
+        ],
+        "login": 1,
+        "signup": 0,
+        "noteSave": 1,
+        "rawText": "  한국어 메모 원문\n둘째 줄도 그대로 보존.  ",
+        "chars": 27,
+        "invalidHTTPLinkSubmit": 1,
+        "validExternalLinkFetch": 0,
+        "reload": 2,
+        "firstReloadForLabsRuntime": true,
+        "savedNoteReopened": true,
+        "deleteClick": 1,
+        "deleteClickInputTimeout": true,
+        "deleteConfirmedByDOMAndDB": true,
+        "repeatClick": 0,
+        "nativeConfirmInteractionIndependentlyObserved": false,
+        "newUnsavedInputEdit": 1,
+        "noticeClearedAfterEdit": true,
+        "logoutConfirmed": true,
+        "selfTabsClosed": 2,
+        "consoleWarnErrorBeforeAfter": 0,
+        "finalSessions": 0,
+        "syntheticSeedFinalTables": 46,
+        "allSeedFinalRowsExact": true,
+        "beforeNoteAfterNoteOnlyKnowledgeChanged": true,
+        "other45Exact": true,
+        "beforeNoteAfterDelete46Exact": true,
+        "browserMode": "labs only synthetic server; focused code and production unchanged",
+        "initialFocusedServerReadOnlyThenRestartLabs": true,
+        "wrongCoraRouteBlocked": true,
+        "actualSourceStudioPathUsed": true,
+        "initialSummaryRoleSelectorMismatch": true,
+        "forcedBrowserRaceVerified": false,
+        "browserNetworkExactSumVerified": false,
+        "screenshots": [
+          "note-link-result.png",
+          "delete-result.png"
+        ],
+        "AI": 0,
+        "FFmpeg": 0,
+        "operatingRequests": 0
+      },
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S155BeforeAfterExact": true,
-        "runtimeFiles": 869,
-        "GitHEADRuntimePreservedExistingFilesExact": 867,
-        "plannedRootFilesExact": 2,
+        "S156BeforeAfterExact": true,
+        "runtimeFiles": 871,
+        "GitHEADRuntimePreservedExistingFilesExact": 868,
+        "plannedRootFilesExact": 3,
         "changedExisting": [
-          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts"
+          "Cora/apps/trend-hub/components/cora/platform-knowledge.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/tests/cora-knowledge-command-actor.test.ts"
+          "Cora/apps/trend-hub/lib/cora/knowledge-command-request.ts",
+          "Cora/apps/trend-hub/tests/cora-knowledge-command-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6628,42 +6665,34 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": false,
+        "UIChanged": true,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0
       },
-      "originalCriteria4Exact": true,
-      "GitRuntimeExact": 869,
-      "existingAppFilesChanged": 1,
-      "newAppFiles": 1,
-      "optionalSelectedActorBinding": [
-        "file",
-        "note",
-        "link",
-        "delete"
-      ],
-      "actorIdAbsentLegacyPreserved": true,
-      "sameActorNoteDeleteExactConfirmed": true,
-      "validLinkFetchNotAdded": true,
-      "UIChanged": false,
-      "browserThisStage": 0,
-      "networkHTTP": 0,
-      "loginHTTPSignupHTTP": 0,
-      "serverBoundBeforeFirstDDL": true,
-      "otherNoteLinkDeleteBrowserCurrentnessComplete": false,
-      "automaticRetry": 0,
+      "GitRuntimeExact": 871,
+      "criteria4Exact": true,
+      "helperUsesMockFetch": true,
+      "relatedExistingDirectPOST": {
+        "S156": 7,
+        "S155": 6,
+        "S154": 14
+      },
       "oldTestsChanged": false,
-      "assertionsRelaxed": false,
+      "automaticRetry": 0,
+      "postCommitRollbackGuaranteed": false,
+      "serverAbortGuaranteed": false,
+      "S155FileHelperPreserved": true,
+      "S156BackendPreserved": true,
       "providerAI": 0,
       "FFmpeg": 0,
-      "ZIPRegenerated": false,
       "wholeSuiteRepeated": false,
       "goldenRepeated": false,
       "latestDevelopmentDeployed": false,
-      "operating": "S111 source784/ZIP795 and restart session36007 metadata retained; S156 operating requests0",
-      "ClaudeResume": "same UUID, terminal17054/PID69354, Opus5.5 medium/manual, request delivered and read; E code and intake incomplete",
+      "ZIPRegenerated": false,
+      "operating": "S111 source784/ZIP795, session36007 restart metadata retained",
+      "ClaudeEFinalIntake": false,
       "RF052Complete": false,
       "final270Complete": false,
       "MVPComplete": false,
@@ -6965,7 +6994,7 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T00:27:06.173949+09:00",
+  "checkpointRecordedAt": "2026-10-14T01:06:28.835341+09:00",
   "checkpointDriveEvidence": {
     "stage": "S156",
     "proof": "/Users/boramlim/.local/state/cora/private-checks/s156-knowledge-command-actor-2026-10-14/drive-evidence-proof.json",
@@ -6980,7 +7009,7 @@
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "195_자료명령계정_S156_메모·링크·삭제_서버계약·Claude병렬재개_개발체크포인트_2026-10-14.md",
+  "checkpointReport": "196_자료명령화면_S157_현재계정·입력보존·늦은결과_개발체크포인트_2026-10-14.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -13501,6 +13530,127 @@
     "status": "code_and_criteria_review",
     "productCommitIntakeComplete": false,
     "proof": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/Claude_병렬개발_2026-10-12/codex-review/E-resume-delivery-checkpoint-2026-10-14.json",
-    "oldPermissionIncidentAndDeliveryFailurePreserved": true
+    "oldPermissionIncidentAndDeliveryFailurePreserved": true,
+    "S157Followup": "RF051 first fixture quote expectation corrected by Codex; preserve failed logs; narrow preparation.ts patch handoff pending; no E intake. Same terminal17054/PID69354 manual."
+  },
+  "previousS156DevelopmentCheckpoint": {
+    "stage": "S156",
+    "recordedAt": "2026-10-14T00:27:06.173949+09:00",
+    "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
+    "report": "195_자료명령계정_S156_메모·링크·삭제_서버계약·Claude병렬재개_개발체크포인트_2026-10-14.md",
+    "verification": {
+      "stage": "S156",
+      "recordedAt": "2026-10-14T00:27:06.173949+09:00",
+      "codeCommit": "dba718b670fba061be48f6f56da1cdf9e91f851b",
+      "baseline": "S155/5caf2ed",
+      "newTests": 4,
+      "beforeProductReproduction": {
+        "tests": 4,
+        "passed": 1,
+        "failed": 3,
+        "directPOST": 7,
+        "linkWasInvalidHTTPURL_NoExternalFetch": true
+      },
+      "related": {
+        "tests": 49,
+        "passed": 49,
+        "failed": 0,
+        "files": [
+          "tests/cora-knowledge-command-actor.test.ts",
+          "tests/cora-knowledge-file-actor.test.ts",
+          "tests/cora-knowledge-file-request.test.ts",
+          "tests/cora-knowledge-session-access.test.ts",
+          "tests/cora-platform-features.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-chat-prompt-templates.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "finalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_PYTHON": "/usr/bin/python3"
+      },
+      "initialSequencePassedButUsedNonCanonicalCORA_RELEASE_MODE": true,
+      "initialLogsPreserved": true,
+      "newDirectPOST": 7,
+      "relatedNewDirectPOST": 7,
+      "relatedS155DirectPOST": 6,
+      "relatedS154DirectPOST": 14,
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S155BeforeAfterExact": true,
+        "runtimeFiles": 869,
+        "GitHEADRuntimePreservedExistingFilesExact": 867,
+        "plannedRootFilesExact": 2,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/tests/cora-knowledge-command-actor.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": false,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalCriteria4Exact": true,
+      "GitRuntimeExact": 869,
+      "existingAppFilesChanged": 1,
+      "newAppFiles": 1,
+      "optionalSelectedActorBinding": [
+        "file",
+        "note",
+        "link",
+        "delete"
+      ],
+      "actorIdAbsentLegacyPreserved": true,
+      "sameActorNoteDeleteExactConfirmed": true,
+      "validLinkFetchNotAdded": true,
+      "UIChanged": false,
+      "browserThisStage": 0,
+      "networkHTTP": 0,
+      "loginHTTPSignupHTTP": 0,
+      "serverBoundBeforeFirstDDL": true,
+      "otherNoteLinkDeleteBrowserCurrentnessComplete": false,
+      "automaticRetry": 0,
+      "oldTestsChanged": false,
+      "assertionsRelaxed": false,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "ZIPRegenerated": false,
+      "wholeSuiteRepeated": false,
+      "goldenRepeated": false,
+      "latestDevelopmentDeployed": false,
+      "operating": "S111 source784/ZIP795 and restart session36007 metadata retained; S156 operating requests0",
+      "ClaudeResume": "same UUID, terminal17054/PID69354, Opus5.5 medium/manual, request delivered and read; E code and intake incomplete",
+      "RF052Complete": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE"
+    }
+  },
+  "shared07AliasCorrection": {
+    "oldFormat": "S156 report Markdown incorrectly copied to JSON alias",
+    "originalBytesPreserved": "/Users/boramlim/.local/state/cora/private-checks/s157-knowledge-command-screen-2026-10-14/shared-07-before-correction.txt",
+    "targetFormat": "canonical JSON",
+    "productTestFailure": false
   }
 }
