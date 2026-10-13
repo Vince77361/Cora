@@ -6555,240 +6555,125 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S116",
-    "recordedAt": "2026-10-13T09:41:18.532896+09:00",
-    "codeCommit": "696f522f39ce627fde570c668f8d994770ce7b5a",
-    "report": "155_숏츠시간구간_S116_원본자막·최소길이·저장후보_개발체크포인트_2026-10-13.md",
+    "stage": "S117",
+    "recordedAt": "2026-10-13T10:00:58.549451+09:00",
+    "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
+    "report": "156_숏츠구간화면_S117_현재원본·저장추천·수정범위_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S116",
-      "codeCommit": "696f522f39ce627fde570c668f8d994770ce7b5a",
-      "newTests": 8,
-      "correctedBefore": {
-        "pass": 1,
-        "fail": 7
-      },
-      "relatedTests": 31,
-      "pass": 31,
+      "stage": "S117",
+      "codeCommit": "40e2d1a7c24017ad994564432e0b308fd4634751",
+      "newTests": 9,
+      "relatedTests": 22,
+      "relatedActualFiles": 3,
+      "pass": 22,
       "fail": 0,
       "skip": 0,
-      "actualRelatedFiles": 4,
-      "sequentialFinalTypeBuildPostType": "passed",
-      "initialFixtureCompileFailure": "CJS top-level await; before.log retained separately",
-      "ignoredNonexistentTestPath": "cora-video-editor.test.ts not counted",
+      "sequentialFinalTypeBuildPostType": "exit0",
+      "initialTypeBuildPostType": "exit0; before manual candidate generation invalidation tweak",
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
       "HTTP": {
-        "initial": {
-          "requests": 15,
-          "methods": {
-            "GET": 4,
-            "POST": 11
-          },
-          "separateLogins": 2,
-          "statusAssertionsPassed": true,
-          "wholeScriptPassed": false,
-          "finalAssertionError": "list endpoint intentionally omits full SRT; detailed GET independently exact"
-        },
-        "continuation": {
-          "requests": 3,
-          "methods": {
-            "GET": 3
-          },
-          "separateLogins": 2,
-          "statusAndSourceAssertionsPassedBeforeFinalTableAssertion": true,
-          "wholeScriptPassed": false,
-          "mutationsExceptExplicitLogin": 0,
-          "finalAssertionError": "additional explicit login sessions legitimately changed sessions; no duplicate plan write"
-        },
-        "finalOfflineVerification": {
-          "exitCode": 0,
-          "blockedTablesExact": true,
-          "changedTables": [
-            "sessions",
-            "video_short_plans"
-          ],
-          "sessionWrites": "two explicit continuation logins",
-          "sourceSRTAndDurationExact": true,
-          "savedPlanCount": 1,
-          "allOtherTablesSame": true
-        },
-        "observedRequests": 18,
-        "methods": {
-          "GET": 7,
-          "POST": 11
-        },
-        "separateLogins": 4,
-        "calls": [
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 401
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 403
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 400
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 200
-          },
-          {
-            "method": "POST",
-            "path": "/api/cora/video-shorts",
-            "status": 201
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-sources",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-sources/d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "path": "/api/cora/video-sources/d3508b95-b6d1-488b-b696-375741baa46a",
-            "status": 404
-          }
-        ],
-        "continuationCallsEvidence": "status/source assertions completed before final database comparison failure; sequence in preserved script/log, not a separately captured response record",
+        "requests": 8,
+        "GET": 1,
+        "POST": 7,
+        "separateLogins": 2,
+        "signup": 0,
+        "allPassed": true,
         "blockedTables": 44,
-        "newSignup": 0,
-        "candidates": [
-          {
-            "startIndex": 11,
-            "endIndex": 14,
-            "start": 40,
-            "end": 55.8,
-            "duration": 15.8,
-            "title": "INSIDE_SENTINEL 방법 먼",
-            "hook": "INSIDE_SENTINEL 방법 먼저 다음 ",
-            "reason": "목적 단어 12회, 질문·감탄 0회, 초당 5.8자",
-            "keyword": "방법",
-            "score": 100
-          },
-          {
-            "startIndex": 15,
-            "endIndex": 18,
-            "start": 56,
-            "end": 71.8,
-            "duration": 15.8,
-            "title": "INSIDE_SENTINEL 방법 먼",
-            "hook": "INSIDE_SENTINEL 방법 먼저 다음 ",
-            "reason": "목적 단어 12회, 질문·감탄 0회, 초당 5.8자",
-            "keyword": "방법",
-            "score": 100
-          }
+        "blockedTablesExact": true,
+        "newFFmpeg": 0,
+        "proof": "http-proof.json"
+      },
+      "browser": {
+        "initialTab": 65,
+        "finalTab": 66,
+        "separateLogins": 2,
+        "newRulePlans": 1,
+        "impossibleRuleAttempts": 1,
+        "savedPlanLoads": 2,
+        "manualRenderBlocks": 4,
+        "actualRender": 0,
+        "initialChecks": [
+          "40~80 range; 8~16 min/max; two candidates",
+          "start39 refused",
+          "duration7 refused",
+          "40~46 impossible guidance",
+          "savedplan read",
+          "title retained on block",
+          "incomplete range refused"
         ],
-        "planId": "46f98285-1b54-41cc-b2cc-af6b56397dde",
-        "actualLLM": 0,
-        "newHTTPFFmpeg": 0,
-        "render": 0,
-        "UIChanged": false,
-        "fixture": "synthetic source metadata/SRT only; no real uploaded media/timestamp quality proof",
-        "runtimeMode": "labs in isolated synthetic localhost server only; operating focused unchanged"
+        "finalChecks": [
+          "savedplan read with its own conditions despite current defaults",
+          "title retained on start39 block",
+          "planning input closes old candidates",
+          "logout account screen"
+        ],
+        "consoleBeforeAfterLogout": 0,
+        "own65_66LogoutClose": true,
+        "screenshots": 4,
+        "initialConnectionRefusedTab64": true,
+        "tab64ClosureUnconfirmed": true,
+        "oldTabsAccessed": false,
+        "forcedBrowserAwaitRace": false,
+        "otherActorCookieRace": false
       },
-      "sourceOriginal": {
-        "stage": "S116",
-        "appFiles": 798,
-        "GitIsolatedBytesSame": true,
-        "originalTables": 26,
+      "original": {
+        "tables": 26,
         "schema": 66,
-        "S115BeforeAfterSame": true,
-        "shortRenderOptionsTranscribeBodiesSame": true,
-        "artworkRenderVideoModelDDLGoldenFilesChanged": false,
-        "APIPlanInputsChanged": true,
-        "UIChanged": false,
-        "productionUpdated": false,
-        "ZIPUpdated": false
+        "inheritedS116BaselineCurrentReadExact": true,
+        "writes": 0,
+        "restores": 0,
+        "initialSchemaScriptFilterMismatch": "SQL-null autoindexes omitted; initial35 vs baseline66; corrected all-object query66 exact, no actual schema difference"
       },
-      "existingRelatedPositiveProductRenderOutputs": 7,
-      "actualLLM": 0,
-      "newHTTPBrowserFFmpeg": 0,
-      "UIChanged": false,
-      "browser": 0,
-      "screenshots": 0,
-      "originalDBWrites": 0,
+      "sourceRuntime": {
+        "files": 800,
+        "allBytesExact": true
+      },
+      "synthetic": {
+        "tables": 44,
+        "changedFromS116": [
+          "sessions",
+          "video_short_plans"
+        ],
+        "newBrowserRulePlans": 1,
+        "sourceAndOtherTablesExact": true
+      },
+      "APIRenderBehaviorChanged": true,
+      "legacyWithoutPlanIdPreserved": true,
+      "rendererModelDDLGoldenFilesChanged": false,
+      "actualProductLLM": 0,
+      "newUpload": 0,
+      "HTTPBrowserFFmpeg": 0,
+      "external": 0,
+      "newRetention": 0,
       "productionUpdated": false,
       "ZIPUpdated": false,
       "operatingStage": "S111",
       "operatingSession": 59104,
       "installerEntries": 795,
       "operatingAppFiles": 784,
-      "fullSuiteRepeated": false,
-      "goldenRepeated": false,
       "RF039OriginalStatusCriteriaUnchanged": true,
-      "final93_119_58AuditComplete": false,
-      "MVPComplete": false
+      "final270AuditComplete": false,
+      "MVPComplete": false,
+      "limitations": [
+        "savedplan creation-time source snapshot not stored; source compared before/after current request only",
+        "manual planId preflight does not fence subsequent long rendering/source mutation",
+        "forced browser race unverified; mocked request tests only",
+        "metadata/SRT fixture not actual media timestamp quality",
+        "lab UI only in synthetic runtime; operating focused unchanged"
+      ]
     },
     "productionUpdated": false,
     "ZIPUpdated": false,
-    "originalNextBaseline": "/Users/boramlim/.local/state/cora/private-checks/s116-shorts-plan-range-2026-10-13/original-after.json",
-    "originalNextSchema": "/Users/boramlim/.local/state/cora/private-checks/s116-shorts-plan-range-2026-10-13/original-schema-after.json",
+    "originalNextBaseline": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-after.json",
+    "originalNextSchema": "/Users/boramlim/.local/state/cora/private-checks/s117-shorts-range-screen-2026-10-13/original-schema-after.json",
     "syntheticServerStopped": true,
     "ClaudeABCAcceptedDevelopment": true,
     "ClaudeDArtifactAcceptedButFinalVerdictsNotAccepted": true,
     "ClaudeNewTaskSent": false,
     "independentWorkRemaining": true,
     "automation": "ACTIVE",
-    "pending": "range UI/current saved-plan/source/session integration, manual candidate render contract and actual browser verification"
+    "pending": "remaining actual code gaps, connected integration regression/deployment, final row audit"
   },
   "verification": {
     "stage": "S111",
@@ -7107,10 +6992,10 @@
       "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T09:41:18.532896+09:00",
-  "checkpointDriveEvidence": "S116_숏츠시간구간_2026-10-13",
+  "checkpointRecordedAt": "2026-10-13T10:00:58.549451+09:00",
+  "checkpointDriveEvidence": "S117_숏츠구간화면_2026-10-13",
   "checkpointDocumentShare": {
-    "primaryDocuments": 4,
+    "primaryDocuments": 8,
     "commonRootAliasCompared": true,
     "byteComparison": "passed",
     "ZIPUpdated": false,
@@ -7118,7 +7003,7 @@
     "rootInstructionHistoryPreserved": true
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "155_숏츠시간구간_S116_원본자막·최소길이·저장후보_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "156_숏츠구간화면_S117_현재원본·저장추천·수정범위_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -7642,5 +7527,241 @@
     "ClaudeNewTaskSent": false,
     "independentWorkRemaining": true,
     "automation": "ACTIVE"
+  },
+  "previousS116DevelopmentCheckpoint": {
+    "stage": "S116",
+    "recordedAt": "2026-10-13T09:41:18.532896+09:00",
+    "codeCommit": "696f522f39ce627fde570c668f8d994770ce7b5a",
+    "report": "155_숏츠시간구간_S116_원본자막·최소길이·저장후보_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S116",
+      "codeCommit": "696f522f39ce627fde570c668f8d994770ce7b5a",
+      "newTests": 8,
+      "correctedBefore": {
+        "pass": 1,
+        "fail": 7
+      },
+      "relatedTests": 31,
+      "pass": 31,
+      "fail": 0,
+      "skip": 0,
+      "actualRelatedFiles": 4,
+      "sequentialFinalTypeBuildPostType": "passed",
+      "initialFixtureCompileFailure": "CJS top-level await; before.log retained separately",
+      "ignoredNonexistentTestPath": "cora-video-editor.test.ts not counted",
+      "HTTP": {
+        "initial": {
+          "requests": 15,
+          "methods": {
+            "GET": 4,
+            "POST": 11
+          },
+          "separateLogins": 2,
+          "statusAssertionsPassed": true,
+          "wholeScriptPassed": false,
+          "finalAssertionError": "list endpoint intentionally omits full SRT; detailed GET independently exact"
+        },
+        "continuation": {
+          "requests": 3,
+          "methods": {
+            "GET": 3
+          },
+          "separateLogins": 2,
+          "statusAndSourceAssertionsPassedBeforeFinalTableAssertion": true,
+          "wholeScriptPassed": false,
+          "mutationsExceptExplicitLogin": 0,
+          "finalAssertionError": "additional explicit login sessions legitimately changed sessions; no duplicate plan write"
+        },
+        "finalOfflineVerification": {
+          "exitCode": 0,
+          "blockedTablesExact": true,
+          "changedTables": [
+            "sessions",
+            "video_short_plans"
+          ],
+          "sessionWrites": "two explicit continuation logins",
+          "sourceSRTAndDurationExact": true,
+          "savedPlanCount": 1,
+          "allOtherTablesSame": true
+        },
+        "observedRequests": 18,
+        "methods": {
+          "GET": 7,
+          "POST": 11
+        },
+        "separateLogins": 4,
+        "calls": [
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 401
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 403
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 400
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/api/cora/video-shorts",
+            "status": 201
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-sources",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-shorts?sourceId=d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-sources/d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/api/cora/video-sources/d3508b95-b6d1-488b-b696-375741baa46a",
+            "status": 404
+          }
+        ],
+        "continuationCallsEvidence": "status/source assertions completed before final database comparison failure; sequence in preserved script/log, not a separately captured response record",
+        "blockedTables": 44,
+        "newSignup": 0,
+        "candidates": [
+          {
+            "startIndex": 11,
+            "endIndex": 14,
+            "start": 40,
+            "end": 55.8,
+            "duration": 15.8,
+            "title": "INSIDE_SENTINEL 방법 먼",
+            "hook": "INSIDE_SENTINEL 방법 먼저 다음 ",
+            "reason": "목적 단어 12회, 질문·감탄 0회, 초당 5.8자",
+            "keyword": "방법",
+            "score": 100
+          },
+          {
+            "startIndex": 15,
+            "endIndex": 18,
+            "start": 56,
+            "end": 71.8,
+            "duration": 15.8,
+            "title": "INSIDE_SENTINEL 방법 먼",
+            "hook": "INSIDE_SENTINEL 방법 먼저 다음 ",
+            "reason": "목적 단어 12회, 질문·감탄 0회, 초당 5.8자",
+            "keyword": "방법",
+            "score": 100
+          }
+        ],
+        "planId": "46f98285-1b54-41cc-b2cc-af6b56397dde",
+        "actualLLM": 0,
+        "newHTTPFFmpeg": 0,
+        "render": 0,
+        "UIChanged": false,
+        "fixture": "synthetic source metadata/SRT only; no real uploaded media/timestamp quality proof",
+        "runtimeMode": "labs in isolated synthetic localhost server only; operating focused unchanged"
+      },
+      "sourceOriginal": {
+        "stage": "S116",
+        "appFiles": 798,
+        "GitIsolatedBytesSame": true,
+        "originalTables": 26,
+        "schema": 66,
+        "S115BeforeAfterSame": true,
+        "shortRenderOptionsTranscribeBodiesSame": true,
+        "artworkRenderVideoModelDDLGoldenFilesChanged": false,
+        "APIPlanInputsChanged": true,
+        "UIChanged": false,
+        "productionUpdated": false,
+        "ZIPUpdated": false
+      },
+      "existingRelatedPositiveProductRenderOutputs": 7,
+      "actualLLM": 0,
+      "newHTTPBrowserFFmpeg": 0,
+      "UIChanged": false,
+      "browser": 0,
+      "screenshots": 0,
+      "originalDBWrites": 0,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "operatingStage": "S111",
+      "operatingSession": 59104,
+      "installerEntries": 795,
+      "operatingAppFiles": 784,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "RF039OriginalStatusCriteriaUnchanged": true,
+      "final93_119_58AuditComplete": false,
+      "MVPComplete": false
+    },
+    "productionUpdated": false,
+    "ZIPUpdated": false,
+    "originalNextBaseline": "/Users/boramlim/.local/state/cora/private-checks/s116-shorts-plan-range-2026-10-13/original-after.json",
+    "originalNextSchema": "/Users/boramlim/.local/state/cora/private-checks/s116-shorts-plan-range-2026-10-13/original-schema-after.json",
+    "syntheticServerStopped": true,
+    "ClaudeABCAcceptedDevelopment": true,
+    "ClaudeDArtifactAcceptedButFinalVerdictsNotAccepted": true,
+    "ClaudeNewTaskSent": false,
+    "independentWorkRemaining": true,
+    "automation": "ACTIVE",
+    "pending": "range UI/current saved-plan/source/session integration, manual candidate render contract and actual browser verification"
   }
 }
