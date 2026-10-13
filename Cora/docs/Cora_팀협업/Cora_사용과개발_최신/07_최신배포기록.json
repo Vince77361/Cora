@@ -6555,50 +6555,97 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S113",
-    "recordedAt": "2026-10-13T06:48:27+09:00",
-    "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
-    "report": "148_저장PNG현재로그인_S113_변환전확인·늦은응답·원본보존_체크포인트_2026-10-13.md",
+    "stage": "S114",
+    "recordedAt": "2026-10-13T09:03:38.650737+09:00",
+    "codeCommit": "378deea673dd8e6188a9648413aeaa97fc4ac448",
+    "report": "153_저장표지PNG_S114_첫카드·사진검사·현재버전_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S113",
-      "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
-      "tests": {
-        "new": 2,
-        "finalRelated": 44,
-        "pass": 44,
-        "fail": 0,
-        "beforeFixCorrectedReproductionFailures": 2,
-        "initialNewFixtureError": "incorrect request sequence; corrected URL dispatch reproduced both defects",
-        "initialRelatedFailures": 2,
-        "initialRelatedFailureReason": "existing browser-image mocks returned source for new session lookup; adjusted to actual session contract",
-        "sequentialFinalTypeBuildPostType": "passed",
-        "fullSuiteRepeated": false,
-        "previousFullSuite": "S111 1363 total/1362 pass/1 existing skip",
-        "goldenRepeated": false,
-        "existingServerPNGRasterRegressionRuns": 2
+      "stage": "S114",
+      "codeCommit": "378deea673dd8e6188a9648413aeaa97fc4ac448",
+      "newTests": 7,
+      "relatedTests": 39,
+      "pass": 39,
+      "fail": 0,
+      "sequentialFinalTypeBuildPostType": "passed",
+      "initialTypeBuildPostType": "passed; final UI notice adjustment revalidated sequentially",
+      "fullSuiteRepeated": false,
+      "previousCombinedFullSuite": "A/B/C segmented 1410 unique: 1409 pass/1 existing skip; not one all-success full invocation",
+      "goldenRepeated": false,
+      "goldenFileBytesChanged": false,
+      "HTTP_GET": 12,
+      "separateHTTPLogins": 3,
+      "syntheticVersionEdit": 1,
+      "HTTPRasterization": 0,
+      "browser": {
+        "syntheticLogins": 2,
+        "ownTabs": [
+          62,
+          63
+        ],
+        "initialActualPNG": {
+          "count": 1,
+          "width": 1080,
+          "height": 1920
+        },
+        "finalActualPNG": {
+          "count": 1,
+          "width": 1080,
+          "height": 1350
+        },
+        "dirtyActualCaptionPreserved": true,
+        "dirtyButtonBlockedAndPreviewCleared": true,
+        "undoRestoresOriginalCaption": true,
+        "staleV1AfterSyntheticV2Refused": true,
+        "reloadReadsV2": true,
+        "damagedSecondCardPhotoBlocksFirstCardBeforePNG": true,
+        "brandChangeClearsErrorAndBlocks": true,
+        "initialMisleadingOtherCardsPreviewTextCorrected": true,
+        "finalCorrectedTextObserved": true,
+        "screenshots": 5,
+        "consoleBeforeAndAfterLogout": 0,
+        "initialLogoutAccountScreenAndClose": true,
+        "finalLogoutClickInputTimeout": true,
+        "finalLogoutConfirmedBySubsequentAccountScreen": true,
+        "finalOwnTabCloseSucceeded": true,
+        "downloadEventTimeoutMs": 10000,
+        "downloadEventRetried": false,
+        "OSBytesVerified": false,
+        "wholeGlyphPhotoQuality": false,
+        "forcedBrowserRace": false,
+        "otherActorCookieRace": false,
+        "oldOrOperatingTabsAccessed": false
       },
+      "relatedExistingServerPNGRegressionRuns": 2,
+      "unitIndependentSharpPNGFixtures": 6,
+      "FFmpeg": 0,
+      "actualLLM": 0,
+      "AI_SNS_External": 0,
+      "newRetention": 0,
+      "APIRendererModelDDLChanged": false,
       "sourceOriginal": {
-        "stage": "S113",
-        "appFiles": 787,
+        "stage": "S114",
+        "appFiles": 796,
         "GitIsolatedBytesSame": true,
+        "modifiedAppFiles": [
+          "Cora/apps/trend-hub/components/cora/saved-content-export.tsx",
+          "Cora/apps/trend-hub/lib/cora/saved-png-download.ts",
+          "Cora/apps/trend-hub/tests/cora-saved-png-download.test.ts"
+        ],
         "originalTables": 26,
         "schema": 66,
-        "S112BaselineSame": true,
+        "originalS113BeforeAfterSame": true,
         "productionUpdated": false,
         "ZIPUpdated": false,
-        "initialByteScriptError": "git quoted Unicode filenames; corrected with NUL-delimited paths"
+        "rendererAPIModelDDLChanged": false,
+        "goldenFileBytesChanged": false
       },
-      "HTTP": 0,
-      "browser": 0,
-      "actualLLM": 0,
-      "FFmpeg": 0,
-      "UIChanged": false,
       "productionUpdated": false,
       "ZIPUpdated": false,
       "operatingStage": "S111",
       "operatingSession": 59104,
       "installerEntries": 795,
       "operatingAppFiles": 784,
+      "RF050OriginalStatusCriteriaUnchanged": true,
       "final93_119_58AuditComplete": false,
       "MVPComplete": false
     },
@@ -6922,7 +6969,7 @@
       "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T06:48:27+09:00",
+  "checkpointRecordedAt": "2026-10-13T09:03:38.650737+09:00",
   "checkpointDriveEvidence": {
     "files": 10,
     "byteComparison": "passed",
@@ -6939,7 +6986,7 @@
     "initialMirrorPathError": "Extra Cora prefix corrected; only exact newly-created duplicates removed"
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "148_저장PNG현재로그인_S113_변환전확인·늦은응답·원본보존_체크포인트_2026-10-13.md",
+  "checkpointReport": "153_저장표지PNG_S114_첫카드·사진검사·현재버전_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -7201,5 +7248,56 @@
         "note": "prior d-v2-app-byte-review.json 792/795 is intake snapshot before RF023. After two test additions 790/795 same; three S113 plus two RF023 tests. No current full app equivalence claim."
       }
     }
+  },
+  "previousS113DevelopmentCheckpoint": {
+    "stage": "S113",
+    "recordedAt": "2026-10-13T06:48:27+09:00",
+    "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
+    "report": "148_저장PNG현재로그인_S113_변환전확인·늦은응답·원본보존_체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S113",
+      "codeCommit": "00bfe4f9104a3608900fee26e48c0cb8b6b29454",
+      "tests": {
+        "new": 2,
+        "finalRelated": 44,
+        "pass": 44,
+        "fail": 0,
+        "beforeFixCorrectedReproductionFailures": 2,
+        "initialNewFixtureError": "incorrect request sequence; corrected URL dispatch reproduced both defects",
+        "initialRelatedFailures": 2,
+        "initialRelatedFailureReason": "existing browser-image mocks returned source for new session lookup; adjusted to actual session contract",
+        "sequentialFinalTypeBuildPostType": "passed",
+        "fullSuiteRepeated": false,
+        "previousFullSuite": "S111 1363 total/1362 pass/1 existing skip",
+        "goldenRepeated": false,
+        "existingServerPNGRasterRegressionRuns": 2
+      },
+      "sourceOriginal": {
+        "stage": "S113",
+        "appFiles": 787,
+        "GitIsolatedBytesSame": true,
+        "originalTables": 26,
+        "schema": 66,
+        "S112BaselineSame": true,
+        "productionUpdated": false,
+        "ZIPUpdated": false,
+        "initialByteScriptError": "git quoted Unicode filenames; corrected with NUL-delimited paths"
+      },
+      "HTTP": 0,
+      "browser": 0,
+      "actualLLM": 0,
+      "FFmpeg": 0,
+      "UIChanged": false,
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "operatingStage": "S111",
+      "operatingSession": 59104,
+      "installerEntries": 795,
+      "operatingAppFiles": 784,
+      "final93_119_58AuditComplete": false,
+      "MVPComplete": false
+    },
+    "productionUpdated": false,
+    "ZIPUpdated": false
   }
 }
