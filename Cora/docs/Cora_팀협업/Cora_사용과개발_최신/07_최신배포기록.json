@@ -6661,7 +6661,6 @@
       },
       "providerAI": 0,
       "productRealLLM": 0,
-      "fixtureNewGenerations": 0,
       "browserGeneration": 0,
       "FFmpeg": 0,
       "export": 0,
@@ -6744,7 +6743,10 @@
         "newSchemaEntries": 15,
         "existingSchemaExact": true,
         "S129SeedLogical38Exact": true
-      }
+      },
+      "browserFixtureNewGenerations": 0,
+      "testMockGenerations": "Executed by isolated tests; not included in browser fixture zero; no supplier calls",
+      "metadataScopeClarification": "Zero applies to new browser fixture generation only. Test counts/results/logs unchanged."
     }
   },
   "verification": {
