@@ -65,7 +65,8 @@ export class PreparationStore {
  resultPage(owner:string,client:string,input:{q:string;status:string;availability:string;folder?:string;tag?:string;before?:number}){
   const from=" FROM preparation_items i LEFT JOIN projects p ON p.id=i.project_id AND p.user_id=i.user_id AND json_extract(p.body,'$.clientId')=i.client_id";
   let where=' WHERE i.user_id=? AND i.client_id=?';const args:(string|number)[]=[owner,client];
-  if(input.q){where+=" AND instr(lower(coalesce(json_extract(i.body,'$.title'),'')||' '||coalesce(json_extract(i.body,'$.reason'),'')||' '||coalesce(json_extract(p.body,'$.idea'),'')||' '||coalesce(json_extract(p.body,'$.caption'),'')||' '||coalesce(json_extract(p.body,'$.slides'),'')),lower(?))>0";args.push(input.q);}
+  // Cards are searched by stored wording (headline/body/subtitle/text elements incl. hidden), not by card JSON keys, ids, photo data or colours.
+  if(input.q){where+=" AND instr(lower(coalesce(json_extract(i.body,'$.title'),'')||' '||coalesce(json_extract(i.body,'$.reason'),'')||' '||coalesce(json_extract(p.body,'$.idea'),'')||' '||coalesce(json_extract(p.body,'$.caption'),'')||' '||coalesce((SELECT group_concat(coalesce(json_extract(sl.value,'$.headline'),'')||' '||coalesce(json_extract(sl.value,'$.body'),'')||' '||coalesce(json_extract(sl.value,'$.subtitle'),'')||' '||coalesce((SELECT group_concat(json_extract(ly.value,'$.text'),' ') FROM json_each(sl.value,'$.layers') ly WHERE json_extract(ly.value,'$.type')='text'),''),' ') FROM json_each(p.body,'$.slides') sl),'')),lower(?))>0";args.push(input.q);}
   if(input.availability!=='all')where+=' AND p.id IS '+(input.availability==='available'?'NOT NULL':'NULL');
   if(input.folder!==undefined){where+=" AND coalesce(json_extract(i.body,'$.organization.folder'),'')=?";args.push(input.folder);}
   if(input.tag!==undefined){where+=" AND EXISTS (SELECT 1 FROM json_each(i.body,'$.organization.tags') t WHERE t.value=?)";args.push(input.tag);}
