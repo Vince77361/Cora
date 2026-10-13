@@ -1,3 +1,11 @@
+## S167 계정 수집 전 현재성·진단7행 대조 · 2026-10-14
+
+제품e70f66dc · 토큰 갱신 await 중 고객사 연결 지정 해제/동일 계정 재지정/운영 입력 변경 후에도 프로필·게시물 조회2회가 시작되는 누락3개를 수정 전 합성5시험 중2통과/3실패로 재현했다. 기존 코드는 조회 뒤 결과를 거부했으나 불필요한 새 조회를 먼저 시작했다. 갱신 직후 소유권·입력 version·binding ID/version·활성 상태·Instagram ID를 다시 대조해 새 수집 시작 전 차단한다. 이미 완료한 토큰 갱신이나 진행 중인 공급사 요청을 되돌리는 보장은 아니다.
+
+제품 helper1/새시험1, UI/APIroute/토큰서비스/수집기 본문/모델/prompt/DDL/기존시험 보존. 새5/관련127 실제18파일, canonical focused/offline/scheduler0/AI0 순차 related/type/build/후type0. 메모리DB·주입 provider만, HTTP/NextRequest/브라우저/실OAuth/AI/FFmpeg0. 최초 정상 순차 뒤 새 시험 EOF빈줄 git diffcheck2는 별도 보존하고 빈줄1개만 제거한 최종 순차도 모두0. 단언 완화0. 원본26/schema66 exact·쓰기복원0·앱 기존887보존/새개발889 Git/dev/private exact·ROOT선택2·운영887/ZIP·D28Gitblob·원래기준4 보존. 전체ROOTphysical/fullgitstatus 경계 유지.
+
+RF010–RF016 원래 기준·코드·합성 동작을 각각 대조해 부분검토7행을 추가했다. 별도270행 진행원장 부분11/완료0/대조전259, 원래 체크·상태·기준 변경0/Claude D 최종판정 인수0. 실제 OAuth/수집 fields·실제 링크 존재·진단/추천 의미품질은 남는다. 운영 S164/session78809/PID84649 ZIP898/app887 유지·S166 UI와 S167 서버는 다음 연결 통합 대상·새배포ZIP0. 팀206·개인s167 checkpoint/row-audit/row-review-notes/final-source/preservation를 우선한다. 새Claude지시/CLI0·ACTIVE.
+
 ## S166 계정 종류별 연결·수집 안내 · 2026-10-14
 
 제품556ae89 · RF009/APP-034의 공통 지원표 누락을 기존 계정·진단과 연결 화면에 보완했다. Instagram 개인/비즈니스/크리에이터·YouTube·TikTok5행, 공식 승인 경로와 수동 JSON·실제 수집 필드·미수집 지표·미확인 유형 비교 제외를 구분한다. 요청 권한을 실제 허용으로 인증하지 않는다. UI2+공통UI1만, 서버/API/권한/수집기/DDL/기존시험 보존. Meta 공식 Postman 문서의 프로페셔널 대상 범위와 현재 Cora 코드를 대조했다.

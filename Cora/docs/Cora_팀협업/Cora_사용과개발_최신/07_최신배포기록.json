@@ -1,6 +1,6 @@
 {
-  "stage": "S166",
-  "recordedAt": "2026-10-14T05:13:54.883356+09:00",
+  "stage": "S167",
+  "recordedAt": "2026-10-14T05:34:10.322860+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
   "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
@@ -47,7 +47,7 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 account support guidance verified in development; four partial rows and remaining266; final MVP incomplete",
+  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 UI and S167 snapshot preflight verified in development; eleven partial rows and remaining259; final MVP incomplete",
   "driveByteComparison": {
     "localFilesCompared": 15,
     "byteComparison": "see S164 drive-document-proof.json",
@@ -6567,24 +6567,32 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S166",
-    "recordedAt": "2026-10-14T05:13:54.883356+09:00",
-    "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
-    "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+    "stage": "S167",
+    "recordedAt": "2026-10-14T05:34:10.322860+09:00",
+    "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
+    "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
     "verification": {
-      "stage": "S166",
-      "recordedAt": "2026-10-14T05:13:54.883356+09:00",
-      "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
-      "sourceHEAD": "5d0d1bc5a9fd133b90019559b842546a6ab7dfd3",
-      "changeKind": "account-support-guidance-gap",
-      "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
-      "productFiles": 3,
-      "newTests": 0,
+      "stage": "S167",
+      "recordedAt": "2026-10-14T05:34:10.322860+09:00",
+      "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
+      "sourceHEAD": "20bcf652c7baf4a47bd50985fde2609fcf34ad1a",
+      "changeKind": "snapshot-preflight-after-token-refresh",
+      "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+      "productFiles": 1,
+      "newTestFiles": 1,
+      "newTests": 5,
       "oldTestsChanged": 0,
+      "before": {
+        "tests": 5,
+        "pass": 2,
+        "fail": 3,
+        "snapshotRequestsInEachStaleCase": 2,
+        "realProviderCalls": 0
+      },
       "related": {
-        "files": 6,
-        "tests": 39,
-        "pass": 39,
+        "files": 18,
+        "tests": 127,
+        "pass": 127,
         "fail": 0,
         "skip": 0
       },
@@ -6594,122 +6602,73 @@
         "build": 0,
         "post-type": 0
       },
-      "browser": {
-        "stage": "S166",
-        "browser": "IAB3",
-        "tab": 7,
-        "syntheticPort": 3212,
-        "login": 1,
-        "signup": 0,
-        "accountScreen": true,
-        "connectionScreen": true,
-        "supportRows": 5,
-        "twoScreensTextExact": true,
-        "unassignedSame": true,
-        "clientChanges": 2,
-        "reload": 1,
-        "reloadSame": true,
-        "logoutAccountScreen": true,
-        "PNG": 4,
-        "OAuthConnect": 0,
-        "bindingMutation": 0,
-        "snapshotPreview": 0,
-        "snapshotAccept": 0,
-        "manualJSONSave": 0,
-        "AI": 0,
-        "FFmpeg": 0,
-        "providerCalls": 0,
-        "viewport390": false,
-        "forcedBrowserRace": false,
-        "otherActorCookie": false,
-        "fullNetworkTotalVerified": false,
-        "ownTabClosed": true,
-        "ownServerStopped": true,
-        "console": {
-          "account-console.json": [],
-          "final-console.json": [],
-          "logout-console.json": []
-        }
-      },
       "preservation": {
-        "originalTablesExact": 26,
-        "originalSchemaExact": 66,
-        "originalWrites": 0,
-        "originalRestores": 0,
-        "syntheticSourceExact": true,
-        "syntheticSeedTables": 54,
-        "syntheticFinalTables": 57,
-        "syntheticSchemaBefore": 137,
-        "syntheticSchemaAfter": 145,
-        "existingSchemaExact": 137,
-        "existingChangedTables": [
-          "cora_schema_steps"
+        "originalTables": 26,
+        "originalSchema": 66,
+        "originalBeforeAfterExact": true,
+        "originalWritesOrRestore": 0,
+        "existingAppFiles": 888,
+        "existingAppUnchanged": 887,
+        "changedProduct": [
+          "lib/cora/instagram-snapshot.ts"
         ],
-        "existingOtherTablesExact": 53,
-        "newExistingLazyTablesEmpty": [
-          "client_instagram_bindings",
-          "ig_accounts",
-          "ig_oauth_states"
+        "newTests": [
+          "tests/cora-instagram-snapshot-preflight.test.ts"
         ],
-        "finalSessions": 0,
-        "newFixture": 0,
-        "newDDLSource": 0,
-        "existingAppFilesPreserved": 885,
-        "existingUIFilesChanged": 2,
-        "newSharedUIFile": 1,
-        "appDevPrivateExact": 888,
-        "operatingGitBaselineExact": 887,
+        "devPrivateFiles": 889,
+        "selectedRootExact": 2,
         "oldTestsChanged": 0,
-        "DGitBlobExact": 28,
-        "originalLedgerFilesExact": 4,
-        "wholeRootPhysicalVerified": false,
-        "fullGitStatusVerified": false,
         "operatingStage": "S164",
-        "newZIP": 0,
-        "deployment": 0,
-        "port3212ListenerAfterStop": false,
-        "gitDevPrivateExact": 888
+        "operatingFilesPreserved": 887,
+        "operatingZipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "DOriginalArtifacts": 28,
+        "originalLedgerFiles": 4,
+        "originalChecksStatusesCriteriaChanged": 0,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "browser": 0,
+        "HTTP": 0,
+        "providerAI": 0,
+        "realOAuth": 0,
+        "FFmpeg": 0,
+        "newDeployment": 0,
+        "newZIP": 0
       },
       "errors": {
-        "beforeProductTests": [
-          {
-            "operation": "read",
-            "path": "S164/run-suite.py",
-            "error": "does not exist; actual suite.py located; no test started"
-          },
-          {
-            "operation": "web open",
-            "path": "developers.facebook.com Instagram Login documentation",
-            "error": "429; primary Meta-maintained Postman indexed documentation read separately"
-          }
+        "missingReads": [
+          "tests/cora-account-diagnosis.test.ts",
+          "Cora/docs/Cora_사용과개발_최신/README.md",
+          "Cora/docs/Cora_사용과개발_최신/03_현재_구현과_남은일.md"
         ],
-        "browserToolOnly": [
-          {
-            "operation": "optional viewport capability lookup",
-            "error": "browser binding variable undefined; no viewport change, no screenshot or product action attempted by failed expression",
-            "productFailure": false
-          }
-        ],
-        "postProductTests": [
-          {
-            "operation": "read",
-            "path": "preservation.py",
-            "error": "nonexistent proposed script name; preservation-proof.json already exists and was read; no product action"
-          }
-        ]
+        "impact": "Read-only inspection errors before product tests; actual paths found with rg or prior script; no writes/tests triggered.",
+        "publicationWhitespace": {
+          "gitDiffCheckExit": 2,
+          "file": "tests/cora-instagram-snapshot-preflight.test.ts",
+          "reason": "New blank line at EOF",
+          "correction": "Removed one trailing blank line only; all tests/assertions preserved",
+          "productTestFailure": false
+        },
+        "documentationScript": {
+          "error": "Non-UTF-8 code starting with 0xec, line74; no encoding declared",
+          "bytesVerifiedUTF8": true,
+          "executionStarted": false,
+          "correction": "Explicit UTF-8 coding header added",
+          "productTestsAffected": false
+        }
       },
       "audit": {
         "originalRows": 270,
-        "reviewedPartial": 4,
+        "reviewedPartial": 11,
         "completed": 0,
-        "remainingNotReviewed": 266,
+        "remainingNotReviewed": 259,
         "newReviewedIds": [
-          "RF009",
-          "APP-034"
-        ],
-        "previousReviewedIds": [
-          "RF029",
-          "RF036"
+          "RF010",
+          "RF011",
+          "RF012",
+          "RF013",
+          "RF014",
+          "RF015",
+          "RF016"
         ],
         "originalCriteriaChecksStatusesPreserved": true,
         "full270Complete": false,
@@ -6727,10 +6686,15 @@
         "newZIP": 0
       },
       "boundaries": {
+        "UIChanged": false,
+        "browserThisStage": 0,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "realOAuth": 0,
+        "realProviderAI": 0,
+        "FFmpeg": 0,
         "MVPComplete": false,
         "all119Complete": false,
-        "realOAuthRitaBilling": false,
-        "realMediaQuality": false,
         "newClaudeTask": 0,
         "freshZIPInstall": false,
         "studentMac": false,
@@ -6739,7 +6703,7 @@
         "fullGroupRepeated": false,
         "automation": "ACTIVE"
       },
-      "next": "Continue remaining266 Team72 row audits; no reimplementation of S166; integrate new UI into operating/ZIP at next connected boundary."
+      "next": "Continue remaining259 Team72 row audits; S166 UI and S167 server patch await next connected operating/ZIP integration."
     }
   },
   "verification": {
@@ -7021,20 +6985,20 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T05:13:54.883356+09:00",
+  "checkpointRecordedAt": "2026-10-14T05:34:10.322860+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s166-account-support-scope-2026-10-14",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s167-snapshot-preflight-2026-10-14",
     "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S166",
+    "stage": "S167",
     "localCopies": 15,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s166-account-support-scope-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s167-snapshot-preflight-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+  "checkpointReport": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
   "integratedPreviousStages": [
     "S112",
     "S113",
@@ -16000,5 +15964,196 @@
     },
     "checkpointReport": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
     "checkpointRecordedAt": "2026-10-14T04:55:20.923631+09:00"
+  },
+  "previousS166DevelopmentCheckpoint": {
+    "stage": "S166",
+    "recordedAt": "2026-10-14T05:13:54.883356+09:00",
+    "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
+    "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+    "verification": {
+      "stage": "S166",
+      "recordedAt": "2026-10-14T05:13:54.883356+09:00",
+      "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
+      "sourceHEAD": "5d0d1bc5a9fd133b90019559b842546a6ab7dfd3",
+      "changeKind": "account-support-guidance-gap",
+      "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+      "productFiles": 3,
+      "newTests": 0,
+      "oldTestsChanged": 0,
+      "related": {
+        "files": 6,
+        "tests": 39,
+        "pass": 39,
+        "fail": 0,
+        "skip": 0
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "browser": {
+        "stage": "S166",
+        "browser": "IAB3",
+        "tab": 7,
+        "syntheticPort": 3212,
+        "login": 1,
+        "signup": 0,
+        "accountScreen": true,
+        "connectionScreen": true,
+        "supportRows": 5,
+        "twoScreensTextExact": true,
+        "unassignedSame": true,
+        "clientChanges": 2,
+        "reload": 1,
+        "reloadSame": true,
+        "logoutAccountScreen": true,
+        "PNG": 4,
+        "OAuthConnect": 0,
+        "bindingMutation": 0,
+        "snapshotPreview": 0,
+        "snapshotAccept": 0,
+        "manualJSONSave": 0,
+        "AI": 0,
+        "FFmpeg": 0,
+        "providerCalls": 0,
+        "viewport390": false,
+        "forcedBrowserRace": false,
+        "otherActorCookie": false,
+        "fullNetworkTotalVerified": false,
+        "ownTabClosed": true,
+        "ownServerStopped": true,
+        "console": {
+          "account-console.json": [],
+          "final-console.json": [],
+          "logout-console.json": []
+        }
+      },
+      "preservation": {
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "syntheticSourceExact": true,
+        "syntheticSeedTables": 54,
+        "syntheticFinalTables": 57,
+        "syntheticSchemaBefore": 137,
+        "syntheticSchemaAfter": 145,
+        "existingSchemaExact": 137,
+        "existingChangedTables": [
+          "cora_schema_steps"
+        ],
+        "existingOtherTablesExact": 53,
+        "newExistingLazyTablesEmpty": [
+          "client_instagram_bindings",
+          "ig_accounts",
+          "ig_oauth_states"
+        ],
+        "finalSessions": 0,
+        "newFixture": 0,
+        "newDDLSource": 0,
+        "existingAppFilesPreserved": 885,
+        "existingUIFilesChanged": 2,
+        "newSharedUIFile": 1,
+        "appDevPrivateExact": 888,
+        "operatingGitBaselineExact": 887,
+        "oldTestsChanged": 0,
+        "DGitBlobExact": 28,
+        "originalLedgerFilesExact": 4,
+        "wholeRootPhysicalVerified": false,
+        "fullGitStatusVerified": false,
+        "operatingStage": "S164",
+        "newZIP": 0,
+        "deployment": 0,
+        "port3212ListenerAfterStop": false,
+        "gitDevPrivateExact": 888
+      },
+      "errors": {
+        "beforeProductTests": [
+          {
+            "operation": "read",
+            "path": "S164/run-suite.py",
+            "error": "does not exist; actual suite.py located; no test started"
+          },
+          {
+            "operation": "web open",
+            "path": "developers.facebook.com Instagram Login documentation",
+            "error": "429; primary Meta-maintained Postman indexed documentation read separately"
+          }
+        ],
+        "browserToolOnly": [
+          {
+            "operation": "optional viewport capability lookup",
+            "error": "browser binding variable undefined; no viewport change, no screenshot or product action attempted by failed expression",
+            "productFailure": false
+          }
+        ],
+        "postProductTests": [
+          {
+            "operation": "read",
+            "path": "preservation.py",
+            "error": "nonexistent proposed script name; preservation-proof.json already exists and was read; no product action"
+          }
+        ]
+      },
+      "audit": {
+        "originalRows": 270,
+        "reviewedPartial": 4,
+        "completed": 0,
+        "remainingNotReviewed": 266,
+        "newReviewedIds": [
+          "RF009",
+          "APP-034"
+        ],
+        "previousReviewedIds": [
+          "RF029",
+          "RF036"
+        ],
+        "originalCriteriaChecksStatusesPreserved": true,
+        "full270Complete": false,
+        "priorClaudeDFinalVerdictsAdopted": false
+      },
+      "operating": {
+        "stage": "S164",
+        "product": "190e6c2",
+        "session": 78809,
+        "pid": 84649,
+        "appFiles": 887,
+        "ZIPEntries": 898,
+        "zipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "boundaries": {
+        "MVPComplete": false,
+        "all119Complete": false,
+        "realOAuthRitaBilling": false,
+        "realMediaQuality": false,
+        "newClaudeTask": 0,
+        "freshZIPInstall": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "operatingEqualsLatestDevelopment": false,
+        "fullGroupRepeated": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Continue remaining266 Team72 row audits; no reimplementation of S166; integrate new UI into operating/ZIP at next connected boundary."
+    }
+  },
+  "previousS166CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "directory": "outputs/00_Cora_팀공유/개발검수증거/s166-account-support-scope-2026-10-14",
+      "proof": "drive-evidence-proof.json",
+      "cloudRecipientVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S166",
+      "localCopies": 15,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s166-account-support-scope-2026-10-14/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+    "checkpointRecordedAt": "2026-10-14T05:13:54.883356+09:00"
   }
 }
