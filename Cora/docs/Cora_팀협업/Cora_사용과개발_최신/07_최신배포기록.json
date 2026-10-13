@@ -6555,150 +6555,77 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S139",
-    "recordedAt": "2026-10-13T18:57:56.912719+09:00",
-    "codeCommit": "4704dbea2083994d77bd3136de5ed2c60daf4fdd",
-    "report": "178_숏츠사람평가화면_S139_명시저장·점수설명·입력보호_개발체크포인트_2026-10-13.md",
+    "stage": "S140",
+    "recordedAt": "2026-10-13T19:20:54.380709+09:00",
+    "codeCommit": "c5ceb7f1feca1cb48860b170ae514c48588aa168",
+    "commitKind": "tests only",
+    "report": "179_제작기획변경_S140_새인계·장면초안·역사보존_독립회귀_2026-10-13.md",
     "verification": {
-      "stage": "S139",
-      "codeCommit": "4704dbea2083994d77bd3136de5ed2c60daf4fdd",
-      "baseline": "137385b/S138",
-      "newTests": 11,
-      "related": {
-        "files": 6,
-        "total": 52,
-        "pass": 52,
-        "fail": 0
-      },
-      "initial": {
-        "newTests": 10,
-        "newPass": 10,
-        "related": 51,
-        "type": 0,
-        "build": 0,
-        "postType": 0
-      },
-      "finalSequence": {
+      "scope": "RF021 independent edited-plan to frozen-packet and explicit scene submission regression; no product implementation change",
+      "newTests": 3,
+      "relatedTests": 71,
+      "relatedPass": 71,
+      "relatedFiles": [
+        "tests/cora-production-plan-revision.test.ts",
+        "tests/cora-production-requests.test.ts",
+        "tests/cora-production-claims.test.ts",
+        "tests/cora-production-results.test.ts",
+        "tests/cora-production-scenes.test.ts",
+        "tests/cora-campaign.test.ts"
+      ],
+      "relatedActualFiles": 6,
+      "sequence": {
         "related": 0,
-        "type": 0,
-        "build": 0,
-        "postType": 0
+        "type": 0
       },
+      "buildRerun": false,
+      "buildReason": "Tests-only change; prior S139 focused build retained as prior evidence",
+      "fullSuiteRerun": false,
+      "goldenRerun": false,
       "oldTestsChanged": 0,
-      "beforeProductFailureCountClaim": false,
-      "UIChanged": true,
+      "productSourceChanged": 0,
+      "UIChanged": 0,
+      "APIChanged": 0,
       "newDDLSource": 0,
-      "backendAPIChanged": false,
-      "reviewUIConnected": true,
-      "mode": "original saved candidate only",
-      "requests": {
-        "explicitReadGETs": 3,
-        "explicitSaveGETs": 5,
-        "explicitSavePOSTs": 1,
-        "browserRawBytesVerified": false,
-        "retry": false,
-        "generation": false,
-        "lateFetchJSONGuarded": true,
-        "failureSessionRechecked": true
-      },
-      "browser": {
-        "tabs": [
-          80,
-          81
-        ],
-        "login": 2,
-        "logout": 2,
-        "closed": true,
-        "savedPlanReads": 4,
-        "assessmentReads": 5,
-        "explicitSave": 2,
-        "versions": [
-          1,
-          2
-        ],
-        "reload": 2,
-        "candidateEdits": 2,
-        "candidateManualReturns": 2,
-        "blockedNavigation": 3,
-        "blockedLogout": 1,
-        "manualUnsavedDiscard": 1,
-        "PNG": 5,
-        "console": 0,
-        "originalSourceMediaReal": false,
-        "readButtonHeight": 44,
-        "AI": 0,
-        "render": 0,
-        "upload": 0,
-        "forcedRaceVerified": false,
-        "differentActorCookieVerified": false
-      },
-      "fixture": {
-        "sourceMetadataSRT": 1,
-        "storedPlan": 1,
-        "accounts": 0,
-        "ruleGeneration": 0,
-        "realMediaFiles": 0,
-        "sourceSyntheticBackup": "S137"
-      },
-      "synthetic": {
-        "seedTables": 45,
-        "seedSchema": 112,
-        "fixtureTables": 50,
-        "fixtureSchema": 122,
-        "finalTables": 51,
-        "finalSchema": 125,
-        "UIAddedTable": "video_short_reviews",
-        "UIReviewRows": 2,
-        "existing50TablesExact": true,
-        "seed45TablesExact": true,
-        "finalSessionsExact": true,
-        "reviewV1FullRowExact": true
-      },
-      "UIInitialIssue": {
-        "staleGuardMessageAfterSave": true,
-        "correctedBeforeFinalBuild": true,
-        "cleanCandidateEditClosesPanel": true
-      },
-      "directHTTP": 0,
+      "operatingDDL": 0,
+      "networkHTTP": 0,
+      "directNextRequest": 0,
+      "browser": 0,
       "providerAI": 0,
-      "newUIFFmpeg": 0,
-      "relatedExistingFFmpegPositiveRender": 2,
-      "fullSuiteRepeated": false,
-      "goldenRepeated": false,
+      "FFmpeg": 0,
+      "externalCalls": 0,
+      "automaticAdapterImplemented": false,
+      "arbitraryScenePlanSemanticAlignmentCertified": false,
+      "fixtureCaller": "Explicit test caller reads packet outline and supplies scene text; not product automatic generation",
+      "historicalFullDraftReceiptPacketExact": true,
+      "replayAllSchemaRowsExact": true,
+      "staleRejectionBeforeResultDDL": true,
+      "initialHistory": "JS dir variable missing before test started; first 0/3 required readerQuestion fixture; second 0/3 blank optional keyword fixture; final 3/3; product untouched and old assertions not changed",
+      "environment": "CORA_DATA_DIR='/Users/boramlim/.local/state/cora/private-checks/s140-production-plan-revision-regression-2026-10-13/test-data' CORA_PRODUCT_MODE=focused CORA_GATEWAY=offline CORA_GATEWAY_OFFLINE=1 CORA_SCHEDULER=0 CORA_SCHEDULER_AI=0 PATH=/Users/boramlim/.nvm/versions/node/v22.22.0/bin:$PATH",
+      "originalBeforeAfterTables": 26,
+      "originalSchema": 66,
+      "runtimeGitFiles": 838,
+      "preservedExistingRuntimeGitFiles": 837,
+      "DGitBlobFilesExact": 28,
+      "wholeRootPhysicalBytesVerified": false,
+      "rootReadBoundary": "lib/cora/production-document.ts inherited from S139; no write/restore",
       "operatingApplied": false,
-      "ZIPRegenerated": false,
       "operatingStage": "S111",
-      "isolatedBrowserMode": "labs explicit synthetic only",
-      "operatingLabsActivated": false,
-      "RF040FullyComplete": false,
-      "scoreValidityVerified": false,
-      "realVideoKoreanQualityVerified": false,
-      "originalCriteriaStatusPreserved": true,
+      "ZIPRegenerated": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "automationStatus": "ACTIVE",
-      "historyCorrection": {
-        "S138NestedVerificationBaselineRecorded": "0b88aab/S138",
-        "S138ActualBaseline": "0b88aab/S137",
-        "productParentVerified": true,
-        "oldCheckpointBytesPreserved": true
-      },
-      "recordedAt": "2026-10-13T18:57:56.912719+09:00",
+      "status": "ACTIVE",
+      "recordedAt": "2026-10-13T19:20:54.380709+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S138BeforeAfterExact": true,
-        "runtimeFiles": 837,
-        "GitHEADRuntimePreservedExistingFilesExact": 832,
-        "plannedChangedRootFilesExact": 5,
-        "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/shorts.tsx",
-          "Cora/apps/trend-hub/components/cora/studio.tsx"
-        ],
+        "S139BeforeAfterExact": true,
+        "runtimeFiles": 838,
+        "GitHEADRuntimePreservedExistingFilesExact": 837,
+        "newRootTestFileExact": 1,
+        "changedExisting": [],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/shorts-human-review-request.ts",
-          "Cora/apps/trend-hub/components/cora/shorts-human-review.tsx",
-          "Cora/apps/trend-hub/tests/cora-shorts-human-review-request.test.ts"
+          "Cora/apps/trend-hub/tests/cora-production-plan-revision.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -7005,22 +6932,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T18:57:56.912719+09:00",
+  "checkpointRecordedAt": "2026-10-13T19:20:54.380709+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S139",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s139-shorts-human-review-screen-2026-10-13/drive-evidence-proof.json",
+    "stage": "S140",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s140-production-plan-revision-regression-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S139",
+    "stage": "S140",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s139-shorts-human-review-screen-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s140-production-plan-revision-regression-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "178_숏츠사람평가화면_S139_명시저장·점수설명·입력보호_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "179_제작기획변경_S140_새인계·장면초안·역사보존_독립회귀_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -10549,5 +10476,178 @@
     },
     "checkpointReport": "177_숏츠사람평가_S138_저장구간·원본현재성·버전보존_개발체크포인트_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T18:26:57.311266+09:00"
+  },
+  "previousS139DevelopmentCheckpoint": {
+    "stage": "S139",
+    "recordedAt": "2026-10-13T18:57:56.912719+09:00",
+    "codeCommit": "4704dbea2083994d77bd3136de5ed2c60daf4fdd",
+    "report": "178_숏츠사람평가화면_S139_명시저장·점수설명·입력보호_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S139",
+      "codeCommit": "4704dbea2083994d77bd3136de5ed2c60daf4fdd",
+      "baseline": "137385b/S138",
+      "newTests": 11,
+      "related": {
+        "files": 6,
+        "total": 52,
+        "pass": 52,
+        "fail": 0
+      },
+      "initial": {
+        "newTests": 10,
+        "newPass": 10,
+        "related": 51,
+        "type": 0,
+        "build": 0,
+        "postType": 0
+      },
+      "finalSequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "postType": 0
+      },
+      "oldTestsChanged": 0,
+      "beforeProductFailureCountClaim": false,
+      "UIChanged": true,
+      "newDDLSource": 0,
+      "backendAPIChanged": false,
+      "reviewUIConnected": true,
+      "mode": "original saved candidate only",
+      "requests": {
+        "explicitReadGETs": 3,
+        "explicitSaveGETs": 5,
+        "explicitSavePOSTs": 1,
+        "browserRawBytesVerified": false,
+        "retry": false,
+        "generation": false,
+        "lateFetchJSONGuarded": true,
+        "failureSessionRechecked": true
+      },
+      "browser": {
+        "tabs": [
+          80,
+          81
+        ],
+        "login": 2,
+        "logout": 2,
+        "closed": true,
+        "savedPlanReads": 4,
+        "assessmentReads": 5,
+        "explicitSave": 2,
+        "versions": [
+          1,
+          2
+        ],
+        "reload": 2,
+        "candidateEdits": 2,
+        "candidateManualReturns": 2,
+        "blockedNavigation": 3,
+        "blockedLogout": 1,
+        "manualUnsavedDiscard": 1,
+        "PNG": 5,
+        "console": 0,
+        "originalSourceMediaReal": false,
+        "readButtonHeight": 44,
+        "AI": 0,
+        "render": 0,
+        "upload": 0,
+        "forcedRaceVerified": false,
+        "differentActorCookieVerified": false
+      },
+      "fixture": {
+        "sourceMetadataSRT": 1,
+        "storedPlan": 1,
+        "accounts": 0,
+        "ruleGeneration": 0,
+        "realMediaFiles": 0,
+        "sourceSyntheticBackup": "S137"
+      },
+      "synthetic": {
+        "seedTables": 45,
+        "seedSchema": 112,
+        "fixtureTables": 50,
+        "fixtureSchema": 122,
+        "finalTables": 51,
+        "finalSchema": 125,
+        "UIAddedTable": "video_short_reviews",
+        "UIReviewRows": 2,
+        "existing50TablesExact": true,
+        "seed45TablesExact": true,
+        "finalSessionsExact": true,
+        "reviewV1FullRowExact": true
+      },
+      "UIInitialIssue": {
+        "staleGuardMessageAfterSave": true,
+        "correctedBeforeFinalBuild": true,
+        "cleanCandidateEditClosesPanel": true
+      },
+      "directHTTP": 0,
+      "providerAI": 0,
+      "newUIFFmpeg": 0,
+      "relatedExistingFFmpegPositiveRender": 2,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "operatingStage": "S111",
+      "isolatedBrowserMode": "labs explicit synthetic only",
+      "operatingLabsActivated": false,
+      "RF040FullyComplete": false,
+      "scoreValidityVerified": false,
+      "realVideoKoreanQualityVerified": false,
+      "originalCriteriaStatusPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "automationStatus": "ACTIVE",
+      "historyCorrection": {
+        "S138NestedVerificationBaselineRecorded": "0b88aab/S138",
+        "S138ActualBaseline": "0b88aab/S137",
+        "productParentVerified": true,
+        "oldCheckpointBytesPreserved": true
+      },
+      "recordedAt": "2026-10-13T18:57:56.912719+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S138BeforeAfterExact": true,
+        "runtimeFiles": 837,
+        "GitHEADRuntimePreservedExistingFilesExact": 832,
+        "plannedChangedRootFilesExact": 5,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/shorts.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/shorts-human-review-request.ts",
+          "Cora/apps/trend-hub/components/cora/shorts-human-review.tsx",
+          "Cora/apps/trend-hub/tests/cora-shorts-human-review-request.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "existingServerRouteModelPromptRendererExporterReleaseDDLRuntimeGitExact": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      }
+    }
+  },
+  "previousS139CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S139",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s139-shorts-human-review-screen-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S139",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s139-shorts-human-review-screen-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "178_숏츠사람평가화면_S139_명시저장·점수설명·입력보호_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T18:57:56.912719+09:00"
   }
 }
