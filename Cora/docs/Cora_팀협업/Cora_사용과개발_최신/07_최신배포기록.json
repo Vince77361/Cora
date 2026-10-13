@@ -7008,16 +7008,16 @@
   },
   "checkpointRecordedAt": "2026-10-14T00:11:58.840651+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S154",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-evidence-proof.json",
+    "stage": "S155",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s155-knowledge-file-screen-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S154",
+    "stage": "S155",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s155-knowledge-file-screen-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
@@ -13348,6 +13348,21 @@
       "final270Complete": false,
       "MVPComplete": false,
       "status": "ACTIVE"
+    }
+  },
+  "previousS154CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S154",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S154",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
     }
   }
 }
