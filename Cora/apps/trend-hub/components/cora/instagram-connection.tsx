@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ClientAccountBinding} from '@/lib/cora/client-accounts';
 import {instagramReturnNotice} from '@/lib/cora/instagram-return';
+import {AccountSupport} from './account-support';
 import s from './workbench.module.css';
 type View={clientId:string;access:'owner'|'editor';binding:ClientAccountBinding|null;accounts:{igUserId:string;username:string;active:boolean;access:string;expiresAt:string;boundClientId:string|null}[]};
 type Setup={localConfigReady:boolean;checks:{id:string;label:string;ready:boolean;help:string}[]};
@@ -28,6 +29,7 @@ export function InstagramConnection({clientId='',focused=true}:{clientId?:string
   try{const next=await request('/api/cora/client-accounts',{action,clientId,igUserId:selected,expectedBinding:data.binding?{accountId:data.binding.accountId,version:data.binding.version}:null});if(scope.current!==current)return;setData(next);setSelected(next.binding?.igUserId??'');setNotice(action==='bind'?'선택한 계정을 이 고객사에 지정했습니다.':'고객사 연결 지정을 해제했습니다. Instagram 승인 연결은 유지됩니다.');}catch(e){if(scope.current===current)setError((e as Error).message);}finally{if(scope.current===current)setBusy(false);}
  }
  return <section className={s.panel}><h2>고객사 Instagram 연결</h2><p>소유자가 공식 승인으로 연결한 계정을 고객사에 직접 지정합니다. 계정 이름으로 자동 연결하지 않습니다. 연결 지정을 저장해도 실제 게시하거나 성과를 수집하지 않습니다.</p>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
+ <AccountSupport/>
  {focused&&!clientId&&<p>상단에서 고객사를 먼저 선택해 주세요.</p>}
  {data&&<>{data.binding?<p>지정 계정 @{data.binding.username} · {data.binding.active?'유효한 연결':'연결 만료'} · 연결 v{data.binding.version} · {data.binding.access==='read'?'읽기 권한 요청':data.binding.access==='manage'?'운영 권한 요청':'요청 범위 확인 필요'}</p>:<p>이 고객사에 지정한 계정이 없습니다.</p>}
  <p>표시한 권한은 승인 화면에서 요청한 범위입니다. Meta의 실제 권한 허용이나 게시 가능 여부는 별도 검증이 필요합니다.</p>
