@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   const current = () => { if (user(req)?.id !== u.id) throw new Error('UNAUTHORIZED'); };
   try {
     const b = await body(req); current();
-    if (b.action === 'file' && b.actorId !== undefined && b.actorId !== u.id) throw new Error('UNAUTHORIZED');
+    if (['file', 'note', 'link', 'delete'].includes(b.action) && b.actorId !== undefined && b.actorId !== u.id) throw new Error('UNAUTHORIZED');
     const s = store();
     // No await in this transaction. Initialize first-write tables inside it so a denied write rolls them back too.
     function mutate<T>(write: (k: Knowledge) => T): T {
