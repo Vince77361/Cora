@@ -6555,55 +6555,53 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S132",
-    "recordedAt": "2026-10-13T16:05:54.642213+09:00",
-    "codeCommit": "42ad366a90d78ce3b8c52a6ffaf524c042f179f2",
-    "report": "171_자료URL오류_S132_접근·연결·형식·원문보존_개발체크포인트_2026-10-13.md",
+    "stage": "S133",
+    "recordedAt": "2026-10-13T16:43:47.322647+09:00",
+    "codeCommit": "d51cac7b6e682bed03255d685148428ffad63193",
+    "report": "172_문서자료추출_S133_DOCX·PPTX·선언순서·미리보기_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S132",
-      "codeCommit": "42ad366a90d78ce3b8c52a6ffaf524c042f179f2",
-      "baseline": "a803385/S131",
-      "newTests": 10,
+      "stage": "S133",
+      "codeCommit": "d51cac7b6e682bed03255d685148428ffad63193",
+      "baseline": "d46e1de/S132",
+      "newTests": 12,
       "before": {
-        "seamAddedBeforeErrorPatch": true,
-        "initial": {
-          "tests": 7,
-          "pass": 0,
-          "fail": 7,
-          "fixtureErrors": 2,
-          "realDNSLookups": 1,
-          "realDNSError": "ENOTFOUND example.test",
-          "HTTPSRequests": 0
-        },
-        "corrected": {
-          "tests": 7,
-          "pass": 1,
-          "fail": 6
-        },
-        "fixtureCorrection": "existing parser space and weekly source shape/transport injection; original assertions retained"
+        "tests": 5,
+        "pass": 1,
+        "fail": 4,
+        "scope": "existing source-preview rejects valid DOCX/PPTX"
+      },
+      "initialAfter": {
+        "tests": 5,
+        "pass": 1,
+        "fail": 4,
+        "reason": "text replacement missed exact else-if branch; parser remained disconnected"
+      },
+      "additionalBeforeFix": {
+        "tests": 10,
+        "pass": 8,
+        "fail": 2,
+        "productFailure": "unknown entity resolved through inherited Object prototype",
+        "fixtureFailure": "6000 source characters become 5999 after existing trim; corrected to 7999 source chars",
+        "oldTestsChanged": 0
+      },
+      "after": {
+        "firstFivePass": 5,
+        "afterTenPass": 10,
+        "finalTwelvePass": 12
       },
       "related": {
         "files": [
-          "tests/cora-source-errors.test.ts",
+          "tests/cora-office-source.test.ts",
           "tests/cora-strategy-source.test.ts",
-          "tests/cora-weekly.test.ts",
-          "tests/cora-saved-material-assets.test.ts",
           "tests/cora-strategy-recovery.test.ts",
-          "tests/cora-production-results.test.ts",
-          "tests/cora-production-scenes.test.ts"
+          "tests/cora-saved-material-assets.test.ts",
+          "tests/cora-saved-material-download.test.ts",
+          "tests/cora-production-document.test.ts"
         ],
-        "tests": 76,
-        "pass": 76,
+        "tests": 50,
+        "pass": 50,
         "fail": 0,
         "skip": 0
-      },
-      "initialSequence": {
-        "relatedExit": 0,
-        "typeExit": 2,
-        "diagnostics": 2,
-        "source": "mock lookup overload cast",
-        "buildRun": false,
-        "explicitSyntheticOfflineEnv": false
       },
       "finalSequence": {
         "explicitSyntheticOfflineEnv": true,
@@ -6612,16 +6610,40 @@
         "postTypeExit": 0
       },
       "scope": {
-        "fixedCauseGuidance": true,
-        "rawErrorSuppressed": true,
-        "strictMIMEAndUTF8": true,
-        "oldPublicIPv4ParserExact": true,
-        "pinnedPublicHTTPS": true,
+        "formats": [
+          "DOCX transitional main-body text",
+          "PPTX transitional declared-slide text"
+        ],
+        "zipMethods": [
+          "STORED",
+          "DEFLATE"
+        ],
+        "inputBytes": 2000000,
+        "partBytes": 4000000,
+        "totalInflatedBytes": 12000000,
+        "maxEntries": 512,
+        "maxSlides": 200,
+        "maxXMLDepth": 64,
+        "maxXMLNodes": 100000,
+        "maxExtractedChars": 1000000,
+        "previewChars": 6000,
+        "humanSaveRequired": true,
+        "provenance": [
+          "docx",
+          "pptx"
+        ],
+        "originalUploadStored": false,
+        "CRCAndMetadataChecked": true,
+        "noFilesystemExtraction": true,
+        "externalRelationshipFetch": 0,
+        "noDTD": true,
+        "noUnknownEntities": true,
+        "trackedChangesAndDynamicFieldsUnsupported": true,
+        "automaticRepair": 0,
         "automaticRetry": 0,
-        "automaticFallback": 0,
         "automaticFactSave": 0,
         "automaticGeneration": 0,
-        "originalSourceSavedExact": true
+        "wholeBundleFailOnBadSlide": true
       },
       "HTTP": 0,
       "directNextRequest": 0,
@@ -6630,9 +6652,11 @@
       "productRealLLM": 0,
       "FFmpeg": 0,
       "export": 0,
-      "realDNSException": 1,
-      "allExternalCallsZeroClaim": false,
+      "productExternalFetch": 0,
       "newDDLSource": 0,
+      "UIChanged": false,
+      "UIFileSelectionConnected": false,
+      "newOriginUILabellingConnected": false,
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
       "operatingApplied": false,
@@ -6643,22 +6667,24 @@
       "final270Complete": false,
       "MVPComplete": false,
       "automationStatus": "ACTIVE",
-      "recordedAt": "2026-10-13T16:05:54.642213+09:00",
+      "recordedAt": "2026-10-13T16:43:47.322647+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S131BeforeAfterExact": true,
-        "runtimeFilesExact": 821,
-        "existingUnchanged": 819,
+        "S132BeforeAfterExact": true,
+        "runtimeFilesExact": 823,
+        "existingUnchanged": 818,
         "changedExisting": [
-          "Cora/apps/trend-hub/lib/cora/source.ts"
+          "Cora/apps/trend-hub/lib/cora/saved-material-download.ts",
+          "Cora/apps/trend-hub/lib/cora/strategy-model.ts",
+          "Cora/apps/trend-hub/lib/cora/strategy-source.ts"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/tests/cora-source-errors.test.ts"
+          "Cora/apps/trend-hub/lib/cora/office-text.ts",
+          "Cora/apps/trend-hub/tests/cora-office-source.test.ts"
         ],
         "DExact": 28,
-        "publicIPv4HTMLParserExact": true,
-        "UIRouteSourceExact": true,
+        "UIRouteURLPDFExporterServicesExact": true,
         "originalWrites": 0,
         "originalRestores": 0
       }
@@ -6959,22 +6985,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T16:05:54.642213+09:00",
+  "checkpointRecordedAt": "2026-10-13T16:43:47.322647+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S132",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s132-source-url-errors-2026-10-13/drive-evidence-proof.json",
+    "stage": "S133",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s133-office-source-text-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S132",
+    "stage": "S133",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s132-source-url-errors-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s133-office-source-text-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "171_자료URL오류_S132_접근·연결·형식·원문보존_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "172_문서자료추출_S133_DOCX·PPTX·선언순서·미리보기_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -9674,5 +9700,132 @@
     },
     "checkpointReport": "170_광고주장근거_S131_금액·후기인용·역사보존_개발체크포인트_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T15:38:35.071623+09:00"
+  },
+  "previousS132DevelopmentCheckpoint": {
+    "stage": "S132",
+    "recordedAt": "2026-10-13T16:05:54.642213+09:00",
+    "codeCommit": "42ad366a90d78ce3b8c52a6ffaf524c042f179f2",
+    "report": "171_자료URL오류_S132_접근·연결·형식·원문보존_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S132",
+      "codeCommit": "42ad366a90d78ce3b8c52a6ffaf524c042f179f2",
+      "baseline": "a803385/S131",
+      "newTests": 10,
+      "before": {
+        "seamAddedBeforeErrorPatch": true,
+        "initial": {
+          "tests": 7,
+          "pass": 0,
+          "fail": 7,
+          "fixtureErrors": 2,
+          "realDNSLookups": 1,
+          "realDNSError": "ENOTFOUND example.test",
+          "HTTPSRequests": 0
+        },
+        "corrected": {
+          "tests": 7,
+          "pass": 1,
+          "fail": 6
+        },
+        "fixtureCorrection": "existing parser space and weekly source shape/transport injection; original assertions retained"
+      },
+      "related": {
+        "files": [
+          "tests/cora-source-errors.test.ts",
+          "tests/cora-strategy-source.test.ts",
+          "tests/cora-weekly.test.ts",
+          "tests/cora-saved-material-assets.test.ts",
+          "tests/cora-strategy-recovery.test.ts",
+          "tests/cora-production-results.test.ts",
+          "tests/cora-production-scenes.test.ts"
+        ],
+        "tests": 76,
+        "pass": 76,
+        "fail": 0,
+        "skip": 0
+      },
+      "initialSequence": {
+        "relatedExit": 0,
+        "typeExit": 2,
+        "diagnostics": 2,
+        "source": "mock lookup overload cast",
+        "buildRun": false,
+        "explicitSyntheticOfflineEnv": false
+      },
+      "finalSequence": {
+        "explicitSyntheticOfflineEnv": true,
+        "typeExit": 0,
+        "buildExit": 0,
+        "postTypeExit": 0
+      },
+      "scope": {
+        "fixedCauseGuidance": true,
+        "rawErrorSuppressed": true,
+        "strictMIMEAndUTF8": true,
+        "oldPublicIPv4ParserExact": true,
+        "pinnedPublicHTTPS": true,
+        "automaticRetry": 0,
+        "automaticFallback": 0,
+        "automaticFactSave": 0,
+        "automaticGeneration": 0,
+        "originalSourceSavedExact": true
+      },
+      "HTTP": 0,
+      "directNextRequest": 0,
+      "browser": 0,
+      "providerAI": 0,
+      "productRealLLM": 0,
+      "FFmpeg": 0,
+      "export": 0,
+      "realDNSException": 1,
+      "allExternalCallsZeroClaim": false,
+      "newDDLSource": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "operatingStage": "S111",
+      "RF017FullyComplete": false,
+      "originalCriteriaStatusPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "automationStatus": "ACTIVE",
+      "recordedAt": "2026-10-13T16:05:54.642213+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S131BeforeAfterExact": true,
+        "runtimeFilesExact": 821,
+        "existingUnchanged": 819,
+        "changedExisting": [
+          "Cora/apps/trend-hub/lib/cora/source.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/tests/cora-source-errors.test.ts"
+        ],
+        "DExact": 28,
+        "publicIPv4HTMLParserExact": true,
+        "UIRouteSourceExact": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      }
+    }
+  },
+  "previousS132CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S132",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s132-source-url-errors-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S132",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s132-source-url-errors-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "171_자료URL오류_S132_접근·연결·형식·원문보존_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T16:05:54.642213+09:00"
   }
 }
