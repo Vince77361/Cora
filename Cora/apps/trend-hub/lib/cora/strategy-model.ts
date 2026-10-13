@@ -98,6 +98,25 @@ export function validateProposal(v:unknown,knowledge:Knowledge[]):Proposal {
  return {summary:text(v.summary,2000,true),series,questions:v.questions.map(q=>text(q,500,true))};
 }
 
+/** Only new AI proposals without primary-account post observations. Human goals/history stay untouched. */
+export function validateStartupProposal(proposal:Proposal,draft:StrategyDraft):Proposal {
+ // The proposal prompt receives only the primary account's aggregate diagnosis, not peer history.
+ if(draft.snapshots[0]?.posts.length)return proposal;
+ const quantity=String.raw`\d[\d,]*(?:\.\d+)?\s*(?:(?:천만|백만|억|만|천)\s*)?`;
+ const metric=String.raw`(?:조회수|도달|팔로워|구독자|저장\s*수|댓글\s*수|참여율)`;
+ const gap=String.raw`[^.\r\n!?]{0,24}`;
+ const patterns=[
+  /(?:반드시|무조건)\s*(?:성공|바이럴)(?:합니다|됩니다|할\s*것|한다|된다|$)|(?:성공|바이럴)(?:을|를)?\s*보장(?:합니다|됩니다|함|$)/,
+  new RegExp(String.raw`(?:성공|바이럴)\s*(?:확률|가능성|률|율)${gap}${quantity}\s*%`,'i'),
+  new RegExp(String.raw`(?:계정|플랫폼)\s*(?:순위|랭킹)${gap}${quantity}\s*(?:위|등)`,'i'),
+  new RegExp(String.raw`(?:예상|예측|보장)${gap}${metric}${gap}${quantity}\s*(?:회|명|개|건|%|배)`,'i'),
+  new RegExp(String.raw`${metric}${gap}${quantity}\s*(?:회|명|개|건|%|배)${gap}(?:예상|예측|보장)`,'i'),
+ ];
+ const content=[proposal.summary,...proposal.series.flatMap(p=>[p.title,p.format,p.reason,p.observe])];
+ if(content.some(value=>patterns.some(pattern=>pattern.test(value))))throw new Error('게시물 관측 없이 성공 확률·계정 순위·수치 성과 예측을 제시할 수 없습니다. 첫 묶음 가설과 관찰할 지표로 작성해 주세요.');
+ return proposal;
+}
+
 export const snapshotSourceLabel=(s:Pick<AccountSnapshot,'source'>)=>s.source==='official_api'?'공식 Instagram API 수집 기록':s.source==='owner_export'?'사용자가 소유자 내보내기로 등록한 자료':'사용자가 공개 관찰로 등록한 자료';
 export const snapshotAccountTypeLabel=(type:AccountSnapshot['accountType'])=>({business:'비즈니스',creator:'크리에이터',personal:'개인',professional:'프로페셔널 · 세부 유형 미확인'}[type]);
 export function protectOfficialSnapshots(before:StrategyDraft,after:StrategyDraft){for(const s of after.snapshots.filter(s=>s.source==='official_api'))if(!before.snapshots.some(p=>p.source==='official_api'&&JSON.stringify(p)===JSON.stringify(s)))throw new Error('공식 수집 자료는 연결 계정 가져오기에서 등록합니다. 수치를 바꾼 사본은 별도 출처로 등록해 주세요.');}
