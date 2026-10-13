@@ -1,3 +1,11 @@
+## S168 새 기획의 추천 이유·기획초안판단5행 대조 · 2026-10-14
+
+제품5078424d · RF020 원래 기준과 현재 코드를 대조하여 새 AI 기획의 추천 근거 angle이 빈 문자열·공백이어도 저장되는 누락을 재현했다. 새5시험 중2통과/3실패(카드1/영상1/둘째 후보 누락1) 뒤 새 AI 응답 검증에 비어 있지 않은 이유를 요구한다. 실패한 묶음은 후보를 하나도 저장하지 않고 AI_OUTPUT_FORMAT/예약·보고 비용을 보존한다. 자동 수정·재요청0, 사람의 미완성 기획·옛 빈 이유와 이력은 기존 계약 그대로다. 이유의 존재 확인이며 의미 적합·사실성 검증은 아니다.
+
+제품 campaign-model1/새시험1, UI/APIroute/서비스/prompt/renderer/exporter/DDL/기존시험 보존. 새5/5·관련163/163 실제19파일, canonical focused/offline/scheduler0/AI0 순차 related/type/build/후type0. 새시험 mock 생성4회씩(수정 전/새최종/관련 내 새시험 각각)이며 실제 AI0·HTTP/NextRequest/브라우저/FFmpeg0. 원본26/schema66 exact·쓰기복원0·기존앱888보존/새개발890 Git/dev/private exact·ROOT선택2·운영887/ZIP·D28Gitblob·원래기준4 보존. 전체ROOTphysical/fullgitstatus 경계 유지.
+
+RF020–RF024 원래 기준·코드·합성 동작을 각각 대조해 부분검토5행을 추가했다. 누적 부분16/완료0/대조전254, 원래270행 rawrow·체크·상태·기준 변경0/Claude D 최종판정 인수0. RF017–019 일부 읽기는 행 검수 집계0. 실제 추천/제작 품질·청구·새 브라우저 전흐름은 남는다. 운영 S164/session78809/PID84649 ZIP898/app887 유지·S166 UI와S167/S168 서버는 다음 연결 통합 대상·새배포ZIP0. 팀207·개인s168 checkpoint/row-audit/row-review-notes/final-source/preservation 우선·새Claude지시/CLI0·ACTIVE.
+
 ## S167 계정 수집 전 현재성·진단7행 대조 · 2026-10-14
 
 제품e70f66dc · 토큰 갱신 await 중 고객사 연결 지정 해제/동일 계정 재지정/운영 입력 변경 후에도 프로필·게시물 조회2회가 시작되는 누락3개를 수정 전 합성5시험 중2통과/3실패로 재현했다. 기존 코드는 조회 뒤 결과를 거부했으나 불필요한 새 조회를 먼저 시작했다. 갱신 직후 소유권·입력 version·binding ID/version·활성 상태·Instagram ID를 다시 대조해 새 수집 시작 전 차단한다. 이미 완료한 토큰 갱신이나 진행 중인 공급사 요청을 되돌리는 보장은 아니다.

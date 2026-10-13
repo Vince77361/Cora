@@ -1,6 +1,6 @@
 {
-  "stage": "S167",
-  "recordedAt": "2026-10-14T05:34:10.322860+09:00",
+  "stage": "S168",
+  "recordedAt": "2026-10-14T05:48:59.685511+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
   "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
@@ -47,7 +47,7 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 UI and S167 snapshot preflight verified in development; eleven partial rows and remaining259; final MVP incomplete",
+  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 UI and S167/S168 server validation verified in development; sixteen partial rows and remaining254; final MVP incomplete",
   "driveByteComparison": {
     "localFilesCompared": 15,
     "byteComparison": "see S164 drive-document-proof.json",
@@ -6567,17 +6567,17 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S167",
-    "recordedAt": "2026-10-14T05:34:10.322860+09:00",
-    "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
-    "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+    "stage": "S168",
+    "recordedAt": "2026-10-14T05:48:59.685511+09:00",
+    "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
+    "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
     "verification": {
-      "stage": "S167",
-      "recordedAt": "2026-10-14T05:34:10.322860+09:00",
-      "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
-      "sourceHEAD": "20bcf652c7baf4a47bd50985fde2609fcf34ad1a",
-      "changeKind": "snapshot-preflight-after-token-refresh",
-      "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+      "stage": "S168",
+      "recordedAt": "2026-10-14T05:48:59.685511+09:00",
+      "codeCommit": "5078424dad10b68996f584645848e9aff551e79d",
+      "sourceHEAD": "96372aa0a7e1c27e4bd3e7d7bb410e25f91ee409",
+      "changeKind": "new-AI-campaign-reason-required",
+      "report": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
       "productFiles": 1,
       "newTestFiles": 1,
       "newTests": 5,
@@ -6586,13 +6586,13 @@
         "tests": 5,
         "pass": 2,
         "fail": 3,
-        "snapshotRequestsInEachStaleCase": 2,
+        "failure": "Missing expected rejection of blank or whitespace recommendation reason",
         "realProviderCalls": 0
       },
       "related": {
-        "files": 18,
-        "tests": 127,
-        "pass": 127,
+        "files": 19,
+        "tests": 163,
+        "pass": 163,
         "fail": 0,
         "skip": 0
       },
@@ -6607,15 +6607,15 @@
         "originalSchema": 66,
         "originalBeforeAfterExact": true,
         "originalWritesOrRestore": 0,
-        "existingAppFiles": 888,
-        "existingAppUnchanged": 887,
+        "existingAppFiles": 889,
+        "existingAppUnchanged": 888,
         "changedProduct": [
-          "lib/cora/instagram-snapshot.ts"
+          "lib/cora/campaign-model.ts"
         ],
         "newTests": [
-          "tests/cora-instagram-snapshot-preflight.test.ts"
+          "tests/cora-campaign-reason.test.ts"
         ],
-        "devPrivateFiles": 889,
+        "devPrivateFiles": 890,
         "selectedRootExact": 2,
         "oldTestsChanged": 0,
         "operatingStage": "S164",
@@ -6634,41 +6634,17 @@
         "newDeployment": 0,
         "newZIP": 0
       },
-      "errors": {
-        "missingReads": [
-          "tests/cora-account-diagnosis.test.ts",
-          "Cora/docs/Cora_사용과개발_최신/README.md",
-          "Cora/docs/Cora_사용과개발_최신/03_현재_구현과_남은일.md"
-        ],
-        "impact": "Read-only inspection errors before product tests; actual paths found with rg or prior script; no writes/tests triggered.",
-        "publicationWhitespace": {
-          "gitDiffCheckExit": 2,
-          "file": "tests/cora-instagram-snapshot-preflight.test.ts",
-          "reason": "New blank line at EOF",
-          "correction": "Removed one trailing blank line only; all tests/assertions preserved",
-          "productTestFailure": false
-        },
-        "documentationScript": {
-          "error": "Non-UTF-8 code starting with 0xec, line74; no encoding declared",
-          "bytesVerifiedUTF8": true,
-          "executionStarted": false,
-          "correction": "Explicit UTF-8 coding header added",
-          "productTestsAffected": false
-        }
-      },
       "audit": {
         "originalRows": 270,
-        "reviewedPartial": 11,
+        "reviewedPartial": 16,
         "completed": 0,
-        "remainingNotReviewed": 259,
+        "remainingNotReviewed": 254,
         "newReviewedIds": [
-          "RF010",
-          "RF011",
-          "RF012",
-          "RF013",
-          "RF014",
-          "RF015",
-          "RF016"
+          "RF020",
+          "RF021",
+          "RF022",
+          "RF023",
+          "RF024"
         ],
         "originalCriteriaChecksStatusesPreserved": true,
         "full270Complete": false,
@@ -6703,7 +6679,7 @@
         "fullGroupRepeated": false,
         "automation": "ACTIVE"
       },
-      "next": "Continue remaining259 Team72 row audits; S166 UI and S167 server patch await next connected operating/ZIP integration."
+      "next": "Continue remaining254 Team72 row audits; S166 UI and S167/S168 server validation await next connected operating/ZIP integration."
     }
   },
   "verification": {
@@ -6985,20 +6961,20 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T05:34:10.322860+09:00",
+  "checkpointRecordedAt": "2026-10-14T05:48:59.685511+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s167-snapshot-preflight-2026-10-14",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s168-campaign-reason-2026-10-14",
     "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S167",
+    "stage": "S168",
     "localCopies": 15,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s167-snapshot-preflight-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s168-campaign-reason-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+  "checkpointReport": "207_기획추천이유_S168_빈근거차단·기획초안판단5행_개발검수_2026-10-14.md",
   "integratedPreviousStages": [
     "S112",
     "S113",
@@ -16155,5 +16131,160 @@
     },
     "checkpointReport": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
     "checkpointRecordedAt": "2026-10-14T05:13:54.883356+09:00"
+  },
+  "previousS167DevelopmentCheckpoint": {
+    "stage": "S167",
+    "recordedAt": "2026-10-14T05:34:10.322860+09:00",
+    "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
+    "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+    "verification": {
+      "stage": "S167",
+      "recordedAt": "2026-10-14T05:34:10.322860+09:00",
+      "codeCommit": "e70f66dca95eb6e3c64cdde30688bc7cac2788b4",
+      "sourceHEAD": "20bcf652c7baf4a47bd50985fde2609fcf34ad1a",
+      "changeKind": "snapshot-preflight-after-token-refresh",
+      "report": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+      "productFiles": 1,
+      "newTestFiles": 1,
+      "newTests": 5,
+      "oldTestsChanged": 0,
+      "before": {
+        "tests": 5,
+        "pass": 2,
+        "fail": 3,
+        "snapshotRequestsInEachStaleCase": 2,
+        "realProviderCalls": 0
+      },
+      "related": {
+        "files": 18,
+        "tests": 127,
+        "pass": 127,
+        "fail": 0,
+        "skip": 0
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "originalBeforeAfterExact": true,
+        "originalWritesOrRestore": 0,
+        "existingAppFiles": 888,
+        "existingAppUnchanged": 887,
+        "changedProduct": [
+          "lib/cora/instagram-snapshot.ts"
+        ],
+        "newTests": [
+          "tests/cora-instagram-snapshot-preflight.test.ts"
+        ],
+        "devPrivateFiles": 889,
+        "selectedRootExact": 2,
+        "oldTestsChanged": 0,
+        "operatingStage": "S164",
+        "operatingFilesPreserved": 887,
+        "operatingZipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "DOriginalArtifacts": 28,
+        "originalLedgerFiles": 4,
+        "originalChecksStatusesCriteriaChanged": 0,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "browser": 0,
+        "HTTP": 0,
+        "providerAI": 0,
+        "realOAuth": 0,
+        "FFmpeg": 0,
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "errors": {
+        "missingReads": [
+          "tests/cora-account-diagnosis.test.ts",
+          "Cora/docs/Cora_사용과개발_최신/README.md",
+          "Cora/docs/Cora_사용과개발_최신/03_현재_구현과_남은일.md"
+        ],
+        "impact": "Read-only inspection errors before product tests; actual paths found with rg or prior script; no writes/tests triggered.",
+        "publicationWhitespace": {
+          "gitDiffCheckExit": 2,
+          "file": "tests/cora-instagram-snapshot-preflight.test.ts",
+          "reason": "New blank line at EOF",
+          "correction": "Removed one trailing blank line only; all tests/assertions preserved",
+          "productTestFailure": false
+        },
+        "documentationScript": {
+          "error": "Non-UTF-8 code starting with 0xec, line74; no encoding declared",
+          "bytesVerifiedUTF8": true,
+          "executionStarted": false,
+          "correction": "Explicit UTF-8 coding header added",
+          "productTestsAffected": false
+        }
+      },
+      "audit": {
+        "originalRows": 270,
+        "reviewedPartial": 11,
+        "completed": 0,
+        "remainingNotReviewed": 259,
+        "newReviewedIds": [
+          "RF010",
+          "RF011",
+          "RF012",
+          "RF013",
+          "RF014",
+          "RF015",
+          "RF016"
+        ],
+        "originalCriteriaChecksStatusesPreserved": true,
+        "full270Complete": false,
+        "priorClaudeDFinalVerdictsAdopted": false
+      },
+      "operating": {
+        "stage": "S164",
+        "product": "190e6c2",
+        "session": 78809,
+        "pid": 84649,
+        "appFiles": 887,
+        "ZIPEntries": 898,
+        "zipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "boundaries": {
+        "UIChanged": false,
+        "browserThisStage": 0,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "realOAuth": 0,
+        "realProviderAI": 0,
+        "FFmpeg": 0,
+        "MVPComplete": false,
+        "all119Complete": false,
+        "newClaudeTask": 0,
+        "freshZIPInstall": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "operatingEqualsLatestDevelopment": false,
+        "fullGroupRepeated": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Continue remaining259 Team72 row audits; S166 UI and S167 server patch await next connected operating/ZIP integration."
+    }
+  },
+  "previousS167CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "directory": "outputs/00_Cora_팀공유/개발검수증거/s167-snapshot-preflight-2026-10-14",
+      "proof": "drive-evidence-proof.json",
+      "cloudRecipientVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S167",
+      "localCopies": 15,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s167-snapshot-preflight-2026-10-14/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "206_계정수집현재성_S167_갱신후사전대조·계정진단7행_개발검수_2026-10-14.md",
+    "checkpointRecordedAt": "2026-10-14T05:34:10.322860+09:00"
   }
 }
