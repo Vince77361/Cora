@@ -1,3 +1,4 @@
+import {captureTemplateLayout,templateLayoutChanges} from '@/lib/cora/template-layout';
 import {clientScope} from '@/lib/cora/client-scope';
 import {NextRequest} from 'next/server';
 import {store} from '@/lib/cora/store';
@@ -11,7 +12,27 @@ function view(l:LibraryStore,id:string,brand?:string,personal=false){return{...(
 export function GET(req:NextRequest){const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);try{const clientId=clientScope(req.nextUrl.searchParams.get('clientId')),l=lib().forClient(clientId),b=req.nextUrl.searchParams.get('brand');return store().withClientAccess(u.id,clientId,owner=>json(view(l,owner,b===null?undefined:b,!!clientId&&owner===u.id)));}catch(e){return err(e);}}
 export async function POST(req:NextRequest){
   if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
-  try{const b=await body(req),clientId=clientScope(b.clientId),l=lib().forClient(clientId);return store().withClientAccess(u.id,clientId,owner=>{const id=typeof b.id==='string'?b.id.slice(0,80):'',a=b.action;
+  try{const b=await body(req),clientId=clientScope(b.clientId);
+    // Optional mode uses a fresh session after body await and rejects invalid requests before module DDL.
+    if(b.action==='apply-template'&&b.layoutMode!==undefined){
+      const fresh=user(req);if(!fresh||fresh.id!==u.id||b.actorId!==fresh.id)return json({error:'현재 로그인으로 다시 확인해 주세요.'},401);
+      if(!['strict','flexible'].includes(String(b.layoutMode))||!Number.isSafeInteger(b.templateVersion)||Number(b.templateVersion)<1)throw new Error('템플릿 모드·버전을 확인해 주세요.');
+      const draft=validateDraft(b.draft);if(clientScope(draft.clientId)!==clientId)throw new Error('NOT_FOUND');
+      return store().withClientAccess(fresh.id,clientId,owner=>{
+        if(user(req)?.id!==fresh.id)throw new Error('NOT_FOUND');
+        const l=store().module('template-layout-library',db=>{
+          if(!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='library_templates'").get())throw new Error('NOT_FOUND');
+          return new LibraryStore(db,null,false);
+        }).forClient(clientId),t=l.template(owner,typeof b.templateId==='string'?b.templateId.slice(0,80):'');
+        if(!t)throw new Error('NOT_FOUND');if(t.version!==b.templateVersion)throw new Error('CONFLICT');
+        const {templateLayout:previous,...unbound}=draft;void previous;
+        const applied=applyTemplate(unbound,t),templateLayout=captureTemplateLayout(t,b.layoutMode,draft.clientId);
+        const result=validateDraft({...applied,templateLayout});
+        if(user(req)?.id!==fresh.id)throw new Error('NOT_FOUND');
+        return json({draft:result,changes:templateLayoutChanges(result,templateLayout),scope:'saved-design-and-card-settings'});
+      });
+    }
+    const l=lib().forClient(clientId);return store().withClientAccess(u.id,clientId,owner=>{const id=typeof b.id==='string'?b.id.slice(0,80):'',a=b.action;
     if(a==='copy-personal'){if(!clientId||owner!==u.id)throw new Error('NOT_FOUND');l.copyPersonal(owner,b.kind,id,b.version);return json(view(l,owner,undefined,true),201);}
     if(a==='save-template'){
       if(typeof b.builtin==='string')l.saveFromBuiltin(owner,b.builtin,b.name);

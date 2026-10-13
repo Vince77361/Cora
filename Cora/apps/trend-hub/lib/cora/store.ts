@@ -1,3 +1,4 @@
+import {checkedTemplateLayout,captureTemplateLayout,sameTemplateLayoutSource} from './template-layout';
 import {adDraftReference,validateAdDraftReference} from './ad-draft-reference';
 import type {AdResult} from './ad-creative';
 import {schemaStep} from './schema';
@@ -102,8 +103,9 @@ export class CoraStore {
   private mayEdit(userId:string,ownerId:string,p:Draft){return p.clientId?this.team.canEditClient(userId,ownerId,p.clientId):this.team.canEdit(userId,ownerId,p.brief.brand);}
   private atomic<T>(fn:()=>T):T {this.db.exec('BEGIN IMMEDIATE');this.writing=true;try{const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}finally{this.writing=false;}}
   /** Check grants inside the same write transaction. An editor cannot reassign/unassign client identity. */
-  saveAccessible(userId:string,body:Draft,id:string,version:number) {
+  saveAccessible(userId:string,body:Draft,id:string,version:number,authorized?:()=>boolean) {
     return this.atomic(()=>{
+      if(authorized&&!authorized())throw new Error("UNAUTHORIZED");
       const owner=this.projectOwner(id);if(!owner)return null;
       const p=this.get(owner,id);if(!p)return null;
       if(owner!==userId){
@@ -111,15 +113,16 @@ export class CoraStore {
         if(body.clientId!==p.clientId)throw new Error('고객사 변경은 소유자만 할 수 있습니다.');
         if(!p.clientId&&!this.team.canEdit(userId,owner,body.brief.brand))throw new Error('권한이 없는 브랜드로 옮길 수 없습니다.');
       }
-      this.writeDraft(owner,body,id,version);return this.getAccessible(userId,id);
+      this.writeDraft(owner,body,id,version);if(authorized&&!authorized())throw new Error("UNAUTHORIZED");if(owner!==userId&&!this.mayEdit(userId,owner,body))throw new Error("NOT_FOUND");return this.getAccessible(userId,id);
     });
   }
   /** Shared creation stays in the client's owner workspace; a request cannot supply a new owner. */
-  saveNewAccessible(userId:string,body:Draft) {
+  saveNewAccessible(userId:string,body:Draft,authorized?:()=>boolean) {
     return this.atomic(()=>{
+      if(authorized&&!authorized())throw new Error("UNAUTHORIZED");
       const owner=body.clientId?this.clients.owner(body.clientId):userId;
       if(!owner||(owner!==userId&&(!body.clientId||!this.team.canEditClient(userId,owner,body.clientId))))throw new Error('NOT_FOUND');
-      const p=this.writeDraft(owner,body)!;return this.getAccessible(userId,p.id)!;
+      const p=this.writeDraft(owner,body)!;if(authorized&&!authorized())throw new Error("UNAUTHORIZED");if(owner!==userId&&(!body.clientId||!this.team.canEditClient(userId,owner,body.clientId)))throw new Error("NOT_FOUND");return this.getAccessible(userId,p.id)!;
     });
   }
   accessibleClient(userId:string,id:string):AccessibleClient|null {
@@ -169,7 +172,7 @@ export class CoraStore {
   /** Caller must hold a write transaction, and already have resolved owner/grants. */
   private writeDraft(userId:string,body:Draft,id?:string,version?:number):Project|null {
     const time=new Date().toISOString();
-    const previous=id?this.get(userId,id):null;if(previous&&previous.clientId!==body.clientId)body={...body,brandRules:undefined,adBriefReference:undefined};
+    const previous=id?this.get(userId,id):null;if(previous&&previous.clientId!==body.clientId)body={...body,brandRules:undefined,adBriefReference:undefined,templateLayout:undefined};
     if(body.clientId&&!this.clients.get(userId,body.clientId))throw new Error('고객사를 찾을 수 없습니다.');
     // Persist canonical historical rules, never a caller-forged evidence/confirmation snapshot.
     if(body.clientId){if(body.brandRules&&body.brandRules.clientId!==body.clientId)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');body={...body,brandRules:this.clients.rules(userId,body.clientId,body.brandRules?.version)};}else if(body.brandRules)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');
@@ -183,11 +186,23 @@ export class CoraStore {
       if(result.id!==ref.adId||JSON.stringify(adDraftReference(result,ref.conceptIndex))!==JSON.stringify(ref))throw new Error('저장된 광고 결과와 브리프 참조가 다릅니다.');
       body={...body,adBriefReference:ref};
     }
+    if(body.templateLayout!==undefined){
+      const ref=checkedTemplateLayout(body.templateLayout,body);
+      // Existing historical project keeps its captured rules; new bindings must match a currently owned template.
+      if(!previous?.templateLayout||!sameTemplateLayoutSource(previous.templateLayout,ref)){
+        if(!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='library_templates'").get())throw new Error('템플릿을 찾을 수 없습니다.');
+        const t=this.db.prepare('SELECT id,version,design,styles FROM library_templates WHERE id=? AND user_id=? AND client_id IS ?').get(ref.templateId,userId,body.clientId??null) as {id:string;version:number;design:string;styles:string}|undefined;
+        if(!t)throw new Error('템플릿을 찾을 수 없습니다.');
+        const canonical=captureTemplateLayout({...t,design:JSON.parse(t.design),styles:JSON.parse(t.styles)},ref.mode,body.clientId);
+        if(!sameTemplateLayoutSource(canonical,ref))throw new Error('템플릿 버전·설정이 바뀌었습니다. 저장 템플릿을 다시 명시 선택해 주세요.');
+      }
+      body={...body,templateLayout:ref};
+    }
     let encoded=JSON.stringify(body);
     if(id){
       const current=this.get(userId,id);if(!current)return null;
       if(current.version!==version)throw new Error('CONFLICT');
-      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules,current.backgroundAudio,current.adBriefReference])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules,body.backgroundAudio,body.adBriefReference])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
+      if(current.workStatus==='ready'&&JSON.stringify([current.clientId,current.brief,current.slides,current.caption,current.design,current.brandRules,current.backgroundAudio,current.adBriefReference,current.templateLayout])!==JSON.stringify([body.clientId,body.brief,body.slides,body.caption,body.design,body.brandRules,body.backgroundAudio,body.adBriefReference,body.templateLayout])){body={...body,workStatus:'draft'};encoded=JSON.stringify(body);}
       this.db.prepare('UPDATE projects SET body=?,version=version+1,updated=? WHERE id=? AND user_id=?').run(encoded,time,id,userId);
     }else{id=randomUUID();this.db.prepare('INSERT INTO projects VALUES (?,?,?,?,?,?)').run(id,userId,encoded,1,time,time);}
     const result=this.get(userId,id)!;
