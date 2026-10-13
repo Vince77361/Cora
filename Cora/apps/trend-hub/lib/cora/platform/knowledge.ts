@@ -32,14 +32,15 @@ export class Knowledge {
     return this.insert(userId, cleanBrand(brand), 'note', cleanTitle(title, text.trim().slice(0, 20)), text);
   }
   /** Fetches the https link once (SSRF-protected fetchPublic) and stores the extracted text with the fetch time. */
-  async addLink(userId: string, brand: unknown, url: unknown, fetcher: Fetcher = fetchPublic) {
+  async addLink(userId: string, brand: unknown, url: unknown, fetcher: Fetcher = fetchPublic, commit?: (write: () => KnowledgeSource) => KnowledgeSource) {
     if (typeof url !== 'string' || url.length > 1500) throw new Error('링크를 확인해 주세요.');
     let u: URL; try { u = new URL(url.trim()); } catch { throw new Error('올바른 링크가 아닙니다.'); }
     if (u.protocol !== 'https:') throw new Error('https 링크만 추가할 수 있습니다.');
     const b = cleanBrand(brand);
     if (this.count(userId, b) >= MAX_SOURCES_PER_BRAND) throw new Error(`브랜드당 지식자료는 ${MAX_SOURCES_PER_BRAND}개까지입니다. 쓰지 않는 자료를 삭제해 주세요.`);
     const got = await fetcher(u.href);
-    return this.insert(userId, b, 'link', cleanTitle(got.title.slice(0, 100), u.hostname), got.text.slice(0, 16000), got.url || u.href, new Date().toISOString());
+    const write = () => this.insert(userId, b, 'link', cleanTitle(got.title.slice(0, 100), u.hostname), got.text.slice(0, 16000), got.url || u.href, new Date().toISOString());
+    return commit ? commit(write) : write();
   }
   addFile(userId: string, brand: unknown, name: unknown, content: unknown) {
     if (typeof name !== 'string' || !/\.(txt|md)$/i.test(name.trim()) || name.length > 200) throw new Error('.txt 또는 .md 파일만 올릴 수 있습니다.');
