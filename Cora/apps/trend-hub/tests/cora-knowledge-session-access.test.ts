@@ -66,3 +66,10 @@ test('unauthenticated and cross-origin files are refused; permitted bad file for
  assert.equal((await POST(req)).status,403);
  assert.equal((await POST(request(a.token,{action:'file',brand:'B',name:'bad.pdf',content:'text'}))).status,400);assert.equal(count(a.id),0);
 });
+
+test('a still-authorized link is fetched once and stores exact text through the guarded commit',async()=>{
+ const a=actor(),original=Knowledge.prototype.addLink;let calls=0;
+ Knowledge.prototype.addLink=function(userId,brand,url,_fetcher,commit){return original.call(this,userId,brand,url,async value=>{calls++;return {title:'링크 원문',text:'  확인한 링크 본문\n',url:value};},commit);};
+ try{const r=await POST(request(a.token,{action:'link',brand:'B',url:'https://example.test/current'}));assert.equal(r.status,201);const value=await r.json();assert.equal(value.source.kind,'link');assert.equal(value.source.url,'https://example.test/current');assert.equal((db.prepare('SELECT text FROM knowledge_sources WHERE id=?').get(value.source.id) as {text:string}).text,'  확인한 링크 본문\n');}finally{Knowledge.prototype.addLink=original;}
+ assert.equal(calls,1);assert.equal(count(a.id),1);
+});
