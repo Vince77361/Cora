@@ -1,6 +1,11 @@
+## S115 확정 자료 현재성 개발 체크포인트 · 2026-10-13T09:26:35.984984+09:00
+
+제품27e1763·팀154/개인s115: 저장 자료 삭제·해제·바이트/같은v 제안 변경을 새 기획·초안·인계 전후 차단/옛 brief·packet 보존/명시 재확정 뒤 현재 사실만. 미확정 답변·새 자료가 확정본을 바꾸지 않는 기존 계약 유지. 신규8/관련177 통과/최종 순차타입·격리build·후타입0. 최초HTTP19 상태성공/전체역사 assertion 오류→첫 브랜드 무중복쓰기 후속20 성공; 합계39(GET17/POST22)/별도login4·합성차단39표同. Git격리797·S114/before/after 원본26/schema66同. S114 HTTP12=GET11/PUT1 정정. 화면변경·브라우저·실AI·FFmpeg·외부0. 운영ZIP S111/session59104/ZIP795app784 유지·현재dev同주장0. 원래RF053/93·119·58·20 기준상태保留·최종전수/MVP미완료·ACTIVE.
+문서: 154_확정자료현재성_S115_삭제·선택해제·늦은응답_개발체크포인트_2026-10-13.md
+
 ## S114 저장 표지 PNG 개발 체크포인트 · 2026-10-13T09:03:38.650737+09:00
 
-제품378deea·팀153/개인s114: 기존 PNG helper로 명시 첫 저장 카드 한 장/전체사진 검사/변환 전후 actor·v/hash·scope/dirty/abort. 새7/관련39/최종 순차타입·격리build·후타입0. HTTP GET12+별도login3/IAB62·63 login2/실PNG2(1920·1350)/dirtyundo/stale·둘째손상차단/브랜드초기화/PNG5·콘솔0/로그아웃후속확인·닫음. 초기download eventtimeout/OSbyte 미검증. Git격리796全bytes·S113/before/after原本26/schema66同. 운영ZIP S111/session59104/ZIP795app784 유지·전체dev同주장0. 원래RF050/93·119·58·20 상태기준보존·최종품질/270/MVP미완료·ACTIVE. 기존 S114 코드 재구현0.
+제품378deea·팀153/개인s114: 기존 PNG helper로 명시 첫 저장 카드 한 장/전체사진 검사/변환 전후 actor·v/hash·scope/dirty/abort. 새7/관련39/최종 순차타입·격리build·후타입0. HTTP12(GET11/PUT1)+별도login3/IAB62·63 login2/실PNG2(1920·1350)/dirtyundo/stale·둘째손상차단/브랜드초기화/PNG5·콘솔0/로그아웃후속확인·닫음. 초기download eventtimeout/OSbyte 미검증. Git격리796全bytes·S113/before/after原本26/schema66同. 운영ZIP S111/session59104/ZIP795app784 유지·전체dev同주장0. 원래RF050/93·119·58·20 상태기준보존·최종품질/270/MVP미완료·ACTIVE. 기존 S114 코드 재구현0.
 문서: 153_저장표지PNG_S114_첫카드·사진검사·현재버전_개발체크포인트_2026-10-13.md
 
 ## Claude D 사전감사 자료 인수·운영/최종검수 분리 · 2026-10-13T08:44:12.168409+09:00
