@@ -75,6 +75,9 @@ export async function previewInstagramSnapshot(s:CoraStore,actor:string,client:s
  const o=options(input,d.now()),binding=context(s,actor,client,input.version,input.binding,d);
  // Refresh/token lookup is deliberately outside the scoped transaction.
  const token=await d.ig.token(actor,binding.igUserId);if(!token)throw new Error('Instagram 연결을 다시 승인해 주세요.');
+ // Token refresh may have awaited while the selected binding or profile changed.
+ // Stop before starting new profile/media reads; completed refresh work is retained.
+ const ready=context(s,actor,client,input.version,input.binding,d);if(ready.igUserId!==binding.igUserId)throw new Error('CONFLICT');
  const snapshot=await collectInstagramSnapshot(binding.igUserId,token,o,d.transport,d.now());
  const current=context(s,actor,client,input.version,input.binding,d);if(current.igUserId!==binding.igUserId)throw new Error('CONFLICT');
  const value:Receipt={actor,client,version:input.version as number,binding:{accountId:binding.accountId,version:binding.version},igUserId:binding.igUserId,expires:d.now()+600000,snapshot};
