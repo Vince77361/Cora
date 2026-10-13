@@ -2,22 +2,25 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ClientSkill,SkillFields} from '@/lib/cora/client-skills';
 import {requestClientSkill,SkillIdentityError,type SkillRequest,type SkillResult} from '@/lib/cora/client-skill-request';
+import {requestSkillCards} from '@/lib/cora/skill-card-request';
+import type {SkillCardResult} from '@/lib/cora/skill-card-request';
+import type {Draft} from '@/lib/cora/model';
 import s from './studio.module.css';
 const empty:SkillFields={name:'',procedure:'',template:'',prohibited:'',checklist:'',enabled:true};
 const pick=(v:ClientSkill):SkillFields=>({name:v.name,procedure:v.procedure,template:v.template,prohibited:v.prohibited,checklist:v.checklist,enabled:v.enabled});
 type Detail=Extract<SkillResult,{kind:'read'}>;
 type UseView=Extract<SkillResult,{kind:'read-use'}>;
-export function ClientSkillDesk({actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked,onDirtyChange}:{actorId:string;clientId:string;isOwner:boolean;projectId?:string;projectVersion?:number;projectDirty:boolean;blocked:boolean;onDirtyChange:(v:boolean)=>void}){
+export function ClientSkillDesk({actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked,onDirtyChange,draft,instructions,onGenerated,onBusyChange}:{actorId:string;clientId:string;isOwner:boolean;projectId?:string;projectVersion?:number;projectDirty:boolean;blocked:boolean;onDirtyChange:(v:boolean)=>void;draft:Draft|null;instructions:string;onGenerated:(v:SkillCardResult)=>void;onBusyChange:(v:boolean)=>void}){
  const [items,setItems]=useState<ClientSkill[]>([]),[selectedId,setSelectedId]=useState(''),[selectedVersion,setSelectedVersion]=useState('latest'),[detail,setDetail]=useState<Detail|null>(null);
  const [form,setForm]=useState<SkillFields>({...empty}),[baseline,setBaseline]=useState(JSON.stringify(empty)),[useId,setUseId]=useState(''),[useView,setUseView]=useState<UseView|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const live=useRef(true),pending=useRef(false),controller=useRef<AbortController|null>(null),generation=useRef(0),scope=useRef('');
  const dirty=JSON.stringify(form)!==baseline;
- const key=JSON.stringify({actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked,selectedId,selectedVersion,form,useId});if(scope.current!==key){scope.current=key;generation.current++;}
+ const key=JSON.stringify({actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked,selectedId,selectedVersion,form,useId,draft,instructions});if(scope.current!==key){scope.current=key;generation.current++;}
  const context=useRef({actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked});context.current={actorId,clientId,isOwner,projectId,projectVersion,projectDirty,blocked};
  useEffect(()=>{onDirtyChange(dirty);},[dirty,onDirtyChange]);
- useEffect(()=>{live.current=true;return()=>{live.current=false;controller.current?.abort();onDirtyChange(false);};},[onDirtyChange]);
- useEffect(()=>{controller.current?.abort();setUseView(null);setError('');setNotice('');},[actorId,clientId,projectId,projectVersion,projectDirty,blocked]);
+ useEffect(()=>{live.current=true;return()=>{live.current=false;controller.current?.abort();onDirtyChange(false);onBusyChange(false);};},[onDirtyChange,onBusyChange]);
+ useEffect(()=>{controller.current?.abort();setUseView(null);setError('');setNotice('');},[actorId,clientId,projectId,projectVersion,projectDirty,blocked,draft,instructions]);
  function reset(){generation.current++;controller.current?.abort();setDetail(null);setSelectedId('');setSelectedVersion('latest');setForm({...empty});setBaseline(JSON.stringify(empty));setError('');setNotice('새 스킬 입력란입니다. 저장 전에는 고객사 규칙이 바뀌지 않습니다.');}
  async function perform(operation:SkillRequest){
   if(pending.current||context.current.blocked)return;
@@ -39,6 +42,14 @@ export function ClientSkillDesk({actorId,clientId,isOwner,projectId,projectVersi
  }
  useEffect(()=>{void perform({kind:'list'});},[]);
  function edit(values:Partial<SkillFields>){generation.current++;setForm(old=>({...old,...values}));setUseView(null);setError('');setNotice('');}
+ async function generate(){
+  if(pending.current||blocked||dirty||projectDirty||!draft||!useView||!useView.skillCurrent||!useView.projectCurrent||useView.use.requestedBy!==actorId||useView.use.projectId!==projectId||useView.use.projectVersion!==projectVersion||!useView.use.skill.enabled)return;
+  const expected=generation.current,c=new AbortController(),snapshot=useView.use;controller.current=c;pending.current=true;setBusy(true);onBusyChange(true);setError('');setNotice('');
+  const current=()=>live.current&&!context.current.blocked&&!context.current.projectDirty&&generation.current===expected;
+  try{const result=await requestSkillCards(actorId,snapshot,draft,instructions,{current,signal:c.signal});if(result&&current()){setUseView(null);onGenerated(result);}}
+  catch(e){if(current()&&!c.signal.aborted){if(e instanceof SkillIdentityError){setUseId('');setUseView(null);}setError(e instanceof Error?e.message:'생성을 완료하지 못했습니다. 현재 문안을 유지합니다.');}}
+  finally{pending.current=false;onBusyChange(false);if(live.current)setBusy(false);}
+ }
  const canSave=isOwner&&form.name.trim()&&form.procedure.trim()&&form.checklist.trim()&&(!selectedId||!!detail)&&(dirty||!detail?.current);
  const canPrepare=!!detail&&detail.current&&detail.skill.enabled&&!dirty&&!projectDirty&&!!projectId&&!!projectVersion;
  return <section className={s.panel} aria-label="고객사 작업 스킬"><h2>고객사 작업 스킬</h2><p className={s.hint}>반복할 절차·문안 틀·금지사항·검수 기준을 저장합니다. 스킬을 읽거나 선택해도 콘텐츠를 생성하지 않습니다.</p>
@@ -55,8 +66,8 @@ export function ClientSkillDesk({actorId,clientId,isOwner,projectId,projectVersi
   </fieldset>
   <h3>현재 저장 작업에 호출 사본 남기기</h3><p className={s.hint}>{projectId&&projectVersion?'현재 작업 '+projectId.slice(0,8)+' · v'+projectVersion:'고객사를 지정한 콘텐츠를 저장하고 열어 주세요.'}{projectDirty?' · 콘텐츠 편집을 먼저 저장하세요.':''}{dirty?' · 스킬 입력도 먼저 저장하세요.':''}</p>
   <button className={s.secondary} type="button" disabled={busy||blocked||!canPrepare} onClick={()=>{if(detail&&projectId&&projectVersion)void perform({kind:'prepare',skill:detail.skill,projectId,projectVersion});}}>현재 작업의 스킬 호출 사본 남기기</button>
-  <p className={s.hint}>선택한 절차와 검수 기준의 사본만 남깁니다. 내용을 실제 생성에 적용하거나 품질을 검수 완료로 표시하지 않습니다.</p>
+  <p className={s.hint}>선택한 절차와 검수 기준의 사본만 남깁니다. 생성은 아래의 별도 버튼을 눌러야 실행됩니다. 검수 완료나 승인으로 표시하지 않습니다.</p>
   <label>호출 사본 ID<input aria-label="스킬 호출 사본 ID" value={useId} disabled={busy||blocked} onChange={e=>{generation.current++;setUseId(e.target.value);setUseView(null);}}/></label><button className={s.secondary} type="button" disabled={busy||blocked||!useId} onClick={()=>void perform({kind:'read-use',id:useId})}>저장한 호출 사본 읽기</button>
-  {useView&&<article aria-label="저장한 스킬 호출 사본"><h3>{useView.use.skill.name} · 당시 스킬 v{useView.use.skillVersion}</h3><p>당시 작업 {useView.use.projectId.slice(0,8)} · v{useView.use.projectVersion} · {useView.use.createdAt}</p><p>{useView.skillCurrent?'현재 저장 스킬과 같은 버전':'현재 스킬과 다른 이전 호출 기록'} · {useView.projectCurrent?'당시 작업이 같은 저장 버전을 유지함':'당시 작업 버전이 바뀌었거나 현재 확인 불가'}{projectId!==useView.use.projectId?' · 현재 열어둔 작업과 다름':''}</p>{(['procedure','template','prohibited','checklist'] as const).map(k=><p key={k} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><b>{{procedure:'작업 절차',template:'문안 틀·템플릿',prohibited:'금지사항',checklist:'검수 기준'}[k]}</b><br/>{useView.use.skill[k]||'미지정'}</p>)}</article>}
+  {useView&&<article aria-label="저장한 스킬 호출 사본"><button className={s.secondary} type="button" disabled={busy||blocked||dirty||projectDirty||!draft||!useView.skillCurrent||!useView.projectCurrent||!useView.use.skill.enabled||useView.use.requestedBy!==actorId||useView.use.projectId!==projectId||useView.use.projectVersion!==projectVersion} onClick={()=>void generate()}>이 호출 사본으로 AI 카드 다시 쓰기</button><p className={s.hint}>표시한 절차·문안 틀·금지사항·검수 기준을 생성 요청에 적용합니다. 새 초안은 직접 검토하고 저장하세요. 생성 실패 시 현재 문안을 유지합니다.</p><h3>{useView.use.skill.name} · 당시 스킬 v{useView.use.skillVersion}</h3><p>당시 작업 {useView.use.projectId.slice(0,8)} · v{useView.use.projectVersion} · {useView.use.createdAt}</p><p>{useView.skillCurrent?'현재 저장 스킬과 같은 버전':'현재 스킬과 다른 이전 호출 기록'} · {useView.projectCurrent?'당시 작업이 같은 저장 버전을 유지함':'당시 작업 버전이 바뀌었거나 현재 확인 불가'}{projectId!==useView.use.projectId?' · 현재 열어둔 작업과 다름':''}</p>{(['procedure','template','prohibited','checklist'] as const).map(k=><p key={k} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><b>{{procedure:'작업 절차',template:'문안 틀·템플릿',prohibited:'금지사항',checklist:'검수 기준'}[k]}</b><br/>{useView.use.skill[k]||'미지정'}</p>)}</article>}
  </section>;
 }
