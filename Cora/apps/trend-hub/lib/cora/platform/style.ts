@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { platformDb } from './db';
 import { store, type CoraStore } from '../store';
 
@@ -6,6 +7,14 @@ export const SAMPLE_MIN = 1, SAMPLE_MAX = 5, SAMPLE_MIN_CHARS = 100, SAMPLE_MAX_
 export type StyleStats = { samples: number; sentences: number; chars: number; sentenceLength: { mean: number; median: number; p25: number; p75: number; max: number }; sentencesPerParagraph: number; paragraphs: number; questionRate: number; exclamationRate: number; emojiPerSentence: number; endings: { ending: string; share: number }[] };
 export type StyleProfile = { brand: string; stats: StyleStats; summary: string; llm: boolean; updatedAt: string };
 export type Generate = (prompt: string) => Promise<string>;
+export class StyleProfileChangedError extends Error {
+  constructor() { super('문체 프로필이 바뀌었습니다. 현재 저장본을 확인한 뒤 명시적으로 다시 학습해 주세요.'); }
+}
+type StoredProfile = { body: string; updated: string };
+function publicProfile(body: string): StyleProfile | null {
+  const { _revision, _deleted, ...profile } = JSON.parse(body) as StyleProfile & { _revision?: string; _deleted?: boolean };
+  void _revision; return _deleted === true ? null : profile;
+}
 
 const pct = (a: number[], p: number) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return Math.round((s[lo] + (s[hi] - s[lo]) * (i - lo)) * 10) / 10; };
 const round = (n: number, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
@@ -41,18 +50,35 @@ export function summaryPrompt(samples: string[], stats: StyleStats) {
 }
 export class StyleProfiles {
   constructor(private db: import('node:sqlite').DatabaseSync) {}
-  /** Stats are always saved; the LLM summary is best-effort. A failing generator leaves llm=false with an empty summary. */
+  /** The LLM summary is best-effort. Local fallback saves only while the originally read profile is still current. */
   async learn(userId: string, brand: unknown, samplesIn: unknown, generate?: Generate): Promise<StyleProfile> {
     const b = cleanBrand(brand), samples = validateSamples(samplesIn), stats = computeStyleStats(samples);
+    const before = this.db.prepare('SELECT body,updated FROM style_profiles WHERE user_id=? AND brand=?').get(userId, b) as StoredProfile | undefined;
     let summary = '', llm = false;
     if (generate) { try { const t = String(await generate(summaryPrompt(samples, stats))).trim(); if (t) { summary = t.slice(0, SUMMARY_MAX); llm = true; } } catch { /* keep local statistics */ } }
     const updatedAt = new Date().toISOString(), profile: StyleProfile = { brand: b, stats, summary, llm, updatedAt };
-    this.db.prepare('INSERT INTO style_profiles(user_id,brand,body,updated) VALUES (?,?,?,?) ON CONFLICT(user_id,brand) DO UPDATE SET body=excluded.body,updated=excluded.updated').run(userId, b, JSON.stringify(profile), updatedAt);
+    // A private nonce prevents an intervening explicit save from becoming indistinguishable
+    // even when its public data and clock timestamp match. Legacy rows stay readable.
+    const stored = JSON.stringify({ ...profile, _revision: randomUUID() });
+    const saved = before
+      ? this.db.prepare('UPDATE style_profiles SET body=?,updated=? WHERE user_id=? AND brand=? AND body=? AND updated=?').run(stored, updatedAt, userId, b, before.body, before.updated)
+      : this.db.prepare('INSERT INTO style_profiles(user_id,brand,body,updated) VALUES (?,?,?,?) ON CONFLICT(user_id,brand) DO NOTHING').run(userId, b, stored, updatedAt);
+    if (saved.changes !== 1) throw new StyleProfileChangedError();
     return profile;
   }
-  get(userId: string, brand: unknown): StyleProfile | null { const r = this.db.prepare('SELECT body FROM style_profiles WHERE user_id=? AND brand=?').get(userId, cleanBrand(brand)) as { body: string } | undefined; return r ? JSON.parse(r.body) as StyleProfile : null; }
-  list(userId: string): StyleProfile[] { return (this.db.prepare('SELECT body FROM style_profiles WHERE user_id=? ORDER BY updated DESC').all(userId) as { body: string }[]).map(r => JSON.parse(r.body)); }
-  delete(userId: string, brand: unknown) { return this.db.prepare('DELETE FROM style_profiles WHERE user_id=? AND brand=?').run(userId, cleanBrand(brand)).changes > 0; }
+  get(userId: string, brand: unknown): StyleProfile | null { const r = this.db.prepare('SELECT body FROM style_profiles WHERE user_id=? AND brand=?').get(userId, cleanBrand(brand)) as { body: string } | undefined; return r ? publicProfile(r.body) : null; }
+  list(userId: string): StyleProfile[] { return (this.db.prepare('SELECT body FROM style_profiles WHERE user_id=? ORDER BY updated DESC').all(userId) as { body: string }[]).map(r => publicProfile(r.body)).filter((p): p is StyleProfile => p !== null); }
+  delete(userId: string, brand: unknown) {
+    const b = cleanBrand(brand);
+    const row = this.db.prepare('SELECT body,updated FROM style_profiles WHERE user_id=? AND brand=?').get(userId, b) as StoredProfile | undefined;
+    if (!row || !publicProfile(row.body)) return false;
+    // Erase all profile content. A small deletion marker also fences a learn that
+    // started before the first saved profile existed, across service instances.
+    const removed = this.db.prepare('UPDATE style_profiles SET body=?,updated=? WHERE user_id=? AND brand=? AND body=? AND updated=?').run(
+      JSON.stringify({ _deleted: true, _revision: randomUUID() }), new Date().toISOString(), userId, b, row.body, row.updated);
+    if (removed.changes !== 1) throw new StyleProfileChangedError();
+    return true;
+  }
 }
 function cleanBrand(b: unknown) { if (b === undefined || b === null || b === '') return ''; if (typeof b !== 'string' || b.trim().length > 80) throw new Error('브랜드 이름은 80자 이내입니다.'); return b.trim(); }
 export const styleProfiles = (s: CoraStore = store()) => s.module('platform-style', () => new StyleProfiles(platformDb(s)));

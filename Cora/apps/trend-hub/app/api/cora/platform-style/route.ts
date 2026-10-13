@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { generateText } from '@/lib/cora/gateway';
-import { styleProfiles, computeStyleStats, validateSamples } from '@/lib/cora/platform/style';
+import { styleProfiles, computeStyleStats, validateSamples, StyleProfileChangedError } from '@/lib/cora/platform/style';
 export const runtime = 'nodejs'; export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) { const u = user(req); if (!u) return json({ error: '로그인이 필요합니다.' }, 401); return json({ profiles: styleProfiles().list(u.id) }); }
 export async function POST(req: NextRequest) {
@@ -21,5 +21,5 @@ export async function POST(req: NextRequest) {
       return json({ profile, notice: profile.llm ? '' : 'AI 요약 없이 문장 길이 통계만 저장했습니다.' }, 201);
     }
     throw new Error('지원하지 않는 작업입니다.');
-  } catch (e) { return json({ error: e instanceof Error ? e.message : '문체 학습 실패' }, 400); }
+  } catch (e) { return json({ error: e instanceof Error ? e.message : '문체 학습 실패' }, e instanceof StyleProfileChangedError ? 409 : 400); }
 }
