@@ -1,3 +1,19 @@
+## S162 선택 추천의 보류·다시 보기 서버 계약 · 2026-10-14
+
+S162 제품 e9d4ff2 · Claude F 11c636f의 새 backend·서비스 시험2파일을 독립 검수해 인수하고, 별도 GET/POST /api/cora/strategy-next와 focused 허용 분류를 연결했다. 현재 저장 상태의 선택 사항 추천만 소유자가 명시 보류·다시 보기할 수 있다. 전체 저장 client/profile/최신 brief/현재 profile의 최신 proposal과 task를 SHA256으로 묶고, 같은 버전의 원문 변경도 거부한다. 필수 작업은 활성 상태에 남으며, 추천이 목록에서 사라진 것은 완료로 판정하지 않는다. 기존 strategyNext·기획/제작후보의 held·GET 만료 안전동작은 보존한다.
+
+새 strategy_next_holds는 owner/client/task당 최근 결정1행만 보관한다. 원문·메모를 복제하지 않고 exact version CAS, 같은 현재 버전의 같은 상태만 no-op, 오래된 근거는 읽기 중 변경 없이 새 추천에 적용하지 않는다. 없는/옛 근거의 reopen과 MAX_SAFE_INTEGER 증가를 거부한다. 처음 허가된 결정 transaction에서만 표1+PK autoindex1/schema step을 만들고, 실패하면 첫 DDL까지 롤백한다. 빈 조회는 기존 strategy 표도 초기화하지 않는다. 소유자/편집자 조회·소유자 쓰기만 허용하며 세션과 고객사 권한을 전후 대조한다. 기존 계정 export/delete와 고객사 FK 정리를 검사했다(고객사 삭제는 raw SQL fixture).
+
+Codex 직접 API 최초8/8 통과 후 실제 SQLite AFTER UPDATE trigger가 같은 profile version의 원문을 바꾸는 추가시험에서9중8통과1실패(200/기대409)를 재현했다. 쓰기 및 마지막 session callback 뒤 전체 근거를 같은 transaction에서 재대조하도록 보완한 뒤9/9, 고객사 접근 상실 rollback을 추가한 최종10/10을 통과했다. 새 서비스15/15와 합계25, 최종 관련105/105 실제11파일·canonical focused/offline/scheduler0 순차 related/type/build/후type 모두0. 최초 관련105중104통과1실패는 새 API의 기존 release 시험 inventory 누락이며 type/build는 시작하지 않았다. 허용 목록에 strategy-next 1항목만 추가했고 기존 단언은 유지했다. 제품3·새시험2·기존 inventory시험1 실제6파일이다. Claude 별도 새15/관련96 실제11파일/type0와 Codex 결과는 합산하지 않는다.
+
+최종 새 직접 NextRequest GET21/POST28, 관련 run의 GET21/POST28은 별도다. 최초8/trigger전후 실행은 별도 로그로 보존한다. 메모리/자기 temp DB·method 계정/session fixture만 사용했으며 networkHTTP/loginHTTP/signupHTTP/browser/providerAI/FFmpeg0. 화면은 아직 연결하지 않았다. raw client/source hash와 callback/trigger 검수는 강제 실브라우저 경합·실추천품질 증거가 아니다. 전군/golden 미반복.
+
+원본26표/schema66 전후 S161 exact·쓰기복원0. Git/격리884·기존878 보존, ROOT 선택6/D28 Gitblob/원래93·119·58·20 기준4파일 exact. 전체ROOT 물리/production-document.ts/옛PNG/fullgitstatus 경계 유지. 운영 S111 source784/ZIP795 유지·신규배포/ZIP0·검수3212 새기동0. 새 DDL은 합성 첫 허가쓰기에서만 적용했고 운영에는 적용하지 않았다.
+
+Claude F는 같은 terminal17054/PID69354 manual/default에서 진행했다. 구현요청과 독립실패 보완요청 전달·읽기를 확인했고 각 실제 pending 명령/수정에만 1.Yes Enter1회, auto/acceptEdits/bypass/중복CLI0. F 11c636f는 E d543b5c의 자식인 정확2파일 커밋이며 두 파일은 Git·Claude·Codex bytes exact. E의 이미 인수한 코드를 전체 cherry-pick하지 않았다. A–E 이력·2개 의도된 실패 시험·과거 권한 사고는 유지한다. 최종 F manifest8파일과 공유사본9개(목록 포함) bytes exact, STATUS F 구현완료/11c636f·기존 E ready/A–D/head57115b1·history 보존 및 새 history1을 확인했다. 같은 manual 세션은 완료 후 대기하며 입력칸의 미전송 draft에는 Enter를 보내지 않았다.
+
+RF058의 원래 완료기준·partial/미체크 상태, 최종270/MVP 미완료를 유지한다. 보류 서버 계약만 개발 인수했으며 성과·맥락 Advisor/작업상태·우선순위/추천 실품질은 전체 완료가 아니다. 다음 기존 ‘다음으로 할 일’ 화면에 명시조회·선택 보류/다시 보기와 fresh actor/전체입력세대·미저장답변·recovery/dirty/abort/늦은응답 보호를 연결하고 합성 실화면을 검수한다. 이후 연결 통합 회귀/운영ZIP/최종 각행 검수를 계속한다. 독립 ACTIVE.
+
 ## S161 추천 조회의 만료 안전장치 독립 검수 · 2026-10-14
 
 S161 시험 e403259 · Claude E RF058 시험4를 현재 Codex 코드에서 6개로 강화해 편입했다. 소유자·편집자가 준비/실행이력을 열 때 기존 만료 작업만 unknown으로 바꾸고 자동 실행을 끄는 안전동작을 확인했다. 오래된 run의 state/error/finished 외 raw row, 아직 유효한 run 전체, 설정의 enabled 외 값 및 다른 초기화된 표/schema를 보존한다. 만료 처리 후 두 번째 조회는 쓰기가 없고, 타인 조회는 만료 처리 전에 거부된다. 최초 실행이력 조회의 기존 빈 campaign2표/schema step 초기화는 별도 검사한다. 추천 조회가 새 실행·자동 재시도·생성·외부 작업을 수행하는 기능을 추가한 것은 아니다.
