@@ -3,8 +3,9 @@ import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { generateText } from '@/lib/cora/gateway';
 import { auth, fail } from '@/lib/cora/video/http';
+import {assertShortsCandidates} from '@/lib/cora/shorts-plan-request';
 import { withUserLock } from '@/lib/cora/video/lock';
-import { THEMES, planShorts, renderShort, shortsPlans, transcribe, validatePlanInput, validateShortOptions, whisperConfigured, type ShortRender } from '@/lib/cora/video/shorts';
+import { THEMES, planShorts, readySource, renderShort, shortsPlans, transcribe, validatePlanInput, validateShortOptions, whisperConfigured, type ShortRender } from '@/lib/cora/video/shorts';
 export const runtime = 'nodejs'; export const maxDuration = 900;
 /** GET ?sourceId= : saved plans, theme presets and whether local transcription is available. */
 export function GET(req: NextRequest) { const a = auth(req, false); if ('res' in a) return a.res; return json({ plans: shortsPlans().list(a.u.id, req.nextUrl.searchParams.get('sourceId') ?? undefined), themes: Object.entries(THEMES).map(([id, t]) => ({ id, label: t.label, guide: t.guide })), whisper: whisperConfigured() }); }
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
     if (b.action === 'render') {
       if (!Array.isArray(b.items) || !b.items.length || b.items.length > 8) throw new Error('만들 숏츠 구간을 1~8개 골라 주세요.');
       const items = (b.items as Record<string, unknown>[]).map(x => ({ start: Number(x.start), end: Number(x.end), title: typeof x.title === 'string' ? x.title.slice(0, 30) : '', keyword: typeof x.keyword === 'string' ? x.keyword.slice(0, 20) : '', hook: typeof x.hook === 'string' ? x.hook.slice(0, 40) : '' })) as ShortRender[];
+      if(b.planId!==undefined){if(typeof b.planId!=='string')throw new Error('저장한 추천을 확인해 주세요.');const plan=shortsPlans().get(u.id,b.planId);if(!plan||plan.sourceId!==b.sourceId)throw new Error('현재 계정·원본의 저장 추천을 찾을 수 없습니다.');assertShortsCandidates(plan.input,items,readySource(u.id,b.sourceId).duration);}
       const options = validateShortOptions(b);
       return await withUserLock(u.id, async () => { const results = []; for (const it of items) { const r = await renderShort(u.id, b.sourceId as string, it, options); results.push({ ...r, url: `/api/cora/video-clips/${r.clip.id}` }); } return json({ shorts: results }, 201); });
     }
