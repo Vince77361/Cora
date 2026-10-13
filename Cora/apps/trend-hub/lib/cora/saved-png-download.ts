@@ -19,8 +19,9 @@ function checkPng(bytes:Uint8Array,p:PngSource){
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);if(v.getUint32(16)!==p.width||v.getUint32(20)!==p.height)throw new Error('PNG 크기가 저장 카드와 다릅니다.');
 }
 /** Explicit browser rasterization only; existing PNG renderer, no AI/provider/file record writes. */
-export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,fetcher=fetch,rasterize=png,fontsReady=()=>document.fonts.ready,preview}:{current:()=>boolean;save:(bytes:ArrayBuffer,filename:string)=>void;signal:AbortSignal;fetcher?:typeof fetch;rasterize?:(svg:string)=>Promise<Uint8Array>;fontsReady?:()=>Promise<unknown>;preview?:(cards:Uint8Array[])=>void}){
+export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,fetcher=fetch,rasterize=png,fontsReady=()=>document.fonts.ready,preview,output='cards'}:{output?:'cards'|'first-card';current:()=>boolean;save:(bytes:ArrayBuffer,filename:string)=>void;signal:AbortSignal;fetcher?:typeof fetch;rasterize?:(svg:string)=>Promise<Uint8Array>;fontsReady?:()=>Promise<unknown>;preview?:(cards:Uint8Array[])=>void}){
  const valid=()=>current()&&!signal.aborted;if(!valid())return false;
+ if(output!=='cards'&&output!=='first-card')throw new Error('PNG 출력 범위를 확인하지 못했습니다.');
  const base=savedExportUrl(s);
  async function read(format:string){
   const r=await fetcher(base+'&format='+format,{cache:'no-store',signal});if(!valid())return null;
@@ -40,19 +41,25 @@ export async function downloadSavedPng(s:SavedExportScope,{current,save,signal,f
  try{await assertBrowserRenderImages(source.cards);}catch(e){if(!valid())return false;throw e;}if(!valid())return false;
  await fontsReady();if(!valid())return false;
  const cards:Uint8Array[]=[],entries:{name:string;bytes:Uint8Array}[]=[];
- for(const [i,svg] of source.cards.entries()){
+ for(const [i,svg] of (output==='first-card'?source.cards.slice(0,1):source.cards).entries()){
   const bytes=await rasterize(svg);if(!valid())return false;checkPng(bytes,source);cards.push(bytes);entries.push({name:`cards/card-${String(i+1).padStart(2,'0')}.png`,bytes});
   if(entries.reduce((n,e)=>n+e.bytes.byteLength,0)>20_000_000)throw new Error('PNG 파일이 너무 큽니다. 사진이나 장수를 줄여 주세요.');
  }
+ let packed:Uint8Array;
+ if(output==='first-card'){
+  // Only the first stored card is converted; copy exactly its view, never its backing buffer.
+  packed=Uint8Array.from(cards[0]);
+ }else{
  entries.push({name:'caption.txt',bytes:enc.encode(source.caption)});
  const manifest={format:'cora-browser-png-export-v1',clientId:s.clientId,projectId:s.projectId,projectVersion:s.version,width:source.width,height:source.height,cardCount:cards.length,sourceSnapshotHash:source.snapshotHash,
   renderer:'existing browser SVG canvas renderer',fontPolicy:'installed browser fonts; substitution may change appearance',policy:{publishing:false,approvalCopied:false,hosted:false,videoVerified:false},files:await Promise.all(entries.map(async e=>({name:e.name,bytes:e.bytes.byteLength,sha256:await hash(e.bytes)})))};
  if(!valid())return false;
  entries.push({name:'manifest.json',bytes:enc.encode(JSON.stringify(manifest,null,2))},{name:'README.txt',bytes:enc.encode('Cora 저장본 PNG·캡션\n\n이 브라우저에서 저장 버전의 SVG를 PNG로 변환했습니다. 설치 글꼴과 대체 글꼴에 따라 모양이 달라질 수 있습니다. manifest.json의 ID·버전·파일 바이트·SHA256을 확인하세요.\n게시·고객승인·영상 완료를 뜻하지 않습니다. 카드 문안과 사진은 포함되며 별도 원문 자료·프로젝트JSON·이메일은 추가하지 않습니다.\n')});
- const packed=zip(entries);if(packed.byteLength>21_000_000)throw new Error('PNG ZIP 파일이 너무 큽니다.');
+ packed=zip(entries);if(packed.byteLength>21_000_000)throw new Error('PNG ZIP 파일이 너무 큽니다.');
+ }
  // Rendering is asynchronous: recheck current rights, exact version and source after rasterization.
  const check=await read('png-check');if(!valid())return false;
  if(check?.format!=='cora-saved-png-check-v1'||check.clientId!==s.clientId||check.projectId!==s.projectId||check.projectVersion!==s.version||check.snapshotHash!==source.snapshotHash)throw new Error('저장 콘텐츠가 바뀌었습니다. 파일을 전달하지 않았습니다.');
  if(!await session()||!valid())return false;
- preview?.(cards);save(packed.buffer as ArrayBuffer,`cora-${s.projectId}-v${s.version}-png.zip`);return true;
+ preview?.(cards);save(packed.buffer as ArrayBuffer,output==='first-card'?`cora-${s.projectId}-v${s.version}-first-card.png`:`cora-${s.projectId}-v${s.version}-png.zip`);return true;
 }

@@ -58,3 +58,48 @@ test('late rasterization and final session responses are discarded after scope c
  const late=harness(),abort=new AbortController();let sessions=0,deliver!:(v:Response)=>void,entered!:()=>void;const sessionEntered=new Promise<void>(r=>{entered=r;});const fetcher=(async(input:RequestInfo|URL,init?:RequestInit)=>{if(String(input)==='/api/cora/session'&&++sessions===2){late.calls.push(String(input));return new Promise<Response>(r=>{deliver=r;entered();});}return late.options.fetcher(input,init);}) as typeof fetch;
  const p=downloadSavedPng(scope,{...late.options,signal:abort.signal,fetcher});await sessionEntered;abort.abort();deliver(json({user:{id:scope.actorId}}));assert.equal(await p,false);assert.equal(late.saved.length,0);assert.equal(late.previews.length,0);
 });
+
+test('first-card output delivers one exact standalone PNG view at each saved ratio after the same final checks',async()=>{
+ const {default:sharp}=await import('sharp');
+ for(const height of [1080,1350,1920]){
+  const p={...source,height,cards:source.cards.map(svg=>svg.replaceAll('1350',String(height)))},h=harness([json(p),json(check),json({user:{id:scope.actorId}})]);
+  const bytes=await sharp({create:{width:1080,height,channels:3,background:'#205b4a'}}).png().toBuffer(),backing=new Uint8Array(bytes.length+11);backing.fill(117);backing.set(bytes,5);
+  const rendered:string[]=[];
+  assert.equal(await downloadSavedPng(scope,{...h.options,output:'first-card',rasterize:async svg=>{rendered.push(svg);return backing.subarray(5,5+bytes.length);}}),true);
+  assert.deepEqual(rendered,[p.cards[0]]);assert.equal(h.calls.length,4);assert.equal(h.saved[0].filename,'cora-project-1-v2-first-card.png');assert.equal(h.previews[0].length,1);
+  const delivered=Buffer.from(h.saved[0].bytes);assert.deepEqual(delivered,bytes);assert.equal(createHash('sha256').update(delivered).digest('hex'),createHash('sha256').update(bytes).digest('hex'));
+  const metadata=await sharp(delivered).metadata();assert.equal(metadata.format,'png');assert.equal(metadata.width,1080);assert.equal(metadata.height,height);
+ }
+});
+test('first-card output still rejects a damaged or unsafe second-card photo before any conversion',async()=>{
+ for(const svg of ['<svg width="1080" height="1350"><image href="data:image/png;base64,YmFk"/></svg>','<svg width="1080" height="1350"><image href="https://invalid.example/photo"/></svg>']){
+  const h=harness([json({...source,cards:[source.cards[0],svg]})]);await assert.rejects(downloadSavedPng(scope,{...h.options,output:'first-card'}));assert.equal(h.rendered,0);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);
+ }
+});
+test('first-card output blocks a changed actor before fonts or rasterization without retry',async()=>{
+ const h=harness();let fonts=0;const fetcher=(async input=>{h.calls.push(String(input));return String(input)==='/api/cora/session'?json({user:{id:'other'}}):json(source);}) as typeof fetch;
+ await assert.rejects(downloadSavedPng(scope,{...h.options,output:'first-card',fetcher,fontsReady:async()=>{fonts++;}}),/로그인 사용자/);assert.equal(fonts,0);assert.equal(h.rendered,0);assert.equal(h.calls.length,2);assert.equal(h.saved.length,0);
+});
+test('first-card output blocks final version/hash/access/session changes after exactly one conversion',async()=>{
+ for(const response of [json({...check,projectVersion:3}),json({...check,snapshotHash:'b'.repeat(64)}),json({error:'회수됨'},404),json({error:'버전 변경'},409)]){
+  const h=harness([json(source),response]);await assert.rejects(downloadSavedPng(scope,{...h.options,output:'first-card'}));assert.equal(h.rendered,1);assert.equal(h.calls.length,3);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);
+ }
+ const h=harness([json(source),json(check),json({user:{id:'other'}})]);await assert.rejects(downloadSavedPng(scope,{...h.options,output:'first-card'}),/로그인 사용자/);assert.equal(h.rendered,1);assert.equal(h.calls.length,4);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);
+});
+test('first-card output discards late fonts, rasterization and final session responses after screen change or abort',async()=>{
+ for(const stage of ['fonts','render','session']){
+  const h=harness(),abort=new AbortController();let live=true,resolve!:(v:any)=>void,entered!:()=>void,sessions=0;const ready=new Promise<void>(r=>{entered=r;});
+  const wait=()=>new Promise<any>(r=>{resolve=r;entered();});
+  const pending=downloadSavedPng(scope,{...h.options,output:'first-card',signal:abort.signal,current:()=>live,fontsReady:stage==='fonts'?wait:h.options.fontsReady,rasterize:stage==='render'?wait:h.options.rasterize,fetcher:(async(input,init)=>{if(stage==='session'&&String(input)==='/api/cora/session'&&++sessions===2)return wait();return h.options.fetcher(input,init);}) as typeof fetch});
+  await ready;if(stage==='session')abort.abort();else live=false;resolve(stage==='render'?header():stage==='session'?json({user:{id:scope.actorId}}):null);
+  assert.equal(await pending,false);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);
+ }
+});
+test('first-card conversion failure never falls back to another card or starts another request',async()=>{
+ for(const rasterize of [async()=>header(100),async()=>new Uint8Array([1,2]),async()=>{throw new Error('first-card failed');}]){
+  const h=harness();let renders=0;await assert.rejects(downloadSavedPng(scope,{...h.options,output:'first-card',rasterize:async svg=>{renders++;return rasterize();}}));assert.equal(renders,1);assert.equal(h.calls.length,2);assert.equal(h.saved.length,0);assert.equal(h.previews.length,0);
+ }
+});
+test('unknown PNG output scope is refused before source requests',async()=>{
+ const h=harness();await assert.rejects(downloadSavedPng(scope,{...h.options,output:'other' as 'first-card'}),/출력 범위/);assert.equal(h.calls.length,0);assert.equal(h.rendered,0);assert.equal(h.saved.length,0);
+});
