@@ -6557,27 +6557,22 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S159",
-    "recordedAt": "2026-10-14T02:02:09.453714+09:00",
-    "codeCommit": "90596bfd13a68c9abca9e073689dec28b0848e62",
-    "report": "198_보관파일정리_S159_삭제이동원본·소유자선택·한도보존_개발체크포인트_2026-10-14.md",
+    "stage": "S160",
+    "recordedAt": "2026-10-14T02:35:55.280839+09:00",
+    "codeCommit": "f689af6837eb166c331f66542bb54bb60a9ddfa7",
+    "report": "199_보관파일정리화면_S160_명시선택·현재로그인·삭제확인_개발체크포인트_2026-10-14.md",
     "verification": {
-      "stage": "S159",
-      "recordedAt": "2026-10-14T02:02:09.453714+09:00",
-      "codeCommit": "90596bfd13a68c9abca9e073689dec28b0848e62",
-      "baseline": "S158/2592ce6",
-      "newTests": 15,
-      "before": {
-        "tests": 2,
-        "passed": 0,
-        "failed": 2,
-        "source": "Codex S158 runtime; old paths preserved"
-      },
+      "stage": "S160",
+      "recordedAt": "2026-10-14T02:35:55.280839+09:00",
+      "codeCommit": "f689af6837eb166c331f66542bb54bb60a9ddfa7",
+      "baseline": "S159/df7210b",
+      "newTests": 10,
       "related": {
-        "tests": 89,
-        "passed": 89,
+        "tests": 99,
+        "passed": 99,
         "failed": 0,
         "files": [
+          "tests/cora-orphan-file-request.test.ts",
           "tests/cora-saved-file-orphans-route.test.ts",
           "tests/cora-saved-file-orphan-cleanup.test.ts",
           "tests/cora-saved-video-files.test.ts",
@@ -6594,84 +6589,6 @@
         "build": 0,
         "post-type": 0
       },
-      "initialSequence": {
-        "related": 0,
-        "type": 2,
-        "build": "not run",
-        "newTestTypeDiagnostics": 1
-      },
-      "runHistory": {
-        "codexOriginalReproduction": {
-          "tests": 2,
-          "pass": 0,
-          "fail": 2,
-          "exit": 1,
-          "log": "codex-before.log",
-          "productBaseline": "S158/2592ce6"
-        },
-        "newRouteRuns": [
-          {
-            "log": "codex-new-1.log",
-            "tests": 5,
-            "pass": 1,
-            "fail": 4,
-            "cause": "new fixture one-card draft rejected by existing 2-12 requirement before target paths"
-          },
-          {
-            "log": "codex-new-2.log",
-            "tests": 5,
-            "pass": 4,
-            "fail": 1,
-            "cause": "SQLite null-prototype row compared to spread ordinary object; bytes/values identical"
-          },
-          {
-            "log": "codex-new-3.log",
-            "tests": 5,
-            "pass": 5,
-            "fail": 0
-          },
-          {
-            "log": "codex-new-4.log",
-            "tests": 7,
-            "pass": 7,
-            "fail": 0
-          }
-        ],
-        "fixtureFixes": [
-          "valid second slide",
-          "exact old delete request keys and NOT_FOUND assertion",
-          "normalize both compared row prototypes"
-        ],
-        "oldTestsChanged": 0,
-        "productAssertionsWeakened": false,
-        "newFinalDirectNextRequest": {
-          "GET": 14,
-          "POST": 18,
-          "total": 32
-        },
-        "realNetworkHTTP": 0,
-        "providerAI": 0,
-        "newFFmpeg": 0,
-        "newPNGRenderer": "mock fixture",
-        "newSVG": "1 real existing SVG ZIP preparation per 7-test run",
-        "readonlyInspectionErrors": [
-          {
-            "command": "sed with missing E store workdir",
-            "effect": "no file read/write; followed with exact absolute path"
-          }
-        ]
-      },
-      "EOFFormatting": {
-        "initialGitDiffCheckExit": 2,
-        "initialCommitCreated": false,
-        "fixed": [
-          "lib/cora/saved-file-orphans.ts",
-          "tests/cora-saved-file-orphans-route.test.ts"
-        ],
-        "change": "remove one extra blank EOF line only after tests; tested bytes retained",
-        "semanticSourceExact": true,
-        "newTestsNotRepeatedForWhitespaceOnly": true
-      },
       "canonicalEnvironment": {
         "CORA_PRODUCT_MODE": "focused",
         "CORA_GATEWAY": "offline",
@@ -6682,18 +6599,17 @@
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S158BeforeAfterExact": true,
-        "runtimeFiles": 876,
-        "GitHEADRuntimePreservedExistingFilesExact": 871,
+        "runtimeFiles": 879,
+        "GitHEADRuntimePreservedExistingFilesExact": 874,
         "plannedRootFilesExact": 5,
         "changedExisting": [
-          "Cora/apps/trend-hub/app/api/cora/production-files/route.ts",
-          "Cora/apps/trend-hub/lib/cora/release.ts"
+          "Cora/apps/trend-hub/components/cora/brand-file-library.tsx",
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/saved-file-orphans.ts",
-          "Cora/apps/trend-hub/tests/cora-saved-file-orphans-route.test.ts",
-          "Cora/apps/trend-hub/tests/cora-saved-file-orphan-cleanup.test.ts"
+          "Cora/apps/trend-hub/lib/cora/orphan-file-request.ts",
+          "Cora/apps/trend-hub/components/cora/orphan-file-cleanup.tsx",
+          "Cora/apps/trend-hub/tests/cora-orphan-file-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6701,12 +6617,15 @@
         "rootUnreadFileWrittenOrRestored": false,
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
-        "productionFilesOptionalBranchesAdded": true,
-        "UIChanged": false,
+        "productionFilesOptionalBranchesAdded": false,
+        "UIChanged": true,
         "normalFileContractsPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
-        "originalRestores": 0
+        "originalRestores": 0,
+        "baseline": "S159",
+        "S159BeforeAfterExact": true,
+        "backendAPIServiceDDLSourcePreserved": true
       },
       "originalLedgers": [
         {
@@ -6738,49 +6657,72 @@
           "GitAndRootExact": true
         }
       ],
-      "claudeService": {
-        "sourceHelperExact": true,
-        "sourceHelperSHA256": "3f32588673ac412e782a065451545dbdbf02b3bcaa1f9ca349c08363d5a500ed",
-        "sourceTestSHA256": "603223d7004d0a6ba998080a57230aae7d9feae666816141753658eba80c3955",
-        "CodexTestDifference": "tightened new receipt-tombstone assertion from FILE_DELETED|CONFLICT to exact Error: FILE_DELETED",
-        "ClaudeBefore": {
-          "tests": 2,
-          "failed": 2
-        },
-        "ClaudeNewFirst": {
-          "tests": 8,
-          "passed": 7,
-          "failed": 1,
-          "cause": "SQLite null-prototype fixture comparison"
-        },
-        "ClaudeNewFinal": {
-          "tests": 8,
-          "passed": 8,
-          "failed": 0
-        },
-        "newProductFailureFoundInHelper": false,
-        "standaloneEProductCommitAccepted": false,
-        "messageDelivery": {
-          "timestamp": "2026-10-13T16:43:35.517Z",
-          "uuid": "6783d920-1541-4c2f-907a-f2ed90a6ce31",
-          "permissionMode": "default"
-        }
-      },
-      "claudeRelatedSeparate": {
-        "tests": 61,
-        "passed": 61,
-        "files": 4,
-        "typeExit": 0
-      },
-      "boundaries": {
-        "networkHTTP": 0,
-        "browser": 0,
+      "browser": {
+        "browser": "IAB3 own tab4",
+        "login": 1,
+        "signup": 0,
+        "orphanListClicks": 5,
+        "normalListClicks": 2,
+        "deletionClicks": 1,
+        "deletedBytes": 6789,
+        "normalAndMovedFullRowsExact": 2,
+        "selectionChangedResetConfirmation": true,
+        "closeReset": true,
+        "clientFilterChangedAndReturned": true,
+        "noAutomaticSelectionRestore": true,
+        "sameURLReload": 1,
+        "explicitLibraryReopen": 1,
+        "logoutAccountScreen": true,
+        "tabClosed": true,
+        "consoleWarnError": 0,
+        "buttonHeight": 44,
+        "fixtureProjects": 3,
+        "fixtureSVGZIPs": 3,
         "providerAI": 0,
         "FFmpeg": 0,
-        "external": 0,
-        "newDirectNextRequest": 32,
-        "relatedNewDirectNextRequest": 32,
-        "UIChanges": 0,
+        "UIBeforeTables": 48,
+        "afterTables": 49,
+        "beforeSchema": 120,
+        "afterSchema": 122,
+        "fileDeleteOnlyChangedExisting": [
+          "cora_schema_steps",
+          "saved_video_files"
+        ],
+        "other46ExistingTablesExactDuringDelete": true,
+        "newExistingDDLTable": "saved_video_file_deletions",
+        "classificationExact": true,
+        "beforeUIToFinalChanges": [
+          "cora_schema_steps",
+          "recovery_drafts",
+          "saved_video_files"
+        ],
+        "finalSessions": 0,
+        "afterDeleteToFinalOnlySessionsDiffer": true,
+        "fullNetworkExactCountVerified": false,
+        "realForcedBrowserRace": false,
+        "differentActorCookieForced": false,
+        "originalUserDataWrites": 0,
+        "fixtures": "readonly backup of S157 synthetic database; preexisting account reuse; 3 new synthetic projects/SVG outputs",
+        "initialInspectionIssues": [
+          "wrong cwd baseline.py before execution",
+          "undefined RT while assembling fixture before file write",
+          "fixture .mts CJS named import error before execution",
+          "cold WAL read failed; own destination DELETE journal/integrity only",
+          "legacy serializer cannot encode BLOB; replacement stores byte length plus SHA256",
+          "dirty brief blocked link navigation and disabled query click; restored original form values without save/generate",
+          "initial library navigation net::ERR_ABORTED while dirty, later actual link navigation succeeded"
+        ],
+        "screenshots": [
+          "selection.png",
+          "deleted.png",
+          "reloaded.png"
+        ],
+        "disabledQueryAttempt": 1,
+        "selectionClicks": 5,
+        "confirmationChecks": 3
+      },
+      "boundaries": {
+        "newHelper": "mock fetch; no forced browser race",
         "oldTestsModified": 0,
         "operatingDeploy": 0,
         "zipGenerated": 0,
@@ -6790,7 +6732,7 @@
         "final270Complete": false,
         "automation": "ACTIVE"
       },
-      "next": "Owner orphan-file UI with current context checks, synthetic browser verification, connected regression/operating ZIP, final row evidence audit"
+      "next": "E RF058 independent evidence audit and remaining real code gaps, connected regression/operating ZIP, final row evidence audit"
     },
     "operatingUnchanged": "S111 source784/ZIP795"
   },
@@ -13650,6 +13592,23 @@
       "automaticPermissionMode": false,
       "newCodexEscCancellations": 2,
       "newEscReason": "quota exclusion design rejected; duplicate helper creation stopped for independent tests; neither human rejection nor policy denial"
+    },
+    "S160Followup": {
+      "CodexProduct": "f689af6837eb166c331f66542bb54bb60a9ddfa7",
+      "ClaudeRF056AlreadyAccepted": "S159",
+      "ClaudeRF058Separate": {
+        "new": 4,
+        "related": 68,
+        "files": 7,
+        "typeExit": 0,
+        "CodexRerunOrIntake": false
+      },
+      "manualTerminal": 17054,
+      "process": 69354,
+      "automaticPermissionMode": false,
+      "deliveryCorrection": "RF058 initial3/final4 correction queued; not confirmed applied at record time",
+      "messagePopupCollision": "first paste arrived while permission popup changed; no delivery confirmation; later ordinary prompt queue confirmed",
+      "throwawayWorktree": "e-patch-check only, exact patch/test copies verified before separate permission"
     }
   },
   "previousS156DevelopmentCheckpoint": {
@@ -14036,6 +13995,244 @@
         "automation": "ACTIVE"
       },
       "next": "Claude RF056/RF058 actual gap review, connected integration regression and operating ZIP, final row evidence audit"
+    },
+    "operatingUnchanged": "S111 source784/ZIP795"
+  },
+  "previousS159DevelopmentCheckpoint": {
+    "stage": "S159",
+    "recordedAt": "2026-10-14T02:02:09.453714+09:00",
+    "codeCommit": "90596bfd13a68c9abca9e073689dec28b0848e62",
+    "report": "198_보관파일정리_S159_삭제이동원본·소유자선택·한도보존_개발체크포인트_2026-10-14.md",
+    "verification": {
+      "stage": "S159",
+      "recordedAt": "2026-10-14T02:02:09.453714+09:00",
+      "codeCommit": "90596bfd13a68c9abca9e073689dec28b0848e62",
+      "baseline": "S158/2592ce6",
+      "newTests": 15,
+      "before": {
+        "tests": 2,
+        "passed": 0,
+        "failed": 2,
+        "source": "Codex S158 runtime; old paths preserved"
+      },
+      "related": {
+        "tests": 89,
+        "passed": 89,
+        "failed": 0,
+        "files": [
+          "tests/cora-saved-file-orphans-route.test.ts",
+          "tests/cora-saved-file-orphan-cleanup.test.ts",
+          "tests/cora-saved-video-files.test.ts",
+          "tests/cora-saved-svg-files.test.ts",
+          "tests/cora-saved-png-files.test.ts",
+          "tests/cora-saved-file-library.test.ts",
+          "tests/cora-retained-file-library.test.ts",
+          "tests/cora-release.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "initialSequence": {
+        "related": 0,
+        "type": 2,
+        "build": "not run",
+        "newTestTypeDiagnostics": 1
+      },
+      "runHistory": {
+        "codexOriginalReproduction": {
+          "tests": 2,
+          "pass": 0,
+          "fail": 2,
+          "exit": 1,
+          "log": "codex-before.log",
+          "productBaseline": "S158/2592ce6"
+        },
+        "newRouteRuns": [
+          {
+            "log": "codex-new-1.log",
+            "tests": 5,
+            "pass": 1,
+            "fail": 4,
+            "cause": "new fixture one-card draft rejected by existing 2-12 requirement before target paths"
+          },
+          {
+            "log": "codex-new-2.log",
+            "tests": 5,
+            "pass": 4,
+            "fail": 1,
+            "cause": "SQLite null-prototype row compared to spread ordinary object; bytes/values identical"
+          },
+          {
+            "log": "codex-new-3.log",
+            "tests": 5,
+            "pass": 5,
+            "fail": 0
+          },
+          {
+            "log": "codex-new-4.log",
+            "tests": 7,
+            "pass": 7,
+            "fail": 0
+          }
+        ],
+        "fixtureFixes": [
+          "valid second slide",
+          "exact old delete request keys and NOT_FOUND assertion",
+          "normalize both compared row prototypes"
+        ],
+        "oldTestsChanged": 0,
+        "productAssertionsWeakened": false,
+        "newFinalDirectNextRequest": {
+          "GET": 14,
+          "POST": 18,
+          "total": 32
+        },
+        "realNetworkHTTP": 0,
+        "providerAI": 0,
+        "newFFmpeg": 0,
+        "newPNGRenderer": "mock fixture",
+        "newSVG": "1 real existing SVG ZIP preparation per 7-test run",
+        "readonlyInspectionErrors": [
+          {
+            "command": "sed with missing E store workdir",
+            "effect": "no file read/write; followed with exact absolute path"
+          }
+        ]
+      },
+      "EOFFormatting": {
+        "initialGitDiffCheckExit": 2,
+        "initialCommitCreated": false,
+        "fixed": [
+          "lib/cora/saved-file-orphans.ts",
+          "tests/cora-saved-file-orphans-route.test.ts"
+        ],
+        "change": "remove one extra blank EOF line only after tests; tested bytes retained",
+        "semanticSourceExact": true,
+        "newTestsNotRepeatedForWhitespaceOnly": true
+      },
+      "canonicalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0"
+      },
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S158BeforeAfterExact": true,
+        "runtimeFiles": 876,
+        "GitHEADRuntimePreservedExistingFilesExact": 871,
+        "plannedRootFilesExact": 5,
+        "changedExisting": [
+          "Cora/apps/trend-hub/app/api/cora/production-files/route.ts",
+          "Cora/apps/trend-hub/lib/cora/release.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/saved-file-orphans.ts",
+          "Cora/apps/trend-hub/tests/cora-saved-file-orphans-route.test.ts",
+          "Cora/apps/trend-hub/tests/cora-saved-file-orphan-cleanup.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "productionFilesOptionalBranchesAdded": true,
+        "UIChanged": false,
+        "normalFileContractsPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalLedgers": [
+        {
+          "path": "Cora/docs/Cora_팀협업/25_Cora_현재자료_전체개발체크리스트_2026-10-09.csv",
+          "ledger": "93",
+          "rows": 93,
+          "sha256": "7977e4e6d13f4ed54093093a28536422f9c44b467e9ebd6a566e780b2cc50c23",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/03_원본119_보존참조.csv",
+          "ledger": "119",
+          "rows": 119,
+          "sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/41_로그인앱_세부채택과_남은검수.csv",
+          "ledger": "58",
+          "rows": 58,
+          "sha256": "586af43acf1cde3075e2f06da1abb7a43765256d3eb0ac35edb37fde6e832137",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/38_Cora_운영작업공간_구현대조.csv",
+          "ledger": "20",
+          "rows": 20,
+          "sha256": "10f7645a1812fc9191a7f5f2eeea15ede134353741f961c26f84cbd59c7080e9",
+          "GitAndRootExact": true
+        }
+      ],
+      "claudeService": {
+        "sourceHelperExact": true,
+        "sourceHelperSHA256": "3f32588673ac412e782a065451545dbdbf02b3bcaa1f9ca349c08363d5a500ed",
+        "sourceTestSHA256": "603223d7004d0a6ba998080a57230aae7d9feae666816141753658eba80c3955",
+        "CodexTestDifference": "tightened new receipt-tombstone assertion from FILE_DELETED|CONFLICT to exact Error: FILE_DELETED",
+        "ClaudeBefore": {
+          "tests": 2,
+          "failed": 2
+        },
+        "ClaudeNewFirst": {
+          "tests": 8,
+          "passed": 7,
+          "failed": 1,
+          "cause": "SQLite null-prototype fixture comparison"
+        },
+        "ClaudeNewFinal": {
+          "tests": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        "newProductFailureFoundInHelper": false,
+        "standaloneEProductCommitAccepted": false,
+        "messageDelivery": {
+          "timestamp": "2026-10-13T16:43:35.517Z",
+          "uuid": "6783d920-1541-4c2f-907a-f2ed90a6ce31",
+          "permissionMode": "default"
+        }
+      },
+      "claudeRelatedSeparate": {
+        "tests": 61,
+        "passed": 61,
+        "files": 4,
+        "typeExit": 0
+      },
+      "boundaries": {
+        "networkHTTP": 0,
+        "browser": 0,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "external": 0,
+        "newDirectNextRequest": 32,
+        "relatedNewDirectNextRequest": 32,
+        "UIChanges": 0,
+        "oldTestsModified": 0,
+        "operatingDeploy": 0,
+        "zipGenerated": 0,
+        "fullSuiteRepeated": false,
+        "RF056WholeComplete": false,
+        "MVPComplete": false,
+        "final270Complete": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Owner orphan-file UI with current context checks, synthetic browser verification, connected regression/operating ZIP, final row evidence audit"
     },
     "operatingUnchanged": "S111 source784/ZIP795"
   }

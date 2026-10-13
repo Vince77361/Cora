@@ -1,3 +1,19 @@
+## S160 보관 파일 정리 화면 · 2026-10-14
+
+S160 제품 f689af6 · 기존 S159 소유자 정리 API를 브랜드 보관 파일 자료함에 연결했다. 원본이 삭제·이동된 파일의 종류·이름·버전·크기·원본/파일 ID와 사유를 명시 조회하고, 한 파일 선택 및 삭제 확인 후 POST 한 번만 보낸다. actor/client keyed remount, 현재 입력 세대·부모 busy·닫기·abort/unmount, fetch/JSON 전후 및 fresh session을 대조해 늦은 결과·오류를 버린다. 삭제 직전 목록을 다시 읽어 선택한 전체 metadata를 비교한다. 조회 성공은 GET3, 삭제 성공은 GET4/POST1이며 자동 조회·선택·재시도·정리0. 이미 서버에서 완료한 삭제의 브라우저 취소 rollback, 다른 탭에 이미 받은 사본 회수, 포렌식 삭제 보증은 아니다.
+
+새 helper 모의 fetch 시험10/10, 관련99/99 실제9파일. 첫 canonical CORA_PRODUCT_MODE=focused/GATEWAY=offline/GATEWAY_OFFLINE=1/SCHEDULER=0/SCHEDULER_AI=0 순차 related/type/build/후type 모두0. UI2·새component1/helper1/test1 실제5파일만 변경했고 S159 backend/API/service/model/prompt/renderer/exporter/DDL와 기존시험은 보존했다. helper는 각 fetch/JSON await의 현재성·abort·실패, 다른 actor, metadata 변경, 중복/손상 응답, 한 번의 POST만을 검사한 모의 시험이며 강제 실브라우저 경합이 아니다. 관련 기존 S159 직접NextRequest32와 서버 PNG1(2카드)/SVG 시험은 별도, 새 helper HTTP/NextRequest/providerAI/FFmpeg0. 전군/golden 미반복.
+
+IAB3 자체 tab4 합성3212: 기존 계정 login1/signup0, 정리 목록 명시조회5/일반 파일조회2, 선택5/확인3, 선택 변경의 확인 해제·닫기1·고객사 필터 왕복·명시 library 재열기1·같은주소 reload1, 삭제1, logout 계정화면/close 확인. 원본 삭제 파일1의 BLOB 6,789바이트만 비웠고 이동 파일/정상 파일2의 fullrow 및 분류는 exact, 재조회에서 정리 대상2→1·정상 파일1을 확인했다. viewport PNG3·실버튼44px·console warn/error0. 전체 network exact 합산·다른 actor cookie 강제경합·OS 다운로드 byte·전체 품질 검증0.
+
+S157 합성 DB readonly backup으로 기존46표 exact에서 시작했다. 합성 프로젝트3·실SVG ZIP3만 fixture로 준비했고 계정/AI/FFmpeg 생성0. 기존 보관파일/분류 표2 초기화로 UI 전48표/schema120, 선택 삭제의 기존 DDL 표1/autoindex1 초기화 뒤49표/schema122다. 삭제 직전→직후 기존 변경은 cora_schema_steps/saved_video_files2표, 다른46표 exact. UI 전체 전후는 recovery_drafts까지3표 차이·다른45표 exact, 삭제 이후 재조회/reload/logout은 sessions만 차이·최종0. 기존 project/revision·다른 파일·분류는 UI 전후 exact, 운영/원본 쓰기·복원0. 자신3212 종료/LISTEN0.
+
+초기 wrong cwd/경로·fixture 조립 변수/ESM-CJS import 오류는 fixture 실행 전이며, cold WAL read와 BLOB JSON serializer는 자기 합성 destination의 journal/integrity 및 byte length+SHA256 직렬화로 정정했다. 초기 dirty brief로 링크 이동/조회가 차단되어 직접 원래 폼 값으로 복귀했으며 저장/생성0; 실제 link 재열기와 reload는 최종 성공했다. Git 기록 첫 빈 index를 {빈문자열}로 본 script assertion은 stage/commit 전 실패여서 엄격한 empty-index 검사로 정정했다. 조회 클릭 수를 실제 호출 기준5로 정정했으며 제품 시험 실패/단언 완화0. Drive Git 읽기 지연은 제품시험 실패와 구분한다.
+
+S159 기준 원본26/schema66 전후 exact·쓰기복원0, Git/격리879 및 기존874 보존, ROOT 선택5 exact/D28 Gitblob/원래93·119·58·20 기준4 exact. 전체 ROOT 물리·production-document.ts·옛PNG/fullgitstatus 경계 유지. 운영 S111 source784/ZIP795·재실행metadata session36007/PID96780 유지, 운영 배포/새ZIP0. RF056 전체/최종270/MVP 미완료·독립 작업 ACTIVE.
+
+Claude E는 동일terminal17054/PID69354 manual에서 RF056 새8/관련61과 RF058 새4/관련68/type0 결과 및 인계문서를 작성했다. RF056 서비스시험은 S159에서 이미 독립 인수했고 RF058은 이번 Codex 재실행/최종 인수 전이다. d543b5c 전체를 중복 인수하지 않는다. RF058 README의 초기3개/1통과2실패와 최종4개 구분 정정을 전달했다. 시험 사본·patch exact 확인 뒤 자기 임시 e-patch-check만 정리하도록 개별 승인했다. 인계 메시지 붙여넣기 시 popup 전환이 겹친 최초 입력은 전달 확인0, 이후 일반 입력란에서 재입력해 큐를 확인했다. auto/acceptEdits/bypass 전환0·기존 권한 사고 이력 보존. 다음 E 남은 증거 독립 대조 및 실제 미충족 코드갭 보완→연결 통합 회귀/운영ZIP→각행 검수를 계속한다.
+
 ## S159 보관 파일 정리 서버 · 2026-10-14
 
 S159 제품 90596bf: Claude E가 원본 프로젝트 삭제·다른 고객사 이동 뒤 보관 파일이 자료함에서 숨겨지지만 100개 한도를 계속 차지하는 두 경우를 재현했고, Codex도 S158에서 새2/2 실패를 독립 확인했다. 물리 파일을 한도 계산에서 빼는 제안은 적용하지 않고, 원래 고객사의 소유자만 명시 조회·선택 삭제하는 정리 API를 추가했다. orphans=1은 파일 종류·원본 ID/버전·기존 SHA256·크기·삭제/이동 사유의 메타데이터만 반환하며 바이트나 다운로드를 제공하지 않는다. delete-orphan-file은 선택 actor·현재 로그인·원래 고객사 소유권·정확한 영수증 hash/버전·현재 프로젝트 분리를 대조한다. 같은 transaction에서 기존 삭제 표식과 선택 BLOB 비우기만 수행하고 영수증·요청 ID·분류를 보존한다. 처리 중 세션 해제/원래 고객사 복귀/쓰기 오류는 첫 삭제 DDL까지 rollback하며 다음 명시 요청은 정상 처리한다. 이동 후 복귀한 프로젝트의 정상 파일과 편집자·타인은 거부한다. 삭제한 요청의 재생성은 FILE_DELETED로 거부하고 자동 정리·재시도·파일 복구는 하지 않는다.
