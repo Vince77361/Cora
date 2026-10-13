@@ -4,6 +4,7 @@ import type {CoraStore} from './store';
 import {schemaStep} from './schema';
 import {campaignModule,currentCampaignBrief} from './campaign';
 import {strategyModule} from './strategy';
+import {productionChannelSelection} from './strategy-model';
 import {validateContentPlan} from './campaign-model';
 import type {ProductionPacket,ProductionRequest,ProductionRequestView} from './production-request-model';
 import {productionResultsModule} from './production-results';
@@ -54,7 +55,7 @@ function packet(s:CoraStore,owner:string,client:string,id:string,v:number):Produ
   if(strategy.profile(owner,client).version!==brief.profileVersion||JSON.stringify(strategy.proposal(owner,client,brief.profileVersion))!==JSON.stringify(brief.proposal))throw new Error('STALE_CONTEXT');
   validateContentPlan(current.plan,brief);
   return {format:'cora-editor-handoff-v1',clientId:client,campaign:current,
-    brief:{id:brief.id,version:brief.version,profileVersion:brief.profileVersion,brandVersion:brief.brandVersion,answers:brief.answers,knowledge:brief.knowledge.filter(k=>current.plan.sourceIds.includes(k.id))},
+    brief:{id:brief.id,version:brief.version,profileVersion:brief.profileVersion,brandVersion:brief.brandVersion,answers:brief.answers,knowledge:brief.knowledge.filter(k=>current.plan.sourceIds.includes(k.id)),...productionChannelSelection(brief)},
     brandRules:s.clients.rules(owner,client,current.brandVersion),policy:{automaticGeneration:false,publishing:false}};
 }
 function view(s:CoraStore,owner:string,client:string,r:ProductionRequest):ProductionRequestView{

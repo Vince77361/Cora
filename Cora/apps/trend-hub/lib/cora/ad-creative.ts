@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { validateDraft, type Draft } from './model';
 import type {StrategyBrief} from './strategy-model';
-export type AdStrategyBrief = Pick<StrategyBrief,'id'|'version'|'profileVersion'|'brandVersion'|'answers'|'knowledge'|'proposal'>;
+export type AdStrategyBrief = Pick<StrategyBrief,'id'|'version'|'profileVersion'|'brandVersion'|'answers'|'knowledge'|'proposal'|'channels'>;
 export interface AdStrategyBinding {snapshot:AdStrategyBrief;assertCurrent:()=>void}
 
 /** Account-fit ad drafts. All account evidence is user supplied until Instagram read access is verified. */

@@ -7,7 +7,7 @@ export interface ProductionPacket {
   format:'cora-editor-handoff-v1';
   clientId:string;
   campaign:CampaignEntry;
-  brief:Pick<StrategyBrief,'id'|'version'|'profileVersion'|'brandVersion'|'answers'|'knowledge'>;
+  brief:Pick<StrategyBrief,'id'|'version'|'profileVersion'|'brandVersion'|'answers'|'knowledge'|'channels'>;
   brandRules:BrandRules;
   policy:{automaticGeneration:false;publishing:false};
 }

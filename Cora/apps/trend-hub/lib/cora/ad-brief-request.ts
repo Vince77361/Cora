@@ -1,5 +1,5 @@
 import type {AdAccount,AdBrief,AdResult,AdStrategyBrief} from './ad-creative';
-import type {StrategyBrief,Knowledge} from './strategy-model';
+import {productionChannelSelection,type StrategyBrief,type Knowledge} from './strategy-model';
 import {validateDraft} from './model';
 import {adDraftReference} from './ad-draft-reference';
 import {SkillIdentityError} from './client-skill-request';
@@ -8,7 +8,7 @@ export type AdBriefView={briefs:StrategyBrief[];brief:StrategyBrief|null;current
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const positive=(v:unknown)=>Number.isSafeInteger(v)&&Number(v)>0;
 const keys=['id','version','profileVersion','brandVersion','answers','knowledge','proposal'] as const;
-export const adBriefSnapshot=(b:StrategyBrief):AdStrategyBrief=>Object.fromEntries(keys.map(k=>[k,b[k]])) as AdStrategyBrief;
+export const adBriefSnapshot=(b:StrategyBrief):AdStrategyBrief=>({...Object.fromEntries(keys.map(k=>[k,b[k]])),...productionChannelSelection(b)}) as AdStrategyBrief;
 function parseState(v:Record<string,unknown>,clientId:string,id?:string):AdBriefView{
  if(!record(v.client)||v.client.id!==clientId||!positive(v.client.version)||!Array.isArray(v.briefs)||!record(v.profile)||!record(v.profile.draft)||!Array.isArray(v.profile.draft.knowledge))throw new Error('현재 고객사의 브리프 응답을 확인해 주세요.');
  const briefs=v.briefs as StrategyBrief[];
@@ -60,7 +60,7 @@ export async function requestBriefAd(actorId:string,clientId:string,selected:AdB
   if(failure)throw failure;if(!response)return null;
   if(!response.ok)throw new Error(typeof response.value.error==='string'?response.value.error:'광고 생성 실패. 입력을 유지합니다.');
   const r=response.value.result;
-  if(!record(r)||r.clientId!==clientId||typeof r.id!=='string'||typeof r.createdAt!=='string'||!record(r.strategyBrief)||Object.keys(r.strategyBrief).length!==keys.length||JSON.stringify(r.strategyBrief)!==JSON.stringify(adBriefSnapshot(selected.brief))||!record(r.account)||!record(r.brief)||!Array.isArray(r.concepts)||r.concepts.length!==3)throw new Error('선택한 확정 브리프와 광고 결과가 다릅니다.');
+  if(!record(r)||r.clientId!==clientId||typeof r.id!=='string'||typeof r.createdAt!=='string'||!record(r.strategyBrief)||Object.keys(r.strategyBrief).length!==Object.keys(adBriefSnapshot(selected.brief)).length||JSON.stringify(r.strategyBrief)!==JSON.stringify(adBriefSnapshot(selected.brief))||!record(r.account)||!record(r.brief)||!Array.isArray(r.concepts)||r.concepts.length!==3)throw new Error('선택한 확정 브리프와 광고 결과가 다릅니다.');
   for(const item of r.concepts){if(!record(item)||!record(item.concept)||!Array.isArray(item.checks))throw new Error('광고안 응답을 확인해 주세요.');const d=validateDraft(item.draft);if(d.clientId!==clientId||d.origin!=='llmgw'||d.workStatus!=='draft'||d.brandRules?.version!==selected.brief.brandVersion)throw new Error('현재 고객사의 광고 초안을 확인해 주세요.');}
   return t.valid()?r as AdResult:null;
  }catch(e){if(!t.valid())return null;throw e;}

@@ -16,9 +16,9 @@ export type SourceOrigin={kind:'url'|'text_file'|'pdf';name:string;importedAt:st
 export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean;origin?:SourceOrigin}
 export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;topic?:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
 export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal'|'professional';source:'owner_export'|'public_observation'|'official_api';origin?:{kind:'instagram_api';accountId:string;apiVersion:string;pages:number;examined:number;partial:boolean;warnings:string[]};observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
-export interface StrategyDraft {answers:Answers;knowledge:Knowledge[];snapshots:AccountSnapshot[];postTopicNotes?:PostTopicNote[]}
+export interface StrategyDraft {channels?:Platform[];answers:Answers;knowledge:Knowledge[];snapshots:AccountSnapshot[];postTopicNotes?:PostTopicNote[]}
 export interface StrategyProfile {version:number;draft:StrategyDraft;updatedAt:string}
-export interface StrategyBrief {id:string;version:number;profileVersion:number;brandVersion:number;createdAt:string;answers:Answers;knowledge:Knowledge[];snapshot:AccountSnapshot|null;postTopicNotes?:PostTopicNote[];proposal:Proposal|null}
+export interface StrategyBrief {channels?:Platform[];id:string;version:number;profileVersion:number;brandVersion:number;createdAt:string;answers:Answers;knowledge:Knowledge[];snapshot:AccountSnapshot|null;postTopicNotes?:PostTopicNote[];proposal:Proposal|null}
 export interface Proposal {summary:string;series:{title:string;format:string;reason:string;sourceIds:string[];observe:string}[];questions:string[]}
 export const emptyStrategy=():StrategyDraft=>({answers:{...blankAnswers},knowledge:[],snapshots:[]});
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -42,12 +42,18 @@ export function validateSnapshot(v:unknown):AccountSnapshot{
  return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts,...(origin?{origin}:{})};
 }
 export function validateSourceOrigin(v:unknown):SourceOrigin{if(!object(v)||!['url','text_file','pdf'].includes(String(v.kind))||typeof v.truncated!=='boolean')throw new Error('자료 가져오기 정보를 확인해 주세요.');return {kind:v.kind as SourceOrigin['kind'],name:text(v.name,160),importedAt:date(v.importedAt),truncated:v.truncated};}
+/** Explicit editorial channels only; absence is legacy/unspecified, [] is an explicit clear. */
+export function validateProductionChannels(value:unknown):Platform[]{
+ if(!Array.isArray(value)||value.length>platforms.length||value.some(v=>!platforms.includes(v as Platform))||new Set(value).size!==value.length)throw new Error('제작 채널은 Instagram·YouTube·TikTok 중 중복 없이 선택해 주세요.');
+ return [...value] as Platform[];
+}
+export const productionChannelSelection=(source:{channels?:unknown}):{channels?:Platform[]}=>source.channels===undefined?{}:{channels:validateProductionChannels(source.channels)};
 export function validateStrategy(v:unknown):StrategyDraft {
  if(!object(v)||!object(v.answers)||!Array.isArray(v.knowledge)||!Array.isArray(v.snapshots)||v.knowledge.length>20||v.snapshots.length>20)throw new Error('설정 형식과 자료 한도를 확인해 주세요.');
  const answers={...blankAnswers};for(const q of questions)answers[q.key]=text(v.answers[q.key],2000);
  const knowledge=v.knowledge.map((k):Knowledge=>{if(!object(k)||typeof k.enabled!=='boolean')throw new Error('자료 선택을 확인해 주세요.');return {id:text(k.id,80,true),title:text(k.title,160,true),text:text(k.text,6000,true),url:webUrl(k.url),enabled:k.enabled,...(k.origin?{origin:validateSourceOrigin(k.origin)}:{})};});
  if(new Set(knowledge.map(k=>k.id)).size!==knowledge.length||knowledge.filter(k=>k.enabled).length>5||knowledge.filter(k=>k.enabled).reduce((n,k)=>n+k.text.length+k.title.length,0)>12000)throw new Error('제작에 쓸 자료는 중복 없이 5개·12000자 이내로 선택해 주세요.');
- const snapshots=v.snapshots.map(validateSnapshot);if(new Set(snapshots.map(s=>s.platform+':'+s.handle.toLowerCase()+':'+s.observedAt)).size!==snapshots.length)throw new Error('같은 계정·관측 시각 자료가 중복되었습니다.');const postTopicNotes=v.postTopicNotes===undefined?undefined:validatePostTopicNotes(v.postTopicNotes,snapshots);return {answers,knowledge,snapshots,...(postTopicNotes?.length?{postTopicNotes}:{})};
+ const snapshots=v.snapshots.map(validateSnapshot);if(new Set(snapshots.map(s=>s.platform+':'+s.handle.toLowerCase()+':'+s.observedAt)).size!==snapshots.length)throw new Error('같은 계정·관측 시각 자료가 중복되었습니다.');const postTopicNotes=v.postTopicNotes===undefined?undefined:validatePostTopicNotes(v.postTopicNotes,snapshots);return {answers,knowledge,snapshots,...productionChannelSelection(v),...(postTopicNotes?.length?{postTopicNotes}:{})};
 }
 /** Comparable public formula only; missing numerators never become zeros. */
 export function diagnose(s:AccountSnapshot){

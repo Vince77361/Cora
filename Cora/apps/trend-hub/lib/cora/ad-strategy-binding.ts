@@ -2,6 +2,7 @@ import {AdCreativeStore,validateAdAccount,validateAdBrief,type AdStrategyBinding
 import type {CoraStore} from './store';
 import {currentCampaignBrief} from './campaign';
 import {strategyModule} from './strategy';
+import {productionChannelSelection} from './strategy-model';
 import {memoryPrompt,preparationModules,type PrepGenerator} from './preparation-service';
 import {recordRunFailureUsage,recordRunUsage} from './usage-settlement';
 import {createHash} from 'node:crypto';
@@ -35,7 +36,7 @@ export function prepareAdStrategyBinding(s:CoraStore,actor:string,client:string,
   return {owner,brief:b,rules:s.clients.rules(owner,client),sourceHash:sourceHash(s,owner,client,b.id)};
  });
  const {id,version,profileVersion,brandVersion,answers,knowledge,proposal}=claim.brief;
- const snapshot=JSON.parse(JSON.stringify({id,version,profileVersion,brandVersion,answers,knowledge,proposal}));
+ const snapshot=JSON.parse(JSON.stringify({id,version,profileVersion,brandVersion,answers,knowledge,proposal,...productionChannelSelection(claim.brief)}));
  const briefBody=JSON.stringify(claim.brief),rulesBody=JSON.stringify(claim.rules);
  const assertCurrent=()=>{
   session();
