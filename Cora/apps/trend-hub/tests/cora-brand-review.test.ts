@@ -103,3 +103,35 @@ test('source changes preserve a human candidate snapshot but block old applicati
 test('human candidate creation is atomic even if candidate status write fails',()=>{const f=setup();try{
  const m=brandReviewModule(f.s),update=m.update.bind(m);m.update=()=>{throw new Error('INJECTED_STATUS_FAILURE');};assert.throws(()=>manualBrandProfile(f.s,f.owner.id,f.c.id,humanInput),/INJECTED/);m.update=update;assert.equal(m.list(f.owner.id,f.c.id).length,0);assert.equal(f.s.clients.get(f.owner.id,f.c.id)?.version,1);assert.equal(f.s.generationCount(f.owner.id),0);
  }finally{f.s.close();}});
+
+test('AI profile refuses unrelated citations for sales/customer figures in source and suggestion values',async()=>{for(const basis of ['source','suggestion'])for(const value of ['매출 1억원을 기록한 브랜드','누적 고객 1,000명을 확보한 브랜드','유료 사용자 250명에게 제공하는 서비스']){const f=setup();try{
+ const bad={...result,changes:[{...result.changes[0],field:'audience',value,basis}]};let calls=0;
+ await assert.rejects(send(f,'numeric-'+basis,async()=>{calls++;return {...await gen(),text:JSON.stringify(bad)};}),/형식/);
+ const t=brandReviewState(f.s,f.owner.id,f.c.id).reviews[0];assert.equal(t.status,'failed');assert.equal(t.errorCode,'AI_OUTPUT_FORMAT');assert.match(t.errorDetail!,/매출|고객|수치/);assert.equal(t.result,null);assert.equal(f.s.clients.get(f.owner.id,f.c.id)?.version,1);assert.equal(calls,1);
+ assert.equal((await send(f,'numeric-'+basis,async()=>{throw new Error('MUST_NOT_RETRY');})).replayed,true);
+ }finally{f.s.close();}}});
+test('AI profile summary and reasons cannot introduce uncited quantitative facts while questions stay questions',async()=>{for(const patch of [{summary:'매출 9억원을 달성했습니다.'},{changes:[{...result.changes[0],reason:'고객 5,000명을 확보한 브랜드에 맞는 말투입니다.'}]}]){const f=setup();try{await assert.rejects(send(f,'numeric-summary',async()=>({...await gen(),text:JSON.stringify({...result,...patch})})),/형식/);assert.equal(brandReviewState(f.s,f.owner.id,f.c.id).reviews[0].result,null);}finally{f.s.close();}}
+ const f=setup();try{const v=(await send(f,'numeric-question',async()=>({...await gen(),text:JSON.stringify({...result,questions:['매출 1억원 목표를 확정했나요?']})}))).review!;assert.equal(v.status,'succeeded');}finally{f.s.close();}});
+test('AI numeric support must be in attached exact quote, preserves source text, and does not certify its truth',async()=>{const f=setup();try{
+ const text='합성 예제입니다. 매출 2억원, 누적 고객 120명을 가정한 자료이며 실제 실적이 아닙니다.';
+ strategyAction(f.s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...emptyStrategy(),knowledge:[{...source,text,enabled:true}]}});
+ const input={requestKey:'cited-numeric',kind:'profile',version:2,brandVersion:1};let prompt='';
+ const valid={summary:'자료에 적힌 가정 검수',changes:[{field:'audience',value:'누적 고객 120명을 가정한 예제',reason:'원문 가정만 인용',basis:'source',citations:[{sourceId:source.id,quote:text}]}],questions:[]};
+ const g=async(_owner:string,p:string)=>{prompt=p;return {...await gen(),text:JSON.stringify(valid)};};
+ const v=(await proposeBrandReview(f.s,f.owner.id,f.c.id,input,g)).review!;assert.equal(v.status,'succeeded');assert.equal(v.sources[0].text,text);assert.equal(v.result?.changes[0].value,valid.changes[0].value);assert.equal(f.s.clients.get(f.owner.id,f.c.id)?.version,1);assert.match(prompt,/자료에 없는 가격\/성과\/매출\/고객\/사실/);
+ await assert.rejects(proposeBrandReview(f.s,f.owner.id,f.c.id,{...input,requestKey:'wrong-numeric'},async()=>({...await gen(),text:JSON.stringify({...valid,changes:[{...valid.changes[0],value:'누적 고객 999명을 확보한 브랜드'}]})})),/형식/);
+ await assert.rejects(proposeBrandReview(f.s,f.owner.id,f.c.id,{...input,requestKey:'outside-quote'},async()=>({...await gen(),text:JSON.stringify({...valid,changes:[{...valid.changes[0],citations:[{sourceId:source.id,quote:'합성 예제입니다.'}]}]})})),/형식/);
+ }finally{f.s.close();}});
+test('numeric profile checks retain human editing and nonfinancial/count recommendations',async()=>{const f=setup();try{
+ const v=(await send(f,'ordinary-numeric',async()=>({...await gen(),text:JSON.stringify({...result,changes:[{...result.changes[0],value:'20대 독자에게 주 3회 차분한 설명을 제안한다.',basis:'suggestion'}]})}))).review!;assert.equal(v.status,'succeeded');
+ const human=manualBrandProfile(f.s,f.owner.id,f.c.id,{...humanInput,requestKey:'human-numeric',field:'goal',value:'매출 1억원 목표를 사람이 검수할 후보'});assert.equal(human.review.method,'human');assert.equal(human.review.status,'succeeded');assert.equal(f.s.clients.get(f.owner.id,f.c.id)?.version,1);
+ }finally{f.s.close();}});
+
+test('numeric evidence matcher covers decimal currency, scaled counts and count-before-customer without joining other citations',async()=>{const examples=['매출 2.5억원','매출액 10,000원','revenue 20 USD','sales 15%','누적 고객 1만명','회원 25명','100명의 고객'];for(const claim of examples){const f=setup();try{
+ const text=claim+'을 가정한 합성 원문입니다.';strategyAction(f.s,f.owner.id,f.c.id,{action:'save',version:1,draft:{...emptyStrategy(),knowledge:[{...source,text,enabled:true}]}});
+ const valid={...result,changes:[{...result.changes[0],value:claim+'을 가정한 합성 후보',citations:[{sourceId:source.id,quote:text}]}]};
+ const input={requestKey:'supported',kind:'profile',version:2,brandVersion:1};
+ assert.equal((await proposeBrandReview(f.s,f.owner.id,f.c.id,input,async()=>({...await gen(),text:JSON.stringify(valid)}))).review?.status,'succeeded');
+ const unrelated={...result,changes:[{...result.changes[0],value:claim+'을 가정한 후보',citations:[{sourceId:source.id,quote:'가정한 합성 원문입니다.'}]}]};
+ await assert.rejects(proposeBrandReview(f.s,f.owner.id,f.c.id,{...input,requestKey:'unsupported'},async()=>({...await gen(),text:JSON.stringify(unrelated)})),/형식/);
+ }finally{f.s.close();}}});

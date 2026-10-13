@@ -21,3 +21,19 @@ export function validateBrandReview(v:unknown,sources:ReviewSource[],kind:BrandR
 export function selectedBrandChanges(v:unknown,offer:BrandReviewResult){if(!Array.isArray(v)||!v.length||v.length>8)throw new Error('반영할 브랜드 항목을 선택해 주세요.');const changes=v.map(x=>{if(!object(x))throw new Error('선택 형식을 확인해 주세요.');exact(x,['field','value']);const c=brandValue(x.field,x.value);if(!offer.changes.some(o=>o.field===c.field))throw new Error('제안하지 않은 브랜드 필드입니다.');return c;});if(new Set(changes.map(c=>c.field)).size!==changes.length)throw new Error('선택한 필드가 중복됐습니다.');return changes;}
 export function patchedBrand(c:ClientInput,changes:{field:BrandField;value:string}[],id:string){return {...c,...Object.fromEntries(changes.map(x=>[x.field,x.value])),ruleEvidence:`사람이 검수한 브랜드 제안 ${id}`,changeNote:'자료/대화 기반 후보에서 선택한 필드만 검수 후 반영'};}
 export function validateBrandChoices(v:unknown):Record<string,BrandChoice[]>{if(!object(v)||Object.keys(v).length>20)throw new Error('브랜드 수정 복구 기록을 확인해 주세요.');const out:Record<string,BrandChoice[]>={};for(const [id,rows] of Object.entries(v)){if(id.length>80||!Array.isArray(rows)||rows.length>8)throw new Error('복구 한도를 확인해 주세요.');out[id]=rows.map(x=>{if(!object(x)||typeof x.selected!=='boolean')throw new Error('복구 형식을 확인해 주세요.');if(typeof x.field!=='string'||!Object.hasOwn(brandFields,x.field)||typeof x.value!=='string'||x.value.length>brandFields[x.field as BrandField].max)throw new Error('복구 필드와 길이를 확인해 주세요.');return {field:x.field as BrandField,value:x.value,selected:x.selected};});if(new Set(out[id].map(x=>x.field)).size!==out[id].length)throw new Error('복구 필드가 중복됐습니다.');}return out;}
+
+/** Limited numeric grounding for new AI profiles; exact source text is not a truth certificate.
+ * Human-authored candidates, questions and existing historical records retain their contract. */
+export function validateAIProfileNumbers(result:BrandReviewResult){
+ const quantity=String.raw`\d[\d,]*(?:\.\d+)?\s*(?:(?:천만|백만|조|억|만|천|백)\s*)?`;
+ const patterns=[
+  new RegExp(String.raw`(?:매출(?:액)?|revenue|sales)[^\d\n.!?。;]{0,32}?${quantity}(?:원|달러|USD|KRW|%)`,'gi'),
+  new RegExp(String.raw`(?:누적\s*)?(?:고객|사용자|회원)[^\d\n.!?。;]{0,24}?${quantity}(?:명|개|곳|건)`,'gi'),
+  new RegExp(String.raw`${quantity}(?:명|개|곳)\s*(?:의\s*)?(?:고객|사용자|회원)`,'gi'),
+ ];
+ const normalized=(text:string)=>text.replace(/\s+/g,'').toLowerCase();
+ const check=(text:string,citations:BrandChange['citations'])=>{for(const pattern of patterns){for(const match of text.matchAll(pattern)){const claim=normalized(match[0]);if(!citations.some(c=>normalized(c.quote).includes(claim)))throw new Error('매출·고객 수치에는 해당 표현이 포함된 첨부 원문 인용이 필요합니다. 수치를 빼거나 질문으로 남겨 주세요.');}}};
+ for(const change of result.changes){check(change.value,change.citations);check(change.reason,change.citations);}
+ check(result.summary,result.changes.flatMap(c=>c.citations));
+ return result;
+}
