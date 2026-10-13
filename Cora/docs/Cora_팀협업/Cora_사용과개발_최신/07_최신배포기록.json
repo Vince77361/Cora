@@ -6555,113 +6555,135 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S118",
-    "recordedAt": "2026-10-13T10:18:20.745307+09:00",
-    "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
-    "report": "157_숏츠추천원본_S118_생성기준·변경차단·이전추천보존_개발체크포인트_2026-10-13.md",
+    "stage": "S119",
+    "recordedAt": "2026-10-13T10:33:44.440808+09:00",
+    "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
+    "report": "158_자료URL중복_S119_추적주소·원링크·주간경고_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S118",
-      "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
-      "newTests": 8,
+      "newTests": 4,
       "correctedBefore": {
-        "tests": 6,
+        "tests": 4,
         "pass": 1,
-        "fail": 5
+        "fail": 3
       },
-      "initialSetupError": "root checkout has no tsx dependencies; first attempt module-not-found, corrected isolated runtime cwd, not product test result",
-      "relatedTests": 36,
-      "relatedActualFiles": 5,
-      "pass": 36,
-      "fail": 0,
-      "skip": 0,
-      "sequentialTypeBuildPostType": "exit0",
+      "related": {
+        "files": [
+          "tests/cora-weekly.test.ts"
+        ],
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "initialRelated": {
+        "pass": 20,
+        "fail": 1,
+        "cause": "new fixture expected candidate IDs oldest-first, actual documented query newest-first; corrected to reverse order, product unchanged"
+      },
+      "typeExit": 0,
+      "buildExit": 0,
+      "postbuildTypeExit": 0,
+      "HTTP": {
+        "calls": [
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "login": 2,
+        "signup": 0,
+        "newSources": 3,
+        "newCandidateBatches": 2,
+        "newPlans": 2,
+        "originalLinksExact": true,
+        "oldPlanHistoryExact": true,
+        "meaningfulIdDistinct": true,
+        "readTables": 44,
+        "readTablesExact": true,
+        "AI": 0,
+        "externalSourceFetch": 0,
+        "FFmpeg": 0,
+        "productMode": "focused"
+      },
+      "GitRuntimeFiles": 801,
+      "GitRuntimeAllBytesExact": true,
+      "originalTables": 26,
+      "schemaObjects": 66,
+      "S118BaselineBeforeAfterExact": true,
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "UIEdits": 0,
+      "browser": 0,
+      "AI": 0,
+      "externalSourceFetch": 0,
+      "FFmpeg": 0,
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
-      "HTTP": {
-        "requests": 8,
-        "GET": 4,
-        "POST": 4,
-        "separateLogins": 2,
-        "signup": 0,
-        "newRulePlans": 1,
-        "allPassed": true,
-        "blockedTables": 44,
-        "blockedTablesExact": true,
-        "metadataSrtSHA256IndependentlyMatched": true,
-        "AI": 0,
-        "FFmpeg": 0
-      },
-      "browser": {
-        "tab": 67,
-        "login": 1,
-        "savedReads": 3,
-        "legacyRejected": 1,
-        "currentAccepted": 1,
-        "changedRejected": 1,
-        "manualRenderBlocked": 1,
-        "editedActualTitleRetained": true,
-        "PNG": 2,
-        "DOM": 1,
-        "consoleBeforeAfterLogout": 0,
-        "logoutAccountScreenAndOwnTabClosed": true,
-        "newPlan": 0,
-        "FFmpeg": 0,
-        "oldTabsAccessed": false
-      },
-      "sourceSnapshot": {
-        "scope": "full stored source metadata + exact SRT",
-        "storedInExistingInputJSON": true,
-        "newDDL": false,
-        "mediaFileHash": false,
-        "legacyHistoryPreserved": true,
-        "legacyNoAutomaticUpgrade": true,
-        "renderWithoutPlanIdPreserved": true,
-        "perItemPreflight": true,
-        "longRenderingAtomicFence": false
-      },
-      "original": {
-        "tables": 26,
-        "schema": 66,
-        "S117BaselineBeforeAfterExact": true,
-        "writes": 0,
-        "restores": 0
-      },
-      "synthetic": {
-        "tables": 44,
-        "changedFromS117": [
-          "sessions",
-          "video_short_plans"
-        ],
-        "sourceAndOther42TablesExact": true,
-        "temporarySrtChangesAndRestore": "synthetic fixture only"
-      },
-      "sourceRuntime": {
-        "files": 801,
-        "allBytesExact": true,
-        "initialManifestQuotingErrorCorrected": true
-      },
-      "productionUpdated": false,
-      "ZIPUpdated": false,
-      "operatingStage": "S111",
-      "operatingSession": 59104,
-      "installerEntries": 795,
-      "operatingAppFiles": 784,
-      "rendererModelDDLGodenFilesChanged": false,
-      "actualProductLLM": 0,
-      "newUpload": 0,
-      "HTTPBrowserFFmpeg": 0,
-      "external": 0,
-      "RF039OriginalStatusCriteriaUnchanged": true,
-      "final270Complete": false,
-      "MVPComplete": false,
+      "operating": "S111 unchanged",
+      "ZIP": "795 entries/app784 unchanged",
+      "syntheticServerStopped": true,
+      "unneededSyntheticLabsStart": "started and stopped before any HTTP; final HTTP focused; operating mode untouched",
+      "RF018FinalComplete": false,
+      "stage": "S119",
+      "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
+      "ClaudeStatus": "ready_for_integration",
+      "ClaudePID": 24682,
       "ClaudeNewTaskOrLaunch": 0,
-      "limitations": [
-        "stored metadata/SRT fingerprint is not media-file byte verification",
-        "long rendering source mutation is not atomic; prior completed clips are not rolled back",
-        "forced browser await race/new actor cookie unverified",
-        "synthetic source does not certify uploaded media timestamp or picture/glyph/listening quality",
-        "OS bytes/new install/student Mac/cloud receiver/native Word Pages/390dark/LANcrypto/final270/MVP remain unverified"
-      ]
+      "RF018OriginalChecksStatusCriteriaPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false
     }
   },
   "verification": {
@@ -7873,5 +7895,115 @@
     "independentWorkRemaining": true,
     "automation": "ACTIVE",
     "pending": "remaining actual code gaps, connected integration regression/deployment, final row audit"
+  },
+  "previousS118DevelopmentCheckpoint": {
+    "stage": "S118",
+    "recordedAt": "2026-10-13T10:18:20.745307+09:00",
+    "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
+    "report": "157_숏츠추천원본_S118_생성기준·변경차단·이전추천보존_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S118",
+      "codeCommit": "f9697f0eee90f56c4b715c0c543e8dd5b4cd8bcb",
+      "newTests": 8,
+      "correctedBefore": {
+        "tests": 6,
+        "pass": 1,
+        "fail": 5
+      },
+      "initialSetupError": "root checkout has no tsx dependencies; first attempt module-not-found, corrected isolated runtime cwd, not product test result",
+      "relatedTests": 36,
+      "relatedActualFiles": 5,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "sequentialTypeBuildPostType": "exit0",
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "HTTP": {
+        "requests": 8,
+        "GET": 4,
+        "POST": 4,
+        "separateLogins": 2,
+        "signup": 0,
+        "newRulePlans": 1,
+        "allPassed": true,
+        "blockedTables": 44,
+        "blockedTablesExact": true,
+        "metadataSrtSHA256IndependentlyMatched": true,
+        "AI": 0,
+        "FFmpeg": 0
+      },
+      "browser": {
+        "tab": 67,
+        "login": 1,
+        "savedReads": 3,
+        "legacyRejected": 1,
+        "currentAccepted": 1,
+        "changedRejected": 1,
+        "manualRenderBlocked": 1,
+        "editedActualTitleRetained": true,
+        "PNG": 2,
+        "DOM": 1,
+        "consoleBeforeAfterLogout": 0,
+        "logoutAccountScreenAndOwnTabClosed": true,
+        "newPlan": 0,
+        "FFmpeg": 0,
+        "oldTabsAccessed": false
+      },
+      "sourceSnapshot": {
+        "scope": "full stored source metadata + exact SRT",
+        "storedInExistingInputJSON": true,
+        "newDDL": false,
+        "mediaFileHash": false,
+        "legacyHistoryPreserved": true,
+        "legacyNoAutomaticUpgrade": true,
+        "renderWithoutPlanIdPreserved": true,
+        "perItemPreflight": true,
+        "longRenderingAtomicFence": false
+      },
+      "original": {
+        "tables": 26,
+        "schema": 66,
+        "S117BaselineBeforeAfterExact": true,
+        "writes": 0,
+        "restores": 0
+      },
+      "synthetic": {
+        "tables": 44,
+        "changedFromS117": [
+          "sessions",
+          "video_short_plans"
+        ],
+        "sourceAndOther42TablesExact": true,
+        "temporarySrtChangesAndRestore": "synthetic fixture only"
+      },
+      "sourceRuntime": {
+        "files": 801,
+        "allBytesExact": true,
+        "initialManifestQuotingErrorCorrected": true
+      },
+      "productionUpdated": false,
+      "ZIPUpdated": false,
+      "operatingStage": "S111",
+      "operatingSession": 59104,
+      "installerEntries": 795,
+      "operatingAppFiles": 784,
+      "rendererModelDDLGodenFilesChanged": false,
+      "actualProductLLM": 0,
+      "newUpload": 0,
+      "HTTPBrowserFFmpeg": 0,
+      "external": 0,
+      "RF039OriginalStatusCriteriaUnchanged": true,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "ClaudeNewTaskOrLaunch": 0,
+      "limitations": [
+        "stored metadata/SRT fingerprint is not media-file byte verification",
+        "long rendering source mutation is not atomic; prior completed clips are not rolled back",
+        "forced browser await race/new actor cookie unverified",
+        "synthetic source does not certify uploaded media timestamp or picture/glyph/listening quality",
+        "OS bytes/new install/student Mac/cloud receiver/native Word Pages/390dark/LANcrypto/final270/MVP remain unverified"
+      ]
+    }
   }
 }
