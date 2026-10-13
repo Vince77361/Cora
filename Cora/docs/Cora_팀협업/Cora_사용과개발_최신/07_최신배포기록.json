@@ -6557,26 +6557,26 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S162",
-    "recordedAt": "2026-10-14T03:41:31.116861+09:00",
-    "codeCommit": "e9d4ff273f71f1c2544f61f2358a4b12b418be65",
-    "changeKind": "backend-api",
-    "report": "201_추천보류계약_S162_저장근거·명시결정·현재권한_개발검수_2026-10-14.md",
+    "stage": "S163",
+    "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+    "changeKind": "screen-helper",
+    "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
     "verification": {
-      "stage": "S162",
-      "recordedAt": "2026-10-14T03:41:31.116861+09:00",
-      "codeCommit": "e9d4ff273f71f1c2544f61f2358a4b12b418be65",
-      "changeKind": "backend-api",
-      "baseline": "S161/07e8c509",
-      "report": "201_추천보류계약_S162_저장근거·명시결정·현재권한_개발검수_2026-10-14.md",
-      "newTests": 25,
-      "newAPI": 10,
-      "newService": 15,
+      "stage": "S163",
+      "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+      "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "changeKind": "screen-helper",
+      "baseline": "S162/4a2ca691",
+      "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
+      "newTests": 11,
+      "newTestsKind": "mock fetch only",
       "related": {
-        "tests": 105,
-        "passed": 105,
+        "tests": 116,
+        "passed": 116,
         "failed": 0,
         "files": [
+          "tests/cora-strategy-next-request.test.ts",
           "tests/cora-strategy-next-route.test.ts",
           "tests/cora-strategy-next-holds.test.ts",
           "tests/cora-strategy-next.test.ts",
@@ -6596,33 +6596,30 @@
         "build": 0,
         "post-type": 0
       },
-      "preServiceTypeExit": 0,
       "canonicalEnvironment": {
         "CORA_PRODUCT_MODE": "focused",
         "CORA_GATEWAY": "offline",
         "CORA_GATEWAY_OFFLINE": "1",
         "CORA_SCHEDULER": "0",
         "CORA_SCHEDULER_AI": "0",
-        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s162-recommendation-hold-contract-2026-10-14/test-data",
+        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s163-recommendation-hold-screen-2026-10-14/test-data",
         "CORA_PYTHON": "/usr/bin/python3"
       },
       "preservation": {
-        "baseline": "S161",
+        "baseline": "S162",
         "originalTables": 26,
         "originalSchema": 66,
-        "S161BeforeAfterExact": true,
-        "runtimeFiles": 884,
-        "preservedExistingRuntimeGitFiles": 878,
-        "plannedRootFilesExact": 6,
+        "S162BeforeAfterExact": true,
+        "runtimeFiles": 887,
+        "preservedExistingRuntimeGitFiles": 883,
+        "plannedRootFilesExact": 4,
         "changedExisting": [
-          "Cora/apps/trend-hub/lib/cora/release.ts",
-          "Cora/apps/trend-hub/tests/cora-release.test.ts"
+          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/strategy-next-holds.ts",
-          "Cora/apps/trend-hub/app/api/cora/strategy-next/route.ts",
-          "Cora/apps/trend-hub/tests/cora-strategy-next-holds.test.ts",
-          "Cora/apps/trend-hub/tests/cora-strategy-next-route.test.ts"
+          "Cora/apps/trend-hub/lib/cora/strategy-next-request.ts",
+          "Cora/apps/trend-hub/components/cora/strategy-next-panel.tsx",
+          "Cora/apps/trend-hub/tests/cora-strategy-next-request.test.ts"
         ],
         "DGitBlobExact": 28,
         "originalLedgersGitAndRootExact": 4,
@@ -6631,9 +6628,9 @@
         "inheritedRootReadBoundary": "lib/cora/production-document.ts and old PNG files",
         "rootUnreadFileWrittenOrRestored": false,
         "productSourceEdits": 3,
-        "oldTestsChanged": 1,
+        "oldTestsChanged": 0,
         "oldTestAssertionsWeakened": 0,
-        "existingTestChange": "add strategy-next to explicit allowed-route inventory only",
+        "existingTestChange": null,
         "originalWrites": 0,
         "originalRestores": 0
       },
@@ -6667,101 +6664,160 @@
           "GitAndRootExact": true
         }
       ],
-      "ClaudeF": {
-        "FHead": "11c636f48ad14276f5cef514eaddac3390a63d45",
-        "parent": "d543b5c81ca8da888532740baa4bc49ef0cda2b5",
-        "changedExactly": [
-          "Cora/apps/trend-hub/lib/cora/strategy-next-holds.ts",
-          "Cora/apps/trend-hub/tests/cora-strategy-next-holds.test.ts"
-        ],
-        "rows": [
-          {
-            "path": "lib/cora/strategy-next-holds.ts",
-            "sha256": "0ef209c38a54f54710f4da3339a528f4407a81a6fa1fdf07fda317ac2e679ca1"
-          },
-          {
-            "path": "tests/cora-strategy-next-holds.test.ts",
-            "sha256": "06e5dd4d586a1c6fd97c832be45a40e66e00d4735f0c7cd475d2d41de43f3034"
-          }
-        ],
-        "sourceCommitRuntimeBytesExact": true,
-        "wholeCherryPick": false,
-        "ClaudeTests": {
-          "new": 15,
-          "related": 96,
-          "files": 11,
-          "typeExit": 0
+      "browser": {
+        "browser": "Codex IAB3",
+        "ownTab": "5",
+        "login": 1,
+        "signup": 0,
+        "explicitListReads": 6,
+        "selection": 6,
+        "confirmation": 6,
+        "hold": 2,
+        "reopen": 2,
+        "initialDecisions": {
+          "hold": 1,
+          "reopen": 1,
+          "versions": [
+            1,
+            2
+          ]
         },
-        "CodexTests": {
-          "newService": 15,
-          "newAPI": 10,
-          "related": 105,
-          "files": 11,
-          "sequence": {
+        "finalBuildDecisions": {
+          "hold": 1,
+          "reopen": 1,
+          "versions": [
+            3,
+            4
+          ]
+        },
+        "sameURLReload": 2,
+        "clientChanges": 2,
+        "closePanel": 2,
+        "unsavedAnswerEdits": 2,
+        "manualOriginalAnswerRestore": 2,
+        "answerActuallyPreserved": true,
+        "selectionChangeClearsConfirmation": true,
+        "requiredNotHoldable": true,
+        "finalClientSwitchOneHomePanel": true,
+        "finalRecoverySettledReadEnabled": true,
+        "oldListNotAutoRevived": true,
+        "logoutAccountScreen": true,
+        "ownTabClosed": true,
+        "consoleWarnError": 0,
+        "viewportPNG": 7,
+        "readButtonHeight": 44,
+        "syntheticServerStopped": true,
+        "port3212Listen": 0,
+        "seedTables": 49,
+        "finalTables": 53,
+        "seedSchema": 122,
+        "finalSchema": 131,
+        "existingTablesChanged": [
+          "cora_schema_steps"
+        ],
+        "otherExistingTablesExact": 48,
+        "existingSchemaExact": true,
+        "newTableRowCounts": {
+          "strategy_chat_threads": 0,
+          "strategy_chat_turns": 0,
+          "strategy_recovery": 0,
+          "strategy_next_holds": 1
+        },
+        "holdRowFinal": {
+          "user_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
+          "client_id": "784c2a55-b15a-4276-96be-39e943ce47cf",
+          "task_id": "series",
+          "basis_hash": "1592805c806c34cc37f44d7aedc073d6ffbeabaf12ca4e7111f2f76bf580a361",
+          "state": "reopened",
+          "version": 4,
+          "actor_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
+          "created": "2026-10-13T18:58:40.118Z",
+          "updated": "2026-10-13T19:06:50.735Z"
+        },
+        "finalSessions": 0,
+        "savedFilesFullRowsExact": true,
+        "firstHoldExistingChange": [
+          "cora_schema_steps"
+        ],
+        "reopenExistingChange": [
+          "strategy_next_holds"
+        ],
+        "afterFinalReopenThroughLogoutChanges": [
+          "sessions"
+        ],
+        "networkExactAggregateVerified": false,
+        "forcedBrowserRace": false,
+        "differentActorCookieRace": false,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "externalRequests": 0,
+        "productDDLSourceEdited": false,
+        "syntheticFirstHoldUsesS162DDL": true,
+        "operatingDDL": 0,
+        "originalWrites": 0,
+        "originalRestore": 0
+      },
+      "initialResults": {
+        "helper": {
+          "passed": 11,
+          "failed": 0
+        },
+        "firstSequence": {
+          "related": 0,
+          "type": 2,
+          "buildStarted": false,
+          "cause": "new parent JSX closing brace missing"
+        },
+        "preBrowserSequence": {
+          "files": [
+            "tests/cora-strategy-next-request.test.ts",
+            "tests/cora-strategy-next-route.test.ts",
+            "tests/cora-strategy-next-holds.test.ts",
+            "tests/cora-strategy-next.test.ts",
+            "tests/cora-strategy.test.ts",
+            "tests/cora-release.test.ts",
+            "tests/cora-account.test.ts",
+            "tests/cora-team.test.ts",
+            "tests/cora-home.test.ts",
+            "tests/cora-workflow-history.test.ts",
+            "tests/cora-executions.test.ts",
+            "tests/cora-editor-read-expiry.test.ts"
+          ],
+          "exit": {
             "related": 0,
             "type": 0,
             "build": 0,
             "post-type": 0
           }
-        }
+        },
+        "initialBrowserIssues": [
+          "duplicate sibling React keys retained previous client HomeContent",
+          "recovery ref completion did not rerender read disabled state"
+        ],
+        "fixedBeforeFinalSequence": true,
+        "oldTestAssertionsWeakened": false,
+        "inspectionError": "nonexistent source-preview-request.ts read before implementation; actual helper source-preview.ts"
       },
-      "initialResults": {
-        "routeInitial": {
-          "tests": 8,
-          "pass": 8,
-          "fail": 0
-        },
-        "triggerBefore": {
-          "tests": 9,
-          "pass": 8,
-          "fail": 1,
-          "actual": 200,
-          "expected": 409,
-          "draftProductFailure": true
-        },
-        "triggerAfter": {
-          "tests": 9,
-          "pass": 9
-        },
-        "routeFinal": {
-          "tests": 10,
-          "pass": 10
-        },
-        "serviceInitial": {
-          "tests": 15,
-          "pass": 15
-        },
-        "firstRelated": {
-          "tests": 105,
-          "pass": 104,
-          "fail": 1,
-          "cause": "new endpoint missing explicit release test inventory",
-          "typeBuildNotStarted": true
-        },
-        "correction": "add exactly strategy-next to allowed inventory; assertions preserved"
+      "requestContract": {
+        "readGET": 5,
+        "decisionGET": 7,
+        "decisionPOST": 1,
+        "automaticRetry": 0,
+        "currentSessionAndFullSavedSourceBeforeAfter": true,
+        "fullSelectedMetadataPreflight": true,
+        "currentInputGenerationAndAbort": true,
+        "completedDecisionBrowserRollbackGuaranteed": false
       },
-      "directNextRequest": {
-        "finalNewAPI": {
-          "GET": 21,
-          "POST": 28
-        },
-        "finalRelatedAPI": {
-          "GET": 21,
-          "POST": 28
-        },
-        "initialRuns": "separate preserved logs, not included in final counts"
+      "ClaudeF": {
+        "acceptedAt": "S162",
+        "head": "11c636f48ad14276f5cef514eaddac3390a63d45",
+        "newTaskSentThisStage": false,
+        "sameManualSession": 17054,
+        "unsentDraftSubmitted": false
       },
-      "claim": "Explicit owner hold/reopen of optional recommendations against full saved source, no-DDL reads, version CAS, session/permission/context rollback; no UI connection yet",
       "boundaries": {
-        "UIEdits": 0,
-        "newDDL": "strategy_next_holds + composite primary-key autoindex, first authorized synthetic decision only; schema step row in same transaction",
-        "oldTestsChanged": 1,
-        "oldTestChange": "release allowed-route inventory +1 only",
-        "oldAssertionsWeakened": false,
-        "networkHTTP": 0,
-        "loginHTTP": 0,
-        "signupHTTP": 0,
-        "browser": 0,
+        "backendAPIDDLSourceChanges": 0,
+        "oldTestsChanged": 0,
         "providerAI": 0,
         "FFmpeg": 0,
         "originalWrites": 0,
@@ -6775,7 +6831,7 @@
         "MVPComplete": false,
         "automation": "ACTIVE"
       },
-      "next": "Connect existing next-task screen to explicit reads, hold/reopen with actor/current inputs/dirty/recovery/abort/late-response guards; synthetic browser verification; connected regression/operating ZIP/final row audit"
+      "next": "Compare remaining real gaps with existing implementation, connected regression/operating ZIP/final row audit"
     },
     "operatingUnchanged": "S111 source784/ZIP795"
   },
@@ -7074,22 +7130,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T03:02:44.031472+09:00",
+  "checkpointRecordedAt": "2026-10-14T04:11:06.140046+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S161",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s161-editor-expiry-regression-2026-10-14/drive-evidence-proof.json",
-    "receiverCloudSyncVerified": false
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s163-recommendation-hold-screen-2026-10-14",
+    "verification": "drive-evidence-proof.json",
+    "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S161",
+    "stage": "S163",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s161-editor-expiry-regression-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s163-recommendation-hold-screen-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "200_추천조회만료_S161_소유자·편집자·자동재시도차단_독립검수_2026-10-14.md",
+  "checkpointReport": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -14849,5 +14905,240 @@
       "next": "Review F read-only code comparison and implement only remaining recommendation-state gaps; connected regression/operating ZIP; final row evidence audit"
     },
     "operatingUnchanged": "S111 source784/ZIP795"
+  },
+  "previousS162DevelopmentCheckpoint": {
+    "stage": "S162",
+    "recordedAt": "2026-10-14T03:41:31.116861+09:00",
+    "codeCommit": "e9d4ff273f71f1c2544f61f2358a4b12b418be65",
+    "changeKind": "backend-api",
+    "report": "201_추천보류계약_S162_저장근거·명시결정·현재권한_개발검수_2026-10-14.md",
+    "verification": {
+      "stage": "S162",
+      "recordedAt": "2026-10-14T03:41:31.116861+09:00",
+      "codeCommit": "e9d4ff273f71f1c2544f61f2358a4b12b418be65",
+      "changeKind": "backend-api",
+      "baseline": "S161/07e8c509",
+      "report": "201_추천보류계약_S162_저장근거·명시결정·현재권한_개발검수_2026-10-14.md",
+      "newTests": 25,
+      "newAPI": 10,
+      "newService": 15,
+      "related": {
+        "tests": 105,
+        "passed": 105,
+        "failed": 0,
+        "files": [
+          "tests/cora-strategy-next-route.test.ts",
+          "tests/cora-strategy-next-holds.test.ts",
+          "tests/cora-strategy-next.test.ts",
+          "tests/cora-strategy.test.ts",
+          "tests/cora-release.test.ts",
+          "tests/cora-account.test.ts",
+          "tests/cora-team.test.ts",
+          "tests/cora-home.test.ts",
+          "tests/cora-workflow-history.test.ts",
+          "tests/cora-executions.test.ts",
+          "tests/cora-editor-read-expiry.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "preServiceTypeExit": 0,
+      "canonicalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s162-recommendation-hold-contract-2026-10-14/test-data",
+        "CORA_PYTHON": "/usr/bin/python3"
+      },
+      "preservation": {
+        "baseline": "S161",
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S161BeforeAfterExact": true,
+        "runtimeFiles": 884,
+        "preservedExistingRuntimeGitFiles": 878,
+        "plannedRootFilesExact": 6,
+        "changedExisting": [
+          "Cora/apps/trend-hub/lib/cora/release.ts",
+          "Cora/apps/trend-hub/tests/cora-release.test.ts"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/strategy-next-holds.ts",
+          "Cora/apps/trend-hub/app/api/cora/strategy-next/route.ts",
+          "Cora/apps/trend-hub/tests/cora-strategy-next-holds.test.ts",
+          "Cora/apps/trend-hub/tests/cora-strategy-next-route.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "originalLedgersGitAndRootExact": 4,
+        "rootWholePhysicalBytesVerified": false,
+        "fullGitStatusVerified": false,
+        "inheritedRootReadBoundary": "lib/cora/production-document.ts and old PNG files",
+        "rootUnreadFileWrittenOrRestored": false,
+        "productSourceEdits": 3,
+        "oldTestsChanged": 1,
+        "oldTestAssertionsWeakened": 0,
+        "existingTestChange": "add strategy-next to explicit allowed-route inventory only",
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalLedgers": [
+        {
+          "path": "Cora/docs/Cora_팀협업/25_Cora_현재자료_전체개발체크리스트_2026-10-09.csv",
+          "ledger": "93",
+          "rows": 93,
+          "sha256": "7977e4e6d13f4ed54093093a28536422f9c44b467e9ebd6a566e780b2cc50c23",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/03_원본119_보존참조.csv",
+          "ledger": "119",
+          "rows": 119,
+          "sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/41_로그인앱_세부채택과_남은검수.csv",
+          "ledger": "58",
+          "rows": 58,
+          "sha256": "586af43acf1cde3075e2f06da1abb7a43765256d3eb0ac35edb37fde6e832137",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/38_Cora_운영작업공간_구현대조.csv",
+          "ledger": "20",
+          "rows": 20,
+          "sha256": "10f7645a1812fc9191a7f5f2eeea15ede134353741f961c26f84cbd59c7080e9",
+          "GitAndRootExact": true
+        }
+      ],
+      "ClaudeF": {
+        "FHead": "11c636f48ad14276f5cef514eaddac3390a63d45",
+        "parent": "d543b5c81ca8da888532740baa4bc49ef0cda2b5",
+        "changedExactly": [
+          "Cora/apps/trend-hub/lib/cora/strategy-next-holds.ts",
+          "Cora/apps/trend-hub/tests/cora-strategy-next-holds.test.ts"
+        ],
+        "rows": [
+          {
+            "path": "lib/cora/strategy-next-holds.ts",
+            "sha256": "0ef209c38a54f54710f4da3339a528f4407a81a6fa1fdf07fda317ac2e679ca1"
+          },
+          {
+            "path": "tests/cora-strategy-next-holds.test.ts",
+            "sha256": "06e5dd4d586a1c6fd97c832be45a40e66e00d4735f0c7cd475d2d41de43f3034"
+          }
+        ],
+        "sourceCommitRuntimeBytesExact": true,
+        "wholeCherryPick": false,
+        "ClaudeTests": {
+          "new": 15,
+          "related": 96,
+          "files": 11,
+          "typeExit": 0
+        },
+        "CodexTests": {
+          "newService": 15,
+          "newAPI": 10,
+          "related": 105,
+          "files": 11,
+          "sequence": {
+            "related": 0,
+            "type": 0,
+            "build": 0,
+            "post-type": 0
+          }
+        }
+      },
+      "initialResults": {
+        "routeInitial": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0
+        },
+        "triggerBefore": {
+          "tests": 9,
+          "pass": 8,
+          "fail": 1,
+          "actual": 200,
+          "expected": 409,
+          "draftProductFailure": true
+        },
+        "triggerAfter": {
+          "tests": 9,
+          "pass": 9
+        },
+        "routeFinal": {
+          "tests": 10,
+          "pass": 10
+        },
+        "serviceInitial": {
+          "tests": 15,
+          "pass": 15
+        },
+        "firstRelated": {
+          "tests": 105,
+          "pass": 104,
+          "fail": 1,
+          "cause": "new endpoint missing explicit release test inventory",
+          "typeBuildNotStarted": true
+        },
+        "correction": "add exactly strategy-next to allowed inventory; assertions preserved"
+      },
+      "directNextRequest": {
+        "finalNewAPI": {
+          "GET": 21,
+          "POST": 28
+        },
+        "finalRelatedAPI": {
+          "GET": 21,
+          "POST": 28
+        },
+        "initialRuns": "separate preserved logs, not included in final counts"
+      },
+      "claim": "Explicit owner hold/reopen of optional recommendations against full saved source, no-DDL reads, version CAS, session/permission/context rollback; no UI connection yet",
+      "boundaries": {
+        "UIEdits": 0,
+        "newDDL": "strategy_next_holds + composite primary-key autoindex, first authorized synthetic decision only; schema step row in same transaction",
+        "oldTestsChanged": 1,
+        "oldTestChange": "release allowed-route inventory +1 only",
+        "oldAssertionsWeakened": false,
+        "networkHTTP": 0,
+        "loginHTTP": 0,
+        "signupHTTP": 0,
+        "browser": 0,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "fullSuiteRepeated": false,
+        "goldenRepeated": false,
+        "operatingDeploy": 0,
+        "ZIPGenerated": 0,
+        "RF058WholeComplete": false,
+        "final270Complete": false,
+        "MVPComplete": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Connect existing next-task screen to explicit reads, hold/reopen with actor/current inputs/dirty/recovery/abort/late-response guards; synthetic browser verification; connected regression/operating ZIP/final row audit"
+    },
+    "operatingUnchanged": "S111 source784/ZIP795"
+  },
+  "previousS162CheckpointShareMetadata": {
+    "documentCommit": "4a2ca691b83313c051f1da9abc71d8d77ee400ed",
+    "publicationProof": "/Users/boramlim/.local/state/cora/private-checks/s162-recommendation-hold-contract-2026-10-14/final-publication-proof.json"
+  },
+  "previousS163DocumentShareMetadata": {
+    "stage": "S161",
+    "canonicalDocuments": 5,
+    "reportCopies": 2,
+    "sharedAliases": 2,
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s161-editor-expiry-regression-2026-10-14/drive-document-proof.json",
+    "receiverCloudSyncVerified": false
   }
 }
