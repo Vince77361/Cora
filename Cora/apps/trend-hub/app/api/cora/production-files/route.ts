@@ -3,6 +3,7 @@ import {json,user,sameOrigin} from '@/lib/cora/http';
 import {bigJson} from '@/lib/cora/video/http';
 import {BusyError} from '@/lib/cora/video/lock';
 import {store} from '@/lib/cora/store';
+import {orphanSavedFiles,deleteOrphanSavedFile} from '@/lib/cora/saved-file-orphans';
 import {retainSavedPngFile,retainSavedSvgFile,retainSavedVideoFile,savedVideoFiles,savedVideoFileReuse,deleteSavedVideoFile,savedVideoFileDeletionStatus,classifySavedVideoFile} from '@/lib/cora/saved-video-files';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -10,13 +11,22 @@ function failure(e:unknown){const m=e instanceof Error?e.message:'';return json(
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
- try{const b=await bigJson(req,32768);return json(b.action==='classify-stored-file'?classifySavedVideoFile(store(),u.id,b,()=>user(req)?.id):b.action==='delete-stored-file'?deleteSavedVideoFile(store(),u.id,b,()=>user(req)?.id):b.action==='render-and-save-png'?await retainSavedPngFile(store(),u.id,b,()=>user(req)?.id):b.action==='save-saved-svg'?await retainSavedSvgFile(store(),u.id,b,()=>user(req)?.id):await retainSavedVideoFile(store(),u.id,b,()=>user(req)?.id));}catch(e){return failure(e);}
+ try{const b=await bigJson(req,32768);
+  if(b.action==='delete-orphan-file'){
+   const fresh=user(req);if(!fresh||fresh.id!==u.id||b.actorId!==fresh.id)return json({error:'로그인이 바뀌었습니다. 다시 확인해 주세요.'},401);
+   return json(deleteOrphanSavedFile(store(),fresh.id,b,()=>user(req)?.id));
+  }
+  return json(b.action==='classify-stored-file'?classifySavedVideoFile(store(),u.id,b,()=>user(req)?.id):b.action==='delete-stored-file'?deleteSavedVideoFile(store(),u.id,b,()=>user(req)?.id):b.action==='render-and-save-png'?await retainSavedPngFile(store(),u.id,b,()=>user(req)?.id):b.action==='save-saved-svg'?await retainSavedSvgFile(store(),u.id,b,()=>user(req)?.id):await retainSavedVideoFile(store(),u.id,b,()=>user(req)?.id));}catch(e){return failure(e);}
 }
 export async function GET(req:NextRequest){
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  try{
   const q=req.nextUrl.searchParams;if(q.get('actorId')!==u.id)throw new Error('ACTOR_CHANGED');
   const keys=[...q.keys()];if(new Set(keys).size!==keys.length)throw new Error('INVALID_FILE_REQUEST');
+  if(q.has('orphans')){
+   if(q.get('orphans')!=='1'||keys.some(k=>!['actorId','clientId','orphans'].includes(k)))throw new Error('INVALID_FILE_REQUEST');
+   return json(orphanSavedFiles(store(),u.id,q.get('clientId'),()=>user(req)?.id));
+  }
   if(q.has('deletionStatus')){
    if(q.get('deletionStatus')!=='1'||keys.some(k=>!['actorId','clientId','projectId','fileId','sha256','deletionStatus'].includes(k)))throw new Error('INVALID_FILE_REQUEST');
    return json(savedVideoFileDeletionStatus(store(),u.id,q.get('clientId'),q.get('projectId'),q.get('fileId'),q.get('sha256')));
