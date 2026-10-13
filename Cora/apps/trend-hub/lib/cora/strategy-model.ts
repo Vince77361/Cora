@@ -12,7 +12,7 @@ export const questions=[
 ] as const;
 export type Answers=Record<typeof questions[number]['key'],string>;
 export const blankAnswers:Answers={audience:'',promise:'',goal:'',kpi:'',capacity:'',boundaries:''};
-export type SourceOrigin={kind:'url'|'text_file'|'pdf';name:string;importedAt:string;truncated:boolean};
+export type SourceOrigin={kind:'url'|'text_file'|'pdf'|'docx'|'pptx';name:string;importedAt:string;truncated:boolean};
 export interface Knowledge {id:string;title:string;text:string;url:string;enabled:boolean;origin?:SourceOrigin}
 export interface MeasuredPost {id:string;url:string;publishedAt:string;format:string;topic?:string;likes:number|null;comments:number|null;shares:number|null;saves:number|null;views:number|null;reach:number|null}
 export interface AccountSnapshot {platform:Platform;handle:string;accountType:'business'|'creator'|'personal'|'professional';source:'owner_export'|'public_observation'|'official_api';origin?:{kind:'instagram_api';accountId:string;apiVersion:string;pages:number;examined:number;partial:boolean;warnings:string[]};observedAt:string;periodStart:string;periodEnd:string;timezone:string;theme:string;followers:number|null;posts:MeasuredPost[]}
@@ -41,7 +41,7 @@ export function validateSnapshot(v:unknown):AccountSnapshot{
  if(new Set(posts.map(p=>p.id)).size!==posts.length||new Set(posts.map(p=>p.url)).size!==posts.length)throw new Error('동일 게시물이 중복되어 있습니다.');
  return {platform:v.platform as Platform,handle:text(v.handle,100,true),accountType:v.accountType as AccountSnapshot['accountType'],source:v.source as AccountSnapshot['source'],observedAt,periodStart,periodEnd,timezone,theme:text(v.theme,100,true),followers:metric(v.followers),posts,...(origin?{origin}:{})};
 }
-export function validateSourceOrigin(v:unknown):SourceOrigin{if(!object(v)||!['url','text_file','pdf'].includes(String(v.kind))||typeof v.truncated!=='boolean')throw new Error('자료 가져오기 정보를 확인해 주세요.');return {kind:v.kind as SourceOrigin['kind'],name:text(v.name,160),importedAt:date(v.importedAt),truncated:v.truncated};}
+export function validateSourceOrigin(v:unknown):SourceOrigin{if(!object(v)||!['url','text_file','pdf','docx','pptx'].includes(String(v.kind))||typeof v.truncated!=='boolean')throw new Error('자료 가져오기 정보를 확인해 주세요.');return {kind:v.kind as SourceOrigin['kind'],name:text(v.name,160),importedAt:date(v.importedAt),truncated:v.truncated};}
 /** Explicit editorial channels only; absence is legacy/unspecified, [] is an explicit clear. */
 export function validateProductionChannels(value:unknown):Platform[]{
  if(!Array.isArray(value)||value.length>platforms.length||value.some(v=>!platforms.includes(v as Platform))||new Set(value).size!==value.length)throw new Error('제작 채널은 Instagram·YouTube·TikTok 중 중복 없이 선택해 주세요.');
