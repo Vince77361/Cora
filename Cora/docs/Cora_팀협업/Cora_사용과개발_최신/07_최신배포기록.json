@@ -1,34 +1,45 @@
 {
-  "stage": "S111",
-  "recordedAt": "2026-10-13T05:50:17+09:00",
+  "stage": "S164",
+  "recordedAt": "2026-10-14T04:24:02.253711+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
-  "productCodeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
+  "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
   "pullRequest": "https://github.com/brhyu614/Cora/pull/1",
   "mainMerged": false,
   "localPackage": {
+    "stage": "S164",
     "name": "Cora_로컬테스트_최신.zip",
-    "sha256": "aa104e2a349160b9de05b675a781ad35503fbd656b77bee4006b96e92a24f4af",
-    "appSourceSHA256": "f063228a0f25ae75ec9d48d600f6288cece9332edf3d8c4ef0afa06e5f3e9d90",
-    "bytes": 2087076,
-    "files": 795,
-    "appSourceFiles": 784,
-    "forbiddenFiles": 0,
+    "privateArchive": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/Cora_로컬테스트_S164.zip",
+    "files": 898,
+    "appSourceFiles": 887,
+    "sha256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+    "appSourceSHA256": "c505aa13b2524eab98d150556388f7fc5c313e425e01967a3385668e3fd7fd9c",
+    "bytes": 2394714,
+    "CRCVerified": true,
+    "allAppBytesGitAndRuntimeExact": true,
     "launcherUnixExecutable": true,
-    "corruptionCheck": "passed",
+    "forbiddenFiles": 0,
+    "personalDBOrSecretsIncluded": false,
+    "freshInstallTested": false,
+    "studentMacTested": false,
+    "cloudReceived": false,
+    "guideFiles": 9,
+    "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)",
     "containsPersonalData": false,
-    "codeExtractLaunchVerified": false,
-    "note": "Every S111 app byte matches Git and tested operating runtime. S108 report version, S109 conservative overlap reference, S110 saved video integrity and S111 saved SVG byte/current-scope guards integrated. Whole regression 1363/1362 pass/1 existing skip and own synthetic IAB57 SVG delivery/dirty undo/logout close verified. OS bytes/fresh installation/student Mac/cloud receiver/full quality/final audit remain unverified",
-    "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
+    "corruptionCheck": "passed",
+    "codeExtractLaunchVerified": false
   },
   "runtime": {
-    "productionSession": 36007,
-    "runtime": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
-    "launch": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/launch-production.mjs",
-    "LAN": "S55 previous port3211 currently stopped; not restarted",
+    "productionSession": 78809,
+    "productionPID": 84649,
+    "runtime": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/runtime",
+    "launch": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/launch-production.mjs",
+    "mode": "focused",
+    "scheduler": 0,
+    "schedulerAI": 0,
+    "LAN": "3211 remains stopped, not restarted or revalidated",
     "originalDBPathPreserved": true,
-    "restartRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-restart-proof.json",
-    "dependencyRepairRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-dependency-repair.json"
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/production-proof.json"
   },
   "githubRights": {
     "ygjpoqp": "write confirmed",
@@ -36,10 +47,10 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S108–S111 report, overlap reference and saved video/SVG integrity integrated; final row audit/media quality/external inputs remain pending",
+  "deliveryStatus": "S112–S163 integrated into operating runtime and current installation ZIP; final row audit/media quality/external inputs incomplete",
   "driveByteComparison": {
-    "localFilesCompared": 8,
-    "byteComparison": "passed",
+    "localFilesCompared": 15,
+    "byteComparison": "see S164 drive-document-proof.json",
     "cloudReceiverVerified": false
   },
   "handoffReadme": "146_저장SVG바이트_S111_실해시·현재권한·연결구간통합_구현검수_2026-10-13.md",
@@ -52,10 +63,9 @@
     "duplicateCancellationOrReminder": false
   },
   "driveEvidenceByteComparison": {
-    "files": 10,
-    "byteComparison": "passed",
-    "receiverCloudSyncVerified": false,
-    "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S111_저장SVG통합_2026-10-13"
+    "localPath": "outputs/00_Cora_팀공유/개발검수증거/s164-connected-regression-2026-10-14",
+    "byteComparison": "see drive-evidence-proof.json",
+    "receiverCloudSyncVerified": false
   },
   "previousHandoff": {
     "stage": "S106",
@@ -6557,471 +6567,354 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S163",
-    "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+    "stage": "S164",
+    "recordedAt": "2026-10-14T04:24:02.253711+09:00",
     "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-    "changeKind": "screen-helper",
-    "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
+    "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
     "verification": {
-      "stage": "S163",
-      "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+      "stage": "S164",
+      "recordedAt": "2026-10-14T04:24:02.253711+09:00",
       "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-      "changeKind": "screen-helper",
-      "baseline": "S162/4a2ca691",
-      "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
-      "newTests": 11,
-      "newTestsKind": "mock fetch only",
-      "related": {
-        "tests": 116,
-        "passed": 116,
+      "sourceHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+      "changeKind": "connected-regression-operating-package",
+      "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+      "newProductCode": 0,
+      "regression": {
+        "main": {
+          "tests": 1836,
+          "pass": 1835,
+          "fail": 0,
+          "skipped": 1
+        },
+        "mainFiles": 221,
+        "localGatewayStub": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0
+        },
+        "localGatewayStubFiles": 1,
+        "uniqueTotal": 1844,
+        "passed": 1843,
+        "existingSkipped": 1,
         "failed": 0,
-        "files": [
-          "tests/cora-strategy-next-request.test.ts",
-          "tests/cora-strategy-next-route.test.ts",
-          "tests/cora-strategy-next-holds.test.ts",
-          "tests/cora-strategy-next.test.ts",
-          "tests/cora-strategy.test.ts",
-          "tests/cora-release.test.ts",
-          "tests/cora-account.test.ts",
-          "tests/cora-team.test.ts",
-          "tests/cora-home.test.ts",
-          "tests/cora-workflow-history.test.ts",
-          "tests/cora-executions.test.ts",
-          "tests/cora-editor-read-expiry.test.ts"
-        ]
+        "singleEnvironmentRun": false,
+        "goldenSVG": 217,
+        "existingFFmpegIncluded": true,
+        "realProviderAI": 0
       },
       "sequence": {
-        "related": 0,
         "type": 0,
         "build": 0,
         "post-type": 0
       },
-      "canonicalEnvironment": {
+      "environment": {
         "CORA_PRODUCT_MODE": "focused",
         "CORA_GATEWAY": "offline",
         "CORA_GATEWAY_OFFLINE": "1",
         "CORA_SCHEDULER": "0",
         "CORA_SCHEDULER_AI": "0",
-        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s163-recommendation-hold-screen-2026-10-14/test-data",
+        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/test-data",
         "CORA_PYTHON": "/usr/bin/python3"
       },
       "preservation": {
-        "baseline": "S162",
-        "originalTables": 26,
-        "originalSchema": 66,
-        "S162BeforeAfterExact": true,
-        "runtimeFiles": 887,
-        "preservedExistingRuntimeGitFiles": 883,
-        "plannedRootFilesExact": 4,
-        "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx"
-        ],
-        "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/strategy-next-request.ts",
-          "Cora/apps/trend-hub/components/cora/strategy-next-panel.tsx",
-          "Cora/apps/trend-hub/tests/cora-strategy-next-request.test.ts"
-        ],
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+        "currentHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+        "sourceGitDevelopmentRuntimeOperatingRuntimeZIPExact": 887,
         "DGitBlobExact": 28,
         "originalLedgersGitAndRootExact": 4,
-        "rootWholePhysicalBytesVerified": false,
-        "fullGitStatusVerified": false,
-        "inheritedRootReadBoundary": "lib/cora/production-document.ts and old PNG files",
-        "rootUnreadFileWrittenOrRestored": false,
-        "productSourceEdits": 3,
+        "newProductCode": 0,
         "oldTestsChanged": 0,
-        "oldTestAssertionsWeakened": 0,
-        "existingTestChange": null,
-        "originalWrites": 0,
-        "originalRestores": 0
-      },
-      "originalLedgers": [
-        {
-          "path": "Cora/docs/Cora_팀협업/25_Cora_현재자료_전체개발체크리스트_2026-10-09.csv",
-          "ledger": "93",
-          "rows": 93,
-          "sha256": "7977e4e6d13f4ed54093093a28536422f9c44b467e9ebd6a566e780b2cc50c23",
-          "GitAndRootExact": true
-        },
-        {
-          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/03_원본119_보존참조.csv",
-          "ledger": "119",
-          "rows": 119,
-          "sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
-          "GitAndRootExact": true
-        },
-        {
-          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/41_로그인앱_세부채택과_남은검수.csv",
-          "ledger": "58",
-          "rows": 58,
-          "sha256": "586af43acf1cde3075e2f06da1abb7a43765256d3eb0ac35edb37fde6e832137",
-          "GitAndRootExact": true
-        },
-        {
-          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/38_Cora_운영작업공간_구현대조.csv",
-          "ledger": "20",
-          "rows": 20,
-          "sha256": "10f7645a1812fc9191a7f5f2eeea15ede134353741f961c26f84cbd59c7080e9",
-          "GitAndRootExact": true
-        }
-      ],
-      "browser": {
-        "browser": "Codex IAB3",
-        "ownTab": "5",
-        "login": 1,
-        "signup": 0,
-        "explicitListReads": 6,
-        "selection": 6,
-        "confirmation": 6,
-        "hold": 2,
-        "reopen": 2,
-        "initialDecisions": {
-          "hold": 1,
-          "reopen": 1,
-          "versions": [
-            1,
-            2
-          ]
-        },
-        "finalBuildDecisions": {
-          "hold": 1,
-          "reopen": 1,
-          "versions": [
-            3,
-            4
-          ]
-        },
-        "sameURLReload": 2,
-        "clientChanges": 2,
-        "closePanel": 2,
-        "unsavedAnswerEdits": 2,
-        "manualOriginalAnswerRestore": 2,
-        "answerActuallyPreserved": true,
-        "selectionChangeClearsConfirmation": true,
-        "requiredNotHoldable": true,
-        "finalClientSwitchOneHomePanel": true,
-        "finalRecoverySettledReadEnabled": true,
-        "oldListNotAutoRevived": true,
-        "logoutAccountScreen": true,
-        "ownTabClosed": true,
-        "consoleWarnError": 0,
-        "viewportPNG": 7,
-        "readButtonHeight": 44,
-        "syntheticServerStopped": true,
-        "port3212Listen": 0,
-        "seedTables": 49,
-        "finalTables": 53,
-        "seedSchema": 122,
-        "finalSchema": 131,
-        "existingTablesChanged": [
-          "cora_schema_steps"
-        ],
-        "otherExistingTablesExact": 48,
-        "existingSchemaExact": true,
-        "newTableRowCounts": {
-          "strategy_chat_threads": 0,
-          "strategy_chat_turns": 0,
-          "strategy_recovery": 0,
-          "strategy_next_holds": 1
-        },
-        "holdRowFinal": {
-          "user_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
-          "client_id": "784c2a55-b15a-4276-96be-39e943ce47cf",
-          "task_id": "series",
-          "basis_hash": "1592805c806c34cc37f44d7aedc073d6ffbeabaf12ca4e7111f2f76bf580a361",
-          "state": "reopened",
-          "version": 4,
-          "actor_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
-          "created": "2026-10-13T18:58:40.118Z",
-          "updated": "2026-10-13T19:06:50.735Z"
-        },
-        "finalSessions": 0,
-        "savedFilesFullRowsExact": true,
-        "firstHoldExistingChange": [
-          "cora_schema_steps"
-        ],
-        "reopenExistingChange": [
-          "strategy_next_holds"
-        ],
-        "afterFinalReopenThroughLogoutChanges": [
-          "sessions"
-        ],
-        "networkExactAggregateVerified": false,
-        "forcedBrowserRace": false,
-        "differentActorCookieRace": false,
-        "providerAI": 0,
-        "FFmpeg": 0,
-        "externalRequests": 0,
-        "productDDLSourceEdited": false,
-        "syntheticFirstHoldUsesS162DDL": true,
-        "operatingDDL": 0,
-        "originalWrites": 0,
-        "originalRestore": 0
-      },
-      "initialResults": {
-        "helper": {
-          "passed": 11,
-          "failed": 0
-        },
-        "firstSequence": {
-          "related": 0,
-          "type": 2,
-          "buildStarted": false,
-          "cause": "new parent JSX closing brace missing"
-        },
-        "preBrowserSequence": {
-          "files": [
-            "tests/cora-strategy-next-request.test.ts",
-            "tests/cora-strategy-next-route.test.ts",
-            "tests/cora-strategy-next-holds.test.ts",
-            "tests/cora-strategy-next.test.ts",
-            "tests/cora-strategy.test.ts",
-            "tests/cora-release.test.ts",
-            "tests/cora-account.test.ts",
-            "tests/cora-team.test.ts",
-            "tests/cora-home.test.ts",
-            "tests/cora-workflow-history.test.ts",
-            "tests/cora-executions.test.ts",
-            "tests/cora-editor-read-expiry.test.ts"
-          ],
-          "exit": {
-            "related": 0,
-            "type": 0,
-            "build": 0,
-            "post-type": 0
-          }
-        },
-        "initialBrowserIssues": [
-          "duplicate sibling React keys retained previous client HomeContent",
-          "recovery ref completion did not rerender read disabled state"
-        ],
-        "fixedBeforeFinalSequence": true,
-        "oldTestAssertionsWeakened": false,
-        "inspectionError": "nonexistent source-preview-request.ts read before implementation; actual helper source-preview.ts"
-      },
-      "requestContract": {
-        "readGET": 5,
-        "decisionGET": 7,
-        "decisionPOST": 1,
-        "automaticRetry": 0,
-        "currentSessionAndFullSavedSourceBeforeAfter": true,
-        "fullSelectedMetadataPreflight": true,
-        "currentInputGenerationAndAbort": true,
-        "completedDecisionBrowserRollbackGuaranteed": false
-      },
-      "ClaudeF": {
-        "acceptedAt": "S162",
-        "head": "11c636f48ad14276f5cef514eaddac3390a63d45",
-        "newTaskSentThisStage": false,
-        "sameManualSession": 17054,
-        "unsentDraftSubmitted": false
-      },
-      "boundaries": {
-        "backendAPIDDLSourceChanges": 0,
-        "oldTestsChanged": 0,
-        "providerAI": 0,
-        "FFmpeg": 0,
         "originalWrites": 0,
         "originalRestores": 0,
-        "fullSuiteRepeated": false,
-        "goldenRepeated": false,
-        "operatingDeploy": 0,
-        "ZIPGenerated": 0,
-        "RF058WholeComplete": false,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "priorRootReadBoundaryPreserved": true
+      },
+      "synthetic": {
+        "unauthHTTP": 65,
+        "authenticatedGET": 6,
+        "login": 1,
+        "logout": 1,
+        "signup": 0,
+        "decisionPOST": 0,
+        "tablesSchemaExact": {
+          "tablesExact": 53,
+          "schemaExact": 131,
+          "allSavedFilesFullRowsExact": true,
+          "sessionsFinal": 0,
+          "fullReadOnlyLogicalSnapshotExact": true
+        },
+        "serverStopped": true
+      },
+      "production": {
+        "newOperatingSession": 78809,
+        "newOperatingPID": 84649,
+        "port": 3210,
+        "mode": "focused",
+        "scheduler": 0,
+        "schedulerAI": 0,
+        "sourceCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+        "sourceFiles": 887,
+        "runtime": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/runtime",
+        "launcher": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/launch-production.mjs",
+        "oldOperatingStopped": true,
+        "oldRuntimeZIPPreserved": true,
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "originalDataWrites": 0,
+        "originalRestores": 0,
+        "originalLogin": 0,
+        "originalSignup": 0,
+        "operatingBrowserTabTouched": false,
+        "operatingDDL": 0,
+        "private3211Restarted": false,
+        "synthetic3212Stopped": true,
+        "productionHTTP": 65,
+        "providerAI": 0,
+        "FFmpegProduction": 0
+      },
+      "package": {
+        "stage": "S164",
+        "name": "Cora_로컬테스트_최신.zip",
+        "privateArchive": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/Cora_로컬테스트_S164.zip",
+        "files": 898,
+        "appSourceFiles": 887,
+        "sha256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "appSourceSHA256": "c505aa13b2524eab98d150556388f7fc5c313e425e01967a3385668e3fd7fd9c",
+        "bytes": 2394714,
+        "CRCVerified": true,
+        "allAppBytesGitAndRuntimeExact": true,
+        "launcherUnixExecutable": true,
+        "forbiddenFiles": 0,
+        "personalDBOrSecretsIncluded": false,
+        "freshInstallTested": false,
+        "studentMacTested": false,
+        "cloudReceived": false,
+        "guideFiles": 9,
+        "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
+      },
+      "oldOperatingPreservation": {
+        "oldRuntimeSource784Exact": true,
+        "oldZIP795Exact": true,
+        "newRuntimeSource887Exact": true,
+        "original26Schema66Exact": true,
+        "synthetic53Schema131Exact": true,
+        "oldRuntimeRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
+        "oldZIPRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/Cora_로컬테스트_S111.zip",
+        "previousSession": 36007,
+        "previousPID": 96780
+      },
+      "browserThisStage": 0,
+      "previousBrowser": "S163 own IAB3/tab5 final fixed build evidence, no repeated browser run",
+      "initialInspectionErrors": {
+        "preRunExecJSSyntaxErrors": 2,
+        "missingGlobReadBeforeTest": "tests/cora-focused*.test.ts",
+        "productTestsStartedBeforeCorrection": false,
+        "assertionsChanged": false,
+        "additionalReadOnlyMissingPaths": [
+          "tests/cora-editor-golden.test.ts",
+          "06_현재상태와_다음작업.md"
+        ],
+        "correctedExistingPaths": [
+          "tests/cora-editor-layers.test.ts",
+          "06_검수와배포상태.md"
+        ]
+      },
+      "boundaries": {
         "final270Complete": false,
         "MVPComplete": false,
+        "all119Complete": false,
+        "realMediaQualityCertified": false,
+        "freshZIPInstallation": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "OSDownloadBytes": false,
+        "realOAuthRitaBilling": false,
+        "forcedBrowserRace": false,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "newClaudeTask": 0,
         "automation": "ACTIVE"
       },
-      "next": "Compare remaining real gaps with existing implementation, connected regression/operating ZIP/final row audit"
+      "next": "Team72 final row-by-row criteria/code/behavior/evidence audit against integrated93/119/58; implement only remaining independent gaps; preserve original statuses"
     },
-    "operatingUnchanged": "S111 source784/ZIP795"
+    "operatingUpdated": true,
+    "zipUpdated": true
   },
   "verification": {
-    "stage": "S111",
-    "codeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
-    "integratedPreviousStages": [
-      "S108",
-      "S109",
-      "S110"
-    ],
-    "tests": {
-      "new": 5,
-      "related": 43,
-      "passed": 43,
-      "failed": 0,
-      "fullTotal": 1363,
-      "fullPass": 1362,
-      "existingSkipped": 1,
-      "sequentialTypeBuildPostType": "passed",
-      "finalType": "passed",
-      "goldenCases": 217,
-      "reproductionBeforeFixFailed": 2,
-      "reproductionAfterFixPassed": 2,
-      "initialFullWrongCwd": {
-        "total": 1356,
-        "pass": 1321,
-        "fail": 34,
-        "skip": 1
-      }
-    },
-    "HTTP": {
-      "requests": 9,
-      "logins": 2,
-      "calls": [
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 401
-        },
-        {
-          "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 409
-        },
-        {
-          "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 404
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=2&format=svg-check",
-          "method": "GET",
-          "status": 409
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/session",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/session",
-          "method": "GET",
-          "status": 200
-        }
-      ],
-      "helperFlow": [
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/session",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
-          "method": "GET",
-          "status": 200
-        },
-        {
-          "url": "/api/cora/session",
-          "method": "GET",
-          "status": 200
-        }
-      ],
-      "delivered": true,
-      "saved": 1,
-      "zipBytes": 6834,
-      "zipSha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-      "responseHeaders": {
-        "cache-control": "private, no-store",
-        "connection": "keep-alive",
-        "content-disposition": "attachment; filename=\"cora-6a18d263-1735-444d-833e-140e0872eb24-v3-svg.zip\"",
-        "content-type": "application/zip",
-        "date": "Mon, 12 Oct 2026 20:46:32 GMT",
-        "keep-alive": "timeout=5",
-        "transfer-encoding": "chunked",
-        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
-        "x-content-type-options": "nosniff",
-        "x-cora-package-bytes": "6834",
-        "x-cora-package-sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-        "x-cora-svg-source": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5"
+    "stage": "S164",
+    "recordedAt": "2026-10-14T04:24:02.253711+09:00",
+    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+    "sourceHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+    "changeKind": "connected-regression-operating-package",
+    "report": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
+    "newProductCode": 0,
+    "regression": {
+      "main": {
+        "tests": 1836,
+        "pass": 1835,
+        "fail": 0,
+        "skipped": 1
       },
-      "sourceHash": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-      "synthetic26TablesSame": true,
-      "realFFmpeg": 0,
-      "newRetention": 0,
-      "AI": 0,
-      "external": 0,
-      "originalDataUsed": false
+      "mainFiles": 221,
+      "localGatewayStub": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0
+      },
+      "localGatewayStubFiles": 1,
+      "uniqueTotal": 1844,
+      "passed": 1843,
+      "existingSkipped": 1,
+      "failed": 0,
+      "singleEnvironmentRun": false,
+      "goldenSVG": 217,
+      "existingFFmpegIncluded": true,
+      "realProviderAI": 0
     },
-    "ZIP": {
-      "entries": 6,
-      "CRC": "passed",
-      "manifestFiles": 4,
-      "manifestHashes": "passed",
-      "version": 3,
-      "cardCount": 2,
-      "captionExact": true,
-      "bytes": 6834,
-      "sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
-      "FFmpeg": 0,
-      "rasterized": false
+    "sequence": {
+      "type": 0,
+      "build": 0,
+      "post-type": 0
     },
-    "browser": {
-      "successfulScenarioGroups": 7,
-      "syntheticLogin": 1,
-      "ownTabs": [
-        57
+    "environment": {
+      "CORA_PRODUCT_MODE": "focused",
+      "CORA_GATEWAY": "offline",
+      "CORA_GATEWAY_OFFLINE": "1",
+      "CORA_SCHEDULER": "0",
+      "CORA_SCHEDULER_AI": "0",
+      "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/test-data",
+      "CORA_PYTHON": "/usr/bin/python3"
+    },
+    "preservation": {
+      "originalTablesExact": 26,
+      "originalSchemaExact": 66,
+      "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "currentHEAD": "7813d7fbd8dfe7c18f5c6f7a9ae08c1999dd0bc9",
+      "sourceGitDevelopmentRuntimeOperatingRuntimeZIPExact": 887,
+      "DGitBlobExact": 28,
+      "originalLedgersGitAndRootExact": 4,
+      "newProductCode": 0,
+      "oldTestsChanged": 0,
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "wholeRootPhysicalVerified": false,
+      "wholeGitStatusVerified": false,
+      "priorRootReadBoundaryPreserved": true
+    },
+    "synthetic": {
+      "unauthHTTP": 65,
+      "authenticatedGET": 6,
+      "login": 1,
+      "logout": 1,
+      "signup": 0,
+      "decisionPOST": 0,
+      "tablesSchemaExact": {
+        "tablesExact": 53,
+        "schemaExact": 131,
+        "allSavedFilesFullRowsExact": true,
+        "sessionsFinal": 0,
+        "fullReadOnlyLogicalSnapshotExact": true
+      },
+      "serverStopped": true
+    },
+    "production": {
+      "newOperatingSession": 78809,
+      "newOperatingPID": 84649,
+      "port": 3210,
+      "mode": "focused",
+      "scheduler": 0,
+      "schedulerAI": 0,
+      "sourceCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "sourceFiles": 887,
+      "runtime": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/runtime",
+      "launcher": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/launch-production.mjs",
+      "oldOperatingStopped": true,
+      "oldRuntimeZIPPreserved": true,
+      "originalTablesExact": 26,
+      "originalSchemaExact": 66,
+      "originalDataWrites": 0,
+      "originalRestores": 0,
+      "originalLogin": 0,
+      "originalSignup": 0,
+      "operatingBrowserTabTouched": false,
+      "operatingDDL": 0,
+      "private3211Restarted": false,
+      "synthetic3212Stopped": true,
+      "productionHTTP": 65,
+      "providerAI": 0,
+      "FFmpegProduction": 0
+    },
+    "package": {
+      "stage": "S164",
+      "name": "Cora_로컬테스트_최신.zip",
+      "privateArchive": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/Cora_로컬테스트_S164.zip",
+      "files": 898,
+      "appSourceFiles": 887,
+      "sha256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+      "appSourceSHA256": "c505aa13b2524eab98d150556388f7fc5c313e425e01967a3385668e3fd7fd9c",
+      "bytes": 2394714,
+      "CRCVerified": true,
+      "allAppBytesGitAndRuntimeExact": true,
+      "launcherUnixExecutable": true,
+      "forbiddenFiles": 0,
+      "personalDBOrSecretsIncluded": false,
+      "freshInstallTested": false,
+      "studentMacTested": false,
+      "cloudReceived": false,
+      "guideFiles": 9,
+      "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
+    },
+    "oldOperatingPreservation": {
+      "oldRuntimeSource784Exact": true,
+      "oldZIP795Exact": true,
+      "newRuntimeSource887Exact": true,
+      "original26Schema66Exact": true,
+      "synthetic53Schema131Exact": true,
+      "oldRuntimeRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
+      "oldZIPRetained": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/Cora_로컬테스트_S111.zip",
+      "previousSession": 36007,
+      "previousPID": 96780
+    },
+    "browserThisStage": 0,
+    "previousBrowser": "S163 own IAB3/tab5 final fixed build evidence, no repeated browser run",
+    "initialInspectionErrors": {
+      "preRunExecJSSyntaxErrors": 2,
+      "missingGlobReadBeforeTest": "tests/cora-focused*.test.ts",
+      "productTestsStartedBeforeCorrection": false,
+      "assertionsChanged": false,
+      "additionalReadOnlyMissingPaths": [
+        "tests/cora-editor-golden.test.ts",
+        "06_현재상태와_다음작업.md"
       ],
-      "explicitSvgExport": 1,
-      "deliveryStatus": 1,
-      "PNG": 1,
-      "dirtyActualValuePreserved": true,
-      "undoExactCaption": true,
-      "consoleWarnErrorBeforeAndAfterLogout": 0,
-      "logoutConfirmed": true,
-      "ownTabCloseSucceeded": true,
-      "OSBytesVerified": false,
+      "correctedExistingPaths": [
+        "tests/cora-editor-layers.test.ts",
+        "06_검수와배포상태.md"
+      ]
+    },
+    "boundaries": {
+      "final270Complete": false,
+      "MVPComplete": false,
+      "all119Complete": false,
+      "realMediaQualityCertified": false,
+      "freshZIPInstallation": false,
+      "studentMac": false,
+      "cloudRecipient": false,
+      "OSDownloadBytes": false,
+      "realOAuthRitaBilling": false,
       "forcedBrowserRace": false,
-      "newActorCookieRace": false,
-      "operatingUserTabsTouched": false,
-      "old42_44_48_50_51Untouched": true
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "newClaudeTask": 0,
+      "automation": "ACTIVE"
     },
-    "sourceOriginal": {
-      "gitRuntimeAppFilesSame": 784,
-      "originalTablesSame": 26,
-      "originalSchemaSame": 66,
-      "baselineStage": "S110",
-      "originalDataRestored": false,
-      "operatingModified": true,
-      "productionSession": 59104
-    },
-    "productionHTTP": 60,
-    "LAN": 1,
-    "productionUpdated": true,
-    "ZIPUpdated": true,
-    "productionSession": 59104,
-    "actualLLM": 0,
-    "SNS": 0,
-    "newHTTPBrowserFFmpeg": 0,
-    "newRetention": 0,
-    "fullMediaQualityVerified": false,
-    "final93_119_58AuditComplete": false,
-    "MVPComplete": false
+    "next": "Team72 final row-by-row criteria/code/behavior/evidence audit against integrated93/119/58; implement only remaining independent gaps; preserve original statuses"
   },
-  "serverCodeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
+  "serverCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
   "previousDevelopmentCheckpoint": {
     "stage": "S126",
     "recordedAt": "2026-10-13T13:29:21.422864+09:00",
@@ -7130,26 +7023,73 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T04:11:06.140046+09:00",
+  "checkpointRecordedAt": "2026-10-14T04:24:02.253711+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s163-recommendation-hold-screen-2026-10-14",
-    "verification": "drive-evidence-proof.json",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s164-connected-regression-2026-10-14",
+    "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S163",
-    "canonicalDocuments": 5,
-    "reportCopies": 2,
-    "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s163-recommendation-hold-screen-2026-10-14/drive-document-proof.json",
+    "stage": "S164",
+    "localCopies": 15,
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s164-connected-regression-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
+  "checkpointReport": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
   "integratedPreviousStages": [
-    "S108",
-    "S109",
-    "S110"
+    "S112",
+    "S113",
+    "S114",
+    "S115",
+    "S116",
+    "S117",
+    "S118",
+    "S119",
+    "S120",
+    "S121",
+    "S122",
+    "S123",
+    "S124",
+    "S125",
+    "S126",
+    "S127",
+    "S128",
+    "S129",
+    "S130",
+    "S131",
+    "S132",
+    "S133",
+    "S134",
+    "S135",
+    "S136",
+    "S137",
+    "S138",
+    "S139",
+    "S140",
+    "S141",
+    "S142",
+    "S143",
+    "S144",
+    "S145",
+    "S146",
+    "S147",
+    "S148",
+    "S149",
+    "S150",
+    "S151",
+    "S152",
+    "S153",
+    "S154",
+    "S155",
+    "S156",
+    "S157",
+    "S158",
+    "S159",
+    "S160",
+    "S161",
+    "S162",
+    "S163"
   ],
   "claudeDevelopmentIntegration": {
     "recordedAt": "2026-10-13T07:19:23.987987+09:00",
@@ -15140,5 +15080,517 @@
     "sharedAliases": 2,
     "proof": "/Users/boramlim/.local/state/cora/private-checks/s161-editor-expiry-regression-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
+  },
+  "previousOperatingS111": {
+    "stage": "S111",
+    "recordedAt": "2026-10-13T05:50:17+09:00",
+    "productCodeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
+    "serverCodeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
+    "runtime": {
+      "productionSession": 36007,
+      "runtime": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
+      "launch": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/launch-production.mjs",
+      "LAN": "S55 previous port3211 currently stopped; not restarted",
+      "originalDBPathPreserved": true,
+      "restartRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-restart-proof.json",
+      "dependencyRepairRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-dependency-repair.json"
+    },
+    "localPackage": {
+      "name": "Cora_로컬테스트_최신.zip",
+      "sha256": "aa104e2a349160b9de05b675a781ad35503fbd656b77bee4006b96e92a24f4af",
+      "appSourceSHA256": "f063228a0f25ae75ec9d48d600f6288cece9332edf3d8c4ef0afa06e5f3e9d90",
+      "bytes": 2087076,
+      "files": 795,
+      "appSourceFiles": 784,
+      "forbiddenFiles": 0,
+      "launcherUnixExecutable": true,
+      "corruptionCheck": "passed",
+      "containsPersonalData": false,
+      "codeExtractLaunchVerified": false,
+      "note": "Every S111 app byte matches Git and tested operating runtime. S108 report version, S109 conservative overlap reference, S110 saved video integrity and S111 saved SVG byte/current-scope guards integrated. Whole regression 1363/1362 pass/1 existing skip and own synthetic IAB57 SVG delivery/dirty undo/logout close verified. OS bytes/fresh installation/student Mac/cloud receiver/full quality/final audit remain unverified",
+      "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
+    },
+    "verification": {
+      "stage": "S111",
+      "codeCommit": "addb541d42fb362f699f4c12246914fb9ca38ca2",
+      "integratedPreviousStages": [
+        "S108",
+        "S109",
+        "S110"
+      ],
+      "tests": {
+        "new": 5,
+        "related": 43,
+        "passed": 43,
+        "failed": 0,
+        "fullTotal": 1363,
+        "fullPass": 1362,
+        "existingSkipped": 1,
+        "sequentialTypeBuildPostType": "passed",
+        "finalType": "passed",
+        "goldenCases": 217,
+        "reproductionBeforeFixFailed": 2,
+        "reproductionAfterFixPassed": 2,
+        "initialFullWrongCwd": {
+          "total": 1356,
+          "pass": 1321,
+          "fail": 34,
+          "skip": 1
+        }
+      },
+      "HTTP": {
+        "requests": 9,
+        "logins": 2,
+        "calls": [
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 401
+          },
+          {
+            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 409
+          },
+          {
+            "url": "/api/cora/production-export?actorId=24c0cdff-b89d-45ad-ac32-69f5940bf43c&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=2&format=svg-check",
+            "method": "GET",
+            "status": 409
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "helperFlow": [
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/production-export?actorId=ebe51b5b-208a-4013-b9c3-2369c3b40507&clientId=7e36b1d4-404e-44f9-a762-15280f88f54a&projectId=6a18d263-1735-444d-833e-140e0872eb24&version=3&format=svg-check",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "url": "/api/cora/session",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "delivered": true,
+        "saved": 1,
+        "zipBytes": 6834,
+        "zipSha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
+        "responseHeaders": {
+          "cache-control": "private, no-store",
+          "connection": "keep-alive",
+          "content-disposition": "attachment; filename=\"cora-6a18d263-1735-444d-833e-140e0872eb24-v3-svg.zip\"",
+          "content-type": "application/zip",
+          "date": "Mon, 12 Oct 2026 20:46:32 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          "x-content-type-options": "nosniff",
+          "x-cora-package-bytes": "6834",
+          "x-cora-package-sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
+          "x-cora-svg-source": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5"
+        },
+        "sourceHash": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
+        "synthetic26TablesSame": true,
+        "realFFmpeg": 0,
+        "newRetention": 0,
+        "AI": 0,
+        "external": 0,
+        "originalDataUsed": false
+      },
+      "ZIP": {
+        "entries": 6,
+        "CRC": "passed",
+        "manifestFiles": 4,
+        "manifestHashes": "passed",
+        "version": 3,
+        "cardCount": 2,
+        "captionExact": true,
+        "bytes": 6834,
+        "sha256": "013f7b1b276c913cb62a76f9f10fbeb7be79baa33541add58e0cab4878fb99d5",
+        "FFmpeg": 0,
+        "rasterized": false
+      },
+      "browser": {
+        "successfulScenarioGroups": 7,
+        "syntheticLogin": 1,
+        "ownTabs": [
+          57
+        ],
+        "explicitSvgExport": 1,
+        "deliveryStatus": 1,
+        "PNG": 1,
+        "dirtyActualValuePreserved": true,
+        "undoExactCaption": true,
+        "consoleWarnErrorBeforeAndAfterLogout": 0,
+        "logoutConfirmed": true,
+        "ownTabCloseSucceeded": true,
+        "OSBytesVerified": false,
+        "forcedBrowserRace": false,
+        "newActorCookieRace": false,
+        "operatingUserTabsTouched": false,
+        "old42_44_48_50_51Untouched": true
+      },
+      "sourceOriginal": {
+        "gitRuntimeAppFilesSame": 784,
+        "originalTablesSame": 26,
+        "originalSchemaSame": 66,
+        "baselineStage": "S110",
+        "originalDataRestored": false,
+        "operatingModified": true,
+        "productionSession": 59104
+      },
+      "productionHTTP": 60,
+      "LAN": 1,
+      "productionUpdated": true,
+      "ZIPUpdated": true,
+      "productionSession": 59104,
+      "actualLLM": 0,
+      "SNS": 0,
+      "newHTTPBrowserFFmpeg": 0,
+      "newRetention": 0,
+      "fullMediaQualityVerified": false,
+      "final93_119_58AuditComplete": false,
+      "MVPComplete": false
+    },
+    "deliveryStatus": "S108–S111 report, overlap reference and saved video/SVG integrity integrated; final row audit/media quality/external inputs remain pending",
+    "driveByteComparison": {
+      "localFilesCompared": 8,
+      "byteComparison": "passed",
+      "cloudReceiverVerified": false
+    },
+    "driveEvidenceByteComparison": {
+      "files": 10,
+      "byteComparison": "passed",
+      "receiverCloudSyncVerified": false,
+      "localPath": "/Users/boramlim/Library/CloudStorage/GoogleDrive-brlim@hanyang.ac.kr/My Drive/비즈랩_2026Fall 에이전트웍스/Prof.Lim/Cora/outputs/00_Cora_팀공유/증거/S111_저장SVG통합_2026-10-13"
+    },
+    "integratedPreviousStages": [
+      "S108",
+      "S109",
+      "S110"
+    ]
+  },
+  "previousS163DevelopmentCheckpoint": {
+    "stage": "S163",
+    "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+    "changeKind": "screen-helper",
+    "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
+    "verification": {
+      "stage": "S163",
+      "recordedAt": "2026-10-14T04:11:06.140046+09:00",
+      "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "changeKind": "screen-helper",
+      "baseline": "S162/4a2ca691",
+      "report": "202_추천보류화면_S163_명시조회·선택·다시보기_개발검수_2026-10-14.md",
+      "newTests": 11,
+      "newTestsKind": "mock fetch only",
+      "related": {
+        "tests": 116,
+        "passed": 116,
+        "failed": 0,
+        "files": [
+          "tests/cora-strategy-next-request.test.ts",
+          "tests/cora-strategy-next-route.test.ts",
+          "tests/cora-strategy-next-holds.test.ts",
+          "tests/cora-strategy-next.test.ts",
+          "tests/cora-strategy.test.ts",
+          "tests/cora-release.test.ts",
+          "tests/cora-account.test.ts",
+          "tests/cora-team.test.ts",
+          "tests/cora-home.test.ts",
+          "tests/cora-workflow-history.test.ts",
+          "tests/cora-executions.test.ts",
+          "tests/cora-editor-read-expiry.test.ts"
+        ]
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "canonicalEnvironment": {
+        "CORA_PRODUCT_MODE": "focused",
+        "CORA_GATEWAY": "offline",
+        "CORA_GATEWAY_OFFLINE": "1",
+        "CORA_SCHEDULER": "0",
+        "CORA_SCHEDULER_AI": "0",
+        "CORA_DATA_DIR": "/Users/boramlim/.local/state/cora/private-checks/s163-recommendation-hold-screen-2026-10-14/test-data",
+        "CORA_PYTHON": "/usr/bin/python3"
+      },
+      "preservation": {
+        "baseline": "S162",
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S162BeforeAfterExact": true,
+        "runtimeFiles": 887,
+        "preservedExistingRuntimeGitFiles": 883,
+        "plannedRootFilesExact": 4,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/strategy-workspace.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/strategy-next-request.ts",
+          "Cora/apps/trend-hub/components/cora/strategy-next-panel.tsx",
+          "Cora/apps/trend-hub/tests/cora-strategy-next-request.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "originalLedgersGitAndRootExact": 4,
+        "rootWholePhysicalBytesVerified": false,
+        "fullGitStatusVerified": false,
+        "inheritedRootReadBoundary": "lib/cora/production-document.ts and old PNG files",
+        "rootUnreadFileWrittenOrRestored": false,
+        "productSourceEdits": 3,
+        "oldTestsChanged": 0,
+        "oldTestAssertionsWeakened": 0,
+        "existingTestChange": null,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "originalLedgers": [
+        {
+          "path": "Cora/docs/Cora_팀협업/25_Cora_현재자료_전체개발체크리스트_2026-10-09.csv",
+          "ledger": "93",
+          "rows": 93,
+          "sha256": "7977e4e6d13f4ed54093093a28536422f9c44b467e9ebd6a566e780b2cc50c23",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/03_원본119_보존참조.csv",
+          "ledger": "119",
+          "rows": 119,
+          "sha256": "6dc812e7a72d0200bdb940df87e148ccf2812996b8d48bf141e965c7d76b5273",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/41_로그인앱_세부채택과_남은검수.csv",
+          "ledger": "58",
+          "rows": 58,
+          "sha256": "586af43acf1cde3075e2f06da1abb7a43765256d3eb0ac35edb37fde6e832137",
+          "GitAndRootExact": true
+        },
+        {
+          "path": "Cora/docs/Cora_팀협업/레퍼런스_기능체크리스트_2026-10-09/38_Cora_운영작업공간_구현대조.csv",
+          "ledger": "20",
+          "rows": 20,
+          "sha256": "10f7645a1812fc9191a7f5f2eeea15ede134353741f961c26f84cbd59c7080e9",
+          "GitAndRootExact": true
+        }
+      ],
+      "browser": {
+        "browser": "Codex IAB3",
+        "ownTab": "5",
+        "login": 1,
+        "signup": 0,
+        "explicitListReads": 6,
+        "selection": 6,
+        "confirmation": 6,
+        "hold": 2,
+        "reopen": 2,
+        "initialDecisions": {
+          "hold": 1,
+          "reopen": 1,
+          "versions": [
+            1,
+            2
+          ]
+        },
+        "finalBuildDecisions": {
+          "hold": 1,
+          "reopen": 1,
+          "versions": [
+            3,
+            4
+          ]
+        },
+        "sameURLReload": 2,
+        "clientChanges": 2,
+        "closePanel": 2,
+        "unsavedAnswerEdits": 2,
+        "manualOriginalAnswerRestore": 2,
+        "answerActuallyPreserved": true,
+        "selectionChangeClearsConfirmation": true,
+        "requiredNotHoldable": true,
+        "finalClientSwitchOneHomePanel": true,
+        "finalRecoverySettledReadEnabled": true,
+        "oldListNotAutoRevived": true,
+        "logoutAccountScreen": true,
+        "ownTabClosed": true,
+        "consoleWarnError": 0,
+        "viewportPNG": 7,
+        "readButtonHeight": 44,
+        "syntheticServerStopped": true,
+        "port3212Listen": 0,
+        "seedTables": 49,
+        "finalTables": 53,
+        "seedSchema": 122,
+        "finalSchema": 131,
+        "existingTablesChanged": [
+          "cora_schema_steps"
+        ],
+        "otherExistingTablesExact": 48,
+        "existingSchemaExact": true,
+        "newTableRowCounts": {
+          "strategy_chat_threads": 0,
+          "strategy_chat_turns": 0,
+          "strategy_recovery": 0,
+          "strategy_next_holds": 1
+        },
+        "holdRowFinal": {
+          "user_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
+          "client_id": "784c2a55-b15a-4276-96be-39e943ce47cf",
+          "task_id": "series",
+          "basis_hash": "1592805c806c34cc37f44d7aedc073d6ffbeabaf12ca4e7111f2f76bf580a361",
+          "state": "reopened",
+          "version": 4,
+          "actor_id": "13f1f852-641d-4623-9f2f-7e7a765bd252",
+          "created": "2026-10-13T18:58:40.118Z",
+          "updated": "2026-10-13T19:06:50.735Z"
+        },
+        "finalSessions": 0,
+        "savedFilesFullRowsExact": true,
+        "firstHoldExistingChange": [
+          "cora_schema_steps"
+        ],
+        "reopenExistingChange": [
+          "strategy_next_holds"
+        ],
+        "afterFinalReopenThroughLogoutChanges": [
+          "sessions"
+        ],
+        "networkExactAggregateVerified": false,
+        "forcedBrowserRace": false,
+        "differentActorCookieRace": false,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "externalRequests": 0,
+        "productDDLSourceEdited": false,
+        "syntheticFirstHoldUsesS162DDL": true,
+        "operatingDDL": 0,
+        "originalWrites": 0,
+        "originalRestore": 0
+      },
+      "initialResults": {
+        "helper": {
+          "passed": 11,
+          "failed": 0
+        },
+        "firstSequence": {
+          "related": 0,
+          "type": 2,
+          "buildStarted": false,
+          "cause": "new parent JSX closing brace missing"
+        },
+        "preBrowserSequence": {
+          "files": [
+            "tests/cora-strategy-next-request.test.ts",
+            "tests/cora-strategy-next-route.test.ts",
+            "tests/cora-strategy-next-holds.test.ts",
+            "tests/cora-strategy-next.test.ts",
+            "tests/cora-strategy.test.ts",
+            "tests/cora-release.test.ts",
+            "tests/cora-account.test.ts",
+            "tests/cora-team.test.ts",
+            "tests/cora-home.test.ts",
+            "tests/cora-workflow-history.test.ts",
+            "tests/cora-executions.test.ts",
+            "tests/cora-editor-read-expiry.test.ts"
+          ],
+          "exit": {
+            "related": 0,
+            "type": 0,
+            "build": 0,
+            "post-type": 0
+          }
+        },
+        "initialBrowserIssues": [
+          "duplicate sibling React keys retained previous client HomeContent",
+          "recovery ref completion did not rerender read disabled state"
+        ],
+        "fixedBeforeFinalSequence": true,
+        "oldTestAssertionsWeakened": false,
+        "inspectionError": "nonexistent source-preview-request.ts read before implementation; actual helper source-preview.ts"
+      },
+      "requestContract": {
+        "readGET": 5,
+        "decisionGET": 7,
+        "decisionPOST": 1,
+        "automaticRetry": 0,
+        "currentSessionAndFullSavedSourceBeforeAfter": true,
+        "fullSelectedMetadataPreflight": true,
+        "currentInputGenerationAndAbort": true,
+        "completedDecisionBrowserRollbackGuaranteed": false
+      },
+      "ClaudeF": {
+        "acceptedAt": "S162",
+        "head": "11c636f48ad14276f5cef514eaddac3390a63d45",
+        "newTaskSentThisStage": false,
+        "sameManualSession": 17054,
+        "unsentDraftSubmitted": false
+      },
+      "boundaries": {
+        "backendAPIDDLSourceChanges": 0,
+        "oldTestsChanged": 0,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "fullSuiteRepeated": false,
+        "goldenRepeated": false,
+        "operatingDeploy": 0,
+        "ZIPGenerated": 0,
+        "RF058WholeComplete": false,
+        "final270Complete": false,
+        "MVPComplete": false,
+        "automation": "ACTIVE"
+      },
+      "next": "Compare remaining real gaps with existing implementation, connected regression/operating ZIP/final row audit"
+    },
+    "operatingUnchanged": "S111 source784/ZIP795"
   }
 }
