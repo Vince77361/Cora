@@ -6555,135 +6555,113 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S119",
-    "recordedAt": "2026-10-13T10:33:44.440808+09:00",
-    "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
-    "report": "158_자료URL중복_S119_추적주소·원링크·주간경고_개발체크포인트_2026-10-13.md",
+    "stage": "S120",
+    "recordedAt": "2026-10-13T10:50:31+09:00",
+    "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
+    "report": "159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md",
     "verification": {
-      "newTests": 4,
+      "stage": "S120",
+      "codeCommit": "cc6b226e445b198c92e8bf5dae96ae8c68e26266",
+      "newTests": 9,
       "correctedBefore": {
-        "tests": 4,
-        "pass": 1,
-        "fail": 3
+        "tests": 7,
+        "pass": 2,
+        "fail": 5
+      },
+      "initialBefore": {
+        "tests": 6,
+        "pass": 2,
+        "fail": 4
+      },
+      "initialRelated": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1,
+        "cause": "product list() still exposed internal revision; corrected product, original tests unchanged"
+      },
+      "intermediateRelated": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "absentABABefore": {
+        "tests": 8,
+        "pass": 7,
+        "fail": 1,
+        "cause": "initial absent snapshot could not detect another saved-and-deleted profile; fixed content-erasing deletion marker"
       },
       "related": {
         "files": [
-          "tests/cora-weekly.test.ts"
+          "tests/cora-style-profile-current.test.ts",
+          "tests/cora-platform-features.test.ts"
         ],
-        "tests": 21,
-        "pass": 21,
+        "tests": 18,
+        "pass": 18,
         "fail": 0,
         "skip": 0
-      },
-      "initialRelated": {
-        "pass": 20,
-        "fail": 1,
-        "cause": "new fixture expected candidate IDs oldest-first, actual documented query newest-first; corrected to reverse order, product unchanged"
       },
       "typeExit": 0,
       "buildExit": 0,
       "postbuildTypeExit": 0,
-      "HTTP": {
-        "calls": [
-          {
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "method": "POST",
-            "status": 201
-          },
-          {
-            "method": "POST",
-            "status": 201
-          },
-          {
-            "method": "POST",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "method": "POST",
-            "status": 201
-          },
-          {
-            "method": "POST",
-            "status": 201
-          },
-          {
-            "method": "POST",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "method": "POST",
-            "status": 201
-          },
-          {
-            "method": "POST",
-            "status": 404
-          },
-          {
-            "method": "GET",
-            "status": 404
-          },
-          {
-            "method": "GET",
-            "status": 200
-          },
-          {
-            "method": "GET",
-            "status": 200
-          }
-        ],
-        "login": 2,
+      "routeContract": {
+        "finalCalls": 12,
+        "intermediateCalls": 12,
+        "totalCalls": 24,
+        "finalLogin": 2,
+        "totalLogin": 4,
         "signup": 0,
-        "newSources": 3,
-        "newCandidateBatches": 2,
-        "newPlans": 2,
-        "originalLinksExact": true,
-        "oldPlanHistoryExact": true,
-        "meaningfulIdDistinct": true,
-        "readTables": 44,
-        "readTablesExact": true,
-        "AI": 0,
-        "externalSourceFetch": 0,
-        "FFmpeg": 0,
-        "productMode": "focused"
+        "HTTP": 0,
+        "actualAI": 0,
+        "syntheticDelayFixtureCallsPerRun": 1,
+        "automaticRetry": 0,
+        "finalExit": 0,
+        "intermediateExit": 0,
+        "isolatedModuleDirectCalls": true,
+        "fixtureModuleMethodInjection": true,
+        "blockedTables": 48,
+        "blockedAllTablesExact": true,
+        "readAllTablesExact": true,
+        "changedSincePostLoginBaseline": [
+          "style_profiles"
+        ]
       },
-      "GitRuntimeFiles": 801,
+      "GitRuntimeFiles": 802,
       "GitRuntimeAllBytesExact": true,
       "originalTables": 26,
       "schemaObjects": 66,
-      "S118BaselineBeforeAfterExact": true,
+      "S119BaselineBeforeAfterExact": true,
       "originalWrites": 0,
       "originalRestores": 0,
       "UIEdits": 0,
       "browser": 0,
       "AI": 0,
-      "externalSourceFetch": 0,
+      "external": 0,
       "FFmpeg": 0,
+      "serverStarted": 0,
+      "DDLChanges": 0,
+      "privateJSONRevisionAdded": true,
+      "deletion": "profile content cleared; internal UUID/deleted marker retained in existing body JSON, not physical row removal or forensic erasure",
+      "legacyReadNoUpgrade": true,
+      "publicProfileShapePreserved": true,
       "fullSuiteRepeated": false,
       "goldenRepeated": false,
       "operating": "S111 unchanged",
       "ZIP": "795 entries/app784 unchanged",
-      "syntheticServerStopped": true,
-      "unneededSyntheticLabsStart": "started and stopped before any HTTP; final HTTP focused; operating mode untouched",
-      "RF018FinalComplete": false,
-      "stage": "S119",
-      "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
       "ClaudeStatus": "ready_for_integration",
       "ClaudePID": 24682,
       "ClaudeNewTaskOrLaunch": 0,
-      "RF018OriginalChecksStatusCriteriaPreserved": true,
+      "F014FinalComplete": false,
+      "originalLedgerChecksStatusCriteriaPreserved": true,
       "final270Complete": false,
-      "MVPComplete": false
+      "MVPComplete": false,
+      "limitations": [
+        "real generator cancellation not guaranteed",
+        "session logout/expiry during generation not verified",
+        "prompt use/human voice quality/full F014 acceptance still pending",
+        "no real HTTP/browser race evidence",
+        "no operating deployment"
+      ],
+      "initialSetupError": "Python stdin UTF8 header missing; fixture/script never created and direct-route checks did not start; corrected before run; log retained"
     }
   },
   "verification": {
@@ -7003,7 +6981,7 @@
       "MVPComplete": false
     }
   },
-  "checkpointRecordedAt": "2026-10-13T10:18:20.745307+09:00",
+  "checkpointRecordedAt": "2026-10-13T10:50:31+09:00",
   "checkpointDriveEvidence": "S117_숏츠구간화면_2026-10-13",
   "checkpointDocumentShare": {
     "primaryDocuments": 8,
@@ -7014,7 +6992,7 @@
     "rootInstructionHistoryPreserved": true
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "157_숏츠추천원본_S118_생성기준·변경차단·이전추천보존_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -8004,6 +7982,138 @@
         "synthetic source does not certify uploaded media timestamp or picture/glyph/listening quality",
         "OS bytes/new install/student Mac/cloud receiver/native Word Pages/390dark/LANcrypto/final270/MVP remain unverified"
       ]
+    }
+  },
+  "previousS119DevelopmentCheckpoint": {
+    "stage": "S119",
+    "recordedAt": "2026-10-13T10:33:44.440808+09:00",
+    "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
+    "report": "158_자료URL중복_S119_추적주소·원링크·주간경고_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "newTests": 4,
+      "correctedBefore": {
+        "tests": 4,
+        "pass": 1,
+        "fail": 3
+      },
+      "related": {
+        "files": [
+          "tests/cora-weekly.test.ts"
+        ],
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "initialRelated": {
+        "pass": 20,
+        "fail": 1,
+        "cause": "new fixture expected candidate IDs oldest-first, actual documented query newest-first; corrected to reverse order, product unchanged"
+      },
+      "typeExit": 0,
+      "buildExit": 0,
+      "postbuildTypeExit": 0,
+      "HTTP": {
+        "calls": [
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "status": 201
+          },
+          {
+            "method": "POST",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "login": 2,
+        "signup": 0,
+        "newSources": 3,
+        "newCandidateBatches": 2,
+        "newPlans": 2,
+        "originalLinksExact": true,
+        "oldPlanHistoryExact": true,
+        "meaningfulIdDistinct": true,
+        "readTables": 44,
+        "readTablesExact": true,
+        "AI": 0,
+        "externalSourceFetch": 0,
+        "FFmpeg": 0,
+        "productMode": "focused"
+      },
+      "GitRuntimeFiles": 801,
+      "GitRuntimeAllBytesExact": true,
+      "originalTables": 26,
+      "schemaObjects": 66,
+      "S118BaselineBeforeAfterExact": true,
+      "originalWrites": 0,
+      "originalRestores": 0,
+      "UIEdits": 0,
+      "browser": 0,
+      "AI": 0,
+      "externalSourceFetch": 0,
+      "FFmpeg": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operating": "S111 unchanged",
+      "ZIP": "795 entries/app784 unchanged",
+      "syntheticServerStopped": true,
+      "unneededSyntheticLabsStart": "started and stopped before any HTTP; final HTTP focused; operating mode untouched",
+      "RF018FinalComplete": false,
+      "stage": "S119",
+      "codeCommit": "e93b3916eff0d01970bf857e43c9042ae352137e",
+      "ClaudeStatus": "ready_for_integration",
+      "ClaudePID": 24682,
+      "ClaudeNewTaskOrLaunch": 0,
+      "RF018OriginalChecksStatusCriteriaPreserved": true,
+      "final270Complete": false,
+      "MVPComplete": false
     }
   }
 }

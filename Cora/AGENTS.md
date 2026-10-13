@@ -1,3 +1,8 @@
+## S120 문체 학습 현재성 개발 체크포인트 · 2026-10-13T10:50:31+09:00
+
+제품cc6b226·팀159/개인s120: 늦은 요약/fallback의 삭제 부활·새 저장 덮어쓰기 CAS 차단·기존body JSON revision/내용 지운 삭제표식·공개형태/옛 JSON 읽기保留·명시 재학습만. 새9/최종관련18(2파일)·순차type/격리focusedbuild/후type0. 수정전7중2통과5실패/초기 list revision 노출/없는row ABA 추가누락 정정 이력保留. 직접 NextRequest 라우트 중간12+최종12=24/login4/signup0·지연fixture각1/실HTTP브라우저AI0·최종차단/조회48표同. Git격리802/S119baseline·前後原本26/schema66同·원본쓰기복원0/DDL0. 운영ZIP S111/session59104/795app784維持·全群golden이번미반복·F014 전체/사람품질/최종270/MVP未완료·원래기준상태保留·Claudeidlemanual/권한사고保留/새tasklaunch0·ACTIVE.
+문서: 159_문체학습현재성_S120_삭제·재저장·늦은응답_개발체크포인트_2026-10-13.md
+
 ## S119 자료 URL 중복 비교 개발 체크포인트 · 2026-10-13T10:33:44.440808+09:00
 
 제품e93b391·팀158/개인s119: 원링크/본문 보존·알려진 추적키와 문서 anchor만 비교 제외·의미 쿼리/경로/해시 라우트 유지·자료/후보이력/주간 경고 연결. 새4/수정전1통과3실패/관련21·순차 type/격리focusedbuild/후type0. HTTP14(GET6POST8)+login2/signup0·명시 합성자료3/후보2/계획2·조회44표同·원링크/옛계획exact. 초기 새fixture 후보순서오류 정정 별도. UI/브라우저/AI/외부/FFmpeg0·Git격리801同/S118 baseline·before·after原本26/schema66同·쓰기복원0. 운영ZIP S111/session59104/795app784維持·全群golden이번미반복. 제한된 중복 표시이며 RF018 전체 제거/검색 품질/최종270/MVP완료 아님·원래상태기준保留·Claudeidlemanual/새tasklaunch0/권한사고保留·ACTIVE.
