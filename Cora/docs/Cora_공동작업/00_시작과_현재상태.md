@@ -1,3 +1,11 @@
+## S166 계정 종류별 연결·수집 안내 · 2026-10-14
+
+제품556ae89 · RF009/APP-034의 공통 지원표 누락을 기존 계정·진단과 연결 화면에 보완했다. Instagram 개인/비즈니스/크리에이터·YouTube·TikTok5행, 공식 승인 경로와 수동 JSON·실제 수집 필드·미수집 지표·미확인 유형 비교 제외를 구분한다. 요청 권한을 실제 허용으로 인증하지 않는다. UI2+공통UI1만, 서버/API/권한/수집기/DDL/기존시험 보존. Meta 공식 Postman 문서의 프로페셔널 대상 범위와 현재 Cora 코드를 대조했다.
+
+기존 관련6파일39/39·canonical focused/offline/scheduler0 순차 related/type/build/후type0. 새시험0/전군goldenFFmpeg반복0. IAB3 자체7 기존login1/signup0·두 화면 전체문구exact/미지정·고객사 복귀2/reload1/PNG4/console0/logout계정화면close. OAuth연결·지정/해제·자료미리보기/저장·실providerAI0. 합성S16554/schema137 readonlybackup→기존GET lazy빈3표/step만 추가57/schema145·다른53표/원schema/원합성exact·finalsessions0·새fixture0/자기3212종료. 원본26/schema66전후exact·쓰기복원0·기존885앱보존/새개발888/운영S164887보존·D28Gitblob·원래기준4exact. 전체ROOTphysical/fullgitstatus·390dark/전체network경계유지.
+
+원래270행 체크·상태·기준 변경0. 별도 진행원장은 RF029/RF036+RF009/APP-034 부분검토4/완료0/대조전266행이다. 이번 안내는 개발 검수본이며 운영S164/session78809/PID84649 및ZIP898/app887 유지·새배포ZIP0. 실OAuth/Rita청구·품질·새설치학생MacOScloud·최종270/MVP 미완료. 같은Claude manual idle·새지시/CLI/맹목Enter/auto0. 팀205·개인s166 checkpoint/row-audit/browser/preservation를 우선하고 남은266행 대조를 계속한다. ACTIVE.
+
 ## S165 통합판 행별 검수·글자/광고 비교 실화면 · 2026-10-14
 
 S164 제품190e6c2/887파일·검수 빌드에서 S148 전체 추가 글자 검사와 S151 저장 광고 문안 비교의 실제 화면 검수 공백을 보완했다. IAB3 자체tab6 기존login1/signup0/logout계정화면close·글자명시조회5/광고비교6·PNG7·미저장 입력 보존/선택·고객사 변경 결과 해제/명시 재열기·닫기/reload2·44px. 새제품/시험/type/build/전군반복0·실providerAI/FFmpeg/반출0. 옛 S148 합성 fixture의 #ddd 색상 때문에 recovery 거부를 관찰했고 원본 보존 후 새 합성 사본만6자리색상으로 정정했다. 신규 fixture project1/고정mock광고1·recovery1, old fullrow/다른50표/schema137·원합성54/137·원본26/66·Git개발운영S165앱887·D28Gitblob·기준4exact. 전체network합산/강제browserrace/다른actorcookie/전체glyph·의미품질 인증0.

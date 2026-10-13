@@ -1,6 +1,6 @@
 {
-  "stage": "S165",
-  "recordedAt": "2026-10-14T04:55:20.923631+09:00",
+  "stage": "S166",
+  "recordedAt": "2026-10-14T05:13:54.883356+09:00",
   "repository": "https://github.com/brhyu614/Cora",
   "branch": "cora/founder-work",
   "productCodeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
@@ -47,7 +47,7 @@
   },
   "studentOwnMacRun": "not yet confirmed",
   "receiverDriveSync": "not independently confirmed",
-  "deliveryStatus": "S164 operating runtime and ZIP retained; S165 two partial row reviews/browser evidence; remaining268 integrated row audits and external/quality checks incomplete",
+  "deliveryStatus": "S164 operating runtime and ZIP retained; S166 account support guidance verified in development; four partial rows and remaining266; final MVP incomplete",
   "driveByteComparison": {
     "localFilesCompared": 15,
     "byteComparison": "see S164 drive-document-proof.json",
@@ -6567,172 +6567,147 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S165",
-    "recordedAt": "2026-10-14T04:55:20.923631+09:00",
-    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-    "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+    "stage": "S166",
+    "recordedAt": "2026-10-14T05:13:54.883356+09:00",
+    "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
+    "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
     "verification": {
-      "stage": "S165",
-      "recordedAt": "2026-10-14T04:55:20.923631+09:00",
-      "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
-      "sourceHEAD": "ccdbc466abec78977252d2b876fafc34d841ad8a",
-      "changeKind": "integrated-row-audit-browser-evidence",
-      "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
-      "productChanges": 0,
-      "oldTestsChanged": 0,
+      "stage": "S166",
+      "recordedAt": "2026-10-14T05:13:54.883356+09:00",
+      "codeCommit": "556ae890cef1b1f86bd994831dc04df035a3296e",
+      "sourceHEAD": "5d0d1bc5a9fd133b90019559b842546a6ab7dfd3",
+      "changeKind": "account-support-guidance-gap",
+      "report": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
+      "productFiles": 3,
       "newTests": 0,
-      "newBuild": 0,
-      "priorIntegratedTests": "S164 split 1836+8; 1843 pass/1 existing skip/0 fail; not repeated",
+      "oldTestsChanged": 0,
+      "related": {
+        "files": 6,
+        "tests": 39,
+        "pass": 39,
+        "fail": 0,
+        "skip": 0
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
       "browser": {
-        "stage": "S165",
+        "stage": "S166",
         "browser": "IAB3",
-        "tab": "6",
+        "tab": 7,
         "syntheticPort": 3212,
-        "runtimeBuild": "S164 copied exact",
         "login": 1,
         "signup": 0,
-        "logoutAccountScreenConfirmed": true,
+        "accountScreen": true,
+        "connectionScreen": true,
+        "supportRows": 5,
+        "twoScreensTextExact": true,
+        "unassignedSame": true,
+        "clientChanges": 2,
+        "reload": 1,
+        "reloadSame": true,
+        "logoutAccountScreen": true,
+        "PNG": 4,
+        "OAuthConnect": 0,
+        "bindingMutation": 0,
+        "snapshotPreview": 0,
+        "snapshotAccept": 0,
+        "manualJSONSave": 0,
+        "AI": 0,
+        "FFmpeg": 0,
+        "providerCalls": 0,
+        "viewport390": false,
+        "forcedBrowserRace": false,
+        "otherActorCookie": false,
+        "fullNetworkTotalVerified": false,
         "ownTabClosed": true,
         "ownServerStopped": true,
-        "operatingTabTouched": false,
-        "text": {
-          "explicitMeasurements": 5,
-          "initialS148FixtureMeasurements": 3,
-          "validS165FixtureMeasurements": 2,
-          "cards": 3,
-          "excludedHiddenTransparentEmpty": 3,
-          "measuredLocked": 2,
-          "boxOverflow": 1,
-          "rotatedCanvasOutside": 1,
-          "measuredPixels": [
-            [
-              36.3,
-              564.5
-            ],
-            [
-              298.8,
-              44.5
-            ],
-            [
-              184.6,
-              96.5
-            ]
-          ],
-          "selectionChangeCleared": true,
-          "captionEdits": 2,
-          "manualOriginalReturns": 2,
-          "dirtyInputPreserved": true,
-          "dirtyMeasureDisabled": true,
-          "noAutoRevival": true,
-          "sameURLReload": 1,
-          "validReportAfterReloadExact": true,
-          "close": 1,
-          "readButtonHeightPx": 44
-        },
-        "ads": {
-          "explicitComparisons": 6,
-          "resultSelections": 6,
-          "sameWordingDifferentNameVerified": true,
-          "changedWordingSameRatioVerified": true,
-          "pairsPerResult": 3,
-          "expandedChangedFields": 3,
-          "literalAngleBracketsAndAmpersandEscaped": true,
-          "lineBreaksPreserved": true,
-          "productInputEdits": 1,
-          "manualOriginalReturns": 1,
-          "dirtyInputPreservedDuringComparison": true,
-          "selectionChangeCleared": true,
-          "clientChanges": 2,
-          "returnDidNotAutoRevive": true,
-          "sameURLReload": 1,
-          "close": 2,
-          "performanceAndABNotAssessedLabel": true,
-          "readButtonHeightPx": 44,
-          "generateButtonClicks": 0,
-          "importButtonClicks": 0,
-          "profileSaves": 0
-        },
-        "screenshots": [
-          "ad-different-overview.png",
-          "ad-different.png",
-          "ad-same.png",
-          "text-report-rows.png",
-          "text-report.png",
-          "valid-text-dirty.png",
-          "valid-text-report.png"
-        ],
-        "capturedConsoleLogs": {
-          "initial-fixture-console.json": [],
+        "console": {
+          "account-console.json": [],
           "final-console.json": [],
           "logout-console.json": []
-        },
-        "fullNetworkCountVerified": false,
-        "UIRecoveryErrorObserved": true,
-        "forcedBrowserRace": false,
-        "otherActorCookieRace": false,
-        "providerAI": 0,
-        "FFmpeg": 0,
-        "newPNGExport": 0,
-        "operatingHTTP": 0,
-        "recordedAt": "2026-10-14T04:53:14.819307+09:00"
+        }
       },
       "preservation": {
         "originalTablesExact": 26,
         "originalSchemaExact": 66,
         "originalWrites": 0,
         "originalRestores": 0,
-        "syntheticSourceTablesExact": 54,
-        "syntheticSourceSchemaExact": 137,
-        "syntheticSourceWrites": 0,
-        "syntheticFinalSchemaExact": 137,
-        "syntheticChangedTables": [
-          "ad_creatives",
-          "projects",
-          "recovery_drafts",
-          "revisions"
+        "syntheticSourceExact": true,
+        "syntheticSeedTables": 54,
+        "syntheticFinalTables": 57,
+        "syntheticSchemaBefore": 137,
+        "syntheticSchemaAfter": 145,
+        "existingSchemaExact": 137,
+        "existingChangedTables": [
+          "cora_schema_steps"
         ],
-        "otherSyntheticTablesExact": 50,
-        "oldRowsInChangedTablesExact": {
-          "ad_creatives": 3,
-          "projects": 4,
-          "recovery_drafts": 7,
-          "revisions": 6
-        },
-        "fixtureAndRecoveryAdditions": {
-          "ad_creatives": 1,
-          "projects": 1,
-          "recovery_drafts": 1,
-          "revisions": 1
-        },
-        "sessionsFinal": 0,
-        "sessionRowsSeedExact": true,
-        "appGitDevOperatingPrivateExact": 887,
+        "existingOtherTablesExact": 53,
+        "newExistingLazyTablesEmpty": [
+          "client_instagram_bindings",
+          "ig_accounts",
+          "ig_oauth_states"
+        ],
+        "finalSessions": 0,
+        "newFixture": 0,
+        "newDDLSource": 0,
+        "existingAppFilesPreserved": 885,
+        "existingUIFilesChanged": 2,
+        "newSharedUIFile": 1,
+        "appDevPrivateExact": 888,
+        "operatingGitBaselineExact": 887,
         "oldTestsChanged": 0,
         "DGitBlobExact": 28,
-        "originalLedgersExact": 4,
+        "originalLedgerFilesExact": 4,
         "wholeRootPhysicalVerified": false,
-        "wholeGitStatusVerified": false,
-        "port3212ListenerAfterStop": false,
+        "fullGitStatusVerified": false,
         "operatingStage": "S164",
         "newZIP": 0,
-        "newDeployment": 0
+        "deployment": 0,
+        "port3212ListenerAfterStop": false,
+        "gitDevPrivateExact": 888
       },
       "errors": {
-        "setupSnapshot": "S164-specific saved_video_files extra absent in S148 seed; generic all-table hashes/schema retained, optional extra corrected before HTTP/browser",
-        "initialNavigation": "project query ignored; source workspace-links.ts verified and corrected to projectId; no policy bypass",
-        "oldSyntheticFixture": "S148 shape fill #ddd rejected by validateLayers six-digit color rule; recovery failure visible; original old fixture unchanged",
-        "newFixtureFirstAttempt": "importDraft validates input before later mutation; initial import failed before save; corrected cloned input first, new project saved once",
-        "productCodeChanged": 0,
-        "oldTestsOrAssertionsWeakened": 0,
-        "beforeProductFailureCountClaim": false,
-        "fullNetwork400CountVerified": false
+        "beforeProductTests": [
+          {
+            "operation": "read",
+            "path": "S164/run-suite.py",
+            "error": "does not exist; actual suite.py located; no test started"
+          },
+          {
+            "operation": "web open",
+            "path": "developers.facebook.com Instagram Login documentation",
+            "error": "429; primary Meta-maintained Postman indexed documentation read separately"
+          }
+        ],
+        "browserToolOnly": [
+          {
+            "operation": "optional viewport capability lookup",
+            "error": "browser binding variable undefined; no viewport change, no screenshot or product action attempted by failed expression",
+            "productFailure": false
+          }
+        ],
+        "postProductTests": [
+          {
+            "operation": "read",
+            "path": "preservation.py",
+            "error": "nonexistent proposed script name; preservation-proof.json already exists and was read; no product action"
+          }
+        ]
       },
       "audit": {
-        "inventory": 270,
-        "reviewedPartial": 2,
+        "originalRows": 270,
+        "reviewedPartial": 4,
         "completed": 0,
-        "remainingNotReviewed": 268,
-        "ids": [
+        "remainingNotReviewed": 266,
+        "newReviewedIds": [
+          "RF009",
+          "APP-034"
+        ],
+        "previousReviewedIds": [
           "RF029",
           "RF036"
         ],
@@ -6742,6 +6717,7 @@
       },
       "operating": {
         "stage": "S164",
+        "product": "190e6c2",
         "session": 78809,
         "pid": 84649,
         "appFiles": 887,
@@ -6753,19 +6729,17 @@
       "boundaries": {
         "MVPComplete": false,
         "all119Complete": false,
-        "final270Complete": false,
+        "realOAuthRitaBilling": false,
         "realMediaQuality": false,
-        "OSDownloadBytes": false,
+        "newClaudeTask": 0,
         "freshZIPInstall": false,
         "studentMac": false,
         "cloudRecipient": false,
-        "realOAuthRitaBilling": false,
-        "forcedBrowserRace": false,
-        "otherActorCookie": false,
-        "newClaudeTask": 0,
+        "operatingEqualsLatestDevelopment": false,
+        "fullGroupRepeated": false,
         "automation": "ACTIVE"
       },
-      "next": "Continue Team72 integrated row audit for remaining268 rows; preserve original criteria, implement only independently demonstrated missing behavior"
+      "next": "Continue remaining266 Team72 row audits; no reimplementation of S166; integrate new UI into operating/ZIP at next connected boundary."
     }
   },
   "verification": {
@@ -7047,20 +7021,20 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-14T04:55:20.923631+09:00",
+  "checkpointRecordedAt": "2026-10-14T05:13:54.883356+09:00",
   "checkpointDriveEvidence": {
-    "directory": "outputs/00_Cora_팀공유/개발검수증거/s165-integrated-row-audit-2026-10-14",
+    "directory": "outputs/00_Cora_팀공유/개발검수증거/s166-account-support-scope-2026-10-14",
     "proof": "drive-evidence-proof.json",
     "cloudRecipientVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S165",
+    "stage": "S166",
     "localCopies": 15,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s165-integrated-row-audit-2026-10-14/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s166-account-support-scope-2026-10-14/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+  "checkpointReport": "205_계정지원표_S166_유형·권한·수집범위_개발검수_2026-10-14.md",
   "integratedPreviousStages": [
     "S112",
     "S113",
@@ -15809,5 +15783,222 @@
     },
     "checkpointReport": "203_연결통합_S164_전체회귀·운영갱신·설치ZIP_검수_2026-10-14.md",
     "checkpointRecordedAt": "2026-10-14T04:24:02.253711+09:00"
+  },
+  "previousS165DevelopmentCheckpoint": {
+    "stage": "S165",
+    "recordedAt": "2026-10-14T04:55:20.923631+09:00",
+    "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+    "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+    "verification": {
+      "stage": "S165",
+      "recordedAt": "2026-10-14T04:55:20.923631+09:00",
+      "codeCommit": "190e6c2aa94e1fbba6e1bf03a2032628c443689f",
+      "sourceHEAD": "ccdbc466abec78977252d2b876fafc34d841ad8a",
+      "changeKind": "integrated-row-audit-browser-evidence",
+      "report": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+      "productChanges": 0,
+      "oldTestsChanged": 0,
+      "newTests": 0,
+      "newBuild": 0,
+      "priorIntegratedTests": "S164 split 1836+8; 1843 pass/1 existing skip/0 fail; not repeated",
+      "browser": {
+        "stage": "S165",
+        "browser": "IAB3",
+        "tab": "6",
+        "syntheticPort": 3212,
+        "runtimeBuild": "S164 copied exact",
+        "login": 1,
+        "signup": 0,
+        "logoutAccountScreenConfirmed": true,
+        "ownTabClosed": true,
+        "ownServerStopped": true,
+        "operatingTabTouched": false,
+        "text": {
+          "explicitMeasurements": 5,
+          "initialS148FixtureMeasurements": 3,
+          "validS165FixtureMeasurements": 2,
+          "cards": 3,
+          "excludedHiddenTransparentEmpty": 3,
+          "measuredLocked": 2,
+          "boxOverflow": 1,
+          "rotatedCanvasOutside": 1,
+          "measuredPixels": [
+            [
+              36.3,
+              564.5
+            ],
+            [
+              298.8,
+              44.5
+            ],
+            [
+              184.6,
+              96.5
+            ]
+          ],
+          "selectionChangeCleared": true,
+          "captionEdits": 2,
+          "manualOriginalReturns": 2,
+          "dirtyInputPreserved": true,
+          "dirtyMeasureDisabled": true,
+          "noAutoRevival": true,
+          "sameURLReload": 1,
+          "validReportAfterReloadExact": true,
+          "close": 1,
+          "readButtonHeightPx": 44
+        },
+        "ads": {
+          "explicitComparisons": 6,
+          "resultSelections": 6,
+          "sameWordingDifferentNameVerified": true,
+          "changedWordingSameRatioVerified": true,
+          "pairsPerResult": 3,
+          "expandedChangedFields": 3,
+          "literalAngleBracketsAndAmpersandEscaped": true,
+          "lineBreaksPreserved": true,
+          "productInputEdits": 1,
+          "manualOriginalReturns": 1,
+          "dirtyInputPreservedDuringComparison": true,
+          "selectionChangeCleared": true,
+          "clientChanges": 2,
+          "returnDidNotAutoRevive": true,
+          "sameURLReload": 1,
+          "close": 2,
+          "performanceAndABNotAssessedLabel": true,
+          "readButtonHeightPx": 44,
+          "generateButtonClicks": 0,
+          "importButtonClicks": 0,
+          "profileSaves": 0
+        },
+        "screenshots": [
+          "ad-different-overview.png",
+          "ad-different.png",
+          "ad-same.png",
+          "text-report-rows.png",
+          "text-report.png",
+          "valid-text-dirty.png",
+          "valid-text-report.png"
+        ],
+        "capturedConsoleLogs": {
+          "initial-fixture-console.json": [],
+          "final-console.json": [],
+          "logout-console.json": []
+        },
+        "fullNetworkCountVerified": false,
+        "UIRecoveryErrorObserved": true,
+        "forcedBrowserRace": false,
+        "otherActorCookieRace": false,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "newPNGExport": 0,
+        "operatingHTTP": 0,
+        "recordedAt": "2026-10-14T04:53:14.819307+09:00"
+      },
+      "preservation": {
+        "originalTablesExact": 26,
+        "originalSchemaExact": 66,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "syntheticSourceTablesExact": 54,
+        "syntheticSourceSchemaExact": 137,
+        "syntheticSourceWrites": 0,
+        "syntheticFinalSchemaExact": 137,
+        "syntheticChangedTables": [
+          "ad_creatives",
+          "projects",
+          "recovery_drafts",
+          "revisions"
+        ],
+        "otherSyntheticTablesExact": 50,
+        "oldRowsInChangedTablesExact": {
+          "ad_creatives": 3,
+          "projects": 4,
+          "recovery_drafts": 7,
+          "revisions": 6
+        },
+        "fixtureAndRecoveryAdditions": {
+          "ad_creatives": 1,
+          "projects": 1,
+          "recovery_drafts": 1,
+          "revisions": 1
+        },
+        "sessionsFinal": 0,
+        "sessionRowsSeedExact": true,
+        "appGitDevOperatingPrivateExact": 887,
+        "oldTestsChanged": 0,
+        "DGitBlobExact": 28,
+        "originalLedgersExact": 4,
+        "wholeRootPhysicalVerified": false,
+        "wholeGitStatusVerified": false,
+        "port3212ListenerAfterStop": false,
+        "operatingStage": "S164",
+        "newZIP": 0,
+        "newDeployment": 0
+      },
+      "errors": {
+        "setupSnapshot": "S164-specific saved_video_files extra absent in S148 seed; generic all-table hashes/schema retained, optional extra corrected before HTTP/browser",
+        "initialNavigation": "project query ignored; source workspace-links.ts verified and corrected to projectId; no policy bypass",
+        "oldSyntheticFixture": "S148 shape fill #ddd rejected by validateLayers six-digit color rule; recovery failure visible; original old fixture unchanged",
+        "newFixtureFirstAttempt": "importDraft validates input before later mutation; initial import failed before save; corrected cloned input first, new project saved once",
+        "productCodeChanged": 0,
+        "oldTestsOrAssertionsWeakened": 0,
+        "beforeProductFailureCountClaim": false,
+        "fullNetwork400CountVerified": false
+      },
+      "audit": {
+        "inventory": 270,
+        "reviewedPartial": 2,
+        "completed": 0,
+        "remainingNotReviewed": 268,
+        "ids": [
+          "RF029",
+          "RF036"
+        ],
+        "originalCriteriaChecksStatusesPreserved": true,
+        "full270Complete": false,
+        "priorClaudeDFinalVerdictsAdopted": false
+      },
+      "operating": {
+        "stage": "S164",
+        "session": 78809,
+        "pid": 84649,
+        "appFiles": 887,
+        "ZIPEntries": 898,
+        "zipSHA256": "061a68b1ddddd8599f65d3a8035fa5dc514aba69c5c71ed0d5c316e0aadeefcf",
+        "newDeployment": 0,
+        "newZIP": 0
+      },
+      "boundaries": {
+        "MVPComplete": false,
+        "all119Complete": false,
+        "final270Complete": false,
+        "realMediaQuality": false,
+        "OSDownloadBytes": false,
+        "freshZIPInstall": false,
+        "studentMac": false,
+        "cloudRecipient": false,
+        "realOAuthRitaBilling": false,
+        "forcedBrowserRace": false,
+        "otherActorCookie": false,
+        "newClaudeTask": 0,
+        "automation": "ACTIVE"
+      },
+      "next": "Continue Team72 integrated row audit for remaining268 rows; preserve original criteria, implement only independently demonstrated missing behavior"
+    }
+  },
+  "previousS165CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "directory": "outputs/00_Cora_팀공유/개발검수증거/s165-integrated-row-audit-2026-10-14",
+      "proof": "drive-evidence-proof.json",
+      "cloudRecipientVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S165",
+      "localCopies": 15,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s165-integrated-row-audit-2026-10-14/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "204_행별검수_S165_전체글자·광고문안_실화면_2026-10-14.md",
+    "checkpointRecordedAt": "2026-10-14T04:55:20.923631+09:00"
   }
 }
