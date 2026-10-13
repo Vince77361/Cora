@@ -58,6 +58,8 @@ export function validateProposedContentPlan(value: unknown, brief: StrategyBrief
   // Keep source, format and quantity checks identical to the human-edited plan contract.
   let plan:ContentPlan;
   try {plan = validateContentPlan({...v, outline: ''}, brief);} catch(e) {if(requireSourceQuotes)throw new Error('AI_OUTPUT_FORMAT');throw e;}
+  // A generated recommendation needs its own explanation; incomplete human/history text stays editable.
+  if(!plan.angle)throw new Error('AI_OUTPUT_FORMAT');
   if(requireSourceQuotes&&plan.sourceIds.some(id=>!plan.sourceQuotes?.some(q=>q.sourceId===id)))throw new Error('AI_OUTPUT_FORMAT');
   if (!Array.isArray(v.outlineSteps) || v.outlineSteps.length !== plan.slideCount) throw new Error('AI_OUTPUT_FORMAT');
   const steps: string[] = [];
