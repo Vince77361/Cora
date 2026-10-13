@@ -22,11 +22,13 @@
     "appSourceHashAlgorithm": "SHA256(sorted full ZIP app paths + null byte + file bytes)"
   },
   "runtime": {
-    "productionSession": 59104,
+    "productionSession": 36007,
     "runtime": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
     "launch": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/launch-production.mjs",
-    "LAN": "S55 unchanged",
-    "originalDBPathPreserved": true
+    "LAN": "S55 previous port3211 currently stopped; not restarted",
+    "originalDBPathPreserved": true,
+    "restartRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-restart-proof.json",
+    "dependencyRepairRecord": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/production-dependency-repair.json"
   },
   "githubRights": {
     "ygjpoqp": "write confirmed",
@@ -6555,30 +6557,29 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S153",
-    "recordedAt": "2026-10-13T23:24:51.513569+09:00",
-    "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
-    "commitKind": "local chat question starters; no selection request; actual screen and attachments unverified",
-    "report": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
+    "stage": "S154",
+    "recordedAt": "2026-10-13T23:47:56.491488+09:00",
+    "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
+    "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
+    "report": "193_자료첨부권한_S154_본문대기·로그인회수·쓰기롤백_개발체크포인트_2026-10-13.md",
     "verification": {
-      "stage": "S153",
-      "recordedAt": "2026-10-13T23:22:50.758686+09:00",
-      "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
-      "baseline": "S152/bd5ce3909f95653689c58efcf539f42cc0f0962b",
-      "scope": "local chat question starters only; attachment access and actual screen remain separate",
-      "newTests": 5,
+      "stage": "S154",
+      "recordedAt": "2026-10-13T23:45:21.079481+09:00",
+      "codeCommit": "2ed0bced7535d7f3736457a8d545d9389e08be50",
+      "implementationCommit": "ad3a9bbfc4109d80c039ea037425607939b33ecb",
+      "baseline": "S153/c369c90",
+      "newTests": 7,
       "related": {
-        "tests": 37,
-        "passed": 36,
+        "tests": 35,
+        "passed": 35,
         "failed": 0,
-        "skipped": 1,
+        "skipped": 0,
         "files": [
-          "tests/cora-chat-prompt-templates.test.ts",
-          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-knowledge-session-access.test.ts",
           "tests/cora-platform-features.test.ts",
-          "tests/recipe.test.ts"
-        ],
-        "skipReason": "existing recipe observation DB required"
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-chat-prompt-templates.test.ts"
+        ]
       },
       "sequence": {
         "related": 0,
@@ -6586,26 +6587,50 @@
         "build": 0,
         "post-type": 0
       },
-      "initialNewPass": 5,
-      "oldTestsChanged": false,
-      "beforeProductFailureCountClaimed": false,
-      "newFiles": 2,
-      "modifiedExistingUIFiles": 1,
-      "APIModelPromptServerRendererExporterDDLChanged": false,
-      "existingChatFileMinusImportAndStarterElementExact": true,
+      "beforeProductReproduction": {
+        "tests": 6,
+        "passed": 1,
+        "failed": 5,
+        "noExternalFetch": true
+      },
+      "initialAfter": {
+        "tests": 6,
+        "passed": 6
+      },
+      "initialRelatedFixtureFailure": {
+        "tests": 34,
+        "passed": 28,
+        "failed": 6,
+        "duplicateMethodFixtureEmails": true,
+        "typeBuildNotStarted": true
+      },
+      "finalSevenDirectPOST": 14,
+      "finalRelatedNewDirectPOST": 14,
+      "networkHTTPTest": false,
+      "loginHTTP": 0,
+      "signupHTTP": 0,
+      "linkFetcherInjected": true,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "newPNGZIP": 0,
+      "newBrowser": false,
+      "UIChanged": false,
+      "newAppFiles": 1,
+      "existingAppFilesChanged": 2,
+      "runtimeGitExact": 865,
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S152BeforeAfterExact": true,
-        "runtimeFiles": 864,
-        "GitHEADRuntimePreservedExistingFilesExact": 861,
+        "S153BeforeAfterExact": true,
+        "runtimeFiles": 865,
+        "GitHEADRuntimePreservedExistingFilesExact": 862,
         "plannedRootFilesExact": 3,
         "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/strategy-chat.tsx"
+          "Cora/apps/trend-hub/app/api/cora/platform-knowledge/route.ts",
+          "Cora/apps/trend-hub/lib/cora/platform/knowledge.ts"
         ],
         "newFiles": [
-          "Cora/apps/trend-hub/components/cora/chat-prompt-templates.tsx",
-          "Cora/apps/trend-hub/tests/cora-chat-prompt-templates.test.ts"
+          "Cora/apps/trend-hub/tests/cora-knowledge-session-access.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6614,34 +6639,59 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": true,
+        "UIChanged": false,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0
       },
-      "runtimeGitAllFilesExact": 864,
       "originalCriteria4Exact": true,
-      "newHTTP": 0,
-      "newBrowser": false,
-      "newServer": false,
-      "providerAI": 0,
-      "FFmpeg": 0,
-      "newPNGZIP": 0,
-      "fullSuiteRepeated": false,
+      "DDLSourcePreserved": true,
+      "fileNoteDeleteFirstDDLInCurrentTransaction": true,
+      "lateLinkBeforeFetchDDLInitializationLegacyPreserved": true,
+      "newLinkFetchOutsideTransaction": true,
+      "awaitLongRunningRequestCancellationGuaranteed": false,
+      "realBrowserRaceVerified": false,
+      "oldTestsChanged": false,
+      "assertionsRelaxed": false,
+      "wholeSuiteRepeated": false,
       "goldenRepeated": false,
-      "operatingStage": "S111",
-      "operatingApplied": false,
+      "operatingRestart": {
+        "operatingStage": "S111",
+        "restartSession": 36007,
+        "childPIDObserved": 96780,
+        "HTTP": [
+          {
+            "path": "/",
+            "status": 200,
+            "bytes": 12248
+          },
+          {
+            "path": "/workspace",
+            "status": 200,
+            "bytes": 12248
+          }
+        ],
+        "original26Schema66BeforeAfterExact": true,
+        "productSourceReplaced": false,
+        "latestDevelopmentDeployed": false,
+        "newLoginSignupRenderAI": 0,
+        "port3211S55CurrentlyStopped": true,
+        "ClaudeOldPID24682CurrentlyStopped": true,
+        "ClaudeRelaunch": false,
+        "previousSession59104Historical": true,
+        "startupWarnings": [
+          "existing multiple lockfiles",
+          "Node SQLite experimental"
+        ]
+      },
+      "operatingSource784GitExact": true,
+      "latestDevelopmentDeployed": false,
       "ZIPRegenerated": false,
       "RF052Complete": false,
       "final270Complete": false,
       "MVPComplete": false,
-      "status": "ACTIVE",
-      "inspectionErrorsSeparate": {
-        "GitWrongRuntimeCwd": 1,
-        "MissingPathReads": true,
-        "productTestsUnaffected": true
-      }
+      "status": "ACTIVE"
     }
   },
   "verification": {
@@ -6939,22 +6989,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T23:24:51.513569+09:00",
+  "checkpointRecordedAt": "2026-10-13T23:47:56.491488+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S153",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-evidence-proof.json",
+    "stage": "S154",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S153",
+    "stage": "S154",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s154-knowledge-session-access-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "193_자료첨부권한_S154_본문대기·로그인회수·쓰기롤백_개발체크포인트_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -13030,5 +13080,119 @@
     },
     "checkpointReport": "191_광고문안HTTP_S152_실조회·로그인변경·원문보존_독립검수_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T23:10:32.423731+09:00"
+  },
+  "previousS153DevelopmentCheckpoint": {
+    "stage": "S153",
+    "recordedAt": "2026-10-13T23:24:51.513569+09:00",
+    "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
+    "commitKind": "local chat question starters; no selection request; actual screen and attachments unverified",
+    "report": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S153",
+      "recordedAt": "2026-10-13T23:22:50.758686+09:00",
+      "codeCommit": "ff46de444eceb3cf87c186d8330918d841d8aea3",
+      "baseline": "S152/bd5ce3909f95653689c58efcf539f42cc0f0962b",
+      "scope": "local chat question starters only; attachment access and actual screen remain separate",
+      "newTests": 5,
+      "related": {
+        "tests": 37,
+        "passed": 36,
+        "failed": 0,
+        "skipped": 1,
+        "files": [
+          "tests/cora-chat-prompt-templates.test.ts",
+          "tests/cora-strategy-chat.test.ts",
+          "tests/cora-platform-features.test.ts",
+          "tests/recipe.test.ts"
+        ],
+        "skipReason": "existing recipe observation DB required"
+      },
+      "sequence": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "initialNewPass": 5,
+      "oldTestsChanged": false,
+      "beforeProductFailureCountClaimed": false,
+      "newFiles": 2,
+      "modifiedExistingUIFiles": 1,
+      "APIModelPromptServerRendererExporterDDLChanged": false,
+      "existingChatFileMinusImportAndStarterElementExact": true,
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S152BeforeAfterExact": true,
+        "runtimeFiles": 864,
+        "GitHEADRuntimePreservedExistingFilesExact": 861,
+        "plannedRootFilesExact": 3,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/strategy-chat.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/components/cora/chat-prompt-templates.tsx",
+          "Cora/apps/trend-hub/tests/cora-chat-prompt-templates.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": true,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0
+      },
+      "runtimeGitAllFilesExact": 864,
+      "originalCriteria4Exact": true,
+      "newHTTP": 0,
+      "newBrowser": false,
+      "newServer": false,
+      "providerAI": 0,
+      "FFmpeg": 0,
+      "newPNGZIP": 0,
+      "fullSuiteRepeated": false,
+      "goldenRepeated": false,
+      "operatingStage": "S111",
+      "operatingApplied": false,
+      "ZIPRegenerated": false,
+      "RF052Complete": false,
+      "final270Complete": false,
+      "MVPComplete": false,
+      "status": "ACTIVE",
+      "inspectionErrorsSeparate": {
+        "GitWrongRuntimeCwd": 1,
+        "MissingPathReads": true,
+        "productTestsUnaffected": true
+      }
+    }
+  },
+  "previousS153CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S153",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S153",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s153-chat-prompt-templates-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "192_대화빠른질문_S153_명시선택·입력보존·무전송_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T23:24:51.513569+09:00"
+  },
+  "previousRuntimeBeforeUserRestart": {
+    "productionSession": 59104,
+    "runtime": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/runtime",
+    "launch": "/Users/boramlim/.local/state/cora/private-checks/s111-saved-svg-integrity-2026-10-13/launch-production.mjs",
+    "LAN": "S55 unchanged",
+    "originalDBPathPreserved": true
   }
 }
