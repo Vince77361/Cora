@@ -7,7 +7,7 @@ const methods: Record<string, string[]> = {
  'production-files':['GET','POST'], 'production-video':['POST'], 'production-export':['GET'], 'content-feedback-history':['GET','POST'], 'campaign-content-feedback':['GET'], 'campaign-results':['GET'], home:['GET'], budget:['GET'],
  results:['GET'], executions:['GET','POST'], 'production-requests':['GET','POST'], 'production-claims':['GET','POST'], 'production-results':['GET','POST'], campaign:['GET','POST'], strategy:['GET','POST'], preparation:['GET','POST'], weekly:['GET','POST'], recovery:['GET','POST'], session:['GET','POST','DELETE'], projects:['GET','POST'], clients:['GET','POST'],
  brands:['GET','POST'], generate:['POST'], reviews:['GET','POST'], team:['GET','POST'],
- library:['GET','POST'], ideas:['GET','POST'], revisions:['GET','POST'],
+ 'client-skills':['GET','POST'], library:['GET','POST'], ideas:['GET','POST'], revisions:['GET','POST'],
  workbench:['GET','POST'], publications:['GET','POST'], settings:['GET','POST'],
  account:['GET','POST'], contact:['GET','POST'], integrations:['GET'],
  'ad-creative':['GET','POST'], 'ops-analytics':['GET'], 'ops-report':['GET'],
@@ -17,7 +17,7 @@ const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
  'production-files':['render-and-save-png','save-saved-svg','render-and-save','delete-stored-file','classify-stored-file'], 'production-video':['render-saved-scenes'], 'content-feedback-history':['deactivate'], executions:['stop','followup','proposal-followup'], 'production-requests':['enqueue','cancel'], 'production-claims':['claim','validate','renew','release'], 'production-results':['submit-card','submit-scenes'],
  campaign:['create','update','propose','checkpoint'], strategy:['save','confirm','propose','curate','checkpoint','chat','chat-apply','chat-dismiss','brand-from-dialogue','brand-from-knowledge','brand-propose','brand-apply','brand-dismiss','source-preview','instagram-preview','instagram-accept'], preparation:['settings','source','generate','decide','classify','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
- 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
+ 'client-skills':['save','prepare-use'], 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
 /** null = permitted by scope only. Route authentication/ownership/CSRF checks still apply. */
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
