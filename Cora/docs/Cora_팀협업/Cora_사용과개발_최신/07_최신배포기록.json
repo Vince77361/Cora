@@ -6555,139 +6555,136 @@
     "checkpointReport": "135_검토보관영상_S100_정확장면·파일바이트·현재권한_체크포인트_2026-10-13.md"
   },
   "developmentCheckpoint": {
-    "stage": "S148",
-    "recordedAt": "2026-10-13T21:58:57.268872+09:00",
-    "codeCommit": "e13088584ffbcd9542456f86d0987eba510d87c5",
+    "stage": "S149",
+    "recordedAt": "2026-10-13T22:18:06.007289+09:00",
+    "codeCommit": "551db3648c2e604a8ced8e10a988e9ef8561c0b4",
     "commitKind": "all-card custom text inspection helper",
-    "report": "187_전체카드글자화면_S148_현재로그인·전체입력·화면미검증_개발체크포인트_2026-10-13.md",
+    "report": "188_추가요소PNG_S149_저장좌표·서체선언·기준비교정정_독립검수_2026-10-13.md",
     "verification": {
-      "stage": "S148",
-      "UIConnectedInCode": true,
-      "actualBrowserVerified": false,
+      "stage": "S149",
+      "testOnly": true,
       "newTests": {
-        "count": 10,
-        "pass": 10,
+        "count": 3,
+        "pass": 3,
         "fail": 0,
-        "firstRunPass": true,
+        "firstRunPass": false,
         "files": [
-          "Cora/apps/trend-hub/tests/cora-draft-text-measure-request.test.ts"
+          "Cora/apps/trend-hub/tests/cora-saved-layer-pixels.test.ts"
         ]
       },
       "related": {
-        "count": 75,
-        "pass": 75,
+        "count": 40,
+        "pass": 40,
         "fail": 0,
         "skipped": 0,
         "actualFiles": [
-          "tests/cora-draft-text-measure.test.ts",
-          "tests/cora-layer-text-measure.test.ts",
-          "tests/cora-layer-base-overlap.test.ts",
-          "tests/cora-layer-text-fit.test.ts",
-          "tests/cora-layer-text-measured-fit.test.ts",
-          "tests/cora-layer-text-color.test.ts",
+          "tests/cora-saved-layer-pixels.test.ts",
           "tests/cora-editor-layers.test.ts",
           "tests/cora-card-style.test.ts",
-          "tests/cora-draft-text-measure-request.test.ts",
-          "tests/cora-logo-layout-request.test.ts"
+          "tests/cora-production-export.test.ts",
+          "tests/cora-saved-png-files.test.ts",
+          "tests/cora-layer-text-measured-fit.test.ts"
         ]
       },
       "sequentialExit": {
         "related": 0,
-        "type": 0,
-        "build": 0,
-        "post-type": 0
+        "type": 0
       },
       "existingTestsChanged": 0,
-      "productFilesChanged": 3,
-      "UIFilesChanged": 2,
-      "helperFilesAdded": 1,
-      "testFilesAdded": 1,
-      "APIChanged": false,
-      "modelChanged": false,
-      "rendererChanged": false,
-      "exporterChanged": false,
-      "DDLChanged": false,
+      "productFilesChanged": 0,
+      "buildRepeated": false,
       "fullGroupRepeated": false,
-      "SVGGoldenGroupRepeated": false,
+      "SVGGoldenGroupRepeated": true,
+      "existing217SVGComparisonsPerRelatedRun": 1,
+      "priorScopeCorrection": {
+        "S147": {
+          "related": 55,
+          "actualFiles": 8,
+          "existing217SVGComparisonExecuted": true
+        },
+        "S148": {
+          "related": 75,
+          "actualFiles": 10,
+          "existing217SVGComparisonExecuted": true
+        },
+        "oldLogsAndCheckpointsPreserved": true,
+        "newRunsForPriorCorrection": 0,
+        "priorFalseGoldenClaimsSuperseded": true
+      },
       "productBeforeFailureCountClaim": false,
-      "firstFailureHistory": [],
-      "newTestScope": {
-        "mockFetchResponse": true,
-        "injectedMeasurement": true,
-        "actualDOM": false,
+      "initialHistory": {
+        "first": {
+          "pass": 0,
+          "fail": 3,
+          "reason": "one-card synthetic fixture did not meet existing minimum two cards",
+          "newRasters": 0
+        },
+        "correctedInterrupted": {
+          "TAPTestsReported": 2,
+          "pass": 0,
+          "fail": 2,
+          "thirdOutcomeUnreported": true,
+          "reason": "expected second PNG unchanged despite global font change; Buffer diff reporting caused high CPU; own PID97995 terminated",
+          "commandExit": 1,
+          "ZIPs": 6,
+          "PNGs": 12
+        },
+        "firstRelated": {
+          "pass": 40,
+          "fail": 0,
+          "typeExit": 2,
+          "typeDiagnostics": 3,
+          "reason": "SQLite test row unknown type; explicit typed cast correction"
+        },
+        "finalFixtureChecks": "unmodified second card source remains exact while global serif font intentionally changes its SVG and PNG; exact edit input and old revision retained; no old tests or product guards relaxed"
+      },
+      "finalNewTestRunScope": {
+        "memoryDB": 3,
+        "methodAccountFixtures": 6,
+        "clientFixtures": 3,
+        "v1Saves": 3,
+        "v2Saves": 3,
+        "serverZIPs": 6,
+        "serverPNGs": 12,
         "HTTP": 0,
         "directNextRequest": 0,
+        "browser": 0,
         "providerAI": 0,
         "FFmpeg": 0,
         "external": 0
       },
-      "requestContract": {
-        "successfulGET": 4,
-        "maxGETIncludingFailureSessionRecheck": 5,
-        "sessionBeforeAfter": true,
-        "wholeProjectJSONBeforeAfter": true,
-        "wholeDraftBeforeAfter": true,
-        "permissionAnnotationsExcludedFromSource": true,
-        "fetchJSONGenerationBeforeAfter": true,
-        "abortUnmount": true,
-        "selectionChangesClear": true,
-        "undoDoesNotRevive": true,
-        "lateSuccessErrorsDiscarded": true,
-        "automaticRequests": 0,
-        "writes": 0
+      "newAllRuns": {
+        "ZIPs": 24,
+        "PNGs": 48
       },
-      "syntheticFixture": {
-        "source": "S145 readonly backup",
-        "tables": 54,
-        "schema": 137,
-        "createdProjects": 1,
-        "createdAccounts": 0,
-        "fixtureTablesChanged": [
-          "projects",
-          "revisions"
-        ],
-        "originalRestore": 0,
-        "coldWALReadonlyError": 1,
-        "destinationDELETEOnly": true,
-        "initialServerStartedBeforeSnapshotFailureResolved": true,
-        "firstServerBrowserRequestsVerified": 0,
-        "fixtureRepeated": false
+      "relatedExistingRasterization": {
+        "runs": 2,
+        "ZIPs": 2,
+        "PNGs": 4
       },
-      "browser": {
-        "creationAttempts": 1,
-        "attachTimedOut": true,
-        "knownURLGetTabNotFound": true,
-        "actualUIActions": 0,
-        "login": 0,
-        "logout": 0,
-        "screenshots": 0,
-        "actualGlyphMeasurement": false,
-        "networkExactTotalVerified": false,
-        "oldTabsRevisited": 0,
-        "URLRepeat": 0,
-        "OSBypass": 0,
-        "syntheticBeforeAfterAllTablesExact": true
+      "independentProof": {
+        "ZIPs": 6,
+        "PNGs": 12,
+        "stdlibZIPPNGDecoder": true,
+        "additionalRenders": 0
       },
-      "criterionBoundary": "UI connected in code only; actual browser screen/glyph inspection could not run because browser webview attach timed out and the known new tab was not found. No RF029, full Korean glyph/photo/semantic quality or D final verdict completion.",
-      "originalCriteriaUnchanged": true,
+      "criterionBoundary": "Saved/reopened custom-layer data, declared SVG font and coordinates, synthetic color markers and ink bounds in Sharp server PNG. No complete RF027, browser PNG equivalence, full Korean glyph/photo quality or D final verdict.",
       "DFinalVerdictAccepted": false,
-      "MVPComplete": false,
       "wholeRootPhysicalBytesVerified": false,
-      "recordedAt": "2026-10-13T21:58:57.268872+09:00",
+      "S148ActualBrowserStillUnverified": true,
+      "ClaudeEActualStart": false,
+      "automationRefreshToolFailuresTotal": 4,
+      "recordedAt": "2026-10-13T22:18:06.007289+09:00",
       "preservation": {
         "originalTables": 26,
         "originalSchema": 66,
-        "S147BeforeAfterExact": true,
-        "runtimeFiles": 856,
-        "GitHEADRuntimePreservedExistingFilesExact": 852,
-        "plannedRootFilesExact": 4,
-        "changedExisting": [
-          "Cora/apps/trend-hub/components/cora/studio.tsx"
-        ],
+        "S148BeforeAfterExact": true,
+        "runtimeFiles": 857,
+        "GitHEADRuntimePreservedExistingFilesExact": 856,
+        "plannedRootFilesExact": 1,
+        "changedExisting": [],
         "newFiles": [
-          "Cora/apps/trend-hub/lib/cora/draft-text-measure-request.ts",
-          "Cora/apps/trend-hub/components/cora/draft-text-inspection.tsx",
-          "Cora/apps/trend-hub/tests/cora-draft-text-measure-request.test.ts"
+          "Cora/apps/trend-hub/tests/cora-saved-layer-pixels.test.ts"
         ],
         "DGitBlobExact": 28,
         "rootWholeDiskByteComparisonComplete": false,
@@ -6696,12 +6693,12 @@
         "unchangedAppFilesRuntimeGitExact": true,
         "modelPreserved": true,
         "projectGETOptionalBranchChanged": false,
-        "UIChanged": true,
+        "UIChanged": false,
         "projectPUTDELETEPreserved": true,
         "existingLibraryDDLSourcePreserved": true,
         "originalWrites": 0,
         "originalRestores": 0,
-        "currentGitHEADRuntimeExact": 856,
+        "currentGitHEADRuntimeExact": 857,
         "checkedOriginalLedgerFilesGitAndRootExact": 4
       }
     }
@@ -7001,22 +6998,22 @@
       "next": "Continue independent D candidate review against current code, connected full regressions/operating ZIP, then final row audit"
     }
   },
-  "checkpointRecordedAt": "2026-10-13T21:58:57.268872+09:00",
+  "checkpointRecordedAt": "2026-10-13T22:18:06.007289+09:00",
   "checkpointDriveEvidence": {
-    "stage": "S148",
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s148-all-card-text-screen-2026-10-13/drive-evidence-proof.json",
+    "stage": "S149",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s149-saved-layer-pixel-regression-2026-10-13/drive-evidence-proof.json",
     "receiverCloudSyncVerified": false
   },
   "checkpointDocumentShare": {
-    "stage": "S148",
+    "stage": "S149",
     "canonicalDocuments": 5,
     "reportCopies": 2,
     "sharedAliases": 2,
-    "proof": "/Users/boramlim/.local/state/cora/private-checks/s148-all-card-text-screen-2026-10-13/drive-document-proof.json",
+    "proof": "/Users/boramlim/.local/state/cora/private-checks/s149-saved-layer-pixel-regression-2026-10-13/drive-document-proof.json",
     "receiverCloudSyncVerified": false
   },
   "materialAPICodeCommit": "f1cc7cd",
-  "checkpointReport": "187_전체카드글자화면_S148_현재로그인·전체입력·화면미검증_개발체크포인트_2026-10-13.md",
+  "checkpointReport": "188_추가요소PNG_S149_저장좌표·서체선언·기준비교정정_독립검수_2026-10-13.md",
   "integratedPreviousStages": [
     "S108",
     "S109",
@@ -11828,5 +11825,174 @@
     },
     "checkpointReport": "186_전체카드글자계약_S147_전체입력·취소·순서_개발체크포인트_2026-10-13.md",
     "checkpointRecordedAt": "2026-10-13T21:46:43.325101+09:00"
+  },
+  "previousS148DevelopmentCheckpoint": {
+    "stage": "S148",
+    "recordedAt": "2026-10-13T21:58:57.268872+09:00",
+    "codeCommit": "e13088584ffbcd9542456f86d0987eba510d87c5",
+    "commitKind": "all-card custom text inspection helper",
+    "report": "187_전체카드글자화면_S148_현재로그인·전체입력·화면미검증_개발체크포인트_2026-10-13.md",
+    "verification": {
+      "stage": "S148",
+      "UIConnectedInCode": true,
+      "actualBrowserVerified": false,
+      "newTests": {
+        "count": 10,
+        "pass": 10,
+        "fail": 0,
+        "firstRunPass": true,
+        "files": [
+          "Cora/apps/trend-hub/tests/cora-draft-text-measure-request.test.ts"
+        ]
+      },
+      "related": {
+        "count": 75,
+        "pass": 75,
+        "fail": 0,
+        "skipped": 0,
+        "actualFiles": [
+          "tests/cora-draft-text-measure.test.ts",
+          "tests/cora-layer-text-measure.test.ts",
+          "tests/cora-layer-base-overlap.test.ts",
+          "tests/cora-layer-text-fit.test.ts",
+          "tests/cora-layer-text-measured-fit.test.ts",
+          "tests/cora-layer-text-color.test.ts",
+          "tests/cora-editor-layers.test.ts",
+          "tests/cora-card-style.test.ts",
+          "tests/cora-draft-text-measure-request.test.ts",
+          "tests/cora-logo-layout-request.test.ts"
+        ]
+      },
+      "sequentialExit": {
+        "related": 0,
+        "type": 0,
+        "build": 0,
+        "post-type": 0
+      },
+      "existingTestsChanged": 0,
+      "productFilesChanged": 3,
+      "UIFilesChanged": 2,
+      "helperFilesAdded": 1,
+      "testFilesAdded": 1,
+      "APIChanged": false,
+      "modelChanged": false,
+      "rendererChanged": false,
+      "exporterChanged": false,
+      "DDLChanged": false,
+      "fullGroupRepeated": false,
+      "SVGGoldenGroupRepeated": false,
+      "productBeforeFailureCountClaim": false,
+      "firstFailureHistory": [],
+      "newTestScope": {
+        "mockFetchResponse": true,
+        "injectedMeasurement": true,
+        "actualDOM": false,
+        "HTTP": 0,
+        "directNextRequest": 0,
+        "providerAI": 0,
+        "FFmpeg": 0,
+        "external": 0
+      },
+      "requestContract": {
+        "successfulGET": 4,
+        "maxGETIncludingFailureSessionRecheck": 5,
+        "sessionBeforeAfter": true,
+        "wholeProjectJSONBeforeAfter": true,
+        "wholeDraftBeforeAfter": true,
+        "permissionAnnotationsExcludedFromSource": true,
+        "fetchJSONGenerationBeforeAfter": true,
+        "abortUnmount": true,
+        "selectionChangesClear": true,
+        "undoDoesNotRevive": true,
+        "lateSuccessErrorsDiscarded": true,
+        "automaticRequests": 0,
+        "writes": 0
+      },
+      "syntheticFixture": {
+        "source": "S145 readonly backup",
+        "tables": 54,
+        "schema": 137,
+        "createdProjects": 1,
+        "createdAccounts": 0,
+        "fixtureTablesChanged": [
+          "projects",
+          "revisions"
+        ],
+        "originalRestore": 0,
+        "coldWALReadonlyError": 1,
+        "destinationDELETEOnly": true,
+        "initialServerStartedBeforeSnapshotFailureResolved": true,
+        "firstServerBrowserRequestsVerified": 0,
+        "fixtureRepeated": false
+      },
+      "browser": {
+        "creationAttempts": 1,
+        "attachTimedOut": true,
+        "knownURLGetTabNotFound": true,
+        "actualUIActions": 0,
+        "login": 0,
+        "logout": 0,
+        "screenshots": 0,
+        "actualGlyphMeasurement": false,
+        "networkExactTotalVerified": false,
+        "oldTabsRevisited": 0,
+        "URLRepeat": 0,
+        "OSBypass": 0,
+        "syntheticBeforeAfterAllTablesExact": true
+      },
+      "criterionBoundary": "UI connected in code only; actual browser screen/glyph inspection could not run because browser webview attach timed out and the known new tab was not found. No RF029, full Korean glyph/photo/semantic quality or D final verdict completion.",
+      "originalCriteriaUnchanged": true,
+      "DFinalVerdictAccepted": false,
+      "MVPComplete": false,
+      "wholeRootPhysicalBytesVerified": false,
+      "recordedAt": "2026-10-13T21:58:57.268872+09:00",
+      "preservation": {
+        "originalTables": 26,
+        "originalSchema": 66,
+        "S147BeforeAfterExact": true,
+        "runtimeFiles": 856,
+        "GitHEADRuntimePreservedExistingFilesExact": 852,
+        "plannedRootFilesExact": 4,
+        "changedExisting": [
+          "Cora/apps/trend-hub/components/cora/studio.tsx"
+        ],
+        "newFiles": [
+          "Cora/apps/trend-hub/lib/cora/draft-text-measure-request.ts",
+          "Cora/apps/trend-hub/components/cora/draft-text-inspection.tsx",
+          "Cora/apps/trend-hub/tests/cora-draft-text-measure-request.test.ts"
+        ],
+        "DGitBlobExact": 28,
+        "rootWholeDiskByteComparisonComplete": false,
+        "interruptedRootRead": "lib/cora/production-document.ts",
+        "rootUnreadFileWrittenOrRestored": false,
+        "unchangedAppFilesRuntimeGitExact": true,
+        "modelPreserved": true,
+        "projectGETOptionalBranchChanged": false,
+        "UIChanged": true,
+        "projectPUTDELETEPreserved": true,
+        "existingLibraryDDLSourcePreserved": true,
+        "originalWrites": 0,
+        "originalRestores": 0,
+        "currentGitHEADRuntimeExact": 856,
+        "checkedOriginalLedgerFilesGitAndRootExact": 4
+      }
+    }
+  },
+  "previousS148CheckpointShareMetadata": {
+    "checkpointDriveEvidence": {
+      "stage": "S148",
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s148-all-card-text-screen-2026-10-13/drive-evidence-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointDocumentShare": {
+      "stage": "S148",
+      "canonicalDocuments": 5,
+      "reportCopies": 2,
+      "sharedAliases": 2,
+      "proof": "/Users/boramlim/.local/state/cora/private-checks/s148-all-card-text-screen-2026-10-13/drive-document-proof.json",
+      "receiverCloudSyncVerified": false
+    },
+    "checkpointReport": "187_전체카드글자화면_S148_현재로그인·전체입력·화면미검증_개발체크포인트_2026-10-13.md",
+    "checkpointRecordedAt": "2026-10-13T21:58:57.268872+09:00"
   }
 }
