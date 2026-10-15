@@ -11,7 +11,7 @@ import {api} from './app';
 
 export type AudioItem={id:string;name:string;ext:string;license:string;source:string;duration:number};
 type Render={id:string;version:number;kind:'preview'|'final';seconds:number;bytes:number;createdAt:string;stale:boolean};
-export type OpenDoc={meta:{id:string;title:string;templateId:string;version:number;updatedAt:string};doc:VideoDoc;versions:{version:number;note:string;createdAt:string}[];renders:Render[]};
+export type OpenDoc={meta:{id:string;title:string;templateId:string;version:number;updatedAt:string;handoff?:{requestId:string;index:number;count:number}};doc:VideoDoc;versions:{version:number;note:string;createdAt:string}[];renders:Render[]};
 type Finding={scene:number;where:string;value:string;expected?:string;message:string};
 const MOTIONS:[VideoScene['motion'],string][]=[['none','움직임 없음'],['fade','서서히 나타남'],['slide','옆에서 밀려옴'],['zoom','천천히 다가감']];
 const PRESETS:[VideoDoc['captionStyle'],string][]=[['basic','기본 흰 글자 + 검은 상자'],['yellow','노란 강조'],['brand-box','브랜드색 상자'],['top-small','상단 작은 자막']];
@@ -130,6 +130,11 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
     <p className={s.muted}>음원: {doc.bgm.title} · 출처 {doc.bgm.source} · 이용 조건 {doc.bgm.license}</p>
    </div>}
   </section>
+
+  {open.meta.handoff&&<section className={s.panel} aria-label="제작 요청 결과 제출"><h2>제작 요청에 결과 제출</h2>
+   <p className={s.muted}>이 영상은 제작 인계함 요청의 {open.meta.handoff.index+1}/{open.meta.handoff.count}번째 영상입니다. 제출하면 저장본의 장면·자막이 Cora 결과함에 편집 초안으로 들어갑니다. 렌더한 파일이나 게시 승인이 아닙니다.</p>
+   <div className={s.row}><button className={`${s.btn} ${s.primary}`} disabled={!!busy||dirty>0} onClick={()=>act('submit',async()=>{await post({action:'submit-request',confirm:true});setNotice('Cora 결과함에 제출했습니다.');await onChanged();})}>{busy==='submit'?'제출 중…':'결과함에 제출'}</button>{dirty>0&&<span className={s.reason}>저장한 뒤 제출할 수 있어요.</span>}</div>
+  </section>}
 
   <section className={s.panel} aria-label="사실 대조"><h2>브랜드 자료와 대조</h2>
    <p className={s.muted}>가격·시간·날짜·단위가 브랜드 자료와 다르면 알려 줍니다. 고객사 브랜드 지식이 있으면 비워 둬도 됩니다.</p>

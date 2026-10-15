@@ -12,6 +12,10 @@ import {dataRoot,safeId,userVideoDir} from './paths';
 import {videoStore} from './db';
 import {withUserLock} from './lock';
 import type {TtsProvider} from './tts';
+import {docsFromPacket,scenesResult} from './handoff';
+import {productionClaimAction} from '../production-claims';
+import {scopedProductionRequest,productionRequestState} from '../production-requests';
+import {submitProductionScenes} from '../production-result-service';
 
 /** Server side of the video editor page: templates, versioned documents, fact check and renders. */
 export const editorModule=(s:CoraStore)=>s.module('video-editor',db=>new VideoEditorStore(db));
@@ -22,10 +26,21 @@ const int=(v:unknown,label:string)=>{if(!Number.isInteger(v)||(v as number)<1)th
 export function editorState(s:CoraStore,user:string,q:{id?:string;clientId?:string|null}){
  const m=editorModule(s);
  const templates=STARTER_TEMPLATES.map(t=>({...t,summary:templateSummary(t)}));
- const docs=m.list(user,q.clientId===undefined?undefined:q.clientId);
- if(!q.id)return {templates,docs,doc:null};
+ const docs=m.list(user,q.clientId===undefined?undefined:q.clientId),inbox=videoInbox(s,user,m);
+ if(!q.id)return {templates,docs,inbox,doc:null};
  const got=m.get(user,q.id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
- return {templates,docs,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
+ return {templates,docs,inbox,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
+}
+
+/** Waiting short-video handoff requests of the user's clients that no editor document has taken yet. */
+function videoInbox(s:CoraStore,user:string,m:VideoEditorStore){
+ const out:{clientId:string;clientName:string;requestId:string;requestVersion:number;title:string;count:number;slideCount:number}[]=[];
+ for(const c of s.accessibleClients(user)){
+  let requests:{id:string;version:number;status:string;current:boolean;result?:unknown;packet:import('../production-request-model').ProductionPacket}[]=[];
+  try{requests=(productionRequestState(s,user,c.id) as {requests:typeof requests}).requests;}catch{continue;}
+  for(const r of requests){const plan=r.packet.campaign.plan;if(r.status==='waiting'&&r.current&&!r.result&&plan.format==='short_video'&&!m.linked(user,r.id).length)out.push({clientId:c.id,clientName:c.name,requestId:r.id,requestVersion:r.version,title:plan.title,count:plan.count,slideCount:plan.slideCount});}
+ }
+ return out;
 }
 
 /** Paid voice characters per user per day (CORA_TTS_DAILY_CHARS, default 20,000). The synthetic voice is free and uncounted. */
@@ -78,6 +93,26 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
     const {dir:_dir,...render}=m.render(user,id,rid)!;
     return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};
    });
+  }
+  case 'claim-request':{
+   const clientId=str(b.clientId,'고객사'),requestId=str(b.requestId,'제작 요청'),requestVersion=int(b.requestVersion,'제작 요청 버전');
+   const prior=m.linked(user,requestId);if(prior.length)return {docs:prior};
+   const claimed=productionClaimAction(s,user,clientId,{action:'claim',requestId,requestVersion,version:0,confirm:true}) as {lease:{id:string;version:number};packet:import('../production-request-model').ProductionPacket};
+   if(claimed.packet.campaign.plan.format!=='short_video')throw new Error('짧은 영상 기획만 영상 제작기로 받을 수 있습니다. 카드 기획은 카드 편집기에서 받아 주세요.');
+   const docs=docsFromPacket(claimed.packet),plan=claimed.packet.campaign.plan;
+   const ids=docs.map((d,index)=>m.create(user,clientId,`${plan.title} ${docs.length>1?`(${index+1}/${docs.length})`:''}`.trim().slice(0,80),'narrated-scenes',d,{clientId,requestId,requestVersion,leaseId:claimed.lease.id,leaseVersion:claimed.lease.version,index,count:docs.length}).id);
+   return {docs:ids.map(id=>m.get(user,id)!.meta)};
+  }
+  case 'submit-request':{
+   if(b.confirm!==true)throw new Error('결과 제출을 확인해 주세요.');
+   const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
+   const h=got.meta.handoff;if(!h)throw new Error('제작 요청과 연결되지 않은 영상입니다.');
+   const linked=m.linked(user,h.requestId);if(linked.length!==h.count)throw new Error(`이 요청의 영상 ${h.count}개가 모두 있어야 제출할 수 있습니다.`);
+   const packet=s.withClientAccess(user,h.clientId,owner=>scopedProductionRequest(s,owner,h.clientId,h.requestId).packet);
+   const renewed=productionClaimAction(s,user,h.clientId,{action:'renew',confirm:true,requestId:h.requestId,requestVersion:h.requestVersion,leaseId:h.leaseId,version:h.leaseVersion}) as {lease:{id:string;version:number}};
+   for(const d of linked)m.setLease(user,d.id,renewed.lease.id,renewed.lease.version);
+   const result=scenesResult(linked.map(d=>m.get(user,d.id)!.doc),packet);
+   return submitProductionScenes(s,user,h.clientId,{action:'submit-scenes',confirm:true,requestId:h.requestId,leaseId:renewed.lease.id,requestVersion:h.requestVersion,version:renewed.lease.version,result});
   }
   default:throw new Error('지원하지 않는 작업입니다.');
  }

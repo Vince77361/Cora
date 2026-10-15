@@ -21,27 +21,30 @@ export function docFromTemplate(t:VideoTemplate,values:Record<string,string>,gro
  return validateVideoDoc({ratio:t.ratio,font:'pretendard',brand,accent,captionStyle:t.captionStyle,transition:t.transition,scenes});
 }
 
-export interface VideoDocMeta {id:string;clientId:string|null;title:string;templateId:string;version:number;createdAt:string;updatedAt:string}
+export interface Handoff {clientId:string;requestId:string;requestVersion:number;leaseId:string;leaseVersion:number;index:number;count:number}
+export interface VideoDocMeta {id:string;clientId:string|null;title:string;templateId:string;version:number;createdAt:string;updatedAt:string;handoff?:Handoff}
 export interface RenderRow {id:string;version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;createdAt:string;stale:boolean}
 const MAX_DOC_BYTES=30*1024*1024;
 
 /** D57 versioned video documents and D70 render history; every read and write is scoped by user. */
 export class VideoEditorStore {
  constructor(private db:DatabaseSync){
-  db.exec(`CREATE TABLE IF NOT EXISTS cora_video_docs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,client_id TEXT,title TEXT NOT NULL,template_id TEXT NOT NULL,version INTEGER NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL);
+  db.exec(`CREATE TABLE IF NOT EXISTS cora_video_docs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,client_id TEXT,title TEXT NOT NULL,template_id TEXT NOT NULL,version INTEGER NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL,handoff TEXT);
    CREATE TABLE IF NOT EXISTS cora_video_doc_versions(doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,version INTEGER NOT NULL,doc TEXT NOT NULL,note TEXT NOT NULL,created TEXT NOT NULL,PRIMARY KEY(doc_id,version));
    CREATE TABLE IF NOT EXISTS cora_video_doc_renders(id TEXT PRIMARY KEY,doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,user_id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,seconds REAL NOT NULL,dir TEXT NOT NULL,bytes INTEGER NOT NULL,created TEXT NOT NULL);`);
  }
  private meta(user:string,id:string){
-  const r=this.db.prepare('SELECT id,client_id,title,template_id,version,created,updated FROM cora_video_docs WHERE id=? AND user_id=?').get(id,user) as {id:string;client_id:string|null;title:string;template_id:string;version:number;created:string;updated:string}|undefined;
-  return r?{id:r.id,clientId:r.client_id,title:r.title,templateId:r.template_id,version:r.version,createdAt:r.created,updatedAt:r.updated} as VideoDocMeta:null;
+  const r=this.db.prepare('SELECT id,client_id,title,template_id,version,created,updated,handoff FROM cora_video_docs WHERE id=? AND user_id=?').get(id,user) as {id:string;client_id:string|null;title:string;template_id:string;version:number;created:string;updated:string;handoff:string|null}|undefined;
+  if(!r)return null;
+  const m:VideoDocMeta={id:r.id,clientId:r.client_id,title:r.title,templateId:r.template_id,version:r.version,createdAt:r.created,updatedAt:r.updated};
+  if(r.handoff)m.handoff=JSON.parse(r.handoff);return m;
  }
  private must(user:string,id:string){const m=this.meta(user,id);if(!m)throw new Error('영상 문서를 찾을 수 없습니다.');return m;}
  private text(doc:VideoDoc){const t=JSON.stringify(validateVideoDoc(doc));if(Buffer.byteLength(t)>MAX_DOC_BYTES)throw new Error('영상 문서가 너무 큽니다. 사진 크기를 줄여 주세요.');return t;}
- create(user:string,clientId:string|null,title:string,templateId:string,doc:VideoDoc){
+ create(user:string,clientId:string|null,title:string,templateId:string,doc:VideoDoc,handoff?:Handoff){
   if(!title.trim()||title.length>80)throw new Error('영상 제목은 1~80자입니다.');
   const id=randomUUID(),now=new Date().toISOString(),body=this.text(doc);
-  this.db.prepare('INSERT INTO cora_video_docs VALUES (?,?,?,?,?,1,?,?)').run(id,user,clientId,title.trim(),templateId,now,now);
+  this.db.prepare('INSERT INTO cora_video_docs VALUES (?,?,?,?,?,1,?,?,?)').run(id,user,clientId,title.trim(),templateId,now,now,handoff?JSON.stringify(handoff):null);
   this.db.prepare('INSERT INTO cora_video_doc_versions VALUES (?,1,?,?,?)').run(id,body,'템플릿으로 만듦',now);
   return {id,version:1};
  }
@@ -62,6 +65,9 @@ export class VideoEditorStore {
   catch(e){this.db.exec('ROLLBACK');throw e;}
   return {version};
  }
+ /** Documents of this user linked to one handoff request, in request order. */
+ linked(user:string,requestId:string){return this.list(user).filter(m=>m.handoff?.requestId===requestId).sort((a,b)=>a.handoff!.index-b.handoff!.index);}
+ setLease(user:string,id:string,leaseId:string,leaseVersion:number){const m=this.must(user,id);if(!m.handoff)throw new Error('제작 요청과 연결되지 않은 영상입니다.');this.db.prepare('UPDATE cora_video_docs SET handoff=? WHERE id=? AND user_id=?').run(JSON.stringify({...m.handoff,leaseId,leaseVersion}),id,user);}
  restore(user:string,id:string,target:number,expected:number){return this.save(user,id,expected,this.version(user,id,target),`v${target}로 되돌림`);}
  rename(user:string,id:string,title:string){this.must(user,id);if(!title.trim()||title.length>80)throw new Error('영상 제목은 1~80자입니다.');this.db.prepare('UPDATE cora_video_docs SET title=? WHERE id=? AND user_id=?').run(title.trim(),id,user);}
  addRender(user:string,id:string,r:{version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number}){
