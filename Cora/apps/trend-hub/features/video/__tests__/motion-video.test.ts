@@ -48,3 +48,18 @@ test('배경음악이 있으면 영상 길이로 잘린 소리가 들어간다',
  const r=await renderMotionVideo('u1','m4',input(),{id:'x',file:long,volume:1,fadeOut:0});
  const p=await probe(mp4('u1','m4'));assert.equal(p.hasAudio,true);assert(Math.abs(p.duration-6)<.2);assert.equal(r.audio,true);
 });
+
+test('줄은 예전처럼 쌓인다: 줄이 하나씩 늘 때마다 화면의 글자가 많아진다',async()=>{
+ const sizes:number[]=[];
+ await renderMotionVideo('u1','m5',input());
+ const f=mp4('u1','m5');
+ const ink=async(t:number)=>{const b=await frame(f,t);const bg=[b[0],b[1],b[2]];let n=0;for(let i=0;i<b.length;i+=3)if(Math.abs(b[i]-bg[0])+Math.abs(b[i+1]-bg[1])+Math.abs(b[i+2]-bg[2])>60)n++;return n;};
+ for(const t of [1.2,2.2,3.2])sizes.push(await ink(t));
+ assert(sizes[0]<sizes[1]&&sizes[1]<sizes[2],sizes.join(' < '));
+});
+
+test('줄 6개에 각 60자인 최대 입력도 만들어진다',async()=>{
+ const lines=Array.from({length:6},(_,i)=>String.fromCharCode(0xac00+i).repeat(60));
+ const r=await renderMotionVideo('u1','m6',input({lines,seconds:30}));
+ assert.equal(r.seconds,30);assert(Math.abs((await probe(mp4('u1','m6'))).duration-30)<.3);
+});

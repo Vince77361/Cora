@@ -49,7 +49,8 @@ export function captionsFromText(text:string,seconds:number):Caption[]{
 }
 
 /** minScenes: 편집기 문서는 2장 이상이고, 글자 모션처럼 장면 하나로 그리는 곳만 1로 낮춘다. */
-export function validateVideoDoc(value:unknown,minScenes=2):VideoDoc{
+/** captionMax: 자막 한 항목의 글자 수 상한. 글자 모션은 줄이 쌓인 자막(최대 6줄)이라 더 크게 쓴다. */
+export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):VideoDoc{
  if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
  const v=value as Record<string,unknown>;
  // 3:4는 교수님 카드 비율(F017)이라 카드→MP4에서 쓴다.
@@ -71,7 +72,7 @@ export function validateVideoDoc(value:unknown,minScenes=2):VideoDoc{
   let last=0;
   const captions=s.captions.map(c=>{const x=c as Record<string,unknown>;
    if(typeof x.start!=='number'||typeof x.end!=='number'||x.start<last-1e-6||x.end<=x.start||x.end>(s.seconds as number)+1e-6)throw new Error(`${n}번 장면 자막 시간은 장면 안에서 겹치지 않고 순서대로여야 합니다.`);
-   last=x.end;return {start:x.start,end:x.end,text:str(x.text,200,`${n}번 장면 자막`,true)};});
+   last=x.end;return {start:x.start,end:x.end,text:str(x.text,captionMax,`${n}번 장면 자막`,true)};});
   const scene:VideoScene={id:s.id,headline:str(s.headline,120,`${n}번 장면 제목`),body:str(s.body,300,`${n}번 장면 본문`),captions,narration:str(s.narration??'',1000,`${n}번 장면 낭독문`),motion:s.motion as SceneMotion,seconds:s.seconds};
   if(s.image!==undefined)scene.image=s.image as string;if(s.background!==undefined)scene.background=s.background as string;
   if(s.video!==undefined){const x=s.video as Record<string,unknown>;

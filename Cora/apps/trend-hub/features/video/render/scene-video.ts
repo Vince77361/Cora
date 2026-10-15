@@ -37,6 +37,8 @@ export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musi
  omitSilentAudio?:boolean;
  /** 장면 하나짜리 문서(글자 모션)를 허용한다. 편집기 문서는 2장 이상이어야 한다. */
  singleScene?:boolean;
+ /** 자막 한 항목의 글자 수 상한(기본 200). 줄이 쌓이는 글자 모션에서만 키운다. */
+ captionMax?:number;
  /** 장면 영상의 원본 id를 이 사용자의 읽을 수 있는 파일로 바꾼다 (F003). */
  videoFile?:(source:string)=>Promise<string>}
 /** subtitleTrack: MP4에 자막 트랙을 실제로 넣었는가(자막 줄이 없으면 요청해도 false). */
@@ -45,7 +47,7 @@ export interface RenderResult {file:string;srt:string;manifest:string;seconds:nu
 const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
 
 export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<RenderResult>{
- const doc=validateVideoDoc(input,o.singleScene?1:2);
+ const doc=validateVideoDoc(input,o.singleScene?1:2,o.captionMax);
  // 글자 확인을 먼저 한다: 없는 글자는 유료 음성 호출과 FFmpeg 전에 멈춰야 한다.
  assertGlyphs([doc.brand],doc.font);
  // 카드 장면은 그림 그대로라 브랜드·제목·본문 글자는 쓰지 않는다.
