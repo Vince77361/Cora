@@ -4,6 +4,7 @@ import {textSvg,layoutText,assertGlyphs} from './text-outline';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 import type {CaptionPreset} from '@/features/video/utils/video-template';
 import {gradeSharp} from './grade';
+import {DEFAULT_STYLE} from '@/lib/cora/video/template';
 
 /** 번들 글꼴 윤곽선으로 그린 장면 정지 화면과 자막 덧그림(시스템 글꼴은 쓰지 않는다). */
 export const frameSize=(ratio:VideoDoc['ratio'])=>({'9:16':{width:1080,height:1920},'16:9':{width:1920,height:1080},'4:5':{width:1080,height:1350},'1:1':{width:1080,height:1080}} as const)[ratio];
@@ -52,6 +53,12 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
  // 글자 크기는 짧은 변을 기준으로 해서 16:9 화면이 1920px 폭 글자로 붐비지 않게 한다.
  const u=Math.min(W,H);
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
+ if(scene.card&&scene.image){
+  // 카드는 이미 완성된 그림이다: 덧그림 없이 화면을 꽉 채워 그대로 쓴다.
+  const card=await framedPhoto(scene.image,W,H,undefined,undefined);
+  const out=Buffer.from(card.slice(card.indexOf(',')+1),'base64');
+  return scale===1?out:sharp(out).resize(Math.round(W*scale)).png().toBuffer();
+ }
  assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
  const parts:string[]=[];
  if(overlay){
@@ -81,19 +88,21 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
 }
 
 /** 문장 하나의 투명한 전체 화면 자막 덧그림. 강조 단어는 프리셋별로 색을 입힌다. */
-export async function captionPng(text:string,preset:CaptionPreset,doc:VideoDoc,highlight:string[],scale=1,visible?:number){
+export async function captionPng(text:string,preset:CaptionPreset|'custom',doc:VideoDoc,highlight:string[],scale=1,visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio);
  assertGlyphs([text],doc.font);
- const small=preset==='top-small',size=Math.round(W*(small?.036:.05)),maxWidth=Math.round(W*.84),pad=Math.round(size*.45);
+ const cc=preset==='custom'?doc.customCaption??DEFAULT_STYLE:null;
+ // 직접 지정은 교수님 자막처럼 크기를 1080폭 기준 px로 쓰고 폭은 화면의 82%다.
+ const small=preset==='top-small',size=cc?cc.size:Math.round(W*(small?.036:.05)),maxWidth=Math.round(W*(cc?.82:.84)),pad=Math.round(size*.45);
  const o={font:doc.font,weight:700 as const,size,maxWidth,lineHeight:1.3};
  const lay=layoutText(text,o),boxW=Math.round(Math.max(...lay.lines.map(l=>l.width))+pad*2),boxH=lay.height+pad*2;
- const top=small?Math.round(H*.08):Math.round(H*(doc.ratio==='16:9'?.8:.74)-boxH/2);
+ const top=small?Math.round(H*.08):Math.round(H*(cc?(cc.position==='middle'?.5:.74):doc.ratio==='16:9'?.8:.74)-boxH/2);
  // 브랜드 상자는 강조색보다 어두운 색조로 해서 브랜드색 카드 위에서도 눈에 띄게 한다.
  const fill=preset==='brand-box'?shade(doc.accent,.55):'#000000',opacity=preset==='brand-box'?1:.62;
- const hiColor=preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
+ const hiColor=cc?cc.highlight:preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
  const box=`<rect x="${Math.round(W/2-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
- const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
+ const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:cc?cc.color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
  const png=await sharp(Buffer.from(svgDoc(W,H,box+body))).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
 }

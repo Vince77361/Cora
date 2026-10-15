@@ -43,7 +43,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const doc=validateVideoDoc(input);
  // 글자 확인을 먼저 한다: 없는 글자는 유료 음성 호출과 FFmpeg 전에 멈춰야 한다.
  assertGlyphs([doc.brand],doc.font);
- for(const s of doc.scenes)assertGlyphs([doc.brand,s.headline,s.body,s.narration,...s.captions.map(c=>c.text),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
+ // 카드 장면은 그림 그대로라 브랜드·제목·본문 글자는 쓰지 않는다.
+ for(const s of doc.scenes)assertGlyphs([...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...s.captions.map(c=>c.text),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
  await mkdir(o.dir,{recursive:true});
  const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
  const scale=o.preview?.5:(o.export?.scale??1),{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
@@ -68,7 +69,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
     // 덧그림은 두 시각 사이에 보이는 그림 한 장이다. 타자기 자막은 단계마다 글자가 더 나타나는 그림 최대 8장이 되고
   // (자막 시간의 최대 60% 동안, 초당 약 15자), 마지막 그림이 끝까지 유지된다.
   const overlays:{file:string;start:number;end:number}[]=[];
-  for(const [k,c] of s.captions.entries()){
+  // 입히기를 끄면 덧그림을 하나도 만들지 않는다(SRT와 자막 트랙은 아래에서 그대로 만든다).
+  for(const [k,c] of doc.burnCaptions===false?[]:s.captions.entries()){
    const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
    for(let step=1;step<=steps;step++){
     const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
@@ -134,11 +136,14 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  // loudnorm은 완전한 디지털 무음을 NaN으로 만들므로, 무음 합성 음성만 있을 때는 소리 크기를 맞추지 않는다.
  const loud=doc.bgm||(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
  chains.push(`[mix]${loud?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
- await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]','-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
-
+ // SRT는 자막 트랙 입력으로도 쓰이므로 최종 합치기 전에 만든다.
  let offset=0,n=0;const srtRows:string[]=[];
  for(const s of scenes){for(const c of s.captions)srtRows.push(`${++n}\n${stamp(offset+c.start)} --> ${stamp(offset+c.end)}\n${c.text}\n`);offset+=s.seconds;}
  const srt=path.join(o.dir,'captions.srt');await writeFile(srt,srtRows.join('\n'));
+ // 자막 트랙은 mov_text로 넣고 언어 태그를 단다(교수님 카드 영상과 같은 방식).
+ const track=doc.subtitleTrack,srtIdx=args.filter(x=>x==='-i').length;
+ if(track)args.push('-i',srt);
+ await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]',...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
  await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',
   bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,
