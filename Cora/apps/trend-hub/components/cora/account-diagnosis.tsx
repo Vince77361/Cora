@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {diagnosisBundle,targetInsufficientNote} from '@/lib/cora/diagnosis-model';
-import {postMetricText} from '@/lib/cora/post-metric-text';
+import {postMetricText} from '@/features/instagram-insights';
 import {snapshotSourceLabel,snapshotAccountTypeLabel,snapshotFormats,type AccountSnapshot} from '@/lib/cora/strategy-model';
 const number=(n:number|null|undefined)=>n==null?'자료 없음':n.toLocaleString('ko-KR',{maximumFractionDigits:2});
 const labels={likes:'좋아요',comments:'댓글',views:'조회',shares:'공유',saves:'저장',reach:'도달'};

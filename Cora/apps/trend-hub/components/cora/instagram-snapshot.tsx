@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import type {ClientAccountBinding} from '@/lib/cora/client-accounts';
 import type {InstagramPreview} from '@/lib/cora/instagram-snapshot';
-import {postMetricText} from '@/lib/cora/post-metric-text';
+import {postMetricText} from '@/features/instagram-insights';
 export function InstagramSnapshotImport({actorId,clientId,version,blocked,owner,onSaved}:{actorId:string;clientId:string;version:number;blocked:boolean;owner:boolean;onSaved:()=>Promise<unknown>}) {
  const [binding,setBinding]=useState<ClientAccountBinding|null>(null),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState<InstagramPreview|null>(null);
  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[theme,setTheme]=useState(''),[limit,setLimit]=useState(20);
