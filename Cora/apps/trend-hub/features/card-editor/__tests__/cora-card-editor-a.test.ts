@@ -1,15 +1,16 @@
+// 카드 편집 확장(비율·글꼴·레이어·카드 수·템플릿 검색)의 동작을 본다.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validateDraft,outline,sampleBrief,ideasFor,CARD_RATIOS,cardHeight,CARD_FONTS,CARD_TEXT_LIMITS,type Draft,type Layer} from '../lib/cora/model';
-import {artwork} from '../lib/cora/artwork';
-import {groupLayers,ungroupLayers,moveLayerBy,reorderLayer,addLayer,applyCardFont} from '../lib/cora/editor/layers';
-import {generateCards} from '../lib/cora/content-generation';
-import {templateMatches} from '../lib/cora/template-search';
+import {validateDraft,outline,sampleBrief,ideasFor,CARD_RATIOS,cardHeight,CARD_FONTS,CARD_TEXT_LIMITS,type Draft,type Layer} from '../../../lib/cora/model';
+import {artwork} from '../../../lib/cora/artwork';
+import {groupLayers,ungroupLayers,moveLayerBy,reorderLayer,addLayer,applyCardFont} from '../../../lib/cora/editor/layers';
+import {generateCards} from '../../../lib/cora/content-generation';
+import {templateMatches} from '../utils/template-search';
 
 const base=():Draft=>validateDraft(outline({...sampleBrief,material:'첫 문단입니다.\n둘째 문단입니다.\n셋째 문단입니다.'},ideasFor(sampleBrief)[0]));
 const text=(over:Partial<Layer>={}):Layer=>({id:'t1',type:'text',x:100,y:300,w:800,h:200,z:0,text:'평일 점심 4,500원',fontSize:56,color:'#193b32',weight:700,align:'left',...over});
 
-test('five card ratios with their canvas heights; new ratios save and render (F017)',()=>{
+test('카드 비율 다섯 가지와 높이, 새 비율도 저장·렌더된다 (F017)',()=>{
  assert.deepEqual(Object.keys(CARD_RATIOS),['4:5','1:1','9:16','3:4','16:9']);
  assert.equal(cardHeight('3:4'),1440);assert.equal(cardHeight('16:9'),608);
  for(const ratio of Object.keys(CARD_RATIOS)){
@@ -19,7 +20,7 @@ test('five card ratios with their canvas heights; new ratios save and render (F0
  assert.throws(()=>validateDraft({...base(),design:{ratio:'2:1',template:'editorial',font:'sans',textScale:1}}),/디자인/);
 });
 
-test('cards can be written in English; generation is told the language (F017)',async()=>{
+test('카드를 영어로 쓸 수 있고 생성에 언어가 전달된다 (F017)',async()=>{
  const d=validateDraft({...base(),design:{ratio:'4:5',template:'editorial',font:'sans',textScale:1,lang:'en'}});
  assert.equal(d.design!.lang,'en');
  let prompt='';await generateCards(d,'',undefined,'',async p=>{prompt=p;return JSON.stringify({slides:d.slides.map(()=>({headline:'Title',body:'Body'})),caption:'Caption'});}).catch(()=>{});
@@ -27,14 +28,14 @@ test('cards can be written in English; generation is told the language (F017)',a
  assert.throws(()=>validateDraft({...base(),design:{ratio:'4:5',template:'editorial',font:'sans',textScale:1,lang:'fr'}}),/디자인/);
 });
 
-test('only the bundled Korean fonts (plus the old sans/serif) are accepted, and the SVG names them (D04, F030)',()=>{
+test('번들 한글 글꼴(과 옛 sans/serif)만 받고 SVG가 그 이름을 쓴다 (D04, F030)',()=>{
  assert.deepEqual(CARD_FONTS.map(f=>f.id),['sans','serif','pretendard','noto-sans-kr']);
  const d=validateDraft({...base(),design:{ratio:'4:5',template:'editorial',font:'pretendard',textScale:1}});
  assert.match(artwork(d.slides[0],d,0).svg,/font-family="Pretendard,/);
  assert.throws(()=>validateDraft({...base(),design:{ratio:'4:5',template:'editorial',font:'comic-sans',textScale:1}}),/디자인/);
 });
 
-test('font applies to this card only or to every card (D120)',()=>{
+test('글꼴은 이 카드에만 또는 모든 카드에 적용된다 (D120)',()=>{
  const one=applyCardFont(base(),'noto-sans-kr',{card:1});
  assert.equal(one.slides[1].style?.font,'noto-sans-kr');assert.equal(one.slides[0].style?.font,undefined);
  assert.match(artwork(one.slides[1],one,1).svg,/font-family="Noto Sans KR,/);
@@ -43,7 +44,7 @@ test('font applies to this card only or to every card (D120)',()=>{
  assert.deepEqual(validateDraft(all),all);
 });
 
-test('text elements keep their own font, spacing, line height, emphasis, italic and underline (F030–F032)',()=>{
+test('글자 요소가 자기 글꼴·자간·줄간격·굵기·기울임·밑줄을 유지한다 (F030–F032)',()=>{
  const d=base();d.slides[1].layers=[text({font:'noto-sans-kr',letterSpacing:2,lineHeight:1.6,emphasis:'4,500원',emphasisColor:'#d24b2a',italic:true,underline:true})];
  const v=validateDraft(d);assert.deepEqual(v.slides[1].layers![0],d.slides[1].layers[0]);
  const svg=artwork(v.slides[1],v,1).svg;
@@ -55,33 +56,33 @@ test('text elements keep their own font, spacing, line height, emphasis, italic 
  }
 });
 
-test('shapes can be rectangles, ellipses or lines (F028)',()=>{
+test('도형은 사각형·타원·선이 될 수 있다 (F028)',()=>{
  let s=base().slides[1];s=addLayer(s,'shape',{shape:'ellipse'});s=addLayer(s,'shape',{shape:'line'});
  const d={...base()};d.slides[1]=s;const svg=artwork(s,validateDraft(d),1).svg;
  assert.match(svg,/<ellipse /);assert.match(svg,/<line /);
 });
 
-test('layers can be grouped, moved together, ungrouped and reordered by dragging (F029)',()=>{
+test('레이어를 묶고 함께 옮기고 풀고 끌어서 순서를 바꿀 수 있다 (F029)',()=>{
  let s=base().slides[1];s=addLayer(s,'text');s=addLayer(s,'shape');s=addLayer(s,'text');
  const [a,b,c]=s.layers!.map(l=>l.id);
  s=groupLayers(s,[a,b]);const g=s.layers!.find(l=>l.id===a)!.groupId;assert(g);assert.equal(s.layers!.find(l=>l.id===b)!.groupId,g);
  const before=s.layers!.map(l=>[l.x,l.y]);s=moveLayerBy(s,a,30,-10);
- assert.deepEqual(s.layers!.map(l=>[l.x,l.y]),before.map(([x,y],i)=>i<2?[x+30,y-10]:[x,y]),'the whole group moves, others stay');
+ assert.deepEqual(s.layers!.map(l=>[l.x,l.y]),before.map(([x,y],i)=>i<2?[x+30,y-10]:[x,y]),'그룹 전체가 움직이고 나머지는 그대로다');
  s=ungroupLayers(s,a);assert(s.layers!.every(l=>l.groupId===undefined));
  s=reorderLayer(s,c,0);assert.equal([...s.layers!].sort((p,q)=>p.z-q.z)[0].id,c,'dragged to the back');
  assert.throws(()=>groupLayers(s,[a]),/두 개 이상/);
 });
 
-test('the card SVG marks where the title and body are, so clicking them can focus the inputs (D63)',()=>{
+test('카드 SVG가 제목·본문 위치를 표시해 누르면 입력칸으로 갈 수 있다 (D63)',()=>{
  const d=base(),a=artwork(d.slides[1],d,1);
  assert(a.regions.headline.h>0&&a.regions.body.h>0);assert(a.regions.body.y>a.regions.headline.y);
 });
 
-test('card text limits warn at 30 and 150 characters (D64, D119)',()=>{
+test('카드 글자수 한도는 30자·150자에서 경고한다 (D64, D119)',()=>{
  assert.deepEqual(CARD_TEXT_LIMITS,{headline:30,body:150,caption:2200});
 });
 
-test('a set card count merges the material into that many cards without dropping any text (F020)',()=>{
+test('정한 카드 수에 맞춰 자료를 합치되 글자를 빠뜨리지 않는다 (F020)',()=>{
  const brief={...sampleBrief,material:'하나. 둘. 셋. 넷. 다섯. 여섯.'};
  const auto=outline(brief,ideasFor(brief)[0]);assert.equal(auto.slides.length,8);
  const four=outline(brief,ideasFor(brief)[0],{cards:4});assert.equal(four.slides.length,4);
@@ -89,7 +90,7 @@ test('a set card count merges the material into that many cards without dropping
  assert.throws(()=>outline(brief,ideasFor(brief)[0],{cards:13}),/2~12/);
 });
 
-test('templates are found by name, ratio, design or font words (F021)',()=>{
+test('템플릿을 이름·비율·디자인·글꼴 낱말로 찾는다 (F021)',()=>{
  const t={name:'카페 메뉴 소개',design:{ratio:'4:5',template:'bold' as const,font:'pretendard'}};
  assert.equal(templateMatches(t,''),true);assert.equal(templateMatches(t,'카페 4:5'),true);assert.equal(templateMatches(t,'볼드 프리텐다드'),true);
  assert.equal(templateMatches(t,'명조'),false);

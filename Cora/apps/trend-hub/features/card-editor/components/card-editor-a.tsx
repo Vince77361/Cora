@@ -1,19 +1,20 @@
 'use client';
+// 카드 편집 화면 부품: 글꼴·글자수·카드 수 선택기와 드래그로 요소를 옮기는 미리보기.
 import {useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {CARD_FONTS,type CardFont,type Draft,type Layer,type Slide} from '@/lib/cora/model';
 import {applyCardFont,moveLayerBy,updateLayer,orderedLayers} from '@/lib/cora/editor/layers';
-import {fontFaceCss} from '@/lib/cora/card-fonts-browser';
+import {fontFaceCss} from '@/features/card-editor/utils/card-fonts-browser';
 
-/** Page @font-face for the bundled card fonts so the preview shows the same fonts as the PNG (D04). */
+/** 미리보기가 PNG와 같은 글꼴로 보이도록 번들 글꼴 @font-face를 페이지에 넣는다 (D04). */
 export function CardFontFaces(){return <style>{fontFaceCss()}</style>;}
 
-/** D119/D64: character count against the recommended limit; over the limit warns in orange, never blocks. */
+/** D119/D64: 권장 글자수 대비 현재 글자수. 넘으면 주황으로 경고만 하고 막지 않는다. */
 export function CharCount({value,max}:{value:string;max:number}){
  const n=Array.from(value).length,over=n>max;
  return <small aria-live="polite" style={{display:'block',textAlign:'right',fontSize:12,color:over?'#b35c00':'#5d6f66',fontWeight:over?600:400}}>{n}/{max}자{over?' · 권장 길이를 넘으면 글자가 작아질 수 있어요':''}</small>;
 }
 
-/** D04/D120: bundled fonts only, applied to this card or every card. Each name is shown in its own font. */
+/** D04/D120: 번들 글꼴만 고르고 이 카드 또는 모든 카드에 적용한다. 이름은 각자 그 글꼴로 보여 준다. */
 export function CardFontPicker({draft,selected,disabled,onChange}:{draft:Draft;selected:number;disabled:boolean;onChange:(d:Draft)=>void}){
  const [scope,setScope]=useState<'card'|'all'>('all');
  const current=scope==='card'?draft.slides[selected]?.style?.font??draft.design?.font??'sans':draft.design?.font??'sans';
@@ -24,7 +25,7 @@ export function CardFontPicker({draft,selected,disabled,onChange}:{draft:Draft;s
   </select></fieldset>;
 }
 
-/** F020: card count when building from material — automatic (one card per paragraph) or a set number. */
+/** F020: 자료로 만들 때의 카드 수. 자동(문단마다 한 장)이거나 정한 숫자. */
 export function CardCountPicker({value,onChange}:{value:'auto'|number;onChange:(v:'auto'|number)=>void}){
  return <label style={{display:'flex',gap:8,alignItems:'center',fontSize:14}}>카드 장수<select aria-label="카드 장수" value={String(value)} onChange={e=>onChange(e.target.value==='auto'?'auto':Number(e.target.value))}>
   <option value="auto">자동 (자료 문단 수대로)</option>{Array.from({length:10},(_,i)=>i+3).map(n=><option key={n} value={n}>{n}장 (표지·마무리 포함)</option>)}</select></label>;
@@ -32,8 +33,8 @@ export function CardCountPicker({value,onChange}:{value:'auto'|number;onChange:(
 
 type Preview={url:string;height:number;regions:{headline:{x:number;y:number;w:number;h:number};body:{x:number;y:number;w:number;h:number}}};
 /**
- * D63/F023: the card preview. Clicking the title or body focuses its input; elements can be dragged to move
- * (a group moves together) and resized from the corner handle. Locked and hidden elements are not handles.
+ * D63/F023: 카드 미리보기. 제목·본문을 누르면 입력칸으로 가고, 요소는 끌어서 옮기고(그룹은 함께)
+ * 모서리 손잡이로 키운다. 잠기거나 숨긴 요소에는 손잡이가 없다.
  */
 export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;slide:Slide;disabled:boolean;onLayers:(s:Slide)=>void}){
  const box=useRef<HTMLDivElement>(null),[drag,setDrag]=useState<{id:string;mode:'move'|'size';x:number;y:number;dx:number;dy:number}|null>(null),[error,setError]=useState('');

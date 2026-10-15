@@ -4,7 +4,7 @@ import type {productionPngSource} from './production-export';
 import {zip} from './export';
 import {withUserLock} from './video/lock';
 import {assertRenderImages} from './render-image-integrity';
-import {useBundledFontconfig} from './bundled-fontconfig';
+import {useBundledFontconfig} from '@/features/card-editor/server';
 // Bundled Korean fonts for server PNGs (D04): set before sharp rasterizes any text.
 useBundledFontconfig();
 type Source=ReturnType<typeof productionPngSource>;

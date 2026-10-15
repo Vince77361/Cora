@@ -15,7 +15,7 @@ import {BrandSavedMaterials} from './brand-saved-materials';
 import {useCoraNavigationScope} from './navigation-context';
 import { useEffect, useState, useMemo, useRef, type FormEvent } from 'react';
 import { defaultDesign, blankBrief, sampleBrief, ideasFor, outline, validateDraft, type Brief, type Draft, type Project, type BrandProfile, type WorkStatus, importDraft, LINE_HEIGHTS, type SlideStyle, cardHeight, CARD_TEXT_LIMITS } from '@/lib/cora/model';
-import { CardCanvas, CardFontFaces, CardFontPicker, CardCountPicker, CharCount } from './card-editor-a';
+import { CardCanvas, CardFontFaces, CardFontPicker, CardCountPicker, CharCount } from '@/features/card-editor';
 import { artwork, png } from '@/lib/cora/artwork';
 import { exportPack, exportJson, exportSubtitles } from '@/lib/cora/export';
 import styles from './studio.module.css';

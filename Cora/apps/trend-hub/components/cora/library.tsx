@@ -2,7 +2,7 @@
 import type {TemplateChoice} from '@/lib/cora/template-layout-request';
 import{useState,useEffect,useCallback}from'react';import s from'./workbench.module.css';
 import {CARD_FONTS} from '@/lib/cora/model';
-import {templateMatches} from '@/lib/cora/template-search';
+import {templateMatches} from '@/features/card-editor';
 type Design={ratio:import('@/lib/cora/model').CardRatio;template:'editorial'|'minimal'|'bold';font:import('@/lib/cora/model').CardFont;textScale:number};
 type Tpl={id:string;name:string;source:'project'|'builtin';design:Design;styles:unknown[];slideCount:number;favorite:boolean;version:number};
 type Logo={id:string;name:string;brand:string;data:string;isDefault:boolean};

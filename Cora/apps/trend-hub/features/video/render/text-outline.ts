@@ -1,18 +1,15 @@
 // 번들 글꼴로 글자를 벡터 윤곽선으로 그리고 없는 글자를 걸러내는 서버 전용 코드.
 import path from 'node:path';
 import opentype from 'opentype.js';
+import {BUNDLED_FONTS,type FontId,type Weight} from '../utils/bundled-fonts';
+
+export {BUNDLED_FONTS,type FontId,type Weight};
 
 /**
  * D143/D68 렌더되는 카드와 영상 화면의 글자 그리기. 글자를 번들 글꼴 파일의 벡터 윤곽선으로 바꾸므로
  * 서버에 어떤 글꼴이 있든 대체 글꼴로 넘어가지 않는다(Blotato는 그래서 한글이 네모로 나왔다).
  * 번들 글꼴에 없는 글자는 렌더 전에 거절한다.
  */
-export type FontId='pretendard'|'noto-sans-kr';
-export type Weight=400|700;
-export const BUNDLED_FONTS:{id:FontId;label:string;sample:string;files:Record<Weight,string>}[]=[
- {id:'pretendard',label:'프리텐다드',sample:'점심시간, 오늘도 짧죠',files:{400:'Pretendard-Regular.otf',700:'Pretendard-Bold.otf'}},
- {id:'noto-sans-kr',label:'Noto Sans KR',sample:'점심시간, 오늘도 짧죠',files:{400:'NotoSansKR-Regular.otf',700:'NotoSansKR-Bold.otf'}},
-];
 const fontDir=()=>process.env.CORA_BUNDLED_FONT_DIR||path.join(process.cwd(),'assets','fonts');
 const cache=new Map<string,opentype.Font>();
 export function bundledFont(id:FontId,weight:Weight=400){

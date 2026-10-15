@@ -1,6 +1,6 @@
 import { defaultDesign, cardHeight, fontFamily, type Draft, type Slide, type Layer } from './model';
 import {assertBrowserRenderImages} from './browser-render-images';
-import {embedCardFonts} from './card-fonts-browser';
+import {embedCardFonts} from '@/features/card-editor';
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]!));
 export function wrap(s: string, units: number): string[] {
   const lines: string[] = [];
