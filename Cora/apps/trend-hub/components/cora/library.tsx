@@ -1,7 +1,7 @@
 'use client';
 import type {TemplateChoice} from '@/lib/cora/template-layout-request';
 import{useState,useEffect,useCallback}from'react';import s from'./workbench.module.css';
-type Design={ratio:'4:5'|'1:1'|'9:16';template:'editorial'|'minimal'|'bold';font:'sans'|'serif';textScale:number};
+type Design={ratio:import('@/lib/cora/model').CardRatio;template:'editorial'|'minimal'|'bold';font:import('@/lib/cora/model').CardFont;textScale:number};
 type Tpl={id:string;name:string;source:'project'|'builtin';design:Design;styles:unknown[];slideCount:number;favorite:boolean;version:number};
 type Logo={id:string;name:string;brand:string;data:string;isDefault:boolean};
 type Cta={id:string;text:string;brand:string;uses:number};

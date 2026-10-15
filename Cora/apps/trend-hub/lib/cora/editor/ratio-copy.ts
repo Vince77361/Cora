@@ -1,8 +1,8 @@
 import {artwork} from '../artwork';
-import {defaultDesign,importDraft,validateLayers,type Design,type Draft,type Layer} from '../model';
+import {defaultDesign,importDraft,validateLayers,cardHeight,type Design,type Draft,type Layer} from '../model';
 
 export type CardRatio=Design['ratio'];
-export const ratioHeight=(ratio:CardRatio)=>ratio==='1:1'?1080:ratio==='9:16'?1920:1350;
+export const ratioHeight=(ratio:CardRatio)=>cardHeight(ratio);
 /** Declared rectangle after rotation around the element centre; not measured glyph ink. */
 export function ratioLayerBounds(l:Layer){
  const a=(l.rotation??0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));

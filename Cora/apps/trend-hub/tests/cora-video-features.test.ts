@@ -24,7 +24,9 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 test('ratio geometry and language tag', () => {
   assert.deepEqual(ratioGeometry('9:16'), { ratio: '9:16', width: 1080, height: 1920 });
   assert.deepEqual([ratioGeometry('4:5').height, ratioGeometry('1:1').height, ratioGeometry().height], [1350, 1080, 1920]);
-  assert.throws(() => ratioGeometry('16:9')); assert.equal(parseLang('eng'), 'eng'); assert.throws(() => parseLang('jpn'));
+  // F017 added card ratios 3:4 and 16:9; 16:9 cards are rendered on a landscape 1920x1080 video.
+  assert.deepEqual([ratioGeometry('3:4').height, ratioGeometry('16:9').width, ratioGeometry('16:9').height], [1440, 1920, 1080]);
+  assert.throws(() => ratioGeometry('2:1')); assert.equal(parseLang('eng'), 'eng'); assert.throws(() => parseLang('jpn'));
   assert.match(fitFilter(1080, 1350), /scale=1080:1350:force_original_aspect_ratio=decrease,pad=1080:1350/);
 });
 test('narration estimate: documented 7 syllables/s, flags shorter scenes, never mutates', () => {

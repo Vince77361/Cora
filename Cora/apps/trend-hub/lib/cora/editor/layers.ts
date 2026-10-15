@@ -1,4 +1,4 @@
-import { MAX_LAYERS, validateLayers, type Layer, type LayerType, type Slide } from '../model';
+import { MAX_LAYERS, validateLayers, type CardFont, type Draft, type Layer, type LayerType, type Slide } from '../model';
 
 /**
  * Immutable layer helpers. Every function returns a new Slide and never mutates its input.
@@ -64,3 +64,32 @@ export function removeLayer(slide: Slide, id: string): Slide {
 }
 export const toggleHidden = (slide: Slide, id: string): Slide => updateLayer(slide, id, { hidden: !find(slide, id).hidden });
 export const toggleLocked = (slide: Slide, id: string): Slide => updateLayer(slide, id, { locked: !find(slide, id).locked });
+
+/** F029: two or more layers share a group id and then move together. */
+export function groupLayers(slide: Slide, ids: string[]): Slide {
+  const unique = [...new Set(ids)]; if (unique.length < 2) throw new Error('묶으려면 요소를 두 개 이상 골라 주세요.');
+  unique.forEach(id => find(slide, id)); const groupId = newId().slice(0, 36);
+  return withLayers(slide, validateLayers(layersOf(slide).map(l => unique.includes(l.id) ? { ...l, groupId } : l)));
+}
+export function ungroupLayers(slide: Slide, id: string): Slide {
+  const g = find(slide, id).groupId; if (!g) return slide;
+  return withLayers(slide, layersOf(slide).map(l => { if (l.groupId !== g) return l; const { groupId: _g, ...rest } = l; void _g; return rest; }));
+}
+/** Moves a layer (and its whole group) by dx, dy on the canvas. Locked layers in the group stay put. */
+export function moveLayerBy(slide: Slide, id: string, dx: number, dy: number): Slide {
+  const cur = find(slide, id); if (cur.locked) throw new Error('잠긴 요소입니다. 잠금을 풀고 옮겨 주세요.');
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return withLayers(slide, validateLayers(layersOf(slide).map(l => (l.id === id || (cur.groupId && l.groupId === cur.groupId)) && !l.locked ? { ...l, x: r(l.x + dx), y: r(l.y + dy) } : l)));
+}
+/** Drag in the layer list: puts the layer at stacking position `to` (0 = back). */
+export function reorderLayer(slide: Slide, id: string, to: number): Slide {
+  find(slide, id); const order = orderedLayers(slide).map(l => l.id); const i = order.indexOf(id);
+  order.splice(i, 1); order.splice(Math.max(0, Math.min(order.length, to)), 0, id);
+  return withLayers(slide, layersOf(slide).map(l => ({ ...l, z: order.indexOf(l.id) })));
+}
+/** D120: a font for this card only, or for every card (which clears per-card choices). */
+export function applyCardFont(d: Draft, font: CardFont, where: { card: number } | { all: true }): Draft {
+  if ('all' in where) return { ...d, design: { ...(d.design ?? { ratio: '4:5', template: 'editorial', font: 'sans', textScale: 1 }), font }, slides: d.slides.map(s => { if (!s.style?.font) return s; const { font: _f, ...style } = s.style; void _f; return Object.keys(style).length ? { ...s, style } : (({ style: _s, ...rest }) => { void _s; return rest; })(s); }) };
+  if (!d.slides[where.card]) throw new Error('글꼴을 바꿀 카드를 골라 주세요.');
+  return { ...d, slides: d.slides.map((s, i) => i === where.card ? { ...s, style: { ...s.style, font } } : s) };
+}

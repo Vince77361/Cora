@@ -10,7 +10,7 @@ type Source=ReturnType<typeof productionPngSource>;
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 /** A bounded PDF 1.4 image document. Each RGB card is lossless; text is rasterized, not editable. */
 export function cardImagesPdf(images:Uint8Array[],width:number,height:number){
- if(![1080].includes(width)||![1080,1350,1920].includes(height)||images.length<2||images.length>12||images.some(b=>b.byteLength!==width*height*3))throw new Error('PDF_GEOMETRY');
+ if(![1080].includes(width)||![1080,1350,1920,1440,608].includes(height)||images.length<2||images.length>12||images.some(b=>b.byteLength!==width*height*3))throw new Error('PDF_GEOMETRY');
  const objects:Buffer[]=[];
  const object=(text:string)=>objects.push(Buffer.from(text,'ascii'));
  const stream=(dictionary:string,bytes:Buffer)=>objects.push(Buffer.concat([Buffer.from(`<< ${dictionary} /Length ${bytes.byteLength} >>\nstream\n`,'ascii'),bytes,Buffer.from('\nendstream','ascii')]));
