@@ -29,7 +29,8 @@ export function checkFacts(d:VideoDoc,material:string):FactFinding[]{
    if(!text)continue;
    const checkedPrices=new Set<string>();
    for(const m of text.matchAll(PRICE_PAIR)){
-    const name=[...pricesInFacts.keys()].find(k=>m[1].endsWith(k)||k.endsWith(m[1]));
+    // A particle may follow the menu name (라떼는 5,000원), so the name may start the matched word.
+    const name=[...pricesInFacts.keys()].find(k=>m[1].startsWith(k)||m[1].endsWith(k)||k.endsWith(m[1]));
     if(name&&pricesInFacts.get(name)!==m[2]){add({scene:i,where,value:m[2],expected:pricesInFacts.get(name),message:`${name} 가격이 브랜드 자료(${pricesInFacts.get(name)})와 다릅니다.`});checkedPrices.add(m[2]);}
    }
    for(const m of text.matchAll(TOKEN)){const v=m[0];if(checkedPrices.has(v))continue;if(!facts.includes(squash(v)))add({scene:i,where,value:v,message:'브랜드 자료에 없는 값입니다. 사실인지 확인해 주세요.'});}

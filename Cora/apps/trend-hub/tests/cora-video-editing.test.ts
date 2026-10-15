@@ -57,3 +57,9 @@ test('words that sound like a fact but are not in the material are flagged when 
  const found=checkFacts(doc(),'주문 후 5분 안에 픽업. 라떼 4,500원.');
  assert(found.some(f=>f.value==='오븐'&&f.expected==='5분'),'오븐 is suspected as a mishearing of 5분');
 });
+
+test('a menu name followed by a particle still matches its price in the material',()=>{
+ const d=doc();d.scenes[1].captions=[];d.scenes[1].narration='라떼는 5,000원이에요.';
+ const found=checkFacts(d,'라떼 4,500원.');
+ assert(found.some(f=>f.scene===1&&f.value==='5,000원'&&f.expected==='4,500원'&&/라떼 가격/.test(f.message)));
+});

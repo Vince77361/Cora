@@ -1,0 +1,83 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,stat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {CoraStore} from '../lib/cora/store';
+import {editorState,editorAction,editorFile,ttsAllowance} from '../lib/cora/video/editor-service';
+import {syntheticTts} from '../lib/cora/video/tts';
+import {releaseDenial} from '../lib/cora/release';
+
+async function setup(){
+ const root=await mkdtemp(path.join(tmpdir(),'cora-editor-'));process.env.CORA_DATA_DIR=root;
+ const s=new CoraStore(':memory:'),u=s.signup('editor@synthetic.test','synthetic-password'),other=s.signup('other@synthetic.test','synthetic-password');
+ return {s,u,other,root,deps:{tts:syntheticTts()},done:async()=>{s.close();await rm(root,{recursive:true,force:true});}};
+}
+const create=(over:Record<string,unknown>={})=>({action:'create',templateId:'narrated-scenes',title:'평일 점심',values:{brand:'샘플카페 하루'},groups:{beats:[{narration:'평일 점심은 짧죠. 5분이면 받아 가요.'},{narration:'라떼는 4,500원입니다.'}]},...over});
+
+test('the editor lists the four templates with their card line and the owner documents only',async()=>{
+ const f=await setup();try{
+  const st=editorState(f.s,f.u.id,{});
+  assert.deepEqual(st.templates.map(t=>t.id),['tutorial-carousel','quote-carousel','photo-slideshow','narrated-scenes']);
+  assert(st.templates.every(t=>t.summary.scenes>0));
+  const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{meta:{id:string}}};
+  assert.equal(editorState(f.s,f.u.id,{}).docs.length,1);assert.equal(editorState(f.s,f.other.id,{}).docs.length,0);
+  assert.throws(()=>editorState(f.s,f.other.id,{id:doc.meta.id}),/찾을 수 없/);
+ }finally{await f.done();}
+});
+
+test('save, restore and rename go through the version guard',async()=>{
+ const f=await setup();try{
+  const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{meta:{id:string};doc:{scenes:{headline:string}[]}}};
+  const id=doc.meta.id,changed=structuredClone(doc.doc);changed.scenes[0].headline='5분 픽업';
+  const saved=await editorAction(f.s,f.u.id,{action:'save',id,expectedVersion:1,doc:changed,note:'편집'},f.deps) as {doc:{meta:{version:number}}};
+  assert.equal(saved.doc.meta.version,2);
+  await assert.rejects(()=>editorAction(f.s,f.u.id,{action:'save',id,expectedVersion:1,doc:changed},f.deps),/먼저 수정/);
+  const restored=await editorAction(f.s,f.u.id,{action:'restore',id,version:1,expectedVersion:2},f.deps) as {doc:{meta:{version:number};doc:{scenes:{headline:string}[]}}};
+  assert.equal(restored.doc.meta.version,3);assert.equal(restored.doc.doc.scenes[0].headline,'');
+  await editorAction(f.s,f.u.id,{action:'rename',id,title:'점심 영상 v2'},f.deps);
+  assert.equal(editorState(f.s,f.u.id,{id}).doc!.meta.title,'점심 영상 v2');
+ }finally{await f.done();}
+});
+
+test('fact check uses the supplied brand material and reports scene and value',async()=>{
+ const f=await setup();try{
+  const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{meta:{id:string}}};
+  const r=await editorAction(f.s,f.u.id,{action:'fact-check',id:doc.meta.id,material:'라떼 4,000원. 주문 후 5분 안에 픽업.'},f.deps) as {findings:{scene:number;value:string}[]};
+  assert(r.findings.some(x=>x.scene===1&&x.value==='4,500원'));
+ }finally{await f.done();}
+});
+
+test('render needs confirmation and the current saved version, then records a downloadable file (D48, D70)',async()=>{
+ const f=await setup();try{
+  const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{meta:{id:string}}};const id=doc.meta.id;
+  await assert.rejects(()=>editorAction(f.s,f.u.id,{action:'render',id,version:1,kind:'preview'},f.deps),/확인/);
+  await assert.rejects(()=>editorAction(f.s,f.u.id,{action:'render',id,version:2,kind:'preview',confirm:true},f.deps),/저장본/);
+  const r=await editorAction(f.s,f.u.id,{action:'render',id,version:1,kind:'preview',confirm:true},f.deps) as {render:{id:string;version:number;kind:string;stale:boolean}};
+  assert.equal(r.render.version,1);assert.equal(r.render.kind,'preview');assert.equal(r.render.stale,false);
+  const file=editorFile(f.s,f.u.id,id,r.render.id,'mp4');assert((await stat(file.path)).size>0);assert.equal(file.type,'video/mp4');
+  assert.throws(()=>editorFile(f.s,f.other.id,id,r.render.id,'mp4'),/찾을 수 없/);
+  assert.throws(()=>editorFile(f.s,f.u.id,id,r.render.id,'../../etc' as never),/형식/);
+  assert.equal(editorState(f.s,f.u.id,{id}).doc!.renders.length,1);
+ }finally{await f.done();}
+});
+
+test('paid voice is capped per user per day; the synthetic voice is not counted',async()=>{
+ const f=await setup();try{
+  assert.equal(ttsAllowance(f.s,f.u.id,'synthetic',100000,{CORA_TTS_DAILY_CHARS:'10'}),true);
+  assert.equal(ttsAllowance(f.s,f.u.id,'openai',8,{CORA_TTS_DAILY_CHARS:'10'}),true);
+  assert.equal(ttsAllowance(f.s,f.u.id,'openai',5,{CORA_TTS_DAILY_CHARS:'10'}),false,'8 + 5 is over the 10-character day limit');
+ }finally{await f.done();}
+});
+
+test('the first release opens only the editor page and its listed actions',()=>{
+ assert.equal(releaseDenial('/video','GET',undefined,'focused'),null);
+ assert.equal(releaseDenial('/api/cora/video-editor','GET',undefined,'focused'),null);
+ for(const action of ['create','save','restore','rename','fact-check','render'])assert.equal(releaseDenial('/api/cora/video-editor','POST',{action},'focused'),null,action);
+ assert.notEqual(releaseDenial('/api/cora/video-editor','POST',{action:'delete-everything'},'focused'),null);
+});
+
+test('the editor page is a Cora page, not the legacy operator workspace',async()=>{
+ const {isCoraPublicPath}=await import('../lib/cora/legacy-access');
+ assert.equal(isCoraPublicPath('/video'),true);
+});
