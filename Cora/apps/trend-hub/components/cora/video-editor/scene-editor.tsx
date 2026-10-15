@@ -3,7 +3,7 @@ import {useMemo,useState} from 'react';
 import s from './editor.module.css';
 import type {VideoDoc,VideoScene} from '@/lib/cora/video/scene-doc';
 import {captionsFromText} from '@/lib/cora/video/scene-doc';
-import {countWord,replaceWord,swapPhoto,usedPhotos,setTextStyle} from '@/lib/cora/video/editing';
+import {countWord,replaceWord,swapPhoto,usedPhotos,setTextStyle,chartToText,chartFromText} from '@/lib/cora/video/editing';
 import type {FontId} from '@/lib/cora/video/text-outline';
 import {Counter} from './template-picker';
 import {resizeImage,uploadVideo} from './image';
@@ -25,6 +25,7 @@ const newId=()=>'scene-'+Math.random().toString(36).slice(2,8);
 export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:AudioItem[];onChanged:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [doc,setDoc]=useState<VideoDoc>(open.doc),[sel,setSel]=useState(0),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
  const [from,setFrom]=useState(''),[to,setTo]=useState(''),[capSel,setCapSel]=useState(0),[scope,setScope]=useState<'one'|'all'>('all');
+ const [chartDraft,setChartDraft]=useState<{scene:string;text:string;unit:string}|null>(null),[chartError,setChartError]=useState('');
  const [upload,setUpload]=useState(''),[sample,setSample]=useState<{text:string;voice:string;audio:string}|null>(null);
  const [material,setMaterial]=useState(''),[findings,setFindings]=useState<Finding[]|null>(null),[photos,setPhotos]=useState<string[]>([]),[title,setTitle]=useState(open.meta.title);
  const dirty=changes(open.doc,doc),scene=doc.scenes[sel]??doc.scenes[0],used=useMemo(()=>usedPhotos(doc),[doc]);
@@ -113,6 +114,13 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
      <span className={s.muted}>영상이 장면보다 짧으면 마지막 화면이 멈춰 이어집니다. 영상 장면은 움직임 효과 중 '서서히 나타남'만 적용됩니다.</span></div>}
     {photos.length>0&&<div className={s.strip}>{photos.map(p=><button key={p.slice(-24)} className={s.scene} onClick={()=>setDoc(swapPhoto(doc,sel,p))} aria-label="이 사진을 선택한 장면에 넣기"><span className={s.swatch} style={{backgroundImage:`url(${p})`}}/>{used.has(p)&&<span className={s.badge}>사용중</span>}</button>)}</div>}
     <label className={s.field}>움직임<select value={scene.motion} onChange={e=>patch({motion:e.target.value as VideoScene['motion']})}>{MOTIONS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+    <details className={s.field} open={!!scene.chart}><summary>막대 차트 {scene.chart?`(${scene.chart.items.length}개)`:'(없음)'}</summary>
+     {(()=>{const d=chartDraft?.scene===scene.id?chartDraft:{scene:scene.id,text:chartToText(scene.chart),unit:scene.chart?.unit??''};
+      const apply=(n:{text:string;unit:string})=>{setChartDraft({scene:scene.id,...n});try{const c=chartFromText(n.text,n.unit);if(c&&(c.items.length<2||c.items.length>6))throw new Error('차트는 막대 2~6개입니다.');const next={...scene};if(c)next.chart=c;else delete next.chart;setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===sel?next:x)});setChartError('');}catch(e){setChartError((e as Error).message);}};
+      return <><textarea aria-label="차트 항목" rows={4} placeholder={'라떼: 1200\n아메리카노: 860'} value={d.text} onChange={e=>apply({text:e.target.value,unit:d.unit})}/>
+       <label>단위<input aria-label="차트 단위" maxLength={6} value={d.unit} placeholder="잔, 원, %" onChange={e=>apply({text:d.text,unit:e.target.value})}/></label>
+       <span className={s.muted}>한 줄에 &quot;이름: 숫자&quot;로 2~6줄. 비우면 차트를 뺍니다.</span>{chartError&&<span role="alert" className={s.error}>{chartError}</span>}</>;})()}
+    </details>
    </section>
   </div>
 
@@ -136,7 +144,8 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
   <section className={s.panel} aria-label="영상 설정"><h2>자막 모양, 전환, 배경음악</h2>
    <div className={s.grid}>
     <label className={s.field}>자막 모양<select value={doc.captionStyle} onChange={e=>setDoc({...doc,captionStyle:e.target.value as VideoDoc['captionStyle']})}>{PRESETS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-    <label className={s.field}>장면 전환<select value={doc.transition} onChange={e=>setDoc({...doc,transition:e.target.value as VideoDoc['transition']})}><option value="fade">부드럽게</option><option value="cut">바로 넘김</option></select></label>
+    <label className={s.field}>장면 전환<select value={doc.transition} onChange={e=>setDoc({...doc,transition:e.target.value as VideoDoc['transition']})}><option value="fade">부드럽게</option><option value="crossfade">겹쳐서 바뀜</option><option value="cut">바로 넘김</option></select></label>
+    <label className={s.row}><input type="checkbox" checked={!!doc.progress} onChange={e=>{const next={...doc};if(e.target.checked)next.progress=true;else delete next.progress;setDoc(next);}}/>아래쪽 진행 막대 (글자 색)</label>
     <label className={s.field}>배경음악<select value={doc.bgm?.file??''} onChange={e=>{const a=audio.find(x=>`${x.id}.${x.ext}`===e.target.value);if(!a){const next={...doc};delete next.bgm;setDoc(next);return;}
      setDoc({...doc,bgm:{file:`${a.id}.${a.ext}`,title:a.name,author:'',source:a.source||'직접 올림',license:a.license,start:doc.bgm?.start??0,volume:doc.bgm?.volume??.25,fadeIn:doc.bgm?.fadeIn??0,fadeOut:doc.bgm?.fadeOut??2,duck:doc.bgm?.duck??true}});}}>
      <option value="">없음</option>{audio.map(a=><option key={a.id} value={`${a.id}.${a.ext}`}>{a.name} ({a.duration}초)</option>)}</select></label>

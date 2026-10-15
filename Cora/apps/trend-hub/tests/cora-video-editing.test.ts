@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {countWord,replaceWord,textLimit,swapPhoto,usedPhotos,setTextStyle} from '../lib/cora/video/editing';
+import {countWord,replaceWord,textLimit,swapPhoto,usedPhotos,setTextStyle,chartToText,chartFromText} from '../lib/cora/video/editing';
 import {checkFacts} from '../lib/cora/video/fact-check';
 import {validateVideoDoc,type VideoDoc} from '../lib/cora/video/scene-doc';
 
@@ -62,4 +62,12 @@ test('a menu name followed by a particle still matches its price in the material
  const d=doc();d.scenes[1].captions=[];d.scenes[1].narration='라떼는 5,000원이에요.';
  const found=checkFacts(d,'라떼 4,500원.');
  assert(found.some(f=>f.scene===1&&f.value==='5,000원'&&f.expected==='4,500원'&&/라떼 가격/.test(f.message)));
+});
+
+test('chart rows are typed as "이름: 숫자" lines and round-trip (F055)',()=>{
+ const c=chartFromText('라떼: 1,200\n 아메리카노：860 \n\n',' 잔 ');
+ assert.deepEqual(c,{unit:'잔',items:[{label:'라떼',value:1200},{label:'아메리카노',value:860}]});
+ assert.equal(chartToText(c),'라떼: 1200\n아메리카노: 860');
+ assert.equal(chartFromText('  ',''),undefined);
+ assert.throws(()=>chartFromText('라떼 많이',''),/1번째 줄/);
 });

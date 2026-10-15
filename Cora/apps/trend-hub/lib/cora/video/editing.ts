@@ -1,4 +1,4 @@
-import type {VideoDoc} from './scene-doc';
+import type {VideoDoc,SceneChart} from './scene-doc';
 import type {FontId} from './text-outline';
 
 /** Pure edits on a video document. Every function returns a new document and leaves the input unchanged. */
@@ -42,4 +42,11 @@ export function setTextStyle(d:VideoDoc,style:{font?:FontId;color?:string},where
  if('all' in where){if(style.font)out.font=style.font;if(style.color)out.textColor=style.color;for(const s of out.scenes){delete s.font;delete s.textColor;}return out;}
  const s=out.scenes[where.scene];if(!s)throw new Error('글자 스타일을 바꿀 장면을 골라 주세요.');
  if(style.font)s.font=style.font;if(style.color)s.textColor=style.color;return out;
+}
+
+/** F055: chart rows as plain text, one "이름: 숫자" per line (commas in numbers are fine). */
+export const chartToText=(c:SceneChart|undefined)=>c?c.items.map(i=>`${i.label}: ${i.value}`).join('\n'):'';
+export function chartFromText(text:string,unit:string):SceneChart|undefined{
+ const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length)return undefined;
+ return {unit:unit.trim(),items:lines.map((l,k)=>{const m=/^(.+?)\s*[:：]\s*([\d,]+(?:\.\d+)?)\s*$/.exec(l);if(!m)throw new Error(`차트 ${k+1}번째 줄은 "이름: 숫자" 형식으로 적어 주세요.`);return {label:m[1].trim(),value:Number(m[2].replace(/,/g,''))};})};
 }

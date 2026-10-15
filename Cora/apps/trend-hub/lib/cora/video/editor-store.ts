@@ -32,6 +32,8 @@ export class VideoEditorStore {
   db.exec(`CREATE TABLE IF NOT EXISTS cora_video_docs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,client_id TEXT,title TEXT NOT NULL,template_id TEXT NOT NULL,version INTEGER NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL,handoff TEXT);
    CREATE TABLE IF NOT EXISTS cora_video_doc_versions(doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,version INTEGER NOT NULL,doc TEXT NOT NULL,note TEXT NOT NULL,created TEXT NOT NULL,PRIMARY KEY(doc_id,version));
    CREATE TABLE IF NOT EXISTS cora_video_doc_renders(id TEXT PRIMARY KEY,doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,user_id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,seconds REAL NOT NULL,dir TEXT NOT NULL,bytes INTEGER NOT NULL,created TEXT NOT NULL);`);
+  // Tables made before the production handoff link existed get the column added in place.
+  if(!(db.prepare('PRAGMA table_info(cora_video_docs)').all() as {name:string}[]).some(c=>c.name==='handoff'))db.exec('ALTER TABLE cora_video_docs ADD COLUMN handoff TEXT');
  }
  private meta(user:string,id:string){
   const r=this.db.prepare('SELECT id,client_id,title,template_id,version,created,updated,handoff FROM cora_video_docs WHERE id=? AND user_id=?').get(id,user) as {id:string;client_id:string|null;title:string;template_id:string;version:number;created:string;updated:string;handoff:string|null}|undefined;

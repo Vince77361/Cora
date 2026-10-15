@@ -78,3 +78,36 @@ test('a scene can use an uploaded video clip as its background, under the title 
   await assert.rejects(()=>renderSceneVideo(d,{dir:path.join(dir,'x'),tts:syntheticTts(),preview:true}),/영상/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('crossfade blends scenes without changing their length; the progress bar fills along the bottom (F055)',async()=>{
+ const dir=await work();try{
+  const d:VideoDoc={...base(),transition:'crossfade',progress:true,textColor:'#ff0000',brand:'샘플',
+   scenes:[{id:'a',headline:'',body:'',background:'#000000',captions:[],narration:'',motion:'none',seconds:2},{id:'b',headline:'',body:'',background:'#ffffff',captions:[],narration:'',motion:'none',seconds:2}]};
+  const r=await renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true});
+  const p=await probe(r.file);assert(Math.abs(p.duration-4)<.15,'duration '+p.duration);
+  const before=await frameMean(r.file,1.5,dir),mid=await frameMean(r.file,2.15,dir),after=await frameMean(r.file,3,dir);
+  assert(mid>before+40&&mid<after-40,`mid-transition ${mid} should sit between ${before} and ${after}`);
+  const px=async(at:number,x:number)=>{const out=path.join(dir,`p${at}.png`);await run(ffmpegBin(),['-y','-ss',String(at),'-i',r.file,'-frames:v','1',out],{failMessage:'frame'});
+   const {data,info}=await sharp(out).raw().toBuffer({resolveWithObject:true});const i=((info.height-2)*info.width+x)*info.channels;return [data[i],data[i+1],data[i+2]];};
+  const [r1,g1]=await px(3.5,20);assert(r1>200&&g1<80,'left of the bar is red near the end');
+  const [r2,g2,b2]=await px(.5,500);assert(!(r2>200&&g2<80&&b2<80),'right side is not filled at the start');
+  for(const motion of ['zoom','slide'] as const){
+   const sub=path.join(dir,motion),m={...d,progress:false,scenes:d.scenes.map(x=>({...x,motion}))};
+   await renderSceneVideo(m,{dir:sub,tts:syntheticTts(),preview:true});
+   const v=await probe(path.join(sub,'video-only.mp4'));assert(Math.abs(v.duration-4)<.1,`${motion}: picture lasts ${v.duration}s, not the full 4s`);
+  }
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('a scene bar chart is drawn with labels and values in the bundled font and checked for glyphs (F055)',async()=>{
+ const {sceneFramePng}=await import('../lib/cora/video/scene-frame');
+ const {validateVideoDoc}=await import('../lib/cora/video/scene-doc');
+ const d=base(),chart={unit:'잔',items:[{label:'라떼',value:120},{label:'아메리카노',value:80},{label:'바닐라',value:35}]};
+ const plain=await sceneFramePng(d.scenes[1],d,.5),withChart=await sceneFramePng({...d.scenes[1],chart},d,.5);
+ assert.notDeepEqual(plain,withChart);
+ const v=validateVideoDoc({...d,scenes:[d.scenes[0],{...d.scenes[1],chart}]});assert.deepEqual(v.scenes[1].chart,chart);
+ assert.throws(()=>validateVideoDoc({...d,scenes:[d.scenes[0],{...d.scenes[1],chart:{unit:'',items:[{label:'하나',value:1}]}}]}),/2~6/);
+ const dir=await work();try{
+  await assert.rejects(()=>renderSceneVideo({...d,scenes:[d.scenes[0],{...d.scenes[1],chart:{unit:'',items:[{label:'\u{1F600}',value:1},{label:'둘',value:2}]}}]},{dir,tts:syntheticTts(),preview:true}),/글꼴에 없는 글자/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

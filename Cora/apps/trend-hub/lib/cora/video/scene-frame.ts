@@ -15,11 +15,29 @@ const svgDoc=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/200
 export const shade=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-amount)).toString(16).padStart(2,'0')).join('');
 const escapeAttr=(s:string)=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
+export const chartValue=(v:number,unit:string)=>v.toLocaleString('ko-KR')+unit;
+const chartTexts=(scene:VideoScene)=>scene.chart?[...scene.chart.items.map(i=>i.label),...scene.chart.items.map(i=>chartValue(i.value,scene.chart!.unit))]:[];
+
+/** F055: horizontal bars, longest = 78% of the width; label above each bar and value at its end. */
+function chartSvg(chart:NonNullable<VideoScene['chart']>,a:{font:VideoDoc['font'];x:number;y:number;width:number;bottom:number;W:number;color:string}){
+ const n=chart.items.length,row=Math.max(24,Math.min(Math.round(a.W*.12),Math.floor((a.bottom-a.y)/n)));
+ const max=Math.max(...chart.items.map(i=>i.value),1),label=Math.round(row*.3),barH=Math.round(row*.36),out:string[]=[];
+ chart.items.forEach((it,k)=>{
+  const top=a.y+k*row,bw=Math.max(4,Math.round(a.width*.78*it.value/max));
+  out.push(textSvg(it.label,{font:a.font,weight:700,size:label,maxWidth:a.width,x:a.x,y:top,align:'left',color:a.color}));
+  out.push(`<rect x="${a.x}" y="${top+Math.round(label*1.35)}" width="${bw}" height="${barH}" rx="${Math.round(barH*.2)}" fill="${a.color}" fill-opacity="${k===0?1:.75}"/>`);
+  out.push(textSvg(chartValue(it.value,chart.unit),{font:a.font,weight:700,size:label,maxWidth:Math.round(a.width*.22),x:a.x+bw+Math.round(label*.4),y:top+Math.round(label*1.35)+Math.round((barH-label*1.2)/2),align:'left',color:a.color}));
+ });
+ return out.join('');
+}
+
 /** `overlay`: text and shade only on a transparent frame, laid over a scene video clip. */
 export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overlay=false){
  const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
+ // Text is sized from the shorter side so a 16:9 frame is not crowded by 1920px-wide letters.
+ const u=Math.min(W,H);
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
- assertGlyphs([scene.headline,scene.body,doc.brand],font);
+ assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
  const parts:string[]=[];
  if(overlay){
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
@@ -27,19 +45,21 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
   parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(scene.image)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
- const brandSize=Math.round(W*.03);
+ const brandSize=Math.round(u*.03);
  parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
  const onMedia=overlay||!!scene.image;
- let y=Math.round(onMedia?H*.1:H*.3);
+ let y=Math.round(onMedia||scene.chart?H*.1:H*.3);
  if(scene.headline.trim()){
-  const size=Math.round(W*(onMedia?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
+  const size=Math.round(u*(onMedia?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
   parts.push(textSvg(scene.headline,{...o,x:W/2,y,align:'center',color,highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined}));
   y+=layoutText(scene.headline,o).height+Math.round(size*.5);
  }
  if(scene.body.trim()){
-  const size=Math.round(W*.042);
-  parts.push(textSvg(scene.body,{font,weight:400,size,maxWidth:inner,lineHeight:1.45,x:W/2,y,align:'center',color:'#f2f2f2'}));
+  const size=Math.round(u*.042),o={font,weight:400 as const,size,maxWidth:inner,lineHeight:1.45};
+  parts.push(textSvg(scene.body,{...o,x:W/2,y,align:'center',color:'#f2f2f2'}));
+  y+=layoutText(scene.body,o).height+Math.round(size*.8);
  }
+ if(scene.chart)parts.push(chartSvg(scene.chart,{font,x:side,y,width:inner,bottom:Math.round(H*(doc.ratio==='16:9'?.76:.68)),W:u,color}));
  const png=await sharp(Buffer.from(svgDoc(W,H,parts.join(''))),{limitInputPixels:W*H*4}).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
 }

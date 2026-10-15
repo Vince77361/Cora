@@ -8,9 +8,11 @@ import {OPENAI_VOICES} from './voices';
  * sentence captions with their own start/end inside the scene, an optional narration and a motion.
  */
 export interface Caption {start:number;end:number;text:string}
-export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number}}
+export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number};chart?:SceneChart}
+/** F055: a simple bar chart drawn on the scene (2–6 bars), labels in the bundled font. */
+export interface SceneChart {unit:string;items:{label:string;value:number}[]}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
-export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice}
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean}
 /** F041: narration voice (an OpenAI voice name) and speed; the free synthetic voice ignores both. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
@@ -37,7 +39,7 @@ export function validateVideoDoc(value:unknown):VideoDoc{
  if(v.font!=='pretendard'&&v.font!=='noto-sans-kr')throw new Error('번들 글꼴(pretendard, noto-sans-kr)만 쓸 수 있습니다.');
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
  if(!['basic','yellow','brand-box','top-small'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
- if(v.transition!=='cut'&&v.transition!=='fade')throw new Error('장면 전환을 확인해 주세요.');
+ if(v.transition!=='cut'&&v.transition!=='fade'&&v.transition!=='crossfade')throw new Error('장면 전환을 확인해 주세요.');
  if(!Array.isArray(v.scenes)||v.scenes.length<2||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 2~${MAX_VIDEO_SCENES}개입니다.`);
  const ids=new Set<string>();
  const scenes=v.scenes.map((raw,i)=>{
@@ -60,12 +62,18 @@ export function validateVideoDoc(value:unknown):VideoDoc{
   if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
   if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
+  if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;
+   if(!c||!Array.isArray(c.items)||c.items.length<2||c.items.length>6)throw new Error(`${n}번 장면 차트는 막대 2~6개입니다.`);
+   scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;
+    if(!it||typeof it.value!=='number'||!(it.value>=0&&it.value<=1e9))throw new Error(`${n}번 장면 차트 값은 0 이상 숫자입니다.`);
+    return {label:str(it.label,14,`${n}번 장면 차트 항목 이름`,true),value:it.value};})};}
   return scene;
  });
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as CaptionPreset,transition:v.transition,scenes};
  if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
+ if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  return doc;
 }
 export function voice(value:unknown):VideoVoice{

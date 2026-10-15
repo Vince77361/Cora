@@ -54,3 +54,10 @@ test('render history keeps format, version and time so stale files can be spotte
  const [r]=s.renders('u1',id);
  assert.equal(r.version,1);assert.equal(r.kind,'final');assert.equal(r.stale,true,'file v1, document v2');
 });
+
+test('a docs table from before the handoff column is upgraded in place',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec('CREATE TABLE cora_video_docs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,client_id TEXT,title TEXT NOT NULL,template_id TEXT NOT NULL,version INTEGER NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL)');
+ const s=new VideoEditorStore(db),{id}=s.create('u1',null,'영상','narrated-scenes',narrated());
+ assert.equal(s.get('u1',id)!.meta.title,'영상');new VideoEditorStore(db);
+});
