@@ -142,7 +142,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else chains.push('[1:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
  } else chains.push('[1:a]anull[mix]');
  // loudnorm은 완전한 디지털 무음을 NaN으로 만들므로, 무음 합성 음성만 있을 때는 소리 크기를 맞추지 않는다.
- const loud=doc.bgm||(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
+ // 배경음악만 있을 때(카드·글자 모션)도 맞추지 않는다: 맞추면 음악 볼륨(0~1) 설정이 모두 같은 소리 크기로 뭉개진다.
+ const loud=(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
  chains.push(`[mix]${loud?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
  // SRT는 자막 트랙 입력으로도 쓰이므로 최종 합치기 전에 만든다.
  let offset=0,n=0;const srtRows:string[]=[];

@@ -5,7 +5,7 @@ import { auth, fail } from '@/lib/cora/video/http';
 import { withUserLock } from '@/lib/cora/video/lock';
 import { videoStore } from '@/lib/cora/video/db';
 import { parseMotion } from '@/lib/cora/video/motion';
-import { renderMotionVideo } from '@/features/video/services/motion-video';
+import { renderMotionVideo } from '@/features/video/server';
 import { enforceManifest, type MediaItem } from '@/lib/cora/video/manifest';
 import { validateBgm } from '@/lib/cora/video/template';
 import { audioPath } from '@/lib/cora/video/audio';

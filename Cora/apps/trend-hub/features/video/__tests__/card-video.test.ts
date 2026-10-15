@@ -106,3 +106,14 @@ test('자막 안에 빈 줄이 있어도 SRT 항목이 일찍 끝나지 않고 �
  const cues=(await readFile(out,'utf8')).trim().split(/\n\s*\n/);
  assert.equal(cues.length,2);assert.doesNotMatch(cues[0],/\n\s*\n/);
 });
+
+test('배경음악 볼륨 설정이 최종 소리 크기에 반영된다: 0.1은 0.8보다 10dB 이상 작다',async()=>{
+ const tone=path.join(tmp,'tone.wav');await run(ffmpegBin(),['-v','error','-y','-f','lavfi','-i','sine=frequency=440:duration=6',tone],{failMessage:'wav'});
+ const mean=async(id:string,volume:number)=>{
+  await renderCardVideo('u1',id,[png1,png2],2,undefined,{ratio:'1:1',bgm:{id:'t',file:tone,volume,fadeOut:0}});
+  const r=await run(ffmpegBin(),['-hide_banner','-i',mp4('u1',id),'-vn','-af','volumedetect','-f','null','-'],{failMessage:'volumedetect'});
+  const m=/mean_volume:\s*(-?[\d.]+) dB/.exec(`${r.stderr??''}${r.stdout??''}`);assert(m,'mean_volume 없음');return Number(m[1]);
+ };
+ const quiet=await mean('vol1',.1),loud=await mean('vol2',.8);
+ assert(loud-quiet>=10,`0.8=${loud}dB, 0.1=${quiet}dB`);
+});

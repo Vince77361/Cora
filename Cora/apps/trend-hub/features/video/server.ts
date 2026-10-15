@@ -5,3 +5,4 @@ export {renderSceneVideo} from './render/scene-video';
 export {renderCardVideo,type CardVideoResult} from './services/card-video';
 export {ttsFromEnv} from './render/tts';
 export {assertGlyphs,BUNDLED_FONTS} from './render/text-outline';
+export {renderMotionVideo,type MotionVideoResult} from './services/motion-video';
