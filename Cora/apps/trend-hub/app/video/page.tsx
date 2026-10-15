@@ -1,2 +1,2 @@
-import {VideoEditorApp} from '@/components/cora/video-editor/app';
+import {VideoEditorApp} from '@/features/video';
 export default function Page(){return <VideoEditorApp/>;}

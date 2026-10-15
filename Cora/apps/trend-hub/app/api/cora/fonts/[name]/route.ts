@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { json } from '@/lib/cora/http';
-import { BUNDLED_FONTS } from '@/lib/cora/video/text-outline';
+import { BUNDLED_FONTS } from '@/features/video/server';
 export const runtime = 'nodejs';
 /** D04: the two bundled Korean font files for browser preview and browser PNG export. Public, read-only, cacheable. */
 export async function GET(_req: Request, ctx: { params: Promise<{ name: string }> }) {

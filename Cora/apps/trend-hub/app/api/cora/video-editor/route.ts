@@ -4,9 +4,7 @@ import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
-import { editorAction, editorFile, editorState } from '@/lib/cora/video/editor-service';
-import { ttsFromEnv } from '@/lib/cora/video/tts';
-import { fontSamplePng } from '@/lib/cora/video/font-sample';
+import { editorAction, editorFile, editorState, fontSamplePng, ttsFromEnv } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 /** GET: templates, my documents and the open document; with render & file, the rendered file itself. */

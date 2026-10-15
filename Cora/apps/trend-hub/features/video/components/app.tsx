@@ -1,0 +1,45 @@
+// /video 페이지의 영상 편집기 화면 시작점.
+'use client';
+import {useCallback,useEffect,useState} from 'react';
+import s from './editor.module.css';
+import {TemplatePicker,type TemplateCard} from './template-picker';
+import {SceneEditor,type OpenDoc,type AudioItem} from './scene-editor';
+
+type DocMeta={id:string;title:string;templateId:string;version:number;updatedAt:string};
+type Inbox={clientId:string;clientName:string;requestId:string;requestVersion:number;title:string;count:number;slideCount:number};
+type State={templates:TemplateCard[];docs:DocMeta[];inbox:Inbox[];doc:OpenDoc|null;audio:AudioItem[]};
+export async function api<T>(url:string,data?:unknown):Promise<T>{
+ const r=await fetch(url,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const v=await r.json().catch(()=>({error:'서버 응답을 읽지 못했습니다.'}));if(!r.ok)throw Object.assign(new Error(v.error||'요청에 실패했습니다.'),{status:r.status});return v as T;
+}
+
+/** /video: 템플릿 → 옵션 → 만들기 → 장면 편집 → 렌더 → 내려받기 (작업 13). */
+export function VideoEditorApp(){
+ const [state,setState]=useState<State|null>(null),[view,setView]=useState<'list'|'new'|'edit'>('list'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
+ const load=useCallback(async(id?:string)=>{
+  try{const v=await api<State>('/api/cora/video-editor'+(id?`?id=${encodeURIComponent(id)}`:''));setState(v);setView(id?'edit':'list');setError('');}
+  catch(e){if((e as {status?:number}).status===401)setNeedsLogin(true);else setError((e as Error).message);}
+ },[]);
+ useEffect(()=>{const id=new URLSearchParams(window.location.search).get('id')??undefined;void load(id);},[load]);
+ const open=(id:string)=>{window.history.replaceState(null,'',`/video?id=${encodeURIComponent(id)}`);void load(id);};
+ async function run(f:()=>Promise<void>){setBusy(true);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+
+ if(needsLogin)return <main className={s.page}><div className={s.wrap}><section className={s.panel}><h1>영상 제작</h1><p>먼저 Cora에 로그인해 주세요.</p><a className={`${s.btn} ${s.primary}`} href="/studio">로그인하러 가기</a></section></div></main>;
+ return <main className={s.page}><div className={s.wrap}>
+  <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>템플릿을 고르고 장면을 고친 뒤 MP4로 받습니다. 한글은 앱에 넣은 글꼴로만 그립니다.</p></div>
+   <div className={s.row}><a className={s.btn} href="/workspace">작업 공간으로</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
+  {error&&<p role="alert" className={s.error}>{error}</p>}
+  {!state&&!error&&<p className={s.muted}>불러오는 중…</p>}
+  {state&&view==='list'&&state.inbox.length>0&&<section className={s.panel} aria-label="제작 인계함"><h2>제작 인계함에서 받기</h2>
+   <p className={s.muted}>Cora에서 고정한 짧은 영상 기획입니다. 받으면 기획대로 장면을 채운 초안이 만들어지고, 다 고친 뒤 결과로 제출합니다.</p>
+   <div className={s.tableWrap}><table className={s.list}><thead><tr><th>고객사</th><th>기획</th><th>영상·장면</th><th></th></tr></thead><tbody>{state.inbox.map(r=><tr key={r.requestId}><td>{r.clientName}</td><td>{r.title}</td><td>{r.count}개 · 장면 {r.slideCount}</td>
+    <td><button className={`${s.btn} ${s.primary}`} disabled={busy} onClick={()=>run(async()=>{const v=await api<{docs:{id:string}[]}>('/api/cora/video-editor',{action:'claim-request',clientId:r.clientId,requestId:r.requestId,requestVersion:r.requestVersion});open(v.docs[0].id);})}>받아서 영상 만들기</button></td></tr>)}</tbody></table></div>
+  </section>}
+  {state&&view==='list'&&<section className={s.panel}><h2>내 영상</h2>
+   {!state.docs.length?<p>아직 만든 영상이 없습니다. <button className={s.btn} onClick={()=>setView('new')}>새 영상 만들기</button></p>:
+   <div className={s.tableWrap}><table className={s.list}><thead><tr><th>제목</th><th>저장본</th><th>수정</th><th></th></tr></thead><tbody>{state.docs.map(d=><tr key={d.id}><td>{d.title}</td><td>v{d.version}</td><td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td><td><button className={s.btn} onClick={()=>open(d.id)}>열기</button></td></tr>)}</tbody></table></div>}
+  </section>}
+  {state&&view==='new'&&<TemplatePicker templates={state.templates} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input});open(v.doc.meta.id);})}/>}
+  {state&&view==='edit'&&state.doc&&<SceneEditor key={state.doc.meta.id+':'+state.doc.meta.version} open={state.doc} audio={state.audio} onChanged={()=>load(state.doc!.meta.id)} onError={setError}/>}
+ </div></main>;
+}

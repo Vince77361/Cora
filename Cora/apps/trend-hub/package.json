@@ -9,7 +9,7 @@
     "start": "next start",
     "start:local": "next start -p 3100",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/*.test.ts features/*/__tests__/*.test.ts",
     "dev:cora": "node scripts/run-local.mjs",
     "test:cora:browser": "node scripts/cora-proof.mjs",
     "cora:database": "tsx scripts/cora-database.ts",

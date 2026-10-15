@@ -38,7 +38,3 @@ export function settingsFromRender(data: Record<string, unknown>): TemplateSetti
   if (!s || !Array.isArray(scenes) || !scenes.length) throw new Error('이 영상에는 저장된 렌더 설정이 없어 템플릿을 만들 수 없습니다. 영상을 한 번 다시 만들어 주세요.');
   return validateTemplateSettings({ ...s, secondsPattern: scenes.map(x => x.seconds) });
 }
-
-/** D91 template schema lives in video-template.ts; re-exported here so template code has one entry point. */
-export * from './video-template';
-export { STARTER_TEMPLATES } from './starter-templates';

@@ -1,0 +1,6 @@
+// 영상 기능의 서버 전용 공개 입구(FFmpeg·sharp·DB를 쓴다). 화면 코드에서 부르지 않는다.
+export {editorState,editorAction,editorFile} from './services/editor-service';
+export {fontSamplePng} from './render/font-sample';
+export {renderSceneVideo} from './render/scene-video';
+export {ttsFromEnv} from './render/tts';
+export {assertGlyphs,BUNDLED_FONTS} from './render/text-outline';
