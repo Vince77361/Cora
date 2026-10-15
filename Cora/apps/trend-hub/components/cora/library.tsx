@@ -1,7 +1,9 @@
 'use client';
 import type {TemplateChoice} from '@/lib/cora/template-layout-request';
 import{useState,useEffect,useCallback}from'react';import s from'./workbench.module.css';
-type Design={ratio:'4:5'|'1:1'|'9:16';template:'editorial'|'minimal'|'bold';font:'sans'|'serif';textScale:number};
+import {CARD_FONTS} from '@/lib/cora/model';
+import {templateMatches} from '@/lib/cora/template-search';
+type Design={ratio:import('@/lib/cora/model').CardRatio;template:'editorial'|'minimal'|'bold';font:import('@/lib/cora/model').CardFont;textScale:number};
 type Tpl={id:string;name:string;source:'project'|'builtin';design:Design;styles:unknown[];slideCount:number;favorite:boolean;version:number};
 type Logo={id:string;name:string;brand:string;data:string;isDefault:boolean};
 type Cta={id:string;text:string;brand:string;uses:number};
@@ -13,6 +15,7 @@ async function request(data?:Record<string,unknown>,query=''):Promise<View>{cons
 /** Asset library: personal card templates (favorite, copy built-ins, edit), brand logos (max 5), reusable CTA phrases. */
 export function LibraryDesk({onApply,clientId='',blocked=false}:{clientId?:string;blocked?:boolean;onApply?:(choice:TemplateChoice)=>void}){
  const api=(data?:Record<string,unknown>)=>request(data?{...data,clientId}:undefined,'?'+new URLSearchParams({clientId}));
+ const[query,setQuery]=useState('');
  const[data,setData]=useState<View|null>(null),[projects,setProjects]=useState<Proj[]>([]),[projectId,setProjectId]=useState(''),[name,setName]=useState(''),[editing,setEditing]=useState<{id:string;version:number;name:string;design:Design}|null>(null),[logoName,setLogoName]=useState(''),[logoBrand,setLogoBrand]=useState(''),[logoData,setLogoData]=useState(''),[cta,setCta]=useState(''),[ctaBrand,setCtaBrand]=useState(''),[filter,setFilter]=useState(''),[localBusy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const busy=localBusy||blocked;
  const refresh=useCallback(async()=>setData(await api()),[clientId]);
@@ -27,7 +30,9 @@ export function LibraryDesk({onApply,clientId='',blocked=false}:{clientId?:strin
    <label>템플릿 이름<input aria-label="템플릿 이름" maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label>
    <button className={s.primary} disabled={busy||!projectId||!name.trim()} onClick={()=>void run(async()=>{const v=await api({action:'save-template',projectId,name});setName('');return v;},'템플릿으로 저장했습니다.')}>작업을 템플릿으로 저장</button>
    <h3>기본 디자인 복사</h3><div className={s.actions}>{data?.builtins.map(b=><button key={b.id} disabled={busy} onClick={()=>void run(()=>api({action:'save-template',builtin:b.id}),`${b.name} 디자인을 내 템플릿으로 복사했습니다.`)}>{b.name} 복사</button>)}</div>
-   {data?.templates.map(t=><article className={s.row} key={t.id}><small>{t.favorite?'★ 즐겨찾기 · ':''}{t.source==='builtin'?'기본 디자인 복사':'작업에서 저장'} · {tplLabel[t.design.template]} · {t.design.ratio} · {t.design.font==='serif'?'명조':'고딕'} · v{t.version}</small><h3>{t.name}</h3>
+   {!!data?.templates.length&&<label>템플릿 찾기<input aria-label="템플릿 찾기" value={query} maxLength={60} onChange={e=>setQuery(e.target.value)} placeholder="이름, 비율(4:5), 디자인 이름으로 찾기"/></label>}
+   {data&&query.trim()&&!data.templates.some(t=>templateMatches(t,query))&&<p>찾는 템플릿이 없습니다. 다른 낱말로 찾거나 기본 디자인을 복사해 주세요.</p>}
+   {data?.templates.filter(t=>templateMatches(t,query)).map(t=><article className={s.row} key={t.id}><small>{t.favorite?'★ 즐겨찾기 · ':''}{t.source==='builtin'?'기본 디자인 복사':'작업에서 저장'} · {tplLabel[t.design.template]} · {t.design.ratio} · {CARD_FONTS.find(f=>f.id===t.design.font)?.label??'기본 고딕'} · v{t.version}</small><h3>{t.name}</h3>
     {editing?.id===t.id?<div><label>이름<input aria-label="템플릿 이름 수정" maxLength={60} value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></label><label>디자인<select aria-label="디자인 수정" value={editing.design.template} onChange={e=>setEditing({...editing,design:{...editing.design,template:e.target.value as Design['template']}})}><option value="editorial">에디토리얼</option><option value="minimal">미니멀</option><option value="bold">볼드</option></select></label><label>글꼴<select aria-label="글꼴 수정" value={editing.design.font} onChange={e=>setEditing({...editing,design:{...editing.design,font:e.target.value as Design['font']}})}><option value="sans">고딕</option><option value="serif">명조</option></select></label>
      <div className={s.actions}><button className={s.primary} disabled={busy||!editing.name.trim()} onClick={()=>void run(async()=>{const v=await api({action:'update-template',id:t.id,version:editing.version,name:editing.name,design:editing.design});setEditing(null);return v;},'템플릿을 수정했습니다.')}>수정 저장</button><button onClick={()=>setEditing(null)}>취소</button></div></div>
      :<div className={s.actions}><button disabled={busy} onClick={()=>void run(()=>api({action:'favorite',id:t.id,favorite:!t.favorite}),t.favorite?'즐겨찾기를 해제했습니다.':'즐겨찾기에 추가했습니다.')}>{t.favorite?'즐겨찾기 해제':'즐겨찾기'}</button>{onApply&&<><button className={s.primary} style={{minHeight:44}} disabled={busy} onClick={()=>onApply({id:t.id,version:t.version,mode:'strict'})}>고정 모드로 적용</button><button style={{minHeight:44}} disabled={busy} onClick={()=>onApply({id:t.id,version:t.version,mode:'flexible'})}>유연 모드로 적용</button></>}<button disabled={busy} onClick={()=>setEditing({id:t.id,version:t.version,name:t.name,design:t.design})}>수정</button><button className={s.danger} disabled={busy} onClick={()=>{if(window.confirm(`템플릿 "${t.name}"을 삭제할까요?`))void run(()=>api({action:'delete-template',id:t.id}),'템플릿을 삭제했습니다.');}}>삭제</button></div>}</article>)}{!data?.templates.length&&<p>보관한 템플릿이 없습니다.</p>}</section>

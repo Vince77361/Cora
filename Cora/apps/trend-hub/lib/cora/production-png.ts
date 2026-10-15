@@ -4,6 +4,9 @@ import type {productionPngSource} from './production-export';
 import {zip} from './export';
 import {withUserLock} from './video/lock';
 import {assertRenderImages} from './render-image-integrity';
+import {useBundledFontconfig} from './bundled-fontconfig';
+// Bundled Korean fonts for server PNGs (D04): set before sharp rasterizes any text.
+useBundledFontconfig();
 type Source=ReturnType<typeof productionPngSource>;
 const enc=new TextEncoder(),sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 /** Server rasterization is distinct from the existing browser PNG download and can use different fonts. */

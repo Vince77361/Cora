@@ -1,5 +1,6 @@
 import {defaultDesign,validateStyle} from './model';
 import type {Design,Draft,SlideStyle} from './model';
+import {CARD_RATIOS,CARD_FONTS} from './model';
 
 /** A captured template's stored design and card settings. Custom layers and text are outside these rules. */
 export interface TemplateLayout {
@@ -11,7 +12,7 @@ const error=()=>new Error('템플릿 레이아웃 기준을 확인해 주세요.
 function designOf(value:unknown):Design{
  if(!value||typeof value!=='object'||Array.isArray(value))throw error();
  const v=value as Design;
- if(!['4:5','1:1','9:16'].includes(v.ratio)||!['editorial','minimal','bold'].includes(v.template)||!['sans','serif'].includes(v.font)||![.85,1,1.15].includes(v.textScale))throw error();
+ if(!Object.hasOwn(CARD_RATIOS,v.ratio)||!['editorial','minimal','bold'].includes(v.template)||!CARD_FONTS.some(f=>f.id===v.font)||![.85,1,1.15].includes(v.textScale))throw error();
  return {ratio:v.ratio,template:v.template,font:v.font,textScale:v.textScale};
 }
 function layoutStyle(value:unknown):SlideStyle{const {emphasis:ignored,...style}=validateStyle(value);void ignored;return style;}

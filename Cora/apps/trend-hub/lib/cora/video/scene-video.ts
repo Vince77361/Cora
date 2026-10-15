@@ -1,0 +1,147 @@
+import {mkdir,writeFile,access} from 'node:fs/promises';
+import path from 'node:path';
+import {run,ffmpegBin,probe} from './ffmpeg';
+import {validateVideoDoc,splitSentences,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from './scene-doc';
+import {chartValue,sceneFramePng,captionPng,frameSize} from './scene-frame';
+import {assertGlyphs,inkCount} from './text-outline';
+import type {TtsProvider} from './tts';
+import {gradeFilter} from './grade';
+import {sfxFile} from './sfx-file';
+import {CRF,type ExportSettings} from './export-settings';
+
+/**
+ * D98 narrated-scene renderer on top of FFmpeg. Each scene becomes a clip (still + motion + caption overlays),
+ * clips are joined, voice sentences are placed at their caption times, music is mixed under the voice, and
+ * loudness is normalised. All text is checked against the bundled font before any voice or FFmpeg work.
+ */
+export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SENTENCE_GAP=.25,SCENE_TAIL=.35,SLIDE_SECONDS=.5;
+const r2=(n:number)=>Math.round(n*100)/100;
+const even=(n:number)=>Math.round(n/2)*2;
+
+export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number}={}){
+ const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[];let t=0;
+ for(const [i,s] of sentences.entries()){
+  const r=await tts.synthesize(s,path.join(dir,`${prefix}-${i}.wav`),o);
+  captions.push({start:r2(t),end:r2(t+r.seconds),text:s});audio.push({file:r.file,start:t});t+=r.seconds+SENTENCE_GAP;
+ }
+ const seconds=r2(Math.max(1,t-SENTENCE_GAP+SCENE_TAIL));
+ if(seconds>SCENE_MAX_SECONDS)throw new Error(`낭독이 ${seconds}초라 장면 최대 ${SCENE_MAX_SECONDS}초를 넘습니다. 문장을 나누어 다른 장면으로 옮겨 주세요.`);
+ return {seconds,captions,audio};
+}
+
+export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musicDir?:string;voice?:string;speed?:number;timeoutMs?:number;
+ /** Final-render size, frame rate and quality (the preview always uses 540px, 30fps). */
+ export?:Pick<ExportSettings,'scale'|'fps'|'quality'>;
+ /** Resolves a scene video's source id to a readable file of this user (F003). */
+ videoFile?:(source:string)=>Promise<string>}
+export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[]}
+
+const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
+
+export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<RenderResult>{
+ const doc=validateVideoDoc(input);
+ // Glyph check first: a missing character must stop before paid voice calls and before FFmpeg.
+ assertGlyphs([doc.brand],doc.font);
+ for(const s of doc.scenes)assertGlyphs([doc.brand,s.headline,s.body,s.narration,...s.captions.map(c=>c.text),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
+ await mkdir(o.dir,{recursive:true});
+ const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
+ const scale=o.preview?.5:(o.export?.scale??1),{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
+ const fps=o.preview?FPS:(o.export?.fps??FPS),crf=String(o.preview?30:CRF[o.export?.quality??'standard']);
+ let musicFile:string|null=null;
+ if(doc.bgm){musicFile=path.join(o.musicDir??o.dir,doc.bgm.file);try{await access(musicFile);}catch{throw new Error('배경음악 파일을 찾을 수 없습니다.');}}
+
+ const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[];
+ for(const [i,s] of doc.scenes.entries()){
+  if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
+  else{scenes.push(s);voiceParts.push([]);}
+ }
+
+ const videoFile=async(source:string)=>{if(!o.videoFile)throw new Error('장면 영상 파일을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return o.videoFile(source);};
+ const clips:string[]=[],sceneAudio:string[]=[];
+ for(const [i,s] of scenes.entries()){
+  const dur=s.seconds,still=path.join(o.dir,`still-${i}.png`);
+  // Crossfade: every scene but the last runs on for the overlap (its motion continues under the next scene),
+  // so scene starts and voice timing stay where they are. `span` is what the clip is rendered for.
+  const tail=doc.transition==='crossfade'&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
+  await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
+    // Each overlay is a picture shown between two times. A typewriter caption becomes up to 8 pictures that reveal
+  // more characters each step (over at most 60% of its time, ~15 characters a second), the last one held to the end.
+  const overlays:{file:string;start:number;end:number}[]=[];
+  for(const [k,c] of s.captions.entries()){
+   const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
+   for(let step=1;step<=steps;step++){
+    const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
+    await writeFile(f,await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
+    overlays.push({file:f,start:r2(c.start+reveal*(step-1)/steps),end:step<steps?r2(c.start+reveal*step/steps):c.end});
+   }
+  }
+  const args:string[]=[],chains:string[]=[];let next=1;
+  if(s.video){
+   // The clip fills the frame (cropped to fit); if it is shorter than the scene its last frame holds.
+   // Speed changes how much source is used: at 2x a 3 s scene takes 6 s of the clip.
+   const file=await videoFile(s.video.source),speed=s.video.speed??1,len=r2(Math.min(span*speed,s.video.end-s.video.start));
+   const fr=s.frame??{x:.5,y:.5,zoom:1},zw=even(W*fr.zoom),zh=even(H*fr.zoom),grade=gradeFilter(s.color);
+   args.push('-ss',String(s.video.start),'-t',String(len),'-i',file,'-loop','1','-t',String(span),'-i',still);next=2;
+   chains.push(`[0:v]${speed!==1?`setpts=PTS/${speed},`:''}scale=${zw}:${zh}:force_original_aspect_ratio=increase,crop=${W}:${H}:(iw-${W})*${fr.x}:(ih-${H})*${fr.y},setsar=1,fps=${fps}${grade?`,${grade}`:''},tpad=stop_mode=clone:stop_duration=${span}[clip]`,`[clip][1:v]overlay=0:0${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);
+  }
+  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${W*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
+  else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
+  else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
+  let last='m0';
+  overlays.forEach((c,k)=>{args.push('-loop','1','-t',String(span),'-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
+  const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';
+  chains.push(`[${last}]${edges}format=yuv420p[v]`);
+  const clip=path.join(o.dir,`clip-${i}.mp4`);
+  await ff([...args,'-filter_complex',chains.join(';'),'-map','[v]','-t',String(span),'-r',String(fps),'-c:v','libx264','-preset',o.preview?'ultrafast':'veryfast','-crf',crf,'-an',clip],`${i+1}번 장면 영상을 만들지 못했습니다.`);
+  clips.push(clip);
+  const aud=path.join(o.dir,`scene-audio-${i}.wav`);
+  // Silence as long as the scene, with voice sentences and sound effects placed at their times on top.
+  const parts=[...voiceParts[i].map(p=>({file:p.file,start:p.start,volume:1})),...await Promise.all((s.sfx??[]).filter(x=>x.at<dur).map(async x=>({file:await sfxFile(x.sound,o.dir,o.musicDir),start:x.at,volume:x.volume})))];
+  if(parts.length){
+   const ain=['-f','lavfi','-t',String(dur),'-i','anullsrc=r=48000:cl=stereo',...parts.flatMap(p=>['-i',p.file])];
+   const mix=parts.map((p,k)=>{const ms=Math.round(p.start*1000);return `[${k+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${p.volume},adelay=${ms}|${ms}[a${k}]`;});
+   mix.push(`[0:a]${parts.map((_,k)=>`[a${k}]`).join('')}amix=inputs=${parts.length+1}:normalize=0:duration=first[a]`);
+   await ff([...ain,'-filter_complex',mix.join(';'),'-map','[a]','-ar','48000','-ac','2',aud],`${i+1}번 장면 소리를 맞추지 못했습니다.`);
+  } else await ff(['-f','lavfi','-t',String(dur),'-i','anullsrc=r=48000:cl=stereo',aud],'무음 구간을 만들지 못했습니다.');
+  sceneAudio.push(aud);
+ }
+
+ const total=r2(scenes.reduce((n,s)=>n+s.seconds,0));
+ const vlist=path.join(o.dir,'clips.txt'),alist=path.join(o.dir,'audio.txt');
+ await writeFile(vlist,clips.map(c=>`file '${c}'`).join('\n'));await writeFile(alist,sceneAudio.map(a=>`file '${a}'`).join('\n'));
+ const video=path.join(o.dir,'video-only.mp4'),voice=path.join(o.dir,'voice.wav');
+ // The bar uses the text color: the brand color would vanish on brand-color cards.
+ const bar=doc.progress?even(H*.008):0;
+ if(doc.transition==='crossfade'||bar){
+  // F055: crossfades and the progress bar need one filter pass over all scenes instead of a stream copy.
+  const chains:string[]=[];let last='0:v',offset=0;
+  if(doc.transition==='crossfade')for(let i=1;i<clips.length;i++){offset+=scenes[i-1].seconds;chains.push(`[${last}][${i}:v]xfade=transition=fade:duration=${TRANSITION_SECONDS}:offset=${r2(offset)}[x${i}]`);last=`x${i}`;}
+  else{chains.push(`${clips.map((_,i)=>`[${i}:v]`).join('')}concat=n=${clips.length}:v=1:a=0[x]`);last='x';}
+  if(bar){chains.push(`color=c=${doc.textColor??'#ffffff'}:s=${W}x${bar}:r=${fps}:d=${total}[bar]`,`[${last}][bar]overlay=x='-w+w*t/${total}':y=${H-bar}:shortest=1[pv]`);last='pv';}
+  chains.push(`[${last}]format=yuv420p[vout]`);
+  await ff([...clips.flatMap(c=>['-i',c]),'-filter_complex',chains.join(';'),'-map','[vout]','-t',String(total),'-r',String(fps),'-c:v','libx264','-preset',o.preview?'ultrafast':'veryfast','-crf',crf,video],'장면을 이어 붙이지 못했습니다.');
+ } else await ff(['-f','concat','-safe','0','-i',vlist,'-c','copy',video],'장면을 이어 붙이지 못했습니다.');
+ await ff(['-f','concat','-safe','0','-i',alist,'-c','copy',voice],'음성을 이어 붙이지 못했습니다.');
+ const hasVoice=voiceParts.some(p=>p.length),out=path.join(o.dir,o.preview?'preview.mp4':'video.mp4');
+ const args=['-i',video,'-i',voice],chains:string[]=[];
+ if(doc.bgm&&musicFile){
+  const b=doc.bgm;args.push('-ss',String(b.start),'-stream_loop','-1','-i',musicFile);
+  chains.push(`[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${total},asetpts=PTS-STARTPTS,volume=${b.volume}${b.fadeIn>0?`,afade=t=in:st=0:d=${b.fadeIn}`:''}${b.fadeOut>0?`,afade=t=out:st=${r2(Math.max(0,total-b.fadeOut))}:d=${b.fadeOut}`:''}[bgm]`);
+  if(b.duck&&hasVoice)chains.push('[1:a]asplit=2[v1][v2]','[bgm][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]','[v2][duck]amix=inputs=2:normalize=0:duration=first[mix]');
+  else chains.push('[1:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
+ } else chains.push('[1:a]anull[mix]');
+ // loudnorm turns pure digital silence into NaN, so the silent synthetic voice alone is not normalised.
+ const loud=doc.bgm||(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
+ chains.push(`[mix]${loud?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
+ await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]','-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
+
+ let offset=0,n=0;const srtRows:string[]=[];
+ for(const s of scenes){for(const c of s.captions)srtRows.push(`${++n}\n${stamp(offset+c.start)} --> ${stamp(offset+c.end)}\n${c.text}\n`);offset+=s.seconds;}
+ const srt=path.join(o.dir,'captions.srt');await writeFile(srt,srtRows.join('\n'));
+ const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
+ await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',
+  bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,
+  sfx:scenes.flatMap(s=>(s.sfx??[]).map(x=>({scene:s.id,sound:x.sound,at:x.at}))),
+  scenes:scenes.map(s=>({id:s.id,seconds:s.seconds,motion:s.motion,captions:s.captions}))},null,2));
+ return {file:out,srt,manifest,seconds:total,scenes};
+}

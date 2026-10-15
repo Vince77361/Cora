@@ -7,7 +7,7 @@ import { deckFromCards } from '../producers/deck';
 export interface Brief { brand: string; audience: string; goal: string; material: string; sourceUrl: string; accent: string }
 export interface Idea { id: string; title: string; description: string; structure: string }
 /** Per-card text and photo settings. Every field is optional so older saved projects stay valid. */
-export interface SlideStyle { align?:'left'|'center'|'right'; emphasis?:string; letterSpacing?:number; lineHeight?:number; imageFit?:'cover'|'contain'; imagePosition?:'top'|'center'|'bottom'; imageBrightness?:number }
+export interface SlideStyle { align?:'left'|'center'|'right'; emphasis?:string; letterSpacing?:number; lineHeight?:number; imageFit?:'cover'|'contain'; imagePosition?:'top'|'center'|'bottom'; imageBrightness?:number; font?:CardFont }
 export const LINE_HEIGHTS=[1.3,1.45,1.55,1.75,2] as const;
 /**
  * Free-form elements drawn on top of a card (coordinates in the 1080px-wide canvas, top-left origin).
@@ -15,13 +15,29 @@ export const LINE_HEIGHTS=[1.3,1.45,1.55,1.75,2] as const;
  * the video batch (per-scene motion/clip settings) and are intentionally not part of this type.
  */
 export type LayerType='text'|'image'|'logo'|'shape';
-export interface Layer { id:string; type:LayerType; x:number; y:number; w:number; h:number; z:number; rotation?:number; opacity?:number; locked?:boolean; hidden?:boolean;
+export interface Layer { id:string; type:LayerType; x:number; y:number; w:number; h:number; z:number; rotation?:number; opacity?:number; locked?:boolean; hidden?:boolean; groupId?:string;
   text?:string; fontSize?:number; color?:string; weight?:400|500|600|700|800; align?:'left'|'center'|'right';
-  src?:string; fill?:string; radius?:number }
+  font?:CardFont; letterSpacing?:number; lineHeight?:number; emphasis?:string; emphasisColor?:string; italic?:boolean; underline?:boolean;
+  src?:string; fill?:string; radius?:number; shape?:'rect'|'ellipse'|'line' }
+/** D04/D143: card text uses the two bundled Korean fonts; 'sans'/'serif' keep older saved work valid. */
+export type CardFont='sans'|'serif'|'pretendard'|'noto-sans-kr';
+export const CARD_FONTS:{id:CardFont;label:string;family:string}[]=[
+ {id:'sans',label:'기본 고딕',family:'Arial, Apple SD Gothic Neo, Malgun Gothic, sans-serif'},
+ {id:'serif',label:'기본 명조',family:'Georgia, AppleMyungjo, Batang, serif'},
+ {id:'pretendard',label:'프리텐다드',family:'Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif'},
+ {id:'noto-sans-kr',label:'Noto Sans KR',family:'Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif'},
+];
+export const fontFamily=(id:CardFont|undefined)=>(CARD_FONTS.find(f=>f.id===id)??CARD_FONTS[0]).family;
+/** F017 card ratios on the 1080px-wide canvas. */
+export const CARD_RATIOS={'4:5':1350,'1:1':1080,'9:16':1920,'3:4':1440,'16:9':608} as const;
+export type CardRatio=keyof typeof CARD_RATIOS;
+export const cardHeight=(ratio:CardRatio|undefined)=>CARD_RATIOS[ratio??'4:5']??1350;
+/** D64/D119: character counts warn above these limits; saving is never blocked by them. */
+export const CARD_TEXT_LIMITS={headline:30,body:150,caption:2200} as const;
 export const MAX_LAYERS=12;
 export interface Slide { id: string; headline: string; body: string; image?: string; seconds?:number; subtitle?:string; keyword?:string; style?:SlideStyle; layers?:Layer[] }
 export type WorkStatus = 'draft' | 'review' | 'ready';
-export interface Design { ratio: '4:5'|'1:1'|'9:16'; template:'editorial'|'minimal'|'bold'; font:'sans'|'serif'; textScale:number }
+export interface Design { ratio: CardRatio; template:'editorial'|'minimal'|'bold'; font:CardFont; textScale:number; lang?:'ko'|'en' }
 export const defaultDesign:Design={ratio:'4:5',template:'editorial',font:'sans',textScale:1};
 export interface Draft { templateLayout?:TemplateLayout; adBriefReference?:AdDraftReference; backgroundAudio?:SavedAudio; brandRules?:BrandRules; clientId?:string; design?:Design; brief: Brief; idea: string; slides: Slide[]; caption: string; origin: 'source-outline' | 'llmgw'; postedUrl: string; workStatus?: WorkStatus; reviewNotes?: string }
 export interface Project extends Draft { id: string; version: number; createdAt: string; updatedAt: string }
@@ -34,7 +50,8 @@ export function ideasFor(b: Brief): Idea[] {
     { id: 'invite', title: `${b.brand}에서 시작하는 시간`, description: '브랜드가 제공하는 경험과 참여 방법을 순서대로.', structure: '초대 → 경험 소개 → 참여 안내' },
   ];
 }
-export function outline(b: Brief, idea: Idea): Draft {
+/** F020: `cards` sets the total card count (cover + content + ending); material paragraphs are merged, never dropped. */
+export function outline(b: Brief, idea: Idea, o: { cards?: number } = {}): Draft {
   const chunks = b.material.split(/\n+|(?<=[.!?。])\s+/u).map(x => x.trim()).filter(Boolean);
   // Preserve every input character: each excerpt becomes editable cards, not a fabricated summary.
   const parts = chunks.flatMap(chunk => {
@@ -42,6 +59,13 @@ export function outline(b: Brief, idea: Idea): Draft {
     for (let i = 0; i < chars.length; i += 200) out.push(chars.slice(i, i + 200).join(''));
     return out;
   });
+  if (o.cards !== undefined && (!Number.isInteger(o.cards) || o.cards < 3 || o.cards > 12)) throw new Error('카드 수는 2~12장 범위에서 표지와 마무리를 포함해 3장 이상으로 정해 주세요.');
+  if (o.cards !== undefined && parts.length > o.cards - 2) {
+    const n = o.cards - 2, merged: string[] = [];
+    for (let i = 0; i < n; i++) merged.push(parts.slice(Math.floor(i * parts.length / n), Math.floor((i + 1) * parts.length / n)).join(' '));
+    if (merged.some(m => Array.from(m).length > 500)) throw new Error('카드 수가 적어 한 장에 글이 너무 많습니다. 카드 수를 늘려 주세요.');
+    parts.splice(0, parts.length, ...merged);
+  }
   if (parts.length > 10) throw new Error('자료를 10개의 짧은 문단 이내로 정리해 주세요. 원문을 생략하지 않고 카드에 담습니다.');
   return { brief: { ...b }, idea: idea.title, origin: 'source-outline', postedUrl: '',
     slides: [
@@ -65,6 +89,7 @@ export function validateStyle(value:unknown):SlideStyle{
  const fit=oneOf('imageFit',['cover','contain'] as const);if(fit)out.imageFit=fit;
  const pos=oneOf('imagePosition',['top','center','bottom'] as const);if(pos)out.imagePosition=pos;
  const br=num('imageBrightness',n=>n>=0.5&&n<=1.5);if(br!==undefined)out.imageBrightness=Math.round(br*100)/100;
+ const font=oneOf('font',CARD_FONTS.map(f=>f.id));if(font)out.font=font;
  return out;
 }
 const LAYER_ERR='요소 설정을 확인해 주세요.';
@@ -87,13 +112,21 @@ export function validateLayers(value:unknown):Layer[]{
   const rot=opt('rotation',-360,360);if(rot!==undefined)l.rotation=rot;
   const op=opt('opacity',0,1);if(op!==undefined)l.opacity=op;
   const lk=flag('locked');if(lk!==undefined)l.locked=lk;const hd=flag('hidden');if(hd!==undefined)l.hidden=hd;
+  if(v.groupId!==undefined){if(typeof v.groupId!=='string'||!/^[A-Za-z0-9-]{1,40}$/.test(v.groupId))throw new Error(LAYER_ERR);l.groupId=v.groupId;}
   if(type==='text'){
    if(typeof v.text!=='string'||v.text.length>300)throw new Error('요소 문구는 300자 이내입니다.');l.text=v.text;
    l.fontSize=num('fontSize',8,400);l.color=hex('color');
    if(![400,500,600,700,800].includes(v.weight as number))throw new Error(LAYER_ERR);l.weight=v.weight as Layer['weight'];
    if(!['left','center','right'].includes(v.align as string))throw new Error(LAYER_ERR);l.align=v.align as Layer['align'];
+   if(v.font!==undefined){if(!CARD_FONTS.some(f=>f.id===v.font))throw new Error('글꼴은 번들 한글 글꼴만 고를 수 있습니다.');l.font=v.font as CardFont;}
+   const ls=opt('letterSpacing',-20,50);if(ls!==undefined)l.letterSpacing=ls;
+   const lh=opt('lineHeight',0.8,3);if(lh!==undefined)l.lineHeight=lh;
+   if(v.emphasis!==undefined){if(typeof v.emphasis!=='string'||v.emphasis.length>40)throw new Error('강조할 단어는 40자 이내입니다.');if(v.emphasis.trim())l.emphasis=v.emphasis.trim();}
+   if(v.emphasisColor!==undefined)l.emphasisColor=hex('emphasisColor');
+   const it=flag('italic');if(it!==undefined)l.italic=it;const ul=flag('underline');if(ul!==undefined)l.underline=ul;
   }else if(type==='shape'){
    l.fill=hex('fill');l.radius=num('radius',0,2000);
+   if(v.shape!==undefined){if(!['rect','ellipse','line'].includes(v.shape as string))throw new Error(LAYER_ERR);l.shape=v.shape as Layer['shape'];}
   }else{
    if(typeof v.src!=='string'||v.src.length>400000||!IMAGE_SRC.test(v.src))throw new Error('사진 크기 또는 형식을 확인해 주세요.');l.src=v.src;
   }
@@ -122,7 +155,8 @@ export function validateDraft(value: unknown): Draft {
     return slide;
   });
   if (v.workStatus !== undefined && !['draft','review','ready'].includes(v.workStatus)) throw new Error('작업 상태를 확인해 주세요.');
-  const design={...defaultDesign,...v.design};if(!['4:5','1:1','9:16'].includes(design.ratio)||!['editorial','minimal','bold'].includes(design.template)||!['sans','serif'].includes(design.font)||![.85,1,1.15].includes(design.textScale))throw new Error('디자인 설정을 확인해 주세요.');
+  const design={...defaultDesign,...v.design};if(!Object.hasOwn(CARD_RATIOS,design.ratio)||!['editorial','minimal','bold'].includes(design.template)||!CARD_FONTS.some(f=>f.id===design.font)||![.85,1,1.15].includes(design.textScale)||(design.lang!==undefined&&design.lang!=='ko'&&design.lang!=='en'))throw new Error('디자인 설정을 확인해 주세요.');
+  if(design.lang===undefined)delete design.lang;
   if(v.clientId!==undefined&&(typeof v.clientId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v.clientId)))throw new Error('고객사 ID를 확인해 주세요.');
   const brandRules=v.brandRules===undefined?undefined:validateBrandRules(v.brandRules);if(brandRules&&brandRules.clientId!==v.clientId)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');
   return { ...(v.templateLayout===undefined?{}:{templateLayout:checkedTemplateLayout(v.templateLayout,{design,slides,clientId:v.clientId})}), ...(v.adBriefReference===undefined?{}:{adBriefReference:validateAdDraftReference(v.adBriefReference,v.clientId,brandRules?.version)}), ...(v.backgroundAudio===undefined?{}:{backgroundAudio:validateSavedAudio(v.backgroundAudio)}), ...(brandRules?{brandRules}:{}), ...(v.clientId?{clientId:v.clientId}:{}), design, workStatus: v.workStatus ?? 'draft', reviewNotes: str(v.reviewNotes ?? '', 3000, '검토 메모'), brief, slides, idea: str(v.idea, 200, '소재'), caption: str(v.caption, 5000, '캡션'), origin: v.origin==='llmgw'?'llmgw':'source-outline', postedUrl: str(v.postedUrl ?? '', 1500, '게시 링크') };

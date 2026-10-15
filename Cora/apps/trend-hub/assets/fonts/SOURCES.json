@@ -1,0 +1,26 @@
+{
+  "Pretendard-Regular.otf": {
+    "source": "https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static/Pretendard-Regular.otf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "3ffbacde6ab8411f1d2db54bb9b1f0b3ee2a738932033722cf0388c06aed1c93",
+    "downloaded": "2026-10-16"
+  },
+  "Pretendard-Bold.otf": {
+    "source": "https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "2e91915fab54df71cc9598ebf608b2bdb54c6fe3c066ac61dff0bc44fca71cc7",
+    "downloaded": "2026-10-16"
+  },
+  "NotoSansKR-Regular.otf": {
+    "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/KR/NotoSansKR-Regular.otf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "69975a0ac8472717870aefeab0a4d52739308d90856b9955313b2ad5e0148d68",
+    "downloaded": "2026-10-16"
+  },
+  "NotoSansKR-Bold.otf": {
+    "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf",
+    "license": "SIL Open Font License 1.1",
+    "sha256": "5a6ceb287ed2fc6cfc6213144ebea68cbd94b20fc9eb873d8486493bf02d9bda",
+    "downloaded": "2026-10-16"
+  }
+}

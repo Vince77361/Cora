@@ -1,5 +1,6 @@
 import {defaultDesign,validateLayers,type Draft,type Layer} from '../model';
 import {rotatedBounds,type TextBounds} from './layer-text-measure';
+import {cardHeight} from '../model';
 
 const visible=(l:Layer)=>!l.hidden&&(l.opacity??1)>0&&(l.type!=='text'||!!l.text);
 const box=(l:Layer)=>rotatedBounds({x:l.x,y:l.y,width:l.w,height:l.h},l);
@@ -9,7 +10,7 @@ const overlaps=(a:TextBounds,b:TextBounds)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.
 export function inspectLogoLayout(draft:Pick<Draft,'design'|'slides'>){
  const ratio=draft.design?.ratio??defaultDesign.ratio;
  if(!['1:1','4:5','9:16'].includes(ratio)||!Array.isArray(draft.slides)||draft.slides.length<2||draft.slides.length>12)throw new Error('로고 배치를 확인할 저장 설정이 필요합니다.');
- const canvas={x:0,y:0,width:1080,height:ratio==='1:1'?1080:ratio==='9:16'?1920:1350},ids=new Set<string>();
+ const canvas={x:0,y:0,width:1080,height:cardHeight(ratio)},ids=new Set<string>();
  const cards=draft.slides.map((s,index)=>{
   if(!s||typeof s.id!=='string'||!s.id||ids.has(s.id))throw new Error('카드 번호를 확인해 주세요.');ids.add(s.id);
   const layers=validateLayers(s.layers??[]);
