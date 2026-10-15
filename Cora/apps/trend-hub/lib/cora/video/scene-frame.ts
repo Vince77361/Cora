@@ -80,7 +80,7 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
 }
 
 /** Transparent full-frame caption overlay for one sentence. Highlight words are colored per preset. */
-export async function captionPng(text:string,preset:CaptionPreset,doc:VideoDoc,highlight:string[],scale=1){
+export async function captionPng(text:string,preset:CaptionPreset,doc:VideoDoc,highlight:string[],scale=1,visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio);
  assertGlyphs([text],doc.font);
  const small=preset==='top-small',size=Math.round(W*(small?.036:.05)),maxWidth=Math.round(W*.84),pad=Math.round(size*.45);
@@ -92,7 +92,7 @@ export async function captionPng(text:string,preset:CaptionPreset,doc:VideoDoc,h
  const hiColor=preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
  const box=`<rect x="${Math.round(W/2-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
- const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined});
+ const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
  const png=await sharp(Buffer.from(svgDoc(W,H,box+body))).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
 }

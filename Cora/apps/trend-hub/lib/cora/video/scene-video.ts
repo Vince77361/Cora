@@ -3,7 +3,7 @@ import path from 'node:path';
 import {run,ffmpegBin,probe} from './ffmpeg';
 import {validateVideoDoc,splitSentences,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from './scene-doc';
 import {chartValue,sceneFramePng,captionPng,frameSize} from './scene-frame';
-import {assertGlyphs} from './text-outline';
+import {assertGlyphs,inkCount} from './text-outline';
 import type {TtsProvider} from './tts';
 import {gradeFilter} from './grade';
 import {sfxFile} from './sfx-file';
@@ -64,8 +64,17 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   // so scene starts and voice timing stay where they are. `span` is what the clip is rendered for.
   const tail=doc.transition==='crossfade'&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
   await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
-  const capFiles:string[]=[];
-  for(const [k,c] of s.captions.entries()){const f=path.join(o.dir,`cap-${i}-${k}.png`);await writeFile(f,await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale));capFiles.push(f);}
+    // Each overlay is a picture shown between two times. A typewriter caption becomes up to 8 pictures that reveal
+  // more characters each step (over at most 60% of its time, ~15 characters a second), the last one held to the end.
+  const overlays:{file:string;start:number;end:number}[]=[];
+  for(const [k,c] of s.captions.entries()){
+   const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
+   for(let step=1;step<=steps;step++){
+    const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
+    await writeFile(f,await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
+    overlays.push({file:f,start:r2(c.start+reveal*(step-1)/steps),end:step<steps?r2(c.start+reveal*step/steps):c.end});
+   }
+  }
   const args:string[]=[],chains:string[]=[];let next=1;
   if(s.video){
    // The clip fills the frame (cropped to fit); if it is shorter than the scene its last frame holds.
@@ -79,7 +88,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
   let last='m0';
-  capFiles.forEach((f,k)=>{args.push('-loop','1','-t',String(span),'-i',f);const c=s.captions[k];chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
+  overlays.forEach((c,k)=>{args.push('-loop','1','-t',String(span),'-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';
   chains.push(`[${last}]${edges}format=yuv420p[v]`);
   const clip=path.join(o.dir,`clip-${i}.mp4`);

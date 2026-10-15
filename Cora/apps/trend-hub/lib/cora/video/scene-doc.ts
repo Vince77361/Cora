@@ -17,7 +17,7 @@ export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
 /** F055: a simple bar chart drawn on the scene (2–6 bars), labels in the bundled font. */
 export interface SceneChart {unit:string;items:{label:string;value:number}[]}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
-export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean}
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter'}
 /** F041: narration voice (an OpenAI voice name) and speed; the free synthetic voice ignores both. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
@@ -84,6 +84,7 @@ export function validateVideoDoc(value:unknown):VideoDoc{
  if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
+ if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  return doc;
 }

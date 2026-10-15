@@ -21,6 +21,8 @@ export function bundledFont(id:FontId,weight:Weight=400){
  return font;
 }
 const drawable=(ch:string)=>!/^\s$/.test(ch);
+/** Characters that produce ink (spaces do not); the unit a typewriter caption reveals. */
+export const inkCount=(text:string)=>Array.from(text).filter(drawable).length;
 /** Characters (by code point) that the bundled font has no glyph for, in order of first appearance. */
 export function missingGlyphs(text:string,id:FontId):string[]{
  const fonts=[bundledFont(id,400),bundledFont(id,700)],out:string[]=[];
@@ -54,7 +56,9 @@ export function layoutText(text:string,o:LayoutOptions){
  return {lines,height:Math.round(o.size*lh*lines.length),lineHeight:lh};
 }
 
-export interface TextSvgOptions extends LayoutOptions {x:number;y:number;align:'left'|'center'|'right';color:string;highlight?:{words:string[];color:string}}
+export interface TextSvgOptions extends LayoutOptions {x:number;y:number;align:'left'|'center'|'right';color:string;highlight?:{words:string[];color:string};
+ /** Draw only the first n visible characters; the rest keep their place (typewriter captions). */
+ visible?:number}
 const HEX=/^#[0-9a-fA-F]{6}$/;
 /** SVG <path> elements for the text block whose top-left (or top-centre/right) is x,y. */
 export function textSvg(text:string,o:TextSvgOptions){
@@ -62,13 +66,13 @@ export function textSvg(text:string,o:TextSvgOptions){
  assertGlyphs([text],o.font);
  const font=bundledFont(o.font,o.weight),{lines,lineHeight}=layoutText(text,o);
  const ascent=font.ascender/font.unitsPerEm*o.size,words=(o.highlight?.words??[]).filter(Boolean);
- const parts:string[]=[];
+ const parts:string[]=[];let shown=0;
  lines.forEach((line,i)=>{
   let x=o.align==='center'?o.x-line.width/2:o.align==='right'?o.x-line.width:o.x;
   const baseline=o.y+ascent+i*o.size*lineHeight;
   for(const seg of segments(line.text,words)){
    for(const ch of Array.from(seg.text)){
-    const d=font.getPath(ch,x,baseline,o.size).toPathData(2);
+    const d=drawable(ch)&&(o.visible===undefined||shown++<o.visible)?font.getPath(ch,x,baseline,o.size).toPathData(2):'';
     if(d)parts.push(`<path d="${d}" fill="${seg.hit?o.highlight!.color:o.color}"/>`);
     x+=font.getAdvanceWidth(ch,o.size,{kerning:true})+(o.letterSpacing??0);
    }

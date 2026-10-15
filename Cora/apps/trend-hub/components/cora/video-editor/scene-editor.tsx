@@ -163,6 +163,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
   <section className={s.panel} aria-label="영상 설정"><h2>자막 모양, 전환, 배경음악</h2>
    <div className={s.grid}>
     <label className={s.field}>자막 모양<select value={doc.captionStyle} onChange={e=>setDoc({...doc,captionStyle:e.target.value as VideoDoc['captionStyle']})}>{PRESETS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+    <label className={s.field}>자막 나타나는 방식<select aria-label="자막 나타나는 방식" value={doc.captionAnim??'none'} onChange={e=>{const next={...doc};if(e.target.value==='typewriter')next.captionAnim='typewriter';else delete next.captionAnim;setDoc(next);}}><option value="none">한 번에</option><option value="typewriter">한 글자씩 (타자 치듯)</option></select></label>
     <label className={s.field}>장면 전환<select value={doc.transition} onChange={e=>setDoc({...doc,transition:e.target.value as VideoDoc['transition']})}><option value="fade">부드럽게</option><option value="crossfade">겹쳐서 바뀜</option><option value="cut">바로 넘김</option></select></label>
     <label className={s.row}><input type="checkbox" checked={!!doc.progress} onChange={e=>{const next={...doc};if(e.target.checked)next.progress=true;else delete next.progress;setDoc(next);}}/>아래쪽 진행 막대 (글자 색)</label>
     <label className={s.field}>배경음악<select value={doc.bgm?.file??''} onChange={e=>{const a=audio.find(x=>`${x.id}.${x.ext}`===e.target.value);if(!a){const next={...doc};delete next.bgm;setDoc(next);return;}

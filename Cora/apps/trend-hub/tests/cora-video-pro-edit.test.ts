@@ -97,3 +97,21 @@ test('render: sound effects are heard, export size/fps/quality apply, a GIF can 
   await assert.rejects(()=>gifFromMp4(r.file,gif,45),/30초/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('typewriter captions reveal characters over time and keep each character in place',async()=>{
+ const {textSvg,inkCount}=await import('../lib/cora/video/text-outline');
+ const o={font:'pretendard' as const,weight:700 as const,size:40,maxWidth:800,x:0,y:0,align:'left' as const,color:'#ffffff'};
+ const full=textSvg('평일 점심',o),part=textSvg('평일 점심',{...o,visible:2});
+ assert.equal(inkCount('평일 점심'),4);assert.equal((part.match(/<path/g)??[]).length,2);assert(full.startsWith(part.slice(0,-1).split('<path').slice(0,3).join('<path')),'the shown characters are drawn the same way');
+ assert.equal(validateVideoDoc({...base(),captionAnim:'typewriter'}).captionAnim,'typewriter');
+ assert.equal(validateVideoDoc({...base(),captionAnim:'none'}).captionAnim,undefined);
+ assert.throws(()=>validateVideoDoc({...base(),captionAnim:'bounce'}),/자막 등장/);
+ const dir=await work();try{
+  const d:VideoDoc={...base(),captionAnim:'typewriter',scenes:[{...base().scenes[0],narration:'',captions:[{start:0,end:3,text:'평일 점심은 짧죠 그래서 오분 픽업'}]},base().scenes[1]]};
+  const r=await renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true});
+  const ink=async(at:number)=>{const f=path.join(dir,`t${at}.png`);await run(ffmpegBin(),['-y','-ss',String(at),'-i',r.file,'-frames:v','1','-vf','crop=iw:ih*0.15:0:ih*0.66',f],{failMessage:'frame'});
+   const {data,info}=await sharp(f).raw().toBuffer({resolveWithObject:true});let n=0;for(let i=0;i<data.length;i+=info.channels)if(data[i]>220&&data[i+1]>220&&data[i+2]>220)n++;return n;};
+  const early=await ink(.15),mid=await ink(.8),late=await ink(2.5);
+  assert(early<mid&&mid<late,`white caption pixels grow: ${early} < ${mid} < ${late}`);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
