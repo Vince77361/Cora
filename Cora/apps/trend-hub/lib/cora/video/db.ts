@@ -24,7 +24,7 @@ export class VideoStore {
   private audio = (r: { id: string; name: string; ext: string; bytes: number; license: string; source: string; duration: number; created: string }): AudioRow => ({ id: r.id, name: r.name, ext: r.ext, bytes: r.bytes, license: r.license, source: r.source, duration: r.duration, createdAt: r.created });
   addAudio(userId: string, a: Omit<AudioRow, 'id' | 'createdAt'>, id = randomUUID()) { const created = new Date().toISOString(); this.db.prepare('INSERT INTO cora_video_audio VALUES (?,?,?,?,?,?,?,?,?)').run(id, userId, a.name, a.ext, a.bytes, a.license, a.source, a.duration, created); return this.getAudio(userId, id)!; }
   getAudio(userId: string, id: string) { const r = this.one<Parameters<typeof this.audio>[0]>('SELECT * FROM cora_video_audio WHERE id=? AND user_id=?', id, userId); return r ? this.audio(r) : null; }
-  listAudio(userId: string) { return this.all<Parameters<typeof this.audio>[0]>('SELECT * FROM cora_video_audio WHERE user_id=? ORDER BY created DESC', userId).map(this.audio); }
+  listAudio(userId: string) { return this.all<Parameters<typeof this.audio>[0]>('SELECT * FROM cora_video_audio WHERE user_id=? ORDER BY created DESC, rowid DESC', userId).map(this.audio); }
   deleteAudio(userId: string, id: string) { return this.db.prepare('DELETE FROM cora_video_audio WHERE id=? AND user_id=?').run(id, userId).changes === 1; }
   // templates (F045/F046/F052)
   private tpl = (r: { id: string; name: string; version: number; settings: string; from_item: string | null; created: string; updated: string }): TemplateRow => ({ id: r.id, name: r.name, version: r.version, settings: JSON.parse(r.settings), fromItem: r.from_item, createdAt: r.created, updatedAt: r.updated });

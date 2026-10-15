@@ -6,7 +6,7 @@ import {textLimit} from '@/lib/cora/video/editing';
 import {resizeImage} from './image';
 
 export type TemplateCard=VideoTemplate&{summary:{seconds:number;scenes:number;photos:number;texts:number;voice:boolean}};
-type Input={templateId:string;title:string;values:Record<string,string>;groups:Record<string,Record<string,string>[]>};
+type Input={templateId:string;title:string;values:Record<string,string>;groups:Record<string,Record<string,string>[]>;music:boolean};
 
 export function Counter({value,max}:{value:string;max?:number}){const l=textLimit(value,max);return <span className={`${s.count} ${l.over?s.over:''}`}>{l.max?`${l.count}/${l.max}자`:`${l.count}자`}{l.over?' · 길면 글자가 작아질 수 있어요':''}</span>;}
 
@@ -21,7 +21,7 @@ function FieldInput({f,value,onChange}:{f:TemplateField;value:string;onChange:(v
 
 /** Template cards with the D115 line, then the template's options (D45: one request line, details below). */
 export function TemplatePicker({templates,busy,onCreate}:{templates:TemplateCard[];busy:boolean;onCreate:(i:Input)=>void}){
- const [picked,setPicked]=useState<TemplateCard|null>(null),[title,setTitle]=useState(''),[values,setValues]=useState<Record<string,string>>({}),[groups,setGroups]=useState<Record<string,Record<string,string>[]>>({});
+ const [picked,setPicked]=useState<TemplateCard|null>(null),[title,setTitle]=useState(''),[values,setValues]=useState<Record<string,string>>({}),[groups,setGroups]=useState<Record<string,Record<string,string>[]>>({}),[music,setMusic]=useState(true);
  const choose=(t:TemplateCard)=>{setPicked(t);setTitle(t.name);setValues({});setGroups(Object.fromEntries(t.repeatGroups.map(g=>[g.key,Array.from({length:Math.max(g.min,Math.min(g.default,2))},()=>({}))])));};
  return <>
   <section className={s.panel}><h2>1. 템플릿 고르기</h2>
@@ -41,7 +41,8 @@ export function TemplatePicker({templates,busy,onCreate}:{templates:TemplateCard
      <div className={s.grid}>{g.fields.map(f=><FieldInput key={f.key} f={f} value={item[f.key]??''} onChange={v=>setGroups({...groups,[g.key]:items.map((x,k)=>k===i?{...x,[f.key]:v}:x)})}/>)}</div></div>)}
     <button className={s.btn} disabled={items.length>=g.max} onClick={()=>setGroups({...groups,[g.key]:[...items,{}]})}>{g.label} 더하기</button>
    </div>;})}
-   <div className={s.row}><button className={`${s.btn} ${s.primary}`} disabled={busy||!title.trim()} onClick={()=>onCreate({templateId:picked.id,title,values,groups})}>{busy?'만드는 중…':'이 내용으로 영상 초안 만들기'}</button><span className={s.muted}>초안은 저장본 v1이 되고, 편집 화면에서 고친 뒤 렌더합니다.</span></div>
+   <label className={s.row}><input type="checkbox" checked={music} onChange={e=>setMusic(e.target.checked)}/>내가 올린 최근 음악을 배경음악으로 넣기 (말할 때 자동으로 낮춤)</label>
+   <div className={s.row}><button className={`${s.btn} ${s.primary}`} disabled={busy||!title.trim()} onClick={()=>onCreate({templateId:picked.id,title,values,groups,music})}>{busy?'만드는 중…':'이 내용으로 영상 초안 만들기'}</button><span className={s.muted}>초안은 저장본 v1이 되고, 편집 화면에서 고친 뒤 렌더합니다.</span></div>
   </section>}
  </>;
 }

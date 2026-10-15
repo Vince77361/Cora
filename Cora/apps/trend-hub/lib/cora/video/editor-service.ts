@@ -68,7 +68,10 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    const clientId=b.clientId===undefined||b.clientId===null||b.clientId===''?null:str(b.clientId,'고객사');
    if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');});
    const values=(b.values&&typeof b.values==='object'?b.values:{}) as Record<string,string>,groups=(b.groups&&typeof b.groups==='object'?b.groups:{}) as Record<string,Record<string,string>[]>;
-   const {id}=m.create(user,clientId,str(b.title,'영상 제목'),t.id,docFromTemplate(t,values,groups));return view(id);
+   const doc=docFromTemplate(t,values,groups),music=b.music===false?undefined:videoStore().listAudio(user)[0];
+   // F043: a new video starts with the user's most recent music, quiet and ducked under the voice; music:false skips it.
+   if(music)doc.bgm={file:`${music.id}.${music.ext}`,title:music.name,author:'',source:music.source||'직접 올림',license:music.license,start:0,volume:.25,fadeIn:.5,fadeOut:2,duck:true};
+   const {id}=m.create(user,clientId,str(b.title,'영상 제목'),t.id,doc);return view(id);
   }
   case 'save':{const id=str(b.id,'영상 문서');m.save(user,id,int(b.expectedVersion,'불러온 버전'),validateVideoDoc(b.doc),typeof b.note==='string'?b.note:'편집');return view(id);}
   case 'restore':{const id=str(b.id,'영상 문서');m.restore(user,id,int(b.version,'되돌릴 버전'),int(b.expectedVersion,'불러온 버전'));return view(id);}

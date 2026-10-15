@@ -81,3 +81,16 @@ test('the editor page is a Cora page, not the legacy operator workspace',async()
  const {isCoraPublicPath}=await import('../lib/cora/legacy-access');
  assert.equal(isCoraPublicPath('/video'),true);
 });
+
+test('a new video starts with the latest uploaded music, ducked under the voice, unless music is turned off (F043)',async()=>{
+ const f=await setup();try{
+  const none=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{doc:{bgm?:unknown}}};assert.equal(none.doc.doc.bgm,undefined,'no music uploaded yet');
+  const {videoStore}=await import('../lib/cora/video/db');
+  videoStore().addAudio(f.u.id,{name:'Old Loop',ext:'wav',bytes:10,license:'CC0',source:'test',duration:20});
+  const latest=videoStore().addAudio(f.u.id,{name:'New Loop',ext:'mp3',bytes:10,license:'CC0',source:'test',duration:30});
+  const v=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{doc:{bgm?:{file:string;title:string;duck:boolean;volume:number}}}};
+  assert.equal(v.doc.doc.bgm?.file,`${latest.id}.mp3`);assert.equal(v.doc.doc.bgm?.title,'New Loop');assert.equal(v.doc.doc.bgm?.duck,true);assert(v.doc.doc.bgm!.volume<.5);
+  const off=await editorAction(f.s,f.u.id,create({music:false}),f.deps) as {doc:{doc:{bgm?:unknown}}};assert.equal(off.doc.doc.bgm,undefined);
+  assert.equal((await editorAction(f.s,f.other.id,create(),f.deps) as {doc:{doc:{bgm?:unknown}}}).doc.doc.bgm,undefined,'another user never gets my music');
+ }finally{await f.done();}
+});
