@@ -66,3 +66,15 @@ test('text the bundled font cannot draw stops the render before FFmpeg runs',asy
   await assert.rejects(()=>renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true}),/글꼴에 없는 글자/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('a scene can use an uploaded video clip as its background, under the title and captions (F003)',async()=>{
+ const dir=await work();try{
+  const clip=path.join(dir,'clip.mp4');
+  await run(ffmpegBin(),['-v','error','-y','-f','lavfi','-i','testsrc=size=640x360:rate=30:duration=3','-pix_fmt','yuv420p',clip],{failMessage:'testsrc'});
+  const d=base();d.scenes[0]={...d.scenes[0],motion:'none',video:{source:'11111111-2222-3333-4444-555555555555',start:.5,end:2.5}};
+  const r=await renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true,videoFile:async id=>{assert.equal(id,'11111111-2222-3333-4444-555555555555');return clip;}});
+  const p=await probe(r.file);assert.equal(p.width,540);assert(Math.abs(p.duration-4)<.25);
+  const a=await frameMean(r.file,.3,dir),b=await frameMean(r.file,1.2,dir);assert.notEqual(Math.round(a),Math.round(b),'the clip moves');
+  await assert.rejects(()=>renderSceneVideo(d,{dir:path.join(dir,'x'),tts:syntheticTts(),preview:true}),/영상/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

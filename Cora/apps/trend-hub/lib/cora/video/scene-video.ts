@@ -26,7 +26,9 @@ export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefi
  return {seconds,captions,audio};
 }
 
-export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musicDir?:string;voice?:string;speed?:number;timeoutMs?:number}
+export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musicDir?:string;voice?:string;speed?:number;timeoutMs?:number;
+ /** Resolves a scene video's source id to a readable file of this user (F003). */
+ videoFile?:(source:string)=>Promise<string>}
 export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[]}
 
 const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
@@ -48,18 +50,25 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else{scenes.push(s);voiceParts.push([]);}
  }
 
+ const videoFile=async(source:string)=>{if(!o.videoFile)throw new Error('장면 영상 파일을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return o.videoFile(source);};
  const clips:string[]=[],sceneAudio:string[]=[];
  for(const [i,s] of scenes.entries()){
   const dur=s.seconds,frames=Math.max(1,Math.round(dur*FPS)),still=path.join(o.dir,`still-${i}.png`);
-  await writeFile(still,await sceneFramePng(s,doc,scale));
+  await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
   const capFiles:string[]=[];
   for(const [k,c] of s.captions.entries()){const f=path.join(o.dir,`cap-${i}-${k}.png`);await writeFile(f,await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale));capFiles.push(f);}
-  const args:string[]=[],chains:string[]=[];
-  if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${W*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS},setsar=1[m0]`);}
+  const args:string[]=[],chains:string[]=[];let next=1;
+  if(s.video){
+   // The clip fills the frame (cropped to fit); if it is shorter than the scene its last frame holds.
+   const file=await videoFile(s.video.source),len=Math.min(dur,s.video.end-s.video.start);
+   args.push('-ss',String(s.video.start),'-t',String(len),'-i',file,'-loop','1','-t',String(dur),'-i',still);next=2;
+   chains.push(`[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=${FPS},tpad=stop_mode=clone:stop_duration=${dur}[clip]`,`[clip][1:v]overlay=0:0${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);
+  }
+  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${W*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS},setsar=1[m0]`);}
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(dur),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${FPS}:d=${dur}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(dur),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${FPS}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
   let last='m0';
-  capFiles.forEach((f,k)=>{args.push('-loop','1','-t',String(dur),'-i',f);const c=s.captions[k];chains.push(`[${last}][${k+1}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
+  capFiles.forEach((f,k)=>{args.push('-loop','1','-t',String(dur),'-i',f);const c=s.captions[k];chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';
   chains.push(`[${last}]${edges}format=yuv420p[v]`);
   const clip=path.join(o.dir,`clip-${i}.mp4`);

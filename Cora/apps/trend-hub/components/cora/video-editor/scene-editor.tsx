@@ -6,7 +6,7 @@ import {captionsFromText} from '@/lib/cora/video/scene-doc';
 import {countWord,replaceWord,swapPhoto,usedPhotos,setTextStyle} from '@/lib/cora/video/editing';
 import type {FontId} from '@/lib/cora/video/text-outline';
 import {Counter} from './template-picker';
-import {resizeImage} from './image';
+import {resizeImage,uploadVideo} from './image';
 import {api} from './app';
 
 export type AudioItem={id:string;name:string;ext:string;license:string;source:string;duration:number};
@@ -24,6 +24,7 @@ const newId=()=>'scene-'+Math.random().toString(36).slice(2,8);
 export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:AudioItem[];onChanged:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [doc,setDoc]=useState<VideoDoc>(open.doc),[sel,setSel]=useState(0),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
  const [from,setFrom]=useState(''),[to,setTo]=useState(''),[capSel,setCapSel]=useState(0),[scope,setScope]=useState<'one'|'all'>('all');
+ const [upload,setUpload]=useState('');
  const [material,setMaterial]=useState(''),[findings,setFindings]=useState<Finding[]|null>(null),[photos,setPhotos]=useState<string[]>([]),[title,setTitle]=useState(open.meta.title);
  const dirty=changes(open.doc,doc),scene=doc.scenes[sel]??doc.scenes[0],used=useMemo(()=>usedPhotos(doc),[doc]);
  const latest=open.renders[0];
@@ -66,7 +67,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
    <section className={s.panel} aria-label="장면 편집">
     <h2>장면 ({doc.scenes.length}개 · 약 {total(doc)}초)</h2>
     <div className={s.strip} role="list">{doc.scenes.map((x,i)=><button key={x.id} role="listitem" className={s.scene} aria-pressed={i===sel} onClick={()=>{setSel(i);setCapSel(0);}}>
-     <span className={s.swatch} style={x.image?{backgroundImage:`url(${x.image})`}:{background:x.background??doc.accent}}/><b>#{i+1}</b><span>{x.seconds}초</span></button>)}</div>
+     <span className={s.swatch} style={x.image?{backgroundImage:`url(${x.image})`}:{background:x.background??doc.accent}}/><b>#{i+1}{x.video?' · 영상':''}</b><span>{x.seconds}초</span></button>)}</div>
     <div className={s.row}>
      <button className={s.btn} disabled={sel===0} onClick={()=>moveScene(-1)}>앞으로</button><button className={s.btn} disabled={sel===doc.scenes.length-1} onClick={()=>moveScene(1)}>뒤로</button>
      <button className={s.btn} disabled={doc.scenes.length>=20} onClick={()=>{const copy={...structuredClone(scene),id:newId()};const scenes=[...doc.scenes];scenes.splice(sel+1,0,copy);setDoc({...doc,scenes});setSel(sel+1);}}>장면 복제</button>
@@ -100,6 +101,15 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
      {scene.image&&<button className={s.btn} onClick={()=>{const next={...scene};delete next.image;next.background=next.background??doc.accent;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}>사진 빼고 색 카드로</button>}
      {!scene.image&&<label className={s.field}>카드 색<input type="color" value={scene.background??doc.accent} onChange={e=>patch({background:e.target.value})}/></label>}
     </div>
+    <div className={s.row}>
+     <label className={s.field}>이 장면에 내 영상 넣기(200MB 이하)<input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={!!upload} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const v=await uploadVideo(f,p=>setUpload(`올리는 중 ${p}%`));patch({video:{source:v.id,start:0,end:Math.max(.5,Math.min(v.duration,60))}});setNotice('영상을 넣었습니다. 쓸 구간을 고르고 저장해 주세요.');}catch(x){onError((x as Error).message);}finally{setUpload('');}}}/></label>
+     {upload&&<span role="status" className={s.muted}>{upload}</span>}
+    </div>
+    {scene.video&&<div className={s.row}><span className={s.badge}>영상 사용 중</span>
+     <label className={s.field}>시작(초)<input type="number" min={0} step={.1} value={scene.video.start} onChange={e=>{const v=Number(e.target.value);if(v>=0&&v<scene.video!.end)patch({video:{...scene.video!,start:v}});}}/></label>
+     <label className={s.field}>끝(초)<input type="number" min={0} step={.1} value={scene.video.end} onChange={e=>{const v=Number(e.target.value);if(v>scene.video!.start&&v-scene.video!.start<=60)patch({video:{...scene.video!,end:v}});}}/></label>
+     <button className={s.btn} onClick={()=>{const next={...scene};delete next.video;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}>영상 빼기</button>
+     <span className={s.muted}>영상이 장면보다 짧으면 마지막 화면이 멈춰 이어집니다. 영상 장면은 움직임 효과 중 '서서히 나타남'만 적용됩니다.</span></div>}
     {photos.length>0&&<div className={s.strip}>{photos.map(p=><button key={p.slice(-24)} className={s.scene} onClick={()=>setDoc(swapPhoto(doc,sel,p))} aria-label="이 사진을 선택한 장면에 넣기"><span className={s.swatch} style={{backgroundImage:`url(${p})`}}/>{used.has(p)&&<span className={s.badge}>사용중</span>}</button>)}</div>}
     <label className={s.field}>움직임<select value={scene.motion} onChange={e=>patch({motion:e.target.value as VideoScene['motion']})}>{MOTIONS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
    </section>

@@ -10,3 +10,14 @@ export async function resizeImage(file:File,max=1080,quality=.8):Promise<string>
   ctx.drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',quality);
  }finally{URL.revokeObjectURL(url);}
 }
+
+/** Uploads a scene video in pieces to the user's own source store and returns its id and length (F003). */
+export async function uploadVideo(file:File,onProgress:(pct:number)=>void):Promise<{id:string;duration:number}>{
+ if(file.size>200*1024*1024)throw new Error('영상은 200MB 이하여야 합니다.');
+ const post=async(url:string,init:RequestInit)=>{const r=await fetch(url,{method:'POST',...init});const v=await r.json().catch(()=>({}));if(!r.ok)throw new Error(v.error||'영상을 올리지 못했습니다.');return v;};
+ const begin=await post('/api/cora/video-sources',{headers:{'Content-Type':'application/json'},body:JSON.stringify({name:file.name,size:file.size})});
+ const id=begin.source.id as string,chunk=Math.min(6*1024*1024,Number(begin.chunkBytes)||6*1024*1024);
+ for(let off=0;off<file.size;off+=chunk){onProgress(Math.round(off/file.size*100));await post(`/api/cora/video-sources/${id}/chunk?offset=${off}`,{headers:{'Content-Type':'application/octet-stream'},body:file.slice(off,off+chunk)});}
+ const done=await post(`/api/cora/video-sources/${id}/complete`,{headers:{'Content-Type':'application/json'},body:'{}'});
+ onProgress(100);return {id,duration:Number(done.source.duration)};
+}

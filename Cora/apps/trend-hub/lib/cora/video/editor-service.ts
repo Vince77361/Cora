@@ -10,6 +10,7 @@ import {checkFacts} from './fact-check';
 import {renderSceneVideo} from './scene-video';
 import {dataRoot,safeId,userVideoDir} from './paths';
 import {videoStore} from './db';
+import {sourcePath} from './clips';
 import {withUserLock} from './lock';
 import type {TtsProvider} from './tts';
 import {docsFromPacket,scenesResult} from './handoff';
@@ -88,7 +89,8 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(doc.bgm&&!videoStore().getAudio(user,doc.bgm.file.replace(/\.[a-z0-9]+$/,'')))throw new Error('배경음악을 찾을 수 없습니다. 음악을 다시 골라 주세요.');
    return withUserLock(user,async()=>{
     const dir=path.join(dataRoot(),safeId(user),'video','editor',safeId(id),`v${got.meta.version}-${kind}-${Date.now()}`);
-    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',musicDir:userVideoDir(user,'audio')});
+    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',musicDir:userVideoDir(user,'audio'),
+     videoFile:async source=>{const v=videoStore().getSource(user,source);if(!v||v.status!=='ready')throw new Error('장면 영상을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return sourcePath(user,v);}});
     const rid=m.addRender(user,id,{version:got.meta.version,kind,seconds:r.seconds,dir,bytes:(await stat(r.file)).size});
     const {dir:_dir,...render}=m.render(user,id,rid)!;
     return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};

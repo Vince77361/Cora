@@ -62,3 +62,9 @@ test('captions with characters missing from the bundled font are refused before 
 test('the brand-color caption box is a darker shade of the accent so it shows on a brand card',()=>{
  assert.equal(shade('#205b4a',0),'#205b4a');assert.equal(shade('#205b4a',1),'#000000');assert.equal(shade('#ffffff',.5),'#808080');
 });
+
+test('scene video references are checked: an id, a start and an end inside 60 seconds',()=>{
+ const ok=doc();ok.scenes[0].video={source:'11111111-2222-3333-4444-555555555555',start:0,end:3};assert.deepEqual(validateVideoDoc(ok),ok);
+ const bad=doc();bad.scenes[0].video={source:'../x',start:0,end:3};assert.throws(()=>validateVideoDoc(bad),/영상/);
+ const long=doc();long.scenes[0].video={source:'11111111-2222-3333-4444-555555555555',start:0,end:90};assert.throws(()=>validateVideoDoc(long),/영상/);
+});

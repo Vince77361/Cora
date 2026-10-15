@@ -12,7 +12,7 @@ const methods: Record<string, string[]> = {
  account:['GET','POST'], contact:['GET','POST'], integrations:['GET'],
  'ad-creative':['GET','POST'], 'ops-analytics':['GET'], 'ops-report':['GET'],
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
- 'video-editor':['GET','POST'], 'video-audio':['GET','POST'],
+ 'video-editor':['GET','POST'], 'video-audio':['GET','POST'], 'video-sources':['GET','POST'],
 };
 const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
@@ -30,6 +30,8 @@ export function releaseDenial(path: string, method: string, payload?: unknown, m
  const relative=path.replace(/^\/api\/cora\//,'');
  let allowed=Object.hasOwn(methods,relative)?methods[relative]:undefined;
  if(/^projects\/[A-Za-z0-9-]{1,80}$/.test(relative))allowed=['GET','PUT','DELETE'];
+ // Scene video upload for the video editor: chunks and completion of the user's own source file.
+ if(/^video-sources\/[A-Za-z0-9-]{8,64}\/(chunk|complete)$/.test(relative))allowed=['POST'];
  if(!path.startsWith('/api/cora/')||!allowed||!allowed.includes(method))return '이 기능은 첫 출시 범위에서 제공하지 않습니다.';
  if(method==='POST'&&actions[relative]){
    if(payload===undefined)return null; // middleware reads bounded JSON before the second decision

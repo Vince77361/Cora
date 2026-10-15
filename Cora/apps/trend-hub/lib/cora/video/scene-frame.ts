@@ -15,20 +15,24 @@ const svgDoc=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/200
 export const shade=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-amount)).toString(16).padStart(2,'0')).join('');
 const escapeAttr=(s:string)=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
-export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1){
+/** `overlay`: text and shade only on a transparent frame, laid over a scene video clip. */
+export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overlay=false){
  const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
  assertGlyphs([scene.headline,scene.body,doc.brand],font);
  const parts:string[]=[];
- if(scene.image){
+ if(overlay){
+  parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
+ } else if(scene.image){
   parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(scene.image)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(W*.03);
  parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
- let y=Math.round(scene.image?H*.1:H*.3);
+ const onMedia=overlay||!!scene.image;
+ let y=Math.round(onMedia?H*.1:H*.3);
  if(scene.headline.trim()){
-  const size=Math.round(W*(scene.image?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
+  const size=Math.round(W*(onMedia?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
   parts.push(textSvg(scene.headline,{...o,x:W/2,y,align:'center',color,highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined}));
   y+=layoutText(scene.headline,o).height+Math.round(size*.5);
  }
