@@ -1,0 +1,68 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import sharp from 'sharp';
+import {renderSceneVideo,timeNarration,MOTION_FADE_SECONDS} from '../lib/cora/video/scene-video';
+import {syntheticTts,silentWav} from '../lib/cora/video/tts';
+import {probe,run,ffmpegBin} from '../lib/cora/video/ffmpeg';
+import type {VideoDoc} from '../lib/cora/video/scene-doc';
+
+const base=():VideoDoc=>({ratio:'9:16',font:'pretendard',brand:'샘플카페 하루',accent:'#205b4a',captionStyle:'yellow',transition:'fade',
+ scenes:[{id:'a',headline:'평일 점심 5분 픽업',body:'DM으로 미리 주문하세요',captions:[{start:0,end:1.5,text:'평일 점심, 5분 픽업.'}],narration:'',motion:'fade',seconds:2},
+         {id:'b',headline:'라떼 4,500원',body:'',captions:[{start:.2,end:1.8,text:'라떼는 4,500원이에요.'}],narration:'',motion:'zoom',seconds:2,keywords:['4,500원']}]});
+async function work(){return mkdtemp(path.join(tmpdir(),'cora-scene-'));}
+async function frameMean(file:string,at:number,dir:string){const out=path.join(dir,`f${at}.png`);await run(ffmpegBin(),['-y','-ss',String(at),'-i',file,'-frames:v','1',out],{failMessage:'frame'});const s=await sharp(out).stats();return s.channels.slice(0,3).reduce((a,c)=>a+c.mean,0)/3;}
+
+test('narration sentences are voiced one by one and set the scene length and caption times (D98, D93)',async()=>{
+ const dir=await work();try{
+  const t=await timeNarration('평일 점심은 짧죠. 그래서 5분 픽업을 만들었어요.',syntheticTts(),dir,'s1');
+  assert.equal(t.captions.length,2);assert.equal(t.captions[0].start,0);
+  assert(t.captions[1].start>t.captions[0].end,'a short pause between sentences');
+  assert(t.seconds>=t.captions[1].end,'scene lasts at least until the last sentence ends');
+  assert.equal(t.audio.length,2);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('a preview render is 540px wide, as long as the scenes, has sound and a matching SRT (D144)',async()=>{
+ const dir=await work();try{
+  const r=await renderSceneVideo(base(),{dir,tts:syntheticTts(),preview:true});
+  const p=await probe(r.file);
+  assert.equal(p.width,540);assert.equal(p.height,960);assert(p.hasAudio);
+  assert(Math.abs(p.duration-4)<.25,'duration '+p.duration);
+  const srt=await readFile(r.srt,'utf8');
+  assert.match(srt,/00:00:00,000 --> 00:00:01,500\n평일 점심, 5분 픽업\./);
+  assert.match(srt,/00:00:02,200 --> 00:00:03,800\n라떼는 4,500원이에요\./,'second scene captions are offset by the first scene');
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('a fade scene starts dark and becomes visible within the fade time (D65)',async()=>{
+ const dir=await work();try{
+  const r=await renderSceneVideo(base(),{dir,tts:syntheticTts(),preview:true});
+  const start=await frameMean(r.file,0.02,dir),later=await frameMean(r.file,MOTION_FADE_SECONDS+0.3,dir);
+  assert(start<later*0.5,`first frame ${start} should be much darker than ${later}`);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('narrated scenes take their length from the voice and the manifest records the music source (D127)',async()=>{
+ const dir=await work();try{
+  const music=path.join(dir,'music.wav');await writeFile(music,silentWav(20));
+  const d=base();d.scenes[1]={...d.scenes[1],captions:[],narration:'샌드위치는 6,500원입니다. 오늘도 맛있게 드세요.',seconds:1};
+  d.bgm={file:'music.wav',title:'Synthetic Loop',author:'Cora Test',source:'test fixture',license:'test only',start:2,volume:.3,fadeIn:.5,fadeOut:1,duck:true};
+  const r=await renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true,musicDir:dir});
+  assert(r.scenes[1].seconds>2,'voice made the second scene longer than its stored 1 second');
+  assert.equal(r.scenes[1].captions.length,2);
+  const manifest=JSON.parse(await readFile(r.manifest,'utf8'));
+  assert.deepEqual(manifest.bgm,{title:'Synthetic Loop',author:'Cora Test',source:'test fixture',license:'test only'});
+  assert.equal(manifest.font,'pretendard');assert.equal(manifest.voice,'synthetic');
+  const p=await probe(r.file);assert(Math.abs(p.duration-r.seconds)<.25);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('text the bundled font cannot draw stops the render before FFmpeg runs',async()=>{
+ const dir=await work();try{
+  const d=base();d.scenes[0].captions=[{start:0,end:1,text:'이모지 \u{1F600}'}];
+  await assert.rejects(()=>renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true}),/글꼴에 없는 글자/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

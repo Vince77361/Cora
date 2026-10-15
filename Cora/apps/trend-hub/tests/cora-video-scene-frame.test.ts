@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import {validateVideoDoc,captionsFromText,splitSentences,type VideoDoc} from '../lib/cora/video/scene-doc';
-import {frameSize,sceneFramePng,captionPng,CAPTION_PRESETS} from '../lib/cora/video/scene-frame';
+import {frameSize,sceneFramePng,captionPng,CAPTION_PRESETS,shade} from '../lib/cora/video/scene-frame';
 
 const doc=(over:Partial<VideoDoc>={}):VideoDoc=>({ratio:'9:16',font:'pretendard',brand:'샘플카페 하루',accent:'#205b4a',captionStyle:'basic',transition:'fade',
  scenes:[{id:'a',headline:'평일 점심 5분 픽업',body:'DM으로 미리 주문하세요',captions:[{start:0,end:2,text:'평일 점심, 5분이면 받아 가요.'}],narration:'',motion:'zoom',seconds:3},
@@ -57,4 +57,8 @@ test('four caption presets render transparent overlays; only the text box is pai
 
 test('captions with characters missing from the bundled font are refused before any frame is made',async()=>{
  await assert.rejects(()=>captionPng('이모지 \u{1F600}','basic',doc(),[]),/글꼴에 없는 글자/);
+});
+
+test('the brand-color caption box is a darker shade of the accent so it shows on a brand card',()=>{
+ assert.equal(shade('#205b4a',0),'#205b4a');assert.equal(shade('#205b4a',1),'#000000');assert.equal(shade('#ffffff',.5),'#808080');
 });

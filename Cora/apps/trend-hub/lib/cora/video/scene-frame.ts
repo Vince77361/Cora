@@ -11,6 +11,8 @@ export const CAPTION_PRESETS:{id:CaptionPreset;label:string}[]=[
  {id:'basic',label:'기본 흰 글자 + 검은 상자'},{id:'yellow',label:'노란 강조'},{id:'brand-box',label:'브랜드색 상자'},{id:'top-small',label:'상단 작은 자막'},
 ];
 const svgDoc=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+/** Mixes a #RRGGBB color toward black; amount 0 keeps it, 1 is black. */
+export const shade=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-amount)).toString(16).padStart(2,'0')).join('');
 const escapeAttr=(s:string)=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
 export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1){
@@ -45,7 +47,8 @@ export async function captionPng(text:string,preset:CaptionPreset,doc:VideoDoc,h
  const o={font:doc.font,weight:700 as const,size,maxWidth,lineHeight:1.3};
  const lay=layoutText(text,o),boxW=Math.round(Math.max(...lay.lines.map(l=>l.width))+pad*2),boxH=lay.height+pad*2;
  const top=small?Math.round(H*.08):Math.round(H*(doc.ratio==='16:9'?.8:.74)-boxH/2);
- const fill=preset==='brand-box'?doc.accent:'#000000',opacity=preset==='brand-box'?1:.62;
+ // The brand box is a darker shade of the accent so it still stands out on a brand-color card.
+ const fill=preset==='brand-box'?shade(doc.accent,.55):'#000000',opacity=preset==='brand-box'?1:.62;
  const hiColor=preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
  const box=`<rect x="${Math.round(W/2-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
