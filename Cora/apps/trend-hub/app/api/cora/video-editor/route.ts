@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const sample = q.get('fontSample');
     if (sample) return new Response(new Uint8Array(await fontSamplePng(sample)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=86400' } });
     if (id && render && file) {
-      const f = editorFile(store(), a.u.id, id, render, file as 'mp4' | 'srt' | 'manifest');
+      const f = editorFile(store(), a.u.id, id, render, file as 'mp4' | 'srt' | 'manifest' | 'gif');
       return new Response(new Uint8Array(await readFile(f.path)), { headers: { 'Content-Type': f.type, 'Content-Disposition': `${q.get('inline') ? 'inline' : 'attachment'}; filename="${f.filename}"`, 'Cache-Control': 'private, no-store' } });
     }
     return json({ ...editorState(store(), a.u.id, { id }), audio: videoStore().listAudio(a.u.id) });

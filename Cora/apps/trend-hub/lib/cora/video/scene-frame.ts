@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import {textSvg,layoutText,assertGlyphs} from './text-outline';
 import type {VideoDoc,VideoScene} from './scene-doc';
 import type {CaptionPreset} from './video-template';
+import {gradeSharp} from './grade';
 
 /** Scene stills and caption overlays drawn with bundled-font outlines (no system font involved). */
 export const frameSize=(ratio:VideoDoc['ratio'])=>({'9:16':{width:1080,height:1920},'16:9':{width:1920,height:1080},'4:5':{width:1080,height:1350},'1:1':{width:1080,height:1080}} as const)[ratio];
@@ -31,6 +32,19 @@ function chartSvg(chart:NonNullable<VideoScene['chart']>,a:{font:VideoDoc['font'
  return out.join('');
 }
 
+/**
+ * The scene photo cut to the frame: cover-fit, enlarged by `zoom`, with the point (x,y) kept in view, then
+ * colour-corrected. Done here (not in SVG) so position, zoom and colour match what the editor promises.
+ */
+export async function framedPhoto(dataUri:string,W:number,H:number,frame:VideoScene['frame'],color:VideoScene['color']){
+ const buf=Buffer.from(dataUri.slice(dataUri.indexOf(',')+1),'base64'),meta=await sharp(buf).metadata();
+ const iw=meta.width??W,ih=meta.height??H,f=frame??{x:.5,y:.5,zoom:1};
+ const cover=Math.max(W/iw,H/ih)*f.zoom,sw=Math.min(iw,Math.round(W/cover)),sh=Math.min(ih,Math.round(H/cover));
+ const left=Math.round((iw-sw)*f.x),top=Math.round((ih-sh)*f.y);
+ const out=await gradeSharp(sharp(buf).extract({left,top,width:sw,height:sh}).resize(W,H,{fit:'fill'}),color).png().toBuffer();
+ return 'data:image/png;base64,'+out.toString('base64');
+}
+
 /** `overlay`: text and shade only on a transparent frame, laid over a scene video clip. */
 export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overlay=false){
  const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
@@ -42,7 +56,8 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
  if(overlay){
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else if(scene.image){
-  parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(scene.image)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`);
+  const photo=await framedPhoto(scene.image,W,H,scene.frame,scene.color);
+  parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(photo)}" x="0" y="0" width="${W}" height="${H}"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(u*.03);

@@ -9,6 +9,8 @@ import {VideoEditorStore,docFromTemplate} from './editor-store';
 import {validateVideoDoc,voice as checkVoice,splitSentences} from './scene-doc';
 import {checkFacts} from './fact-check';
 import {renderSceneVideo} from './scene-video';
+import {validateExport} from './export-settings';
+import {gifFromMp4} from './export-gif';
 import {dataRoot,safeId,userVideoDir} from './paths';
 import {videoStore} from './db';
 import {sourcePath} from './clips';
@@ -87,15 +89,16 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(b.confirm!==true)throw new Error('렌더를 확인해 주세요.');
    const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
    if(b.version!==got.meta.version)throw new Error(`저장본 v${got.meta.version} 기준으로만 렌더합니다. 저장한 뒤 다시 눌러 주세요.`);
-   const kind=b.kind==='final'?'final':'preview',doc=got.doc;
+   const kind=b.kind==='final'?'final':'preview',doc=got.doc,exp=kind==='final'?validateExport(b.export):undefined;
    const chars=doc.scenes.reduce((n,x)=>n+x.narration.length,0);
    if(chars&&!ttsAllowance(s,user,deps.tts.id,chars))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 시도하거나 낭독을 줄여 주세요.');
    if(doc.bgm&&!videoStore().getAudio(user,doc.bgm.file.replace(/\.[a-z0-9]+$/,'')))throw new Error('배경음악을 찾을 수 없습니다. 음악을 다시 골라 주세요.');
    return withUserLock(user,async()=>{
     const dir=path.join(dataRoot(),safeId(user),'video','editor',safeId(id),`v${got.meta.version}-${kind}-${Date.now()}`);
-    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',musicDir:userVideoDir(user,'audio'),
+    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',musicDir:userVideoDir(user,'audio'),export:exp,
      videoFile:async source=>{const v=videoStore().getSource(user,source);if(!v||v.status!=='ready')throw new Error('장면 영상을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return sourcePath(user,v);}});
-    const rid=m.addRender(user,id,{version:got.meta.version,kind,seconds:r.seconds,dir,bytes:(await stat(r.file)).size});
+    if(exp?.format==='gif')await gifFromMp4(r.file,path.join(dir,'video.gif'),r.seconds);
+    const rid=m.addRender(user,id,{version:got.meta.version,kind,seconds:r.seconds,dir,bytes:(await stat(r.file)).size,export:exp});
     const {dir:_dir,...render}=m.render(user,id,rid)!;
     return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};
    });
@@ -134,8 +137,8 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
  }
 }
 
-const FILES={mp4:{name:'preview.mp4',final:'video.mp4',type:'video/mp4'},srt:{name:'captions.srt',final:'captions.srt',type:'application/x-subrip; charset=utf-8'},manifest:{name:'manifest.json',final:'manifest.json',type:'application/json'}} as const;
-/** Path of a rendered file owned by this user. Only the three known file kinds can be named. */
+const FILES={mp4:{name:'preview.mp4',final:'video.mp4',type:'video/mp4'},srt:{name:'captions.srt',final:'captions.srt',type:'application/x-subrip; charset=utf-8'},manifest:{name:'manifest.json',final:'manifest.json',type:'application/json'},gif:{name:'preview.gif',final:'video.gif',type:'image/gif'}} as const;
+/** Path of a rendered file owned by this user. Only the known file kinds can be named. */
 export function editorFile(s:CoraStore,user:string,id:string,renderId:string,kind:keyof typeof FILES){
  const f=FILES[kind];if(!f||!Object.hasOwn(FILES,kind))throw new Error('받을 파일 형식을 확인해 주세요.');
  const r=editorModule(s).render(user,id,renderId);if(!r)throw new Error('렌더 파일을 찾을 수 없습니다.');

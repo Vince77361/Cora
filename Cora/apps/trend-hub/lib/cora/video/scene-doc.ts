@@ -2,13 +2,18 @@ import {estimateNarrationSeconds} from './narration';
 import type {SceneMotion,CaptionPreset} from './video-template';
 import type {FontId} from './text-outline';
 import {OPENAI_VOICES} from './voices';
+import {validateGrade,isNeutral,type ColorGrade} from './grade';
+import {validateSfx,type SceneSfx} from './sfx';
 
 /**
  * D93/D98 editable video document: each scene has a photo or a brand-color card, on-screen title/body,
  * sentence captions with their own start/end inside the scene, an optional narration and a motion.
  */
 export interface Caption {start:number;end:number;text:string}
-export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number};chart?:SceneChart}
+export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[]}
+/** Where the photo/video sits in the frame: x,y is the point kept in view (0..1), zoom 1..3 (1 = just fills). */
+export interface SceneFrame {x:number;y:number;zoom:number}
+export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
 /** F055: a simple bar chart drawn on the scene (2–6 bars), labels in the bundled font. */
 export interface SceneChart {unit:string;items:{label:string;value:number}[]}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
@@ -58,7 +63,8 @@ export function validateVideoDoc(value:unknown):VideoDoc{
   if(s.image!==undefined)scene.image=s.image as string;if(s.background!==undefined)scene.background=s.background as string;
   if(s.video!==undefined){const x=s.video as Record<string,unknown>;
    if(!x||typeof x.source!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.source)||typeof x.start!=='number'||typeof x.end!=='number'||!(x.start>=0)||!(x.end>x.start)||x.end-x.start>60)throw new Error(`${n}번 장면 영상 구간을 확인해 주세요(최대 60초).`);
-   scene.video={source:x.source,start:x.start,end:x.end};}
+   scene.video={source:x.source,start:x.start,end:x.end};
+   if(x.speed!==undefined&&x.speed!==1){if(!(CLIP_SPEEDS as readonly unknown[]).includes(x.speed))throw new Error(`${n}번 장면 영상 속도는 ${CLIP_SPEEDS.join('·')}배 중 하나입니다.`);scene.video.speed=x.speed as number;}}
   if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
   if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
@@ -67,6 +73,11 @@ export function validateVideoDoc(value:unknown):VideoDoc{
    scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;
     if(!it||typeof it.value!=='number'||!(it.value>=0&&it.value<=1e9))throw new Error(`${n}번 장면 차트 값은 0 이상 숫자입니다.`);
     return {label:str(it.label,14,`${n}번 장면 차트 항목 이름`,true),value:it.value};})};}
+  if(s.frame!==undefined){const f=s.frame as Record<string,unknown>,ok=(v:unknown,a:number,b:number)=>typeof v==='number'&&v>=a&&v<=b;
+   if(!f||!ok(f.x,0,1)||!ok(f.y,0,1)||!ok(f.zoom,1,3))throw new Error(`${n}번 장면 화면 위치·확대를 확인해 주세요(확대 1~3배).`);
+   if(!(f.x===.5&&f.y===.5&&f.zoom===1))scene.frame={x:round(f.x as number),y:round(f.y as number),zoom:round(f.zoom as number)};}
+  if(s.color!==undefined){const g=validateGrade(s.color,`${n}번 장면`);if(!isNeutral(g))scene.color=g;}
+  if(s.sfx!==undefined){const fx=validateSfx(s.sfx,`${n}번 장면`,s.seconds as number);if(fx.length)scene.sfx=fx;}
   return scene;
  });
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as CaptionPreset,transition:v.transition,scenes};

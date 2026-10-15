@@ -1,4 +1,5 @@
-import type {VideoDoc,SceneChart} from './scene-doc';
+import type {VideoDoc,SceneChart,VideoScene} from './scene-doc';
+import {splitSentences,SCENE_MIN_SECONDS,MAX_VIDEO_SCENES} from './scene-doc';
 import type {FontId} from './text-outline';
 
 /** Pure edits on a video document. Every function returns a new document and leaves the input unchanged. */
@@ -50,3 +51,32 @@ export function chartFromText(text:string,unit:string):SceneChart|undefined{
  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length)return undefined;
  return {unit:unit.trim(),items:lines.map((l,k)=>{const m=/^(.+?)\s*[:：]\s*([\d,]+(?:\.\d+)?)\s*$/.exec(l);if(!m)throw new Error(`차트 ${k+1}번째 줄은 "이름: 숫자" 형식으로 적어 주세요.`);return {label:m[1].trim(),value:Number(m[2].replace(/,/g,''))};})};
 }
+
+/**
+ * Split one scene into two at `at` seconds (each part keeps at least 1 s). Captions go to the part they start in
+ * (a caption crossing the cut is shortened to it); a video clip continues where the first part stopped;
+ * narration follows its captions when they match sentence for sentence, otherwise it stays with the first part.
+ */
+export function splitScene(d:VideoDoc,index:number,at:number,newId:string):VideoDoc{
+ const s=d.scenes[index];if(!s)throw new Error('나눌 장면을 골라 주세요.');
+ if(d.scenes.length>=MAX_VIDEO_SCENES)throw new Error(`장면은 ${MAX_VIDEO_SCENES}개까지입니다.`);
+ const cut=Math.round(at*10)/10;
+ if(!(cut>=SCENE_MIN_SECONDS&&s.seconds-cut>=SCENE_MIN_SECONDS))throw new Error(`나눌 위치는 ${SCENE_MIN_SECONDS}~${Math.round((s.seconds-SCENE_MIN_SECONDS)*10)/10}초 사이여야 합니다.`);
+ const r=(n:number)=>Math.round(n*100)/100;
+ const firstCaps=s.captions.filter(c=>c.start<cut).map(c=>({...c,end:Math.min(c.end,cut)}));
+ const secondCaps=s.captions.filter(c=>c.start>=cut).map(c=>({...c,start:r(c.start-cut),end:r(c.end-cut)}));
+ const sentences=splitSentences(s.narration),byCaption=sentences.length===s.captions.length&&sentences.length>0;
+ const a:VideoScene={...structuredClone(s),seconds:cut,captions:firstCaps,narration:byCaption?sentences.slice(0,firstCaps.length).join(' '):s.narration};
+ const b:VideoScene={...structuredClone(s),id:newId,seconds:r(s.seconds-cut),captions:secondCaps,narration:byCaption?sentences.slice(firstCaps.length).join(' '):''};
+ if(s.video){const speed=s.video.speed??1,mid=Math.min(s.video.end,r(s.video.start+cut*speed));a.video={...s.video,end:mid};
+  if(mid<s.video.end)b.video={...s.video,start:mid};else delete b.video;}
+ if(s.sfx){a.sfx=s.sfx.filter(x=>x.at<cut);b.sfx=s.sfx.filter(x=>x.at>=cut).map(x=>({...x,at:r(x.at-cut)}));if(!a.sfx.length)delete a.sfx;if(!b.sfx.length)delete b.sfx;}
+ const out=copy(d);out.scenes.splice(index,1,a,b);return out;
+}
+
+/** Undo/redo stacks for the editor. Snapshots are whole documents; at most `limit` are kept. */
+export interface History {past:VideoDoc[];future:VideoDoc[]}
+export const emptyHistory=():History=>({past:[],future:[]});
+export const recordEdit=(h:History,before:VideoDoc,limit=50):History=>({past:[...h.past,before].slice(-limit),future:[]});
+export function undoEdit(h:History,current:VideoDoc){const prev=h.past.at(-1);if(!prev)return null;return {doc:prev,history:{past:h.past.slice(0,-1),future:[current,...h.future]}};}
+export function redoEdit(h:History,current:VideoDoc){const next=h.future[0];if(!next)return null;return {doc:next,history:{past:[...h.past,current],future:h.future.slice(1)}};}

@@ -1,9 +1,11 @@
 'use client';
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import s from './editor.module.css';
 import type {VideoDoc,VideoScene} from '@/lib/cora/video/scene-doc';
 import {captionsFromText} from '@/lib/cora/video/scene-doc';
-import {countWord,replaceWord,swapPhoto,usedPhotos,setTextStyle,chartToText,chartFromText} from '@/lib/cora/video/editing';
+import {countWord,replaceWord,swapPhoto,usedPhotos,setTextStyle,chartToText,chartFromText,splitScene,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/lib/cora/video/editing';
+import {SplitControl,SpeedSelect,FrameAndColor,SfxControl,ExportControl} from './pro-controls';
+import {DEFAULT_EXPORT,type ExportSettings} from '@/lib/cora/video/export-settings';
 import type {FontId} from '@/lib/cora/video/text-outline';
 import {Counter} from './template-picker';
 import {resizeImage,uploadVideo} from './image';
@@ -11,7 +13,7 @@ import {api} from './app';
 import {OPENAI_VOICES,type OpenAiVoice} from '@/lib/cora/video/voices';
 
 export type AudioItem={id:string;name:string;ext:string;license:string;source:string;duration:number};
-type Render={id:string;version:number;kind:'preview'|'final';seconds:number;bytes:number;createdAt:string;stale:boolean};
+type Render={id:string;version:number;kind:'preview'|'final';seconds:number;bytes:number;createdAt:string;stale:boolean;export?:ExportSettings};
 export type OpenDoc={meta:{id:string;title:string;templateId:string;version:number;updatedAt:string;handoff?:{requestId:string;index:number;count:number}};doc:VideoDoc;versions:{version:number;note:string;createdAt:string}[];renders:Render[]};
 type Finding={scene:number;where:string;value:string;expected?:string;message:string};
 const MOTIONS:[VideoScene['motion'],string][]=[['none','움직임 없음'],['fade','서서히 나타남'],['slide','옆에서 밀려옴'],['zoom','천천히 다가감']];
@@ -23,11 +25,21 @@ const newId=()=>'scene-'+Math.random().toString(36).slice(2,8);
 
 /** D63: writing comes first (scene text, captions); style, music and versions sit below. */
 export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:AudioItem[];onChanged:()=>Promise<void>|void;onError:(m:string)=>void}){
- const [doc,setDoc]=useState<VideoDoc>(open.doc),[sel,setSel]=useState(0),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
+ const [doc,setDocRaw]=useState<VideoDoc>(open.doc),[sel,setSel]=useState(0),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
  const [from,setFrom]=useState(''),[to,setTo]=useState(''),[capSel,setCapSel]=useState(0),[scope,setScope]=useState<'one'|'all'>('all');
  const [chartDraft,setChartDraft]=useState<{scene:string;text:string;unit:string}|null>(null),[chartError,setChartError]=useState('');
  const [upload,setUpload]=useState(''),[sample,setSample]=useState<{text:string;voice:string;audio:string}|null>(null);
  const [material,setMaterial]=useState(''),[findings,setFindings]=useState<Finding[]|null>(null),[photos,setPhotos]=useState<string[]>([]),[title,setTitle]=useState(open.meta.title);
+ // Undo/redo: typing in one field within 0.8 s counts as one step. History starts again after each save.
+ const [history,setHistory]=useState(emptyHistory),lastEdit=useRef(0),[exp,setExp]=useState<ExportSettings>(DEFAULT_EXPORT);
+ const setDoc=(next:VideoDoc)=>{const now=Date.now();if(now-lastEdit.current>800)setHistory(h=>recordEdit(h,doc));lastEdit.current=now;setDocRaw(next);};
+ const undo=()=>{const r=undoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;setSel(i=>Math.min(i,r.doc.scenes.length-1));};
+ const redo=()=>{const r=redoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;setSel(i=>Math.min(i,r.doc.scenes.length-1));};
+ const keys=useRef({undo,redo});keys.current={undo,redo};
+ useEffect(()=>{const on=(e:KeyboardEvent)=>{const t=e.target as HTMLElement|null;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)keys.current.redo();else keys.current.undo();}
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){e.preventDefault();keys.current.redo();}};
+  window.addEventListener('keydown',on);return()=>window.removeEventListener('keydown',on);},[]);
  const dirty=changes(open.doc,doc),scene=doc.scenes[sel]??doc.scenes[0],used=useMemo(()=>usedPhotos(doc),[doc]);
  const latest=open.renders[0];
  const patch=(p:Partial<VideoScene>)=>setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?{...x,...p}:x)});
@@ -35,7 +47,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
  const post=(data:Record<string,unknown>)=>api<Record<string,unknown>>('/api/cora/video-editor',{id:open.meta.id,...data});
  const moveScene=(d:number)=>{const j=sel+d;if(j<0||j>=doc.scenes.length)return;const scenes=[...doc.scenes];[scenes[sel],scenes[j]]=[scenes[j],scenes[sel]];setDoc({...doc,scenes});setSel(j);};
  const renderReason=dirty?`저장하지 않은 변경 ${dirty}곳이 있습니다. 저장한 뒤 렌더할 수 있어요.`:busy?'다른 작업이 끝나기를 기다리는 중입니다.':'';
- const file=(r:Render,kind:'mp4'|'srt'|'manifest',inline=false)=>`/api/cora/video-editor?id=${encodeURIComponent(open.meta.id)}&render=${r.id}&file=${kind}${inline?'&inline=1':''}`;
+ const file=(r:Render,kind:'mp4'|'srt'|'manifest'|'gif',inline=false)=>`/api/cora/video-editor?id=${encodeURIComponent(open.meta.id)}&render=${r.id}&file=${kind}${inline?'&inline=1':''}`;
 
  return <>
   <section className={s.panel}>
@@ -43,14 +55,16 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
     <label className={s.field} style={{flex:'1 1 260px'}}>영상 제목<input value={title} maxLength={80} onChange={e=>setTitle(e.target.value)} onBlur={()=>title.trim()&&title!==open.meta.title&&act('rename',async()=>{await post({action:'rename',title});await onChanged();})}/></label>
     <div className={s.row}>
      <span className={dirty?`${s.badge} ${s.warnBadge}`:s.badge} role="status">{dirty?`저장 안 됨 (변경 ${dirty}곳)`:`저장됨 ${new Date(open.meta.updatedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} · v${open.meta.version}`}</span>
+     <button className={s.btn} aria-label="실행 취소" title="실행 취소 (Ctrl/⌘+Z)" disabled={!history.past.length} onClick={undo}>↶ 실행 취소</button><button className={s.btn} aria-label="다시 실행" title="다시 실행 (Ctrl/⌘+Shift+Z)" disabled={!history.future.length} onClick={redo}>↷ 다시 실행</button>
      <button className={`${s.btn} ${s.primary}`} disabled={!dirty||!!busy} onClick={()=>act('save',async()=>{await post({action:'save',expectedVersion:open.meta.version,doc,note:'편집'});await onChanged();})}>{busy==='save'?'저장 중…':'저장'}</button>
     </div>
    </div>
    <div className={s.row}>
     <button className={s.btn} disabled={!!renderReason} onClick={()=>act('preview',async()=>{await post({action:'render',version:open.meta.version,kind:'preview',confirm:true});await onChanged();})}>{busy==='preview'?'미리 렌더 중…':'미리 보기 렌더(540px)'}</button>
-    <button className={`${s.btn} ${s.primary}`} disabled={!!renderReason} onClick={()=>act('final',async()=>{await post({action:'render',version:open.meta.version,kind:'final',confirm:true});await onChanged();})}>{busy==='final'?'MP4 만드는 중…':`MP4 만들기 (저장본 v${open.meta.version} 기준, 약 ${total(doc)}초)`}</button>
+    <button className={`${s.btn} ${s.primary}`} disabled={!!renderReason} onClick={()=>act('final',async()=>{await post({action:'render',version:open.meta.version,kind:'final',confirm:true,export:exp});await onChanged();})}>{busy==='final'?'MP4 만드는 중…':`MP4 만들기 (저장본 v${open.meta.version} 기준, 약 ${total(doc)}초)`}</button>
     {renderReason&&<span className={s.reason}>{renderReason}</span>}
    </div>
+   <ExportControl value={exp} seconds={total(doc)} onChange={setExp}/>
    {notice&&<p className={s.notice} role="status">{notice}</p>}
   </section>
 
@@ -61,8 +75,8 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
      <p className={s.muted}>{latest.kind==='final'?'MP4':'미리 보기'} · 저장본 v{latest.version} · {latest.seconds}초{latest.stale?` · 지금 저장본은 v${open.meta.version}입니다. 다시 렌더해 주세요.`:''}</p></>:<p className={s.muted}>아직 렌더한 영상이 없습니다. 저장한 뒤 미리 보기 렌더를 눌러 주세요.</p>}
     <h3>내보낸 파일</h3>
     {!open.renders.length?<p className={s.muted}>없음</p>:<div className={s.tableWrap}><table className={s.list}><thead><tr><th>종류</th><th>저장본</th><th>길이</th><th>만든 시각</th><th>받기</th></tr></thead><tbody>
-     {open.renders.map(r=><tr key={r.id}><td>{r.kind==='final'?'MP4':'미리 보기'}</td><td>v{r.version}{r.stale&&<> <span className={`${s.badge} ${s.warnBadge}`}>파일은 v{r.version}</span></>}</td><td>{r.seconds}초</td><td>{new Date(r.createdAt).toLocaleString('ko-KR')}</td>
-      <td className={s.row}><a className={s.btn} href={file(r,'mp4')}>MP4</a><a className={s.btn} href={file(r,'srt')}>자막</a><a className={s.btn} href={file(r,'manifest')}>기록</a></td></tr>)}
+     {open.renders.map(r=><tr key={r.id}><td>{r.kind==='final'?`MP4${r.export&&(r.export.scale!==1||r.export.fps!==30||r.export.quality!=='standard')?` · ${Math.round(r.export.scale*100)}% · ${r.export.fps}fps · ${({high:'높음',standard:'보통',small:'작게'})[r.export.quality]}`:''}`:'미리 보기'}</td><td>v{r.version}{r.stale&&<> <span className={`${s.badge} ${s.warnBadge}`}>파일은 v{r.version}</span></>}</td><td>{r.seconds}초</td><td>{new Date(r.createdAt).toLocaleString('ko-KR')}</td>
+      <td className={s.row}><a className={s.btn} href={file(r,'mp4')}>MP4</a><a className={s.btn} href={file(r,'srt')}>자막</a><a className={s.btn} href={file(r,'manifest')}>기록</a>{r.export?.format==='gif'&&<a className={s.btn} href={file(r,'gif')}>GIF</a>}</td></tr>)}
     </tbody></table></div>}
    </section>
 
@@ -75,6 +89,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
      <button className={s.btn} disabled={doc.scenes.length>=20} onClick={()=>{const copy={...structuredClone(scene),id:newId()};const scenes=[...doc.scenes];scenes.splice(sel+1,0,copy);setDoc({...doc,scenes});setSel(sel+1);}}>장면 복제</button>
      <button className={`${s.btn} ${s.danger}`} disabled={doc.scenes.length<=2} onClick={()=>{setDoc({...doc,scenes:doc.scenes.filter((_,i)=>i!==sel)});setSel(Math.max(0,sel-1));}}>장면 삭제</button>
     </div>
+    <SplitControl key={scene.id+':'+scene.seconds} scene={scene} disabled={doc.scenes.length>=20} onSplit={at=>{try{setDoc(splitScene(doc,sel,at,newId()));setNotice(`${sel+1}번 장면을 ${at}초에서 둘로 나눴습니다.`);}catch(e){onError((e as Error).message);}}}/>
 
     <label className={s.field}>화면 제목<input value={scene.headline} onChange={e=>patch({headline:e.target.value})}/><Counter value={scene.headline} max={24}/></label>
     <label className={s.field}>화면 본문<textarea value={scene.body} onChange={e=>patch({body:e.target.value})}/><Counter value={scene.body} max={60}/></label>
@@ -110,9 +125,13 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
     {scene.video&&<div className={s.row}><span className={s.badge}>영상 사용 중</span>
      <label className={s.field}>시작(초)<input type="number" min={0} step={.1} value={scene.video.start} onChange={e=>{const v=Number(e.target.value);if(v>=0&&v<scene.video!.end)patch({video:{...scene.video!,start:v}});}}/></label>
      <label className={s.field}>끝(초)<input type="number" min={0} step={.1} value={scene.video.end} onChange={e=>{const v=Number(e.target.value);if(v>scene.video!.start&&v-scene.video!.start<=60)patch({video:{...scene.video!,end:v}});}}/></label>
+     <SpeedSelect speed={scene.video.speed??1} onChange={v=>{const video={...scene.video!};if(v===1)delete video.speed;else video.speed=v;patch({video});}}/>
      <button className={s.btn} onClick={()=>{const next={...scene};delete next.video;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}>영상 빼기</button>
      <span className={s.muted}>영상이 장면보다 짧으면 마지막 화면이 멈춰 이어집니다. 영상 장면은 움직임 효과 중 '서서히 나타남'만 적용됩니다.</span></div>}
     {photos.length>0&&<div className={s.strip}>{photos.map(p=><button key={p.slice(-24)} className={s.scene} onClick={()=>setDoc(swapPhoto(doc,sel,p))} aria-label="이 사진을 선택한 장면에 넣기"><span className={s.swatch} style={{backgroundImage:`url(${p})`}}/>{used.has(p)&&<span className={s.badge}>사용중</span>}</button>)}</div>}
+    {(scene.image||scene.video)&&<FrameAndColor scene={scene} videoThumb={!scene.image} onChange={p=>{const next={...scene};if(p.frame)next.frame=p.frame;else delete next.frame;if(p.color)next.color=p.color;else delete next.color;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}
+     onApplyAll={g=>{setDoc({...doc,scenes:doc.scenes.map(x=>{if(!x.image&&!x.video)return x;const n={...x};if(g)n.color=g;else delete n.color;return n;})});setNotice('사진·영상이 있는 모든 장면에 같은 색 보정을 적용했습니다.');}}/>}
+    <SfxControl scene={scene} audio={audio} onChange={sfx=>{const next={...scene};if(sfx)next.sfx=sfx;else delete next.sfx;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}/>
     <label className={s.field}>움직임<select value={scene.motion} onChange={e=>patch({motion:e.target.value as VideoScene['motion']})}>{MOTIONS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
     <details className={s.field} open={!!scene.chart}><summary>막대 차트 {scene.chart?`(${scene.chart.items.length}개)`:'(없음)'}</summary>
      {(()=>{const d=chartDraft?.scene===scene.id?chartDraft:{scene:scene.id,text:chartToText(scene.chart),unit:scene.chart?.unit??''};

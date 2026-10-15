@@ -1,4 +1,5 @@
 import type {DatabaseSync} from 'node:sqlite';
+import type {ExportSettings} from './export-settings';
 import {randomUUID} from 'node:crypto';
 import {VersionConflict} from './db';
 import {fillVideoTemplate,VOICE_SCENE_ESTIMATE,type VideoTemplate} from './video-template';
@@ -23,7 +24,7 @@ export function docFromTemplate(t:VideoTemplate,values:Record<string,string>,gro
 
 export interface Handoff {clientId:string;requestId:string;requestVersion:number;leaseId:string;leaseVersion:number;index:number;count:number}
 export interface VideoDocMeta {id:string;clientId:string|null;title:string;templateId:string;version:number;createdAt:string;updatedAt:string;handoff?:Handoff}
-export interface RenderRow {id:string;version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;createdAt:string;stale:boolean}
+export interface RenderRow {id:string;version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;createdAt:string;stale:boolean;export?:ExportSettings}
 const MAX_DOC_BYTES=30*1024*1024;
 
 /** D57 versioned video documents and D70 render history; every read and write is scoped by user. */
@@ -34,6 +35,7 @@ export class VideoEditorStore {
    CREATE TABLE IF NOT EXISTS cora_video_doc_renders(id TEXT PRIMARY KEY,doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,user_id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,seconds REAL NOT NULL,dir TEXT NOT NULL,bytes INTEGER NOT NULL,created TEXT NOT NULL);`);
   // Tables made before the production handoff link existed get the column added in place.
   if(!(db.prepare('PRAGMA table_info(cora_video_docs)').all() as {name:string}[]).some(c=>c.name==='handoff'))db.exec('ALTER TABLE cora_video_docs ADD COLUMN handoff TEXT');
+  if(!(db.prepare('PRAGMA table_info(cora_video_doc_renders)').all() as {name:string}[]).some(c=>c.name==='export'))db.exec('ALTER TABLE cora_video_doc_renders ADD COLUMN export TEXT');
  }
  private meta(user:string,id:string){
   const r=this.db.prepare('SELECT id,client_id,title,template_id,version,created,updated,handoff FROM cora_video_docs WHERE id=? AND user_id=?').get(id,user) as {id:string;client_id:string|null;title:string;template_id:string;version:number;created:string;updated:string;handoff:string|null}|undefined;
@@ -72,13 +74,13 @@ export class VideoEditorStore {
  setLease(user:string,id:string,leaseId:string,leaseVersion:number){const m=this.must(user,id);if(!m.handoff)throw new Error('제작 요청과 연결되지 않은 영상입니다.');this.db.prepare('UPDATE cora_video_docs SET handoff=? WHERE id=? AND user_id=?').run(JSON.stringify({...m.handoff,leaseId,leaseVersion}),id,user);}
  restore(user:string,id:string,target:number,expected:number){return this.save(user,id,expected,this.version(user,id,target),`v${target}로 되돌림`);}
  rename(user:string,id:string,title:string){this.must(user,id);if(!title.trim()||title.length>80)throw new Error('영상 제목은 1~80자입니다.');this.db.prepare('UPDATE cora_video_docs SET title=? WHERE id=? AND user_id=?').run(title.trim(),id,user);}
- addRender(user:string,id:string,r:{version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number}){
-  this.must(user,id);const rid=randomUUID();this.db.prepare('INSERT INTO cora_video_doc_renders VALUES (?,?,?,?,?,?,?,?,?)').run(rid,id,user,r.version,r.kind,r.seconds,r.dir,r.bytes,new Date().toISOString());return rid;
+ addRender(user:string,id:string,r:{version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;export?:ExportSettings}){
+  this.must(user,id);const rid=randomUUID();this.db.prepare('INSERT INTO cora_video_doc_renders(id,doc_id,user_id,version,kind,seconds,dir,bytes,created,export) VALUES (?,?,?,?,?,?,?,?,?,?)').run(rid,id,user,r.version,r.kind,r.seconds,r.dir,r.bytes,new Date().toISOString(),r.export?JSON.stringify(r.export):null);return rid;
  }
  renders(user:string,id:string):RenderRow[]{
   const m=this.meta(user,id);if(!m)return [];
-  return (this.db.prepare('SELECT id,version,kind,seconds,dir,bytes,created FROM cora_video_doc_renders WHERE doc_id=? AND user_id=? ORDER BY created DESC').all(id,user) as {id:string;version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;created:string}[])
-   .map(r=>({id:r.id,version:r.version,kind:r.kind,seconds:r.seconds,dir:r.dir,bytes:r.bytes,createdAt:r.created,stale:r.version!==m.version}));
+  return (this.db.prepare('SELECT id,version,kind,seconds,dir,bytes,created,export FROM cora_video_doc_renders WHERE doc_id=? AND user_id=? ORDER BY created DESC').all(id,user) as {id:string;version:number;kind:'preview'|'final';seconds:number;dir:string;bytes:number;created:string;export:string|null}[])
+   .map(r=>({id:r.id,version:r.version,kind:r.kind,seconds:r.seconds,dir:r.dir,bytes:r.bytes,createdAt:r.created,stale:r.version!==m.version,...(r.export?{export:JSON.parse(r.export) as ExportSettings}:{})}));
  }
  render(user:string,id:string,renderId:string){return this.renders(user,id).find(r=>r.id===renderId)??null;}
 }
