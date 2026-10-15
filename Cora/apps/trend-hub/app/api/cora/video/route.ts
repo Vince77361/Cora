@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
-import { renderVideo } from '@/lib/cora/video';
+import { renderCardVideo } from '@/features/video/server';
 import { auth, fail, versionOf } from '@/lib/cora/video/http';
 import { withUserLock } from '@/lib/cora/video/lock';
 import { videoStore, VersionConflict } from '@/lib/cora/video/db';
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       let id = previous?.id;
       if (previous) store().updateItem(u.id, previous.id, { ...previous.data, status: 'rendering' }); else id = store().addItem(u.id, 'video', '카드뉴스 영상', { status: 'rendering' }).id;
       try {
-        const data = await renderVideo(u.id, id!, b.frames, b.seconds, b.scenes, { ratio: b.ratio, lang: b.lang, track: sub.track, burn: sub.burn, style: sub.style, bgm, manifest, narrationRate: typeof b.narrationRate === 'number' ? b.narrationRate : undefined });
+        const data = await renderCardVideo(u.id, id!, b.frames, b.seconds, b.scenes, { ratio: b.ratio, lang: b.lang, track: sub.track, burn: sub.burn, style: sub.style, bgm, manifest, narrationRate: typeof b.narrationRate === 'number' ? b.narrationRate : undefined });
         const settingsVersion = (previous?.version ?? 0) + 1; store().updateItem(u.id, id!, { ...data, strict, settingsVersion, renderedAt: new Date().toISOString() });
         return json({ id, ...data, strict, settingsVersion, url: `/api/cora/video/${id}` });
       } catch (e) { if (previous) store().updateItem(u.id, previous.id, previous.data); else store().updateItem(u.id, id!, { status: 'failed' }); throw e; }

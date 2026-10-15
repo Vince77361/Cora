@@ -4,7 +4,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 import type {CoraStore} from './store';
 import {productionVideoSource} from './production-export';
-import {renderVideo,videoPath} from './video';
+import {videoPath} from './video';
+import {renderCardVideo} from '@/features/video/server';
 import {probe} from './video/ffmpeg';
 import {withUserLock} from './video/lock';
 import {zip} from './export';
@@ -51,7 +52,7 @@ export async function renderSavedVideo(source:Source,actor:string){
     audioInfo={...info,name:audio.name,license:audio.license,sha256:sha(bytes),volume:bgm.volume,fadeOut:bgm.fadeOut};
    }
    const raster=await rasterSavedScenes(source);
-   await renderVideo(actor,jobId,raster.frames,source.rendererTimeline[0].seconds,source.rendererTimeline,{ratio:source.ratio,lang:'kor',track:true,burn:false,...(bgm?{bgm}: {})});
+   await renderCardVideo(actor,jobId,raster.frames,source.rendererTimeline[0].seconds,source.rendererTimeline,{ratio:source.ratio,lang:'kor',track:true,burn:false,...(bgm?{bgm}: {})});
    const file=path.join(dir,'video.mp4');
    if((await stat(file)).size>20_000_000)throw new Error('EXPORT_TOO_LARGE');
    const media=await probe(file);

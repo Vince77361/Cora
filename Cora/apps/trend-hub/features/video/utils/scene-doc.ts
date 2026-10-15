@@ -21,7 +21,7 @@ export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
 /** F055: 장면 위에 그리는 간단한 막대 차트(막대 2~6개), 라벨은 번들 글꼴. */
 export interface SceneChart {unit:string;items:{label:string;value:number}[]}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
-export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset|'custom';
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset|'custom';
  /** captionStyle이 'custom'일 때의 크기(1080폭 기준 px)·색·강조색·위치. 교수님 SubtitleStyle과 같은 범위다. */
  customCaption?:SubtitleStyle;
  /** MP4 안에 넣는 자막 트랙(mov_text)과 언어. 없으면 트랙을 넣지 않는다. */
@@ -51,7 +51,8 @@ export function captionsFromText(text:string,seconds:number):Caption[]{
 export function validateVideoDoc(value:unknown):VideoDoc{
  if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
  const v=value as Record<string,unknown>;
- if(!['4:5','1:1','9:16','16:9'].includes(v.ratio as string))throw new Error('영상 비율을 확인해 주세요.');
+ // 3:4는 교수님 카드 비율(F017)이라 카드→MP4에서 쓴다.
+ if(!['4:5','1:1','9:16','16:9','3:4'].includes(v.ratio as string))throw new Error('영상 비율을 확인해 주세요.');
  if(v.font!=='pretendard'&&v.font!=='noto-sans-kr')throw new Error('번들 글꼴(pretendard, noto-sans-kr)만 쓸 수 있습니다.');
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
  if(!['basic','yellow','brand-box','top-small','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');

@@ -33,6 +33,8 @@ export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefi
 export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musicDir?:string;voice?:string;speed?:number;timeoutMs?:number;
  /** 최종 렌더의 크기·프레임·화질(미리 보기는 늘 540px, 30fps). */
  export?:Pick<ExportSettings,'scale'|'fps'|'quality'>;
+ /** 음성·음악·효과음이 하나도 없으면 무음 소리 트랙을 넣지 않는다(교수님 카드 영상은 배경음악이 없으면 소리 트랙이 없다). */
+ omitSilentAudio?:boolean;
  /** 장면 영상의 원본 id를 이 사용자의 읽을 수 있는 파일로 바꾼다 (F003). */
  videoFile?:(source:string)=>Promise<string>}
 /** subtitleTrack: MP4에 자막 트랙을 실제로 넣었는가(자막 줄이 없으면 요청해도 false). */
@@ -45,7 +47,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  // 글자 확인을 먼저 한다: 없는 글자는 유료 음성 호출과 FFmpeg 전에 멈춰야 한다.
  assertGlyphs([doc.brand],doc.font);
  // 카드 장면은 그림 그대로라 브랜드·제목·본문 글자는 쓰지 않는다.
- for(const s of doc.scenes)assertGlyphs([...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...s.captions.map(c=>c.text),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
+ // 입히기를 끄면 자막은 SRT·트랙 글자로만 나가므로 글꼴에 없어도 된다.
+ for(const s of doc.scenes)assertGlyphs([...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...(doc.burnCaptions===false?[]:s.captions.map(c=>c.text)),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
  await mkdir(o.dir,{recursive:true});
  const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
  const scale=o.preview?.5:(o.export?.scale??1),{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
@@ -144,7 +147,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  // 자막 트랙은 mov_text로 넣고 언어 태그를 단다(교수님 카드 영상과 같은 방식).
  const track=doc.subtitleTrack&&srtRows.length?doc.subtitleTrack:undefined,srtIdx=args.filter(x=>x==='-i').length;
  if(track)args.push('-i',srt);
- await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]',...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
+ const silent=!!o.omitSilentAudio&&!doc.bgm&&!hasVoice&&!scenes.some(s=>s.sfx?.length);
+ await ff([...args,...(silent?['-map','0:v']:['-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]']),...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy',...(silent?[]:['-c:a','aac','-b:a','160k']),'-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
  await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',
   bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,

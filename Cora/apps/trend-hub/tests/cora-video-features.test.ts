@@ -78,7 +78,7 @@ test('motion input validation and schedule', () => {
 });
 
 test('FFmpeg: 1:1 scene render with bgm loop+fade, burned keyword subtitles and eng track', async () => {
-  const { renderVideo } = await import('../lib/cora/video');
+  const { renderCardVideo } = await import('../features/video/server');
   const { saveAudio, removeAudio, audioPath } = await import('../lib/cora/video/audio'); const { videoStore } = await import('../lib/cora/video/db');
   const wav = path.join(tmp, 'b.mp3'); ff(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=2', '-c:a', 'libmp3lame', wav]);
   const data = readFileSync(wav).toString('base64');
@@ -87,7 +87,7 @@ test('FFmpeg: 1:1 scene render with bgm loop+fade, burned keyword subtitles and 
   await assert.rejects(saveAudio('user-a-0000', { name: 'x.mp3', data: 'A'.repeat(14_000_000), license: 'l' }), /10MB/);
   const row = await saveAudio('user-a-0000', { name: '테스트.mp3', data, license: '자체 생성 사인파' }); assert.equal(row.ext, 'mp3'); assert.ok(row.duration > 1.5);
   assert.equal(videoStore().getAudio('user-b-0000', row.id), null);
-  const out = await renderVideo('user-a-0000', 'render-0001', [frame, frame, frame], 3, [{ seconds: 2, subtitle: '봄 신상 30% 할인', keyword: '30%' }, { seconds: 2, subtitle: '' }, { seconds: 2, subtitle: '지금 시작' }],
+  const out = await renderCardVideo('user-a-0000', 'render-0001', [frame, frame, frame], 3, [{ seconds: 2, subtitle: '봄 신상 30% 할인', keyword: '30%' }, { seconds: 2, subtitle: '' }, { seconds: 2, subtitle: '지금 시작' }],
     { ratio: '1:1', lang: 'eng', track: true, burn: true, bgm: { id: row.id, file: audioPath('user-a-0000', row), volume: .5, fadeOut: 1 } });
   const file = path.join(process.env.CORA_DATA_DIR!, 'videos', 'user-a-0000', 'render-0001', 'video.mp4'); const p = probe(file); const v = p.streams.find(s => s.codec_type === 'video')!;
   assert.deepEqual([v.width, v.height, v.codec_name], [1080, 1080, 'h264']); assert.ok(Math.abs(Number(p.format.duration) - 6) < .2, p.format.duration);
@@ -95,16 +95,16 @@ test('FFmpeg: 1:1 scene render with bgm loop+fade, burned keyword subtitles and 
   assert.deepEqual([out.burned, out.subtitleTrack, out.audio, out.width], [true, true, true, 1080]);
   // burned text really changes pixels: frame at t=0.5 (subtitle on) differs from the same render without burn
   const on = path.join(tmp, 'on.png'), off = path.join(tmp, 'off.png'); ff(['-ss', '0.5', '-i', file, '-frames:v', '1', on]);
-  await renderVideo('user-a-0000', 'render-0002', [frame, frame, frame], 3, [{ seconds: 2, subtitle: '봄 신상 30% 할인', keyword: '30%' }, { seconds: 2, subtitle: '' }, { seconds: 2, subtitle: '지금 시작' }], { ratio: '1:1' });
+  await renderCardVideo('user-a-0000', 'render-0002', [frame, frame, frame], 3, [{ seconds: 2, subtitle: '봄 신상 30% 할인', keyword: '30%' }, { seconds: 2, subtitle: '' }, { seconds: 2, subtitle: '지금 시작' }], { ratio: '1:1' });
   ff(['-ss', '0.5', '-i', path.join(process.env.CORA_DATA_DIR!, 'videos', 'user-a-0000', 'render-0002', 'video.mp4'), '-frames:v', '1', off]); assert.notDeepEqual(readFileSync(on), readFileSync(off));
   const dir = path.join(process.env.CORA_DATA_DIR!, 'videos', 'user-a-0000', 'render-0001'); assert.deepEqual(require('node:fs').readdirSync(dir).sort(), ['subtitles.srt', 'video.mp4']); // temp files cleaned
   assert.equal(await removeAudio('user-a-0000', row.id), true); assert.equal(existsSync(audioPath('user-a-0000', row)), false);
 });
 test('FFmpeg: 4:5 and 9:16 renders, longer audio is trimmed to video length', async () => {
-  const { renderVideo } = await import('../lib/cora/video');
+  const { renderCardVideo } = await import('../features/video/server');
   const long = path.join(tmp, 'long.wav'); ff(['-f', 'lavfi', '-i', 'sine=frequency=330:duration=12', long]);
   for (const [ratio, h] of [['4:5', 1350], ['9:16', 1920]] as const) {
-    const out = await renderVideo('user-a-0000', 'render-' + ratio.replace(':', ''), [frame, frame], 2, undefined, { ratio, bgm: { id: 'x', file: long, volume: 1, fadeOut: 0 } });
+    const out = await renderCardVideo('user-a-0000', 'render-' + ratio.replace(':', ''), [frame, frame], 2, undefined, { ratio, bgm: { id: 'x', file: long, volume: 1, fadeOut: 0 } });
     const p = probe(path.join(process.env.CORA_DATA_DIR!, 'videos', 'user-a-0000', 'render-' + ratio.replace(':', ''), 'video.mp4')); const v = p.streams.find(s => s.codec_type === 'video')!;
     assert.deepEqual([v.width, v.height], [1080, h]); assert.ok(Math.abs(Number(p.format.duration) - 4) < .2, p.format.duration); assert.ok(p.streams.some(s => s.codec_type === 'audio')); assert.equal(out.subtitles, false);
   }
