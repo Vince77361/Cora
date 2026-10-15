@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import type {ClientAccountBinding} from '@/lib/cora/client-accounts';
 import type {InstagramPreview} from '@/lib/cora/instagram-snapshot';
+import {postMetricText} from '@/lib/cora/post-metric-text';
 export function InstagramSnapshotImport({actorId,clientId,version,blocked,owner,onSaved}:{actorId:string;clientId:string;version:number;blocked:boolean;owner:boolean;onSaved:()=>Promise<unknown>}) {
  const [binding,setBinding]=useState<ClientAccountBinding|null>(null),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState<InstagramPreview|null>(null);
  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[theme,setTheme]=useState(''),[limit,setLimit]=useState(20);
@@ -21,7 +22,7 @@ export function InstagramSnapshotImport({actorId,clientId,version,blocked,owner,
  <label>비교에 사용할 주제 태그<input aria-label="Instagram 주제 태그" value={theme} maxLength={100} disabled={disabled} onChange={e=>setTheme(e.target.value)}/></label>
  <label>가져올 게시물 상한<input aria-label="Instagram 게시물 상한" type="number" min={1} max={50} value={limit} disabled={disabled} onChange={e=>setLimit(Number(e.target.value))}/></label>
  <button disabled={disabled||!start||!end||!theme.trim()} onClick={()=>act(async()=>{setPreview(null);const result=await request('instagram-preview',{periodStart:new Date(start+'Z').toISOString(),periodEnd:new Date(end+'Z').toISOString(),timezone:'UTC',theme,limit,binding:binding&&{accountId:binding.accountId,version:binding.version}});setPreview(result);setMessage('읽은 결과를 검토하세요. 아직 진단에 저장하지 않았습니다.');})}>계정 자료 읽고 미리보기</button>
- {preview&&<div className="bubble"><h3>{preview.snapshot.handle} · 읽은 게시물 {preview.snapshot.posts.length}개</h3><p>팔로워 {preview.snapshot.followers??'자료 없음'} · API {preview.snapshot.origin?.apiVersion}</p>{preview.snapshot.origin?.warnings.map((w,i)=><p key={i}>{w}</p>)}<details><summary>게시물과 수치 확인</summary>{preview.snapshot.posts.map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt}</a> · 좋아요 {p.likes??'자료 없음'} / 댓글 {p.comments??'자료 없음'}</p>)}</details>
+ {preview&&<div className="bubble"><h3>{preview.snapshot.handle} · 읽은 게시물 {preview.snapshot.posts.length}개</h3><p>팔로워 {preview.snapshot.followers??'자료 없음'} · API {preview.snapshot.origin?.apiVersion}</p>{preview.snapshot.origin?.warnings.map((w,i)=><p key={i}>{w}</p>)}<details><summary>게시물과 수치 확인</summary>{preview.snapshot.posts.map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt}</a> · {postMetricText(p)}</p>)}</details>
  <p>반영하면 이 관측이 첫 진단 대상이 됩니다. 기존 관측·비교 자료·목표·자료·확정 브리프는 보존합니다. 제작에 쓰려면 브리프를 따로 재확정하세요.</p>
  <button className="primary" disabled={disabled} onClick={()=>act(async()=>{await request('instagram-accept',{receipt:preview.receipt});setPreview(null);await onSaved();setMessage('공식 수집 기록을 저장했습니다. 진단과 누락 지표를 확인해 주세요.');})}>이 수집 결과를 진단에 반영</button><button disabled={busy} onClick={()=>setPreview(null)}>미리보기 닫기</button></div>}
  {message&&<p role="status">{message}</p>}
