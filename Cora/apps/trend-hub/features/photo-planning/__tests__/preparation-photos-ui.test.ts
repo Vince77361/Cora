@@ -13,7 +13,7 @@ import type {ImageJob} from '../index';
 
 const origin='http://localhost:3257';
 // 경로 시험은 외부 호출 없이: 계획은 합성 계획기, 사진은 합성 생성, OCR 은 없는 실행 파일(unchecked).
-const env={CORA_GATEWAY:'offline',CORA_OCR_BIN:'/nonexistent/cora-ocr',CORA_IMAGE_ENABLED:undefined,FAL_KEY:undefined};
+const env={CORA_GATEWAY:'offline',CORA_OCR_BIN:'/nonexistent/cora-ocr',CORA_IMAGE_ENABLED:undefined,FAL_KEY:undefined,CORA_IMAGE_TEST_ONLY:undefined,NODE_ENV:'development'};
 
 async function fixture(){
  const prior=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));

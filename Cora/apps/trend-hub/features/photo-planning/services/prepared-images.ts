@@ -43,18 +43,30 @@ export const IMAGE_MODELS:Record<string,{key:string;label:string}>={
  'openai/gpt-image-2.5':{key:'GPT_IMAGE',label:'gpt-image'},
 };
 const synthetic=(reason:string):ImageCapabilities=>({enabled:true,simulation:true,provider:'synthetic',model:'local-fixture',unitCapKRW:0,dailyCapKRW:0,dailyImages:30,reason});
-/** 기본은 무료 합성 이미지. 운영자가 키·비용 상한·견적 근거를 모두 넣어야 fal 을 부른다. 가격을 추측하지 않는다. */
+/** 개발·시험에서는 무료 합성 이미지가 기본. 운영(NODE_ENV=production)에서는 CORA_IMAGE_TEST_ONLY=1 일 때만 합성을 쓴다.
+ * fal 을 켜려는 설정(CORA_IMAGE_ENABLED 또는 FAL_KEY)이 있는데 비용 상한·견적 근거가 빠지면 합성으로 넘어가지 않고 꺼진다. 가격을 추측하지 않는다. */
 export function imageCapabilities(env:Record<string,string|undefined>=process.env):ImageCapabilities{
- if(env.CORA_IMAGE_TEST_ONLY==='1'&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(env.CORA_ORIGIN??''))return synthetic('합성 이미지 검수 모드 · 외부 호출 없음');
+ if(env.CORA_IMAGE_TEST_ONLY==='1')return synthetic('합성 이미지 검수 모드 · 외부 호출 없음');
  const model=env.CORA_IMAGE_MODEL?.trim()||FLUX_DEV,info=IMAGE_MODELS[model];
- if(!info)return {enabled:false,simulation:false,provider:'fal',model,unitCapKRW:null,dailyCapKRW:0,dailyImages:3,reason:`허용되지 않은 이미지 모델입니다(${model}). 허용: ${Object.keys(IMAGE_MODELS).join(', ')}`};
+ const off=(reason:string):ImageCapabilities=>({enabled:false,simulation:false,provider:'fal',model,unitCapKRW:null,dailyCapKRW:0,dailyImages:3,reason});
+ if(!info)return off(`허용되지 않은 이미지 모델입니다(${model}). 허용: ${Object.keys(IMAGE_MODELS).join(', ')}`);
  // 4장 묶음과 재시도 몇 번을 담는 기본값. 운영자가 CORA_IMAGE_DAILY_IMAGES 로 바꾼다.
  const dailyImagesEnv=Number(env.CORA_IMAGE_DAILY_IMAGES),dailyImages=Number.isSafeInteger(dailyImagesEnv)&&dailyImagesEnv>0?dailyImagesEnv:8;
- const quote=Number(env[`CORA_IMAGE_UNIT_CAP_KRW__${info.key}`]??(model===FLUX_DEV?env.CORA_IMAGE_UNIT_CAP_KRW:undefined)),
-  daily=Number(env.CORA_IMAGE_DAILY_CAP_KRW),
-  verified=env.CORA_IMAGE_COST_VERIFIED==='1'&&!!env.CORA_IMAGE_QUOTE_REFERENCE?.trim();
- const enabled=env.CORA_IMAGE_ENABLED==='1'&&!!env.FAL_KEY?.trim()&&verified&&Number.isSafeInteger(quote)&&quote>0&&Number.isSafeInteger(daily)&&daily>=quote;
- if(!enabled)return synthetic('무료 합성 이미지 · 외부 이미지 생성은 운영자가 공급사 비용 상한·권한을 확인해 켜기 전에는 호출하지 않습니다.');
+ const capKey=`CORA_IMAGE_UNIT_CAP_KRW__${info.key}`,quote=Number(env[capKey]??(model===FLUX_DEV?env.CORA_IMAGE_UNIT_CAP_KRW:undefined)),daily=Number(env.CORA_IMAGE_DAILY_CAP_KRW);
+ const missing=[
+  ...(env.CORA_IMAGE_ENABLED==='1'?[]:['CORA_IMAGE_ENABLED=1']),
+  ...(env.FAL_KEY?.trim()?[]:['FAL_KEY']),
+  ...(env.CORA_IMAGE_COST_VERIFIED==='1'?[]:['CORA_IMAGE_COST_VERIFIED=1']),
+  ...(env.CORA_IMAGE_QUOTE_REFERENCE?.trim()?[]:['CORA_IMAGE_QUOTE_REFERENCE']),
+  ...(Number.isSafeInteger(quote)&&quote>0?[]:[model===FLUX_DEV?`${capKey}(또는 CORA_IMAGE_UNIT_CAP_KRW)`:capKey]),
+  ...(Number.isSafeInteger(daily)&&daily>=(quote||1)?[]:['CORA_IMAGE_DAILY_CAP_KRW(장당 상한 이상)']),
+ ];
+ const requested=env.CORA_IMAGE_ENABLED==='1'||!!env.FAL_KEY?.trim();
+ if(requested&&missing.length)return off('fal 사진 생성 설정이 덜 됐습니다. 빠진 설정: '+missing.join(', ')+'. 호출하지 않습니다.');
+ if(!requested){
+  if(env.NODE_ENV==='production')return off('사진 생성이 설정되지 않았습니다. 운영자가 fal 비용 상한을 확인해 켜야 합니다.');
+  return synthetic('무료 합성 이미지(개발용) · 외부 이미지 생성은 운영자가 공급사 비용 상한·권한을 확인해 켜기 전에는 호출하지 않습니다.');
+ }
  return {enabled:true,simulation:false,provider:'fal',model,unitCapKRW:quote,dailyCapKRW:daily,dailyImages,reason:`${info.label} · 운영자가 확인한 비용 상한으로 예약합니다. 실제 청구액이 없으면 예약을 유지합니다.`};
 }
 

@@ -17,7 +17,8 @@ import {planPhotos,syntheticPlanner} from '../services/photo-plan-service';
 type Env=Record<string,string|undefined>;
 // 운영자가 fal 비용 상한을 확인해 켠 설정(시험에서는 생성 함수를 주입하므로 실제 호출은 없다).
 const live:Env={CORA_IMAGE_ENABLED:'1',FAL_KEY:'k',CORA_IMAGE_COST_VERIFIED:'1',CORA_IMAGE_QUOTE_REFERENCE:'운영자 견적 2026-10',CORA_IMAGE_DAILY_CAP_KRW:'1000',CORA_IMAGE_UNIT_CAP_KRW:'100'};
-const synthetic:Env={};
+// 개발 환경의 기본(합성). 프로세스의 NODE_ENV 에 기대지 않도록 명시한다.
+const synthetic:Env={NODE_ENV:'development'};
 const png=async(width=100,height=80)=>sharp({create:{width,height,channels:3,background:'#c184a5'}}).png().toBuffer();
 // 글자 검사 결과를 장마다 정해 주는 가짜 OCR.
 const ocr=(text:string[]):ImageDeps['ocr']=>async()=>text;
@@ -41,8 +42,8 @@ type Fixture=Awaited<ReturnType<typeof setup>>;
 const batch=(f:Fixture,cards=[1,3,5],env=synthetic)=>enqueueBatch(f.s,f.u.id,f.c.id,f.item.id,f.version,plan(cards),{env}).jobs;
 const run=async(f:Fixture,j:ImageJob,over:Partial<ImageDeps>={})=>(await runImage(f.s,f.u.id,f.c.id,j.id,true,deps(over))).job;
 
-test('설정이 없으면 합성 이미지로 동작하고 유료 공급사를 부르지 않는다',()=>{
- const cap=imageCapabilities({});
+test('개발 환경에서 설정이 없으면 합성 이미지로 동작하고 유료 공급사를 부르지 않는다',()=>{
+ const cap=imageCapabilities(synthetic);
  assert.equal(cap.enabled,true);assert.equal(cap.simulation,true);assert.equal(cap.provider,'synthetic');assert.equal(cap.unitCapKRW,0);
 });
 
@@ -51,11 +52,31 @@ test('모델 선택: 기본 FLUX, 허용 목록 밖은 꺼짐, 모델별 상한�
  assert.equal(imageCapabilities(live).provider,'fal');
  assert.equal(imageCapabilities({...live,CORA_IMAGE_UNIT_CAP_KRW__FLUX_DEV:'40'}).unitCapKRW,40);
  const gpt={...live,CORA_IMAGE_MODEL:'openai/gpt-image-2.5'};
- assert.equal(imageCapabilities(gpt).provider,'synthetic','공통 상한만으로는 gpt 를 켜지 않고 합성으로 남는다');
+ const common=imageCapabilities(gpt);
+ assert.equal(common.enabled,false,'공통 상한만으로는 gpt 를 켜지 않는다');assert.match(common.reason,/CORA_IMAGE_UNIT_CAP_KRW__GPT_IMAGE/);
  const on=imageCapabilities({...gpt,CORA_IMAGE_UNIT_CAP_KRW__GPT_IMAGE:'120'});
  assert.equal(on.provider,'fal');assert.equal(on.model,'openai/gpt-image-2.5');assert.equal(on.unitCapKRW,120);
  const bad=imageCapabilities({...live,CORA_IMAGE_MODEL:'some/other'});
  assert.equal(bad.enabled,false);assert.match(bad.reason,/허용/);
+});
+
+test('fal 을 켜려는 설정이 있는데 상한·견적 근거가 빠지면 합성으로 넘어가지 않고 빠진 설정을 알려 준다',()=>{
+ const noCap=imageCapabilities({...live,CORA_IMAGE_UNIT_CAP_KRW:undefined,NODE_ENV:'development'});
+ assert.equal(noCap.enabled,false);assert.equal(noCap.simulation,false);assert.match(noCap.reason,/CORA_IMAGE_UNIT_CAP_KRW/);
+ const unverified=imageCapabilities({...live,CORA_IMAGE_COST_VERIFIED:undefined,CORA_IMAGE_QUOTE_REFERENCE:undefined});
+ assert.equal(unverified.enabled,false);assert.match(unverified.reason,/CORA_IMAGE_COST_VERIFIED/);assert.match(unverified.reason,/CORA_IMAGE_QUOTE_REFERENCE/);
+ const keyOnly=imageCapabilities({FAL_KEY:'k',NODE_ENV:'development'});
+ assert.equal(keyOnly.enabled,false);assert.match(keyOnly.reason,/CORA_IMAGE_ENABLED/);
+ const lowDaily=imageCapabilities({...live,CORA_IMAGE_DAILY_CAP_KRW:'50'});
+ assert.equal(lowDaily.enabled,false);assert.match(lowDaily.reason,/CORA_IMAGE_DAILY_CAP_KRW/);
+});
+
+test('운영 환경에서는 fal 설정이 없으면 꺼지고, CORA_IMAGE_TEST_ONLY=1 을 명시할 때만 합성을 쓴다',()=>{
+ const prod=imageCapabilities({NODE_ENV:'production'});
+ assert.equal(prod.enabled,false);assert.equal(prod.simulation,false);assert.match(prod.reason,/설정되지 않았습니다/);
+ const test=imageCapabilities({NODE_ENV:'production',CORA_IMAGE_TEST_ONLY:'1'});
+ assert.equal(test.enabled,true);assert.equal(test.simulation,true);assert.equal(test.provider,'synthetic');
+ assert.equal(imageCapabilities({...live,NODE_ENV:'production'}).provider,'fal');
 });
 
 test('실제 모드 하루 장 수는 설정할 수 있고 기본값은 4장 묶음과 재시도를 담는다',()=>{
@@ -157,7 +178,7 @@ test('묶음 예약: 고친 계획도 다시 검증하고(숫자 장면 제거, 
 test('묶음 예약: 하루 이미지 비용 한도를 넘으면 한 장도 예약하지 않는다',async()=>{
  const f=await setup();
  try{
-  assert.throws(()=>batch(f,[1,3,5],{...live,CORA_IMAGE_DAILY_CAP_KRW:'250'}),/IMAGE_BUDGET|IMAGE_DISABLED/);
+  assert.throws(()=>batch(f,[1,3,5],{...live,CORA_IMAGE_DAILY_CAP_KRW:'250'}),/IMAGE_BUDGET/);
   assert.equal(photoState(f.s,f.u.id,f.c.id,{env:live}).jobs.length,0);
  }finally{f.s.close();}
 });
@@ -192,6 +213,27 @@ test('잡음이 많은 큰 사진도 화질을 낮춰 카드 사진 한도(40000
  const uri=await fitSlideImage(noisy);
  assert.match(uri,/^data:image\/jpeg;base64,/);assert.ok(uri.length<=400000,String(uri.length));
  await assert.rejects(fitSlideImage(Buffer.from('not-an-image')));
+});
+
+test('합성 사진 하루 30장 상한은 고객사가 달라도 소유자 단위로 센다(31번째는 거절)',async()=>{
+ const f=await setup();
+ try{
+  const c2=f.s.clients.save(f.u.id,{name:'둘째 합성 고객사',audience:'학부모',goal:'소개',voice:'존댓말',visualRules:'여백',pillars:'별',avoid:'과장',accent:'#553399'});
+  preparationAction(f.s,f.u.id,{action:'settings',clientId:c2.id,version:0,settings:{...defaults,count:1,slideCount:3,material:'둘째 고객사의 합성 사실 자료입니다.'}});
+  await prepareBatch(f.s,f.u.id,c2.id,'second',{generate:reply(JSON.stringify({candidates:[{title:'둘째 안내',reason:'합성',sourceIds:['brief'],slides:[1,2,3].map(i=>({headline:'둘째 '+i,body:'안내 '+i})),caption:'둘째'}]}))});
+  const item2=preparationState(f.s,f.u.id,c2.id).items[0];
+  const a=enqueueImage(f.s,f.u.id,f.c.id,f.item.id,f.version,1).job,b=enqueueImage(f.s,f.u.id,c2.id,item2.id,item2.project!.version,1).job;
+  // 실패하는 합성 생성기로 시도만 쌓는다(실패도 하루 장 수에 들어간다).
+  const failing=deps({generate:async()=>{throw new Error('합성 실패');}});
+  const attempt=async(client:string,id:string)=>{
+   await runImage(f.s,f.u.id,client,id,true,failing).catch(e=>{if(!/합성 실패/.test(String(e)))throw e;});
+   changeImage(f.s,f.u.id,client,id,'retry',true);
+  };
+  for(let i=0;i<15;i++){await attempt(f.c.id,a.id);await attempt(c2.id,b.id);}
+  await assert.rejects(runImage(f.s,f.u.id,c2.id,b.id,true,failing),/IMAGE_BUDGET/);
+  await assert.rejects(runImage(f.s,f.u.id,f.c.id,a.id,true,deps()),/IMAGE_BUDGET/);
+  assert.equal(imageCapabilities(synthetic).dailyImages,30);
+ }finally{f.s.close();}
 });
 
 test('유료 생성은 교수님 호출 예약을 잡고 성공·실패 모두 사용량을 정산 기록한다',async()=>{
