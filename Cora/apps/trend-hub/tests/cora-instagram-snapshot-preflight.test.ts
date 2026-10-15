@@ -73,7 +73,8 @@ test('unchanged context after token refresh still previews exact metadata withou
   const before=f.snapshot(),state=strategyState(f.s,f.owner.id,f.client.id);
   const pending=previewInstagramSnapshot(f.s,f.owner.id,f.client.id,f.input,f.d);
   await f.refreshing;f.release();const result=await pending;
-  assert.equal(f.refreshCalls.length,1);assert.equal(f.snapshotCalls.length,2);
+  assert.equal(f.refreshCalls.length,1);assert.equal(f.snapshotCalls.filter(p=>!p.endsWith('/insights')).length,2,'one profile and one media read, no retry');
+  assert(f.snapshotCalls.filter(p=>p.endsWith('/insights')).length<=result.snapshot.posts.length*5,'insight reads stay bounded per post');
   assert.equal(result.version,1);assert.deepEqual(result.binding,f.input.binding);
   assert.equal(result.snapshot.posts[0].likes,0);assert.equal(result.snapshot.posts[0].views,null);assert.equal(result.snapshot.origin?.accountId,IG);
   assert.equal(result.snapshot.source,'official_api');assert.equal(JSON.stringify(result).includes('synthetic-refreshed'),false);
