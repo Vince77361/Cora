@@ -1,6 +1,7 @@
 import {estimateNarrationSeconds} from './narration';
 import type {SceneMotion,CaptionPreset} from './video-template';
 import type {FontId} from './text-outline';
+import {OPENAI_VOICES} from './voices';
 
 /**
  * D93/D98 editable video document: each scene has a photo or a brand-color card, on-screen title/body,
@@ -9,7 +10,9 @@ import type {FontId} from './text-outline';
 export interface Caption {start:number;end:number;text:string}
 export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number}}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
-export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm}
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice}
+/** F041: narration voice (an OpenAI voice name) and speed; the free synthetic voice ignores both. */
+export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
 const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -62,7 +65,14 @@ export function validateVideoDoc(value:unknown):VideoDoc{
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as CaptionPreset,transition:v.transition,scenes};
  if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
+ if(v.voice!==undefined)doc.voice=voice(v.voice);
  return doc;
+}
+export function voice(value:unknown):VideoVoice{
+ const v=value as Record<string,unknown>;
+ if(!v||typeof v!=='object'||!(OPENAI_VOICES as readonly unknown[]).includes(v.name))throw new Error('목소리를 목록에서 골라 주세요.');
+ if(typeof v.speed!=='number'||!(v.speed>=.7&&v.speed<=1.3))throw new Error('말 빠르기는 0.7~1.3배 사이입니다.');
+ return {name:v.name as VideoVoice['name'],speed:Math.round(v.speed*100)/100};
 }
 function bgm(value:unknown):VideoBgm{
  const b=(value??{}) as Record<string,unknown>,num=(k:string,lo:number,hi:number)=>{const n=b[k];if(typeof n!=='number'||!(n>=lo&&n<=hi))throw new Error(`배경음악 ${k} 값은 ${lo}~${hi}입니다.`);return n;};

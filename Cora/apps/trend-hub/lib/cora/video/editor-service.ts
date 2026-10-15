@@ -1,11 +1,12 @@
 import path from 'node:path';
-import {stat} from 'node:fs/promises';
+import {stat,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import type {CoraStore} from '../store';
 import {strategyModule} from '../strategy';
 import {STARTER_TEMPLATES} from './starter-templates';
 import {templateSummary} from './video-template';
 import {VideoEditorStore,docFromTemplate} from './editor-store';
-import {validateVideoDoc} from './scene-doc';
+import {validateVideoDoc,voice as checkVoice,splitSentences} from './scene-doc';
 import {checkFacts} from './fact-check';
 import {renderSceneVideo} from './scene-video';
 import {dataRoot,safeId,userVideoDir} from './paths';
@@ -98,6 +99,16 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
     const {dir:_dir,...render}=m.render(user,id,rid)!;
     return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};
    });
+  }
+  case 'voice-sample':{
+   // F041: hear a voice before rendering. The line is the first narration sentence (or a fixed line), at most 60 characters.
+   const v=checkVoice(b.voice),got=typeof b.id==='string'?m.get(user,b.id):null;
+   const first=got?.doc.scenes.map(x=>splitSentences(x.narration)[0]).find(Boolean)??'',line=(first||'안녕하세요. 이 목소리로 영상을 읽어 드릴게요.').slice(0,60);
+   if(!ttsAllowance(s,user,deps.tts.id,line.length))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 들어 주세요.');
+   const dir=await mkdtemp(path.join(tmpdir(),'cora-voice-'));
+   try{const r=await deps.tts.synthesize(line,path.join(dir,'sample.wav'),{voice:v.name,speed:v.speed});
+    return {sample:{text:line,voice:deps.tts.id==='openai'?v.name:'synthetic',seconds:r.seconds,audio:'data:audio/wav;base64,'+(await readFile(r.file)).toString('base64')}};}
+   finally{await rm(dir,{recursive:true,force:true});}
   }
   case 'claim-request':{
    const clientId=str(b.clientId,'고객사'),requestId=str(b.requestId,'제작 요청'),requestVersion=int(b.requestVersion,'제작 요청 버전');

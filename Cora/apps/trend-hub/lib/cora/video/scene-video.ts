@@ -46,7 +46,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
 
  const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[];
  for(const [i,s] of doc.scenes.entries()){
-  if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice,speed:o.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
+  if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
   else{scenes.push(s);voiceParts.push([]);}
  }
 
@@ -97,7 +97,9 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   if(b.duck&&hasVoice)chains.push('[1:a]asplit=2[v1][v2]','[bgm][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]','[v2][duck]amix=inputs=2:normalize=0:duration=first[mix]');
   else chains.push('[1:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
  } else chains.push('[1:a]anull[mix]');
- chains.push(`[mix]${hasVoice||doc.bgm?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
+ // loudnorm turns pure digital silence into NaN, so the silent synthetic voice alone is not normalised.
+ const loud=doc.bgm||(hasVoice&&o.tts.id!=='synthetic');
+ chains.push(`[mix]${loud?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
  await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]','-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
 
  let offset=0,n=0;const srtRows:string[]=[];

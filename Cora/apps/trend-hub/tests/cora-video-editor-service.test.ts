@@ -94,3 +94,31 @@ test('a new video starts with the latest uploaded music, ducked under the voice,
   assert.equal((await editorAction(f.s,f.other.id,create(),f.deps) as {doc:{doc:{bgm?:unknown}}}).doc.doc.bgm,undefined,'another user never gets my music');
  }finally{await f.done();}
 });
+
+test('a voice can be chosen and heard before rendering; the sample counts toward the daily voice limit (F041)',async()=>{
+ const f=await setup();try{
+  const {validateVideoDoc}=await import('../lib/cora/video/scene-doc');
+  const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as unknown as {doc:{meta:{id:string};doc:Record<string,unknown>}};
+  assert.deepEqual(validateVideoDoc({...doc.doc,voice:{name:'nova',speed:1.1}}).voice,{name:'nova',speed:1.1});
+  for(const bad of [{name:'robot',speed:1},{name:'nova',speed:2}])assert.throws(()=>validateVideoDoc({...doc.doc,voice:bad}),/목소리|빠르기/);
+  const calls:{text:string;voice?:string;speed?:number}[]=[];
+  const paid={id:'openai' as const,synthesize:async(text:string,out:string,o:{voice?:string;speed?:number}={})=>{calls.push({text,...o});return syntheticTts().synthesize(text,out);}};
+  const r=await editorAction(f.s,f.u.id,{action:'voice-sample',id:doc.meta.id,voice:{name:'coral',speed:.9}},{tts:paid}) as {sample:{text:string;voice:string;audio:string}};
+  assert.equal(r.sample.text,'평일 점심은 짧죠.','the first narration sentence is read');assert.equal(r.sample.voice,'coral');
+  assert.match(r.sample.audio,/^data:audio\/wav;base64,UklGR/);assert.deepEqual(calls[0],{text:'평일 점심은 짧죠.',voice:'coral',speed:.9});
+  process.env.CORA_TTS_DAILY_CHARS='12';
+  try{await assert.rejects(()=>editorAction(f.s,f.u.id,{action:'voice-sample',voice:{name:'coral',speed:1}},{tts:paid}),/글자 수/);}finally{delete process.env.CORA_TTS_DAILY_CHARS;}
+  assert.equal(releaseDenial('/api/cora/video-editor','POST',{action:'voice-sample'},'focused'),null);
+ }finally{await f.done();}
+});
+
+test('the render reads narration with the document voice and speed (F041)',async()=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'cora-voice-render-'));try{
+  const {renderSceneVideo}=await import('../lib/cora/video/scene-video');
+  const seen:{voice?:string;speed?:number}[]=[];
+  const tts={id:'synthetic' as const,synthesize:async(t:string,out:string,o:{voice?:string;speed?:number}={})=>{seen.push(o);return syntheticTts().synthesize(t,out);}};
+  await renderSceneVideo({ratio:'9:16',font:'pretendard',brand:'샘플카페 하루',accent:'#205b4a',captionStyle:'basic',transition:'cut',voice:{name:'sage',speed:1.2},
+   scenes:[{id:'a',headline:'점심',body:'',captions:[],narration:'평일 점심은 짧죠.',motion:'none',seconds:2},{id:'b',headline:'라떼',body:'',captions:[{start:0,end:1,text:'라떼'}],narration:'',motion:'none',seconds:1}]},{dir,tts,preview:true});
+  assert.deepEqual(seen[0],{voice:'sage',speed:1.2});
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

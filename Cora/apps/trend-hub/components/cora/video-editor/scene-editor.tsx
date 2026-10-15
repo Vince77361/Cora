@@ -8,6 +8,7 @@ import type {FontId} from '@/lib/cora/video/text-outline';
 import {Counter} from './template-picker';
 import {resizeImage,uploadVideo} from './image';
 import {api} from './app';
+import {OPENAI_VOICES,type OpenAiVoice} from '@/lib/cora/video/voices';
 
 export type AudioItem={id:string;name:string;ext:string;license:string;source:string;duration:number};
 type Render={id:string;version:number;kind:'preview'|'final';seconds:number;bytes:number;createdAt:string;stale:boolean};
@@ -24,7 +25,7 @@ const newId=()=>'scene-'+Math.random().toString(36).slice(2,8);
 export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:AudioItem[];onChanged:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [doc,setDoc]=useState<VideoDoc>(open.doc),[sel,setSel]=useState(0),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
  const [from,setFrom]=useState(''),[to,setTo]=useState(''),[capSel,setCapSel]=useState(0),[scope,setScope]=useState<'one'|'all'>('all');
- const [upload,setUpload]=useState('');
+ const [upload,setUpload]=useState(''),[sample,setSample]=useState<{text:string;voice:string;audio:string}|null>(null);
  const [material,setMaterial]=useState(''),[findings,setFindings]=useState<Finding[]|null>(null),[photos,setPhotos]=useState<string[]>([]),[title,setTitle]=useState(open.meta.title);
  const dirty=changes(open.doc,doc),scene=doc.scenes[sel]??doc.scenes[0],used=useMemo(()=>usedPhotos(doc),[doc]);
  const latest=open.renders[0];
@@ -120,6 +121,16 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
    <div className={s.grid}>{FONTS.map(([id,label])=><button key={id} className={s.cardBtn} aria-pressed={(scope==='one'?scene.font??doc.font:doc.font)===id} onClick={()=>setDoc(setTextStyle(doc,{font:id},scope==='one'?{scene:sel}:{all:true}))}>
     <b>{label}</b>{/* eslint-disable-next-line @next/next/no-img-element */}<img alt={`${label}로 그린 예문`} src={`/api/cora/video-editor?fontSample=${id}`} style={{height:28,width:"auto",maxWidth:"100%"}}/></button>)}</div>
    <label className={s.field}>글자 색<input type="color" value={(scope==='one'?scene.textColor:undefined)??doc.textColor??'#ffffff'} onChange={e=>setDoc(setTextStyle(doc,{color:e.target.value},scope==='one'?{scene:sel}:{all:true}))}/></label>
+  </section>
+
+  <section className={s.panel} aria-label="낭독 목소리"><h2>낭독 목소리</h2>
+   <p className={s.muted}>낭독이 있는 장면을 이 목소리로 읽습니다. 미리 듣기는 첫 낭독 문장(최대 60자)을 읽고, 오늘 쓸 수 있는 음성 글자 수에서 빠집니다.</p>
+   <div className={s.grid}>
+    <label className={s.field}>목소리<select aria-label="낭독 목소리" value={doc.voice?.name??'alloy'} onChange={e=>{setSample(null);setDoc({...doc,voice:{name:e.target.value as OpenAiVoice,speed:doc.voice?.speed??1}});}}>{OPENAI_VOICES.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+    <label className={s.field}>말 빠르기 {(doc.voice?.speed??1).toFixed(2)}배<input type="range" aria-label="말 빠르기" min={.7} max={1.3} step={.05} value={doc.voice?.speed??1} onChange={e=>{setSample(null);setDoc({...doc,voice:{name:doc.voice?.name??'alloy',speed:Number(e.target.value)}});}}/></label>
+   </div>
+   <div className={s.row}><button className={s.btn} disabled={!!busy} onClick={()=>act('voice',async()=>{const v=await post({action:'voice-sample',voice:doc.voice??{name:'alloy',speed:1}});setSample(v.sample as {text:string;voice:string;audio:string});})}>{busy==='voice'?'만드는 중…':'미리 듣기'}</button>
+    {sample&&<><audio controls autoPlay src={sample.audio} aria-label="목소리 미리 듣기"/><span className={s.muted}>“{sample.text}”{sample.voice==='synthetic'?' · 개발용 무음 목소리(서버에 OpenAI 음성이 켜지면 실제 목소리)':''}</span></>}</div>
   </section>
 
   <section className={s.panel} aria-label="영상 설정"><h2>자막 모양, 전환, 배경음악</h2>

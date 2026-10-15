@@ -9,7 +9,8 @@ import {estimateNarrationSeconds} from './narration';
 export interface TtsResult {file:string;seconds:number}
 export interface TtsOptions {voice?:string;speed?:number}
 export interface TtsProvider {id:'openai'|'synthetic';synthesize(text:string,out:string,o?:TtsOptions):Promise<TtsResult>}
-export const OPENAI_VOICES=['alloy','ash','ballad','coral','echo','fable','nova','onyx','sage','shimmer'] as const;
+import {OPENAI_VOICES} from './voices';
+export {OPENAI_VOICES};
 export const OPENAI_TTS_MODEL='gpt-4o-mini-tts';
 const RATE=24000,MAX_INPUT=1000,MAX_BYTES=20*1024*1024;
 
