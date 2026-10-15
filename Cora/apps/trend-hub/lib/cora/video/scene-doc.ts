@@ -1,0 +1,66 @@
+import {estimateNarrationSeconds} from './narration';
+import type {SceneMotion,CaptionPreset} from './video-template';
+import type {FontId} from './text-outline';
+
+/**
+ * D93/D98 editable video document: each scene has a photo or a brand-color card, on-screen title/body,
+ * sentence captions with their own start/end inside the scene, an optional narration and a motion.
+ */
+export interface Caption {start:number;end:number;text:string}
+export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[]}
+export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm}
+
+export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
+const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const round=(n:number)=>Math.round(n*100)/100;
+const str=(v:unknown,max:number,label:string,required=false)=>{if(typeof v!=='string'||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)||(required&&!v.trim()))throw new Error(`${label}을 확인해 주세요.`);return v;};
+
+/** Sentence split for captions: ends at . ! ? … and their full-width forms, keeps the mark. */
+export function splitSentences(text:string){
+ return text.replace(/\s+/g,' ').trim().split(/(?<=[.!?…。！？])\s+/).map(s=>s.trim()).filter(Boolean);
+}
+/** Captions laid over `seconds` in proportion to each sentence's estimated reading time (narration.ts rate). */
+export function captionsFromText(text:string,seconds:number):Caption[]{
+ const sentences=splitSentences(text);if(!sentences.length)return [];
+ const weights=sentences.map(s=>Math.max(.5,estimateNarrationSeconds(s))),total=weights.reduce((a,b)=>a+b,0);
+ let t=0;return sentences.map((s,i)=>{const start=round(t);t+=seconds*weights[i]/total;return {start,end:i===sentences.length-1?round(seconds):round(t),text:s};});
+}
+
+export function validateVideoDoc(value:unknown):VideoDoc{
+ if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
+ const v=value as Record<string,unknown>;
+ if(!['4:5','1:1','9:16','16:9'].includes(v.ratio as string))throw new Error('영상 비율을 확인해 주세요.');
+ if(v.font!=='pretendard'&&v.font!=='noto-sans-kr')throw new Error('번들 글꼴(pretendard, noto-sans-kr)만 쓸 수 있습니다.');
+ if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
+ if(!['basic','yellow','brand-box','top-small'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
+ if(v.transition!=='cut'&&v.transition!=='fade')throw new Error('장면 전환을 확인해 주세요.');
+ if(!Array.isArray(v.scenes)||v.scenes.length<2||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 2~${MAX_VIDEO_SCENES}개입니다.`);
+ const ids=new Set<string>();
+ const scenes=v.scenes.map((raw,i)=>{
+  const s=raw as Record<string,unknown>,n=i+1;
+  if(typeof s.id!=='string'||!/^[\w-]{1,60}$/.test(s.id)||ids.has(s.id))throw new Error(`${n}번 장면 아이디를 확인해 주세요.`);ids.add(s.id);
+  if(typeof s.seconds!=='number'||!(s.seconds>=SCENE_MIN_SECONDS&&s.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 길이는 ${SCENE_MIN_SECONDS}~${SCENE_MAX_SECONDS}초입니다.`);
+  if(!['none','fade','slide','zoom'].includes(s.motion as string))throw new Error(`${n}번 장면 움직임을 확인해 주세요.`);
+  if(s.image!==undefined&&(typeof s.image!=='string'||s.image.length>8_000_000||!IMAGE.test(s.image)))throw new Error(`${n}번 장면 사진 형식을 확인해 주세요.`);
+  if(s.background!==undefined&&(typeof s.background!=='string'||!HEX.test(s.background)))throw new Error(`${n}번 장면 배경 색을 확인해 주세요.`);
+  if(!Array.isArray(s.captions)||s.captions.length>20)throw new Error(`${n}번 장면 자막 목록을 확인해 주세요.`);
+  let last=0;
+  const captions=s.captions.map(c=>{const x=c as Record<string,unknown>;
+   if(typeof x.start!=='number'||typeof x.end!=='number'||x.start<last-1e-6||x.end<=x.start||x.end>(s.seconds as number)+1e-6)throw new Error(`${n}번 장면 자막 시간은 장면 안에서 겹치지 않고 순서대로여야 합니다.`);
+   last=x.end;return {start:x.start,end:x.end,text:str(x.text,200,`${n}번 장면 자막`,true)};});
+  const scene:VideoScene={id:s.id,headline:str(s.headline,120,`${n}번 장면 제목`),body:str(s.body,300,`${n}번 장면 본문`),captions,narration:str(s.narration??'',1000,`${n}번 장면 낭독문`),motion:s.motion as SceneMotion,seconds:s.seconds};
+  if(s.image!==undefined)scene.image=s.image as string;if(s.background!==undefined)scene.background=s.background as string;
+  if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
+  return scene;
+ });
+ const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as CaptionPreset,transition:v.transition,scenes};
+ if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
+ return doc;
+}
+function bgm(value:unknown):VideoBgm{
+ const b=(value??{}) as Record<string,unknown>,num=(k:string,lo:number,hi:number)=>{const n=b[k];if(typeof n!=='number'||!(n>=lo&&n<=hi))throw new Error(`배경음악 ${k} 값은 ${lo}~${hi}입니다.`);return n;};
+ if(typeof b.file!=='string'||!/^[\w.-]{1,120}$/.test(b.file))throw new Error('배경음악 파일을 확인해 주세요.');
+ if(typeof b.duck!=='boolean')throw new Error('배경음악의 말할 때 낮추기 값을 확인해 주세요.');
+ return {file:b.file,title:str(b.title,120,'음원 이름',true),author:str(b.author,120,'작곡가'),source:str(b.source,200,'음원 출처',true),license:str(b.license,200,'이용 조건',true),start:num('start',0,3600),volume:num('volume',0,1),fadeIn:num('fadeIn',0,10),fadeOut:num('fadeOut',0,10),duck:b.duck};
+}
