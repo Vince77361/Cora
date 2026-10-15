@@ -1,7 +1,7 @@
 # 교수님 Cora와 유비 Cora 통합 설계
 
 - 작성: 2026-10-15
-- 상태: 승인 대기
+- 상태: 구현 완료(리뷰 대기)
 - 작업 브랜치: `cora/yubi-integration` (brhyu614/Cora `cora/founder-work` 59a8d47에서 시작)
 - 작업 위치: `~/Projects/cora-merge/professor`(교수님 저장소 클론), `~/Projects/cora-merge/mine`(내 `task/prepare-photo-planning` 클론, 사진 계획 원본)
 
@@ -103,3 +103,11 @@ apps/trend-hub/
 - **교수님 영상 시험이 깨질 수 있음**: 기대값(길이·크기·자막 트랙·소리)은 그대로 두고 부르는 함수만 바꾼다. 기대를 바꿔야 하면 이유를 커밋에 적는다.
 - **사진 계획은 10/8 사본 계열 코드**: 교수님 `/prepare`·저장소 구조와 다를 수 있다. 화면에 붙이는 부분은 교수님 `/prepare` 구조에 맞춰 새로 쓴다. 유료 사진 생성은 기본이 합성 이미지이고 실제 호출은 비용 상한 안에서만.
 - **이 Mac의 Pillow 의존 시험 4건**은 원래 실패. 새로 늘어나는 실패는 0이어야 한다.
+
+## 구현 중 정한 것
+
+- `features/video/index.ts`에서 CAPTION_STYLES는 제외한다(그런 심볼이 없고 CAPTION_PRESETS는 sharp 의존이라 브라우저 입구에 못 둠).
+- `features/video`에 세 번째 공개 입구 `fonts.ts`(BUNDLED_FONTS·FontId만)를 둔다(index.ts가 CSS 모듈을 끌어와 node 시험이 깨짐).
+- 합성 사진은 운영(NODE_ENV=production)에서 `CORA_IMAGE_TEST_ONLY=1`일 때만 켜고, fal 설정이 빠졌으면 합성으로 바꾸지 않고 꺼짐+이유를 보인다.
+- `renderVideo`만 먼저 지우고 `bgmFilter`는 motion.ts가 쓰므로 모션 전환 때 지웠다.
+- 입히는 자막에 번들 글꼴에 없는 글자(이모지 등)는 거절(400)한다(교수님 결정 D143·D68).
