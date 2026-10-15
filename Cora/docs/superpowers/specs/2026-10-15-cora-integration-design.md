@@ -111,3 +111,6 @@ apps/trend-hub/
 - 합성 사진은 운영(NODE_ENV=production)에서 `CORA_IMAGE_TEST_ONLY=1`일 때만 켜고, fal 설정이 빠졌으면 합성으로 바꾸지 않고 꺼짐+이유를 보인다.
 - `renderVideo`만 먼저 지우고 `bgmFilter`는 motion.ts가 쓰므로 모션 전환 때 지웠다.
 - 입히는 자막에 번들 글꼴에 없는 글자(이모지 등)는 거절(400)한다(교수님 결정 D143·D68).
+- (사전 판정 1) 계획에 주석으로만 적힌 시험(사진 계획·카드 기능)은 실제 단언으로 작성한다.
+- (사전 판정 2) 사진 계획의 AI 호출 예약·정산·실패 처리는 교수님 `campaign.ts` 흐름(`reserveGeneration` → `recordRunUsage`/`recordRunFailureUsage`)을 따른다.
+- 배경음악만 있는 영상(카드·글자 모션 어댑터)에는 소리 크기 맞춤(loudnorm)을 걸지 않는다: 걸면 교수님이 정한 음악 볼륨(0~1)이 모두 같은 크기(약 -16 LUFS)로 뭉개진다. 실제 음성이나 효과음이 있을 때(/video 편집기)는 예전처럼 맞춘다. 별도 옵션 대신 렌더러 조건으로 처리했다.
