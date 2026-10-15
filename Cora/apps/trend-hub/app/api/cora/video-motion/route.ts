@@ -4,7 +4,8 @@ import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { withUserLock } from '@/lib/cora/video/lock';
 import { videoStore } from '@/lib/cora/video/db';
-import { parseMotion, renderMotion } from '@/lib/cora/video/motion';
+import { parseMotion } from '@/lib/cora/video/motion';
+import { renderMotionVideo } from '@/features/video/services/motion-video';
 import { enforceManifest, type MediaItem } from '@/lib/cora/video/manifest';
 import { validateBgm } from '@/lib/cora/video/template';
 import { audioPath } from '@/lib/cora/video/audio';
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
       if (bgmIn) { const row = videoStore().getAudio(u.id, bgmIn.id); if (!row) throw new Error('배경음악을 찾을 수 없습니다.'); bgm = { ...bgmIn, file: audioPath(u.id, row) }; items.push({ kind: 'bgm', ref: row.id, source: row.source as MediaItem['source'], license: row.license }); }
       const strict = b.strict === true || process.env.CORA_VIDEO_STRICT_MEDIA === '1'; const manifest = enforceManifest(items, strict).items;
       const id = store().addItem(u.id, 'video', '모션그래픽 영상', { status: 'rendering' }).id;
-      try { const data = await renderMotion(u.id, id, input, bgm); const full = { ...data, manifest, strict, settingsVersion: 1, settings: { ...input, bgm: bgmIn }, warnings: [] as string[] };
+      try { const data = await renderMotionVideo(u.id, id, input, bgm); const full = { ...data, manifest, strict, settingsVersion: 1, settings: { ...input, bgm: bgmIn }, warnings: [] as string[] };
         store().updateItem(u.id, id, full); return json({ id, ...full, url: `/api/cora/video/${id}` }); }
       catch (e) { store().updateItem(u.id, id, { status: 'failed' }); throw e; }
     });

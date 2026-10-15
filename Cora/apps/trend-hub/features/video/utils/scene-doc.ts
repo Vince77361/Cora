@@ -48,7 +48,8 @@ export function captionsFromText(text:string,seconds:number):Caption[]{
  let t=0;return sentences.map((s,i)=>{const start=round(t);t+=seconds*weights[i]/total;return {start,end:i===sentences.length-1?round(seconds):round(t),text:s};});
 }
 
-export function validateVideoDoc(value:unknown):VideoDoc{
+/** minScenes: 편집기 문서는 2장 이상이고, 글자 모션처럼 장면 하나로 그리는 곳만 1로 낮춘다. */
+export function validateVideoDoc(value:unknown,minScenes=2):VideoDoc{
  if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
  const v=value as Record<string,unknown>;
  // 3:4는 교수님 카드 비율(F017)이라 카드→MP4에서 쓴다.
@@ -57,7 +58,7 @@ export function validateVideoDoc(value:unknown):VideoDoc{
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
  if(!['basic','yellow','brand-box','top-small','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
  if(v.transition!=='cut'&&v.transition!=='fade'&&v.transition!=='crossfade')throw new Error('장면 전환을 확인해 주세요.');
- if(!Array.isArray(v.scenes)||v.scenes.length<2||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 2~${MAX_VIDEO_SCENES}개입니다.`);
+ if(!Array.isArray(v.scenes)||v.scenes.length<minScenes||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 ${minScenes}~${MAX_VIDEO_SCENES}개입니다.`);
  const ids=new Set<string>();
  const scenes=v.scenes.map((raw,i)=>{
   const s=raw as Record<string,unknown>,n=i+1;

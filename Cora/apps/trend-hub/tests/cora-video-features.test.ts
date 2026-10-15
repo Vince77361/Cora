@@ -110,8 +110,8 @@ test('FFmpeg: 4:5 and 9:16 renders, longer audio is trimmed to video length', as
   }
 });
 test('FFmpeg: motion graphic 4:5, 6 s, animation changes pixels over time', async () => {
-  const { renderMotion } = await import('../lib/cora/video/motion');
-  const out = await renderMotion('user-a-0000', 'motion-0001', parseMotion({ title: '가을 신메뉴 출시', lines: ['따뜻한 라테', '30% 할인', '9월 30일까지'], seconds: 6, ratio: '4:5' }));
+  const { renderMotionVideo } = await import('../features/video/services/motion-video');
+  const out = await renderMotionVideo('user-a-0000', 'motion-0001', parseMotion({ title: '가을 신메뉴 출시', lines: ['따뜻한 라테', '30% 할인', '9월 30일까지'], seconds: 6, ratio: '4:5' }));
   const file = path.join(process.env.CORA_DATA_DIR!, 'videos', 'user-a-0000', 'motion-0001', 'video.mp4'); const p = probe(file); const v = p.streams.find(s => s.codec_type === 'video')!;
   assert.deepEqual([v.width, v.height], [1080, 1350]); assert.ok(Math.abs(Number(p.format.duration) - 6) < .2); assert.equal(out.seconds, 6);
   const f0 = path.join(tmp, 'm0.png'), f4 = path.join(tmp, 'm4.png'); ff(['-ss', '0', '-i', file, '-frames:v', '1', f0]); ff(['-ss', '4', '-i', file, '-frames:v', '1', f4]);
