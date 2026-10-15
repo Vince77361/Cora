@@ -17,23 +17,24 @@ const escapeAttr=(s:string)=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').repl
 
 export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1){
  const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
- assertGlyphs([scene.headline,scene.body,doc.brand],doc.font);
+ const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
+ assertGlyphs([scene.headline,scene.body,doc.brand],font);
  const parts:string[]=[];
  if(scene.image){
   parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(scene.image)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(W*.03);
- parts.push(textSvg(doc.brand,{font:doc.font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
+ parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
  let y=Math.round(scene.image?H*.1:H*.3);
  if(scene.headline.trim()){
-  const size=Math.round(W*(scene.image?.07:.085)),o={font:doc.font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
-  parts.push(textSvg(scene.headline,{...o,x:W/2,y,align:'center',color:'#ffffff',highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined}));
+  const size=Math.round(W*(scene.image?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
+  parts.push(textSvg(scene.headline,{...o,x:W/2,y,align:'center',color,highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined}));
   y+=layoutText(scene.headline,o).height+Math.round(size*.5);
  }
  if(scene.body.trim()){
   const size=Math.round(W*.042);
-  parts.push(textSvg(scene.body,{font:doc.font,weight:400,size,maxWidth:inner,lineHeight:1.45,x:W/2,y,align:'center',color:'#f2f2f2'}));
+  parts.push(textSvg(scene.body,{font,weight:400,size,maxWidth:inner,lineHeight:1.45,x:W/2,y,align:'center',color:'#f2f2f2'}));
  }
  const png=await sharp(Buffer.from(svgDoc(W,H,parts.join(''))),{limitInputPixels:W*H*4}).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();

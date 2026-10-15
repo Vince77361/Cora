@@ -7,9 +7,9 @@ import type {FontId} from './text-outline';
  * sentence captions with their own start/end inside the scene, an optional narration and a motion.
  */
 export interface Caption {start:number;end:number;text:string}
-export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[]}
+export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string}
 export interface VideoBgm {file:string;title:string;author:string;source:string;license:string;start:number;volume:number;fadeIn:number;fadeOut:number;duck:boolean}
-export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm}
+export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9';font:FontId;textColor?:string;brand:string;accent:string;captionStyle:CaptionPreset;transition:'cut'|'fade';scenes:VideoScene[];bgm?:VideoBgm}
 
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
 const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -51,10 +51,13 @@ export function validateVideoDoc(value:unknown):VideoDoc{
    last=x.end;return {start:x.start,end:x.end,text:str(x.text,200,`${n}번 장면 자막`,true)};});
   const scene:VideoScene={id:s.id,headline:str(s.headline,120,`${n}번 장면 제목`),body:str(s.body,300,`${n}번 장면 본문`),captions,narration:str(s.narration??'',1000,`${n}번 장면 낭독문`),motion:s.motion as SceneMotion,seconds:s.seconds};
   if(s.image!==undefined)scene.image=s.image as string;if(s.background!==undefined)scene.background=s.background as string;
+  if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
+  if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
   return scene;
  });
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as CaptionPreset,transition:v.transition,scenes};
+ if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  return doc;
 }

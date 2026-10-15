@@ -34,7 +34,8 @@ const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=
 export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<RenderResult>{
  const doc=validateVideoDoc(input);
  // Glyph check first: a missing character must stop before paid voice calls and before FFmpeg.
- assertGlyphs([doc.brand,...doc.scenes.flatMap(s=>[s.headline,s.body,s.narration,...s.captions.map(c=>c.text)])],doc.font);
+ assertGlyphs([doc.brand],doc.font);
+ for(const s of doc.scenes)assertGlyphs([doc.brand,s.headline,s.body,s.narration,...s.captions.map(c=>c.text)],s.font??doc.font);
  await mkdir(o.dir,{recursive:true});
  const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
  const scale=o.preview?.5:1,{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
