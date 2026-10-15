@@ -1,5 +1,6 @@
 import { defaultDesign, cardHeight, fontFamily, type Draft, type Slide, type Layer } from './model';
 import {assertBrowserRenderImages} from './browser-render-images';
+import {embedCardFonts} from './card-fonts-browser';
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]!));
 export function wrap(s: string, units: number): string[] {
   const lines: string[] = [];
@@ -67,8 +68,10 @@ export function artwork(slide: Slide, draft: Draft, index: number) {
   const regions = { headline: headlineBox, body: { x: 88, y: bodyY - bodySize, w: 904, h: Math.max(bodySize, lines.length * bodySize * lh) } };
   return { svg, overflow, regions, height, url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
 }
-export async function png(svg: string): Promise<Uint8Array> {
-  await assertBrowserRenderImages([svg]);
+export async function png(source: string): Promise<Uint8Array> {
+  await assertBrowserRenderImages([source]);
+  // D04: the PNG uses the same bundled font files the preview shows.
+  const svg = await embedCardFonts(source);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const img = new Image(); img.src = url; await img.decode();

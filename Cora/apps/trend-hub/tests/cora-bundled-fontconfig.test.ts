@@ -13,5 +13,5 @@ test('server rendering finds the bundled fonts by name (D04)',async()=>{
  assert.notDeepEqual(pretendard,noto,'the two bundled fonts draw differently, so both were found');
 });
 test('an operator FONTCONFIG_FILE is not replaced',()=>{
- const env={FONTCONFIG_FILE:'/etc/custom.conf'} as NodeJS.ProcessEnv;assert.equal(useBundledFontconfig(env),'/etc/custom.conf');
+ const env={FONTCONFIG_FILE:'/etc/custom.conf'} ;assert.equal(useBundledFontconfig(env),'/etc/custom.conf');
 });

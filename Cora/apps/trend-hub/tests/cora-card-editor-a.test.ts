@@ -4,6 +4,7 @@ import {validateDraft,outline,sampleBrief,ideasFor,CARD_RATIOS,cardHeight,CARD_F
 import {artwork} from '../lib/cora/artwork';
 import {groupLayers,ungroupLayers,moveLayerBy,reorderLayer,addLayer,applyCardFont} from '../lib/cora/editor/layers';
 import {generateCards} from '../lib/cora/content-generation';
+import {templateMatches} from '../lib/cora/template-search';
 
 const base=():Draft=>validateDraft(outline({...sampleBrief,material:'첫 문단입니다.\n둘째 문단입니다.\n셋째 문단입니다.'},ideasFor(sampleBrief)[0]));
 const text=(over:Partial<Layer>={}):Layer=>({id:'t1',type:'text',x:100,y:300,w:800,h:200,z:0,text:'평일 점심 4,500원',fontSize:56,color:'#193b32',weight:700,align:'left',...over});
@@ -86,4 +87,10 @@ test('a set card count merges the material into that many cards without dropping
  const four=outline(brief,ideasFor(brief)[0],{cards:4});assert.equal(four.slides.length,4);
  assert.equal(four.slides.slice(1,-1).map(s=>s.body).join(' ').replace(/\s+/g,''),'하나.둘.셋.넷.다섯.여섯.');
  assert.throws(()=>outline(brief,ideasFor(brief)[0],{cards:13}),/2~12/);
+});
+
+test('templates are found by name, ratio, design or font words (F021)',()=>{
+ const t={name:'카페 메뉴 소개',design:{ratio:'4:5',template:'bold' as const,font:'pretendard'}};
+ assert.equal(templateMatches(t,''),true);assert.equal(templateMatches(t,'카페 4:5'),true);assert.equal(templateMatches(t,'볼드 프리텐다드'),true);
+ assert.equal(templateMatches(t,'명조'),false);
 });
