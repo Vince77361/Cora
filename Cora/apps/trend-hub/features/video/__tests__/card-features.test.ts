@@ -126,3 +126,24 @@ test('카드 장면만 있는 문서도 끝까지 렌더되고 카드 색이 그
   assert(Math.abs(s.channels[0].mean-0x12)<6&&Math.abs(s.channels[2].mean-0x56)<6,'카드 색 유지');
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('자막 줄이 하나도 없으면 자막 트랙 요청이 있어도 트랙을 넣지 않고 결과에 알린다',async()=>{
+ const dir=await work();try{
+  const img=await solidPng('#123456',1080,1920);
+  const mk=(id:string)=>({id,headline:'',body:'',captions:[],narration:'',motion:'none' as const,seconds:2,card:true as const,image:img});
+  const d:VideoDoc={...base(),brand:'',subtitleTrack:{lang:'kor'},scenes:[mk('a'),mk('b')]};
+  const r=await renderSceneVideo(d,{dir,tts:syntheticTts(),preview:true});
+  assert.equal(r.subtitleTrack,false);
+  assert.equal((await probeStreams(r.file,'s','stream=codec_name')).trim(),'');
+  const withCues=await renderSceneVideo({...base(),subtitleTrack:{lang:'kor'}},{dir:path.join(dir,'c'),tts:syntheticTts(),preview:true});
+  assert.equal(withCues.subtitleTrack,true);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('카드 장면의 자막에 글꼴에 없는 글자가 있으면 렌더 전에 거절한다',async()=>{
+ const dir=await work();try{
+  const img=await solidPng('#123456',1080,1920);
+  const mk=(id:string,text:string)=>({id,headline:'',body:'',captions:[{start:0,end:1,text}],narration:'',motion:'none' as const,seconds:2,card:true as const,image:img});
+  await assert.rejects(renderSceneVideo({...base(),brand:'',scenes:[mk('a','\u{1F600}'),mk('b','안녕')]},{dir,tts:syntheticTts(),preview:true}),/글꼴에 없는 글자/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

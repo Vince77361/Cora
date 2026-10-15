@@ -54,7 +54,7 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
  const u=Math.min(W,H);
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
  if(scene.card&&scene.image){
-  // 카드는 이미 완성된 그림이다: 덧그림 없이 화면을 꽉 채워 그대로 쓴다.
+  // 카드는 이미 완성된 그림이다: 덧그림 없이 그대로 쓴다. frame·color는 일부러 무시하고, 카드가 문서 비율로 만들어지므로 화면에 맞춰 늘린다.
   const card=await framedPhoto(scene.image,W,H,undefined,undefined);
   const out=Buffer.from(card.slice(card.indexOf(',')+1),'base64');
   return scale===1?out:sharp(out).resize(Math.round(W*scale)).png().toBuffer();

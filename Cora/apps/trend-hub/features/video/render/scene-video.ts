@@ -35,7 +35,8 @@ export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musi
  export?:Pick<ExportSettings,'scale'|'fps'|'quality'>;
  /** 장면 영상의 원본 id를 이 사용자의 읽을 수 있는 파일로 바꾼다 (F003). */
  videoFile?:(source:string)=>Promise<string>}
-export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[]}
+/** subtitleTrack: MP4에 자막 트랙을 실제로 넣었는가(자막 줄이 없으면 요청해도 false). */
+export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[];subtitleTrack:boolean}
 
 const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
 
@@ -141,7 +142,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  for(const s of scenes){for(const c of s.captions)srtRows.push(`${++n}\n${stamp(offset+c.start)} --> ${stamp(offset+c.end)}\n${c.text}\n`);offset+=s.seconds;}
  const srt=path.join(o.dir,'captions.srt');await writeFile(srt,srtRows.join('\n'));
  // 자막 트랙은 mov_text로 넣고 언어 태그를 단다(교수님 카드 영상과 같은 방식).
- const track=doc.subtitleTrack,srtIdx=args.filter(x=>x==='-i').length;
+ const track=doc.subtitleTrack&&srtRows.length?doc.subtitleTrack:undefined,srtIdx=args.filter(x=>x==='-i').length;
  if(track)args.push('-i',srt);
  await ff([...args,'-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]',...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
@@ -149,5 +150,5 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,
   sfx:scenes.flatMap(s=>(s.sfx??[]).map(x=>({scene:s.id,sound:x.sound,at:x.at}))),
   scenes:scenes.map(s=>({id:s.id,seconds:s.seconds,motion:s.motion,captions:s.captions}))},null,2));
- return {file:out,srt,manifest,seconds:total,scenes};
+ return {file:out,srt,manifest,seconds:total,scenes,subtitleTrack:!!track};
 }
