@@ -1,0 +1,99 @@
+// 카드 사진 계획의 순수 규칙: 화풍 목록, AI 지시문, 장면 검사, 그림 지시문(브라우저에서도 쓴다).
+import type { BrandRules } from '@/lib/cora/brand-rules';
+
+/** Rita 화풍 목록 중 상업 콘텐츠용 8개. 설명은 그림 지시문에 그대로 들어간다. */
+export const PHOTO_STYLES = [
+  { id: 'flat-vector', name: '미니멀 플랫 벡터', description: '단순한 도형과 평면 색면의 미니멀 벡터 일러스트' },
+  { id: 'ink-watercolor', name: '잉크 선 + 수채화', description: '가는 잉크 선 위에 맑은 수채화 채색' },
+  { id: 'photo-bg-drawn-people', name: '실사 배경 + 손그림 인물', description: '실사 느낌의 배경에 손그림 인물을 얹은 혼합 기법' },
+  { id: 'film-snap', name: '필름 스냅 실사', description: '자연광 필름 사진 느낌의 실사, 사람 얼굴이 드러나지 않는 장면' },
+  { id: 'paper-layers', name: '겹종이 입체', description: '종이를 여러 겹 오려 붙인 입체 페이퍼 아트' },
+  { id: 'storybook', name: '동화책 손그림', description: '부드러운 색연필 질감의 동화책 삽화' },
+  { id: 'mono-watercolor', name: '단색 수채화 + 잉크 선', description: '한 가지 색 계열 수채화와 잉크 선' },
+  { id: 'paper-craft', name: '귀여운 종이공예', description: '둥근 형태의 귀여운 종이공예 미니어처' },
+];
+export const PLAN_MIN = 3, PLAN_MAX = 4;
+const SCENE_MAX = 200, CHARACTERS_MAX = 200;
+export const SAFETY_RULE = '반드시: 한 장면만, 그림 안에 글자·숫자·간판·로고를 넣지 않는다, 실존 인물이나 실제 제품 사진처럼 만들지 않는다.';
+
+export interface PlanSlot { card: number; scene: string }
+export interface PhotoPlan { style: string; characters: string; slots: PlanSlot[] }
+export interface PlanCheck { plan: PhotoPlan | null; dropped: { card: number; reason: string }[]; reason: string }
+
+const avoidTerms = (r: BrandRules) => r.avoid.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+const kind = (i: number, n: number) => (i === 0 ? '표지' : i === n - 1 ? '마무리' : '본문');
+
+export function planPrompt(slides: { headline: string; body: string }[], rules: BrandRules) {
+  return [
+    '너는 카드뉴스에 들어갈 사진을 기획한다. 아래 카드 중 사진이 가장 필요한 카드 3~4장을 고르고(1번 표지는 반드시 포함), 카드마다 그림 AI 가 그릴 장면을 한 줄로 정해라.',
+    '그림 AI 는 카드 글을 못 본다. 한 줄만 읽어도 무엇을 그릴지 알게 써라.',
+    '지킬 것: 한 장에 한 장면. 장면에 숫자·가격·날짜·시각·따옴표 글귀를 쓰지 않는다(그림 속 글자가 생긴다). 간판·포스터·화면 속 글자처럼 글자가 보이는 사물을 고르지 않는다. 상표 로고·실존 인물 금지.',
+    '등장인물이 있으면 생김새(옷·색·소품)를 한 줄로 정한다. 모든 장면에서 같은 모습으로 그리기 위해서다. 없으면 빈 문자열.',
+    `브랜드: ${rules.name} / 대상: ${rules.audience} / 말투: ${rules.voice}`,
+    `시각 규칙: ${rules.visualRules}`,
+    `피할 표현: ${avoidTerms(rules).join(', ') || '없음'}`,
+    '화풍(하나를 id 로 고른다):',
+    ...PHOTO_STYLES.map(s => `- ${s.id}: ${s.name} — ${s.description}`),
+    '카드:',
+    ...slides.map((s, i) => `${i + 1}. [${kind(i, slides.length)}] ${s.headline} — ${s.body}`),
+    '출력은 JSON 하나만: {"style":"<화풍 id>","characters":"<인물 생김새 또는 빈 문자열>","slots":[{"card":1,"scene":"<장면 한 줄>"}]}',
+  ].join('\n');
+}
+
+export function sceneProblem(scene: string, rules: BrandRules): string | null {
+  if (!scene.trim()) return '빈 장면';
+  if (Array.from(scene).length > SCENE_MAX) return `장면이 ${SCENE_MAX}자를 넘음`;
+  if (/[0-9]/.test(scene)) return '숫자 포함(그림 속 글자 위험)';
+  if (/[일이삼사오육칠팔구십백천만]+\s*(원|월|일|시)(?![가-힣])|[일이삼사오육칠팔구십백천만]+(월|시)\s/.test(scene)) return '날짜·가격·시각 표현';
+  if (/["“”'‘’「」『』]/.test(scene)) return '따옴표 글귀(그림 속 글자 위험)';
+  const hit = avoidTerms(rules).find(t => scene.includes(t));
+  if (hit) return `피할 표현 포함: ${hit}`;
+  return null;
+}
+
+const none = (reason: string): PlanCheck => ({ plan: null, dropped: [], reason });
+
+/** min: AI 계획은 3~4장. 소유자가 카드를 뺀 계획을 서버가 다시 확인할 때는 2장(표지 포함)까지 허용한다. */
+export function validatePlan(value: unknown, slideCount: number, rules: BrandRules, { min = PLAN_MIN }: { min?: number } = {}): PlanCheck {
+  const v = value as Partial<PhotoPlan> | null;
+  if (!v || typeof v !== 'object') return none('계획 형식 오류');
+  if (!PHOTO_STYLES.some(s => s.id === v.style)) return none('화풍이 목록에 없음');
+  if (typeof v.characters !== 'string' || Array.from(v.characters).length > CHARACTERS_MAX) return none(`인물 생김새 형식 오류(${CHARACTERS_MAX}자 이하)`);
+  if (!Array.isArray(v.slots) || v.slots.length < min || v.slots.length > PLAN_MAX) return none(`사진 카드는 ${min}~${PLAN_MAX}장이어야 함`);
+  const cards = v.slots.map(s => s?.card);
+  if (cards.some(c => !Number.isInteger(c) || c < 1 || c > slideCount)) return none('카드 번호가 범위를 벗어남');
+  if (new Set(cards).size !== cards.length) return none('카드 번호 중복');
+  if (!cards.includes(1)) return none('표지(1번 카드)가 빠짐');
+  const dropped: PlanCheck['dropped'] = [], slots: PlanSlot[] = [];
+  for (const s of v.slots) {
+    const scene = typeof s.scene === 'string' ? s.scene.trim() : '';
+    const why = sceneProblem(scene, rules);
+    if (why) dropped.push({ card: s.card, reason: why });
+    else slots.push({ card: s.card, scene });
+  }
+  if (!slots.some(s => s.card === 1)) return { plan: null, dropped, reason: '표지 장면이 규칙에 걸려 계획을 쓰지 않음' };
+  if (slots.length < 2) return { plan: null, dropped, reason: '쓸 수 있는 장면이 2개 미만' };
+  return { plan: { style: v.style!, characters: v.characters.trim(), slots: slots.sort((a, b) => a.card - b.card) }, dropped, reason: '' };
+}
+
+export function parsePlan(text: string, slideCount: number, rules: BrandRules): PlanCheck {
+  const start = text.indexOf('{'), end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return none('계획 JSON 을 찾지 못함');
+  try {
+    return validatePlan(JSON.parse(text.slice(start, end + 1)), slideCount, rules);
+  } catch {
+    return none('계획 JSON 형식 오류');
+  }
+}
+
+export function imagePrompt(plan: PhotoPlan, slot: PlanSlot, rules: BrandRules) {
+  const style = PHOTO_STYLES.find(s => s.id === plan.style)!;
+  return [
+    `${slot.scene}.`,
+    `화풍: ${style.description}.`,
+    `분위기: ${Array.from(rules.visualRules).slice(0, 200).join('')}.`,
+    `주요 색: ${rules.accent}.`,
+    ...(plan.characters ? [`등장인물: ${plan.characters}.`] : []),
+    SAFETY_RULE,
+  ].join(' ');
+}
