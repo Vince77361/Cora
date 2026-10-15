@@ -49,13 +49,17 @@ test('배경음악이 있으면 영상 길이로 잘린 소리가 들어간다',
  const p=await probe(mp4('u1','m4'));assert.equal(p.hasAudio,true);assert(Math.abs(p.duration-6)<.2);assert.equal(r.audio,true);
 });
 
-test('줄은 예전처럼 쌓인다: 줄이 하나씩 늘 때마다 화면의 글자가 많아진다',async()=>{
- const sizes:number[]=[];
- await renderMotionVideo('u1','m5',input());
+test('줄은 예전처럼 쌓인다: 같은 너비의 줄이 늘 때마다 자막 글자가 줄 수만큼 늘어난다',async()=>{
+ // 쌓이면 3번째 줄 시각의 자막 글자가 1번째의 약 3배, 바꿔치기면 같은 양이다.
+ const i=input({lines:['가나다라마','가나다라마','가나다라마']}),sch=motionSchedule(3,6);
+ await renderMotionVideo('u1','m5',i);
  const f=mp4('u1','m5');
- const ink=async(t:number)=>{const b=await frame(f,t);const bg=[b[0],b[1],b[2]];let n=0;for(let i=0;i<b.length;i+=3)if(Math.abs(b[i]-bg[0])+Math.abs(b[i+1]-bg[1])+Math.abs(b[i+2]-bg[2])>60)n++;return n;};
- for(const t of [1.2,2.2,3.2])sizes.push(await ink(t));
- assert(sizes[0]<sizes[1]&&sizes[1]<sizes[2],sizes.join(' < '));
+ // 자막 글자(흰색)만 센다: 어두운 자막 판은 줄 수에 정비례하지 않고, 노란 제목은 파랑이 낮아 걸러진다.
+ const ink=async(t:number)=>{const b=await frame(f,t);let n=0;for(let k=0;k<b.length;k+=3)if(Math.min(b[k],b[k+1],b[k+2])>200)n++;return n;};
+ const titleOnly=await ink(sch.starts[1]-.05);
+ const one=await ink(sch.starts[2]-.05)-titleOnly,three=await ink(sch.starts[3]+.9)-titleOnly;
+ assert(one>0,String(one));
+ assert(three>=one*2.5,`1줄 ${one}, 3줄 ${three}`);
 });
 
 test('줄 6개에 각 60자인 최대 입력도 만들어진다',async()=>{
