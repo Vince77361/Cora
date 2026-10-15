@@ -94,3 +94,15 @@ test('자막을 입히면 강조 단어가 있는 장면 화면이 입히지 않
  const shot=async(id:string)=>{const out=path.join(tmp,`${id}.png`);await run(ffmpegBin(),['-v','error','-y','-ss','0.5','-i',mp4('u1',id),'-frames:v','1',out],{failMessage:'frame'});return readFile(out);};
  assert.notDeepEqual(await shot('v11'),await shot('v12'));
 });
+
+test('자막 안에 빈 줄이 있어도 SRT 항목이 일찍 끝나지 않고 트랙은 장면당 한 항목이다',async()=>{
+ const r=await renderCardVideo('u1','v13',[png1,png2],2,[{seconds:2,subtitle:'첫 줄\n\n둘째 줄'},{seconds:2,subtitle:'다음 장'}],{track:true,burn:false});
+ assert.equal(r.subtitleTrack,true);
+ const srt=await readFile(path.join(videoPath('u1','v13'),'subtitles.srt'),'utf8');
+ assert.equal(srt,'1\n00:00:00,000 --> 00:00:02,000\n첫 줄\n둘째 줄\n\n2\n00:00:02,000 --> 00:00:04,000\n다음 장\n\n');
+ // 영상 안 트랙도 같은 장면 수: 빈 줄이 남아 있으면 항목이 갈라진다.
+ const out=path.join(tmp,'v13.srt');
+ await run(ffmpegBin(),['-v','error','-y','-i',mp4('u1','v13'),'-map','0:s:0',out],{failMessage:'srt'});
+ const cues=(await readFile(out,'utf8')).trim().split(/\n\s*\n/);
+ assert.equal(cues.length,2);assert.doesNotMatch(cues[0],/\n\s*\n/);
+});

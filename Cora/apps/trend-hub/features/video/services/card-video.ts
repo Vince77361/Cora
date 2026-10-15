@@ -46,7 +46,8 @@ export async function renderCardVideo(userId:string,id:string,frames:string[],se
  const doc:VideoDoc={ratio:geo.ratio,font:'pretendard',brand:'',accent:'#000000',captionStyle:'custom',customCaption:style,
   transition:'cut',subtitleTrack:wantTrack?{lang}:undefined,burnCaptions:burn?undefined:false,
   bgm:opts.bgm?{file:path.basename(opts.bgm.file),title:opts.bgm.id,author:'',source:'저장한 음악',license:'사용자 제공',start:0,volume:opts.bgm.volume,fadeIn:0,fadeOut:opts.bgm.fadeOut,duck:false}:undefined,
-  scenes:scenes.map((s,i)=>({id:`card-${i+1}`,headline:'',body:'',image:images[i],card:true,captions:s.subtitle?[{start:0,end:s.seconds,text:s.subtitle}]:[],narration:'',motion:'none',seconds:s.seconds,keywords:s.keyword?[s.keyword]:undefined}))};
+  // 교수님 subtitles()처럼 빈 줄을 접는다: 빈 줄은 SRT 항목을 일찍 끝낸다.
+  scenes:scenes.map((s,i)=>({id:`card-${i+1}`,headline:'',body:'',image:images[i],card:true,captions:s.subtitle?[{start:0,end:s.seconds,text:s.subtitle.replace(/\n\s*\n/g,'\n')}]:[],narration:'',motion:'none',seconds:s.seconds,keywords:s.keyword?[s.keyword]:undefined}))};
  const dir=videoPath(userId,id);await mkdir(dir,{recursive:true});const work=await mkdtemp(path.join(dir,'work-'));
  try{
   // 예전 카드 영상 규격에 가장 가까운 내보내기: 원본 크기, 24fps, 보통 화질.
