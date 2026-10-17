@@ -48,18 +48,18 @@ export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;sl
  const layers=orderedLayers(slide).filter(l=>!l.hidden);
  const group=(l:Layer)=>drag&&(l.id===drag.id||(l.groupId&&l.groupId===slide.layers?.find(x=>x.id===drag.id)?.groupId));
  return <div>
-  <div ref={box} style={{position:'relative',touchAction:'none'}} onPointerMove={moveTo} onPointerUp={end} onPointerCancel={()=>setDrag(null)}>
+  <div ref={box} style={{position:'relative'}} onPointerMove={moveTo} onPointerUp={end} onPointerCancel={()=>setDrag(null)}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={preview.url} alt="선택한 카드 전체 미리보기" style={{display:'block',width:'100%',height:'auto'}}/>
    {(['headline','body'] as const).map(k=>{const r=preview.regions[k];return <button key={k} type="button" aria-label={k==='headline'?'카드 제목 고치기':'카드 본문 고치기'} title={k==='headline'?'제목 고치기':'본문 고치기'} onClick={()=>focus(k==='headline'?'카드 제목':'카드 본문')}
     style={{position:'absolute',left:pct(r.x,1080),top:pct(r.y,preview.height),width:pct(r.w,1080),height:pct(r.h,preview.height),background:'transparent',border:'1px dashed transparent',cursor:'text'}} onMouseEnter={e=>(e.currentTarget.style.borderColor='#205b4a88')} onMouseLeave={e=>(e.currentTarget.style.borderColor='transparent')}/>;})}
    {layers.map(l=>{const moving=group(l),dx=moving&&drag?.mode==='move'?drag.dx:0,dy=moving&&drag?.mode==='move'?drag.dy:0,dw=drag?.id===l.id&&drag.mode==='size'?drag.dx:0,dh=drag?.id===l.id&&drag.mode==='size'?drag.dy:0;
     return <div key={l.id} role="button" tabIndex={0} aria-label={`요소 옮기기: ${l.type==='text'?(l.text??'').slice(0,20):l.type}`} onPointerDown={e=>start(e,l,'move')}
-     style={{position:'absolute',left:pct(l.x+dx,1080),top:pct(l.y+dy,preview.height),width:pct(Math.max(10,l.w+dw),1080),height:pct(Math.max(10,l.h+dh),preview.height),outline:`1px ${l.locked?'dotted #999':'solid #205b4a'}`,cursor:l.locked?'not-allowed':'move',transform:l.rotation?`rotate(${l.rotation}deg)`:undefined}}>
-     {!l.locked&&<span aria-label="크기 조절" role="button" onPointerDown={e=>start(e,l,'size')} style={{position:'absolute',right:-6,bottom:-6,width:12,height:12,background:'#205b4a',borderRadius:2,cursor:'nwse-resize'}}/>}
+     style={{position:'absolute',left:pct(l.x+dx,1080),top:pct(l.y+dy,preview.height),width:pct(Math.max(10,l.w+dw),1080),height:pct(Math.max(10,l.h+dh),preview.height),outline:`1px ${l.locked?'dotted #999':'solid #205b4a'}`,cursor:l.locked?'not-allowed':'move',touchAction:l.locked?'auto':'none',transform:l.rotation?`rotate(${l.rotation}deg)`:undefined}}>
+     {!l.locked&&<span aria-label="크기 조절" role="button" onPointerDown={e=>start(e,l,'size')} style={{position:'absolute',right:-6,bottom:-6,width:12,height:12,background:'#205b4a',borderRadius:2,cursor:'nwse-resize',touchAction:'none'}}/>}
     </div>;})}
   </div>
-  <small style={{color:'#5d6f66'}}>카드 위 제목·본문을 누르면 오른쪽 입력칸으로 갑니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
+  <small style={{color:'#5d6f66'}}>카드 위 제목·본문을 누르면 그 입력칸으로 갑니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
   {error&&<p role="alert" style={{color:'#a33',margin:0}}>{error}</p>}
  </div>;
 }

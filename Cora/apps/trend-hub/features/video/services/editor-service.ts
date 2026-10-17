@@ -106,7 +106,9 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
   }
   case 'voice-sample':{
    // F041: 렌더 전에 음성을 들어 본다. 문장은 첫 내레이션 문장(또는 고정 문장)이고 최대 60자다.
+   // 문서 id를 주면 내 문서여야 한다. 남의 id는 다른 동작처럼 '찾을 수 없음'으로 막는다.
    const v=checkVoice(b.voice),got=typeof b.id==='string'?m.get(user,b.id):null;
+   if(typeof b.id==='string'&&!got)throw new Error('영상 문서를 찾을 수 없습니다.');
    const first=got?.doc.scenes.map(x=>splitSentences(x.narration)[0]).find(Boolean)??'',line=(first||'안녕하세요. 이 목소리로 영상을 읽어 드릴게요.').slice(0,60);
    if(!ttsAllowance(s,user,deps.tts.id,line.length))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 들어 주세요.');
    const dir=await mkdtemp(path.join(tmpdir(),'cora-voice-'));

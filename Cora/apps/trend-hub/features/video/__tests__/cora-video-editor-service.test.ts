@@ -110,6 +110,7 @@ test('렌더 전에 목소리를 골라 들어 볼 수 있고 미리 듣기는 �
   process.env.CORA_TTS_DAILY_CHARS='12';
   try{await assert.rejects(()=>editorAction(f.s,f.u.id,{action:'voice-sample',voice:{name:'coral',speed:1}},{tts:paid}),/글자 수/);}finally{delete process.env.CORA_TTS_DAILY_CHARS;}
   assert.equal(releaseDenial('/api/cora/video-editor','POST',{action:'voice-sample'},'focused'),null);
+  await assert.rejects(()=>editorAction(f.s,f.other.id,{action:'voice-sample',id:doc.meta.id,voice:{name:'coral',speed:1}},{tts:paid}),/찾을 수 없/,'남의 문서 id로는 미리 듣기를 할 수 없다');
  }finally{await f.done();}
 });
 
