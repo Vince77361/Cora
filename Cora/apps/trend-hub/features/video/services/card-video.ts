@@ -18,8 +18,9 @@ export interface CardVideoResult {status:'ready';seconds:number;frames:number;wi
  settings:{ratio:Ratio;lang:Lang;track:boolean;burn:boolean;style:SubtitleStyle;bgm:{id:string;volume:number;fadeOut:number}|null}}
 
 /** 예전 렌더기와 같은 프레임 검사(형식·크기·PNG 서명)와 같은 오류 문구. */
-function pngBytes(f:unknown){
- if(typeof f!=='string'||f.length>800000||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f))throw new Error('PNG 장면 형식을 확인해 주세요.');
+/** 브라우저가 보낸 장면은 800KB까지. 서버가 저장 카드로 직접 그린 장면(사진이 꽉 찬 표지 등)은 maxChars 로 더 받는다. */
+function pngBytes(f:unknown,maxChars=800000){
+ if(typeof f!=='string'||f.length>maxChars||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f))throw new Error('PNG 장면 형식을 확인해 주세요.');
  const data=Buffer.from(f.split(',')[1],'base64');
  if(data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw new Error('올바른 PNG가 아닙니다.');
  return data;
@@ -35,13 +36,13 @@ async function fitCard(data:Buffer,width:number,height:number){
 }
 
 // 교수님 카드→MP4 입력(카드 PNG + 장면 시간·자막)을 내 장면 렌더러로 그린다. 저장 위치·결과 모양은 교수님 renderVideo와 같다.
-export async function renderCardVideo(userId:string,id:string,frames:string[],seconds:number,sceneInput?:unknown,opts:RenderOptions={}):Promise<CardVideoResult>{
+export async function renderCardVideo(userId:string,id:string,frames:string[],seconds:number,sceneInput?:unknown,opts:RenderOptions&{maxFrameChars?:number}={}):Promise<CardVideoResult>{
  const scenes=timeline(frames.length,sceneInput,seconds),srt=subtitles(scenes);
  const geo=ratioGeometry(opts.ratio),lang=parseLang(opts.lang),style=validateStyle(opts.style),warnings:string[]=[];
  const wantTrack=opts.track??true;let burn=!!opts.burn;
  if(burn&&!srt){burn=false;warnings.push('자막이 있는 장면이 없어 자막 입히기는 건너뛰었습니다.');}
  // 프레임 검사는 폴더를 만들기 전에 끝낸다.
- const bytes=frames.map(pngBytes);
+ const bytes=frames.map(f=>pngBytes(f,opts.maxFrameChars));
  const images=await Promise.all(bytes.map(b=>fitCard(b,geo.width,geo.height)));
  const doc:VideoDoc={ratio:geo.ratio,font:'pretendard',brand:'',accent:'#000000',captionStyle:'custom',customCaption:style,
   transition:'cut',subtitleTrack:wantTrack?{lang}:undefined,burnCaptions:burn?undefined:false,

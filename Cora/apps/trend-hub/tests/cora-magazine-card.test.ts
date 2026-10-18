@@ -25,3 +25,16 @@ test('매거진 카드는 단어 중간에서 줄을 나누지 않고, 클릭 �
 test('매거진 서식은 기본 서식 목록에 있고 저장 검사를 통과한다',()=>{
  assert.equal(validateDesign({ratio:'4:5',template:'magazine',font:'sans',textScale:1}).template,'magazine');
 });
+
+test('사진이 꽉 찬 매거진 표지도 저장 카드 영상의 장면 한도 안에 들고, 브라우저 장면 한도(800KB)는 그대로다',async()=>{
+ const sharp=(await import('sharp')).default;
+ const {SAVED_FRAME_MAX}=await import('../lib/cora/production-video');
+ const {renderCardVideo}=await import('../features/video/server');
+ // 잡음 많은 사진: 실제 사진보다 압축이 안 되는 나쁜 경우
+ const noise=Buffer.alloc(1024*1024*3);for(let i=0;i<noise.length;i++)noise[i]=(i*2654435761>>>24)&255;
+ const img='data:image/jpeg;base64,'+(await sharp(noise,{raw:{width:1024,height:1024,channels:3}}).blur(1.2).jpeg({quality:85}).toBuffer()).toString('base64');
+ const d=draft([{headline:'평일 점심',body:'라떼',image:img}]);
+ const frame='data:image/png;base64,'+(await sharp(Buffer.from(artwork(d.slides[0],d,0).svg),{density:72}).png().toBuffer()).toString('base64');
+ assert(frame.length>800000,'시험 사진이 충분히 무겁다');assert(frame.length<SAVED_FRAME_MAX,`표지 ${frame.length}자`);
+ await assert.rejects(renderCardVideo('u','x',[frame,frame],1),/PNG 장면 형식/);
+});

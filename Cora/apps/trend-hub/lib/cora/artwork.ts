@@ -72,9 +72,9 @@ function magazineArtwork(slide: Slide, draft: Draft, index: number) {
   const bright=st.imageBrightness&&st.imageBrightness!==1?st.imageBrightness:0;
   const filter=bright?`<filter id="bright"><feComponentTransfer><feFuncR type="linear" slope="${bright}"/><feFuncG type="linear" slope="${bright}"/><feFuncB type="linear" slope="${bright}"/></feComponentTransfer></filter>`:'';
   const photo=(y:number,h:number)=>slide.image?`<image href="${escape(slide.image)}" x="0" y="${y}" width="1080" height="${h}" preserveAspectRatio="${fitAttr}"${bright?' filter="url(#bright)"':''}/>`:'';
-  // 사진이 없을 때의 배경: 브랜드 색을 어둡게 깐 두 개의 빛 번짐과 고운 입자.
-  const mood=`<radialGradient id="g1" cx=".85" cy=".1" r=".75"><stop offset="0" stop-color="${accent}" stop-opacity=".95"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx=".1" cy=".75" r=".6"><stop offset="0" stop-color="${accent}" stop-opacity=".45"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter>`;
-  const moodLayer=(h:number)=>`<rect width="1080" height="${h}" fill="#0b0b0d"/><rect width="1080" height="${h}" fill="url(#g1)"/><rect width="1080" height="${h}" fill="url(#g2)"/><rect width="1080" height="${h}" filter="url(#grain)"/>`;
+  // 사진이 없을 때의 배경: 브랜드 색을 어둡게 깐 두 개의 빛 번짐. 입자(노이즈)는 PNG가 영상 한 장 한도(800KB)를 넘겨 넣지 않는다.
+  const mood=`<radialGradient id="g1" cx=".85" cy=".1" r=".75"><stop offset="0" stop-color="${accent}" stop-opacity=".95"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx=".1" cy=".75" r=".6"><stop offset="0" stop-color="${accent}" stop-opacity=".45"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>`;
+  const moodLayer=(h:number)=>`<rect width="1080" height="${h}" fill="#0b0b0d"/><rect width="1080" height="${h}" fill="url(#g1)"/><rect width="1080" height="${h}" fill="url(#g2)"/>`;
   let headSize:number,head:string[],bodySize:number,body:string[],headY:number,bodyY:number,inner:string;
   const bottom=height-(cover?120:150);
   if(cover){

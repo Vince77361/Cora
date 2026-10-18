@@ -13,6 +13,8 @@ import {assertRenderImages} from './render-image-integrity';
 import {savedAudioBytes,savedAudioInfo,validateSavedAudio} from './saved-audio';
 
 type Source=ReturnType<typeof productionVideoSource>;
+/** 서버가 저장 카드로 직접 그린 PNG 한 장의 상한. 사진이 꽉 찬 매거진 표지는 2MB 안팎이라 800KB로는 막힌다. */
+export const SAVED_FRAME_MAX=6_000_000;
 const enc=new TextEncoder(),sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const allowed=['action','confirm','actorId','clientId','projectId','version','snapshotHash'];
 /** Only a saved source may supply visuals, timing and subtitles. Caller frames/URLs/settings are never accepted. */
@@ -33,7 +35,7 @@ export async function rasterSavedScenes(source:Source){
   const {data,info}=await sharp(svg,{density:72,limitInputPixels:1080*1920,failOn:'error'}).png().toBuffer({resolveWithObject:true});
   if(info.width!==source.width||info.height!==source.height)throw new Error('VIDEO_GEOMETRY');
   const frame='data:image/png;base64,'+data.toString('base64');
-  if(frame.length>800000)throw new Error('VIDEO_FRAME_TOO_LARGE');
+  if(frame.length>SAVED_FRAME_MAX)throw new Error('VIDEO_FRAME_TOO_LARGE');
   frames.push(frame);files.push({sceneId:scene.id,svgSha256:sha(svg),pngSha256:sha(data),pngBytes:data.length});
  }
  return {frames,files};
@@ -52,7 +54,7 @@ export async function renderSavedVideo(source:Source,actor:string){
     audioInfo={...info,name:audio.name,license:audio.license,sha256:sha(bytes),volume:bgm.volume,fadeOut:bgm.fadeOut};
    }
    const raster=await rasterSavedScenes(source);
-   await renderCardVideo(actor,jobId,raster.frames,source.rendererTimeline[0].seconds,source.rendererTimeline,{ratio:source.ratio,lang:'kor',track:true,burn:false,...(bgm?{bgm}: {})});
+   await renderCardVideo(actor,jobId,raster.frames,source.rendererTimeline[0].seconds,source.rendererTimeline,{ratio:source.ratio,lang:'kor',track:true,burn:false,maxFrameChars:SAVED_FRAME_MAX,...(bgm?{bgm}: {})});
    const file=path.join(dir,'video.mp4');
    if((await stat(file)).size>20_000_000)throw new Error('EXPORT_TOO_LARGE');
    const media=await probe(file);

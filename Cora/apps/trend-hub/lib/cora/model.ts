@@ -38,7 +38,7 @@ export const MAX_LAYERS=12;
 export interface Slide { id: string; headline: string; body: string; image?: string; seconds?:number; subtitle?:string; keyword?:string; style?:SlideStyle; layers?:Layer[] }
 export type WorkStatus = 'draft' | 'review' | 'ready';
 export interface Design { ratio: CardRatio; template:'editorial'|'minimal'|'bold'|'magazine'; font:CardFont; textScale:number; lang?:'ko'|'en' }
-export const defaultDesign:Design={ratio:'4:5',template:'editorial',font:'sans',textScale:1};
+export const defaultDesign:Design={ratio:'4:5',template:'magazine',font:'sans',textScale:1};
 export interface Draft { templateLayout?:TemplateLayout; adBriefReference?:AdDraftReference; backgroundAudio?:SavedAudio; brandRules?:BrandRules; clientId?:string; design?:Design; brief: Brief; idea: string; slides: Slide[]; caption: string; origin: 'source-outline' | 'llmgw'; postedUrl: string; workStatus?: WorkStatus; reviewNotes?: string }
 export interface Project extends Draft { id: string; version: number; createdAt: string; updatedAt: string }
 export const blankBrief: Brief = { brand: '', audience: '', goal: '저장하고 다시 보는 콘텐츠', material: '', sourceUrl: '', accent: '#205b4a' };
