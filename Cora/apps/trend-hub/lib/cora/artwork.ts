@@ -92,16 +92,19 @@ function magazineArtwork(slide: Slide, draft: Draft, index: number) {
       +rows(body,bodyY,bodySize,'#d9d9de',400,lh,yellow);
   } else {
     const panelH=slide.image?Math.round(height*(height>1350?.5:.46)):0;
-    const top=slide.image?panelH+90:300;
     headSize=76*design.textScale;head=wrapWords(slide.headline,900/(headSize+ls));
     while(head.length>3&&headSize>44){headSize-=2;head=wrapWords(slide.headline,900/(headSize+ls));}
-    headY=top+headSize;const headEnd=headY+(head.length-1)*headSize*1.22;
-    bodySize=40*design.textScale;bodyY=headEnd+48+bodySize;body=wrapWords(slide.body,900/(bodySize+ls));
-    while(bodyY+(body.length-1)*bodySize*lh>bottom&&bodySize>24){bodySize-=2;body=wrapWords(slide.body,900/(bodySize+ls));}
+    bodySize=40*design.textScale;body=wrapWords(slide.body,900/(bodySize+ls));
+    // 사진 없는 카드는 제목·본문 덩어리를 세로 가운데에 두어 아래가 비지 않게 한다.
+    const headH=(head.length-1)*headSize*1.22,gap=48,block=()=>headSize+headH+gap+bodySize+(body.length-1)*bodySize*lh;
+    const minTop=slide.image?panelH+90:330;
+    while(minTop+block()>bottom&&bodySize>24){bodySize-=2;body=wrapWords(slide.body,900/(bodySize+ls));}
+    const top=slide.image?minTop:Math.max(minTop,Math.round((height-block())/2+20));
+    headY=top+headSize;bodyY=headY+headH+gap+bodySize;
     const num=String(index).padStart(2,'0');
     const badge=slide.image
       ?`<circle cx="${anchor==='middle'?540:anchor==='end'?964:108}" cy="${panelH}" r="28" fill="${yellow}"/><text x="${anchor==='middle'?540:anchor==='end'?964:108}" y="${panelH+10}" text-anchor="middle" fill="#0b0b0d" font-size="26" font-weight="700">${num}</text>`
-      :`<text x="${anchor==='end'?1000:anchor==='middle'?540:64}" y="250" text-anchor="${anchor}" fill="#ffffff" fill-opacity=".09" font-size="240" font-weight="700" letter-spacing="-8">${num}</text>`;
+      :`<text x="${anchor==='end'?1000:anchor==='middle'?540:64}" y="${top-50}" text-anchor="${anchor}" fill="#ffffff" fill-opacity=".09" font-size="240" font-weight="700" letter-spacing="-8">${num}</text>`;
     inner=`<rect width="1080" height="${height}" fill="#0b0b0d"/>${slide.image?`${photo(0,panelH)}<rect width="1080" height="${panelH}" fill="url(#fadePanel)"/>`:''}${badge}`
       +rows(head,headY,headSize,'#ffffff',700,1.22,yellow)
       +rows(body,bodyY,bodySize,'#a9a9b2',400,lh,yellow)
