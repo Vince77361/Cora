@@ -15,7 +15,8 @@ const cache=new Map<string,opentype.Font>();
 export function bundledFont(id:FontId,weight:Weight=400){
  const entry=BUNDLED_FONTS.find(f=>f.id===id);if(!entry)throw new Error('번들 글꼴만 쓸 수 있습니다: '+BUNDLED_FONTS.map(f=>f.id).join(', '));
  const file=path.join(fontDir(),entry.files[weight]);let font=cache.get(file);
- if(!font){try{font=opentype.loadSync(file);}catch{throw new Error(`번들 글꼴 파일을 읽지 못했습니다: ${entry.files[weight]}`);}cache.set(file,font);}
+ // lowMemory: 한글 글꼴(글리프 1만 개 이상)을 한 번에 다 풀면 4개에 힙 200MB가 넘어 512MB 서버가 죽는다. 쓰는 글자만 그때 읽는다(결과는 같음).
+ if(!font){try{font=opentype.loadSync(file,{lowMemory:true});}catch{throw new Error(`번들 글꼴 파일을 읽지 못했습니다: ${entry.files[weight]}`);}cache.set(file,font);}
  return font;
 }
 const drawable=(ch:string)=>!/^\s$/.test(ch);
