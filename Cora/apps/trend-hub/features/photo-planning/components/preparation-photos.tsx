@@ -69,7 +69,10 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
   {owner&&queued.length>0&&<div className="my-3 grid gap-2">
    <label className="flex items-start gap-2"><input aria-label="사진 실행·비용 예약 동의" type="checkbox" checked={confirm} disabled={busy} onChange={e=>setConfirm(e.target.checked)}/>대기 중인 사진의 생성 실행과 비용 예약에 동의합니다.</label>
    {batchId&&<button disabled={locked||!confirm||!cap?.enabled} onClick={()=>void act(async current=>{
-    try{const v=await call<{failed:{id:string;error:string}[]}>({action:'run-all',batchId,confirm});if(current()&&v.failed.length)setMessage('일부 카드 실패 · '+v.failed.map(f=>'카드 '+cardOf(jobs.find(j=>j.id===f.id)!)+': '+f.error).join(' / '));}
+    // 한 요청에 1장씩: 남은 장이 없거나 한도·권한으로 멈출 때까지 다시 부른다(요청마다 시간 제한 안에 끝남).
+    try{const failed:{id:string;error:string}[]=[];
+     for(let guard=0;guard<20&&current();guard++){const v=await call<{jobs:ImageJob[];failed:{id:string;error:string}[];stopped:boolean;remaining:number}>({action:'run-all',batchId,confirm});failed.push(...v.failed);if(current())setState(st=>st?{...st,jobs:st.jobs.map(j=>v.jobs.find(x=>x.id===j.id)??j)}:st);if(v.stopped||v.remaining===0)break;}
+     if(current()&&failed.length)setMessage('일부 카드 실패 · '+failed.map(f=>'카드 '+cardOf(jobs.find(j=>j.id===f.id)!)+': '+f.error).join(' / '));}
     finally{setConfirm(false);if(current())await load();}
    })}>묶음 사진 모두 실행</button>}
   </div>}

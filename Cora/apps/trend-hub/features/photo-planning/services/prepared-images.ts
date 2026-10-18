@@ -321,22 +321,25 @@ export async function runImage(s:CoraStore,actor:string,client:string,id:string,
  }finally{if(active.get(id)===controller)active.delete(id);}
 }
 
-/** 동의 한 번으로 묶음의 대기 장을 차례로 실행한다. 한 장이 실패해도 계속하되, 한도·권한 문제면 멈춘다. */
+/**
+ * 동의 한 번으로 묶음의 대기 장을 차례로 실행한다. 요청 하나는 다음 대기 장 1장만 만든다 —
+ * 유료 생성(장당 최대 180초)을 여러 장 한 요청에 묶으면 라우트 시간 제한(maxDuration)을 넘기 때문이다.
+ * 화면은 remaining이 0이 되거나 stopped가 될 때까지 다시 부른다. 한도·권한 문제면 stopped로 멈춘다.
+ */
 export async function runAll(s:CoraStore,actor:string,client:string,batchId:string,confirm:boolean,deps:ImageDeps={}){
  if(confirm!==true)throw new Error('사진 생성과 비용 예약에 명시적으로 동의해 주세요.');
  const images=imageModules(s);
  const list=()=>s.withClientAccess(actor,client,owner=>images.jobs(owner,client).filter(j=>j.batchId===batchId).reverse());
  const queued=list().filter(j=>j.state==='queued');
  if(!queued.length&&!list().length)throw new Error('NOT_FOUND');
- const failed:{id:string;error:string}[]=[];
- for(const j of queued){
-  try{await runImage(s,actor,client,j.id,true,deps);}
-  catch(e){
-   const error=e instanceof Error?e.message:'사진 생성 실패';failed.push({id:j.id,error});
-   if(/BUDGET|LIMIT|IMAGE_DISABLED|NOT_FOUND|소유자/.test(error))break;
-  }
+ const failed:{id:string;error:string}[]=[];let stopped=false;
+ const next=queued[0];
+ if(next){
+  try{await runImage(s,actor,client,next.id,true,deps);}
+  catch(e){const error=e instanceof Error?e.message:'사진 생성 실패';failed.push({id:next.id,error});stopped=/BUDGET|LIMIT|IMAGE_DISABLED|NOT_FOUND|소유자/.test(error);}
  }
- return {jobs:list(),failed};
+ const jobs=list();
+ return {jobs,failed,stopped,remaining:stopped?0:jobs.filter(j=>j.state==='queued').length};
 }
 
 export function applyImage(s:CoraStore,actor:string,client:string,id:string,confirmNoText=false){

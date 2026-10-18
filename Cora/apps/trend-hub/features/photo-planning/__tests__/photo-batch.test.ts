@@ -354,13 +354,17 @@ test('한 장 요청: 계획 없이 지정 카드 사진 1장을 준비 항목�
  }finally{f.s.close();}
 });
 
-test('모두 실행은 동의 한 번으로 묶음 전체를 돌리고, 한 장이 실패해도 나머지 장을 계속 실행한다',async()=>{
+test('모두 실행은 요청 하나에 1장씩 돌리고, 한 장이 실패해도 다음 요청에서 나머지 장을 계속 실행한다',async()=>{
  const f=await setup();
  try{
   const jobs=batch(f);let n=0;
-  const r=await runAll(f.s,f.u.id,f.c.id,jobs[0].batchId!,true,deps({generate:async()=>{if(++n===2)throw new Error('두 번째 실패');return png();}}));
+  const d=deps({generate:async()=>{if(++n===2)throw new Error('두 번째 실패');return png();}});
+  const first=await runAll(f.s,f.u.id,f.c.id,jobs[0].batchId!,true,d);
+  assert.deepEqual([first.jobs.map(j=>j.state),first.remaining,first.stopped],[['ready','queued','queued'],2,false],'첫 요청은 1장만');
+  let r=first,failed=[...first.failed];
+  for(let i=0;i<5&&r.remaining>0;i++){r=await runAll(f.s,f.u.id,f.c.id,jobs[0].batchId!,true,d);failed.push(...r.failed);}
   assert.deepEqual(r.jobs.map(j=>j.state),['ready','failed','ready']);
-  assert.equal(r.failed.length,1);
+  assert.equal(failed.length,1);assert.equal(r.remaining,0);
   await assert.rejects(runAll(f.s,f.u.id,f.c.id,jobs[0].batchId!,false,deps()),/동의/);
  }finally{f.s.close();}
 });
@@ -373,7 +377,9 @@ test('photoAction 은 화면의 작업 이름(plan·batch·run-all·apply)을 �
   assert.ok('plan' in planned&&planned.plan);
   const queued=await photoAction(f.s,f.u.id,{...base,action:'batch',plan:planned.plan},deps());
   assert.ok('jobs' in queued&&queued.jobs.length===3);
-  const ran=await photoAction(f.s,f.u.id,{clientId:f.c.id,action:'run-all',batchId:queued.jobs[0].batchId,confirm:true},deps());
+  let ran=await photoAction(f.s,f.u.id,{clientId:f.c.id,action:'run-all',batchId:queued.jobs[0].batchId,confirm:true},deps());
+  assert.ok('remaining' in ran&&ran.remaining===2,'요청 하나는 1장만 만든다');
+  for(let i=0;i<5&&'remaining' in ran&&(ran as {remaining:number}).remaining>0;i++)ran=await photoAction(f.s,f.u.id,{clientId:f.c.id,action:'run-all',batchId:queued.jobs[0].batchId,confirm:true},deps());
   assert.ok('jobs' in ran&&ran.jobs.every(j=>j.state==='ready'));
   const applied=await photoAction(f.s,f.u.id,{clientId:f.c.id,action:'apply',id:queued.jobs[0].id},deps());
   assert.ok('jobs' in applied&&applied.jobs[0].state==='applied');

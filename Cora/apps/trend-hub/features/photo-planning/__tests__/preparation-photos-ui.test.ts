@@ -53,7 +53,10 @@ test('경로: 계획 → 묶음 요청 → 동의 1번으로 모두 실행 → �
   const queued=await f.post({...base,action:'batch',plan});assert.equal(queued.status,200);
   const {jobs}=await queued.json() as {jobs:ImageJob[]};assert.equal(jobs.length,3);
   assert.equal((await f.post({action:'run-all',batchId:jobs[0].batchId})).status,400,'동의 없이는 실행하지 않는다');
-  const ran=await f.post({action:'run-all',batchId:jobs[0].batchId,confirm:true});assert.equal(ran.status,200);
+  // 요청 하나는 1장만 만든다: 첫 요청 뒤 2장이 남고, 남은 장이 없을 때까지 다시 부른다.
+  const first=await (await f.post({action:'run-all',batchId:jobs[0].batchId,confirm:true})).json() as {remaining:number;stopped:boolean};
+  assert.deepEqual([first.remaining,first.stopped],[2,false]);
+  for(let i=0;i<5;i++){const v=await (await f.post({action:'run-all',batchId:jobs[0].batchId,confirm:true})).json() as {remaining:number};if(v.remaining===0)break;}
   const state=await (await f.get()).json() as {jobs:ImageJob[];capabilities:{simulation:boolean}};
   assert.equal(state.capabilities.simulation,true);
   assert.equal(state.jobs.filter(j=>j.state==='ready').length,3);
