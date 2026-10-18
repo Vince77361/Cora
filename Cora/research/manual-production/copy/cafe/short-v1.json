@@ -1,0 +1,8 @@
+{ "scenes": [
+  { "heading": "가을, 집에서 내리는 한 잔", "sentences": [ { "display": "오후세시 로스터리 가을 원두", "narration": "오후세시 로스터리의 가을 원두를 소개합니다." } ] },
+  { "heading": "가을 시즌 원두 두 가지", "sentences": [ { "display": "에티오피아 구지 내추럴", "narration": "에티오피아 구지 내추럴과" }, { "display": "콜롬비아 우일라", "narration": "콜롬비아 우일라, 두 가지예요." } ] },
+  { "heading": "200g 단위 판매", "sentences": [ { "display": "각각 18,000원과 16,000원", "narration": "이백 그램 단위로, 각각 만 팔천 원과 만 육천 원입니다." } ] },
+  { "heading": "핸드드립 클래스", "sentences": [ { "display": "10월 18일·25일 토요일 오후 3시", "narration": "시월 십팔일과 이십오일, 토요일 오후 세 시에 열려요." } ] },
+  { "heading": "90분, 정원 6명", "sentences": [ { "display": "참가비 35,000원, 원두 100g 증정", "narration": "구십 분 동안 회차당 여섯 명. 참가비는 삼만 오천 원이고 원두 백 그램을 드려요." } ] },
+  { "heading": "클래스 예약", "sentences": [ { "display": "인스타그램 DM으로 핸드드립 클래스를 예약하세요.", "narration": "인스타그램 디엠으로 핸드드립 클래스를 예약하세요." } ] }
+] }
