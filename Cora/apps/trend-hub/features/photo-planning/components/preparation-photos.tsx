@@ -36,6 +36,9 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
  const hasCurrent=jobs.some(j=>j.version===project.version||j.appliedVersion===project.version);
  const queued=jobs.filter(j=>j.state==='queued'&&j.version===project.version),batchId=queued.find(j=>j.batchId)?.batchId;
  const locked=busy||dirty||!owner;
+ const missing=project.slides.filter(s=>!s.image).length;
+ // 확인을 마친(글자 없음) 결과만 한꺼번에 적용한다.
+ const applicable=jobs.filter(j=>j.state==='ready'&&j.textCheck?.status!=='text'&&(j.textCheck?.status==='clean'||noText[j.id]));
  return <section aria-label="카드 사진 계획">
   <h2>카드 사진 계획</h2>
   <p className="text-sm">{cap?.reason??'사진 생성 설정 확인 중'}</p>
@@ -65,6 +68,7 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
     <select aria-label="사진 1장 넣을 카드" value={card} disabled={locked} onChange={e=>setCard(Number(e.target.value))}>{project.slides.map((s,i)=><option key={s.id} value={i+1}>카드 {i+1}</option>)}</select>
     <button disabled={locked||!cap?.enabled} onClick={()=>void act(async current=>{await call({action:'enqueue',itemId,version:project.version,card});if(current())await load();})}>이 카드 사진 1장 요청</button>
    </div>
+   {missing>0&&<button disabled={locked||!cap?.enabled} onClick={()=>void act(async current=>{await call({action:'batch-missing',itemId,version:project.version});if(current())await load();})}>사진 없는 카드 {missing}장 모두 요청 · 예약 {cap?.unitCapKRW!=null?(cap.unitCapKRW*missing).toLocaleString()+'원':'설정 확인 필요'}</button>}
   </div>}
   {owner&&queued.length>0&&<div className="my-3 grid gap-2">
    <label className="flex items-start gap-2"><input aria-label="사진 실행·비용 예약 동의" type="checkbox" checked={confirm} disabled={busy} onChange={e=>setConfirm(e.target.checked)}/>대기 중인 사진의 생성 실행과 비용 예약에 동의합니다.</label>
@@ -77,6 +81,12 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
    })}>묶음 사진 모두 실행</button>}
   </div>}
   {owner&&jobs.some(j=>j.uncertain)&&<label className="flex items-start gap-2 text-sm"><input aria-label="응답 불명 추가 호출 동의" type="checkbox" checked={uncertain} onChange={e=>setUncertain(e.target.checked)}/>이전 응답·비용이 불명인 작업의 추가 호출에 동의합니다.</label>}
+  {owner&&applicable.length>1&&<button disabled={locked} onClick={()=>void act(async()=>{
+   // 같은 묶음은 한 장 적용할 때마다 나머지가 새 저장본으로 옮겨진다. 다 적용한 뒤 한 번만 다시 불러온다.
+   const done:number[]=[];
+   try{for(const j of applicable){await call({action:'apply',id:j.id,confirmNoText:!!noText[j.id]});done.push(cardOf(j));}}
+   finally{if(done.length){setMessage('확인한 생성 사진을 카드 '+done.join(', ')+'에 저장했습니다.');await onApplied();}}
+  })}>확인한 사진 {applicable.length}장 모두 카드에 적용</button>}
   <div className="grid gap-3">{jobs.map(j=>{const n=cardOf(j),check=j.textCheck?.status;return <article key={j.id} className="grid gap-2 rounded border p-3">
    <p>{'카드 '+n+' · 저장본 v'+j.version+' · '+stateLabels[j.state]+' · 시도 '+j.attempt}</p>
    {j.error&&<p className="text-xs">{j.error}</p>}

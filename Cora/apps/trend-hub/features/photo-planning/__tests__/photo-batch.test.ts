@@ -9,7 +9,7 @@ import {usageSettlement} from '@/lib/cora/usage-settlement';
 import {moneyBudgetFailure} from '@/lib/cora/money-budget';
 import {releaseDenial} from '@/lib/cora/release';
 import {
- photoState,photoAction,enqueueBatch,enqueueImage,runImage,runAll,changeImage,applyImage,imageCapabilities,falImageGenerator,
+ photoState,photoAction,enqueueBatch,enqueueImage,enqueueMissing,runImage,runAll,changeImage,applyImage,imageCapabilities,falImageGenerator,
  fitSlideImage,type ImageDeps,type ImageJob,
 } from '../services/prepared-images';
 import {planPhotos,syntheticPlanner} from '../services/photo-plan-service';
@@ -392,4 +392,23 @@ test('첫 출시(focused) 범위에서 사진 계획 경로의 작업 7개만 �
  assert.ok(releaseDenial('/api/cora/preparation-images','POST',{action:'publish'},'focused'));
  assert.equal(releaseDenial('/api/cora/preparation-images','GET',undefined,'focused'),null);
  assert.ok(releaseDenial('/api/cora/photo-assets','GET',undefined,'focused'),'사진 보관함 경로는 두지 않는다');
+});
+
+test('사진 없는 카드 모두 요청: AI 호출 없이 한 묶음으로 예약하고, 차례로 적용해도 저장본이 어긋나지 않는다',async()=>{
+ const f=await setup(null,4);
+ const first=enqueueMissing(f.s,f.u.id,f.c.id,f.item.id,f.version,{env:synthetic});
+ assert.equal(first.jobs.length,4);assert.equal(new Set(first.jobs.map(j=>j.batchId)).size,1,'한 묶음');
+ assert.ok(first.jobs.every(j=>/never write it/.test(j.prompt)&&!/[가-힣]{2,} 카드 [0-9]에 쓸 사진/.test(j.prompt)),'영어 사진 지시문');
+ assert.equal(enqueueMissing(f.s,f.u.id,f.c.id,f.item.id,f.version,{env:synthetic}).reused,true,'같은 저장본은 다시 예약하지 않는다');
+ for(let i=0;i<10&&(await runAll(f.s,f.u.id,f.c.id,first.jobs[0].batchId!,true,deps())).remaining>0;i++);
+ for(const j of first.jobs)applyImage(f.s,f.u.id,f.c.id,j.id,true);
+ const project=f.s.get(f.u.id,first.jobs[0].projectId)!;
+ assert.ok(project.slides.every(sl=>sl.image),'네 장 모두 사진이 들어갔다');
+ assert.equal(enqueueMissing(f.s,f.u.id,f.c.id,f.item.id,project.version,{env:synthetic}).reused,true,'적용으로 생긴 저장본에도 새 묶음을 만들지 않는다');
+});
+
+test('사진 없는 카드 모두 요청: 하루 한도를 넘기면 한 장도 예약하지 않는다',async()=>{
+ const f=await setup(null,4);
+ assert.throws(()=>enqueueMissing(f.s,f.u.id,f.c.id,f.item.id,f.version,{env:{...live,CORA_IMAGE_DAILY_CAP_KRW:'300'}}),/IMAGE_BUDGET/);
+ assert.equal(photoState(f.s,f.u.id,f.c.id).jobs.length,0);
 });

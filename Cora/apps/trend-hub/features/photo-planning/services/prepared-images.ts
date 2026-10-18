@@ -191,6 +191,30 @@ export function enqueueBatch(s:CoraStore,actor:string,client:string,itemId:strin
  });
 }
 
+/** 계획 없이 사진 없는 카드 전부를 한 묶음으로: 카드 문구로 영어 사진 지시문을 만든다(AI 호출 없음). 이미 사진이 있는 카드는 건너뛴다. */
+export function enqueueMissing(s:CoraStore,actor:string,client:string,itemId:string,version:number,deps:{env?:Record<string,string|undefined>;now?:()=>number}={}){
+ const images=imageModules(s),now=(deps.now??Date.now)(),cap=imageCapabilities(deps.env);
+ return s.withClientAccess(actor,client,owner=>{
+  ownerOnly(owner,actor,'사진 생성 요청을 만들');
+  const {project,rules}=planContext(s,owner,client,itemId,version);
+  const prior=images.jobs(owner,client).filter(x=>x.projectId===project.id&&(x.version===version||x.appliedVersion===version));
+  if(prior.length){
+   const ids=new Set(prior.map(x=>x.batchId??x.id));
+   return {jobs:images.jobs(owner,client).filter(x=>ids.has(x.batchId??x.id)).reverse(),reused:true,dropped:[] as PlanCheck['dropped']};
+  }
+  const missing=project.slides.map((slide,i)=>({slide,card:i+1})).filter(x=>!x.slide.image);
+  if(!missing.length)throw new Error('모든 카드에 이미 사진이 있습니다.');
+  if(!cap.enabled||cap.unitCapKRW===null)throw new Error('IMAGE_DISABLED');
+  const n=missing.length,day=images.cost(owner,now-86400000);
+  if(day.cost+cap.unitCapKRW*n>cap.dailyCapKRW||day.calls+n>cap.dailyImages)throw new Error('IMAGE_BUDGET');
+  const item=preparationModules(s).p.item(owner,client,itemId)!,batchId=randomUUID();
+  const jobs=missing.map(({slide,card})=>images.reserve(owner,{id:randomUUID(),clientId:client,itemId,projectId:project.id,version,brandVersion:rules.version,runId:item.runId,actorId:actor,
+   slideId:slide.id,prompt:cardImagePrompt(slide,card,project.slides.length,rules),state:'queued',attempt:0,started:0,created:now,error:'',batchId,
+   plan:{style:'film-snap',scene:slide.headline,characters:''}}));
+  return {jobs,reused:false,dropped:[] as PlanCheck['dropped']};
+ });
+}
+
 export function changeImage(s:CoraStore,actor:string,client:string,id:string,action:'cancel'|'retry',confirmUncertain=false){
  const images=imageModules(s);
  return s.withClientAccess(actor,client,owner=>{
@@ -377,6 +401,7 @@ export async function photoAction(s:CoraStore,actor:string,input:unknown,deps:Ph
    return planPhotos(s,actor,client,itemId,version,planner);
   }
   case 'batch':return enqueueBatch(s,actor,client,text(b.itemId,'콘텐츠'),version,b.plan as PhotoPlan,deps);
+  case 'batch-missing':return enqueueMissing(s,actor,client,text(b.itemId,'콘텐츠'),version,deps);
   case 'enqueue':return {jobs:[enqueueImage(s,actor,client,text(b.itemId,'콘텐츠'),version,Number(b.card??1),(deps.now??Date.now)()).job]};
   case 'run':return {jobs:[(await runImage(s,actor,client,text(b.id,'사진 작업'),b.confirm===true,deps)).job]};
   case 'run-all':return runAll(s,actor,client,text(b.batchId,'사진 묶음'),b.confirm===true,deps);
