@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { BrandRules } from '@/lib/cora/brand-rules';
-import { PHOTO_STYLES, planPrompt, sceneProblem, validatePlan, parsePlan, imagePrompt, SAFETY_RULE } from '../utils/photo-plan';
+import { PHOTO_STYLES, planPrompt, sceneProblem, validatePlan, parsePlan, imagePrompt, cardImagePrompt, NO_TEXT_RULE } from '../utils/photo-plan';
 import sharp from 'sharp';
 import { checkImageText, defaultOcrRunner } from '../services/image-text-check';
 
@@ -65,10 +65,25 @@ test('AI 답에서 JSON 을 꺼내고, 깨지면 이유를 돌려준다', () => 
   assert.match(parsePlan('계획을 못 짰습니다', 7, rules).reason, /JSON/);
 });
 
-test('그림 지시문에 장면·화풍·분위기·색·인물·안전 규칙이 들어간다', () => {
-  const p = imagePrompt(good, good.slots[0], rules);
-  for (const s of [good.slots[0].scene, PHOTO_STYLES[1].description, '밤하늘 남색', '#1f4e79', '파란 패딩', SAFETY_RULE]) assert.ok(p.includes(s), s);
-  assert.ok(!imagePrompt({ ...good, characters: '' }, good.slots[0], rules).includes('등장인물'));
+test('그림 지시문은 영어: 영어 장면·화풍·인물·색·글자 금지 규칙이 들어간다', () => {
+  const en = { ...good.slots[0], prompt: 'A child looking at falling snow through a window at night' };
+  const p = imagePrompt(good, en, rules);
+  for (const s of [en.prompt, PHOTO_STYLES[1].prompt, '파란 패딩', '#1f4e79', NO_TEXT_RULE]) assert.ok(p.includes(s), s);
+  assert.ok(!imagePrompt({ ...good, characters: '' }, en, rules).includes('Characters'));
+  assert.ok(imagePrompt(good, good.slots[0], rules).includes(good.slots[0].scene), '영어 장면이 없으면 한국어 장면을 주제로 넘긴다');
+});
+
+test('계획의 영어 장면은 글자·숫자·한글이 없을 때만 쓴다', () => {
+  const plan = validatePlan({ ...good, slots: [{ ...good.slots[0], prompt: 'A cozy window seat bathed in morning light' }, { ...good.slots[1], prompt: 'A flashlight on a star map' }, { ...good.slots[2], prompt: '창가 자리' }] }, 7, rules).plan!;
+  assert.equal(plan.slots[0].prompt, 'A cozy window seat bathed in morning light');
+  assert.equal(plan.slots[1].prompt, 'A flashlight on a star map', '숫자 없는 영어는 그대로');
+  assert.equal(plan.slots[2].prompt, undefined, '한글이 섞이면 버리고 한국어 장면을 쓴다');
+  assert.equal(validatePlan({ ...good, slots: [{ ...good.slots[0], prompt: 'Day 25 calendar' }, good.slots[1], good.slots[2]] }, 7, rules).plan!.slots[0].prompt, undefined);
+});
+
+test('계획 없이 한 장 요청: 카드 문구는 주제로만 넘기고, 글자·도표를 그리지 말라고 한다', () => {
+  const p = cardImagePrompt({ headline: '평일 점심 라떼', body: '고소한 원두' }, 1, 4, rules);
+  assert.match(p, /cover image/);assert.match(p, /never write it/);assert.ok(p.includes(NO_TEXT_RULE));assert.ok(!p.includes('{"headline"'), '문구를 JSON 으로 넣지 않는다');
 });
 
 const png = async (svg: string) => 'data:image/png;base64,' + (await sharp(Buffer.from(svg)).png().toBuffer()).toString('base64');

@@ -1,22 +1,28 @@
 // 카드 사진 계획의 순수 규칙: 화풍 목록, AI 지시문, 장면 검사, 그림 지시문(브라우저에서도 쓴다).
 import type { BrandRules } from '@/lib/cora/brand-rules';
 
-/** Rita 화풍 목록 중 상업 콘텐츠용 8개. 설명은 그림 지시문에 그대로 들어간다. */
+/** Rita 화풍 목록 중 상업 콘텐츠용 8개. 그림 AI(FLUX)는 한국어를 잘 못 읽어서, 그림 지시문에는 영어 prompt 를 쓴다. 설명은 화면용. */
 export const PHOTO_STYLES = [
-  { id: 'flat-vector', name: '미니멀 플랫 벡터', description: '단순한 도형과 평면 색면의 미니멀 벡터 일러스트' },
-  { id: 'ink-watercolor', name: '잉크 선 + 수채화', description: '가는 잉크 선 위에 맑은 수채화 채색' },
-  { id: 'photo-bg-drawn-people', name: '실사 배경 + 손그림 인물', description: '실사 느낌의 배경에 손그림 인물을 얹은 혼합 기법' },
-  { id: 'film-snap', name: '필름 스냅 실사', description: '자연광 필름 사진 느낌의 실사, 사람 얼굴이 드러나지 않는 장면' },
-  { id: 'paper-layers', name: '겹종이 입체', description: '종이를 여러 겹 오려 붙인 입체 페이퍼 아트' },
-  { id: 'storybook', name: '동화책 손그림', description: '부드러운 색연필 질감의 동화책 삽화' },
-  { id: 'mono-watercolor', name: '단색 수채화 + 잉크 선', description: '한 가지 색 계열 수채화와 잉크 선' },
-  { id: 'paper-craft', name: '귀여운 종이공예', description: '둥근 형태의 귀여운 종이공예 미니어처' },
+  { id: 'flat-vector', name: '미니멀 플랫 벡터', description: '단순한 도형과 평면 색면의 미니멀 벡터 일러스트', prompt: 'minimal flat vector illustration, simple geometric shapes, clean solid color fields, generous negative space' },
+  { id: 'ink-watercolor', name: '잉크 선 + 수채화', description: '가는 잉크 선 위에 맑은 수채화 채색', prompt: 'delicate fine ink line drawing with soft transparent watercolor washes on textured paper' },
+  { id: 'photo-bg-drawn-people', name: '실사 배경 + 손그림 인물', description: '실사 느낌의 배경에 손그림 인물을 얹은 혼합 기법', prompt: 'photorealistic background with hand-drawn illustrated people layered on top, mixed media' },
+  { id: 'film-snap', name: '필름 스냅 실사', description: '자연광 필름 사진 느낌의 실사, 사람 얼굴이 드러나지 않는 장면', prompt: 'candid 35mm film photograph, natural window light, soft film grain, shallow depth of field, faces not visible' },
+  { id: 'paper-layers', name: '겹종이 입체', description: '종이를 여러 겹 오려 붙인 입체 페이퍼 아트', prompt: 'layered cut-paper art, multiple paper layers with soft shadows and depth' },
+  { id: 'storybook', name: '동화책 손그림', description: '부드러운 색연필 질감의 동화책 삽화', prompt: 'soft colored-pencil storybook illustration, warm gentle textures' },
+  { id: 'mono-watercolor', name: '단색 수채화 + 잉크 선', description: '한 가지 색 계열 수채화와 잉크 선', prompt: 'monochrome watercolor in a single color family with fine ink lines' },
+  { id: 'paper-craft', name: '귀여운 종이공예', description: '둥근 형태의 귀여운 종이공예 미니어처', prompt: 'cute rounded paper-craft miniature diorama, soft studio lighting' },
 ];
 export const PLAN_MIN = 3, PLAN_MAX = 4;
 const SCENE_MAX = 200, CHARACTERS_MAX = 200;
 export const SAFETY_RULE = '반드시: 한 장면만, 그림 안에 글자·숫자·간판·로고를 넣지 않는다, 실존 인물이나 실제 제품 사진처럼 만들지 않는다.';
+/** 그림 AI 에 보내는 영어 안전 규칙. 글자가 생기는 것(도표·간판·포스터)을 이름으로 막는다. */
+export const NO_TEXT_RULE = 'A single scene. Absolutely no text, letters, words, numbers, captions, labels, signs, posters, menus, diagrams, charts, logos or watermarks anywhere in the image. No real people or real brand products.';
+const PROMPT_MAX = 400;
+/** 그림 AI 용 영어 장면: 글자·숫자·따옴표가 없어야 쓴다. */
+const promptProblem = (t: string) => !t || t.length > PROMPT_MAX || /[0-9"“”'‘’]/.test(t) || /[가-힣]/.test(t);
 
-export interface PlanSlot { card: number; scene: string }
+/** scene 은 사람이 읽고 고치는 한국어 장면, prompt 는 그림 AI 에 보내는 영어 장면(장면을 고치면 지운다). */
+export interface PlanSlot { card: number; scene: string; prompt?: string }
 export interface PhotoPlan { style: string; characters: string; slots: PlanSlot[] }
 export interface PlanCheck { plan: PhotoPlan | null; dropped: { card: number; reason: string }[]; reason: string }
 
@@ -36,7 +42,8 @@ export function planPrompt(slides: { headline: string; body: string }[], rules: 
     ...PHOTO_STYLES.map(s => `- ${s.id}: ${s.name} — ${s.description}`),
     '카드:',
     ...slides.map((s, i) => `${i + 1}. [${kind(i, slides.length)}] ${s.headline} — ${s.body}`),
-    '출력은 JSON 하나만: {"style":"<화풍 id>","characters":"<인물 생김새 또는 빈 문자열>","slots":[{"card":1,"scene":"<장면 한 줄>"}]}',
+    'prompt 는 같은 장면을 그림 AI 가 읽을 영어 한 문장(400자 이내)으로 쓴다. 피사체·장소·빛·구도·색감을 구체적으로, 잡지 화보처럼. 영어만, 숫자·따옴표 없이.',
+    '출력은 JSON 하나만: {"style":"<화풍 id>","characters":"<인물 생김새 또는 빈 문자열>","slots":[{"card":1,"scene":"<장면 한 줄>","prompt":"<English scene sentence>"}]}',
   ].join('\n');
 }
 
@@ -69,7 +76,10 @@ export function validatePlan(value: unknown, slideCount: number, rules: BrandRul
     const scene = typeof s.scene === 'string' ? s.scene.trim() : '';
     const why = sceneProblem(scene, rules);
     if (why) dropped.push({ card: s.card, reason: why });
-    else slots.push({ card: s.card, scene });
+    else {
+      const en = typeof s.prompt === 'string' ? s.prompt.trim() : '';
+      slots.push(en && !promptProblem(en) ? { card: s.card, scene, prompt: en } : { card: s.card, scene });
+    }
   }
   if (!slots.some(s => s.card === 1)) return { plan: null, dropped, reason: '표지 장면이 규칙에 걸려 계획을 쓰지 않음' };
   if (slots.length < 2) return { plan: null, dropped, reason: '쓸 수 있는 장면이 2개 미만' };
@@ -86,14 +96,31 @@ export function parsePlan(text: string, slideCount: number, rules: BrandRules): 
   }
 }
 
+const accentWord = (hex: string) => /^#[\da-f]{6}$/i.test(hex) ? ` Subtle color accents close to ${hex}.` : '';
+
+/** 그림 AI 에 보내는 지시문(영어). 영어 장면이 없으면 한국어 장면을 주제로 넘긴다. */
 export function imagePrompt(plan: PhotoPlan, slot: PlanSlot, rules: BrandRules) {
   const style = PHOTO_STYLES.find(s => s.id === plan.style)!;
+  const subject = slot.prompt ?? `Scene (described in Korean, depict it visually): ${slot.scene}`;
   return [
-    `${slot.scene}.`,
-    `화풍: ${style.description}.`,
-    `분위기: ${Array.from(rules.visualRules).slice(0, 200).join('')}.`,
-    `주요 색: ${rules.accent}.`,
-    ...(plan.characters ? [`등장인물: ${plan.characters}.`] : []),
-    SAFETY_RULE,
-  ].join(' ');
+    `${subject.replace(/[.\s]+$/, '')}.`,
+    `Style: ${style.prompt}. Editorial magazine-quality image for an Instagram card, strong focal subject, considered composition, rich natural light, high detail.`,
+    ...(plan.characters ? [`Characters (keep identical across images): ${plan.characters}.`] : []),
+    ...(rules.visualRules.trim() ? [`Brand mood notes (Korean): ${Array.from(rules.visualRules).slice(0, 200).join('')}.`] : []),
+    accentWord(rules.accent).trim(),
+    NO_TEXT_RULE,
+  ].filter(Boolean).join(' ');
+}
+
+/** 계획 없이 카드 한 장에 사진을 요청할 때의 지시문. 카드 문구는 주제로만 넘기고 글자로 그리지 않게 한다. */
+export function cardImagePrompt(slide: { headline: string; body: string }, card: number, total: number, rules: BrandRules) {
+  const role = card === 1 ? 'the cover image' : card === total ? 'the closing image' : 'a supporting image';
+  return [
+    `Candid editorial lifestyle photograph, ${role} of an Instagram card-news post for ${rules.name || 'a small local brand'}.`,
+    `Topic (Korean, depict the situation visually and never write it): ${slide.headline} — ${Array.from(slide.body).slice(0, 160).join('')}.`,
+    'Shot on 35mm film, natural window light, shallow depth of field, warm realistic tones, one clear subject, uncluttered background, faces not visible.',
+    ...(rules.visualRules.trim() ? [`Brand mood notes (Korean): ${Array.from(rules.visualRules).slice(0, 200).join('')}.`] : []),
+    accentWord(rules.accent).trim(),
+    NO_TEXT_RULE,
+  ].filter(Boolean).join(' ');
 }

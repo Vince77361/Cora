@@ -5,12 +5,11 @@ import sharp from 'sharp';
 import {schemaStep} from '@/lib/cora/schema';
 import type {CoraStore} from '@/lib/cora/store';
 import {validateDraft,type Project} from '@/lib/cora/model';
-import {brandRulesPrompt} from '@/lib/cora/brand-rules';
 import {preparationModules,type PrepGenerator} from '@/lib/cora/preparation-service';
 import {recordRunFailureUsage,recordRunUsage} from '@/lib/cora/usage-settlement';
 import {FLUX_DEV,FalError,falKey} from '@/lib/core/fal';
 import {checkImageText,defaultOcrRunner,type OcrRunner,type TextCheck} from './image-text-check';
-import {validatePlan,imagePrompt,SAFETY_RULE,type PhotoPlan,type PlanCheck} from '../utils/photo-plan';
+import {validatePlan,imagePrompt,cardImagePrompt,type PhotoPlan,type PlanCheck} from '../utils/photo-plan';
 import {planContext,planPhotos,syntheticPlanner} from './photo-plan-service';
 
 export type ImageState='queued'|'running'|'ready'|'applied'|'failed'|'unknown'|'cancelled'|'stale';
@@ -160,7 +159,7 @@ export function enqueueImage(s:CoraStore,actor:string,client:string,itemId:strin
   if(prior)return {job:prior,reused:true};
   const item=preparationModules(s).p.item(owner,client,itemId)!;
   const job:ImageJob={id:randomUUID(),clientId:client,itemId,projectId:project.id,version,brandVersion:rules.version,runId:item.runId,actorId:actor,slideId:slide.id,
-   prompt:[`카드뉴스 카드 ${card}에 쓸 사진 한 장.`,`카드 문구(그림에 쓰지 말 것): ${JSON.stringify({headline:slide.headline,body:slide.body})}`,`콘텐츠 주제: ${project.idea}`,`사실 자료 요약: ${Array.from(project.brief.material).slice(0,600).join('')}`,brandRulesPrompt(rules),SAFETY_RULE].join('\n'),
+   prompt:cardImagePrompt(slide,card,project.slides.length,rules),
    state:'queued',attempt:0,started:0,created:now,error:''};
   projectFor(s,owner,job);
   return {job:images.reserve(owner,job),reused:false};

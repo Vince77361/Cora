@@ -52,7 +52,7 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
    {plan&&<>
     <p className="text-sm">화풍: {PHOTO_STYLES.find(s=>s.id===plan.style)?.name}{plan.characters&&' · 등장인물: '+plan.characters}</p>
     {plan.slots.map((slot,i)=><label key={slot.card} className="grid gap-1 text-sm">카드 {slot.card} 장면
-     <textarea aria-label={'카드 '+slot.card+' 장면'} value={slot.scene} disabled={busy} onChange={e=>setPlan({...plan,slots:plan.slots.map((x,k)=>k===i?{...x,scene:e.target.value}:x)})}/>
+     <textarea aria-label={'카드 '+slot.card+' 장면'} value={slot.scene} disabled={busy} onChange={e=>setPlan({...plan,slots:plan.slots.map((x,k)=>k===i?{card:x.card,scene:e.target.value}:x)})}/>
      {slot.card!==1&&<button disabled={busy||plan.slots.length<=2} onClick={()=>setPlan({...plan,slots:plan.slots.filter((_,k)=>k!==i)})}>이 카드 빼기</button>}
     </label>)}
     <p className="text-xs">예상 이미지 예약 {cap?.unitCapKRW!=null?(cap.unitCapKRW*plan.slots.length).toLocaleString()+'원':'설정 확인 필요'} · {plan.slots.length}장</p>
