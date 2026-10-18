@@ -14,7 +14,7 @@ import {validateStyle,type SubtitleStyle} from '@/lib/cora/video/template';
 export interface Caption {start:number;end:number;text:string}
 export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
- card?:true}
+ card?:true;tag?:string}
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
 export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
@@ -28,7 +28,9 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  subtitleTrack?:{lang:'kor'|'eng'};
  /** false면 화면에 자막을 입히지 않는다(SRT와 트랙은 그대로 만든다). */
  burnCaptions?:false;
- transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter'}
+ transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
+ /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
+ look?:'magazine'}
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
@@ -82,6 +84,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
   if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
   if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
+  if(s.tag!==undefined&&s.tag!==''){scene.tag=str(s.tag,24,`${n}번 장면 작은 라벨`);}
   if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;
    if(!c||!Array.isArray(c.items)||c.items.length<2||c.items.length>6)throw new Error(`${n}번 장면 차트는 막대 2~6개입니다.`);
    scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;
@@ -107,6 +110,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.burnCaptions!==undefined){if(v.burnCaptions!==false&&v.burnCaptions!==true)throw new Error('자막 입히기 설정을 확인해 주세요.');if(v.burnCaptions===false)doc.burnCaptions=false;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
+ if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine')throw new Error('디자인 모양을 확인해 주세요.');doc.look='magazine';}
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  return doc;

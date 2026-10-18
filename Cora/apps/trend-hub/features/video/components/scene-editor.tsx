@@ -92,6 +92,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
     </div>
     <SplitControl key={scene.id+':'+scene.seconds} scene={scene} disabled={doc.scenes.length>=20} onSplit={at=>{try{setDoc(splitScene(doc,sel,at,newId()));setNotice(`${sel+1}번 장면을 ${at}초에서 둘로 나눴습니다.`);}catch(e){onError((e as Error).message);}}}/>
 
+    {doc.look==='magazine'&&sel===0&&<label className={s.field}>표지 작은 라벨(예: STORY | 점심, 비우면 안 보임)<input aria-label="표지 작은 라벨" maxLength={24} value={scene.tag??''} onChange={e=>{const next={...scene};if(e.target.value)next.tag=e.target.value;else delete next.tag;setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===sel?next:x)});}}/></label>}
     <label className={s.field}>화면 제목<input value={scene.headline} onChange={e=>patch({headline:e.target.value})}/><Counter value={scene.headline} max={24}/></label>
     <label className={s.field}>화면 본문<textarea value={scene.body} onChange={e=>patch({body:e.target.value})}/><Counter value={scene.body} max={60}/></label>
     <label className={s.field}>낭독 문장(비우면 음성 없이 자막만)<textarea value={scene.narration} onChange={e=>patch({narration:e.target.value})}/><Counter value={scene.narration} max={200}/></label>
@@ -163,6 +164,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
 
   <section className={s.panel} aria-label="영상 설정"><h2>자막 모양, 전환, 배경음악</h2>
    <div className={s.grid}>
+    <label className={s.field}>디자인<select aria-label="디자인" value={doc.look??'classic'} onChange={e=>{const next={...doc};if(e.target.value==='magazine')next.look='magazine';else delete next.look;setDoc(next);}}><option value="magazine">매거진(표지·본문 레이아웃)</option><option value="classic">기본</option></select></label>
     <label className={s.field}>자막 모양<select value={doc.captionStyle} onChange={e=>setDoc({...doc,captionStyle:e.target.value as VideoDoc['captionStyle']})}>{PRESETS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
     <label className={s.field}>자막 나타나는 방식<select aria-label="자막 나타나는 방식" value={doc.captionAnim??'none'} onChange={e=>{const next={...doc};if(e.target.value==='typewriter')next.captionAnim='typewriter';else delete next.captionAnim;setDoc(next);}}><option value="none">한 번에</option><option value="typewriter">한 글자씩 (타자 치듯)</option></select></label>
     <label className={s.field}>장면 전환<select value={doc.transition} onChange={e=>setDoc({...doc,transition:e.target.value as VideoDoc['transition']})}><option value="fade">부드럽게</option><option value="crossfade">겹쳐서 바뀜</option><option value="cut">바로 넘김</option></select></label>

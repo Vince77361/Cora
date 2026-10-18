@@ -17,7 +17,7 @@ test('템플릿은 올바른 영상 문서가 되고, 음성 장면은 예상 �
  assert.equal(d.scenes[0].headline,'5분 픽업');assert.equal(d.scenes[1].background,'#205b4a','no photo → brand card');
  assert.equal(d.scenes[0].captions.length,2);assert(d.scenes[0].seconds>=1);
  const card=docFromTemplate(tpl('tutorial-carousel'),{title:'평일 점심',brand:'샘플카페 하루',cta:'DM 주세요'},{steps:[{heading:'주문',description:'DM으로 메뉴를 고릅니다'}]});
- assert.equal(card.scenes.length,3);assert.equal(card.ratio,'4:5');assert.equal(card.transition,'fade');
+ assert.equal(card.scenes.length,3);assert.equal(card.ratio,'4:5');assert.equal(card.transition,'crossfade');assert.equal(card.look,'magazine');assert.equal(card.scenes[0].tag,'HOW TO | 따라 하기');
 });
 
 test('저장할 때마다 새 버전이 생기고 이전 버전은 그대로 남는다 (D57)',()=>{

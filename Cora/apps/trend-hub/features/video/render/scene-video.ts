@@ -7,6 +7,7 @@ import {chartValue,sceneFramePng,captionPng,frameSize} from './scene-frame';
 import {assertGlyphs,inkCount} from './text-outline';
 import type {TtsProvider} from './tts';
 import {gradeFilter} from './grade';
+import {magazineLayout,magazineBackgroundPng,magazineOverlayPng,magazineCaptionPng} from './magazine';
 import {sfxFile} from './sfx-file';
 import {CRF,type ExportSettings} from '@/features/video/utils/export-settings';
 
@@ -73,21 +74,52 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   // 크로스페이드: 마지막을 뺀 모든 장면은 겹치는 만큼 더 이어진다(움직임이 다음 장면 아래에서 계속된다).
   // 그래서 장면 시작과 음성 시각은 그대로다. `span`은 클립을 렌더하는 길이다.
   const tail=doc.transition==='crossfade'&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
-  await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
+  // 매거진 모양: 배경(사진·빛 번짐·영상)만 움직이고 글자 층은 위에 서서히 나타난다. 카드 장면은 예전 길을 그대로 쓴다.
+  const mag=doc.look==='magazine'&&!s.card,lay=mag?magazineLayout(s,doc,i):null;
+  const norm=(t:string)=>t.replace(/\s+/g,' ').trim();
+  if(!mag)await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
     // 덧그림은 두 시각 사이에 보이는 그림 한 장이다. 타자기 자막은 단계마다 글자가 더 나타나는 그림 최대 8장이 되고
   // (자막 시간의 최대 60% 동안, 초당 약 15자), 마지막 그림이 끝까지 유지된다.
   const overlays:{file:string;start:number;end:number}[]=[];
   // 입히기를 끄면 덧그림을 하나도 만들지 않는다(SRT와 자막 트랙은 아래에서 그대로 만든다).
   for(const [k,c] of doc.burnCaptions===false?[]:s.captions.entries()){
+   if(mag&&(norm(c.text)===norm(s.headline)||norm(c.text)===norm(s.body)))continue;
    const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
    for(let step=1;step<=steps;step++){
     const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
-    await writeFile(f,await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
+    await writeFile(f,mag?await magazineCaptionPng(c.text,doc,s.keywords??[],lay!.captionY,scale,steps>1?Math.ceil(n*step/steps):undefined):await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
     overlays.push({file:f,start:r2(c.start+reveal*(step-1)/steps),end:step<steps?r2(c.start+reveal*step/steps):c.end});
    }
   }
   const args:string[]=[],chains:string[]=[];let next=1;
-  if(s.video){
+  if(mag){
+   const P=lay!.panel&&lay!.kind==='body'?{x:even(lay!.panel.x*scale),y:even(lay!.panel.y*scale),w:even(lay!.panel.w*scale),h:even(lay!.panel.h*scale)}:null;
+   const MW=P?P.w:W,MH=P?P.h:H,text=path.join(o.dir,`text-${i}.png`);
+   await writeFile(text,await magazineOverlayPng(s,doc,i,scale));
+   if(s.video){
+    const file=await videoFile(s.video.source),speed=s.video.speed??1,len=r2(Math.min(span*speed,s.video.end-s.video.start));
+    const fr=s.frame??{x:.5,y:.5,zoom:1},zw=even(MW*fr.zoom),zh=even(MH*fr.zoom),grade=gradeFilter(s.color);
+    args.push('-ss',String(s.video.start),'-t',String(len),'-i',file);
+    chains.push(`[0:v]${speed!==1?`setpts=PTS/${speed},`:''}scale=${zw}:${zh}:force_original_aspect_ratio=increase,crop=${MW}:${MH}:(iw-${MW})*${fr.x}:(ih-${MH})*${fr.y},setsar=1,fps=${fps}${grade?`,${grade}`:''},tpad=stop_mode=clone:stop_duration=${span}[media]`);
+   }else{
+    const bg=path.join(o.dir,`bg-${i}.png`);await writeFile(bg,await magazineBackgroundPng(s,doc,i,scale));
+    // 배경 움직임: 확대는 6%까지 천천히, 밀기는 옆으로 천천히 흐르기, 나머지는 멈춤(서서히 나타남은 아래에서).
+    const bw=P?MW:W,bh=P?MH:H;
+    if(s.motion==='zoom')chains.push(`[0:v]scale=${bw*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    else if(s.motion==='slide')chains.push(`[0:v]scale=${bw*2}:-2,zoompan=z=1.08:x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    else chains.push(`[0:v]scale=${bw}:${bh},setsar=1,fps=${fps},loop=-1:1:0,trim=duration=${span}[media]`);
+    if(s.motion==='zoom'||s.motion==='slide')args.push('-i',bg);else args.push('-loop','1','-t',String(span),'-i',bg);
+   }
+   if(s.motion==='fade')chains.push(`[media]fade=t=in:st=0:d=${MOTION_FADE_SECONDS}[mf]`);
+   const media=s.motion==='fade'?'mf':'media';
+   if(P)chains.push(`color=c=0x0b0b0d:s=${W}x${H}:r=${fps}:d=${span}[base]`,`[base][${media}]overlay=${P.x}:${P.y}:shortest=1[m0]`);
+   else chains.push(`[${media}]null[m0]`);
+   // 글자 층: 0.15초 뒤 0.6초 동안 서서히 나타난다.
+   args.push('-loop','1','-t',String(span),'-i',text);
+   chains.push(`[1:v]format=rgba,fade=t=in:st=0.15:d=0.6:alpha=1[tx]`,`[m0][tx]overlay=0:0[mt]`);
+   next=2;
+  }
+  else if(s.video){
    // 클립은 화면을 채우고(맞춰 잘림) 장면보다 짧으면 마지막 프레임이 유지된다.
    // 속도는 쓰는 원본 길이를 바꾼다: 2배속이면 3초 장면이 클립 6초를 쓴다.
    const file=await videoFile(s.video.source),speed=s.video.speed??1,len=r2(Math.min(span*speed,s.video.end-s.video.start));
@@ -98,7 +130,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${W*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
-  let last='m0';
+  let last=mag?'mt':'m0';
   overlays.forEach((c,k)=>{args.push('-loop','1','-t',String(span),'-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';
   chains.push(`[${last}]${edges}format=yuv420p[v]`);

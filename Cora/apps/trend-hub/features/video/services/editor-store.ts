@@ -7,6 +7,9 @@ import {fillVideoTemplate,VOICE_SCENE_ESTIMATE,type VideoTemplate} from '@/featu
 import {validateVideoDoc,captionsFromText,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 
+/** 템플릿별 표지 작은 라벨(에트매거진의 "AI TIPS | GENERAL" 같은 자리). */
+const TEMPLATE_TAGS:Record<string,string>={'tutorial-carousel':'HOW TO | 따라 하기','quote-carousel':'VOICE | 고객 이야기','photo-slideshow':'PHOTO | 오늘의 장면','narrated-scenes':'STORY | 이야기'};
+
 /** 템플릿과 값으로 편집 가능한 문서를 만든다(D91 → D93/D98). 음성 장면은 렌더 전까지 예상 길이를 갖는다. */
 export function docFromTemplate(t:VideoTemplate,values:Record<string,string>,groups:Record<string,Record<string,string>[]>):VideoDoc{
  const filled=fillVideoTemplate(t,values,groups),colorField=t.fields.find(f=>f.type==='color');
@@ -20,7 +23,10 @@ export function docFromTemplate(t:VideoTemplate,values:Record<string,string>,gro
   return scene;
  });
  const brand=values.brand?.trim()||t.name;
- return validateVideoDoc({ratio:t.ratio,font:'pretendard',brand,accent,captionStyle:t.captionStyle,transition:t.transition,scenes});
+ // 새 영상은 매거진 모양: 표지에 작은 라벨, 배경은 천천히 확대(밀기는 그대로), 장면 사이는 겹쳐서 바뀜.
+ if(scenes[0])scenes[0].tag=TEMPLATE_TAGS[t.id]??'STORY';
+ for(const sc of scenes)if(sc.motion!=='slide')sc.motion='zoom';
+ return validateVideoDoc({ratio:t.ratio,font:'pretendard',brand,accent,captionStyle:t.captionStyle,transition:'crossfade',look:'magazine',scenes});
 }
 
 export interface Handoff {clientId:string;requestId:string;requestVersion:number;leaseId:string;leaseVersion:number;index:number;count:number}
