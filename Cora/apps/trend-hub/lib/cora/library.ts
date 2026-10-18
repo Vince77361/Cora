@@ -22,13 +22,14 @@ export const BUILTIN_TEMPLATES: { id: string; name: string; design: Design; styl
   { id: 'editorial', name: '에디토리얼', design: { ...defaultDesign, template: 'editorial' }, styles: [] },
   { id: 'minimal', name: '미니멀', design: { ...defaultDesign, template: 'minimal' }, styles: [] },
   { id: 'bold', name: '볼드', design: { ...defaultDesign, template: 'bold' }, styles: [] },
+  { id: 'magazine', name: '매거진', design: { ...defaultDesign, template: 'magazine', font: 'sans' }, styles: [] },
 ];
 const bad = (m: string) => { throw new Error(m); };
 const text = (x: unknown, max: number, label: string, required = false) => { if (typeof x !== 'string' || x.length > max) bad(`${label} 길이를 확인해 주세요.`); const t = (x as string).trim(); if (required && !t) bad(`${label}을 입력해 주세요.`); return t; };
 /** Same design rules as validateDraft, usable without a full draft. */
 export function validateDesign(value: unknown): Design {
   const d = { ...defaultDesign, ...(value && typeof value === 'object' ? value as Partial<Design> : {}) };
-  if (!['4:5', '1:1', '9:16'].includes(d.ratio) || !['editorial', 'minimal', 'bold'].includes(d.template) || !['sans', 'serif'].includes(d.font) || ![.85, 1, 1.15].includes(d.textScale)) bad('디자인 설정을 확인해 주세요.');
+  if (!['4:5', '1:1', '9:16'].includes(d.ratio) || !['editorial', 'minimal', 'bold', 'magazine'].includes(d.template) || !['sans', 'serif'].includes(d.font) || ![.85, 1, 1.15].includes(d.textScale)) bad('디자인 설정을 확인해 주세요.');
   return { ratio: d.ratio, template: d.template, font: d.font, textScale: d.textScale };
 }
 /** Per-card styles; emphasis words belong to one text and are never stored in a reusable template. */

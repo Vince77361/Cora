@@ -42,7 +42,79 @@ function layersSvg(layers: Layer[] | undefined, height: number, fam: string): st
   }).join('');
   return `<defs><clipPath id="canvas-clip"><rect width="1080" height="${height}"/></clipPath></defs><g clip-path="url(#canvas-clip)" font-family="${fam}">${body}</g>`;
 }
+/** 띄어쓰기 단위로 줄을 나눈다. 한 단어가 한 줄보다 길 때만 글자 단위로 자른다. */
+function wrapWords(s: string, units: number): string[] {
+  const unit = (t: string) => Array.from(t).reduce((n, c) => n + (/[\x00-\x7f]/.test(c) ? .58 : 1), 0);
+  const lines: string[] = [];
+  for (const paragraph of s.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(/ +/)) {
+      const next = line ? line + ' ' + word : word;
+      if (unit(next) <= units || !line) { line = next; continue; }
+      lines.push(line); line = word;
+    }
+    for (const piece of unit(line) > units ? wrap(line, units) : [line]) lines.push(piece);
+  }
+  return lines;
+}
+/** 매거진 모양(@ai.trend.kr 참고): 첫 장은 꽉 찬 사진 표지, 나머지는 검은 바탕에 위쪽 사진 칸·번호·굵은 제목. */
+function magazineArtwork(slide: Slide, draft: Draft, index: number) {
+  const design={...defaultDesign,...draft.design};const height=cardHeight(design.ratio);const cover=index===0;
+  const accent=/^#[\da-f]{6}$/i.test(draft.brief.accent)?draft.brief.accent:'#205b4a';const yellow='#ffd84d';
+  const st=slide.style??{};const ls=st.letterSpacing??-1;const lh=st.lineHeight??1.5;
+  const fam=fontFamily(st.font??(design.font==='sans'?'pretendard':design.font));
+  const x=st.align==='center'?540:st.align==='right'?992:80;const anchor=st.align==='center'?'middle':st.align==='right'?'end':'start';
+  const em=st.emphasis??'';
+  const spans=(line:string,mark:string)=>!em||!line.includes(em)?escape(line):line.split(em).map(escape).join(`<tspan fill="${mark}">${escape(em)}</tspan>`);
+  const rows=(lines:string[],y:number,size:number,color:string,weight:number,lineHeight:number,mark:string,lastMark=false)=>lines.map((line,i)=>`<text x="${x}" y="${Math.round(y+i*size*lineHeight)}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${lastMark&&i===lines.length-1?mark:color}" font-size="${Math.round(size)}" font-weight="${weight}">${spans(line,mark)}</text>`).join('');
+  const brand=escape(draft.brief.brand.toUpperCase());
+  const fitAttr=st.imageFit==='contain'?'xMidYMid meet':`xMid${st.imagePosition==='top'?'YMin':st.imagePosition==='bottom'?'YMax':'YMid'} slice`;
+  const bright=st.imageBrightness&&st.imageBrightness!==1?st.imageBrightness:0;
+  const filter=bright?`<filter id="bright"><feComponentTransfer><feFuncR type="linear" slope="${bright}"/><feFuncG type="linear" slope="${bright}"/><feFuncB type="linear" slope="${bright}"/></feComponentTransfer></filter>`:'';
+  const photo=(y:number,h:number)=>slide.image?`<image href="${escape(slide.image)}" x="0" y="${y}" width="1080" height="${h}" preserveAspectRatio="${fitAttr}"${bright?' filter="url(#bright)"':''}/>`:'';
+  // 사진이 없을 때의 배경: 브랜드 색을 어둡게 깐 두 개의 빛 번짐과 고운 입자.
+  const mood=`<radialGradient id="g1" cx=".85" cy=".1" r=".75"><stop offset="0" stop-color="${accent}" stop-opacity=".95"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx=".1" cy=".75" r=".6"><stop offset="0" stop-color="${accent}" stop-opacity=".45"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter>`;
+  const moodLayer=(h:number)=>`<rect width="1080" height="${h}" fill="#0b0b0d"/><rect width="1080" height="${h}" fill="url(#g1)"/><rect width="1080" height="${h}" fill="url(#g2)"/><rect width="1080" height="${h}" filter="url(#grain)"/>`;
+  let headSize:number,head:string[],bodySize:number,body:string[],headY:number,bodyY:number,inner:string;
+  const bottom=height-(cover?120:150);
+  if(cover){
+    headSize=96*design.textScale;head=wrapWords(slide.headline,900/(headSize+ls));
+    while(head.length>3&&headSize>56){headSize-=4;head=wrapWords(slide.headline,900/(headSize+ls));}
+    bodySize=34*design.textScale;body=slide.body?wrapWords(slide.body,880/(bodySize+ls)):[];
+    while(body.length>3&&bodySize>24){bodySize-=2;body=wrapWords(slide.body,880/(bodySize+ls));}
+    const bodyH=body.length?body.length*bodySize*lh+44:0;
+    headY=bottom-bodyH-(head.length-1)*headSize*1.18;bodyY=bottom-bodyH+44+bodySize;
+    const tagY=headY-headSize-70;const tag='CARD NEWS';const tagW=tag.length*15+56;const tagX=anchor==='middle'?540-tagW/2:anchor==='end'?992-tagW:x;
+    inner=`${slide.image?photo(0,height):moodLayer(height)}<rect width="1080" height="${height}" fill="url(#fadeTop)"/><rect width="1080" height="${height}" fill="url(#fadeBottom)"/>`
+      +`<text x="540" y="96" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="700" letter-spacing="7">${brand}</text>`
+      +`<rect x="${tagX}" y="${tagY}" width="${tagW}" height="52" rx="26" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2"/><text x="${tagX+tagW/2}" y="${tagY+35}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700" letter-spacing="3">${tag}</text>`
+      +rows(head,headY,headSize,'#ffffff',700,1.18,yellow,!em&&head.length>1)
+      +rows(body,bodyY,bodySize,'#d9d9de',400,lh,yellow);
+  } else {
+    const panelH=slide.image?Math.round(height*(height>1350?.5:.46)):0;
+    const top=slide.image?panelH+90:300;
+    headSize=76*design.textScale;head=wrapWords(slide.headline,900/(headSize+ls));
+    while(head.length>3&&headSize>44){headSize-=2;head=wrapWords(slide.headline,900/(headSize+ls));}
+    headY=top+headSize;const headEnd=headY+(head.length-1)*headSize*1.22;
+    bodySize=40*design.textScale;bodyY=headEnd+48+bodySize;body=wrapWords(slide.body,900/(bodySize+ls));
+    while(bodyY+(body.length-1)*bodySize*lh>bottom&&bodySize>24){bodySize-=2;body=wrapWords(slide.body,900/(bodySize+ls));}
+    const num=String(index).padStart(2,'0');
+    const badge=slide.image
+      ?`<circle cx="${anchor==='middle'?540:anchor==='end'?964:108}" cy="${panelH}" r="28" fill="${yellow}"/><text x="${anchor==='middle'?540:anchor==='end'?964:108}" y="${panelH+10}" text-anchor="middle" fill="#0b0b0d" font-size="26" font-weight="700">${num}</text>`
+      :`<text x="${anchor==='end'?1000:anchor==='middle'?540:64}" y="250" text-anchor="${anchor}" fill="#ffffff" fill-opacity=".09" font-size="240" font-weight="700" letter-spacing="-8">${num}</text>`;
+    inner=`<rect width="1080" height="${height}" fill="#0b0b0d"/>${slide.image?`${photo(0,panelH)}<rect width="1080" height="${panelH}" fill="url(#fadePanel)"/>`:''}${badge}`
+      +rows(head,headY,headSize,'#ffffff',700,1.22,yellow)
+      +rows(body,bodyY,bodySize,'#a9a9b2',400,lh,yellow)
+      +`<text x="80" y="${height-70}" fill="#6d6d76" font-size="22" font-weight="700" letter-spacing="2">${String(index+1).padStart(2,'0')} / ${String(draft.slides.length).padStart(2,'0')}</text><text x="1000" y="${height-70}" text-anchor="end" fill="#ffffff" fill-opacity=".75" font-size="22" font-weight="700" letter-spacing="6">${brand}</text>`;
+  }
+  const overflow=bodyY+(body.length-1)*bodySize*lh>height-60;
+  const defs=`<defs>${mood}${filter}<linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity="0"/></linearGradient><linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity=".72"/><stop offset="1" stop-color="#000" stop-opacity=".94"/></linearGradient><linearGradient id="fadePanel" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#0b0b0d" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="1"/></linearGradient></defs>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="${height}" viewBox="0 0 1080 ${height}">${defs}<g font-family="${fam}">${inner}</g>${layersSvg(slide.layers,height,fam)}</svg>`;
+  const regions={headline:{x:80,y:headY-headSize,w:920,h:Math.max(headSize,head.length*headSize*1.2)},body:{x:80,y:bodyY-bodySize,w:920,h:Math.max(bodySize,body.length*bodySize*lh)}};
+  return {svg,overflow,regions,height,url:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`};
+}
 export function artwork(slide: Slide, draft: Draft, index: number) {
+  if(draft.design?.template==='magazine')return magazineArtwork(slide,draft,index);
   const design={...defaultDesign,...draft.design};const height=cardHeight(design.ratio);const photoHeight=height<=1080?220:340;const bottom=height-160;
   const cover = design.template==='bold'||(index === 0&&design.template!=='minimal'); const accent = /^#[\da-f]{6}$/i.test(draft.brief.accent) ? draft.brief.accent : '#205b4a';
   const st=slide.style??{};const ls=st.letterSpacing??0;const lh=st.lineHeight??1.55;

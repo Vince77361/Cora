@@ -3,14 +3,14 @@ import type {TemplateChoice} from '@/lib/cora/template-layout-request';
 import{useState,useEffect,useCallback}from'react';import s from'./workbench.module.css';
 import {CARD_FONTS} from '@/lib/cora/model';
 import {templateMatches} from '@/features/card-editor';
-type Design={ratio:import('@/lib/cora/model').CardRatio;template:'editorial'|'minimal'|'bold';font:import('@/lib/cora/model').CardFont;textScale:number};
+type Design={ratio:import('@/lib/cora/model').CardRatio;template:'editorial'|'minimal'|'bold'|'magazine';font:import('@/lib/cora/model').CardFont;textScale:number};
 type Tpl={id:string;name:string;source:'project'|'builtin';design:Design;styles:unknown[];slideCount:number;favorite:boolean;version:number};
 type Logo={id:string;name:string;brand:string;data:string;isDefault:boolean};
 type Cta={id:string;text:string;brand:string;uses:number};
 type Builtin={id:string;name:string;design:Design};
 type View={templates:Tpl[];logos:Logo[];ctas:Cta[];builtins:Builtin[];personal?:{templates:Tpl[];logos:Logo[];ctas:Cta[]}};
 type Proj={id:string;title:string;brand:string;clientId?:string};
-const tplLabel={editorial:'에디토리얼',minimal:'미니멀',bold:'볼드'};
+const tplLabel={editorial:'에디토리얼',minimal:'미니멀',bold:'볼드',magazine:'매거진'};
 async function request(data?:Record<string,unknown>,query=''):Promise<View>{const r=await fetch('/api/cora/library'+query,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:undefined,body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw new Error(v.error);return v;}
 /** Asset library: personal card templates (favorite, copy built-ins, edit), brand logos (max 5), reusable CTA phrases. */
 export function LibraryDesk({onApply,clientId='',blocked=false}:{clientId?:string;blocked?:boolean;onApply?:(choice:TemplateChoice)=>void}){

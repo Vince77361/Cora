@@ -13,7 +13,7 @@ test('Library: templates are isolated per user (read, edit, favorite, delete)',(
  assert.equal(f.lib.template(f.a.id,t.id)!.name,'내 스타일');assert.equal(f.lib.template(f.a.id,t.id)!.design.template,'bold');assert.equal(f.lib.template(f.a.id,t.id)!.styles[0].emphasis,undefined);}finally{f.s.close();}});
 
 test('Library: favorite marks and sorts first',()=>{const f=setup();try{const t1=f.lib.saveFromBuiltin(f.a.id,'minimal');const t2=f.lib.saveFromBuiltin(f.a.id,'bold','두번째');assert.equal(t1.source,'builtin');assert.equal(f.lib.templates(f.a.id)[0].id,t2.id);
- assert.equal(f.lib.setFavorite(f.a.id,t1.id,true).favorite,true);assert.equal(f.lib.templates(f.a.id)[0].id,t1.id);assert.equal(f.lib.setFavorite(f.a.id,t1.id,false).favorite,false);assert.throws(()=>f.lib.saveFromBuiltin(f.a.id,'nope'),/NOT_FOUND/);assert.equal(BUILTIN_TEMPLATES.length,3);}finally{f.s.close();}});
+ assert.equal(f.lib.setFavorite(f.a.id,t1.id,true).favorite,true);assert.equal(f.lib.templates(f.a.id)[0].id,t1.id);assert.equal(f.lib.setFavorite(f.a.id,t1.id,false).favorite,false);assert.throws(()=>f.lib.saveFromBuiltin(f.a.id,'nope'),/NOT_FOUND/);assert.equal(BUILTIN_TEMPLATES.length,4);}finally{f.s.close();}});
 
 test('Library: applyTemplate keeps user text and photos but takes design and styles; result stays a valid draft',()=>{const f=setup();try{
  const src=f.lib.saveFromDraft(f.a.id,f.s.get(f.a.id,f.project.id)!,'적용용');

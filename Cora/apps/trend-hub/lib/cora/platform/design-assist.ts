@@ -31,7 +31,7 @@ export function applyPatch(draft: Draft, patch: Record<string, unknown>): Assist
     else for (const k of own(patch.design)) {
       const path = `design.${k}`, v = patch.design[k];
       if (!(DESIGN_KEYS as readonly string[]).includes(k)) { rejected.push({ path, reason: '허용하지 않는 항목입니다.' }); continue; }
-      const ok = k === 'template' ? ['editorial', 'minimal', 'bold'].includes(v as string) : k === 'font' ? ['sans', 'serif'].includes(v as string) : k === 'ratio' ? ['4:5', '1:1', '9:16'].includes(v as string) : [0.85, 1, 1.15].includes(v as number);
+      const ok = k === 'template' ? ['editorial', 'minimal', 'bold', 'magazine'].includes(v as string) : k === 'font' ? ['sans', 'serif'].includes(v as string) : k === 'ratio' ? ['4:5', '1:1', '9:16'].includes(v as string) : [0.85, 1, 1.15].includes(v as number);
       if (!ok) { rejected.push({ path, reason: '허용하지 않는 값입니다.' }); continue; }
       const cur = (next.design as unknown as Record<string, unknown>)[k]; (next.design as unknown as Record<string, unknown>)[k] = v; if (cur !== v) applied.push({ path, from: cur, to: v });
     }
