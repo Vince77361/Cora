@@ -1,0 +1,1148 @@
+{
+  "title": "Mirr 기능 비교 체크",
+  "version": 1,
+  "respondent": "이유비",
+  "savedAt": "2026-10-15T11:31:43.031Z",
+  "counts": {
+    "total": 109,
+    "answered": 109,
+    "done": 26,
+    "wip": 0,
+    "todo": 0,
+    "skip": 83,
+    "preferMine": 16,
+    "preferCora": 3,
+    "preferBoth": 4,
+    "extras": 6
+  },
+  "answers": [
+    {
+      "id": "F001",
+      "name": "링크에서 콘텐츠 만들기",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "원문 수집 단계라 제작·편집 범위 밖."
+    },
+    {
+      "id": "F002",
+      "name": "주제·완성 대본 직접 입력",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "cora",
+      "prefer": "Cora 코드",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/briefs/*.json, make/copy.mjs, copy/<브랜드>/*.json",
+      "memo": "Cora(cora/founder-work 59a8d47) lib/cora/platform/script-import.ts는 번호·빈 줄로 장면을 나누고 글자를 하나도 바꾸지 않으며 2~12장·80/500자 검증까지 있음. 우리 쪽은 실험용 브리프 JSON 형식뿐이라 Cora 코드를 씀. 브리프의 \"확인된 사실·핵심값\" 항목만 확정 브리프에 넣자고 제안."
+    },
+    {
+      "id": "F003",
+      "name": "자기 사진·영상 사용",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/components/cora/video-editor/image.ts, lib/cora/video/scene-video.ts",
+      "memo": "장면마다 내 사진(1080px로 줄여 저장)이나 내 영상(6MB씩 나눠 올림, 구간 지정)을 배경으로 넣음. 제목·자막은 영상 위에 그대로 올라감. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F004",
+      "name": "PDF→카드뉴스",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F005",
+      "name": "YouTube→새 콘텐츠",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F006",
+      "name": "계정별 콘텐츠 아이디어",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F007",
+      "name": "아이디어 상태 관리",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F008",
+      "name": "광고 소재 검색",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F009",
+      "name": "인기 게시물 검색",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F010",
+      "name": "참고 콘텐츠에서 아이디어 만들기",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F011",
+      "name": "참고 이미지로 디자인 학습",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F012",
+      "name": "디자인 학습의 비율·지시",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F013",
+      "name": "이미 학습한 디자인 선택",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F014",
+      "name": "블로그 문체 학습",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F015",
+      "name": "계정 말투 조정",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F016",
+      "name": "빠른 카드뉴스 생성",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "both",
+      "prefer": "둘 다 보고 결정",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/claude-cards.mjs, make/card-html.mjs, make/motif.mjs, make/copy.mjs",
+      "memo": "카드 문안 생성 흐름은 Cora(cora/founder-work 59a8d47) app/api/cora/generate/route.ts(예산·사용량 정산·검증 포함)를 씀. 다른 점은 카드 그리기: Cora는 SVG(artwork.ts)→sharp PNG, 우리는 브랜드 시각 규칙 HTML/CSS→헤드리스 Chrome PNG(Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/card-html.mjs, motif.mjs). 우리 HTML 카드는 자동 평가 3층 4.2~4.7. 같은 평가기로 최신 Cora 카드를 재고 그리기 방식을 고르자는 뜻."
+    },
+    {
+      "id": "F017",
+      "name": "카드뉴스 비율·언어",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/model.ts (CARD_RATIOS), components/cora/studio.tsx",
+      "memo": "비율 5종(4:5·1:1·9:16·3:4·16:9), 카드 언어(한국어·영어) 선택. 생성 프롬프트에 언어 전달. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F018",
+      "name": "기획 단계 웹 검색",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F019",
+      "name": "기획 검토 후 제작",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F020",
+      "name": "슬라이드 수 제어",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/model.ts outline(...,{cards}), components/cora/card-editor-a.tsx CardCountPicker",
+      "memo": "자동(문단 수대로) 또는 3~12장 지정. 지정하면 자료 문단을 그 장수로 합치되 글자는 빠뜨리지 않음. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F021",
+      "name": "템플릿 찾아 생성",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/template-search.ts, components/cora/library.tsx",
+      "memo": "템플릿 이름·비율·디자인·글꼴 낱말로 찾기. 없으면 안내. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F022",
+      "name": "템플릿 즐겨찾기·재사용",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F023",
+      "name": "카드별 시각 편집",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/components/cora/card-editor-a.tsx CardCanvas",
+      "memo": "카드 미리보기에서 제목·본문을 누르면 입력칸으로 이동(D63), 요소를 끌어 옮기고 모서리로 크기 조절. 묶은 요소는 함께 움직임. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F024",
+      "name": "Figma 내보내기",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F025",
+      "name": "카드뉴스→Reel",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "both",
+      "prefer": "둘 다 보고 결정",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs, make/video-html.mjs, make/tts.mjs, make/make-video.mjs",
+      "memo": "뼈대는 Cora를 씀: Cora(cora/founder-work 59a8d47) lib/cora/video.ts renderVideo는 저장본만 입력으로 받고, PNG 검증·자막 트랙(mov_text)·자막 입히기·배경음악·사용자 잠금이 있음. 다만 PNG를 concat으로 이어 붙여 움직임·전환·목소리가 없고 production 렌더는 burn:false. 우리 Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs에서 옮길 것: 장면별 확대(zoompan)·페이드 인/아웃, 문장별 내레이션과 소리 이어 붙이기, 음량 정규화(loudnorm −16 LUFS). 우리 쪽은 실험용이라 입력 검증·잠금이 없음."
+    },
+    {
+      "id": "F026",
+      "name": "카드뉴스 이력",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F027",
+      "name": "기본 템플릿을 개인 템플릿으로 편집",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F028",
+      "name": "텍스트·이미지·로고·영상 요소 추가",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/components/cora/editor-layers.tsx; 영상 요소는 brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-doc.ts",
+      "memo": "카드: 텍스트·사각형·원·선·이미지·로고 추가. 영상: 장면에 내 영상 클립 넣기. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F029",
+      "name": "레이어 선택·순서·복제",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/editor/layers.ts (groupLayers, reorderLayer), components/cora/editor-layers.tsx",
+      "memo": "레이어 선택·복제·잠금·숨김·묶기/풀기, 목록에서 끌어서 순서 바꾸기. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F030",
+      "name": "서체·글자 크기·색상",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/model.ts CARD_FONTS, lib/cora/card-fonts-browser.ts, components/cora/card-editor-a.tsx CardFontPicker",
+      "memo": "앱에 넣은 글꼴(Pretendard·Noto Sans KR, OFL)만 사용(D04). 이 카드만/전체 카드 적용(D120). 요소별 글꼴·크기·색. 미리보기와 PNG가 같은 글꼴. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F031",
+      "name": "문자 강조·정렬",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/artwork.ts, components/cora/editor-layers.tsx",
+      "memo": "강조 단어+강조 색, 기울임, 밑줄, 정렬. 제목 30자·본문 150자 넘으면 주황 경고(막지 않음, D64·D119). (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F032",
+      "name": "자간·행간",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-card-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/artwork.ts, components/cora/editor-layers.tsx",
+      "memo": "요소별 자간·행간(범위 검사). (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F033",
+      "name": "이미지 속성",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F034",
+      "name": "실행 취소·저장 상태",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F035",
+      "name": "자연어 AI 디자인 수정",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 유료 AI가 필요해 로컬 작업 규칙상 지금은 만들지 않음."
+    },
+    {
+      "id": "F036",
+      "name": "영상 생성 경로 선택",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "both",
+      "prefer": "둘 다 보고 결정",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/starter-templates.ts, components/cora/video-editor/template-picker.tsx",
+      "memo": "/video에서 4가지 경로 선택: 튜토리얼 캐러셀·인용 카드·사진 슬라이드쇼·내레이션 장면. 제작 인계함에서 받아 만들기도 가능. 교수님 Cora의 카드→MP4·글자 모션·쇼츠 경로는 그대로 두고 /video 영상 제작기를 경로로 하나 더함. 두 경로를 메뉴에서 어떻게 보일지는 교수님과 정할 일."
+    },
+    {
+      "id": "F037",
+      "name": "대본 다시 쓰기·원문 유지",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "cora",
+      "prefer": "Cora 코드",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/copy/<브랜드>/short-v*.json, long-v*.json, make/copy.mjs",
+      "memo": "원문 유지는 Cora(cora/founder-work 59a8d47) script-import.ts가 더 견고함. 우리 쪽 고유한 점은 장면마다 \"화면 표시용 문장\"과 \"낭독용 문장(숫자·날짜·가격을 읽는 꼴)\"을 따로 두는 것(Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/copy/*/short-v3.json 등). Cora Slide/장면 계약(production-results.ts 허용 키)에 낭독 문장 칸을 더하자고 제안."
+    },
+    {
+      "id": "F038",
+      "name": "영상 비율·언어",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "cora",
+      "prefer": "Cora 코드",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs, make/video-html.mjs",
+      "memo": "Cora(cora/founder-work 59a8d47) lib/cora/video/geometry.ts RATIOS(9:16·4:5·1:1, 모두 폭 1080)에 16:9(1920×1080)를 한 줄 더하면 됨. 우리 쪽은 숏폼 9:16·롱폼 16:9 상수뿐(Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs FORMATS). 롱폼은 장 제목 상시 표시를 우리 video-html.mjs에서 옮김."
+    },
+    {
+      "id": "F039",
+      "name": "영상 길이 조절",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "both",
+      "prefer": "둘 다 보고 결정",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs",
+      "memo": "Cora(cora/founder-work 59a8d47) lib/cora/timeline.ts는 장면 2~12개, 장면당 1~10초 정수만 받음 → 최대 120초라 롱폼(120~300초)을 못 담음. 우리 쪽은 음성 길이로 장면 길이를 정해 소수 초가 나옴. Cora 시간 검증을 넓히고(소수 초·장면 수) 우리 계산을 넣자고 제안. 화면 입력(saved-scene-timing.tsx)은 Cora 것을 씀."
+    },
+    {
+      "id": "F040",
+      "name": "영상 사실 검색과 검토",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "기획 단계 웹 검색은 범위 밖. 참고: 결과물의 숫자·날짜·가격을 브리프 사실과 대조하는 자동 검사는 만듦(추가 기능 X1)."
+    },
+    {
+      "id": "F041",
+      "name": "음성 선택·미리 듣기",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/voices.ts, lib/cora/video/editor-service.ts (voice-sample), components/cora/video-editor/scene-editor.tsx",
+      "memo": "OpenAI 목소리 10종·말 빠르기 0.7~1.3배를 영상마다 저장하고 렌더에 사용. 미리 듣기는 첫 낭독 문장(최대 60자)을 읽고 하루 음성 글자 한도에 포함. 개발 기본은 무료 무음 목소리."
+    },
+    {
+      "id": "F042",
+      "name": "내 목소리 학습",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 유료 AI(목소리 복제)가 필요해 지금은 만들지 않음."
+    },
+    {
+      "id": "F043",
+      "name": "배경음악 자동 추가",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/editor-service.ts, lib/cora/video/scene-video.ts",
+      "memo": "새 영상에 내가 올린 최근 음악을 자동으로 넣고(끌 수 있음) 말할 때 자동으로 낮춤·페이드·−16 LUFS 맞춤. 출처·이용 조건은 manifest에 기록. 무료 곡 목록은 저작권 확인 전이라 넣지 않음. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F044",
+      "name": "자막 핵심어 강조",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-video.ts, lib/cora/video/scene-frame.ts",
+      "memo": "장면 핵심어를 자막에서 강조색으로 표시. 핵심어는 자막에 실제로 있어야 저장됨. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F045",
+      "name": "영상 템플릿 재사용",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F046",
+      "name": "제작 이력에서 템플릿 만들기",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F047",
+      "name": "모션그래픽 전용 제작",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-video.ts",
+      "memo": "장면 모션(페이드·확대·밀기 등), 장면 전환(페이드·컷), 자막 스타일 4종. FFmpeg로 렌더, 미리보기 540px. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F048",
+      "name": "영상 이력 필터",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 목록 필터로 충분."
+    },
+    {
+      "id": "F049",
+      "name": "영상 초안·확정·MP4 렌더 분리",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F050",
+      "name": "영상 문서의 편집 가능한 구조",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-doc.ts, lib/cora/video/editor-store.ts, lib/cora/video/handoff.ts",
+      "memo": "영상 문서(장면·자막·낭독·모션·음악)를 버전으로 저장·되돌리기. 제작 인계함 패킷을 받아 장면 초안을 만들고 cora-editor-scenes-v1로 결과 제출. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F051",
+      "name": "말 길이와 장면 길이 충돌 처리",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs, make/tts.mjs",
+      "memo": "Cora(cora/founder-work 59a8d47) lib/cora/video/narration.ts는 초당 7음절 추정으로 경고만 하고 입력을 바꾸지 않음. 우리 Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/make/video.mjs·make/tts.mjs는 문장마다 음성을 만들어 실제 길이를 재고 그대로 장면·자막 시간을 정해 어긋날 수 없음. 음성이 없는 영상에는 Cora 추정 경고를 그대로 둠. 서버용 음성 엔진은 정해야 함(지금은 macOS say)."
+    },
+    {
+      "id": "F052",
+      "name": "AI 수정의 충돌 방지",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "범위 안이지만 Cora 코드로 충분해 따로 만들 계획 없음(남은 작업 아님)."
+    },
+    {
+      "id": "F053",
+      "name": "렌더 진행·실패 확인",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/eval/layer2.mjs, lib/media.mjs",
+      "memo": "렌더 진행률이 아니라 렌더 뒤 품질 검사: 검은 화면(blackdetect)·멈춘 화면(freezedetect)·음량(−16±2 LUFS, true peak)·자막 동기(OCR). 진행 표시는 Cora 쪽."
+    },
+    {
+      "id": "F054",
+      "name": "영상 미디어 출처 제어",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-doc.ts, components/cora/video-editor/scene-editor.tsx, image.ts",
+      "memo": "장면마다 화면 출처를 고름: 내 사진(사진 묶음에서 바꾸기)·내 영상(구간 지정)·브랜드 색 카드. 출처는 저장본·manifest에 남음. AI 생성 사진은 유료라 영상 장면에 넣지 않음(카드용 사진 계획은 Vince77361/Cora task/prepare-photo-planning)."
+    },
+    {
+      "id": "F055",
+      "name": "자막·전환·차트 구조",
+      "buildCode": "done",
+      "build": "이미 만듦",
+      "preferCode": "mine",
+      "prefer": "내 코드",
+      "myCodeLocation": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/scene-video.ts, lib/cora/video/scene-frame.ts",
+      "memo": "문장마다 음성 시간에 맞춘 자막(장면 안 여러 줄)과 핵심어 강조, 전환 3종(부드럽게·겹쳐서 바뀜·바로 넘김; 겹침은 장면 시작 시각을 바꾸지 않음), 장면 막대 차트(2~6개, 번들 글꼴), 아래쪽 진행 막대. (내 코드는 교수님 최신 Cora(cora/founder-work) 코드 위에 덧붙인 것이라, PR로 합치면 교수님 코드도 그대로 남음.)"
+    },
+    {
+      "id": "F056",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F057",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F058",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F059",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F060",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F061",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F062",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F063",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F064",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F065",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F066",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F067",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F068",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F069",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F070",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F071",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F072",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F073",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F074",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F075",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F076",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F077",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F078",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F079",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F080",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F081",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F082",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F083",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F084",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F085",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F086",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F087",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F088",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F089",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F090",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F091",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F092",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F093",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F094",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F095",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F096",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F097",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F098",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F099",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F100",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F101",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F102",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F103",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F104",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F105",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F106",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F107",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F108",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    },
+    {
+      "id": "F109",
+      "name": "",
+      "buildCode": "skip",
+      "build": "만들 계획 없음",
+      "preferCode": "",
+      "prefer": "",
+      "myCodeLocation": "",
+      "memo": "제작·편집 모듈 범위 밖이라 만들 계획 없음."
+    }
+  ],
+  "extraFeatures": [
+    {
+      "name": "3층 자동 품질 평가기",
+      "desc": "카드·숏폼·롱폼 결과물을 사람 없이 평가: 1층 규칙(OCR로 숫자·날짜·가격을 브리프 사실과 대조, 다른 브랜드 용어·피할 표현, 규격), 2층 측정(한글 OCR 일치율, 글자 넘침·안전 영역, 대비, 검은·멈춘 화면, 음량, 자막 동기), 3층 블라인드 AI 심사(Claude·Codex, 5항목 채점).",
+      "where": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/eval/run.mjs, eval/layer1.mjs, eval/layer2.mjs, eval/packet.mjs, eval/judge-codex.mjs, eval/aggregate.mjs, lib/ocr.mjs, lib/pixels.mjs",
+      "memo": "Mirr에도 최신 Cora에도 없는 검사. 시험 62건 통과. Cora 출고 전 품질 검사로 옮길 수 있게 입력을 브리프 JSON+결과 파일로만 받도록 만듦. macOS Vision OCR을 써서 서버(리눅스)용 OCR은 따로 정해야 함."
+    },
+    {
+      "name": "생성 사진 속 글자 검사와 적용 막기",
+      "desc": "AI로 만든 사진에 글자·숫자가 들어가면(가짜 가격·간판 등) OCR로 찾아 카드에 적용하지 못하게 막음. 검사를 못 하는 환경에서는 소유자가 \"글자 없음\"을 직접 확인해야 적용됨.",
+      "where": "Vince77361/Cora (비공개) task/prepare-photo-planning: Cora/apps/trend-hub/lib/cora/image-text-check.ts, lib/cora/preparation-images.ts, components/cora/preparation-photos.tsx",
+      "memo": "수동 제작 실험에서 Rita 결과물의 그림 속 가짜 숫자 문제를 보고 만듦."
+    },
+    {
+      "name": "카드 사진 계획과 묶음 생성",
+      "desc": "계획 AI가 카드 3~4장(표지 포함)을 고르고 장마다 장면 한 줄·판 전체 화풍(8종 중 1)·인물 생김새를 정함. 코드가 브랜드 분위기·강조색·안전 규칙을 붙여 지시문을 만들고, 동의 한 번·비용 상한 안에서 묶음으로 생성.",
+      "where": "Vince77361/Cora (비공개) task/prepare-photo-planning: Cora/apps/trend-hub/lib/cora/photo-plan.ts, lib/cora/photo-plan-service.ts, lib/cora/preparation-images.ts, app/api/cora/preparation-images/route.ts",
+      "memo": "Rita 카드뉴스 에이전트의 사진 계획 방식을 /prepare에 옮김. 합성 이미지 모드로만 시험했고 실제 유료 호출은 아직. 10/8 사본 위에 만들어서 최신 Cora에 붙이려면 다시 맞춰야 함."
+    },
+    {
+      "name": "카드뉴스·숏폼·롱폼 제작 경로 비교 실험",
+      "desc": "합성 브랜드 3개 × 경로(Claude·Cora·Rita) × 형식(카드·숏폼·롱폼)을 최대 3차까지 만들고 위 평가기로 판정. 결론: 아직 어느 형식도 사람 없이 3개 브랜드 모두 합격하지 못함, 가장 가까운 것은 Claude 경로의 카드·숏폼.",
+      "where": "Vince77361/Cora (비공개) task/manual-production: Cora/research/manual-production/RESULTS.md, README.md",
+      "memo": "코드가 아니라 결과 자료. 결과물(PNG·MP4)은 저장소 밖에 보관."
+    },
+    {
+      "name": "Mirr 편집기 전수 기록",
+      "desc": "Mirr 카드 편집기·영상 편집기(타임라인 6트랙, 자막 효과 14종, 전환 17종, 효과음 58종, 장면 효과 23종 등) 기능 124개를 직접 써 보며 캡처 65장으로 기록하고 Cora와 대조.",
+      "where": "https://claude.ai/artifact/PiKdRzVshJ4nCCbqeymfGC (비공개, 요청하면 공유)",
+      "memo": "코드 아님. 이 비교표의 109개보다 편집기 쪽이 더 자세함."
+    },
+    {
+      "name": "영상 문안 사실 대조",
+      "desc": "영상 장면의 제목·자막·낭독에 나온 가격, 메뉴 이름과 가격의 짝, 시간·날짜·단위를 브랜드 자료와 대조하고, 오븐/5분처럼 소리가 비슷해 헷갈리는 말을 찾아 렌더 전에 알려 줌.",
+      "where": "brhyu614/Cora cora/yubi-video-editor (푸시, PR 전): Cora/apps/trend-hub/lib/cora/video/fact-check.ts",
+      "memo": "유료 AI 없이 규칙으로 동작. 브랜드 지식 자료가 없으면 대조할 글을 붙여 넣어 씀."
+    }
+  ]
+}
