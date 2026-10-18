@@ -1,0 +1,65 @@
+# Cora 데모 배포(Render Blueprint). 대시보드 New → Blueprint에서 이 저장소를 고르면 이 파일을 읽는다.
+# 비밀 값은 sync:false로 두어 저장소에 남기지 않고, 대시보드에서 직접 넣는다.
+services:
+  - type: web
+    name: cora-demo
+    runtime: docker
+    rootDir: Cora/apps/trend-hub
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # 출시 전 시험 기간에는 PR #2 브랜치를 띄운다. 병합 뒤 cora/founder-work로 바꾼다.
+    branch: cora/yubi-integration
+    region: singapore
+    # 무료 플랜은 디스크를 못 붙여 재배포·재시작마다 가입·작업이 지워진다. 일주일 시험이라 디스크가 되는 starter로 둔다.
+    plan: starter
+    disk:
+      name: cora-data
+      mountPath: /var/data
+      sizeGB: 1
+    # 로그인 없이 200을 주는 주소. `/`는 다른 화면으로 넘겨서 헬스체크가 실패한다(2026-09-19 기록).
+    healthCheckPath: /api/cora/session
+    envVars:
+      - key: CORA_DATA_DIR
+        value: /var/data/cora
+      - key: CORA_PRODUCT_MODE
+        value: focused
+      # 서버의 실제 HTTPS 주소. 서비스가 만들어진 뒤 받은 주소로 바꾼다(예: https://cora-demo.onrender.com).
+      - key: CORA_ORIGIN
+        sync: false
+      # 토큰 암호화 키. Render가 무작위로 만들고 바꾸지 않는다(바꾸면 저장된 연결 토큰을 못 읽는다).
+      - key: CORA_SECRET_KEY
+        generateValue: true
+
+      # 실제 AI: Python 게이트웨이 대신 DeepSeek를 직접 부르는 경로.
+      - key: CORA_GATEWAY
+        value: portable
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      # AI 비용 상한(교수님 money-budget 정책 JSON). 비워 두면 하루 10회 호출 한도만 걸린다.
+      - key: CORA_AI_BUDGET_POLICY
+        sync: false
+
+      # 낭독 음성: openai로 바꾸고 키를 넣으면 실제 목소리, 그 전에는 무료 무음 음성.
+      - key: CORA_TTS
+        value: synthetic
+      - key: CORA_OPENAI_API_KEY
+        sync: false
+      - key: CORA_TTS_DAILY_CHARS
+        value: "20000"
+
+      # Instagram 로그인(Meta 앱 심사 뒤). 복귀 주소는 CORA_ORIGIN + /api/cora/connect/instagram/callback와 글자까지 같아야 한다.
+      - key: CORA_IG_APP_ID
+        sync: false
+      - key: CORA_IG_APP_SECRET
+        sync: false
+      - key: CORA_IG_REDIRECT_URI
+        sync: false
+
+      # 자동 준비 스케줄러는 시험 기간에 끈다(사람이 누를 때만 AI 호출).
+      - key: CORA_SCHEDULER
+        value: "0"
+      - key: CORA_SCHEDULER_AI
+        value: "0"
+      # 사진 생성: fal 설정 전에는 꺼짐. 시험용 합성 사진을 보려면 CORA_IMAGE_TEST_ONLY=1(운영에서는 시험 때만).
+      - key: CORA_IMAGE_TEST_ONLY
+        value: ""
