@@ -12,7 +12,7 @@ export function BrandSourceDraft({actorId,client,sources,disabled,onSave}:{actor
  useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(key,JSON.stringify(draft));setCacheError(false);}catch{setCacheError(true);}},[key,ready,draft]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(cacheError&&(draft.quote||draft.value)){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[cacheError,draft]);
  const valid=!!source&&draft.quote.trim().length>=5&&source.text.includes(draft.quote)&&!!draft.value.trim()&&(draft.field!=='accent'||/^#[a-f0-9]{6}$/i.test(draft.value.trim()));
- return <details><summary>AI 없이 저장된 자료에서 브랜드 후보 직접 만들기</summary><p>선택한 자료의 정확한 원문을 인용하고 기억할 규칙을 직접 작성하세요. 후보 저장 → 검토·수정 → 선택 반영을 거칩니다. AI 호출·자동 적용은 없습니다. 자료의 글자 수는 사실성이나 문체 품질을 보장하지 않습니다.</p>
+ return <details className="action-disclosure"><summary>AI 없이 저장된 자료에서 브랜드 후보 직접 만들기</summary><p>선택한 자료의 정확한 원문을 인용하고 기억할 규칙을 직접 작성하세요. 후보 저장 → 검토·수정 → 선택 반영을 거칩니다. AI 호출·자동 적용은 없습니다. 자료의 글자 수는 사실성이나 문체 품질을 보장하지 않습니다.</p>
  {cacheError&&<p role="status" className="notice">자료 기반 후보 입력을 이 탭에 보관하지 못했습니다. 원문 인용과 규칙을 따로 복사하세요.</p>}
  {!sources.length&&<p>운영 방향에서 브랜드 자료를 저장하고 선택해 주세요.</p>}
  <fieldset disabled={!ready||disabled}><label>저장하고 선택한 자료<select aria-label="브랜드 후보의 자료 원문" value={draft.sourceId} onChange={e=>setDraft({...draft,sourceId:e.target.value})}><option value="">자료를 선택하세요</option>{sources.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>

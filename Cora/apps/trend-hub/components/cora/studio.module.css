@@ -95,3 +95,12 @@
 .subnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 20px}
 .subnav button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:rgba(60,60,67,.8);min-height:0}
 .subnav button:hover{background:rgba(118,118,128,.08)}
+/* 2026-10-19 피드백: 단계 상자·복구함·고객사 사이 띄우기 */
+.content>details{background:#fff;border-radius:14px;padding:0 16px;margin:0 0 16px}
+.content>details>summary{min-height:48px;font-weight:600}
+.content>details[open]{padding-bottom:16px}
+.studioBar{margin-bottom:16px}
+.clientBar{margin-bottom:20px}
+.app h1,.app h2{font-weight:800}
+.app h3{font-weight:700}
+.app button{font-weight:600}

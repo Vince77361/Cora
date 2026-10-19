@@ -13,3 +13,20 @@
 .tabs{border-bottom-color:#e1e9e4}.tabs .active{background:rgba(32,91,74,.1);border-color:transparent;color:#205b4a}
 .root input,.root textarea,.root select{border-color:#cfdcd5;border-radius:11px}
 .root input:focus,.root textarea:focus,.root select:focus{border-color:#3b8a6e;box-shadow:0 0 0 4px rgba(59,138,110,.14);outline:none}
+/* 2026-10-19 피드백: 붙어 있던 버튼·덩어리 띄우기, 버튼은 회색 채움·테두리 없음, 제목은 굵게 */
+.root{letter-spacing:-.01em}
+.root h1{font-weight:800}.root h2{font-weight:800}.root h3{font-weight:700;font-size:17px}
+.root button{border:0;background:rgba(118,118,128,.12);color:#1d1d1f;font-weight:600;border-radius:10px;min-height:38px;padding:8px 14px;margin:0 8px 8px 0}
+.root button:hover:not(:disabled){background:rgba(118,118,128,.2);border:0}
+.root button:active:not(:disabled){transform:scale(.97)}
+.root .primary{background:#205b4a;color:#fff}
+.root .primary:hover:not(:disabled){background:#174536}
+.root>button{margin:8px 0 20px}
+.root details{margin:8px 0}
+.root summary{font-weight:600}
+.root fieldset>button,.root form>button{margin-top:12px}
+.grid{gap:20px}
+.panel{padding:28px}
+.panel>h2{margin-bottom:20px}
+.row{padding:20px 0;border-color:rgba(60,60,67,.12)!important}
+.row small{color:rgba(60,60,67,.6)}

@@ -1290,6 +1290,98 @@
   color: var(--label-2);
 }
 
+
+/* ════ 2026-10-19 피드백: 간격·탭 상자·링크 행·볼드 ════ */
+/* 만들기 화면: 세로로 쌓이는 덩어리 사이를 고르게 띄운다(붙어 보이지 않게) */
+.cora-app .prep {
+  gap: 16px;
+}
+.cora-app .prep > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.cora-app .prep > .prep-utility,
+.cora-app .prep > .prep-utility:not([open]) {
+  margin: 0;
+}
+/* 작업 순서 상자는 내용 폭만큼만(늘어나지 않게) */
+.cora-app nav[aria-label="콘텐츠 작업 순서"] {
+  align-self: flex-start;
+  width: auto;
+  margin-bottom: 20px;
+}
+.cora-app .prep > nav[aria-label="콘텐츠 작업 순서"] {
+  margin-bottom: 0;
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li {
+  font-weight: 600;
+}
+/* 카드 안 세로 리듬: 형제 요소 사이 12px */
+.cora-app :where(.prep, .cora-ws) :where(section) > * + * {
+  margin-top: 12px;
+}
+.cora-app :where(.prep, .cora-ws) :where(section) > h2 + p,
+.cora-app :where(.prep, .cora-ws) :where(section) > h3 + p {
+  margin-top: 4px;
+}
+/* 버튼 줄: 버튼끼리, 그리고 위아래 덩어리와 띄운다 */
+.cora-app .cora-ws .row,
+.cora-app .prep .flex.flex-wrap {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+/* 'AI 없이 …' 같은 동작형 펼침은 링크처럼 초록·굵게 */
+.cora-app .action-disclosure {
+  margin: 8px 0;
+  padding: 0 16px;
+  border-radius: var(--r-group);
+  background: var(--tint-fill);
+}
+.cora-app .action-disclosure > summary {
+  min-height: 48px;
+  color: var(--tint);
+  font-weight: 700;
+}
+.cora-app .action-disclosure > summary::after {
+  border-color: var(--tint);
+}
+.cora-app .action-disclosure[open] {
+  padding-bottom: 16px;
+}
+/* 볼드: 제목·이름표·펼침·버튼을 한 단계 굵게 */
+.cora-app h1 { font-weight: 800; }
+.cora-app h2 { font-weight: 800 !important; }
+.cora-app h3 { font-weight: 700 !important; }
+.cora-app .prep summary,
+.cora-app .cora-ws summary,
+.cora-app .ui-disclosure > summary {
+  font-weight: 600;
+}
+.cora-app .prep button,
+.cora-app .cora-ws button,
+.cora-app .cora-menu > summary {
+  font-weight: 600;
+}
+.cora-app .prep label,
+.cora-app .cora-ws label,
+.cora-app .ui-field > span {
+  font-weight: 600;
+}
+.cora-app .cora-navigation nav > a {
+  font-weight: 600;
+}
+.cora-app .cora-navigation nav > a[aria-current=page] {
+  font-weight: 700;
+}
+.cora-app .ui-row-title h3,
+.cora-app .result-title {
+  font-weight: 700 !important;
+}
+.cora-app .ui-stat dd,
+.cora-app .tile-number {
+  font-weight: 800;
+}
+
 /* ── 링크 ── */
 .cora-app .prep a,
 .cora-app .cora-ws a {
