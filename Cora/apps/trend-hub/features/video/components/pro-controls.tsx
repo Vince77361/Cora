@@ -7,7 +7,7 @@ import {CLIP_SPEEDS} from '@/features/video/utils/scene-doc';
 import {GRADE_PRESETS,NO_GRADE,type ColorGrade} from '@/features/video/render/grade';
 import {BUILTIN_SFX,MAX_SCENE_SFX,type SceneSfx} from '@/features/video/utils/sfx';
 import {EXPORT_CHOICES,DEFAULT_EXPORT,GIF_MAX_SECONDS,type ExportSettings} from '@/features/video/utils/export-settings';
-import type {AudioItem} from './scene-editor';
+import type {AudioItem} from './nle/types';
 
 /** 고른 장면을 그 안의 한 시각에서 나눈다(각 부분은 최소 1초). */
 export function SplitControl({scene,disabled,onSplit}:{scene:VideoScene;disabled:boolean;onSplit:(at:number)=>void}){
@@ -26,19 +26,20 @@ export function SpeedSelect({speed,onChange}:{speed:number;onChange:(v:number)=>
   {CLIP_SPEEDS.map(v=><option key={v} value={v}>{v===1?'보통 (1배)':v<1?`느리게 ${v}배`:`빠르게 ${v}배`}</option>)}</select></label>;
 }
 
-const cssFilter=(g:ColorGrade)=>{
+/** 색 보정의 CSS 근사(뷰어용). 정확한 색은 렌더(grade.ts)에서 나온다. */
+export const cssFilter=(g:ColorGrade)=>{
  const p={none:'',warm:'sepia(.25) saturate(1.1)',cool:'hue-rotate(15deg) saturate(.95)',mono:'grayscale(1)',vivid:'saturate(1.35) contrast(1.1)',film:'sepia(.2) saturate(.82) contrast(.9) brightness(1.04)'}[g.preset];
  return `${p} brightness(${1+g.brightness}) contrast(${g.contrast}) saturate(${g.saturation})`.trim();
 };
 
 /** 사진·영상의 어느 부분을 보일지(보이게 둘 지점 + 확대)와 색 보정을 실시간 미리 보기와 함께. */
-export function FrameAndColor({scene,videoThumb,onChange,onApplyAll}:{scene:VideoScene;videoThumb?:boolean;onChange:(p:Pick<VideoScene,'frame'|'color'>)=>void;onApplyAll:(g:ColorGrade|undefined)=>void}){
+export function FrameAndColor({scene,compact,onChange,onApplyAll}:{scene:VideoScene;compact?:boolean;onChange:(p:Pick<VideoScene,'frame'|'color'>)=>void;onApplyAll:(g:ColorGrade|undefined)=>void}){
  const f=scene.frame??{x:.5,y:.5,zoom:1},g=scene.color??NO_GRADE;
  const setF=(n:Partial<typeof f>)=>{const v={...f,...n};onChange({frame:v.x===.5&&v.y===.5&&v.zoom===1?undefined:v,color:scene.color});};
  const setG=(n:Partial<ColorGrade>)=>{const v={...g,...n};onChange({frame:scene.frame,color:v.preset==='none'&&v.brightness===0&&v.contrast===1&&v.saturation===1?undefined:v});};
  return <div className={s.panel} aria-label="화면 위치와 색"><h3>화면 위치·확대와 색 보정</h3>
   <div className={s.row} style={{alignItems:'flex-start'}}>
-   {scene.image&&<div style={{width:120,aspectRatio:'9 / 16',overflow:'hidden',borderRadius:6,background:'#000',flex:'none'}} aria-hidden="true">
+   {scene.image&&!compact&&<div style={{width:120,aspectRatio:'9 / 16',overflow:'hidden',borderRadius:6,background:'#000',flex:'none'}} aria-hidden="true">
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={scene.image} alt="" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:`${f.x*100}% ${f.y*100}%`,transform:`scale(${f.zoom})`,transformOrigin:`${f.x*100}% ${f.y*100}%`,filter:cssFilter(g)}}/></div>}
    <div className={s.grid} style={{flex:1}}>
@@ -54,7 +55,7 @@ export function FrameAndColor({scene,videoThumb,onChange,onApplyAll}:{scene:Vide
   <div className={s.row}>
    <button className={s.btn} onClick={()=>onChange({frame:undefined,color:undefined})}>위치·색 처음대로</button>
    <button className={s.btn} onClick={()=>onApplyAll(scene.color)}>이 색 보정을 모든 장면에</button>
-   <span className={s.muted}>{videoThumb?'영상의 위치·색은 렌더한 미리 보기에서 확인하세요.':'왼쪽 작은 그림은 대략의 모습이고, 정확한 결과는 미리 보기 렌더에서 보입니다.'} 색 보정은 사진·영상에만 걸리고 글자에는 걸리지 않습니다.</span>
+   <span className={s.muted}>위치·확대는 뷰어에 바로 보입니다. 색은 비슷하게 보이고 정확한 색은 MP4에서 나옵니다. 색 보정은 사진·영상에만 걸리고 글자에는 걸리지 않습니다.</span>
   </div>
  </div>;
 }

@@ -11,6 +11,9 @@ export const totalSeconds=(scenes:Pick<VideoScene,'seconds'>[])=>Math.round(scen
 /** 장면마다 전체 영상에서의 시작 시각. */
 export function sceneStarts(scenes:Pick<VideoScene,'seconds'>[]){let t=0;return scenes.map(s=>{const at=t;t+=s.seconds;return at;});}
 
+/** 장면을 고를 때 보여 줄 시각: 시작에서 조금 지나 전환·글자 나타남이 끝난 화면(최대 1초, 짧은 장면은 가운데). */
+export const scenePeek=(scenes:Pick<VideoScene,'seconds'>[],i:number)=>sceneStarts(scenes)[i]+Math.min(1,scenes[i].seconds/2);
+
 /** 전체 시각 t가 몇 번째 장면의 몇 초인가. 끝(t=총 길이)은 마지막 장면의 끝이다. */
 export function locate(scenes:Pick<VideoScene,'seconds'>[],t:number){
  const starts=sceneStarts(scenes);

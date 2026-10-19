@@ -159,3 +159,13 @@ test('장면 층 요청: 고른 장면만, 글꼴에 없는 글자는 그 장면
  assert.throws(()=>layersFor(doc(),[5]),/장면 번호/);
  assert.throws(()=>layersFor({...doc(),ratio:'2:1'},[0]),/비율/);
 });
+
+test('뷰어 재생 파일의 Range 요청: 한 구간만, 틀리면 416',async()=>{
+ const {parseRange}=await import('@/lib/cora/video/media-file');
+ assert.equal(parseRange(null,100),null);
+ assert.deepEqual(parseRange('bytes=0-',100),{start:0,end:99});
+ assert.deepEqual(parseRange('bytes=10-19',100),{start:10,end:19});
+ assert.deepEqual(parseRange('bytes=90-500',100),{start:90,end:99});
+ assert.deepEqual(parseRange('bytes=-10',100),{start:90,end:99});
+ for(const bad of ['bytes=100-','bytes=5-1','bytes=-','items=0-1','bytes=0-1,5-6'])assert.equal(parseRange(bad,100),'bad',bad);
+});

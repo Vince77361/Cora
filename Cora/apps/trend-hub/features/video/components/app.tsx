@@ -3,7 +3,8 @@
 import {useCallback,useEffect,useState} from 'react';
 import s from './editor.module.css';
 import {TemplatePicker,type TemplateCard} from './template-picker';
-import {SceneEditor,type OpenDoc,type AudioItem} from './scene-editor';
+import {NleEditor} from './nle/editor';
+import type {OpenDoc,AudioItem} from './nle/types';
 
 type DocMeta={id:string;title:string;templateId:string;version:number;updatedAt:string};
 type Inbox={clientId:string;clientName:string;requestId:string;requestVersion:number;title:string;count:number;slideCount:number};
@@ -40,6 +41,7 @@ export function VideoEditorApp(){
    <div className={s.tableWrap}><table className={s.list}><thead><tr><th>제목</th><th>저장본</th><th>수정</th><th></th></tr></thead><tbody>{state.docs.map(d=><tr key={d.id}><td>{d.title}</td><td>v{d.version}</td><td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td><td><button className={s.btn} onClick={()=>open(d.id)}>열기</button></td></tr>)}</tbody></table></div>}
   </section>}
   {state&&view==='new'&&<TemplatePicker templates={state.templates} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input});open(v.doc.meta.id);})}/>}
-  {state&&view==='edit'&&state.doc&&<SceneEditor key={state.doc.meta.id+':'+state.doc.meta.version} open={state.doc} audio={state.audio} onChanged={()=>load(state.doc!.meta.id)} onError={setError}/>}
+  {/* 편집 화면은 창 전체를 덮는다(뷰어·타임라인·속성 패널). 저장해도 다시 그리지 않도록 문서 id로만 구분한다. */}
+  {state&&view==='edit'&&state.doc&&<NleEditor key={state.doc.meta.id} open={state.doc} audio={state.audio} onChanged={()=>load(state.doc!.meta.id)} onClose={()=>{window.history.replaceState(null,'','/video');void load();}}/>}
  </div></main>;
 }
