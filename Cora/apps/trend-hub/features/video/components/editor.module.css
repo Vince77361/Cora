@@ -108,3 +108,11 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .panel{border-radius:24px;padding:28px}
 .field input,.field textarea,.field select{border:1px solid #e5e8eb;border-radius:12px}
 .page{letter-spacing:-.02em;background:transparent}
+/* 토스 5차: 비활성 주 버튼도 글자가 보이게, h2 22/700, 입력 48, 라벨 14 */
+.btn.primary:disabled,.primary:disabled{background:rgba(2,32,71,.03)!important;color:#b0b8c1!important}
+.panel h2{font-size:22px;font-weight:700}
+.top h1{font-size:clamp(26px,2.6vw,32px);font-weight:700}
+.field input,.field select{min-height:48px}
+.field>span,.field label,.page label,.muted{font-size:14px}
+.page{letter-spacing:0}
+.page p{letter-spacing:-.01em}
