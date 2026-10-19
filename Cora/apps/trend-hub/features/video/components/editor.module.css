@@ -44,14 +44,14 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .tableWrap{overflow-x:auto}
 .fontSample{font-size:16px}
 
-/* 2026-10 테마: Cora 상단 초록 띠 아래에서 같은 바탕·카드·버튼 */
+/* 2026-10 테마(Apple HIG: 단색·그라데이션 없음): Cora 상단 초록 띠 아래에서 같은 바탕·카드·버튼 */
 .page{--ink:#10241d;--muted:#6b7d74;--line:#e1e9e4;background:transparent;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.012em;padding-top:28px}
 .top h1{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.045em}
-.panel{border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(16,36,29,.05),0 1px 1px rgba(16,36,29,.03)}
+.panel{border-radius:18px;padding:20px 22px}
 .panel h2{font-weight:750;letter-spacing:-.03em}
-.cardBtn{border-radius:14px;box-shadow:0 1px 2px rgba(16,36,29,.05);transition:box-shadow .2s,border-color .2s}
+.cardBtn{border-radius:14px;transition:box-shadow .2s,border-color .2s}
 .cardBtn:hover,.cardBtn:focus-visible{border-color:#9fcfb8;box-shadow:0 12px 32px -14px rgba(16,53,43,.22)}
-.btn{border-color:#cfdcd5;border-radius:11px;font-weight:600;min-height:38px;box-shadow:0 1px 2px rgba(16,36,29,.05)}
+.btn{border-color:#cfdcd5;border-radius:11px;font-weight:600;min-height:38px}
 .btn:hover:not(:disabled){background:#f2f8f5;border-color:#9fcfb8}
-.primary{background:linear-gradient(180deg,#2a7059 0%,#205b4a 100%);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 20px -10px rgba(32,91,74,.9)}
-.primary:hover:not(:disabled){background:linear-gradient(180deg,#3b8a6e 0%,#2a7059 100%)}
+.primary{background:#205b4a;border-color:transparent}
+.primary:hover:not(:disabled){background:#174536}
