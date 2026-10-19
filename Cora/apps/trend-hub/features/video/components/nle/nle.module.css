@@ -191,3 +191,14 @@
 .layerBody{width:100%;height:100%;border:2px solid transparent;border-radius:6px;background:#e3ecff;font-size:11px;font-weight:600;padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:none;cursor:grab;color:#1b4fae}
 .layerBody[data-kind=image]{background:#ffe8d9;color:#a14a14}
 .layerBody[aria-pressed=true]{border-color:var(--sel)}
+
+/* 장면 사이 전환 단추와 메뉴 */
+.transBtn{position:absolute;top:50%;z-index:4;width:22px;height:22px;margin:-11px 0 0 -11px;border:1.5px solid #c9cfd6;border-radius:11px;background:#fff;font-size:11px;line-height:1;color:var(--ink2);display:flex;align-items:center;justify-content:center;padding:0}
+.transBtn[data-own]{border-color:var(--green);color:var(--green);font-weight:700}
+.transBtn:hover{border-color:var(--sel);color:var(--sel)}
+.transMenu{position:absolute;top:58px;z-index:8;transform:translateX(-50%);display:grid;gap:2px;padding:6px;min-width:150px;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.transMenu button{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:13px;font-weight:600;text-align:left}
+.transMenu button span{width:18px;text-align:center;color:var(--ink3)}
+.transMenu button[aria-checked=true]{background:var(--fill);color:var(--green)}
+.transMenu button:hover{background:var(--fill)}
+.sceneTrack{overflow:visible}

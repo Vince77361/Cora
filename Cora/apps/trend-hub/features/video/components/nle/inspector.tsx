@@ -11,6 +11,8 @@ import {resizeImage,uploadVideo} from '@/features/video/utils/upload';
 import {OPENAI_VOICES,type OpenAiVoice} from '@/features/video/utils/voices';
 import type {FontId} from '@/features/video/render/text-outline';
 import {SpeedSelect,FrameAndColor,SfxControl} from '../pro-controls';
+import {TRANSITION_LABELS} from './timeline';
+import type {Transition,Backdrop} from '@/features/video/utils/scene-doc';
 import {Counter} from '../template-picker';
 import type {AudioItem,Selection,SetDoc} from './types';
 
@@ -62,7 +64,9 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
    <label className={s.check}><input type="checkbox" checked={doc.burnCaptions!==false} onChange={e=>opt('burnCaptions',e.target.checked?undefined:false,'자막 입히기')}/>화면에 자막 입히기</label>
   </section>
   <section><h3>흐름</h3>
-   <Seg label="장면 전환" value={doc.transition} options={[['fade','부드럽게'],['crossfade','겹쳐서'],['cut','바로']]} onChange={v=>set({transition:v},'장면 전환')}/>
+   <F label="기본 장면 전환"><select aria-label="기본 장면 전환" value={doc.transition} onChange={e=>set({transition:e.target.value as Transition},'장면 전환')}>{TRANSITION_LABELS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></F>
+   {doc.scenes.some(x=>x.transition)&&<button type="button" className={s.btn} onClick={()=>setDoc({...doc,scenes:doc.scenes.map(x=>{const n={...x};delete n.transition;return n;})},'전환 통일')}>장면마다 바꾼 전환을 모두 기본값으로</button>}
+   <p className={s.note}>타임라인 장면 사이 ◇ 단추로 경계마다 따로 바꿀 수 있어요.</p>
    <label className={s.check}><input type="checkbox" checked={!!doc.progress} onChange={e=>opt('progress',e.target.checked||undefined,'진행 막대')}/>아래쪽 진행 막대</label>
   </section>
   <section><h3>낭독 목소리</h3>
@@ -100,10 +104,14 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
   </section>}
   {tab==='look'&&<section>
    <Seg label="움직임" value={sc.motion} options={MOTIONS} onChange={v=>patch({motion:v},'움직임')}/>
+   {i<doc.scenes.length-1&&<F label="다음 장면으로 넘어가는 전환"><select value={sc.transition??''} onChange={e=>e.target.value?patch({transition:e.target.value as Transition},'장면 전환'):without('transition','장면 전환')}>
+    <option value="">영상 기본값 ({TRANSITION_LABELS.find(x=>x[0]===doc.transition)![1]})</option>{TRANSITION_LABELS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></F>}
    {sc.video&&sc.motion!=='fade'&&sc.motion!=='none'&&<p className={s.note}>영상 장면은 &lsquo;서서히&rsquo;만 적용됩니다.</p>}
    <h3>사진</h3>
    <F label="사진 바꾸기"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{setDoc(swapPhoto(doc,i,await resizeImage(f)),'사진');}catch(x){onError((x as Error).message);}}}/></F>
-   {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>
+   {sc.image&&!sc.card&&<Seg label="사진 놓기" value={sc.fit??'cover'} options={[['cover','꽉 채우기'],['contain','전체 보기']]} onChange={v=>{const next={...sc};if(v==='contain'){next.fit='contain';next.backdrop=next.backdrop??'blur';}else{delete next.fit;delete next.backdrop;}replace(next,'사진 놓기');}}/>}
+   {sc.image&&sc.fit==='contain'&&<Seg label="빈 곳 배경" value={sc.backdrop??'blur'} options={[['blur','흐린 사진'],['dark','어둡게'],['light','밝게'],['brand','브랜드색']] as [Backdrop,string][]} onChange={v=>patch({backdrop:v},'빈 곳 배경')}/>}
+   {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;delete next.fit;delete next.backdrop;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>
    :<F label="카드 색"><input type="color" value={sc.background??doc.accent} onChange={e=>patch({background:e.target.value},'카드 색')}/></F>}
    <h3>영상</h3>
    {!sc.video?<F label="이 장면에 내 영상 넣기 (200MB 이하)" hint={upload&&<span role="status" className={s.note}>{upload}</span>}><input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={!!upload||!!sc.card} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const v=await uploadVideo(f,n=>setUpload(`올리는 중 ${n}%`));patch({video:{source:v.id,start:0,end:Math.max(.5,Math.min(v.duration,60))}},'영상 넣기');}catch(x){onError((x as Error).message);}finally{setUpload('');}}}/></F>

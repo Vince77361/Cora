@@ -1,7 +1,7 @@
 // 매거진 모양(표지·본문) 장면을 배경 층과 글자 층으로 나눠 그린다. 배경만 움직이고 글자는 그 위에 서서히 나타난다.
 import sharp from 'sharp';
 import {textSvg,layoutText,assertGlyphs} from './text-outline';
-import {framedPhoto,frameSize,shade} from './scene-frame';
+import {framedPhoto,frameSize,shade,photoFit} from './scene-frame';
 import {drawTemplateText,type TemplateBox} from './template-text';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 
@@ -51,9 +51,9 @@ export function moodSvg(W:number,H:number,accent:string,index:number){
  */
 export async function magazineBackgroundPng(scene:VideoScene,doc:VideoDoc,index:number,scale=1){
  const {width:W,height:H}=frameSize(doc.ratio),lay=magazineLayout(scene,doc,index);
- if(lay.kind==='cover'&&scene.image){const p=await framedPhoto(scene.image,W,H,scene.frame,scene.color);return toPng(svgDoc(W,H,`<image href="${p}" x="0" y="0" width="${W}" height="${H}"/>`),W,H,scale);}
+ if(lay.kind==='cover'&&scene.image){const p=await framedPhoto(scene.image,W,H,scene.frame,scene.color,photoFit(scene,doc));return toPng(svgDoc(W,H,`<image href="${p}" x="0" y="0" width="${W}" height="${H}"/>`),W,H,scale);}
  if(lay.kind!=='cover'&&lay.panel&&scene.image){
-  const {w,h}=lay.panel,p=await framedPhoto(scene.image,w,h,scene.frame,scene.color);
+  const {w,h}=lay.panel,p=await framedPhoto(scene.image,w,h,scene.frame,scene.color,photoFit(scene,doc));
   return toPng(svgDoc(w,h,`<image href="${p}" x="0" y="0" width="${w}" height="${h}"/>`),w,h,scale);
  }
  return toPng(magazinePlainBackgroundSvg(scene,doc,index),W,H,scale);

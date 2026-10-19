@@ -1,7 +1,8 @@
 // 장면 문서를 한 장의 그림(사진·글자·자막·차트)으로 그리는 서버 전용 코드.
 import sharp from 'sharp';
 import {textSvg,layoutText,assertGlyphs} from './text-outline';
-import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
+import type {VideoDoc,VideoScene,Backdrop} from '@/features/video/utils/scene-doc';
+import {BACKDROP_BLUR,BACKDROP_DIM} from '@/features/video/utils/playback';
 import type {CaptionPreset} from '@/features/video/utils/video-template';
 import {gradeSharp} from './grade';
 import {drawTemplateText,type TemplateBox} from './template-text';
@@ -39,12 +40,32 @@ function chartSvg(chart:NonNullable<VideoScene['chart']>,a:{font:VideoDoc['font'
  * 화면에 맞춰 자른 장면 사진: 꽉 채우고 `zoom`만큼 키우되 (x,y) 지점이 보이게 하고 색 보정을 한다.
  * 위치·확대·색이 편집기가 약속한 대로 나오도록 SVG가 아니라 여기서 처리한다.
  */
-export async function framedPhoto(dataUri:string,W:number,H:number,frame:VideoScene['frame'],color:VideoScene['color']){
+export async function framedPhoto(dataUri:string,W:number,H:number,frame:VideoScene['frame'],color:VideoScene['color'],fit?:PhotoFit){
  const buf=Buffer.from(dataUri.slice(dataUri.indexOf(',')+1),'base64'),meta=await sharp(buf).metadata();
  const iw=meta.width??W,ih=meta.height??H,f=frame??{x:.5,y:.5,zoom:1};
+ if(fit?.fit==='contain')return containedPhoto(buf,iw,ih,W,H,f.zoom,color,fit);
  const cover=Math.max(W/iw,H/ih)*f.zoom,sw=Math.min(iw,Math.round(W/cover)),sh=Math.min(ih,Math.round(H/cover));
  const left=Math.round((iw-sw)*f.x),top=Math.round((ih-sh)*f.y);
  const out=await gradeSharp(sharp(buf).extract({left,top,width:sw,height:sh}).resize(W,H,{fit:'fill'}),color).png().toBuffer();
+ return 'data:image/png;base64,'+out.toString('base64');
+}
+
+/** 사진 놓기 설정: 장면의 fit·backdrop과 브랜드색 바탕에 쓸 색. */
+export interface PhotoFit {fit?:'contain';backdrop?:Backdrop;brand:string}
+export const photoFit=(scene:VideoScene,doc:VideoDoc):PhotoFit=>({fit:scene.fit,backdrop:scene.backdrop,brand:scene.background??doc.accent});
+/** 흐린 바탕의 흐림 정도(화면 폭 비율)와 어둡게. 편집기 뷰어의 CSS도 같은 숫자를 쓴다(utils/playback.ts). */
+const BLUR=BACKDROP_BLUR,DIM=BACKDROP_DIM;
+const SOLID:Record<Exclude<Backdrop,'blur'|'brand'>,string>={dark:'#111111',light:'#f2f2f2'};
+
+/** 사진 전체가 보이게(zoom배까지 키움) 가운데 놓고, 빈 곳은 흐린 같은 사진 또는 단색으로 채운다. */
+async function containedPhoto(buf:Buffer,iw:number,ih:number,W:number,H:number,zoom:number,color:VideoScene['color'],fit:PhotoFit){
+ const b=fit.backdrop??'blur';
+ const base=b==='blur'?await sharp(buf).resize(W,H,{fit:'cover'}).blur(Math.max(.3,W*BLUR)).modulate({brightness:DIM}).png().toBuffer()
+  :await sharp({create:{width:W,height:H,channels:3,background:b==='brand'?fit.brand:SOLID[b]}}).png().toBuffer();
+ const k=Math.min(W/iw,H/ih)*zoom,w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k));
+ // 확대해서 화면보다 커지면 가운데를 잘라 화면 안에 맞춘다.
+ const cw=Math.min(w,W),ch=Math.min(h,H),photo=await sharp(buf).resize(w,h,{fit:'fill'}).extract({left:Math.round((w-cw)/2),top:Math.round((h-ch)/2),width:cw,height:ch}).png().toBuffer();
+ const out=await gradeSharp(sharp(base).composite([{input:photo,left:Math.round((W-cw)/2),top:Math.round((H-ch)/2)}]),color).png().toBuffer();
  return 'data:image/png;base64,'+out.toString('base64');
 }
 
@@ -57,7 +78,7 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
   const out=Buffer.from(card.slice(card.indexOf(',')+1),'base64');
   return scale===1?out:sharp(out).resize(Math.round(W*scale)).png().toBuffer();
  }
- const photo=!overlay&&scene.image?await framedPhoto(scene.image,W,H,scene.frame,scene.color):undefined;
+ const photo=!overlay&&scene.image?await framedPhoto(scene.image,W,H,scene.frame,scene.color,photoFit(scene,doc)):undefined;
  const png=await sharp(Buffer.from(sceneFrameSvg(scene,doc,{overlay,photo})),{limitInputPixels:W*H*4}).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
 }

@@ -1,5 +1,5 @@
 // 편집기 뷰어의 재생 계산(브라우저용). 숫자는 최종 렌더(render/scene-video.ts)의 FFmpeg 필터와 같다.
-import type {VideoDoc,VideoScene,SceneFrame,Caption,LayerBase} from './scene-doc';
+import type {VideoDoc,VideoScene,SceneFrame,Caption,LayerBase,Transition} from './scene-doc';
 
 export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SLIDE_SECONDS=.5;
 /** 매거진 글자 층: 0.15초 뒤 0.6초 동안 나타난다. 확대는 6%까지, 밀기는 1.08배로 키운 채 옆으로 흐른다. */
@@ -23,14 +23,33 @@ export function locate(scenes:Pick<VideoScene,'seconds'>[],t:number){
  return {index:0,local:0};
 }
 
-/** 렌더 클립 길이: 크로스페이드면 마지막을 뺀 장면이 겹치는 만큼 더 이어진다. 움직임은 이 길이에 걸쳐 진행된다. */
-export const sceneSpan=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number)=>doc.scenes[i].seconds+(doc.transition==='crossfade'&&i<doc.scenes.length-1?TRANSITION_SECONDS:0);
+/** 장면 i에서 다음으로 넘어가는 전환(장면 값이 없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
+export const boundary=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number):Transition=>doc.scenes[i]?.transition??doc.transition;
+/** 다음 장면과 0.3초 겹치는 전환. */
+export const overlaps=(t:Transition)=>t==='crossfade'||t==='slide'||t==='wipe'||t==='zoom';
+/** FFmpeg xfade 이름. */
+export const XFADE:Record<'crossfade'|'slide'|'wipe'|'zoom',string>={crossfade:'fade',slide:'slideleft',wipe:'wipeleft',zoom:'zoomin'};
 
-/** 시각 t에 보이는 장면(아래부터). 크로스페이드 0.3초 동안은 앞 장면이 계속 흐르고 다음 장면이 위에서 나타난다. */
-export function visibleScenes(doc:Pick<VideoDoc,'transition'|'scenes'>,t:number):{index:number;local:number;opacity:number}[]{
+/** 렌더 클립 길이: 겹치는 전환이면 다음 장면과 겹치는 만큼 더 이어진다. 움직임은 이 길이에 걸쳐 진행된다. */
+export const sceneSpan=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number)=>doc.scenes[i].seconds+(i<doc.scenes.length-1&&overlaps(boundary(doc,i))?TRANSITION_SECONDS:0);
+
+/** 겹치는 전환 중인 장면의 모습. role: out(앞 장면)·in(다음 장면), p: 0→1. */
+export interface TransitionFx {kind:Transition;p:number;role:'in'|'out'}
+/** 시각 t에 보이는 장면(아래부터). 겹치는 전환 0.3초 동안은 앞 장면이 계속 흐르고 다음 장면이 위에서 나타난다. */
+export function visibleScenes(doc:Pick<VideoDoc,'transition'|'scenes'>,t:number):{index:number;local:number;opacity:number;fx?:TransitionFx}[]{
  const {index,local}=locate(doc.scenes,t),starts=sceneStarts(doc.scenes);
- if(doc.transition==='crossfade'&&index>0&&local<TRANSITION_SECONDS)return [{index:index-1,local:t-starts[index-1],opacity:1},{index,local,opacity:local/TRANSITION_SECONDS}];
+ if(index>0&&local<TRANSITION_SECONDS){const kind=boundary(doc,index-1);
+  if(overlaps(kind)){const p=local/TRANSITION_SECONDS;
+   return [{index:index-1,local:t-starts[index-1],opacity:1,fx:{kind,p,role:'out'}},{index,local,opacity:kind==='crossfade'||kind==='zoom'?p:1,fx:{kind,p,role:'in'}}];}}
  return [{index,local,opacity:1}];
+}
+/** 전환 중인 장면 전체에 거는 CSS(렌더 xfade의 근사). */
+export function transitionStyle(fx:TransitionFx|undefined):{transform?:string;clipPath?:string}{
+ if(!fx)return {};
+ if(fx.kind==='slide')return {transform:`translateX(${f4((fx.role==='in'?1-fx.p:-fx.p)*100)}%)`};
+ if(fx.kind==='wipe'&&fx.role==='in')return {clipPath:`inset(0 0 0 ${f4((1-fx.p)*100)}%)`};
+ if(fx.kind==='zoom'&&fx.role==='out')return {transform:`scale(${f4(1+.5*fx.p)})`};
+ return {};
 }
 
 export interface SceneEffects {
@@ -54,11 +73,10 @@ export function sceneEffects(doc:Pick<VideoDoc,'transition'|'scenes'|'look'>,i:n
  }
  const mediaOpacity=s.motion==='fade'?clamp(local/MOTION_FADE_SECONDS):1;
  const textOpacity=mag?clamp((local-TEXT_FADE_START)/TEXT_FADE_SECONDS):1;
+ // '부드럽게'(검은 화면 거쳐): 들어오는 쪽은 처음 0.3초 동안 밝아지고, 나가는 쪽은 끝 0.3초 동안 어두워진다.
  let dim=0;
- if(doc.transition==='fade'){
-  if(s.motion!=='fade'&&i>0&&local<TRANSITION_SECONDS)dim=1-local/TRANSITION_SECONDS;
-  if(local>dur-TRANSITION_SECONDS)dim=Math.max(dim,(local-(dur-TRANSITION_SECONDS))/TRANSITION_SECONDS);
- }
+ if(i>0&&boundary(doc,i-1)==='fade'&&s.motion!=='fade'&&local<TRANSITION_SECONDS)dim=1-local/TRANSITION_SECONDS;
+ if(boundary(doc,i)==='fade'&&local>dur-TRANSITION_SECONDS)dim=Math.max(dim,(local-(dur-TRANSITION_SECONDS))/TRANSITION_SECONDS);
  return {transform,origin,mediaOpacity,textOpacity,dim:clamp(dim)};
 }
 
@@ -71,6 +89,12 @@ export function photoBox(iw:number,ih:number,W:number,H:number,frame?:SceneFrame
  const sw=Math.min(iw,Math.round(W/cover)),sh=Math.min(ih,Math.round(H/cover));
  const left=Math.round((iw-sw)*f.x),top=Math.round((ih-sh)*f.y);
  return {x:-left/sw,y:-top/sh,w:iw/sw,h:ih/sh};
+}
+/** '전체 보기' 바탕: 흐림(화면 폭 비율의 표준편차)과 밝기. 렌더(sharp)와 뷰어(CSS blur·brightness)가 같이 쓴다. */
+export const BACKDROP_BLUR=.025,BACKDROP_DIM=.7;
+/** '전체 보기': 사진 전체가 칸 안에 들어가게(zoom배) 가운데 놓은 자리. 칸보다 커지면 넘친 부분은 잘린다. */
+export function containBox(iw:number,ih:number,W:number,H:number,zoom=1){
+ const k=Math.min(W/iw,H/ih)*zoom,w=iw*k/W,h=ih*k/H;return {x:(1-w)/2,y:(1-h)/2,w,h};
 }
 /** 영상: 렌더는 (W·zoom)×(H·zoom)를 덮게 키운 뒤 W×H를 (x,y) 비율 지점에서 자른다. */
 export function videoBox(vw:number,vh:number,W:number,H:number,frame?:SceneFrame){

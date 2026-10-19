@@ -15,6 +15,10 @@ export interface Caption {start:number;end:number;text:string}
 export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
+ /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
+ transition?:Transition;
+ /** 사진 놓기: 'contain'이면 사진 전체가 보이고 빈 곳은 backdrop(흐린 사진·어둡게·밝게·브랜드색). 없으면 꽉 채움. */
+ fit?:'contain';backdrop?:Backdrop;
  /** 장면 위에 자유롭게 놓는 글자·이미지 요소(위에서부터가 아니라 배열 순서대로 위로 쌓인다). */
  layers?:SceneLayer[]}
 /**
@@ -32,6 +36,11 @@ export type SceneLayer=TextLayer|ImageLayer;
 export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise'] as const;
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
+/** 장면 전환: 바로·부드럽게(검은 화면 거쳐)·겹쳐서·밀어내기·닦아내기·확대하며. 뒤의 넷은 다음 장면과 0.3초 겹친다. */
+export const TRANSITIONS=['cut','fade','crossfade','slide','wipe','zoom'] as const;
+export type Transition=(typeof TRANSITIONS)[number];
+export const BACKDROPS=['blur','dark','light','brand'] as const;
+export type Backdrop=(typeof BACKDROPS)[number];
 export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
 /** F055: 장면 위에 그리는 간단한 막대 차트(막대 2~6개), 라벨은 번들 글꼴. */
 export interface SceneChart {unit:string;items:{label:string;value:number}[]}
@@ -43,7 +52,7 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  subtitleTrack?:{lang:'kor'|'eng'};
  /** false면 화면에 자막을 입히지 않는다(SRT와 트랙은 그대로 만든다). */
  burnCaptions?:false;
- transition:'cut'|'fade'|'crossfade';scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
+ transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
  look?:'magazine'}
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
@@ -75,7 +84,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.font!=='pretendard'&&v.font!=='noto-sans-kr')throw new Error('번들 글꼴(pretendard, noto-sans-kr)만 쓸 수 있습니다.');
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
  if(!['basic','yellow','brand-box','top-small','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
- if(v.transition!=='cut'&&v.transition!=='fade'&&v.transition!=='crossfade')throw new Error('장면 전환을 확인해 주세요.');
+ if(!(TRANSITIONS as readonly unknown[]).includes(v.transition))throw new Error('장면 전환을 확인해 주세요.');
  if(!Array.isArray(v.scenes)||v.scenes.length<minScenes||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 ${minScenes}~${MAX_VIDEO_SCENES}개입니다.`);
  const ids=new Set<string>();
  const scenes=v.scenes.map((raw,i)=>{
@@ -115,10 +124,13 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
    if(s.image===undefined||s.video!==undefined||s.chart!==undefined)throw new Error(`${n}번 카드 장면에는 카드 그림만 있어야 합니다.`);
    scene.card=true;}
   if(s.sfx!==undefined){const fx=validateSfx(s.sfx,`${n}번 장면`,s.seconds as number);if(fx.length)scene.sfx=fx;}
+  if(s.transition!==undefined){if(!(TRANSITIONS as readonly unknown[]).includes(s.transition))throw new Error(`${n}번 장면 전환을 확인해 주세요.`);scene.transition=s.transition as Transition;}
+  if(s.fit!==undefined&&s.fit!=='cover'){if(s.fit!=='contain')throw new Error(`${n}번 장면 사진 놓기를 확인해 주세요.`);scene.fit='contain';
+   const b=s.backdrop??'blur';if(!(BACKDROPS as readonly unknown[]).includes(b))throw new Error(`${n}번 장면 빈 곳 배경을 확인해 주세요.`);scene.backdrop=b as Backdrop;}
   if(s.layers!==undefined){const l=validateLayers(s.layers,`${n}번 장면`,s.seconds as number);if(l.length)scene.layers=l;}
   return scene;
  });
- const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as VideoDoc['captionStyle'],transition:v.transition,scenes};
+ const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as VideoDoc['captionStyle'],transition:v.transition as Transition,scenes};
  if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.customCaption!==undefined)doc.customCaption=validateStyle(v.customCaption);
  if(doc.captionStyle==='custom'&&!doc.customCaption)throw new Error('직접 지정 자막의 크기·색·위치를 정해 주세요.');

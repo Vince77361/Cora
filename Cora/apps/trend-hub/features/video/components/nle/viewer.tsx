@@ -4,7 +4,7 @@ import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
-import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState} from '@/features/video/utils/playback';
+import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState,transitionStyle,containBox,BACKDROP_BLUR,BACKDROP_DIM,type TransitionFx} from '@/features/video/utils/playback';
 import type {SceneLayer} from '@/features/video/utils/scene-doc';
 import {Canvas} from './canvas';
 import type {Selection,SetDoc} from './types';
@@ -34,7 +34,7 @@ function useNatural(){
  return {sizes,measure:(key:string,w:number,h:number)=>{if(w&&h&&(sizes[key]?.w!==w||sizes[key]?.h!==h))setSizes(x=>({...x,[key]:{w,h}}));}};
 }
 
-function Media({scene,box,local,playing,natural}:{scene:VideoScene;box:{w:number;h:number};local:number;playing:boolean;natural:ReturnType<typeof useNatural>}){
+function Media({scene,box,local,playing,natural,brand}:{scene:VideoScene;box:{w:number;h:number};local:number;playing:boolean;natural:ReturnType<typeof useNatural>;brand:string}){
  const card=!!scene.card,frame=card?undefined:scene.frame,filter=!card&&scene.color?cssFilter(scene.color):undefined;
  const ref=useRef<HTMLVideoElement>(null);
  const v=scene.video,key=v?'v:'+v.source:'i:'+scene.id+':'+(scene.image?.length??0),size=natural.sizes[key];
@@ -44,8 +44,16 @@ function Media({scene,box,local,playing,natural}:{scene:VideoScene;box:{w:number
   if(playing&&local*(v.speed??1)<v.end-v.start){if(Math.abs(el.currentTime-target)>.15)el.currentTime=target;if(el.paused)void el.play().catch(()=>{});}
   else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-target)>1/60)el.currentTime=target;}
  });
- const b=size?(v?videoBox(size.w,size.h,box.w,box.h,frame):photoBox(size.w,size.h,box.w,box.h,frame)):{x:0,y:0,w:1,h:1};
- const style:React.CSSProperties={position:'absolute',left:`${b.x*100}%`,top:`${b.y*100}%`,width:`${b.w*100}%`,height:`${b.h*100}%`,filter,maxWidth:'none',objectFit:size?'fill':'cover'};
+ const contain=!v&&!card&&scene.fit==='contain';
+ const b=size?(v?videoBox(size.w,size.h,box.w,box.h,frame):contain?containBox(size.w,size.h,box.w,box.h,frame?.zoom):photoBox(size.w,size.h,box.w,box.h,frame)):{x:0,y:0,w:1,h:1};
+ const style:React.CSSProperties={position:'absolute',left:`${b.x*100}%`,top:`${b.y*100}%`,width:`${b.w*100}%`,height:`${b.h*100}%`,filter,maxWidth:'none',objectFit:size?'fill':contain?'contain':'cover'};
+ // '전체 보기'의 빈 곳: 같은 사진을 흐리고 어둡게(렌더와 같은 숫자) 또는 단색.
+ if(contain&&scene.image){const bd=scene.backdrop??'blur';
+  // eslint-disable-next-line @next/next/no-img-element
+  return <>{bd==='blur'?<img src={scene.image} alt="" draggable={false} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',maxWidth:'none',filter:`blur(${box.w*BACKDROP_BLUR}px) brightness(${BACKDROP_DIM})${filter?' '+filter:''}`,transform:'scale(1.08)'}}/>
+   :<div style={{position:'absolute',inset:0,background:bd==='brand'?brand:bd==='dark'?'#111111':'#f2f2f2'}}/>}
+   {/* eslint-disable-next-line @next/next/no-img-element */}
+   <img src={scene.image} alt="" draggable={false} style={style} onLoad={e=>natural.measure(key,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}/></>;}
  if(v)return <video ref={ref} src={`/api/cora/video-sources/${encodeURIComponent(v.source)}/file`} muted playsInline preload="auto" style={style}
   onLoadedMetadata={e=>natural.measure(key,e.currentTarget.videoWidth,e.currentTarget.videoHeight)}/>;
  // eslint-disable-next-line @next/next/no-img-element
@@ -63,18 +71,18 @@ function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:numbe
  return <Svg svg={e.svg} style={{...base,width:e.width,height:e.height}}/>;
 }
 
-function SceneView({doc,index,local,opacity,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){
+function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;fx?:TransitionFx;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){
  const scene=doc.scenes[index],fx=sceneEffects(doc,index,local);
  if(!layers)return <div className={s.scene} style={{opacity,background:scene.background??doc.accent}}/>;
  const {width:W,height:H}=layers,panel=layers.panel,hasMedia=!!(scene.image||scene.video);
  const P=panel??{x:0,y:0,w:W,h:H};
  const motion=<div className={s.layer} style={{transform:fx.transform,transformOrigin:fx.origin}}>
-  {hasMedia&&<Media scene={scene} box={{w:P.w,h:P.h}} local={local} playing={playing} natural={natural}/>}
+  {hasMedia&&<Media scene={scene} box={{w:P.w,h:P.h}} local={local} playing={playing} natural={natural} brand={scene.background??doc.accent}/>}
   {layers.background&&<Svg svg={layers.background} className={s.layer}/>}
   {layers.look==='classic'&&layers.overlay&&<Svg svg={layers.overlay} className={s.layer}/>}
  </div>;
  const caps=layers.captions.map((c,k)=>{const r=captionReveal(c,c.glyphs,doc.captionAnim,local);return r?<Caption key={k} svg={c.svg} visible={r.visible}/>:null;});
- return <div className={s.scene} style={{opacity}}>
+ return <div className={s.scene} style={{opacity,...transitionStyle(tfx)}}>
   {/* 매거진 본문 칸: 칸 밖은 어두운 바탕, 칸 안에서만 움직인다. */}
   {layers.look==='magazine'&&panel&&index>0&&<div className={s.layer} style={{background:'#0b0b0d'}}/>}
   <div className={s.clip} style={{left:P.x,top:P.y,width:P.w,height:P.h,opacity:fx.mediaOpacity}}>{motion}</div>
@@ -107,7 +115,7 @@ export function Viewer({doc,layers,errors,clock,audio,sel,setSel,setDoc}:{doc:Vi
  return <div className={s.viewerBox} ref={box}>
   <div className={s.frameOuter} style={{width:fit.w,height:fit.h}} aria-label={`뷰어 화면 ${timecode(t)}`} role="group">
    <div className={s.frame} ref={frame} style={{width:W,height:H,transform:`scale(${scale})`}}>
-    {vis.map(v=><SceneView key={v.index+':'+doc.scenes[v.index].id} doc={doc} index={v.index} local={v.local} opacity={v.opacity} layers={layers[v.index]} playing={playing} natural={natural}/>)}
+    {vis.map(v=><SceneView key={v.index+':'+doc.scenes[v.index].id} doc={doc} index={v.index} local={v.local} opacity={v.opacity} fx={v.fx} layers={layers[v.index]} playing={playing} natural={natural}/>)}
     {top&&<Canvas doc={doc} index={top.index} local={top.local} layers={layers[top.index]} sel={sel} setSel={setSel} setDoc={setDoc} scale={scale} frameEl={frame} active={!playing}/>}
     {doc.progress&&<div className={s.progress} style={{height:Math.round(H*.008/2)*2,width:`${t/total*100}%`,background:doc.textColor??'#ffffff'}}/>}
    </div>
