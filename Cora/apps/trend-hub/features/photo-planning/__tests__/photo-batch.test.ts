@@ -388,7 +388,7 @@ test('photoAction 은 화면의 작업 이름(plan·batch·run-all·apply)을 �
 });
 
 test('첫 출시(focused) 범위에서 사진 계획 경로의 작업 7개만 허용된다',()=>{
- for(const action of ['plan','enqueue','batch','run','run-all','change','apply'])assert.equal(releaseDenial('/api/cora/preparation-images','POST',{action},'focused'),null,action);
+ for(const action of ['plan','enqueue','batch','batch-missing','run','run-all','change','apply'])assert.equal(releaseDenial('/api/cora/preparation-images','POST',{action},'focused'),null,action);
  assert.ok(releaseDenial('/api/cora/preparation-images','POST',{action:'publish'},'focused'));
  assert.equal(releaseDenial('/api/cora/preparation-images','GET',undefined,'focused'),null);
  assert.ok(releaseDenial('/api/cora/photo-assets','GET',undefined,'focused'),'사진 보관함 경로는 두지 않는다');
