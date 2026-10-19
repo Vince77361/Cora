@@ -1487,6 +1487,131 @@
   }
 }
 
+
+/* ════ 디자이너 검토 2차: 왼쪽 시작선·빈 상태·모바일 사이드바 ════ */
+/* ② 모든 화면이 같은 틀(최대 1200px, 좌우 32px)을 쓰고, 상단 막대 안쪽도 같은 선에 맞춘다 */
+.cora-app {
+  --page-max: 1200px;
+  --page-pad: 32px;
+  --page-inset: max(var(--page-pad), calc((100% - var(--page-max)) / 2 + var(--page-pad)));
+}
+.cora-app .cora-navigation {
+  padding-left: var(--page-inset);
+  padding-right: var(--page-inset);
+}
+.cora-app .prep {
+  max-width: var(--page-max);
+  padding-left: var(--page-pad);
+  padding-right: var(--page-pad);
+}
+.cora-app .cora-ws .shell {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.cora-app .cora-ws aside {
+  padding: 32px 20px 32px var(--page-pad);
+}
+.cora-app .cora-ws article {
+  padding: 32px var(--page-pad) 48px;
+}
+/* ⑩ 빈 상태: 제목·설명 한 줄·동작 하나 */
+.cora-app .ui-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 16px 0;
+  padding: 40px 20px;
+  text-align: center;
+}
+.cora-app .ui-empty > p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--label-2);
+}
+.cora-app .ui-empty .ui-empty-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--label);
+}
+.cora-app .ui-empty > button,
+.cora-app .ui-empty > a {
+  margin-top: 10px;
+}
+/* 글자처럼 보이는 링크 버튼 */
+.cora-app button.text-link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--tint);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(32, 91, 74, .35);
+  text-underline-offset: 3px;
+}
+.cora-app button.text-link:hover {
+  background: none;
+  text-decoration-color: currentColor;
+}
+/* 확정 브리프 답변 목록 */
+.cora-app .cora-ws .ui-list .ui-row p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--label);
+}
+@media (max-width: 760px) {
+  .cora-app {
+    --page-pad: 16px;
+  }
+  .cora-app .cora-ws .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cora-app .cora-ws aside,
+  .cora-app .cora-ws aside > details,
+  .cora-app .cora-ws aside label {
+    min-width: 0;
+  }
+  /* 모바일 사이드바: 고객사 선택 + 가로로 넘기는 메뉴 칩만 */
+  .cora-app .cora-ws aside {
+    padding: 16px var(--page-pad) 8px;
+    border-right: 0;
+    border-bottom: .5px solid var(--separator);
+  }
+  .cora-app .cora-ws aside > h2,
+  .cora-app .cora-ws aside .aside-extra,
+  .cora-app .cora-ws aside > p.muted,
+  .cora-app .cora-ws aside > button {
+    display: none;
+  }
+  .cora-app .cora-ws aside > details {
+    margin: 8px 0 0;
+  }
+  .cora-app .cora-ws aside > details > summary {
+    display: none;
+  }
+  .cora-app .cora-ws aside .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(var(--page-pad) * -1);
+    padding: 0 var(--page-pad) 8px;
+  }
+  .cora-app .cora-ws aside .nav button {
+    width: auto;
+    flex: none;
+    margin: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--fill-2);
+    white-space: nowrap;
+  }
+  .cora-app .cora-ws article {
+    padding: 20px var(--page-pad) 40px;
+  }
+}
+
 /* ── 링크 ── */
 .cora-app .prep a,
 .cora-app .cora-ws a {

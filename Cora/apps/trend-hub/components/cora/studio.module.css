@@ -138,3 +138,8 @@
 /* 그림자는 카드에만(안내문까지 감싸던 회색 띠 제거) */
 .app .artwork{box-shadow:none!important;background:transparent}
 .app .artwork img,.app .artwork svg{border-radius:6px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)}
+/* ② 작업실도 같은 틀: 최대 1200px, 좌우 32px. ③ 복구함은 맨 아래로 */
+.focused .content{max-width:1200px;padding:32px 32px 0;margin:0 auto;display:flex;flex-direction:column}
+.focused .content>details{order:50}
+.focused .content>footer{order:60}
+@media(max-width:760px){.focused .content{padding:20px 16px 0}}

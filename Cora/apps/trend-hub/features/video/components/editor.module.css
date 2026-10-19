@@ -89,3 +89,7 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .page input[type=file]{font-size:13px}
 .page input[type=file]::file-selector-button{border:0;border-radius:8px;background:rgba(118,118,128,.12);padding:7px 12px;font-weight:600;margin-right:10px;cursor:pointer}
 @media (pointer:coarse){.btn{min-height:44px}}
+/* ② 같은 틀: 최대 1200px, 좌우 32px */
+.page{padding-left:32px;padding-right:32px}
+.wrap{max-width:1136px}
+@media(max-width:760px){.page{padding-left:16px;padding-right:16px}}

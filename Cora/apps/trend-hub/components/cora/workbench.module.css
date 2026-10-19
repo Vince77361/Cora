@@ -30,3 +30,5 @@
 .panel>h2{margin-bottom:20px}
 .row{padding:20px 0;border-color:rgba(60,60,67,.12)!important}
 .row small{color:rgba(60,60,67,.6)}
+.root{max-width:1200px;margin:0 auto;padding:0 0 48px}
+.grid{align-items:stretch}
