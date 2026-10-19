@@ -1,5 +1,5 @@
 // 편집기 뷰어의 재생 계산(브라우저용). 숫자는 최종 렌더(render/scene-video.ts)의 FFmpeg 필터와 같다.
-import type {VideoDoc,VideoScene,SceneFrame,Caption} from './scene-doc';
+import type {VideoDoc,VideoScene,SceneFrame,Caption,LayerBase} from './scene-doc';
 
 export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SLIDE_SECONDS=.5;
 /** 매거진 글자 층: 0.15초 뒤 0.6초 동안 나타난다. 확대는 6%까지, 밀기는 1.08배로 키운 채 옆으로 흐른다. */
@@ -97,4 +97,11 @@ export function bgmAt(b:NonNullable<VideoDoc['bgm']>,t:number,total:number,durat
  const pos=b.start+t,at=duration>0&&pos>=duration?(pos-duration)%duration:pos;
  const fin=b.fadeIn>0?clamp(t/b.fadeIn):1,fout=b.fadeOut>0?clamp((total-t)/b.fadeOut):1;
  return {at,volume:clamp(b.volume*fin*fout)};
+}
+
+/** 요소가 지금 보이는가, 보이면 불투명도와 아래로 내려간 거리(화면 px). 렌더의 fade·떠오름 필터와 같은 셈. */
+export function layerState(l:Pick<LayerBase,'start'|'end'|'anim'>,local:number):{opacity:number;dy:number}|null{
+ if(local<l.start||local>l.end)return null;
+ const p=l.anim==='none'?1:clamp((local-l.start)/LAYER_ANIM_SECONDS);
+ return {opacity:p,dy:l.anim==='rise'?LAYER_RISE_PX*(1-p):0};
 }

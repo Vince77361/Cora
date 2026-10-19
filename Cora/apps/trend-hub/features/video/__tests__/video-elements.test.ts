@@ -24,7 +24,7 @@ let png='';
 const pngImage=async()=>png||(png='data:image/png;base64,'+(await sharp({create:{width:40,height:20,channels:3,background:'#ff0000'}}).png().toBuffer()).toString('base64'));
 
 test('요소 검증: 범위·개수·시간·글꼴',()=>{
- assert.equal(validateVideoDoc(doc()).scenes[0].layers![0].text,'오늘만 20% 할인');
+ assert.equal((validateVideoDoc(doc()).scenes[0].layers![0] as TextLayer).text,'오늘만 20% 할인');
  const bad=(patch:Partial<TextLayer>,re:RegExp)=>{const d=doc();d.scenes[0].layers=[text(patch)];assert.throws(()=>validateVideoDoc(d),re);};
  bad({end:4},/시간은 장면 안/);bad({start:2,end:1},/시간은 장면 안/);bad({size:5},/글자 크기/);bad({color:'red'},/#RRGGBB/);
  bad({text:''},/글/);bad({anim:'spin' as never},/나타남/);bad({x:3},/가로 위치/);
@@ -39,7 +39,7 @@ test('요소 타임라인: 옮기기·늘이기·더하기·순서, 장면 길�
  assert.deepEqual(moveLayerTime(d,0,'t1',2).scenes[0].layers![0].start,1);
  assert.equal(resizeLayerTime(d,0,'t1','end',9).scenes[0].layers![0].end,3);
  assert.equal(resizeLayerTime(d,0,'t1','start',1.95).scenes[0].layers![0].start,1.8);
- assert.equal(updateLayer(d,0,'t1',{text:'바뀐 글'}).scenes[0].layers![0].text,'바뀐 글');
+ assert.equal((updateLayer(d,0,'t1',{text:'바뀐 글'}).scenes[0].layers![0] as TextLayer).text,'바뀐 글');
  const two=addLayer(d,0,text({id:'t2',end:10}))!;assert.equal(two.scenes[0].layers![1].end,3);validateVideoDoc(two);
  assert.deepEqual(reorderLayer(two,0,'t1',1).scenes[0].layers!.map(l=>l.id),['t2','t1']);
  assert.equal(duplicateLayer(d,0,'t1','t9')!.scenes[0].layers![1].id,'t9');

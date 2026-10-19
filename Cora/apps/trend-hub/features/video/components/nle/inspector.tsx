@@ -2,10 +2,11 @@
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
 import {useState} from 'react';
 import s from './nle.module.css';
-import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
+import type {VideoDoc,VideoScene,TextLayer,ImageLayer} from '@/features/video/utils/scene-doc';
+import type {SceneLayers} from '@/features/video/services/layers';
 import {captionsFromText} from '@/features/video/utils/scene-doc';
 import {countWord,replaceWord,swapPhoto,setTextStyle,chartToText,chartFromText} from '@/features/video/utils/editing';
-import {resizeCaption,removeCaption,timingLocked,resizeScene} from '@/features/video/utils/timeline';
+import {resizeCaption,removeCaption,timingLocked,resizeScene,updateLayer,removeLayer,duplicateLayer,reorderLayer,resizeLayerTime,detachTemplateText,layerIndex} from '@/features/video/utils/timeline';
 import {resizeImage,uploadVideo} from '@/features/video/utils/upload';
 import {OPENAI_VOICES,type OpenAiVoice} from '@/features/video/utils/voices';
 import type {FontId} from '@/features/video/render/text-outline';
@@ -23,6 +24,8 @@ function Seg<T extends string>({label,value,options,onChange}:{label:string;valu
 const F=({label,children,hint}:{label:string;children:React.ReactNode;hint?:React.ReactNode})=><label className={s.field}><span>{label}</span>{children}{hint}</label>;
 
 export interface InspectorProps {doc:VideoDoc;setDoc:SetDoc;sel:Selection;setSel:(s:Selection)=>void;audio:AudioItem[];notify:(m:string)=>void;onError:(m:string)=>void;
+ /** 장면마다 뷰어 층(템플릿 글자 자리 포함). */
+ sceneLayers:(SceneLayers|null)[];newId:(prefix:string)=>string;
  voiceSample:(v:NonNullable<VideoDoc['voice']>)=>Promise<{text:string;voice:string;audio:string}>}
 
 export function Inspector(p:InspectorProps){
@@ -31,6 +34,8 @@ export function Inspector(p:InspectorProps){
  if(sel.kind==='scene'&&doc.scenes[sel.i])return <ScenePanel key={doc.scenes[sel.i].id} {...p} i={sel.i}/>;
  if(sel.kind==='caption'&&doc.scenes[sel.i]?.captions[sel.k])return <CaptionPanel key={doc.scenes[sel.i].id+':'+sel.k} {...p} i={sel.i} k={sel.k}/>;
  if(sel.kind==='music')return <MusicPanel {...p}/>;
+ if(sel.kind==='layer'&&doc.scenes[sel.i]&&layerIndex(doc.scenes[sel.i],sel.id)>=0)return <LayerPanel key={sel.id} {...p} i={sel.i} id={sel.id}/>;
+ if(sel.kind==='text'&&doc.scenes[sel.i])return <TemplateTextPanel key={sel.i+sel.field} {...p} i={sel.i} field={sel.field}/>;
  return <DocPanel {...p}/>;
 }
 
@@ -169,6 +174,65 @@ function MusicPanel({doc,setDoc,audio,setSel}:InspectorProps){
     <label className={s.check}><input type="checkbox" checked={b.duck} onChange={e=>set({duck:e.target.checked})}/>말할 때 음악 낮추기 (MP4에서)</label>
     <p className={s.note}>음원: {b.title} · 출처 {b.source} · 이용 조건 {b.license}</p>
    </>}
+  </section>
+ </div>;
+}
+
+const ANIMS:[TextLayer['anim'],string][]=[['none','없음'],['fade','서서히'],['rise','떠오름']];
+
+function LayerPanel({doc,setDoc,i,id,setSel,notify,newId,onError}:InspectorProps&{i:number;id:string}){
+ const sc=doc.scenes[i],k=layerIndex(sc,id),l=sc.layers![k];
+ const up=(p:Partial<TextLayer>|Partial<ImageLayer>,note:string)=>setDoc(updateLayer(doc,i,id,p),note);
+ const timing=<div className={s.grid2}>
+  <F label="시작 (초)"><input type="number" min={0} step={.1} value={l.start} onChange={e=>setDoc(resizeLayerTime(doc,i,id,'start',Number(e.target.value)),'요소 시간')}/></F>
+  <F label="끝 (초)"><input type="number" min={0} step={.1} value={l.end} onChange={e=>setDoc(resizeLayerTime(doc,i,id,'end',Number(e.target.value)),'요소 시간')}/></F></div>;
+ const actions=<div className={s.row}>
+  <button type="button" className={s.btn} disabled={k===sc.layers!.length-1} onClick={()=>setDoc(reorderLayer(doc,i,id,1),'요소 순서')}>앞으로</button>
+  <button type="button" className={s.btn} disabled={k===0} onClick={()=>setDoc(reorderLayer(doc,i,id,-1),'요소 순서')}>뒤로</button>
+  <button type="button" className={s.btn} onClick={()=>{const nid=newId('el'),r=duplicateLayer(doc,i,id,nid);if(!r)return notify('요소는 장면마다 10개까지예요.');setDoc(r,'요소 복제');setSel({kind:'layer',i,id:nid});}}>복제</button>
+  <button type="button" className={`${s.btn} ${s.danger}`} onClick={()=>{setDoc(removeLayer(doc,i,id),'요소 지우기');setSel({kind:'scene',i});}}>지우기</button></div>;
+ if(l.kind==='image')return <div className={s.insp}>
+  <Head title={`이미지 · 장면 ${i+1}`} sub="뷰어에서 끌어 옮기고, 손잡이로 크기를 바꿔요." onBack={()=>setSel({kind:'scene',i})}/>
+  <section>
+   <F label="이미지 바꾸기"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{up({src:await resizeImage(f)},'이미지 바꾸기');}catch(x){onError((x as Error).message);}}}/></F>
+   <F label={`모서리 ${Math.round(l.radius*100)}%`}><input type="range" min={0} max={.5} step={.02} value={l.radius} onChange={e=>up({radius:Number(e.target.value)},'모서리')}/></F>
+   <Seg label="나타남" value={l.anim} options={ANIMS} onChange={v=>up({anim:v},'나타남')}/>
+   {timing}{actions}
+  </section></div>;
+ const t=l as TextLayer;
+ return <div className={s.insp}>
+  <Head title={`글자 · 장면 ${i+1}`} sub="뷰어에서 끌어 옮기고, 모서리로 크기, 좌우로 줄바꿈 폭을 바꿔요. 두 번 누르면 바로 고쳐요." onBack={()=>setSel({kind:'scene',i})}/>
+  <section>
+   <F label="글"><textarea rows={3} value={t.text} onChange={e=>e.target.value.trim()&&up({text:e.target.value},'요소 글')}/></F>
+   <F label={`크기 ${t.size}px`}><input type="range" min={16} max={240} step={1} value={t.size} onChange={e=>up({size:Number(e.target.value)},'글자 크기')}/></F>
+   <Seg label="굵기" value={String(t.weight) as '400'|'700'} options={[['400','보통'],['700','굵게']]} onChange={v=>up({weight:Number(v) as 400|700},'굵기')}/>
+   <Seg label="정렬" value={t.align} options={[['left','왼쪽'],['center','가운데'],['right','오른쪽']]} onChange={v=>up({align:v},'정렬')}/>
+   <div className={s.grid2}>
+    <F label="글자 색"><input type="color" value={t.color} onChange={e=>up({color:e.target.value},'글자 색')}/></F>
+    <F label="상자 색"><span className={s.row}><input type="color" value={t.bg??'#205b4a'} onChange={e=>up({bg:e.target.value},'상자 색')}/>{t.bg&&<button type="button" className={s.btn} onClick={()=>up({bg:undefined},'상자 빼기')}>없음</button>}</span></F>
+   </div>
+   <div className={s.grid2}>
+    <F label={`행간 ${t.lineHeight.toFixed(2)}`}><input type="range" min={.8} max={2.5} step={.05} value={t.lineHeight} onChange={e=>up({lineHeight:Number(e.target.value)},'행간')}/></F>
+    <F label={`자간 ${t.letterSpacing}px`}><input type="range" min={-20} max={40} step={1} value={t.letterSpacing} onChange={e=>up({letterSpacing:Number(e.target.value)},'자간')}/></F>
+   </div>
+   <label className={s.check}><input type="checkbox" checked={!!t.highlight} onChange={e=>up({highlight:e.target.checked?'#ffd84d':undefined},'강조')}/>장면 강조 단어를 노랗게 ({(sc.keywords??[]).join(', ')||'강조 단어 없음'})</label>
+   <Seg label="나타남" value={t.anim} options={ANIMS} onChange={v=>up({anim:v},'나타남')}/>
+   {timing}{actions}
+  </section></div>;
+}
+
+function TemplateTextPanel({doc,setDoc,i,field,setSel,sceneLayers,newId,notify}:InspectorProps&{i:number;field:'headline'|'body'}){
+ const sc=doc.scenes[i],lay=sceneLayers[i],boxes=lay?.boxes??[];
+ return <div className={s.insp}>
+  <Head title={`${field==='headline'?'화면 제목':'화면 본문'} · 장면 ${i+1}`} sub="템플릿이 정한 자리에 그려지는 글이에요. 뷰어에서 두 번 누르면 바로 고쳐요." onBack={()=>setSel({kind:'scene',i})}/>
+  <section>
+   <F label={field==='headline'?'화면 제목':'화면 본문'} hint={<Counter value={sc[field]} max={field==='headline'?24:60}/>}><textarea rows={3} value={sc[field]} onChange={e=>setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===i?{...x,[field]:e.target.value}:x)},'화면 글')}/></F>
+  </section>
+  <section><h3>자유 배치로 풀기</h3>
+   <p className={s.note}>제목·본문을 지금과 똑같은 모습의 글자 요소로 바꿔요. 그다음부터 끌어서 옮기고, 크기·색·나타남을 따로 정할 수 있어요.</p>
+   <button type="button" className={`${s.btn} ${s.primary}`} disabled={!lay||!boxes.length} onClick={()=>{
+    const ids:Record<string,string>={};const r=detachTemplateText(doc,i,boxes,lay!.width,lay!.height,f=>(ids[f]=newId(f==='headline'?'title':'body')));
+    if(!r)return notify('요소는 장면마다 10개까지예요.');setDoc(r,'자유 배치로 풀기');setSel({kind:'layer',i,id:ids[field]??Object.values(ids)[0]});notify('제목·본문을 글자 요소로 풀었어요. 이제 뷰어에서 끌어 옮길 수 있어요.');}}>자유 배치로 풀기</button>
   </section>
  </div>;
 }

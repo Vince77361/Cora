@@ -5,7 +5,9 @@ import s from './nle.module.css';
 import type {VideoDoc} from '@/features/video/utils/scene-doc';
 import {splitScene,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/features/video/utils/editing';
 import {totalSeconds,locate,sceneStarts,scenePeek} from '@/features/video/utils/playback';
-import {appendScene,duplicateScene,removeScene,removeCaption} from '@/features/video/utils/timeline';
+import {appendScene,duplicateScene,removeScene,removeCaption,addLayer,removeLayer,duplicateLayer,updateLayer,layerIndex} from '@/features/video/utils/timeline';
+import type {SceneLayer} from '@/features/video/utils/scene-doc';
+import {resizeImage} from '@/features/video/utils/upload';
 import {DEFAULT_EXPORT,type ExportSettings} from '@/features/video/utils/export-settings';
 import {Menu} from '@/components/cora/menu';
 import {ExportControl} from '../pro-controls';
@@ -19,7 +21,7 @@ import {Drawer,type DrawerKind} from './drawers';
 import type {AudioItem,OpenDoc,Render,Selection} from './types';
 
 const changes=(a:VideoDoc,b:VideoDoc)=>{let n=0;if(JSON.stringify({...a,scenes:[]})!==JSON.stringify({...b,scenes:[]}))n++;const len=Math.max(a.scenes.length,b.scenes.length);for(let i=0;i<len;i++)if(JSON.stringify(a.scenes[i])!==JSON.stringify(b.scenes[i]))n++;return n;};
-const newId=()=>'scene-'+Math.random().toString(36).slice(2,8);
+const newId=(prefix='scene')=>prefix+'-'+Math.random().toString(36).slice(2,8);
 const typing=(t:EventTarget|null)=>{const e=t as HTMLElement|null;return !!e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'||e.tagName==='SELECT'||e.isContentEditable);};
 
 function Transport({clock,doc}:{clock:Clock;doc:VideoDoc}){
@@ -47,14 +49,15 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  useEffect(()=>{if(open.meta.version!==version.current){version.current=open.meta.version;setDocRaw(open.doc);setHistory(emptyHistory());setTitle(open.meta.title);}},[open]);
  const setSel=(x:Selection)=>setSelRaw(x);
  const setDoc=(next:VideoDoc)=>{const now=Date.now();if(now-lastEdit.current>800)setHistory(h=>recordEdit(h,doc));lastEdit.current=now;setDocRaw(next);};
- const clampSel=(d:VideoDoc)=>setSelRaw(x=>x.kind==='scene'&&!d.scenes[x.i]?{kind:'doc'}:x.kind==='caption'&&!d.scenes[x.i]?.captions[x.k]?{kind:'doc'}:x);
+ const clampSel=(d:VideoDoc)=>setSelRaw(x=>x.kind==='scene'&&!d.scenes[x.i]?{kind:'doc'}:x.kind==='caption'&&!d.scenes[x.i]?.captions[x.k]?{kind:'doc'}:x.kind==='layer'&&(!d.scenes[x.i]||layerIndex(d.scenes[x.i],x.id)<0)?{kind:'doc'}:x);
  const undo=()=>{const r=undoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;clampSel(r.doc);};
  const redo=()=>{const r=redoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;clampSel(r.doc);};
  const dirty=changes(open.doc,doc);
  // 속성 패널에서 고칠 때 재생 위치가 그 장면 밖이면(또는 글자가 아직 나타나기 전이면) 고친 것이 보이는 곳으로 옮긴다.
- const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||(sel.kind!=='scene'&&sel.kind!=='caption')||!next.scenes[sel.i])return;
+ const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||sel.kind==='doc'||sel.kind==='music'||!next.scenes[sel.i])return;
   const st=sceneStarts(next.scenes)[sel.i],t=clock.time();
   if(sel.kind==='caption'){const c=next.scenes[sel.i].captions[sel.k];if(c&&(t<st+c.start||t>st+c.end))clock.seek(st+(c.start+c.end)/2);}
+  else if(sel.kind==='layer'){const l=next.scenes[sel.i].layers?.[layerIndex(next.scenes[sel.i],sel.id)];if(l&&(t<st+l.start||t>st+l.end))clock.seek(st+Math.min(l.end-.05,l.start+.45));}
   else if(t<st+.75||t>=st+next.scenes[sel.i].seconds)clock.seek(scenePeek(next.scenes,sel.i));};
  const notify=(m:string)=>{setNotice(m);};
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);},[notice]);
@@ -71,17 +74,36 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
   if(sel.kind==='caption'){setDoc(removeCaption(doc,sel.i,sel.k));setSel({kind:'scene',i:sel.i});}
   else if(sel.kind==='scene'){const r=removeScene(doc,sel.i);if(!r)return notify('장면은 2개 이상이어야 해요.');setDoc(r);setSel({kind:'doc'});}
   else if(sel.kind==='music'&&doc.bgm){const next={...doc};delete next.bgm;setDoc(next);}
+  else if(sel.kind==='layer'){setDoc(removeLayer(doc,sel.i,sel.id));setSel({kind:'scene',i:sel.i});}
  };
- const duplicate=()=>{if(sel.kind!=='scene')return;const r=duplicateScene(doc,sel.i,newId());if(!r)return notify('장면은 20개까지예요.');setDoc(r);setSel({kind:'scene',i:sel.i+1});};
+ const duplicate=()=>{
+  if(sel.kind==='layer'){const id=newId('el'),r=duplicateLayer(doc,sel.i,sel.id,id);if(!r)return notify('요소는 장면마다 10개까지예요.');setDoc(r);setSel({kind:'layer',i:sel.i,id});return;}
+  if(sel.kind!=='scene')return;const r=duplicateScene(doc,sel.i,newId());if(!r)return notify('장면은 20개까지예요.');setDoc(r);setSel({kind:'scene',i:sel.i+1});};
+ // 요소 더하기: 재생 위치의 장면에, 장면 전체 시간으로. 화면 크기 기준 비율로 놓는다.
+ const W=layers.find(Boolean)?.width??1080,H=layers.find(Boolean)?.height??1920,u=Math.min(W,H);
+ const place=(layer:SceneLayer)=>{clock.pause();const {index}=locate(doc.scenes,clock.time()),sc=doc.scenes[index];
+  const r=addLayer(doc,index,{...layer,start:0,end:sc.seconds});if(!r)return notify('요소는 장면마다 10개까지예요.');
+  setDoc(r);setSel({kind:'layer',i:index,id:layer.id});const st=sceneStarts(doc.scenes)[index];if(clock.time()<st+.45)clock.seek(Math.min(st+.45,st+sc.seconds-.05));};
+ const addText=(preset:'title'|'body'|'label')=>{const base={id:newId('el'),kind:'text' as const,start:0,end:1,anim:'fade' as const,weight:700 as const,color:'#ffffff',align:'center' as const,letterSpacing:0};
+  if(preset==='title')place({...base,text:'제목을 입력하세요',size:Math.round(u*.083),x:.08,y:.42,w:.84,lineHeight:1.2,letterSpacing:-2});
+  else if(preset==='body')place({...base,text:'본문을 입력하세요',size:Math.round(u*.04),weight:400,x:.1,y:.55,w:.8,lineHeight:1.5});
+  else place({...base,text:'강조 라벨',size:Math.round(u*.035),bg:doc.accent,anim:'rise',x:.25,y:.32,w:.5,lineHeight:1.3});};
+ const addImage=async(f:File)=>{try{const src=await resizeImage(f),img=new Image();img.src=src;await img.decode();
+  const w=.5,h=Math.min(.6,w*W*(img.naturalHeight/img.naturalWidth)/H);place({id:newId('el'),kind:'image',src,start:0,end:1,x:(1-w)/2,y:(1-h)/2,w,h,radius:.06,anim:'fade'});}catch(e){onError((e as Error).message);}};
+ // 고른 요소를 방향키로 1px(Shift 10px) 옮긴다.
+ const nudge=(dx:number,dy:number)=>{if(sel.kind!=='layer')return false;const l=doc.scenes[sel.i]?.layers?.[layerIndex(doc.scenes[sel.i],sel.id)];if(!l)return false;
+  setDoc(updateLayer(doc,sel.i,sel.id,{x:Math.round((l.x+dx/W)*10000)/10000,y:Math.round((l.y+dy/H)*10000)/10000}));return true;};
  const add=()=>{const r=appendScene(doc,newId());if(!r)return notify('장면은 20개까지예요.');setDoc(r);setSel({kind:'scene',i:r.scenes.length-1});clock.seek(totalSeconds(doc.scenes));};
 
- const keys=useRef({undo,redo,split,remove,doSave,dirty,busy});keys.current={undo,redo,split,remove,doSave,dirty,busy};
+ const keys=useRef({undo,redo,split,remove,doSave,dirty,busy,nudge,duplicate});keys.current={undo,redo,split,remove,doSave,dirty,busy,nudge,duplicate};
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{const k=keys.current,mod=e.metaKey||e.ctrlKey,key=e.key.toLowerCase();
    if(mod&&key==='s'){e.preventDefault();if(k.dirty&&!k.busy)void k.doSave();return;}
    if(typing(e.target))return;
    if(mod&&key==='z'){e.preventDefault();if(e.shiftKey)k.redo();else k.undo();return;}
    if(mod&&key==='y'){e.preventDefault();k.redo();return;}
+   if(mod&&key==='d'){e.preventDefault();k.duplicate();return;}
+   if(!mod&&e.key.startsWith('Arrow')){const step=e.shiftKey?10:1,dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;if(k.nudge(dx,dy)){e.preventDefault();return;}}
    if(mod||e.altKey)return;
    if(e.key===' '){e.preventDefault();clock.toggle();}
    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();clock.pause();clock.seek(clock.time()+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:1/30));}
@@ -129,18 +151,29 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
   {err&&<p className={`${s.toast} ${s.toastErr}`} role="alert">{err}<button type="button" aria-label="오류 닫기" onClick={()=>onError('')}>✕</button></p>}
   <div className={s.main}>
    <section className={s.stage} aria-label="뷰어">
-    <Viewer doc={doc} layers={layers} errors={errors} clock={clock} audio={audio}/>
+    <div className={s.canvasBar} role="toolbar" aria-label="요소 더하기">
+     <Menu label={<>＋ 텍스트</>} className={s.addMenu}>
+      <div className={s.presetList}>
+       <button type="button" onClick={()=>addText('title')}><b>제목</b><small>크고 굵은 글</small></button>
+       <button type="button" onClick={()=>addText('body')}><b>본문</b><small>보통 굵기 설명 글</small></button>
+       <button type="button" onClick={()=>addText('label')}><b>강조 라벨</b><small>브랜드색 상자, 떠오름</small></button>
+      </div>
+     </Menu>
+     <label>＋ 이미지<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void addImage(f);}}/></label>
+     <span className={s.hint}>요소를 눌러 고르고 끌어서 옮기세요 · 두 번 누르면 글 고치기</span>
+    </div>
+    <Viewer doc={doc} layers={layers} errors={errors} clock={clock} audio={audio} sel={sel} setSel={setSel} setDoc={setDoc}/>
     {layerError&&<p className={s.viewerError} role="alert">{layerError}</p>}
     <Transport clock={clock} doc={doc}/>
    </section>
    <aside className={s.inspector} aria-label="속성">
-    <Inspector doc={doc} setDoc={editDoc} sel={sel} setSel={setSel} audio={audio} notify={notify} onError={onError}
+    <Inspector doc={doc} setDoc={editDoc} sel={sel} setSel={setSel} audio={audio} notify={notify} onError={onError} sceneLayers={layers} newId={newId}
      voiceSample={async v=>(await post({action:'voice-sample',voice:v})).sample as {text:string;voice:string;audio:string}}/>
    </aside>
   </div>
   <Timeline doc={doc} setDoc={setDoc} sel={sel} setSel={setSel} clock={clock} notify={notify} tools={<span className={s.tlActions}>
    <button type="button" onClick={split} title="재생 위치에서 나누기 (S)">나누기</button>
-   <button type="button" disabled={sel.kind!=='scene'} onClick={duplicate}>복제</button>
+   <button type="button" disabled={sel.kind!=='scene'&&sel.kind!=='layer'} onClick={duplicate}>복제</button>
    <button type="button" disabled={sel.kind==='doc'||(sel.kind==='music'&&!doc.bgm)} onClick={remove} title="지우기 (Delete)">삭제</button>
    <button type="button" onClick={add}>+ 장면</button>
   </span>}/>

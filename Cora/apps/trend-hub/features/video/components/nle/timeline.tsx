@@ -2,14 +2,15 @@
 // 타임라인: 장면 블록(끌어 순서, 끝을 당겨 길이), 자막 블록(끌어 옮기기, 양끝으로 시간, 두 번 눌러 글 고치기), 음악, 재생선.
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
-import type {VideoDoc} from '@/features/video/utils/scene-doc';
+import type {VideoDoc,TextLayer} from '@/features/video/utils/scene-doc';
 import {sceneStarts,totalSeconds,locate,scenePeek} from '@/features/video/utils/playback';
-import {resizeScene,moveScene,dropIndex,moveCaption,resizeCaption,insertCaption,timingLocked} from '@/features/video/utils/timeline';
+import {resizeScene,moveScene,dropIndex,moveCaption,resizeCaption,insertCaption,timingLocked,moveLayerTime,resizeLayerTime,layerIndex} from '@/features/video/utils/timeline';
 import {type Clock,useTime} from './clock';
 import type {Selection,SetDoc} from './types';
 
 const MIN_PPS=20,MAX_PPS=200,PAD=48;
-type Drag={type:'scene-move'|'scene-resize'|'cap-move'|'cap-pick'|'cap-start'|'cap-end'|'scrub';i:number;k:number;x0:number;base:VideoDoc;moved:boolean;pointer:number};
+type Drag={type:'scene-move'|'scene-resize'|'cap-move'|'cap-pick'|'cap-start'|'cap-end'|'layer-move'|'layer-start'|'layer-end'|'scrub';i:number;k:number;id?:string;x0:number;base:VideoDoc;moved:boolean;pointer:number};
+const ROW=26;
 
 function Playhead({clock,pps}:{clock:Clock;pps:number}){
  const t=useTime(clock);return <div className={s.playhead} style={{left:PAD/2,transform:`translateX(${t*pps}px)`}} aria-hidden="true"><i/></div>;
@@ -33,9 +34,9 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
  useEffect(()=>clock.subscribe(()=>{const el=scroll.current;if(!el||!clock.playing())return;const x=clock.time()*pps;if(x<el.scrollLeft||x>el.scrollLeft+el.clientWidth-PAD)el.scrollLeft=Math.max(0,x-PAD);}),[clock,pps]);
 
  const timeAt=(clientX:number)=>{const el=scroll.current!;return Math.max(0,(clientX-el.getBoundingClientRect().left+el.scrollLeft-PAD/2)/pps);};
- const begin=(e:React.PointerEvent,type:Drag['type'],i=0,k=0)=>{
+ const begin=(e:React.PointerEvent,type:Drag['type'],i=0,k=0,id?:string)=>{
   if(e.button!==0)return;e.stopPropagation();(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  drag.current={type,i,k,x0:e.clientX,base:doc,moved:false,pointer:e.pointerId};
+  drag.current={type,i,k,id,x0:e.clientX,base:doc,moved:false,pointer:e.pointerId};
   if(type==='scrub'){clock.pause();clock.seek(timeAt(e.clientX));}
  };
  const move=(e:React.PointerEvent)=>{
@@ -50,6 +51,9 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
    case 'cap-move':setDoc(moveCaption(d.base,d.i,d.k,sc.captions[d.k].start+sec),'자막 옮기기');break;
    case 'cap-start':setDoc(resizeCaption(d.base,d.i,d.k,'start',sc.captions[d.k].start+sec),'자막 시간');break;
    case 'cap-end':setDoc(resizeCaption(d.base,d.i,d.k,'end',sc.captions[d.k].end+sec),'자막 시간');break;
+   case 'layer-move':case 'layer-start':case 'layer-end':{const l=sc.layers?.[layerIndex(sc,d.id!)];if(!l)break;
+    if(d.type==='layer-move')setDoc(moveLayerTime(d.base,d.i,d.id!,l.start+sec),'요소 시간');
+    else setDoc(resizeLayerTime(d.base,d.i,d.id!,d.type==='layer-start'?'start':'end',(d.type==='layer-start'?l.start:l.end)+sec),'요소 시간');break;}
   }
  };
  const end=(e:React.PointerEvent)=>{
@@ -60,6 +64,9 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
    else{setSel({kind:'scene',i:d.i});clock.seek(scenePeek(d.base.scenes,d.i));}
   }else if(d.type==='scene-resize'&&d.moved){const r=resizeScene(d.base,d.i,d.base.scenes[d.i].seconds+(e.clientX-d.x0)/pps);if(r.dropped)notify(`장면 밖으로 나간 자막 ${r.dropped}개를 뺐습니다. 되돌리려면 ⌘Z를 누르세요.`);}
   else if(d.type.startsWith('cap')&&!d.moved){setSel({kind:'caption',i:d.i,k:d.k});clock.seek(starts[d.i]+d.base.scenes[d.i].captions[d.k].start);}
+  else if(d.type.startsWith('layer')&&!d.moved){const l=d.base.scenes[d.i].layers?.[layerIndex(d.base.scenes[d.i],d.id!)];setSel({kind:'layer',i:d.i,id:d.id!});
+   // 나타남 효과가 끝난 뒤의 모습을 보여 준다.
+   if(l)clock.seek(starts[d.i]+Math.min(l.end-.05,l.start+.45));}
  };
  const handlers={onPointerMove:move,onPointerUp:end,onPointerCancel:end};
 
@@ -77,7 +84,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
   if(text&&sc?.captions[editing.k]&&text!==sc.captions[editing.k].text)setDoc({...doc,scenes:doc.scenes.map((x,i)=>i===editing.i?{...x,captions:x.captions.map((c,k)=>k===editing.k?{...c,text}:c)}:x)},'자막 글');
   setEditing(null);};
 
- const width=total*pps+PAD*2;
+ const width=total*pps+PAD*2,rows=Math.max(1,Math.min(4,Math.max(0,...doc.scenes.map(x=>x.layers?.length??0))));
  const isSel=(i:number,k?:number)=>k===undefined?sel.kind==='scene'&&sel.i===i:sel.kind==='caption'&&sel.i===i&&sel.k===k;
  return <div className={s.timeline}>
   <div className={s.tlTools}>
@@ -88,7 +95,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
     <button type="button" onClick={fit}>맞춤</button></span>
   </div>
   <div className={s.tlBody}>
-   <div className={s.tlLabels} aria-hidden="true"><span className={s.lRuler}/><span className={s.lScene}>장면</span><span className={s.lCap}>자막</span><span className={s.lMusic}>음악</span></div>
+   <div className={s.tlLabels} aria-hidden="true" style={{gridTemplateRows:`26px 64px 40px ${rows*ROW+6}px 34px`}}><span className={s.lRuler}/><span className={s.lScene}>장면</span><span className={s.lCap}>자막</span><span>요소</span><span className={s.lMusic}>음악</span></div>
    <div className={s.tlScroll} ref={scroll}>
     <div className={s.tlCanvas} style={{width,paddingLeft:PAD/2}}>
      <div {...handlers}><Ruler total={total} pps={pps} onScrub={e=>begin(e,'scrub')}/></div>
@@ -99,7 +106,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
         <button type="button" className={s.sceneBody} aria-pressed={isSel(i)} aria-label={`${i+1}번 장면 ${sc.headline||''} ${sc.seconds}초${locked?' 음성 길이로 맞춤':''}`}
          onPointerDown={e=>begin(e,'scene-move',i)} {...handlers} onKeyDown={e=>sceneKeys(e,i)} onClick={e=>{if(e.detail===0){setSel({kind:'scene',i});clock.seek(scenePeek(doc.scenes,i));}}}>
          <span className={s.thumb} style={sc.image?{backgroundImage:`url(${sc.image})`}:{background:sc.background??doc.accent}}/>
-         <span className={s.sceneText}><b>{i+1}</b> {sc.headline||'(제목 없음)'}<small>{sc.seconds}초{sc.video?' · 영상':''}{locked?' · 음성':''}</small></span>
+         <span className={s.sceneText}><b>{i+1}</b> {sc.headline||sc.layers?.find((l):l is TextLayer=>l.kind==='text')?.text||'(제목 없음)'}<small>{sc.seconds}초{sc.video?' · 영상':''}{locked?' · 음성':''}</small></span>
         </button>
         {!locked&&<span className={s.edge} role="presentation" title="끌어서 길이 바꾸기" onPointerDown={e=>begin(e,'scene-resize',i)} {...handlers}/>}
        </div>;})}
@@ -118,6 +125,16 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
          <span className={s.edge} role="presentation" onPointerDown={e=>begin(e,'cap-end',i,k)} {...handlers}/></>}
        </div>;}))}
       {doc.scenes.every(sc=>!sc.captions.length)&&<span className={s.trackHint}>빈 곳을 두 번 눌러 자막을 넣으세요</span>}
+     </div>
+     <div className={`${s.track} ${s.layerTrack}`} aria-label="요소 트랙" style={{height:rows*ROW+6}}>
+      {doc.scenes.flatMap((sc,i)=>(sc.layers??[]).map((l,k)=>{const on=sel.kind==='layer'&&sel.i===i&&sel.id===l.id;if(k>=4)return null;
+       return <div key={sc.id+':'+l.id} className={s.layerBlock} style={{left:(starts[i]+l.start)*pps,width:(l.end-l.start)*pps,top:3+k*ROW}}>
+        <button type="button" className={s.layerBody} data-kind={l.kind} aria-pressed={on} aria-label={`요소 ${l.kind==='text'?l.text:'이미지'} ${l.start}~${l.end}초`}
+         onPointerDown={e=>begin(e,'layer-move',i,0,l.id)} {...handlers} onClick={e=>{if(e.detail===0)setSel({kind:'layer',i,id:l.id});}}>{l.kind==='text'?'T '+l.text:'▣ 이미지'}</button>
+        <span className={`${s.edge} ${s.edgeStart}`} role="presentation" onPointerDown={e=>begin(e,'layer-start',i,0,l.id)} {...handlers}/>
+        <span className={s.edge} role="presentation" onPointerDown={e=>begin(e,'layer-end',i,0,l.id)} {...handlers}/>
+       </div>;}))}
+      {doc.scenes.every(sc=>!sc.layers?.length)&&<span className={s.trackHint}>뷰어 위 ‘+ 텍스트’·‘+ 이미지’로 요소를 더하세요</span>}
      </div>
      <div className={`${s.track} ${s.musicTrack}`} aria-label="음악 트랙">
       {doc.bgm?<button type="button" className={s.musicBlock} aria-pressed={sel.kind==='music'} style={{width:total*pps}} onClick={()=>setSel({kind:'music'})}>♪ {doc.bgm.title} · {Math.round(doc.bgm.volume*100)}%</button>

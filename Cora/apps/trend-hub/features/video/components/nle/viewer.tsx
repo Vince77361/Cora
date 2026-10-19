@@ -4,7 +4,10 @@ import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
-import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt} from '@/features/video/utils/playback';
+import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState} from '@/features/video/utils/playback';
+import type {SceneLayer} from '@/features/video/utils/scene-doc';
+import {Canvas} from './canvas';
+import type {Selection,SetDoc} from './types';
 import {cssFilter} from '../pro-controls';
 import {type Clock,useTime,usePlaying,timecode} from './clock';
 import type {AudioItem} from './types';
@@ -49,6 +52,17 @@ function Media({scene,box,local,playing,natural}:{scene:VideoScene;box:{w:number
  return scene.image?<img src={scene.image} alt="" draggable={false} style={style} onLoad={e=>natural.measure(key,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}/>:null;
 }
 
+/** 요소: 글자는 서버가 그린 SVG(요소 원점 기준), 이미지는 브라우저가 그린다. 나타남은 렌더와 같은 셈. */
+function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:number;W:number;H:number}){
+ const st=layerState(l,local);if(!st)return null;
+ const base:React.CSSProperties={position:'absolute',left:l.x*W,top:l.y*H+st.dy,opacity:st.opacity};
+ if(l.kind==='image'){const w=l.w*W,h=l.h*H;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={l.src} alt="" draggable={false} style={{...base,width:w,height:h,objectFit:'cover',borderRadius:Math.round(Math.min(w,h)*l.radius),maxWidth:'none'}}/>;}
+ const e=layers.elements[l.id];if(!e||'error' in e)return null;
+ return <Svg svg={e.svg} style={{...base,width:e.width,height:e.height}}/>;
+}
+
 function SceneView({doc,index,local,opacity,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){
  const scene=doc.scenes[index],fx=sceneEffects(doc,index,local);
  if(!layers)return <div className={s.scene} style={{opacity,background:scene.background??doc.accent}}/>;
@@ -65,6 +79,7 @@ function SceneView({doc,index,local,opacity,layers,playing,natural}:{doc:VideoDo
   {layers.look==='magazine'&&panel&&index>0&&<div className={s.layer} style={{background:'#0b0b0d'}}/>}
   <div className={s.clip} style={{left:P.x,top:P.y,width:P.w,height:P.h,opacity:fx.mediaOpacity}}>{motion}</div>
   {layers.look==='magazine'&&layers.overlay&&<Svg svg={layers.overlay} className={s.layer} style={{opacity:fx.textOpacity}}/>}
+  {(scene.layers??[]).map(l=><Layer key={l.id} l={l} layers={layers} local={local} W={W} H={H}/>)}
   {caps}
   {fx.dim>0&&<div className={s.layer} style={{background:'#000',opacity:fx.dim}}/>}
  </div>;
@@ -81,18 +96,19 @@ function Music({doc,audio,time,playing,total}:{doc:VideoDoc;audio:AudioItem[];ti
  return item?<audio ref={ref} src={`/api/cora/video-audio/${encodeURIComponent(item.id)}/file`} preload="auto"/>:null;
 }
 
-export function Viewer({doc,layers,errors,clock,audio}:{doc:VideoDoc;layers:(SceneLayers|null)[];errors:(string|undefined)[];clock:Clock;audio:AudioItem[]}){
+export function Viewer({doc,layers,errors,clock,audio,sel,setSel,setDoc}:{doc:VideoDoc;layers:(SceneLayers|null)[];errors:(string|undefined)[];clock:Clock;audio:AudioItem[];sel:Selection;setSel:(s:Selection)=>void;setDoc:SetDoc}){
  const t=useTime(clock),playing=usePlaying(clock),natural=useNatural(),total=totalSeconds(doc.scenes);
- const box=useRef<HTMLDivElement>(null),[fit,setFit]=useState<Size>({w:0,h:0});
+ const box=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),[fit,setFit]=useState<Size>({w:0,h:0});
  const first=layers.find(Boolean),W=first?.width??1080,H=first?.height??1920;
  // 뷰어 칸에 맞춰 화면(W×H)을 줄인다.
  useLayoutEffect(()=>{const el=box.current;if(!el)return;const on=()=>{const r=el.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H);setFit({w:W*k,h:H*k});};on();const o=new ResizeObserver(on);o.observe(el);return()=>o.disconnect();},[W,H]);
  const scale=fit.w/W,vis=visibleScenes(doc,Math.min(t,total-1e-6));
- const err=vis.map(v=>errors[v.index]).find(Boolean);
+ const err=vis.map(v=>errors[v.index]).find(Boolean),top=vis.at(-1);
  return <div className={s.viewerBox} ref={box}>
-  <div className={s.frameOuter} style={{width:fit.w,height:fit.h}} aria-label={`뷰어 ${timecode(t)}`} role="img">
-   <div className={s.frame} style={{width:W,height:H,transform:`scale(${scale})`}}>
+  <div className={s.frameOuter} style={{width:fit.w,height:fit.h}} aria-label={`뷰어 화면 ${timecode(t)}`} role="group">
+   <div className={s.frame} ref={frame} style={{width:W,height:H,transform:`scale(${scale})`}}>
     {vis.map(v=><SceneView key={v.index+':'+doc.scenes[v.index].id} doc={doc} index={v.index} local={v.local} opacity={v.opacity} layers={layers[v.index]} playing={playing} natural={natural}/>)}
+    {top&&<Canvas doc={doc} index={top.index} local={top.local} layers={layers[top.index]} sel={sel} setSel={setSel} setDoc={setDoc} scale={scale} frameEl={frame} active={!playing}/>}
     {doc.progress&&<div className={s.progress} style={{height:Math.round(H*.008/2)*2,width:`${t/total*100}%`,background:doc.textColor??'#ffffff'}}/>}
    </div>
   </div>
