@@ -85,7 +85,7 @@
 .timeline{background:#fff;border-top:1px solid var(--line);display:grid;grid-template-rows:auto auto;min-width:0;user-select:none}
 .tlTools{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .tlActions{display:flex;gap:4px;flex:1}
-.tlActions button,.tlZoom button{height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--fill);font-size:13px;font-weight:600}
+.tlActions button,.tlZoom button{white-space:nowrap;flex:none;height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--fill);font-size:13px;font-weight:600}
 .tlActions button:hover:not(:disabled),.tlZoom button:hover{background:rgba(2,32,71,.09)}
 .tlZoom{display:flex;align-items:center;gap:6px;margin-left:auto}
 .tlZoom input{width:110px;accent-color:var(--ink2)}
@@ -141,6 +141,7 @@
 
 @media (max-width:1023px){
  .root{overflow-y:auto;display:flex;flex-direction:column}
+ .root>*,.stage,.inspector{flex-shrink:0}
  .top{position:sticky;top:0;z-index:5;flex-wrap:wrap;padding:8px 12px;min-height:56px;order:0}
  .title{width:auto;flex:1}
  .main{display:contents}
@@ -150,4 +151,6 @@
  .viewerBox{height:58vh;padding:12px}
  .inspector{border-left:0}
  .tlLabels{grid-template-columns:none}
+ .tlTools{flex-wrap:wrap;padding:8px 12px}
+ .tlZoom input{display:none}
 }
