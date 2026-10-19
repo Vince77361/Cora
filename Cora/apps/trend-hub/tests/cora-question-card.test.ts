@@ -21,3 +21,17 @@ test('선택지와 자유 입력을 함께 보내면 한 말풍선에 두 내용
  assert.equal(answerBubble([pages[0]],[{value:'selected',text:' 독자 질문이 구체적 '}]),'이 기획 선택 · 독자 질문이 구체적');
  assert.equal(answerBubble(pages,[{value:'held',text:''},{value:'ok',text:''}]),'보류\n맞아요');
 });
+
+// D80·D131 검토함: 승인 무효 표시와 받은·보낸 탭·상태 3단계·브랜드 필터
+import {reviewStatusText,filterReviews,REVIEW_FILTERS} from '../lib/cora/review-status';
+test('D80 승인 뒤 원본이 바뀌면 승인 v2 · 현재 v3(승인 무효)',()=>{
+ assert.equal(reviewStatusText({status:'approved',effectiveStatus:'stale',version:2,current_version:3}),'승인 v2 · 현재 v3(승인 무효)');
+ assert.equal(reviewStatusText({status:'pending',effectiveStatus:'pending',version:2,current_version:2}),'검토 대기');
+});
+test('D131 내가 검토할 것·내가 보낸 것 탭과 상태 3단계·브랜드 필터',()=>{
+ const items=[{id:'1',owner_id:'a',reviewer_id:'b',effectiveStatus:'pending',brand:'카페'},{id:'2',owner_id:'b',reviewer_id:'a',effectiveStatus:'approved',brand:'책방'},{id:'3',owner_id:'a',reviewer_id:'c',effectiveStatus:'changes_requested',brand:'책방'}];
+ assert.deepEqual(filterReviews(items,'a','received','all','').map(r=>r.id),['2']);
+ assert.deepEqual(filterReviews(items,'a','sent','all','').map(r=>r.id),['1','3']);
+ assert.deepEqual(filterReviews(items,'a','sent','changes_requested','책방').map(r=>r.id),['3']);
+ assert.deepEqual(REVIEW_FILTERS.map(f=>f[1]),['전체','검토 대기','반려','승인']);
+});
