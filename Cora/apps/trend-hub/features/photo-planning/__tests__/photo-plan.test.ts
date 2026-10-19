@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { BrandRules } from '@/lib/cora/brand-rules';
-import { PHOTO_STYLES, planPrompt, sceneProblem, validatePlan, parsePlan, imagePrompt, cardImagePrompt, NO_TEXT_RULE } from '../utils/photo-plan';
+import { PHOTO_STYLES, planPrompt, sceneProblem, validatePlan, parsePlan, imagePrompt, cardImagePrompt, NO_TEXT_RULE, scenePrompt, parseScenes, imageSizeFor } from '../utils/photo-plan';
 import sharp from 'sharp';
 import { checkImageText, defaultOcrRunner } from '../services/image-text-check';
 
@@ -102,4 +102,27 @@ test('글자 검사: 실제 OCR 실행 파일이 있으면 그림 속 글자를 
   const withText = await png('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#ffffff"/><text x="40" y="180" font-size="96" font-family="Helvetica" fill="#111">SALE 50%</text></svg>');
   assert.equal((await checkImageText(withText)).status, 'text');
   assert.equal((await checkImageText(await plain())).status, 'clean');
+});
+
+test('사진 장면 AI: 카드 내용을 영어 피사체로 받고, 규칙에 걸리거나 요청 밖 카드는 버린다', () => {
+  const slides = [{ headline: '표지', body: '' }, { headline: '라떼 세트', body: '크루아상과 함께' }, { headline: '원두', body: '예가체프' }];
+  const p = scenePrompt(slides, [2, 3], rules);
+  assert.match(p, /사진이 필요한 카드: 2, 3/);assert.match(p, /사람보다/);assert.match(p, /라떼 세트/);
+  const got = parseScenes(JSON.stringify({ slots: [
+    { card: 2, prompt: 'Overhead shot of a latte beside a flaky croissant' },
+    { card: 3, prompt: 'Bag of 25 beans' },
+    { card: 1, prompt: 'A cafe window' },
+  ] }), [2, 3], rules);
+  assert.deepEqual(got, { 2: 'Overhead shot of a latte beside a flaky croissant' });
+  assert.deepEqual(parseScenes('장면을 못 정했습니다', [2], rules), {});
+});
+
+test('영어 장면이 있으면 카드 문구 대신 그것을 피사체로, 사람보다 사물을 주인공으로 지시한다', () => {
+  const p = cardImagePrompt({ headline: '라떼 세트', body: '' }, 2, 4, rules, 'Overhead shot of a latte');
+  assert.match(p, /Subject: Overhead shot of a latte\./);assert.ok(!p.includes('라떼 세트'));assert.match(p, /never show a face/);
+});
+
+test('사진 비율: 표지는 세로, 본문 사진 칸은 가로', () => {
+  assert.equal(imageSizeFor(1, '4:5'), 'portrait_4_3');assert.equal(imageSizeFor(1, '9:16'), 'portrait_16_9');
+  assert.equal(imageSizeFor(2, '4:5'), 'landscape_16_9');assert.equal(imageSizeFor(3, '9:16'), 'landscape_4_3');
 });

@@ -34,6 +34,7 @@ export function planPrompt(slides: { headline: string; body: string }[], rules: 
     '너는 카드뉴스에 들어갈 사진을 기획한다. 아래 카드 중 사진이 가장 필요한 카드 3~4장을 고르고(1번 표지는 반드시 포함), 카드마다 그림 AI 가 그릴 장면을 한 줄로 정해라.',
     '그림 AI 는 카드 글을 못 본다. 한 줄만 읽어도 무엇을 그릴지 알게 써라.',
     '지킬 것: 한 장에 한 장면. 장면에 숫자·가격·날짜·시각·따옴표 글귀를 쓰지 않는다(그림 속 글자가 생긴다). 간판·포스터·화면 속 글자처럼 글자가 보이는 사물을 고르지 않는다. 상표 로고·실존 인물 금지.',
+    '사람보다 음료·음식·사물·공간·손을 주인공으로 잡는다. 사람이 꼭 필요하면 뒷모습이나 어깨 아래만 보이게 한다.',
     '등장인물이 있으면 생김새(옷·색·소품)를 한 줄로 정한다. 모든 장면에서 같은 모습으로 그리기 위해서다. 없으면 빈 문자열.',
     `브랜드: ${rules.name} / 대상: ${rules.audience} / 말투: ${rules.voice}`,
     `시각 규칙: ${rules.visualRules}`,
@@ -112,15 +113,57 @@ export function imagePrompt(plan: PhotoPlan, slot: PlanSlot, rules: BrandRules) 
   ].filter(Boolean).join(' ');
 }
 
-/** 계획 없이 카드 한 장에 사진을 요청할 때의 지시문. 카드 문구는 주제로만 넘기고 글자로 그리지 않게 한다. */
-export function cardImagePrompt(slide: { headline: string; body: string }, card: number, total: number, rules: BrandRules) {
+const OBJECT_FIRST = 'Make objects, food, drinks, interiors or hands the hero of the frame. If a person appears, show them from behind or cropped below the shoulders; never show a face.';
+
+/** 계획 없이 카드에 사진을 요청할 때의 지시문. scene(영어 장면)이 있으면 그것을, 없으면 카드 문구를 주제로만 넘긴다. */
+export function cardImagePrompt(slide: { headline: string; body: string }, card: number, total: number, rules: BrandRules, scene?: string) {
   const role = card === 1 ? 'the cover image' : card === total ? 'the closing image' : 'a supporting image';
   return [
     `Candid editorial lifestyle photograph, ${role} of an Instagram card-news post for ${rules.name || 'a small local brand'}.`,
-    `Topic (Korean, depict the situation visually and never write it): ${slide.headline} — ${Array.from(slide.body).slice(0, 160).join('')}.`,
-    'Shot on 35mm film, natural window light, shallow depth of field, warm realistic tones, one clear subject, uncluttered background, faces not visible.',
+    scene ? `Subject: ${scene.replace(/[.\s]+$/, '')}.` : `Topic (Korean, depict the situation visually and never write it): ${slide.headline} — ${Array.from(slide.body).slice(0, 160).join('')}.`,
+    'Shot on 35mm film, natural window light, shallow depth of field, warm realistic tones, one clear subject, uncluttered background.',
+    OBJECT_FIRST,
     ...(rules.visualRules.trim() ? [`Brand mood notes (Korean): ${Array.from(rules.visualRules).slice(0, 200).join('')}.`] : []),
     accentWord(rules.accent).trim(),
     NO_TEXT_RULE,
   ].filter(Boolean).join(' ');
+}
+
+/** 사진 없는 카드 묶음용: 카드마다 그림 AI 가 읽을 영어 장면 한 문장을 받는 AI 지시문. */
+export function scenePrompt(slides: { headline: string; body: string }[], cards: number[], rules: BrandRules) {
+  return [
+    '너는 인스타그램 카드뉴스의 사진 디렉터다. 아래 카드마다 들어갈 사진 한 장을 그림 AI 가 읽을 영어 한 문장(400자 이내)으로 정해라.',
+    '카드 내용을 눈에 보이는 구체적인 피사체로 바꿔라. 예: 라떼와 크루아상 세트 → overhead shot of a latte with rosetta art beside a flaky croissant on a light marble cafe table.',
+    '사람보다 음료·음식·사물·공간·손을 주인공으로. 사람이 꼭 필요하면 뒷모습이나 어깨 아래만.',
+    '모든 카드가 한 게시물처럼 같은 빛과 색감을 갖게 하되, 구도(위에서·가까이·넓게)는 카드마다 다르게.',
+    '금지: 글자·숫자·간판·메뉴판·포스터·화면·상표 로고·실존 인물. 영어만, 숫자·따옴표 없이.',
+    `브랜드: ${rules.name} / 대상: ${rules.audience} / 시각 규칙: ${rules.visualRules || '없음'}`,
+    `피할 표현: ${avoidTerms(rules).join(', ') || '없음'}`,
+    '카드:',
+    ...slides.map((s, i) => `${i + 1}. [${kind(i, slides.length)}]${cards.includes(i + 1) ? ' (사진 필요)' : ''} ${s.headline} — ${s.body}`),
+    `사진이 필요한 카드: ${cards.join(', ')}`,
+    '출력은 JSON 하나만: {"slots":[{"card":2,"prompt":"<English scene sentence>"}]}',
+  ].join('\n');
+}
+
+/** AI 답에서 카드별 영어 장면을 꺼낸다. 규칙에 걸리거나 요청하지 않은 카드는 버린다. */
+export function parseScenes(text: string, cards: number[], rules: BrandRules): Record<number, string> {
+  const start = text.indexOf('{'), end = text.lastIndexOf('}'), out: Record<number, string> = {};
+  if (start < 0 || end <= start) return out;
+  let v: unknown;
+  try { v = JSON.parse(text.slice(start, end + 1)); } catch { return out; }
+  const slots = (v as { slots?: unknown })?.slots;
+  if (!Array.isArray(slots)) return out;
+  for (const x of slots as { card?: unknown; prompt?: unknown }[]) {
+    const card = Number(x?.card), en = typeof x?.prompt === 'string' ? x.prompt.trim() : '';
+    if (!cards.includes(card) || out[card] || !en || promptProblem(en) || avoidTerms(rules).some(t => en.includes(t))) continue;
+    out[card] = en;
+  }
+  return out;
+}
+
+/** 카드 자리에 맞는 사진 비율: 표지는 세로, 본문 사진 칸은 가로. */
+export function imageSizeFor(card: number, ratio: string | undefined): 'portrait_4_3' | 'portrait_16_9' | 'landscape_4_3' | 'landscape_16_9' {
+  if (card === 1) return ratio === '9:16' ? 'portrait_16_9' : 'portrait_4_3';
+  return ratio === '9:16' ? 'landscape_4_3' : 'landscape_16_9';
 }

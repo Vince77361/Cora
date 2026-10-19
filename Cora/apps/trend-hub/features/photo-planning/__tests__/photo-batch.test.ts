@@ -412,3 +412,26 @@ test('사진 없는 카드 모두 요청: 하루 한도를 넘기면 한 장도 
  assert.throws(()=>enqueueMissing(f.s,f.u.id,f.c.id,f.item.id,f.version,{env:{...live,CORA_IMAGE_DAILY_CAP_KRW:'300'}}),/IMAGE_BUDGET/);
  assert.equal(photoState(f.s,f.u.id,f.c.id).jobs.length,0);
 });
+
+test('사진 없는 카드 모두 요청(실제 AI 경로): 장면 AI 한 번으로 카드별 영어 장면과 자리에 맞는 비율을 예약한다',async()=>{
+ const f=await setup(null,4);
+ const before=f.s.generationCount(f.u.id,Date.now());
+ const planner=async()=>({text:JSON.stringify({slots:[{card:1,prompt:'A sunlit cafe window seat with a latte'},{card:2,prompt:'Overhead shot of a latte beside a croissant'},{card:3,prompt:'Bag of 25 beans'}]}),provider:'synthetic',model:'scene-test',cost:null});
+ const r=await photoAction(f.s,f.u.id,{action:'batch-missing',clientId:f.c.id,itemId:f.item.id,version:f.version},{env:synthetic,planner}) as {jobs:ImageJob[];note?:string};
+ assert.equal(f.s.generationCount(f.u.id,Date.now()),before+1,'장면 AI 예약 1회');
+ const by=(n:number)=>r.jobs.find(j=>j.slideId===f.s.get(f.u.id,j.projectId)!.slides[n-1].id)!;
+ assert.match(by(2).prompt,/Subject: Overhead shot of a latte/);assert.equal(by(2).size,'landscape_16_9');assert.equal(by(1).size,'portrait_4_3');
+ assert.match(by(3).prompt,/Topic \(Korean/,'숫자가 든 장면은 버리고 카드 문구로');
+ assert.match(r.note??'',/카드\(3, 4\)/);
+ const again=await photoAction(f.s,f.u.id,{action:'batch-missing',clientId:f.c.id,itemId:f.item.id,version:f.version},{env:synthetic,planner}) as {reused?:boolean};
+ assert.equal(again.reused,true);assert.equal(f.s.generationCount(f.u.id,Date.now()),before+1,'이미 묶음이 있으면 장면 AI 를 다시 부르지 않는다');
+});
+
+test('사진 없는 카드 모두 요청: 장면 AI 가 실패해도 카드 문구로 예약하고 이유를 알린다, 사진 한도면 AI 를 부르지 않는다',async()=>{
+ const f=await setup(null,3);
+ const r=await photoAction(f.s,f.u.id,{action:'batch-missing',clientId:f.c.id,itemId:f.item.id,version:f.version},{env:synthetic,planner:async()=>{throw new Error('gateway down');}}) as {jobs:ImageJob[];note?:string};
+ assert.equal(r.jobs.length,3);assert.match(r.note??'',/gateway down/);
+ const g=await setup(null,4);let called=0;
+ await assert.rejects(photoAction(g.s,g.u.id,{action:'batch-missing',clientId:g.c.id,itemId:g.item.id,version:g.version},{env:{...live,CORA_IMAGE_DAILY_CAP_KRW:'300'},planner:async()=>{called++;return {text:'{}',provider:'x',model:'x',cost:null};}}),/IMAGE_BUDGET/);
+ assert.equal(called,0);
+});

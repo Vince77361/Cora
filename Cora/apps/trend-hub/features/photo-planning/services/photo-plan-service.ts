@@ -4,7 +4,7 @@ import type {Project} from '@/lib/cora/model';
 import type {BrandRules} from '@/lib/cora/brand-rules';
 import {preparationModules,type PrepGenerator} from '@/lib/cora/preparation-service';
 import {recordRunFailureUsage,recordRunUsage} from '@/lib/cora/usage-settlement';
-import {planPrompt,parsePlan,PHOTO_STYLES,type PlanCheck} from '../utils/photo-plan';
+import {planPrompt,parsePlan,scenePrompt,parseScenes,PHOTO_STYLES,type PlanCheck} from '../utils/photo-plan';
 
 /** 계획·묶음 예약이 함께 쓰는 입력 확인. 준비 항목의 저장본과 버전, 브랜드 규칙을 읽는다. */
 export function planContext(s:CoraStore,owner:string,client:string,itemId:string,version:number):{project:Project;rules:BrandRules}{
@@ -33,6 +33,22 @@ export async function planPhotos(s:CoraStore,actor:string,client:string,itemId:s
  catch(e){recordRunFailureUsage(s,claim.owner,claim.usageRun,e);throw e;}
  recordRunUsage(s,claim.owner,claim.usageRun,result);
  return parsePlan(result.text,claim.project.slides.length,claim.rules);
+}
+
+/** 사진 없는 카드 묶음 전에 카드별 영어 장면을 한 번 받는다. 예약·정산은 계획과 같다. 일부 카드가 규칙에 걸리면 그 카드는 카드 문구로 요청한다. */
+export async function writeScenes(s:CoraStore,actor:string,client:string,itemId:string,version:number,cards:number[],generate:PrepGenerator):Promise<Record<number,string>>{
+ preparationModules(s);
+ const claim=s.withClientAccess(actor,client,owner=>{
+  if(owner!==actor)throw new Error('소유자만 사진을 요청할 수 있습니다.');
+  const {project,rules}=planContext(s,owner,client,itemId,version);
+  const usageRun=s.reserveGeneration(owner,client,'카드 사진 장면',{itemId,projectId:project.id,version}).id;
+  return {owner,project,rules,usageRun};
+ });
+ let result:Awaited<ReturnType<PrepGenerator>>;
+ try{result=await generate(claim.owner,scenePrompt(claim.project.slides,cards,claim.rules));}
+ catch(e){recordRunFailureUsage(s,claim.owner,claim.usageRun,e);throw e;}
+ recordRunUsage(s,claim.owner,claim.usageRun,result);
+ return parseScenes(result.text,cards,claim.rules);
 }
 
 /** 외부 호출 없는 합성 계획기(오프라인·검수 모드). 표지·가운데·마지막 앞 카드에 숫자 없는 장면을 둔다. */

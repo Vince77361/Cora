@@ -9,14 +9,15 @@ import {preparationModules,type PrepGenerator} from '@/lib/cora/preparation-serv
 import {recordRunFailureUsage,recordRunUsage} from '@/lib/cora/usage-settlement';
 import {FLUX_DEV,FalError,falKey} from '@/lib/core/fal';
 import {checkImageText,defaultOcrRunner,type OcrRunner,type TextCheck} from './image-text-check';
-import {validatePlan,imagePrompt,cardImagePrompt,type PhotoPlan,type PlanCheck} from '../utils/photo-plan';
-import {planContext,planPhotos,syntheticPlanner} from './photo-plan-service';
+import {validatePlan,imagePrompt,cardImagePrompt,imageSizeFor,type PhotoPlan,type PlanCheck} from '../utils/photo-plan';
+import {planContext,planPhotos,syntheticPlanner,writeScenes} from './photo-plan-service';
+type ImageSize=ReturnType<typeof imageSizeFor>;
 
 export type ImageState='queued'|'running'|'ready'|'applied'|'failed'|'unknown'|'cancelled'|'stale';
 export interface ImageJob {
  id:string;clientId:string;itemId:string;projectId:string;version:number;brandVersion:number;runId:string;actorId:string;
  slideId:string;prompt:string;state:ImageState;attempt:number;started:number;created:number;error:string;
- batchId?:string;plan?:{style:string;scene:string;characters:string};textCheck?:TextCheck;appliedVersion?:number;
+ batchId?:string;plan?:{style:string;scene:string;characters:string};size?:ImageSize;textCheck?:TextCheck;appliedVersion?:number;
  /** 출처 기록: 어떤 공급사·모델이 만들었는지. */
  provider?:string;model?:string;
  /** 교수님 호출 예약(work_items run) id. 유료 생성에만 있다. */
@@ -159,7 +160,7 @@ export function enqueueImage(s:CoraStore,actor:string,client:string,itemId:strin
   if(prior)return {job:prior,reused:true};
   const item=preparationModules(s).p.item(owner,client,itemId)!;
   const job:ImageJob={id:randomUUID(),clientId:client,itemId,projectId:project.id,version,brandVersion:rules.version,runId:item.runId,actorId:actor,slideId:slide.id,
-   prompt:cardImagePrompt(slide,card,project.slides.length,rules),
+   prompt:cardImagePrompt(slide,card,project.slides.length,rules),size:imageSizeFor(card,project.design?.ratio),
    state:'queued',attempt:0,started:0,created:now,error:''};
   projectFor(s,owner,job);
   return {job:images.reserve(owner,job),reused:false};
@@ -185,14 +186,30 @@ export function enqueueBatch(s:CoraStore,actor:string,client:string,itemId:strin
   if(day.cost+cap.unitCapKRW*n>cap.dailyCapKRW||day.calls+n>cap.dailyImages)throw new Error('IMAGE_BUDGET');
   const item=preparationModules(s).p.item(owner,client,itemId)!,batchId=randomUUID();
   const jobs=good.slots.map(slot=>images.reserve(owner,{id:randomUUID(),clientId:client,itemId,projectId:project.id,version,brandVersion:rules.version,runId:item.runId,actorId:actor,
-   slideId:project.slides[slot.card-1].id,prompt:imagePrompt(good,slot,rules),state:'queued',attempt:0,started:0,created:now,error:'',batchId,
+   slideId:project.slides[slot.card-1].id,prompt:imagePrompt(good,slot,rules),size:imageSizeFor(slot.card,project.design?.ratio),state:'queued',attempt:0,started:0,created:now,error:'',batchId,
    plan:{style:good.style,scene:slot.scene,characters:good.characters}}));
   return {jobs,reused:false,dropped:checked.dropped};
  });
 }
 
+/** 묶음을 만들기 전 확인: 이미 묶음이 있으면 reused, 아니면 사진 없는 카드와 사진 한도. 장면 AI 를 부르기 전에 막을 것을 먼저 막는다. */
+export function missingCards(s:CoraStore,actor:string,client:string,itemId:string,version:number,deps:{env?:Record<string,string|undefined>;now?:()=>number}={}){
+ const images=imageModules(s),now=(deps.now??Date.now)(),cap=imageCapabilities(deps.env);
+ return s.withClientAccess(actor,client,owner=>{
+  ownerOnly(owner,actor,'사진 생성 요청을 만들');
+  const {project}=planContext(s,owner,client,itemId,version);
+  if(images.jobs(owner,client).some(x=>x.projectId===project.id&&(x.version===version||x.appliedVersion===version)))return {cards:[] as number[],reused:true};
+  const cards=project.slides.map((sl,i)=>sl.image?0:i+1).filter(Boolean);
+  if(!cards.length)throw new Error('모든 카드에 이미 사진이 있습니다.');
+  if(!cap.enabled||cap.unitCapKRW===null)throw new Error('IMAGE_DISABLED');
+  const day=images.cost(owner,now-86400000);
+  if(day.cost+cap.unitCapKRW*cards.length>cap.dailyCapKRW||day.calls+cards.length>cap.dailyImages)throw new Error('IMAGE_BUDGET');
+  return {cards,reused:false};
+ });
+}
+
 /** 계획 없이 사진 없는 카드 전부를 한 묶음으로: 카드 문구로 영어 사진 지시문을 만든다(AI 호출 없음). 이미 사진이 있는 카드는 건너뛴다. */
-export function enqueueMissing(s:CoraStore,actor:string,client:string,itemId:string,version:number,deps:{env?:Record<string,string|undefined>;now?:()=>number}={}){
+export function enqueueMissing(s:CoraStore,actor:string,client:string,itemId:string,version:number,deps:{env?:Record<string,string|undefined>;now?:()=>number}={},scenes:Record<number,string>={}){
  const images=imageModules(s),now=(deps.now??Date.now)(),cap=imageCapabilities(deps.env);
  return s.withClientAccess(actor,client,owner=>{
   ownerOnly(owner,actor,'사진 생성 요청을 만들');
@@ -209,8 +226,8 @@ export function enqueueMissing(s:CoraStore,actor:string,client:string,itemId:str
   if(day.cost+cap.unitCapKRW*n>cap.dailyCapKRW||day.calls+n>cap.dailyImages)throw new Error('IMAGE_BUDGET');
   const item=preparationModules(s).p.item(owner,client,itemId)!,batchId=randomUUID();
   const jobs=missing.map(({slide,card})=>images.reserve(owner,{id:randomUUID(),clientId:client,itemId,projectId:project.id,version,brandVersion:rules.version,runId:item.runId,actorId:actor,
-   slideId:slide.id,prompt:cardImagePrompt(slide,card,project.slides.length,rules),state:'queued',attempt:0,started:0,created:now,error:'',batchId,
-   plan:{style:'film-snap',scene:slide.headline,characters:''}}));
+   slideId:slide.id,prompt:cardImagePrompt(slide,card,project.slides.length,rules,scenes[card]),size:imageSizeFor(card,project.design?.ratio),state:'queued',attempt:0,started:0,created:now,error:'',batchId,
+   plan:{style:'film-snap',scene:scenes[card]??slide.headline,characters:''}}));
   return {jobs,reused:false,dropped:[] as PlanCheck['dropped']};
  });
 }
@@ -246,10 +263,10 @@ export async function providerImageBytes(url:string,transport:typeof fetch=fetch
 }
 
 /** fal 동기 엔드포인트 호출. 교수님 lib/core/fal.ts 는 취소 신호·전송 주입이 없어 여기서 같은 요청을 직접 보낸다. */
-export async function falImageGenerator(prompt:string,signal:AbortSignal,transport:typeof fetch=fetch,model:string=FLUX_DEV):Promise<Generated>{
+export async function falImageGenerator(prompt:string,signal:AbortSignal,transport:typeof fetch=fetch,model:string=FLUX_DEV,size:ImageSize|'square_hd'='square_hd'):Promise<Generated>{
  const key=falKey();if(!key)throw new FalError('FAL_KEY 가 없습니다.',400);
  const res=await transport(`https://fal.run/${model}`,{method:'POST',headers:{Authorization:`Key ${key}`,'Content-Type':'application/json'},
-  body:JSON.stringify({prompt,image_size:'square_hd',num_images:1,enable_safety_checker:true,output_format:'jpeg'}),signal:AbortSignal.any([signal,AbortSignal.timeout(180_000)])});
+  body:JSON.stringify({prompt,image_size:size,num_images:1,enable_safety_checker:true,output_format:'jpeg'}),signal:AbortSignal.any([signal,AbortSignal.timeout(180_000)])});
  const text=await res.text();
  if(!res.ok)throw new FalError(`fal 응답 ${res.status}`,res.status,text.slice(0,300));
  const json=JSON.parse(text) as {images?:{url?:string}[];has_nsfw_concepts?:boolean[]};
@@ -309,7 +326,7 @@ export async function runImage(s:CoraStore,actor:string,client:string,id:string,
  const controller=new AbortController();active.set(id,controller);
  const generator=deps.generate
   ?async(prompt:string):Promise<Generated>=>({bytes:await deps.generate!(prompt),provider:cap.simulation?'synthetic':cap.provider,model:cap.model,actualCostKRW:cap.simulation?0:null})
-  :cap.simulation?syntheticGenerator:(prompt:string,signal:AbortSignal)=>falImageGenerator(prompt,signal,fetch,cap.model);
+  :cap.simulation?syntheticGenerator:(prompt:string,signal:AbortSignal)=>falImageGenerator(prompt,signal,fetch,cap.model,claim.job.size);
  let result:Generated|undefined;
  try{
   try{result=await generator(claim.job.prompt,controller.signal);}
@@ -388,7 +405,7 @@ export function applyImage(s:CoraStore,actor:string,client:string,id:string,conf
 }
 
 export type PhotoDeps=ImageDeps&{planner?:PrepGenerator};
-export type PhotoActionResult={jobs:ImageJob[];project?:Project;failed?:{id:string;error:string}[];reused?:boolean;dropped?:PlanCheck['dropped']}|PlanCheck;
+export type PhotoActionResult={jobs:ImageJob[];project?:Project;failed?:{id:string;error:string}[];reused?:boolean;dropped?:PlanCheck['dropped'];note?:string}|PlanCheck;
 const text=(x:unknown,label:string)=>{if(typeof x!=='string'||!x||x.length>120)throw new Error(label+'을(를) 확인해 주세요.');return x;};
 /** 화면의 작업 이름을 서비스로 잇는다. 고객사 접근·소유자 확인은 각 서비스가 같은 트랜잭션에서 한다. */
 export async function photoAction(s:CoraStore,actor:string,input:unknown,deps:PhotoDeps={}):Promise<PhotoActionResult>{
@@ -401,7 +418,16 @@ export async function photoAction(s:CoraStore,actor:string,input:unknown,deps:Ph
    return planPhotos(s,actor,client,itemId,version,planner);
   }
   case 'batch':return enqueueBatch(s,actor,client,text(b.itemId,'콘텐츠'),version,b.plan as PhotoPlan,deps);
-  case 'batch-missing':return enqueueMissing(s,actor,client,text(b.itemId,'콘텐츠'),version,deps);
+  case 'batch-missing':{
+   // 장면 AI 가 있으면(실제 AI 경로) 카드별 영어 장면을 먼저 받는다. 실패하면 카드 문구로 요청하고 이유를 알린다.
+   const itemId=text(b.itemId,'콘텐츠'),need=missingCards(s,actor,client,itemId,version,deps);
+   let scenes:Record<number,string>={},note='';
+   if(!need.reused&&deps.planner){
+    try{scenes=await writeScenes(s,actor,client,itemId,version,need.cards,deps.planner);const miss=need.cards.filter(c=>!scenes[c]);if(miss.length)note='장면을 받지 못한 카드('+miss.join(', ')+')는 카드 문구로 요청했습니다.';}
+    catch(e){note='사진 장면 AI 를 쓰지 못해 카드 문구로 요청했습니다: '+(e instanceof Error?e.message:'');}
+   }
+   return {...enqueueMissing(s,actor,client,itemId,version,deps,scenes),note};
+  }
   case 'enqueue':return {jobs:[enqueueImage(s,actor,client,text(b.itemId,'콘텐츠'),version,Number(b.card??1),(deps.now??Date.now)()).job]};
   case 'run':return {jobs:[(await runImage(s,actor,client,text(b.id,'사진 작업'),b.confirm===true,deps)).job]};
   case 'run-all':return runAll(s,actor,client,text(b.batchId,'사진 묶음'),b.confirm===true,deps);

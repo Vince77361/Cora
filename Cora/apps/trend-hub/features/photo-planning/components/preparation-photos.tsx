@@ -68,7 +68,7 @@ export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,o
     <select aria-label="사진 1장 넣을 카드" value={card} disabled={locked} onChange={e=>setCard(Number(e.target.value))}>{project.slides.map((s,i)=><option key={s.id} value={i+1}>카드 {i+1}</option>)}</select>
     <button disabled={locked||!cap?.enabled} onClick={()=>void act(async current=>{await call({action:'enqueue',itemId,version:project.version,card});if(current())await load();})}>이 카드 사진 1장 요청</button>
    </div>
-   {missing>0&&<button disabled={locked||!cap?.enabled} onClick={()=>void act(async current=>{await call({action:'batch-missing',itemId,version:project.version});if(current())await load();})}>사진 없는 카드 {missing}장 모두 요청 · 예약 {cap?.unitCapKRW!=null?(cap.unitCapKRW*missing).toLocaleString()+'원':'설정 확인 필요'}</button>}
+   {missing>0&&<button disabled={locked||!cap?.enabled} onClick={()=>void act(async current=>{const v=await call<{note?:string}>({action:'batch-missing',itemId,version:project.version});if(!current())return;if(v.note)setMessage(v.note);await load();})}>사진 없는 카드 {missing}장 모두 요청 · 예약 {cap?.unitCapKRW!=null?(cap.unitCapKRW*missing).toLocaleString()+'원':'설정 확인 필요'}</button>}
   </div>}
   {owner&&queued.length>0&&<div className="my-3 grid gap-2">
    <label className="flex items-start gap-2"><input aria-label="사진 실행·비용 예약 동의" type="checkbox" checked={confirm} disabled={busy} onChange={e=>setConfirm(e.target.checked)}/>대기 중인 사진의 생성 실행과 비용 예약에 동의합니다.</label>
