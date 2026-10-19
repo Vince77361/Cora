@@ -1612,17 +1612,58 @@
   }
 }
 
-/* ── 링크 ── */
-.cora-app .prep a,
-.cora-app .cora-ws a {
-  color: var(--tint);
-  text-decoration: none;
-  font-weight: 500;
+/* ── 링크: 위쪽 '디자이너 검토' 블록(⑧)이 정한다. 예전 '밑줄 없음' 규칙은 지웠다 ── */
+
+
+/* ════ 디자이너 재검토(6.5점) 반영 ════ */
+/* 워크스페이스 설명 17px(.muted 13px 규칙보다 강하게) */
+.cora-app .cora-ws article > h1 + p.muted {
+  font-size: 17px;
+  color: var(--label-2);
 }
-.cora-app .prep a:hover,
-.cora-app .cora-ws a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* 사이드바: 이메일은 한 줄 말줄임, 안내문은 단어 단위 줄바꿈, 넓은 화면 240px */
+.cora-app .cora-ws aside > p.muted {
+  word-break: keep-all;
+}
+.cora-app .cora-ws aside > p.muted:not(.aside-extra) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 1024px) {
+  .cora-app .cora-ws .shell {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+/* 빈 상태가 카드 밖에 놓이면 흰 바탕(페이지 바탕과 구분) */
+.cora-app .cora-ws article > .ui-empty,
+.cora-app .prep > .ui-empty {
+  background: var(--surface);
+  border-radius: var(--r-card);
+}
+.cora-app section .ui-empty {
+  background: var(--grouped);
+  border-radius: var(--r-group);
+}
+/* 화살표 통일: 링크 끝 '→' 대신 '›' 모양은 문구에서 정리 */
+@media (max-width: 760px) {
+  /* 모바일에서도 로그아웃은 보이게(이름으로 누르는 버튼) */
+  .cora-app .cora-ws aside > button {
+    display: inline-flex;
+    margin: 4px 0 8px;
+    min-height: 44px;
+    padding: 0 4px;
+    background: none;
+    color: var(--label-2);
+    font-weight: 600;
+  }
+}
+/* 터치 기기: 사이드바 칩도 44px */
+@media (pointer: coarse) {
+  .cora-app .cora-ws aside .nav button,
+  .cora-app .cora-ws aside button {
+    min-height: 44px;
+  }
 }
 
 /* ── 2단계: 작업 순서(세그먼트) ── */

@@ -93,3 +93,11 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .page{padding-left:32px;padding-right:32px}
 .wrap{max-width:1136px}
 @media(max-width:760px){.page{padding-left:16px;padding-right:16px}}
+/* 재검토: 카드 규격·글자색을 워크스페이스와 같게, 받기 칸은 한 줄 */
+.page{--ink:#1d1d1f;--muted:rgba(60,60,67,.8);color:#1d1d1f}
+.wrap{gap:20px}
+.panel{border-radius:20px;padding:24px}
+.panel h2{font-size:20px;font-weight:700}
+.field>span,.field label,.page label{color:rgba(60,60,67,.8)}
+.list td:last-child{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.list td:last-child .btn{min-height:32px;padding:4px 10px;font-size:13px}

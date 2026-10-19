@@ -32,3 +32,7 @@
 .row small{color:rgba(60,60,67,.6)}
 .root{max-width:1200px;margin:0 auto;padding:0 0 48px}
 .grid{align-items:stretch}
+/* 재검토: 작업실 안에서 좁은 가운데 칸이 되지 않게(flex 안 margin:auto 금지), 작은 글자·대비 */
+.root{margin:0;width:100%;max-width:none}
+.row small{font-size:13px;color:rgba(60,60,67,.8)}
+.root p{color:rgba(60,60,67,.8)}
