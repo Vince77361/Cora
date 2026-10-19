@@ -23,7 +23,7 @@ export function coraSectionFor(path:string,query:string):CoraSection{
  const q=new URLSearchParams(query);
  if(path==='/help')return 'help';
  if(path==='/prepare'||path.startsWith('/video'))return 'content';
- if(path==='/workspace')return q.get('tab')==='overview'||!q.get('tab')?'home':q.get('tab')==='executions'?'settings':['knowledge','account'].includes(q.get('tab')!)?'brand':'plan';
+ if(path==='/workspace')return q.get('tab')==='overview'||!q.get('tab')?'home':q.get('tab')==='reports'?'results':q.get('tab')==='executions'?'settings':['knowledge','account'].includes(q.get('tab')!)?'brand':'plan';
  if(path.startsWith('/studio'))return ['library','performance','publications'].includes(q.get('view')??'')?'results':['settings','team','billing'].includes(q.get('view')??'')?'settings':['clients','connections','assets'].includes(q.get('view')??'clients')?'brand':'content';
  return 'home';
 }
