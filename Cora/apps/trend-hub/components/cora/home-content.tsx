@@ -1,4 +1,5 @@
 'use client';
+import {Note} from './note';
 import {useEffect,useRef,useState} from 'react';
 import type {HomeSummary} from '@/lib/cora/home-summary';
 import {studioLink} from '@/lib/cora/workspace-links';
@@ -25,12 +26,12 @@ export function HomeContent({actorId,clientId,blocked,onIdentityLost}:{actorId:s
  },[actorId,clientId]);
  const plan='/workspace?'+new URLSearchParams({clientId,tab:'executions'});
  return <section aria-label="이 브랜드의 저장 작업" className="space-y-3">
-  <div className="row"><h2>이어 할 콘텐츠 작업</h2><button disabled={loading} onClick={()=>void read()}>저장 현황 새로고침</button></div>
+  <div className="row section-head"><h2>이어 할 콘텐츠 작업</h2><button disabled={loading} onClick={()=>void read()}>새로고침</button></div>
   {loading&&<p role="status">저장 작업 확인 중…</p>}{error&&<p role="alert">{error}</p>}
   {data&&<>
-   <div className="grid"><div><h3>수정·검토할 콘텐츠</h3><p>초안 {data.projects.draft}개 · 검토 중 {data.projects.review}개 · 내 검토 완료 {data.projects.ready}개{data.projects.other>0?' · 기타 상태 '+data.projects.other+'개':''}</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={studioLink({clientId,view:'library'})}>저장 콘텐츠 열기</a></div><div><h3>초안 후보 선택</h3><p>미선택 {data.candidates.pending}개 · 선택 {data.candidates.selected}개 · 보류 {data.candidates.held}개</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={'/prepare?'+new URLSearchParams({clientId})}>초안 결과함 열기</a></div><div><h3>실행 확인</h3><p>처리 중 {data.runs.running}개 · 실패 이력 {data.runs.failed}개 · 응답 불명 {data.runs.unknown}개</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={plan}>실행 기록 확인</a></div></div>
+   <div className="grid tiles"><div className="tile"><h3>수정·검토할 콘텐츠</h3><p className="tile-number">{data.projects.draft+data.projects.review}</p><p className="tile-sub">초안 {data.projects.draft} · 검토 중 {data.projects.review} · 내 검토 완료 {data.projects.ready}{data.projects.other>0?' · 기타 '+data.projects.other:''}</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={studioLink({clientId,view:'library'})}>저장 콘텐츠 열기</a></div><div className="tile"><h3>고를 초안 후보</h3><p className="tile-number">{data.candidates.pending}</p><p className="tile-sub">선택 {data.candidates.selected} · 보류 {data.candidates.held}</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={'/prepare?'+new URLSearchParams({clientId})}>초안 결과함 열기</a></div><div className="tile"><h3>확인할 실행</h3><p className="tile-number">{data.runs.failed+data.runs.unknown}</p><p className="tile-sub">처리 중 {data.runs.running} · 실패 이력 {data.runs.failed} · 응답 불명 {data.runs.unknown}</p><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} className="cta" href={plan}>실행 기록 확인</a></div></div>
    {data.recent.length>0?<div><h3>최근 저장한 콘텐츠</h3>{data.recent.map(p=><p key={p.id}><a aria-disabled={blocked} onClick={e=>{if(blocked)e.preventDefault();}} href={studioLink({clientId,projectId:p.id})}>{p.title||'제목 없는 콘텐츠'}</a> · 현재 v{p.version} · {({draft:'초안',review:'검토 중',ready:'내 검토 완료'} as Record<string,string>)[p.status]??'상태 확인 필요'}</p>)}</div>:<p>아직 저장한 콘텐츠가 없습니다. 아래 다음 할 일에서 브랜드 방향과 기획을 준비하세요.</p>}
-   <p className="muted">{data.notice}</p>{!data.preparationInitialized&&<p className="muted">아직 초안 준비 기록이 없습니다. 화면을 열기만 해서는 초기화하거나 제작하지 않습니다.</p>}
+   <Note><p>{data.notice}</p>{!data.preparationInitialized&&<p>아직 초안 준비 기록이 없습니다. 화면을 열기만 해서는 초기화하거나 제작하지 않습니다.</p>}</Note>
   </>}
  </section>;
 }

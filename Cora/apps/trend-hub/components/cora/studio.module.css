@@ -57,3 +57,9 @@
 .app .info,.app .inspectorNote{background:#f2f8f5;border-color:#e3f1ea;color:#3c5047}
 .app .success{background:#e3f1ea;border-color:#c9e6d7;color:#164536}
 .app .stepTag,.app .pill,.app .smallBadge{background:#e3f1ea;color:#205b4a}
+.app summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:15px;font-weight:500;color:#1d1d1f}
+.app summary::-webkit-details-marker{display:none}
+.app summary::after{content:'';flex:none;width:7px;height:7px;margin-left:auto;border-right:2px solid rgba(60,60,67,.45);border-bottom:2px solid rgba(60,60,67,.45);transform:rotate(-45deg);transition:transform .2s}
+.app details[open]>summary::after{transform:rotate(45deg)}
+.app summary:hover{color:#205b4a}
+.app .sidebar nav .navActive{font-weight:600}

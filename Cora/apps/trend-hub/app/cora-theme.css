@@ -688,6 +688,108 @@
   line-height: 1.6;
 }
 
+
+/* ── 접어 둔 안내문(Note): 작은 회색 펼침 ── */
+.cora-app .cora-note {
+  margin: 12px 0 0;
+}
+.cora-app .cora-note > summary {
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+.cora-app .cora-note > summary::after {
+  margin-left: 6px;
+}
+.cora-app .cora-note > div {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--grouped);
+}
+.cora-app .cora-note p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--label-2);
+}
+.cora-app .cora-note p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 홈: 구역 머리(제목 + 오른쪽 작은 버튼), 숫자 타일 ── */
+.cora-app .cora-ws .section-head {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cora-app .cora-ws .section-head h2 {
+  margin: 0;
+}
+.cora-app .cora-ws .tiles {
+  gap: 12px;
+}
+.cora-app .cora-ws .tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+}
+.cora-app .cora-ws .tile h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .cora-ws .tile-number {
+  margin: 4px 0 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+.cora-app .cora-ws .tile-sub {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--label-2);
+}
+.cora-app .cora-ws .tile .cta {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--tint);
+  background: var(--surface);
+}
+/* 작업실 안의 보조 글(.muted)은 작게 */
+.cora-app .cora-ws p.muted {
+  font-size: 13px;
+  color: var(--label-2);
+}
+.cora-app .cora-ws .tag {
+  background: var(--tint-fill);
+  color: var(--tint);
+  font-weight: 600;
+}
+.cora-app .cora-ws .bubble {
+  background: var(--grouped);
+}
+.cora-app .cora-ws .notice {
+  background: #fff8e6;
+  border: 0;
+  border-radius: 12px;
+}
+.cora-app .cora-ws article {
+  padding: 36px 40px;
+}
+.cora-app .cora-ws section {
+  margin: 20px 0;
+}
+
 /* ── 링크 ── */
 .cora-app .prep a,
 .cora-app .cora-ws a {
