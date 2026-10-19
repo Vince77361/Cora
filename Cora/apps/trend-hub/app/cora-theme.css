@@ -894,6 +894,281 @@
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
 }
 
+
+/* ════ 공용 부품(components/cora/ui.tsx) ════ */
+.cora-app .ui-panel {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r-card);
+  padding: 24px;
+  margin: 0 0 20px;
+}
+.cora-app .ui-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cora-app .ui-panel-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.cora-app .ui-panel-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--label-2);
+}
+.cora-app .ui-panel-head:only-child {
+  margin-bottom: 0;
+}
+.cora-app .ui-panel-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+.cora-app .ui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.cora-app .ui-field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 180px;
+  max-width: 260px;
+  margin: 0;
+}
+.cora-app .ui-field > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .ui-field select,
+.cora-app .ui-field input {
+  width: 100%;
+}
+.cora-app .ui-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.cora-app .ui-stat {
+  padding: 14px 16px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+}
+.cora-app .ui-stat dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .ui-stat dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+.cora-app .ui-stat.ui-tone-danger dd { color: #c4342d; }
+.cora-app .ui-stat.ui-tone-warn dd { color: #b26b00; }
+.cora-app .ui-stat.ui-tone-info dd { color: var(--tint); }
+.cora-app .ui-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--fill-2);
+  color: var(--label-2);
+}
+.cora-app .ui-badge.ui-tone-success { background: var(--tint-fill); color: var(--tint); }
+.cora-app .ui-badge.ui-tone-info { background: rgba(10, 132, 255, .1); color: #0a63c2; }
+.cora-app .ui-badge.ui-tone-warn { background: rgba(255, 159, 10, .14); color: #a35f00; }
+.cora-app .ui-badge.ui-tone-danger { background: rgba(255, 59, 48, .1); color: #c4342d; }
+.cora-app .ui-list {
+  display: grid;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+  overflow: hidden;
+}
+.cora-app .cora-ws .ui-list > .ui-row,
+.cora-app .ui-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 0;
+  padding: 16px;
+  border-radius: 0;
+  background: transparent;
+}
+.cora-app .ui-row + .ui-row {
+  box-shadow: inset 0 .5px 0 var(--separator);
+}
+.cora-app .ui-row-main {
+  min-width: 0;
+  flex: 1;
+}
+.cora-app .ui-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cora-app .ui-row-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cora-app .ui-row-meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--label-2);
+}
+.cora-app .ui-row-main > p:not(.ui-row-meta) {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.cora-app .ui-row-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.cora-app .ui-caption {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+}
+.cora-app .ui-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--tint);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cora-app .ui-link:hover {
+  text-decoration: none;
+  background: var(--tint-fill);
+}
+.cora-app .ui-empty {
+  padding: 32px 16px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+  text-align: center;
+  color: var(--label-2);
+}
+.cora-app .ui-disclosure {
+  margin: 12px 0 0;
+  padding: 0 16px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+}
+.cora-app .ui-row .ui-disclosure {
+  padding: 0;
+  background: transparent;
+  margin-top: 6px;
+}
+.cora-app .ui-disclosure > summary {
+  min-height: 44px;
+  gap: 8px;
+  font-size: 14px;
+}
+.cora-app .ui-row .ui-disclosure > summary {
+  min-height: 0;
+  display: inline-flex;
+  font-size: 12px;
+  color: var(--label-3);
+}
+.cora-app .ui-row .ui-disclosure > summary::after {
+  margin-left: 4px;
+  width: 5px;
+  height: 5px;
+}
+.cora-app .ui-disclosure[open] {
+  padding-bottom: 16px;
+}
+.cora-app .ui-row .ui-disclosure[open] {
+  padding-bottom: 0;
+}
+.cora-app .ui-disclosure .ui-stats {
+  margin-top: 4px;
+}
+.cora-app .ui-disclosure .ui-stat {
+  background: var(--surface);
+}
+.cora-app .ui-disclosure .ui-list {
+  margin-top: 12px;
+  background: var(--surface);
+}
+.cora-app .ui-subhead {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .ui-kv {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 8px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.cora-app .ui-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.cora-app .ui-kv > div + div {
+  box-shadow: inset 0 .5px 0 var(--separator);
+}
+.cora-app .ui-kv dt {
+  color: var(--label-2);
+}
+.cora-app .ui-kv dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+.cora-app .ui-disclosure > summary .ui-badge {
+  margin-left: 4px;
+}
+.cora-app .ui-more {
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .cora-app .ui-panel {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .cora-app .ui-panel-head {
+    flex-direction: column;
+  }
+  .cora-app .ui-row {
+    flex-direction: column;
+  }
+  .cora-app .ui-field {
+    max-width: none;
+  }
+}
+
 /* ── 링크 ── */
 .cora-app .prep a,
 .cora-app .cora-ws a {
