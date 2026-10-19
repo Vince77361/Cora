@@ -1,0 +1,457 @@
+/*
+ * Cora 화면 테마. 브랜드 초록(#205b4a)을 중심으로 상단 바·카드·버튼·입력칸·단계 표시를 한 벌로 맞춘다.
+ * 화면 구조와 동작은 건드리지 않고 겉모습만 덮는다. 각 화면의 기존 스타일(.prep, .cora-ws, 스튜디오 모듈)보다
+ * 한 단계 높은 선택자(.cora-app …)로 덮어서, 이 파일을 빼면 예전 모습으로 돌아간다.
+ */
+.cora-app {
+  --g-950: #0b2620;
+  --g-900: #10352b;
+  --g-800: #164536;
+  --g-700: #205b4a;
+  --g-600: #2a7059;
+  --g-500: #3b8a6e;
+  --g-300: #9fcfb8;
+  --g-200: #c9e6d7;
+  --g-100: #e3f1ea;
+  --g-50: #f2f8f5;
+  --mint: #7ee0b0;
+  --c-ink: #10241d;
+  --c-ink-2: #3c5047;
+  --c-muted: #6b7d74;
+  --c-line: #e1e9e4;
+  --c-line-strong: #cfdcd5;
+  --c-bg: #f3f6f4;
+  --c-shadow-sm: 0 1px 2px rgba(16, 36, 29, .05), 0 1px 1px rgba(16, 36, 29, .03);
+  --c-shadow-md: 0 1px 2px rgba(16, 36, 29, .04), 0 12px 32px -14px rgba(16, 53, 43, .22);
+  --c-radius: 18px;
+  min-height: 100vh;
+  color: var(--c-ink);
+  color-scheme: light;
+  background:
+    radial-gradient(1200px 420px at 15% -120px, rgba(126, 224, 176, .16), transparent 70%),
+    radial-gradient(900px 380px at 100% -80px, rgba(32, 91, 74, .10), transparent 70%),
+    var(--c-bg);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  letter-spacing: -0.012em;
+}
+
+/* ── 상단 바: 짙은 초록 띠, 흰 글자, 현재 메뉴는 흰 알약 ── */
+.cora-app .cora-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  color: #fff;
+  padding: 14px 32px 12px;
+  background:
+    radial-gradient(600px 140px at 12% 0%, rgba(126, 224, 176, .22), transparent 70%),
+    linear-gradient(120deg, var(--g-950) 0%, var(--g-900) 45%, var(--g-800) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: 0 10px 30px -18px rgba(11, 38, 32, .7);
+}
+.cora-app .cora-navigation .identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.cora-app .cora-navigation .wordmark {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1;
+}
+.cora-app .cora-navigation .wordmark i {
+  font-style: normal;
+  color: var(--mint);
+}
+.cora-app .cora-navigation .context {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 60%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .14);
+  overflow-wrap: anywhere;
+}
+.cora-app .cora-navigation .context > i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(126, 224, 176, .2);
+}
+.cora-app .cora-navigation nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.cora-app .cora-navigation nav > a,
+.cora-app .cora-navigation summary {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .72);
+  transition: background .15s, color .15s;
+}
+.cora-app .cora-navigation nav > a:hover,
+.cora-app .cora-navigation summary:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .09);
+}
+.cora-app .cora-navigation nav > a[aria-current=page] {
+  color: var(--g-900);
+  background: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5);
+}
+.cora-app .cora-navigation a[aria-disabled=true] {
+  opacity: .5;
+  cursor: wait;
+}
+.cora-app .cora-navigation summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.cora-app .cora-navigation details {
+  position: relative;
+}
+.cora-app .cora-navigation .support {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  min-width: 240px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  box-shadow: 0 20px 48px -16px rgba(11, 38, 32, .35);
+}
+.cora-app .cora-navigation .support a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--c-ink-2);
+}
+.cora-app .cora-navigation .support a:hover {
+  background: var(--g-50);
+  color: var(--g-800);
+}
+.cora-app .cora-navigation .support a[aria-current=page] {
+  background: var(--g-100);
+  color: var(--g-800);
+  font-weight: 700;
+}
+.cora-app .cora-navigation a:focus-visible,
+.cora-app .cora-navigation summary:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+/* ── 화면 바탕: 각 화면의 회색·올리브 바탕을 같은 바탕으로 ── */
+.cora-app .prep,
+.cora-app .cora-ws {
+  background: transparent;
+  color: var(--c-ink);
+}
+.cora-app .cora-ws aside {
+  background: rgba(255, 255, 255, .7);
+  backdrop-filter: blur(8px);
+  border-right: 1px solid var(--c-line);
+}
+.cora-app .cora-ws aside button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+.cora-app .cora-ws aside button:not(:disabled):hover {
+  background: var(--g-50);
+}
+.cora-app .cora-ws aside button.active,
+.cora-app .cora-ws aside button.active:not(:disabled):hover {
+  background: var(--g-700);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(32, 91, 74, .8);
+}
+
+/* ── 제목 ── */
+.cora-app .prep h1,
+.cora-app .cora-ws h1 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  color: var(--c-ink);
+}
+.cora-app .prep h2,
+.cora-app .cora-ws h2 {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--c-ink);
+}
+.cora-app .prep h3,
+.cora-app .cora-ws h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ── 카드(구역) ── */
+.cora-app .prep section,
+.cora-app .cora-ws section {
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--c-radius);
+  padding: 24px;
+  box-shadow: var(--c-shadow-sm);
+  transition: box-shadow .2s, border-color .2s;
+}
+.cora-app .prep section:hover,
+.cora-app .cora-ws section:hover {
+  box-shadow: var(--c-shadow-md);
+}
+.cora-app .prep section section,
+.cora-app .cora-ws section section {
+  box-shadow: none;
+  background: var(--g-50);
+  border-color: var(--c-line);
+}
+
+/* ── 버튼 ── */
+.cora-app .prep button,
+.cora-app .cora-ws button,
+.cora-app .cora-ws .cta {
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  border: 1px solid var(--c-line-strong);
+  background: #fff;
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--c-shadow-sm);
+  transition: background .15s, border-color .15s, box-shadow .15s, transform .1s;
+}
+.cora-app .prep button:not(:disabled):hover,
+.cora-app .cora-ws button:not(:disabled):hover,
+.cora-app .cora-ws .cta:hover {
+  border-color: var(--g-300);
+  background: var(--g-50);
+}
+.cora-app .prep button:not(:disabled):active,
+.cora-app .cora-ws button:not(:disabled):active {
+  transform: translateY(1px);
+}
+.cora-app .prep button.primary,
+.cora-app .cora-ws .primary {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--g-600) 0%, var(--g-700) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 20px -10px rgba(32, 91, 74, .9);
+}
+.cora-app .prep button.primary:not(:disabled):hover,
+.cora-app .cora-ws .primary:not(:disabled):hover {
+  background: linear-gradient(180deg, var(--g-500) 0%, var(--g-600) 100%);
+  border-color: transparent;
+}
+.cora-app .prep button:disabled,
+.cora-app .cora-ws button:disabled {
+  opacity: .42;
+  box-shadow: none;
+}
+.cora-app button:focus-visible,
+.cora-app a:focus-visible,
+.cora-app summary:focus-visible {
+  outline: 3px solid rgba(59, 138, 110, .45);
+  outline-offset: 2px;
+}
+
+/* ── 입력칸 ── */
+.cora-app .prep input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app .prep textarea,
+.cora-app .prep select,
+.cora-app .cora-ws input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app .cora-ws textarea,
+.cora-app .cora-ws select {
+  border: 1px solid var(--c-line-strong);
+  border-radius: 11px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--c-ink);
+  font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.cora-app .prep input:focus,
+.cora-app .prep textarea:focus,
+.cora-app .prep select:focus,
+.cora-app .cora-ws input:focus,
+.cora-app .cora-ws textarea:focus,
+.cora-app .cora-ws select:focus {
+  outline: none;
+  border-color: var(--g-500);
+  box-shadow: 0 0 0 4px rgba(59, 138, 110, .14);
+}
+.cora-app input[type=checkbox],
+.cora-app input[type=radio] {
+  accent-color: var(--g-700);
+}
+.cora-app .prep label,
+.cora-app .cora-ws label {
+  color: var(--c-ink-2);
+}
+
+/* ── 펼침(details) ── */
+.cora-app .prep summary,
+.cora-app .cora-ws summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--c-ink-2);
+}
+.cora-app .prep summary:hover,
+.cora-app .cora-ws summary:hover {
+  color: var(--g-700);
+}
+
+/* ── 링크 ── */
+.cora-app .prep a,
+.cora-app .cora-ws a {
+  color: var(--g-700);
+  text-decoration-color: rgba(32, 91, 74, .35);
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+/* ── 작업 순서(1~5단계) ── */
+.cora-app nav[aria-label="콘텐츠 작업 순서"] {
+  padding: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--c-line);
+  background: #fff;
+  box-shadow: var(--c-shadow-sm);
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] ol {
+  counter-reset: cora-step;
+  gap: 4px;
+  align-items: center;
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li {
+  counter-increment: cora-step;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  color: var(--c-muted);
+  font-weight: 600;
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li > span[aria-hidden] {
+  display: none;
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li::before {
+  content: counter(cora-step);
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--g-700);
+  background: var(--g-100);
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step] {
+  color: #fff;
+  background: linear-gradient(180deg, var(--g-600), var(--g-700));
+  box-shadow: 0 8px 18px -10px rgba(32, 91, 74, .9);
+}
+.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step]::before {
+  color: var(--g-800);
+  background: #fff;
+}
+
+/* ── 자주 쓰는 Tailwind 색을 같은 초록 계열로 ── */
+.cora-app .bg-emerald-50 { background-color: var(--g-50); }
+.cora-app .border-emerald-100 { border-color: var(--g-100); }
+.cora-app .border-emerald-300 { border-color: var(--g-300); }
+.cora-app .text-emerald-700,
+.cora-app .text-emerald-800,
+.cora-app .text-emerald-900 { color: var(--g-700); }
+.cora-app .text-slate-600 { color: var(--c-muted); }
+.cora-app .text-slate-900 { color: var(--c-ink); }
+.cora-app .rounded-lg.border.bg-white,
+.cora-app .rounded-xl.border.bg-white {
+  border-color: var(--c-line);
+  border-radius: 14px;
+  box-shadow: var(--c-shadow-sm);
+}
+.cora-app [role=status]:not(:empty) {
+  color: var(--g-700);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .cora-app .cora-navigation {
+    position: static;
+    padding: 12px 16px 10px;
+  }
+  .cora-app .cora-navigation .identity {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cora-app .cora-navigation .context {
+    max-width: 70%;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .cora-app .cora-navigation nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+  }
+  .cora-app .cora-navigation nav > a,
+  .cora-app .cora-navigation summary {
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .cora-app .cora-navigation .support {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: auto;
+  }
+  .cora-app .prep section,
+  .cora-app .cora-ws section {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .cora-app nav[aria-label="콘텐츠 작업 순서"] {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cora-app * {
+    transition: none !important;
+  }
+}

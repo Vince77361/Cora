@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
+import './cora-theme.css';
 import { LegacyShell } from '@/components/cora/legacy-shell';
 import { Nav } from '@/components/nav';
 import { PickProvider } from '@/components/pick';
