@@ -10,6 +10,11 @@ import {gradeFilter} from './grade';
 import {magazineLayout,magazineBackgroundPng,magazineOverlayPng,magazineCaptionPng} from './magazine';
 import {sfxFile} from './sfx-file';
 import {CRF,type ExportSettings} from '@/features/video/utils/export-settings';
+/** 작은 서버(512MB)에서도 렌더가 메모리를 넘지 않게: 필터·인코더 스레드와 미리보기 버퍼를 줄인다(코어 수만큼 늘어나 1GB 가까이 쓰던 것). */
+/** 확대·밀기용 원본 배율. 2배는 1080×1920에서 프레임 하나가 커서 512MB 서버를 넘겼다. 1.5배도 6% 확대에는 충분히 매끄럽다. */
+const ZOOM_SRC=1.5;
+const LEAN=['-filter_complex_threads','1','-filter_threads','1'];
+const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
 
 /**
  * D98 내레이션 장면을 FFmpeg로 렌더한다. 장면마다 클립(정지 화면 + 움직임 + 자막 덧그림)을 만들고,
@@ -105,8 +110,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
     const bg=path.join(o.dir,`bg-${i}.png`);await writeFile(bg,await magazineBackgroundPng(s,doc,i,scale));
     // 배경 움직임: 확대는 6%까지 천천히, 밀기는 옆으로 천천히 흐르기, 나머지는 멈춤(서서히 나타남은 아래에서).
     const bw=P?MW:W,bh=P?MH:H;
-    if(s.motion==='zoom')chains.push(`[0:v]scale=${bw*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
-    else if(s.motion==='slide')chains.push(`[0:v]scale=${bw*2}:-2,zoompan=z=1.08:x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    if(s.motion==='zoom')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    else if(s.motion==='slide')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z=1.08:x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
     else chains.push(`[0:v]scale=${bw}:${bh},setsar=1,fps=${fps},loop=-1:1:0,trim=duration=${span}[media]`);
     if(s.motion==='zoom'||s.motion==='slide')args.push('-i',bg);else args.push('-loop','1','-t',String(span),'-i',bg);
    }
@@ -115,8 +120,9 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    if(P)chains.push(`color=c=0x0b0b0d:s=${W}x${H}:r=${fps}:d=${span}[base]`,`[base][${media}]overlay=${P.x}:${P.y}:shortest=1[m0]`);
    else chains.push(`[${media}]null[m0]`);
    // 글자 층: 0.15초 뒤 0.6초 동안 서서히 나타난다.
-   args.push('-loop','1','-t',String(span),'-i',text);
-   chains.push(`[1:v]format=rgba,fade=t=in:st=0.15:d=0.6:alpha=1[tx]`,`[m0][tx]overlay=0:0[mt]`);
+   // 한 장을 필터 안에서 되풀이한다(입력을 초당 30장씩 다시 읽어 쌓아 두지 않게).
+   args.push('-i',text);
+   chains.push(`[1:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span},fade=t=in:st=0.15:d=0.6:alpha=1[tx]`,`[m0][tx]overlay=0:0:shortest=1[mt]`);
    next=2;
   }
   else if(s.video){
@@ -127,15 +133,16 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    args.push('-ss',String(s.video.start),'-t',String(len),'-i',file,'-loop','1','-t',String(span),'-i',still);next=2;
    chains.push(`[0:v]${speed!==1?`setpts=PTS/${speed},`:''}scale=${zw}:${zh}:force_original_aspect_ratio=increase,crop=${W}:${H}:(iw-${W})*${fr.x}:(ih-${H})*${fr.y},setsar=1,fps=${fps}${grade?`,${grade}`:''},tpad=stop_mode=clone:stop_duration=${span}[clip]`,`[clip][1:v]overlay=0:0${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);
   }
-  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${W*2}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
+  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${even(W*ZOOM_SRC)}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
   let last=mag?'mt':'m0';
-  overlays.forEach((c,k)=>{args.push('-loop','1','-t',String(span),'-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
+  // 자막은 한 장짜리 그림으로 넣는다. overlay 는 마지막 프레임을 계속 쓰므로(-loop 로 초당 30장씩 다시 읽지 않아 메모리가 적다).
+  overlays.forEach((c,k)=>{args.push('-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:eof_action=repeat:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';
   chains.push(`[${last}]${edges}format=yuv420p[v]`);
   const clip=path.join(o.dir,`clip-${i}.mp4`);
-  await ff([...args,'-filter_complex',chains.join(';'),'-map','[v]','-t',String(span),'-r',String(fps),'-c:v','libx264','-preset',o.preview?'ultrafast':'veryfast','-crf',crf,'-an',clip],`${i+1}번 장면 영상을 만들지 못했습니다.`);
+  await ff([...args,'-filter_complex',chains.join(';'),'-map','[v]','-t',String(span),'-r',String(fps),...LEAN,'-c:v','libx264',...X264,'-preset',o.preview?'ultrafast':'veryfast','-crf',crf,'-an',clip],`${i+1}번 장면 영상을 만들지 못했습니다.`);
   clips.push(clip);
   const aud=path.join(o.dir,`scene-audio-${i}.wav`);
   // 장면 길이의 무음 위에 음성 문장과 효과음을 각자의 시각에 올린다.
@@ -162,7 +169,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else{chains.push(`${clips.map((_,i)=>`[${i}:v]`).join('')}concat=n=${clips.length}:v=1:a=0[x]`);last='x';}
   if(bar){chains.push(`color=c=${doc.textColor??'#ffffff'}:s=${W}x${bar}:r=${fps}:d=${total}[bar]`,`[${last}][bar]overlay=x='-w+w*t/${total}':y=${H-bar}:shortest=1[pv]`);last='pv';}
   chains.push(`[${last}]format=yuv420p[vout]`);
-  await ff([...clips.flatMap(c=>['-i',c]),'-filter_complex',chains.join(';'),'-map','[vout]','-t',String(total),'-r',String(fps),'-c:v','libx264','-preset',o.preview?'ultrafast':'veryfast','-crf',crf,video],'장면을 이어 붙이지 못했습니다.');
+  await ff([...clips.flatMap(c=>['-i',c]),'-filter_complex',chains.join(';'),'-map','[vout]','-t',String(total),'-r',String(fps),...LEAN,'-c:v','libx264',...X264,'-preset',o.preview?'ultrafast':'veryfast','-crf',crf,video],'장면을 이어 붙이지 못했습니다.');
  } else await ff(['-f','concat','-safe','0','-i',vlist,'-c','copy',video],'장면을 이어 붙이지 못했습니다.');
  await ff(['-f','concat','-safe','0','-i',alist,'-c','copy',voice],'음성을 이어 붙이지 못했습니다.');
  const hasVoice=voiceParts.some(p=>p.length),out=path.join(o.dir,o.preview?'preview.mp4':'video.mp4');
