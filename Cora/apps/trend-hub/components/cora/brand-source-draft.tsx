@@ -1,4 +1,5 @@
 "use client";
+import {Note} from './note';
 import {useEffect,useState} from 'react';
 import type {AccessibleClient} from '@/lib/cora/clients';
 import {brandFields,validateManualMemory,type ManualMemory,type BrandField} from '@/lib/cora/brand-review-model';
@@ -23,5 +24,5 @@ export function BrandSourceDraft({actorId,client,sources,disabled,onSave}:{actor
  <label>검토할 전체 값<textarea aria-label="자료 기반 브랜드 후보 값" maxLength={brandFields[draft.field].max} value={draft.value} onChange={e=>setDraft({...draft,value:e.target.value})}/></label>
  <p>선택 반영하면 항목 전체를 대체합니다. 유지할 기존 규칙을 포함하고, 색상은 #RRGGBB로 입력하세요.</p>
  <button disabled={!valid} onClick={()=>void onSave(draft)}>자료에서 직접 작성한 브랜드 후보 저장</button></fieldset>
- <p className="muted">이 입력은 같은 브라우저 탭의 임시 사본입니다. 저장한 후보는 서버의 제안 이력에서 확인하세요. 저장 실패 시 입력을 유지하며 자동 재전송하지 않습니다.</p></details>;
+ <Note><p>이 입력은 같은 브라우저 탭의 임시 사본입니다. 저장한 후보는 서버의 제안 이력에서 확인하세요. 저장 실패 시 입력을 유지하며 자동 재전송하지 않습니다.</p></Note></details>;
 }

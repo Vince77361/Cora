@@ -660,6 +660,27 @@
   align-items: flex-start;
   gap: 8px;
 }
+.cora-app .prep .result-status-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.cora-app .prep .result-status-seg > button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--label-2);
+}
+.cora-app .prep .result-status-seg > button[aria-pressed=true] {
+  background: var(--surface);
+  color: var(--tint);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .04);
+}
 /* 내려받기 메뉴는 버튼 줄에 끼우고, 받은 뒤 안내·자료함은 줄 아래 전체 폭으로 */
 .cora-app .prep .result-actions .saved-export {
   display: contents;
@@ -1167,6 +1188,106 @@
   .cora-app .ui-field {
     max-width: none;
   }
+}
+
+
+/* ════ 브랜드·기획 화면(.cora-ws) 공통 부품: ui.tsx 와 같은 모양 ════ */
+.cora-app .cora-ws .bubble {
+  margin: 12px 0;
+  padding: 16px 18px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+  white-space: normal;
+}
+.cora-app .cora-ws .bubble h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cora-app .cora-ws .bubble > p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.cora-app .cora-ws .bubble .row {
+  margin-top: 12px;
+}
+.cora-app .cora-ws .notice {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--r-group);
+  background: rgba(255, 159, 10, .1);
+  color: var(--label);
+  font-size: 14px;
+}
+.cora-app .cora-ws .notice > p {
+  margin: 4px 0 0;
+}
+.cora-app .cora-ws .notice > p:first-child {
+  margin-top: 0;
+}
+.cora-app .cora-ws .row {
+  gap: 8px;
+}
+.cora-app .cora-ws section > .row:first-child {
+  justify-content: space-between;
+}
+.cora-app .cora-ws section > h2 + p:not(.muted) {
+  color: var(--label-2);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.cora-app .cora-ws .tag {
+  display: inline-flex;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.cora-app .cora-ws label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .cora-ws label > input,
+.cora-app .cora-ws label > select,
+.cora-app .cora-ws label > textarea {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.cora-app .cora-ws fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.cora-app .cora-ws legend {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.cora-app .cora-ws .grid > div,
+.cora-app .cora-ws .grid > article {
+  padding: 16px;
+  border-radius: var(--r-group);
+  background: var(--grouped);
+}
+.cora-app .cora-ws .metric {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cora-app .cora-ws pre {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--grouped);
+  font-size: 13px;
+}
+.cora-app .cora-ws .chat .bubble {
+  max-width: 85%;
+}
+.cora-app .cora-ws > .shell > article > p:first-of-type,
+.cora-app .cora-ws > .shell > article > div:first-child {
+  color: var(--label-2);
 }
 
 /* ── 링크 ── */

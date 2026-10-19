@@ -81,3 +81,17 @@
 .fold[open]{padding-bottom:16px}
 .focused .pageHeading h1{font-size:34px;font-weight:700;letter-spacing:-.035em}
 .focused .pageHeading p{font-size:17px;color:rgba(60,60,67,.72)}
+/* 편집기 머리: 제목 크게, 실행 취소·다시 실행은 아이콘, 덜 쓰는 동작은 더보기 */
+.editorTop h1{font-size:28px;font-weight:700;letter-spacing:-.03em}
+.editorTop p{font-size:13px;color:rgba(60,60,67,.72)}
+.actions .iconButton{min-width:38px;padding:0!important;justify-content:center;font-size:16px!important}
+.actions{align-items:center}
+/* 작업 고객사: 한 줄 */
+.clientBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 20px}
+.clientBar>label{display:flex;align-items:center;gap:12px;flex:1 1 320px;margin:0!important;font-size:13px!important;color:rgba(60,60,67,.72)}
+.clientBar>label>select{flex:1;margin:0!important}
+.clientBar>p{flex-basis:100%;margin:0!important}
+/* 작업실 하위 메뉴: 알약 줄 */
+.subnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 20px}
+.subnav button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:rgba(60,60,67,.8);min-height:0}
+.subnav button:hover{background:rgba(118,118,128,.08)}
