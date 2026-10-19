@@ -2293,3 +2293,35 @@
     height: 20px;
   }
 }
+
+/* ════ 7차 검토 반영(마감) ════ */
+/* 1. 같은 줄 버튼 높이 48로 고정 */
+.cora-app .cora-ws article > .row button,
+.cora-app .cora-ws article > .row .cta {
+  height: 48px;
+  min-height: 0;
+  box-sizing: border-box;
+  border: 0;
+}
+/* 2. Tailwind slate 바탕 위 보조 글도 진하게 */
+.cora-app .bg-slate-50 :is(p, pre, dd, .text-slate-500, .text-slate-600),
+.cora-app .bg-slate-50 {
+  color: var(--label-2);
+}
+/* 4. 남은 15px → 16: 묶음 제목 17/700, 목록·48 버튼·타일 링크 16 */
+.cora-app .cora-ws section section h3,
+.cora-app .cora-ws .tile h3 + .tile-number ~ h3 {
+  font-size: 17px;
+  font-weight: 700 !important;
+}
+.cora-app .cora-ws li { font-size: 16px; }
+.cora-app .cora-ws article > .row button,
+.cora-app .cora-ws section > .row button,
+.cora-app .prep section > div > button:not(.primary) { font-size: 16px; }
+.cora-app .cora-ws .tile .cta { font-size: 16px; }
+/* 5. 작은 글자: 타일 보조 14, 소수점 크기는 px로 고정, 12는 배지·칩·필름스트립만 */
+.cora-app .cora-ws .tile-sub { font-size: 14px; color: #6b7684; }
+.cora-app .cora-ws .tile h3 { font-size: 14px; font-weight: 600 !important; }
+.cora-app .prep small,
+.cora-app .cora-ws small,
+.cora-app .ui-caption { font-size: 13px; }

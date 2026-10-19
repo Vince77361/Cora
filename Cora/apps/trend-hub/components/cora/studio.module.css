@@ -208,3 +208,8 @@
 .app .projectRow small{font-size:14px;font-weight:400;color:#6b7684}
 .app .draftBadge{background:rgba(2,32,71,.05);color:#4e5968}
 .app .inspector label{font-size:14px!important}
+/* 7차: 보관함 행 64·메타 14, 편집기 라벨 모두 14 */
+.projectRow{min-height:64px!important;padding-top:8px!important;padding-bottom:8px!important}
+.projectRow small,.projectRow span small{font-size:14px!important;font-weight:400;color:#6b7684}
+.inspector label,.inspector legend,.editor label{font-size:14px!important}
+.app .projectRow small{font-size:14px!important;font-weight:400;color:#6b7684}
