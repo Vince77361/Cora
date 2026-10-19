@@ -1,17 +1,15 @@
 'use client';
 import {useState} from 'react';
 import type {Project} from '@/lib/cora/model';
+import {artwork} from '@/lib/cora/artwork';
 
-/** Text preview uses the saved generation snapshot, not the latest mutable source. */
+/** Preview uses the saved generation snapshot, not the latest mutable source. 카드는 저장한 서식 그대로 그린다. */
 export function PreparationPreview({project}:{project:Project}){
  const [index,setIndex]=useState(0),slide=project.slides[Math.min(index,project.slides.length-1)];
  let link='';try{const u=new URL(project.brief.sourceUrl);if(u.protocol==='https:')link=u.href;}catch{}
  return <div role="group" aria-label={'콘텐츠 미리보기 '+project.idea}>
-  <p className="mb-2 text-xs text-slate-500">내용 미리보기 · 디자인은 편집 작업실에서 확인</p>
-  <figure className="flex min-h-64 flex-col rounded-lg p-5 text-white" style={{background:project.brief.accent}}>
-   <figcaption className="mb-4 flex justify-between gap-3 text-xs"><span>{project.brief.brand}</span><span>{index+1}/{project.slides.length}장</span></figcaption>
-   <h3 className="break-words text-xl font-bold">{slide?.headline}</h3><p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed">{slide?.body}</p>
-  </figure>
+  {/* 실제 카드 디자인(저장한 서식·사진)으로 보여 준다. 글자는 alt 로도 읽힌다. */}
+  <figure className="preview-card"><img src={artwork(slide,project,Math.min(index,project.slides.length-1)).url} alt={`${index+1}/${project.slides.length}장 · ${slide?.headline??''} — ${slide?.body??''}`} className="block h-auto w-full rounded-lg"/></figure>
   <div className="my-3 flex items-center justify-between gap-2" aria-label="카드 넘기기">
    <button type="button" aria-label="이전 카드" disabled={index===0} onClick={()=>setIndex(i=>i-1)}>← 이전</button>
    <span className="text-xs text-slate-600" aria-live="polite">카드 {index+1} / {project.slides.length}</span>

@@ -7,7 +7,7 @@ import {PHOTO_STYLES,type PhotoPlan} from '../utils/photo-plan';
 
 type State={jobs:ImageJob[];capabilities:ImageCapabilities};
 type Props={actorId:string;clientId:string;owner:boolean;project:Project;itemId:string;dirty:boolean;onApplied:()=>unknown};
-const stateLabels:Record<ImageState,string>={queued:'실행 대기',running:'생성 중',ready:'결과 준비 · 확인 대기',applied:'카드 적용 완료',failed:'실패',unknown:'응답 불명',cancelled:'취소',stale:'저장본 변경'};
+const stateLabels:Record<ImageState,string>={queued:'실행 대기',running:'생성 중',ready:'결과 준비 · 확인 대기',applied:'카드 적용 완료',failed:'실패',unknown:'결과 확인 중',cancelled:'취소',stale:'저장본 변경'};
 const checkLabels={clean:'글자 없음',text:'글자 있음 · 적용 불가',unchecked:'자동 검사 못 함 · 적용 전 직접 확인'};
 
 export function PreparationPhotos({actorId,clientId,owner,project,itemId,dirty,onApplied}:Props){

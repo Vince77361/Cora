@@ -1,9 +1,9 @@
 export const coraSections = [
- {id:'home',label:'홈 · 다음 할 일',path:'/workspace',params:{tab:'overview'}},
+ {id:'home',label:'홈',path:'/workspace',params:{tab:'overview'}},
  {id:'plan',label:'기획',path:'/workspace',params:{tab:'campaign'}},
- {id:'content',label:'콘텐츠 · 제작·검토',path:'/prepare',params:{}},
- {id:'results',label:'결과 · 피드백',path:'/studio',params:{view:'library'}},
- {id:'brand',label:'브랜드 · 자료 · 계정',path:'/workspace',params:{tab:'knowledge'}},
+ {id:'content',label:'만들기',path:'/prepare',params:{}},
+ {id:'results',label:'결과',path:'/studio',params:{view:'library'}},
+ {id:'brand',label:'브랜드·계정',path:'/workspace',params:{tab:'knowledge'}},
  {id:'settings',label:'설정',path:'/studio',params:{view:'settings'}},
  {id:'help',label:'도움말',path:'/help',params:{}},
 ] as const;

@@ -63,3 +63,21 @@
 .app details[open]>summary::after{transform:rotate(45deg)}
 .app summary:hover{color:#205b4a}
 .app .sidebar nav .navActive{font-weight:600}
+/* Cora 상단 메뉴 안에서는 작업실 사이드바·경로 막대를 없애고, 편집/검토 전환과 계정을 내용 위 한 줄로 */
+.focused{display:block}
+.focused .main{width:100%}
+.studioBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.segment{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.12)}
+.segment button{border:0;background:transparent;border-radius:9px;padding:7px 16px;font-size:14px!important;font-weight:500;color:rgba(60,60,67,.8);min-height:0}
+.segment button.navActive{background:#fff;color:#205b4a;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04)}
+.studioAccount{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:rgba(60,60,67,.72)}
+.studioAccount button{border:0;border-radius:10px;padding:6px 12px;background:rgba(118,118,128,.12);font-size:13px!important;color:#1d1d1f}
+.filterBar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:16px 20px}
+.filterBar>label{flex:1 1 200px;margin:0}
+.filterBar>details{flex-basis:100%}
+.inlineFold>summary{font-size:13px;color:rgba(60,60,67,.72)}
+.fold{margin:16px 0;padding:0 20px;background:#fff;border-radius:18px}
+.fold>summary{min-height:52px}
+.fold[open]{padding-bottom:16px}
+.focused .pageHeading h1{font-size:34px;font-weight:700;letter-spacing:-.035em}
+.focused .pageHeading p{font-size:17px;color:rgba(60,60,67,.72)}
