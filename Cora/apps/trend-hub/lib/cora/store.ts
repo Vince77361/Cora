@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from './generation-limit';
 import {checkedTemplateLayout,captureTemplateLayout,sameTemplateLayoutSource} from './template-layout';
 import {adDraftReference,validateAdDraftReference} from './ad-draft-reference';
 import type {AdResult} from './ad-creative';
@@ -225,14 +226,14 @@ export class CoraStore {
   /** Reserve under the same SQLite write lock as the quota check, before any provider await.
    * Existing client claims reuse their transaction so run/claim rollback remains indivisible. */
   reserveGeneration(ownerId:string,clientId:string|null,title:string,data:Record<string,unknown>,now=Date.now()){
-    const reserve=()=>{if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');if(this.generationCount(ownerId,now)>=10)throw new Error('CALL_LIMIT');const moneyReservation=reserveMoneyBudget(this.db,ownerId,this.moneyBudgetPolicy(),now);const {moneyReservation:ignored,...rest}=data;void ignored;return this.addScopedItem(ownerId,clientId,'run',title,{...rest,...(moneyReservation?{moneyReservation}:{})},now);};
+    const reserve=()=>{if(clientId&&!this.clients.get(ownerId,clientId))throw new Error('NOT_FOUND');if(this.generationCount(ownerId,now)>=dailyGenerationLimit())throw new Error('CALL_LIMIT');const moneyReservation=reserveMoneyBudget(this.db,ownerId,this.moneyBudgetPolicy(),now);const {moneyReservation:ignored,...rest}=data;void ignored;return this.addScopedItem(ownerId,clientId,'run',title,{...rest,...(moneyReservation?{moneyReservation}:{})},now);};
     return this.writing?reserve():this.withClientAccess(ownerId,clientId,reserve);
   }
   private moneyBudgetPolicy(){return this.options?this.options.moneyBudgetPolicy:process.env.CORA_AI_BUDGET_POLICY;}
   moneyBudget(userId:string,now=Date.now()){return moneyBudgetState(this.db,userId,this.moneyBudgetPolicy(),now);}
   moneyBudgetRecords(userId:string,input:{period?:string;before?:string}={},now=Date.now()){return moneyBudgetRecords(this.db,userId,input,now);}
   generationCount(userId:string,now=Date.now()){return Number((this.db.prepare("SELECT COUNT(*) as n FROM work_items WHERE user_id=? AND kind='run' AND created>=?").get(userId,new Date(now-86400000).toISOString()) as {n:number}).n);}
-  generationWindow(userId:string,now=Date.now()){const used=this.generationCount(userId,now),limit=10,row=used>=limit?this.db.prepare("SELECT created FROM work_items WHERE user_id=? AND kind='run' AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?").get(userId,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
+  generationWindow(userId:string,now=Date.now()){const used=this.generationCount(userId,now),limit=dailyGenerationLimit(),row=used>=limit?this.db.prepare("SELECT created FROM work_items WHERE user_id=? AND kind='run' AND created>=? ORDER BY created ASC,rowid ASC LIMIT 1 OFFSET ?").get(userId,new Date(now-86400000).toISOString(),used-limit) as {created:string}|undefined:undefined;return {used,limit,remaining:Math.max(0,limit-used),nextSlotAt:row?new Date(Date.parse(row.created)+86400001).toISOString():null};}
   brands(userId:string):BrandProfile[] {return (this.db.prepare('SELECT id,body FROM brands WHERE user_id=? ORDER BY rowid DESC').all(userId) as {id:string;body:string}[]).map(r=>({...JSON.parse(String(r.body)),id:String(r.id)}));}
   saveBrand(userId:string,body:Omit<BrandProfile,'id'>):BrandProfile {const id=randomUUID();this.db.prepare('INSERT INTO brands VALUES (?,?,?)').run(id,userId,JSON.stringify(body));return {...body,id};}
   delete(userId:string,id:string,version:number):boolean {

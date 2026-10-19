@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {generateSkillCards,CardSkillStaleError,CardSkillLimitError} from '@/lib/cora/skill-card-generation';
 import {preparationModules,memoryPrompt} from '@/lib/cora/preparation-service';
 import {moneyBudgetFailure} from '@/lib/cora/money-budget';
@@ -7,7 +8,7 @@ import{NextRequest}from'next/server';import{json,user,sameOrigin,body}from'@/lib
 export const runtime='nodejs';export const maxDuration=180;
 export async function POST(req:NextRequest){if(!sameOrigin(req))return json({error:'허용되지 않은 요청입니다.'},403);const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
  try{const b=await body(req),base=validateDraft(b.draft),s=store();if(b.skillUseId!==undefined){const result=await generateSkillCards(s,u.id,base,b.instructions,b.skillUseId,generateText,()=>user(req)?.id===u.id);result.assertCurrent();return json({draft:result.draft,provider:result.generation.provider,model:result.generation.model,cost:result.generation.cost,brandRulesChanged:result.brandRulesChanged,skillUse:result.reference});}if(base.clientId)preparationModules(s);const rules=s.withClientAccess(u.id,base.clientId??null,owner=>base.clientId?s.clients.rules(owner,base.clientId):undefined);
- if(b.instructions!==undefined&&(typeof b.instructions!=='string'||b.instructions.length>2000))throw new Error('브랜드 지시는 2000자 이내입니다.');if(s.generationCount(u.id)>=10)return json({error:'하루 10회 로컬 생성 한도입니다.'},429);const run=s.addItem(u.id,'run','AI 카드 생성',{});
+ if(b.instructions!==undefined&&(typeof b.instructions!=='string'||b.instructions.length>2000))throw new Error('브랜드 지시는 2000자 이내입니다.');if(s.generationCount(u.id)>=dailyGenerationLimit())return json({error:`하루 ${dailyGenerationLimit()}회 생성 한도입니다.`},429);const run=s.addItem(u.id,'run','AI 카드 생성',{});
  let generation:Awaited<ReturnType<typeof generateText>>|undefined;
  const draft=await generateCards(base,b.instructions??'',rules,base.clientId?s.withClientAccess(u.id,base.clientId,owner=>'브랜드 전체 피드백(현재 규칙 우선):'+memoryPrompt(s,owner,base.clientId!)):productMode()==='labs'&&!rules?knowledgeContext(u.id,base.brief.brand,3000):'',async prompt=>{generation=await usageBoundCall(s,u.id,run.id,generateText)(u.id,prompt,'json');return generation.text;});
  // Usage was recorded on this call's own run as soon as the adapter answered (usageBoundCall), before card validation.

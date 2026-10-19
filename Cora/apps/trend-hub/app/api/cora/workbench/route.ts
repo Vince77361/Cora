@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {moneyBudgetFailure} from '@/lib/cora/money-budget';
 import {clientScope} from '@/lib/cora/client-scope';
 import {releaseDenial,productMode} from '@/lib/cora/release';
@@ -23,14 +24,14 @@ export async function POST(req:NextRequest){
   if(['outline','write-from-outline'].includes(b.action)){
    // Each paid call counts toward the same local daily limit and is logged as a run before calling the gateway.
    const brandFor=b.action==='outline'?String(b.brand??''):String(store().item(u.id,String(b.id??''))?.data.brand??'');const brandContext=[knowledgeContext(u.id,brandFor,3000),styleInstructions(u.id,brandFor)].filter(Boolean).join('\n\n');
-   const limited=async(userId:string,prompt:string)=>{if(store().generationCount(userId)>=10)throw Object.assign(new Error('로컬 시험용 하루 10회 한도입니다. 실패도 실행 기록에 포함합니다.'),{status:429});const usageRun=store().reserveGeneration(userId,null,'AI 실행 요청',{format:b.action}).id;let result:Awaited<ReturnType<typeof generateText>>;try{result=await generateText(userId,brandContext?`${brandContext}\n\n${prompt}`:prompt);}catch(e){recordRunFailureUsage(store(),userId,usageRun,e);throw e;}recordRunUsage(store(),userId,usageRun,result);return result;};
+   const limited=async(userId:string,prompt:string)=>{if(store().generationCount(userId) >= dailyGenerationLimit())throw Object.assign(new Error('로컬 시험용 하루 10회 한도입니다. 실패도 실행 기록에 포함합니다.'),{status:429});const usageRun=store().reserveGeneration(userId,null,'AI 실행 요청',{format:b.action}).id;let result:Awaited<ReturnType<typeof generateText>>;try{result=await generateText(userId,brandContext?`${brandContext}\n\n${prompt}`:prompt);}catch(e){recordRunFailureUsage(store(),userId,usageRun,e);throw e;}recordRunUsage(store(),userId,usageRun,result);return result;};
    try{if(b.action==='outline')return json({item:await createOutline(store(),u.id,b,limited)},201);return json({item:await writeFromOutline(store(),u.id,text(b.id,80),limited)},201);}
    catch(e){const m=(e as Error).message;const map:Record<string,[string,number]>={NOT_FOUND:['개요를 찾을 수 없습니다.',404],WRITING:['이미 이 개요로 본문을 쓰는 중입니다. 결과를 기다려 주세요.',409],WRITTEN:['이 개요로는 이미 본문을 만들었습니다. 개요를 복사해 새로 승인해 주세요.',409],NOT_APPROVED:['승인한 개요만 본문으로 만들 수 있습니다.',409]};if(map[m])return json({error:map[m][0]},map[m][1]);if((e as {status?:number}).status===429)return json({error:m},429);throw e;}
   }
   if(b.action==='approve-outline'||b.action==='reopen-outline'){try{return json({item:b.action==='approve-outline'?approveOutline(store(),u.id,text(b.id,80),b.expectedText,b.text):reopenOutline(store(),u.id,text(b.id,80))});}catch(e){const m=(e as Error).message;const map:Record<string,[string,number]>={NOT_FOUND:['개요를 찾을 수 없습니다.',404],ALREADY_APPROVED:['이미 승인된 개요입니다. 다시 고치려면 승인 취소 후 수정해 주세요.',409],STALE:['다른 창에서 개요가 바뀌었습니다. 최신 개요를 다시 열어 확인해 주세요.',409],CONFLICT:['승인된 개요만 승인 취소할 수 있습니다.',409]};if(map[m])return json({error:map[m][0]},map[m][1]);throw e;}}
   if(b.action==='generate'){
    if(!['blog','script','ideas'].includes(b.format))throw new Error('지원 형식: blog, script, ideas');const material=text(b.material);if(material.trim().length<10)throw new Error('10자 이상의 자료가 필요합니다.');
-   if(store().generationCount(u.id)>=10)return json({error:'로컬 시험용 하루 10회 한도입니다. 실패도 실행 기록에 포함합니다.'},429);
+   if(store().generationCount(u.id) >= dailyGenerationLimit())return json({error:'로컬 시험용 하루 10회 한도입니다. 실패도 실행 기록에 포함합니다.'},429);
    const usageRun=store().reserveGeneration(u.id,null,'AI 실행 요청',{format:b.format}).id;
    const formats=RECIPE_FORMATS;
    let result:Awaited<ReturnType<typeof generateText>>;

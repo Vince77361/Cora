@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {shortsHumanReviews} from '@/lib/cora/video/shorts-human-review';
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/cora/http';
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
     if (typeof b.sourceId !== 'string') throw new Error('원본 영상이 필요합니다.');
     if (b.action === 'plan') {
       const input = validatePlanInput(b); const mode = b.mode === 'rules' ? 'rules' : 'ai';
-      if (mode === 'ai' && store().generationCount(u.id) >= 10) return json({ error: '로컬 시험용 하루 10회 AI 한도입니다. 규칙 기반 추천은 계속 쓸 수 있습니다.' }, 429);
+      if (mode === 'ai' && store().generationCount(u.id) >= dailyGenerationLimit()) return json({ error: `하루 ${dailyGenerationLimit()}회 AI 한도입니다. 규칙 기반 추천은 계속 쓸 수 있습니다.` }, 429);
       return json({ plan: await planShorts(u.id, b.sourceId, input, mode, async (userId, prompt) => {
         store().addItem(userId, 'run', 'AI 숏츠 구간 추천', { sourceId: b.sourceId });
         return generateText(userId, prompt);

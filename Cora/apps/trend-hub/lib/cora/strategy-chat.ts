@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {generationReceipt,type GenerationReceipt} from './generation-receipt';
 import {workflowReceiptModule} from './workflow-receipt';
 import {randomUUID} from 'node:crypto';
@@ -32,7 +33,7 @@ export function strategyChatAction(s:CoraStore,actor:string,client:string,input:
 export async function converseStrategy(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,generate:PrepGenerator){const m=strategyChatModule(s),strategy=strategyModule(s),message=chatMessage(input.message),key=input.requestKey;
  if(typeof key!=='string'||key.length<1||key.length>90)throw new Error('대화 실행 ID를 확인해 주세요.');
  const claim=s.withClientAccess(actor,client,owner=>{if(owner!==actor)throw new Error('소유자만 AI 컨셉 대화를 요청할 수 있습니다.');m.expire(owner,client);const previous=m.byKey(owner,client,key);if(previous){if(previous.message!==message)throw new Error('같은 실행 ID로 다른 대화를 보낼 수 없습니다.');return {previous};}
- const profile=strategy.profile(owner,client);if(profile.version!==input.version)throw new Error('CONFLICT');if(s.generationCount(owner)>=10)throw new Error('하루 호출 한도에 도달했습니다.');const brand=s.clients.get(owner,client)!;const history=m.state(owner,client).turns.filter(t=>t.status==='succeeded').slice(-8).map(t=>({user:t.message,assistant:t.reply?.reply,decision:t.decision,appliedChanges:t.appliedChanges}));strategy.reserve(owner,client,'chat:'+key);const start=m.start(owner,client,key,message,profile.version,brand.version,input.conversationVersion);const usageRun=s.reserveGeneration(owner,client,'컨셉 자유 대화',{strategyChat:start.id}).id;return {owner,profile,brand,start,history,usageRun};});
+ const profile=strategy.profile(owner,client);if(profile.version!==input.version)throw new Error('CONFLICT');if(s.generationCount(owner)>=dailyGenerationLimit())throw new Error('하루 호출 한도에 도달했습니다.');const brand=s.clients.get(owner,client)!;const history=m.state(owner,client).turns.filter(t=>t.status==='succeeded').slice(-8).map(t=>({user:t.message,assistant:t.reply?.reply,decision:t.decision,appliedChanges:t.appliedChanges}));strategy.reserve(owner,client,'chat:'+key);const start=m.start(owner,client,key,message,profile.version,brand.version,input.conversationVersion);const usageRun=s.reserveGeneration(owner,client,'컨셉 자유 대화',{strategyChat:start.id}).id;return {owner,profile,brand,start,history,usageRun};});
  if('previous' in claim)return {turn:claim.previous,replayed:true};
  const receipts=workflowReceiptModule(s);let receipt:GenerationReceipt|undefined;
  let errorCode='AI_FAILED';

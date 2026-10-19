@@ -2,7 +2,7 @@ import type {ProductionSettings} from './preparation-model';
 
 export interface ReadinessInput {
  settings:ProductionSettings; sources:{id:string;title:string;text:string}[];
- backlog:number; calls:number; globalCalls:number; running:boolean;
+ backlog:number; calls:number; globalCalls:number; globalLimit?:number; running:boolean;
  unsaved:{brand:boolean;settings:boolean;content:boolean};
 }
 /** Local explanation of the server's reservation gates; never permission to spend. */
@@ -18,7 +18,7 @@ export function preparationReadiness(v:ReadinessInput):string[]{
  if(sources.reduce((n,s)=>n+s.title.length+s.text.length+4,0)>20000)issues.push('선택한 원문이 묶음 한도 20,000자를 넘었습니다. 자료를 줄여 주세요.');
  if(v.backlog+v.settings.count>v.settings.maxBacklog)issues.push(`새 묶음 ${v.settings.count}개를 넣을 재고 여유가 없습니다. 후보를 제외·보관 완료로 정리하거나 재고 한도를 바꿔 저장해 주세요.`);
  if(v.calls>=v.settings.dailyCallLimit)issues.push('이 브랜드의 최근 24시간 호출 한도에 도달했습니다. 예약이 집계 구간에서 빠진 뒤 다시 준비할 수 있습니다.');
- if(v.globalCalls>=10)issues.push('계정 전체의 최근 24시간 호출 한도 10회에 도달했습니다.');
+ if(v.globalCalls>=(v.globalLimit??10))issues.push(`계정 전체의 최근 24시간 호출 한도 ${v.globalLimit??10}회에 도달했습니다.`);
  if(v.running)issues.push('이미 처리 중인 요청이 있습니다. 결과 새로고침으로 상태를 확인해 주세요.');
  return issues;
 }

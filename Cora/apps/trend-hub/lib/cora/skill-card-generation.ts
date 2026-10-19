@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {createHash} from 'node:crypto';
 import type {CoraStore} from './store';
 import type {DatabaseSync} from 'node:sqlite';
@@ -14,7 +15,7 @@ type SkillRow={body:string;version:number};
 type ProjectRow={body:string;version:number;updated:string};
 type Binding={use:ClientSkillUse;fingerprint:string};
 export class CardSkillStaleError extends Error{constructor(){super('스킬 또는 저장 작업이 바뀌었습니다. 현재 작업에서 스킬 호출 사본을 다시 준비해 주세요.');}}
-export class CardSkillLimitError extends Error{constructor(){super('하루 10회 로컬 생성 한도입니다.');}}
+export class CardSkillLimitError extends Error{constructor(){super(`하루 ${dailyGenerationLimit()}회 생성 한도입니다.`);}}
 const stale=()=>{throw new CardSkillStaleError();};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 function readLocked(db:DatabaseSync,owner:string,actor:string,base:Draft,useId:string):Binding{
@@ -48,7 +49,7 @@ export async function generateSkillCards(s:CoraStore,actor:string,input:Draft,in
  const u=binding.use,reference={id:u.id,clientId:u.clientId,projectId:u.projectId,projectVersion:u.projectVersion,skillId:u.skillId,skillVersion:u.skillVersion,requestedBy:u.requestedBy,createdAt:u.createdAt};
  const run=s.withClientAccess(actor,base.clientId,owner=>{
   if(!currentActor()||readLocked(db,owner,actor,base,useId).fingerprint!==binding.fingerprint)stale();
-  if(s.generationCount(actor)>=10)throw new CardSkillLimitError();
+  if(s.generationCount(actor)>=dailyGenerationLimit())throw new CardSkillLimitError();
   return s.addItem(actor,'run','AI 카드 생성',{clientSkillUse:reference});
  });
  const skill=binding.use.skill;

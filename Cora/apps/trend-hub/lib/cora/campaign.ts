@@ -1,3 +1,4 @@
+import {dailyGenerationLimit} from '@/lib/cora/generation-limit';
 import {contentFeedbackRefs,selectedContentFeedback} from './campaign-content-feedback';
 import {campaignMemory,campaignMemoryPrompt} from './campaign-memory';
 import {proposalFollowupContext,proposalFollowupKey} from './campaign-followup-context';
@@ -132,7 +133,7 @@ export async function proposeCampaign(s:CoraStore,actor:string,client:string,inp
     const contentNotes=selectedContentFeedback(s,owner,client,contentFeedback);
     const editorialFeedback=feedbackSnapshot(m,owner,client,brief,feedback),brandMemory=campaignMemory(p,owner,client),memoryPrompt=campaignMemoryPrompt(brandMemory);
     if(input.brandMemoryHash!==undefined&&input.brandMemoryHash!==brandMemory.snapshot.hash)throw new Error('STALE_CONTEXT');
-    if(p.callCount(owner,client,Date.now())>=profile.settings.dailyCallLimit||s.generationCount(owner)>=10)throw new Error('CALL_LIMIT');
+    if(p.callCount(owner,client,Date.now())>=profile.settings.dailyCallLimit||s.generationCount(owner)>=dailyGenerationLimit())throw new Error('CALL_LIMIT');
     if(p.activeCount(owner,client)>0)throw new Error('BUSY');
     const inputSnapshot={version:1,count,slideCount:null,sources:facts.map(x=>({id:x.id,title:x.title})),target:null,scope:null,note:null};
     const run=p.reserve(owner,client,key,'batch',{campaignProposal:true,requireSourceQuotes,briefId:brief.id,brandVersion:rules.version,profileVersion:profile.version,count,sourceIds,feedbackRefs:feedback,editorialFeedback,...(contentFeedback.length?{contentFeedbackRefs:contentFeedback,contentFeedbackSnapshot:{version:1,count:contentNotes.length,projects:contentNotes.map(v=>({id:v.projectId,currentVersion:v.currentVersion,recordedVersion:v.recordedVersion,...('resultVersion' in v?{resultVersion:v.resultVersion}:{})}))}}:{}),inputSnapshot,brandMemorySnapshot:brandMemory.snapshot,...(followup?{followupOf:followup.parentId,followupContext:followup.context}:{})},Date.now());
