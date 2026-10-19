@@ -10,6 +10,9 @@ import {VideoEditorStore,docFromTemplate} from './editor-store';
 import {validateVideoDoc,voice as checkVoice,splitSentences} from '@/features/video/utils/scene-doc';
 import {checkFacts} from './fact-check';
 import {layersFor} from './layers';
+import {aiEdit} from './ai-edit';
+import {generateText} from '@/lib/cora/gateway';
+import {recordRunUsage,recordRunFailureUsage} from '@/lib/cora/usage-settlement';
 import {renderSceneVideo} from '@/features/video/render/scene-video';
 import {validateExport} from '@/features/video/utils/export-settings';
 import {gifFromMp4} from '@/features/video/render/export-gif';
@@ -64,7 +67,7 @@ function clientMaterial(s:CoraStore,user:string,clientId:string|null){
  return s.withClientAccess(user,clientId,owner=>strategyModule(s).profile(owner,clientId).draft.knowledge.filter(k=>k.enabled).map(k=>k.title+'\n'+k.text).join('\n\n'));
 }
 
-export async function editorAction(s:CoraStore,user:string,b:Record<string,unknown>,deps:{tts:TtsProvider}){
+export async function editorAction(s:CoraStore,user:string,b:Record<string,unknown>,deps:{tts:TtsProvider;generate?:(prompt:string)=>Promise<{text:string}>}){
  const m=editorModule(s);
  const view=(id:string)=>({doc:editorState(s,user,{id}).doc});
  switch(b.action){
@@ -82,6 +85,14 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
   case 'restore':{const id=str(b.id,'영상 문서');m.restore(user,id,int(b.version,'되돌릴 버전'),int(b.expectedVersion,'불러온 버전'));return view(id);}
   // 뷰어용 장면 층(글자·자막 SVG). 저장하지 않은 편집 중 문서로 그리고, AI·비용이 없다.
   case 'layers':return layersFor(b.doc,b.indexes);
+  // 'AI로 수정': 하루 AI 한도 안에서 한 번 요청하고, 바로 적용하지 않고 제안만 돌려준다.
+  case 'ai-edit':{
+   const r=await aiEdit(b,{
+    reserve:()=>{try{return s.reserveGeneration(user,null,'영상 AI 수정',{scope:b.scope}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 요청하거나 직접 고쳐 주세요.`);throw e;}},
+    record:(run,result)=>recordRunUsage(s,user,run,result),fail:(run,e)=>recordRunFailureUsage(s,user,run,e),
+    generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
+   return {...r,usage:s.generationWindow(user)};
+  }
   case 'rename':{const id=str(b.id,'영상 문서');m.rename(user,id,str(b.title,'영상 제목'));return view(id);}
   case 'fact-check':{
    const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');

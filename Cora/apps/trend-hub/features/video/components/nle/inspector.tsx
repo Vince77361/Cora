@@ -4,6 +4,8 @@ import {useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene,TextLayer,ImageLayer} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
+import type {AiEditProposal as AiProposal} from '@/features/video/services/ai-edit';
+import {applyAiEdit} from '@/features/video/services/ai-edit';
 import {captionsFromText} from '@/features/video/utils/scene-doc';
 import {countWord,replaceWord,swapPhoto,setTextStyle,chartToText,chartFromText} from '@/features/video/utils/editing';
 import {resizeCaption,removeCaption,timingLocked,resizeScene,updateLayer,removeLayer,duplicateLayer,reorderLayer,resizeLayerTime,detachTemplateText,layerIndex} from '@/features/video/utils/timeline';
@@ -26,6 +28,8 @@ function Seg<T extends string>({label,value,options,onChange}:{label:string;valu
 const F=({label,children,hint}:{label:string;children:React.ReactNode;hint?:React.ReactNode})=><label className={s.field}><span>{label}</span>{children}{hint}</label>;
 
 export interface InspectorProps {doc:VideoDoc;setDoc:SetDoc;sel:Selection;setSel:(s:Selection)=>void;audio:AudioItem[];notify:(m:string)=>void;onError:(m:string)=>void;
+ /** 'AI로 수정' 요청(제안만 받는다)과 지금 보고 있는 장면. */
+ aiEdit:(scope:'all'|number,instruction:string)=>Promise<{proposal:AiProposal;usage:{used:number;limit:number}}>;currentScene:()=>number;
  /** 장면마다 뷰어 층(템플릿 글자 자리 포함). */
  sceneLayers:(SceneLayers|null)[];newId:(prefix:string)=>string;
  voiceSample:(v:NonNullable<VideoDoc['voice']>)=>Promise<{text:string;voice:string;audio:string}>}
@@ -36,6 +40,7 @@ export function Inspector(p:InspectorProps){
  if(sel.kind==='scene'&&doc.scenes[sel.i])return <ScenePanel key={doc.scenes[sel.i].id} {...p} i={sel.i}/>;
  if(sel.kind==='caption'&&doc.scenes[sel.i]?.captions[sel.k])return <CaptionPanel key={doc.scenes[sel.i].id+':'+sel.k} {...p} i={sel.i} k={sel.k}/>;
  if(sel.kind==='music')return <MusicPanel {...p}/>;
+ if(sel.kind==='ai')return <AiPanel {...p}/>;
  if(sel.kind==='layer'&&doc.scenes[sel.i]&&layerIndex(doc.scenes[sel.i],sel.id)>=0)return <LayerPanel key={sel.id} {...p} i={sel.i} id={sel.id}/>;
  if(sel.kind==='text'&&doc.scenes[sel.i])return <TemplateTextPanel key={sel.i+sel.field} {...p} i={sel.i} field={sel.field}/>;
  return <DocPanel {...p}/>;
@@ -242,5 +247,46 @@ function TemplateTextPanel({doc,setDoc,i,field,setSel,sceneLayers,newId,notify}:
     const ids:Record<string,string>={};const r=detachTemplateText(doc,i,boxes,lay!.width,lay!.height,f=>(ids[f]=newId(f==='headline'?'title':'body')));
     if(!r)return notify('요소는 장면마다 10개까지예요.');setDoc(r,'자유 배치로 풀기');setSel({kind:'layer',i,id:ids[field]??Object.values(ids)[0]});notify('제목·본문을 글자 요소로 풀었어요. 이제 뷰어에서 끌어 옮길 수 있어요.');}}>자유 배치로 풀기</button>
   </section>
+ </div>;
+}
+
+const MOTION_LABEL:Record<string,string>={none:'움직임 없음',fade:'서서히',zoom:'다가감',slide:'밀려옴'};
+/** 'AI로 수정': 범위(현재 장면·영상 전체)를 고르고 말로 요청하면, 바뀔 곳을 먼저 보여 주고 적용한다. */
+function AiPanel({doc,setDoc,setSel,aiEdit,currentScene,notify,onError}:InspectorProps){
+ const [scope,setScope]=useState<'scene'|'all'>('all'),[scene]=useState(currentScene),[text,setText]=useState(''),[busy,setBusy]=useState(false);
+ const [result,setResult]=useState<{proposal:AiProposal;usage:{used:number;limit:number}}|null>(null);
+ const chips=scope==='all'?['영상 전체 톤 통일','자막을 짧고 리듬감 있게','장면 흐름과 전환 다듬기','제목을 더 강하게']:['이 장면 제목을 더 강하게','자막을 더 짧게','어울리는 움직임으로'];
+ const ask=async(instruction:string)=>{setBusy(true);setResult(null);try{setResult(await aiEdit(scope==='all'?'all':scene,instruction));}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
+ const p=result?.proposal;
+ return <div className={s.insp}>
+  <Head title="✦ AI로 수정" sub="바로 바뀌지 않아요. 바뀔 곳을 보고 적용해요." onBack={()=>setSel({kind:'doc'})}/>
+  <div className={s.tabs} role="tablist">{([['scene',`현재 장면 ${scene+1}`],['all','영상 전체']] as const).map(([v,l])=><button key={v} type="button" role="tab" aria-selected={scope===v} onClick={()=>{setScope(v);setResult(null);}}>{l}</button>)}</div>
+  <section>
+   <p className={s.aiLead}>{scope==='all'?'영상 전체를 어떻게 바꿀까요?':`${scene+1}번 장면을 어떻게 바꿀까요?`}</p>
+   <p className={s.note}>대본, 장면 흐름, 스타일, 자막 등 원하는 변경을 자연스럽게 말해 주세요.</p>
+   <div className={s.chips}>{chips.map(c=><button key={c} type="button" disabled={busy} onClick={()=>{setText(c);void ask(c);}}>{c}</button>)}</div>
+   <textarea rows={3} aria-label="AI에게 요청할 내용" placeholder="예: 20대 직장인 말투로, 자막은 한 줄 10자 안팎으로" value={text} maxLength={500} onChange={e=>setText(e.target.value)}/>
+   <button type="button" className={`${s.btn} ${s.primary}`} disabled={busy||!text.trim()} onClick={()=>void ask(text)}>{busy?'AI가 고치는 중…':'AI에게 요청'}</button>
+   <p className={s.note}>요청 한 번이 오늘 AI 사용량에 들어가요.{result?` (오늘 ${result.usage.used}/${result.usage.limit}회)`:''} 자료에 없는 가격·날짜는 만들지 않게 했어요.</p>
+  </section>
+  {p&&<section aria-label="AI 제안">
+   <h3>바뀔 곳</h3>
+   <p className={s.quote}>{p.summary}</p>
+   {!p.scenes.length&&<p className={s.note}>바꿀 곳이 없다는 답이에요. 요청을 조금 더 구체적으로 적어 보세요.</p>}
+   <ul className={s.diff}>{p.scenes.flatMap(e=>{const sc=doc.scenes[e.i];if(!sc)return [];const n=e.i+1,rows:[string,string,string][]=[];
+    if(e.headline!==undefined)rows.push([`${n}번 제목`,sc.headline,e.headline]);if(e.body!==undefined)rows.push([`${n}번 본문`,sc.body,e.body]);
+    e.captions?.forEach((c,k)=>{if(sc.captions[k]&&c!==sc.captions[k].text)rows.push([`${n}번 자막 ${k+1}`,sc.captions[k].text,c]);});
+    if(e.narration!==undefined)rows.push([`${n}번 낭독`,sc.narration,e.narration]);
+    if(e.keywords)rows.push([`${n}번 강조 단어`,(sc.keywords??[]).join(', '),e.keywords.join(', ')]);
+    if(e.motion)rows.push([`${n}번 움직임`,MOTION_LABEL[sc.motion],MOTION_LABEL[e.motion]]);
+    if(e.transition)rows.push([`${n}번 다음 전환`,TRANSITION_LABELS.find(x=>x[0]===(sc.transition??doc.transition))![1],TRANSITION_LABELS.find(x=>x[0]===e.transition)![1]]);
+    e.layers?.forEach(l=>{const o=sc.layers?.find(x=>x.id===l.id) as {text:string}|undefined;if(o)rows.push([`${n}번 글자 요소`,o.text,l.text]);});
+    return rows.map(([label,a,b],k)=><li key={e.i+':'+k}><b>{label}</b><span className={s.before}>{a||'(없음)'}</span><span className={s.after}>{b}</span></li>);})}</ul>
+   {p.dropped.length>0&&<p className={s.note}>맞지 않아 뺀 것: {p.dropped.join(', ')}</p>}
+   <div className={s.row}>
+    <button type="button" className={`${s.btn} ${s.primary}`} disabled={!p.scenes.length} onClick={()=>{setDoc(applyAiEdit(doc,p),'AI 수정');setResult(null);notify('AI 제안을 적용했어요. ⌘Z로 되돌릴 수 있어요.');}}>적용</button>
+    <button type="button" className={s.btn} onClick={()=>setResult(null)}>버리기</button>
+   </div>
+  </section>}
  </div>;
 }

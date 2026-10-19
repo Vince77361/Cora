@@ -29,7 +29,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
  const total=totalSeconds(doc.scenes),starts=sceneStarts(doc.scenes);
  const scroll=useRef<HTMLDivElement>(null),[pps,setPps]=useState(60),fitted=useRef(false);
  const drag=useRef<Drag|null>(null),[ghost,setGhost]=useState<{i:number;dx:number;slot:number}|null>(null);
- const [editing,setEditing]=useState<{i:number;k:number;text:string}|null>(null),[trans,setTrans]=useState<number|null>(null);
+ const [editing,setEditing]=useState<{i:number;k:number;text:string}|null>(null),[trans,setTrans]=useState<{i:number;x:number;y:number}|null>(null);
 
  const fit=()=>{const w=scroll.current?.clientWidth??800;setPps(Math.max(MIN_PPS,Math.min(MAX_PPS,(w-PAD*2)/Math.max(1,total))));};
  useLayoutEffect(()=>{if(!fitted.current){fitted.current=true;fit();}});
@@ -115,10 +115,11 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
        </div>;})}
       {/* 장면 사이 전환: 눌러서 이 경계만 바꾼다(없으면 영상 기본값). */}
       {doc.scenes.slice(0,-1).map((sc,i)=>{const k=boundary(doc,i),own=!!sc.transition;
-       return <button key={'t'+sc.id} type="button" className={s.transBtn} data-own={own||undefined} style={{left:starts[i+1]*pps}} aria-label={`${i+1}번과 ${i+2}번 장면 사이 전환: ${TRANSITION_LABELS.find(x=>x[0]===k)![1]}`} title="장면 전환 바꾸기" onClick={()=>setTrans(trans===i?null:i)}>{mark(k)}</button>;})}
-      {trans!==null&&doc.scenes[trans+1]&&<div className={s.transMenu} style={{left:starts[trans+1]*pps}} role="menu">
-       {TRANSITION_LABELS.map(([v,l,m])=><button key={v} type="button" role="menuitemradio" aria-checked={boundary(doc,trans)===v} onClick={()=>{setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===trans?{...x,transition:v}:x)},'장면 전환');setTrans(null);}}><span>{m}</span>{l}</button>)}
-       <button type="button" onClick={()=>{setDoc({...doc,scenes:doc.scenes.map((x,k)=>{if(k!==trans)return x;const n={...x};delete n.transition;return n;})},'장면 전환');setTrans(null);}}><span>↺</span>영상 기본값</button>
+       return <button key={'t'+sc.id} type="button" className={s.transBtn} data-own={own||undefined} style={{left:starts[i+1]*pps}} aria-label={`${i+1}번과 ${i+2}번 장면 사이 전환: ${TRANSITION_LABELS.find(x=>x[0]===k)![1]}`} title="장면 전환 바꾸기" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setTrans(trans?.i===i?null:{i,x:r.left+r.width/2,y:r.top});}}>{mark(k)}</button>;})}
+      {/* 타임라인은 위아래가 잘리므로 메뉴는 화면 기준으로 단추 위에 띄운다. */}
+      {trans!==null&&doc.scenes[trans.i+1]&&<div className={s.transMenu} style={{left:trans.x,bottom:window.innerHeight-trans.y+6}} role="menu" aria-label={`${trans.i+1}번과 ${trans.i+2}번 장면 사이 전환`}>
+       {TRANSITION_LABELS.map(([v,l,m])=><button key={v} type="button" role="menuitemradio" aria-checked={boundary(doc,trans.i)===v} onClick={()=>{setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===trans.i?{...x,transition:v}:x)},'장면 전환');setTrans(null);}}><span>{m}</span>{l}</button>)}
+       <button type="button" onClick={()=>{setDoc({...doc,scenes:doc.scenes.map((x,k)=>{if(k!==trans.i)return x;const n={...x};delete n.transition;return n;})},'장면 전환');setTrans(null);}}><span>↺</span>영상 기본값</button>
       </div>}
       {ghost&&<div className={s.dropMark} style={{left:(ghost.slot>ghost.i?starts[ghost.slot]+doc.scenes[ghost.slot].seconds:starts[ghost.slot])*pps}}/>}
      </div>

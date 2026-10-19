@@ -13,7 +13,8 @@ import {Menu} from '@/components/cora/menu';
 import {ExportControl} from '../pro-controls';
 import {api} from '../app';
 import {useClock,useTime,usePlaying,timecode,type Clock} from './clock';
-import {useLayers} from './use-layers';
+import {useLayers,stripDoc} from './use-layers';
+import type {AiEditProposal} from '@/features/video/services/ai-edit';
 import {Viewer} from './viewer';
 import {Timeline} from './timeline';
 import {Inspector} from './inspector';
@@ -54,7 +55,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  const redo=()=>{const r=redoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;clampSel(r.doc);};
  const dirty=changes(open.doc,doc);
  // 속성 패널에서 고칠 때 재생 위치가 그 장면 밖이면(또는 글자가 아직 나타나기 전이면) 고친 것이 보이는 곳으로 옮긴다.
- const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||sel.kind==='doc'||sel.kind==='music'||!next.scenes[sel.i])return;
+ const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||sel.kind==='doc'||sel.kind==='music'||sel.kind==='ai'||!next.scenes[sel.i])return;
   const st=sceneStarts(next.scenes)[sel.i],t=clock.time();
   if(sel.kind==='caption'){const c=next.scenes[sel.i].captions[sel.k];if(c&&(t<st+c.start||t>st+c.end))clock.seek(st+(c.start+c.end)/2);}
   else if(sel.kind==='layer'){const l=next.scenes[sel.i].layers?.[layerIndex(next.scenes[sel.i],sel.id)];if(l&&(t<st+l.start||t>st+l.end))clock.seek(st+Math.min(l.end-.05,l.start+.45));}
@@ -129,6 +130,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
     onBlur={()=>title.trim()&&title!==open.meta.title&&act('rename',async()=>{await post({action:'rename',title});await onChanged();})}/>
    <span className={s.status} data-dirty={dirty>0||undefined} role="status">{status}</span>
    <span className={s.spacer}/>
+   <button type="button" className={s.aiBtn} aria-pressed={sel.kind==='ai'} onClick={()=>setSel(sel.kind==='ai'?{kind:'doc'}:{kind:'ai'})}>✦ AI로 수정</button>
    <button type="button" className={s.iconBtn} aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled={!history.past.length} onClick={undo}>↶</button>
    <button type="button" className={s.iconBtn} aria-label="다시 실행" title="다시 실행 (⌘⇧Z)" disabled={!history.future.length} onClick={redo}>↷</button>
    <Menu align="end" label="더보기" className={s.more}>
@@ -168,6 +170,8 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
    </section>
    <aside className={s.inspector} aria-label="속성">
     <Inspector doc={doc} setDoc={editDoc} sel={sel} setSel={setSel} audio={audio} notify={notify} onError={onError} sceneLayers={layers} newId={newId}
+     aiEdit={async(scope,instruction)=>await post({action:'ai-edit',doc:stripDoc(doc),scope,instruction}) as unknown as {proposal:AiEditProposal;usage:{used:number;limit:number}}}
+     currentScene={()=>sel.kind==='scene'||sel.kind==='caption'||sel.kind==='layer'||sel.kind==='text'?sel.i:locate(doc.scenes,clock.time()).index}
      voiceSample={async v=>(await post({action:'voice-sample',voice:v})).sample as {text:string;voice:string;audio:string}}/>
    </aside>
   </div>

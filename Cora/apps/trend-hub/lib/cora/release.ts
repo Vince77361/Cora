@@ -19,7 +19,7 @@ const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
  'production-files':['render-and-save-png','save-saved-svg','render-and-save','delete-stored-file','classify-stored-file','delete-orphan-file'], 'production-video':['render-saved-scenes'], 'content-feedback-history':['deactivate'], executions:['stop','followup','proposal-followup'], 'production-requests':['enqueue','cancel'], 'production-claims':['claim','validate','renew','release'], 'production-results':['submit-card','submit-scenes'],
  campaign:['create','update','propose','checkpoint'], strategy:['save','confirm','propose','curate','checkpoint','chat','chat-apply','chat-dismiss','brand-from-dialogue','brand-from-knowledge','brand-propose','brand-apply','brand-dismiss','source-preview','instagram-preview','instagram-accept'], preparation:['settings','source','generate','decide','classify','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
- 'video-editor':['create','save','restore','rename','fact-check','render','voice-sample','claim-request','submit-request','layers'],
+ 'video-editor':['create','save','restore','rename','fact-check','render','voice-sample','claim-request','submit-request','layers','ai-edit'],
  'preparation-images':['plan','enqueue','batch','batch-missing','run','run-all','change','apply'],
  'strategy-next':['hold','reopen'], 'client-skills':['save','prepare-use'], 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
