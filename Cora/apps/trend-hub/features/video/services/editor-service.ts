@@ -9,6 +9,7 @@ import {templateSummary} from '@/features/video/utils/video-template';
 import {VideoEditorStore,docFromTemplate} from './editor-store';
 import {validateVideoDoc,voice as checkVoice,splitSentences} from '@/features/video/utils/scene-doc';
 import {checkFacts} from './fact-check';
+import {layersFor} from './layers';
 import {renderSceneVideo} from '@/features/video/render/scene-video';
 import {validateExport} from '@/features/video/utils/export-settings';
 import {gifFromMp4} from '@/features/video/render/export-gif';
@@ -79,6 +80,8 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
   }
   case 'save':{const id=str(b.id,'영상 문서');m.save(user,id,int(b.expectedVersion,'불러온 버전'),validateVideoDoc(b.doc),typeof b.note==='string'?b.note:'편집');return view(id);}
   case 'restore':{const id=str(b.id,'영상 문서');m.restore(user,id,int(b.version,'되돌릴 버전'),int(b.expectedVersion,'불러온 버전'));return view(id);}
+  // 뷰어용 장면 층(글자·자막 SVG). 저장하지 않은 편집 중 문서로 그리고, AI·비용이 없다.
+  case 'layers':return layersFor(b.doc,b.indexes);
   case 'rename':{const id=str(b.id,'영상 문서');m.rename(user,id,str(b.title,'영상 제목'));return view(id);}
   case 'fact-check':{
    const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');

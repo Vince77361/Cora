@@ -19,7 +19,7 @@ const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
  'production-files':['render-and-save-png','save-saved-svg','render-and-save','delete-stored-file','classify-stored-file','delete-orphan-file'], 'production-video':['render-saved-scenes'], 'content-feedback-history':['deactivate'], executions:['stop','followup','proposal-followup'], 'production-requests':['enqueue','cancel'], 'production-claims':['claim','validate','renew','release'], 'production-results':['submit-card','submit-scenes'],
  campaign:['create','update','propose','checkpoint'], strategy:['save','confirm','propose','curate','checkpoint','chat','chat-apply','chat-dismiss','brand-from-dialogue','brand-from-knowledge','brand-propose','brand-apply','brand-dismiss','source-preview','instagram-preview','instagram-accept'], preparation:['settings','source','generate','decide','classify','edit','feedback','revise','pause','forget'], weekly:['source','candidates','plan','duplicate','draft'], recovery:['put','clear'], workbench:['discover','fetch','save','analyze','experiment','copy-personal'],
- 'video-editor':['create','save','restore','rename','fact-check','render','voice-sample','claim-request','submit-request'],
+ 'video-editor':['create','save','restore','rename','fact-check','render','voice-sample','claim-request','submit-request','layers'],
  'preparation-images':['plan','enqueue','batch','batch-missing','run','run-all','change','apply'],
  'strategy-next':['hold','reopen'], 'client-skills':['save','prepare-use'], 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'],
 };
@@ -36,6 +36,8 @@ export function releaseDenial(path: string, method: string, payload?: unknown, m
  if(/^fonts\/(pretendard|noto-sans-kr)-(400|700)$/.test(relative))allowed=['GET'];
  // Scene video upload for the video editor: chunks and completion of the user's own source file.
  if(/^video-sources\/[A-Za-z0-9-]{8,64}\/(chunk|complete)$/.test(relative))allowed=['POST'];
+ // Editor viewer playback of the user's own scene video and background music (read-only).
+ if(/^video-(sources|audio)\/[A-Za-z0-9-]{8,64}\/file$/.test(relative))allowed=['GET'];
  if(!path.startsWith('/api/cora/')||!allowed||!allowed.includes(method))return '이 기능은 첫 출시 범위에서 제공하지 않습니다.';
  if(method==='POST'&&actions[relative]){
    if(payload===undefined)return null; // middleware reads bounded JSON before the second decision

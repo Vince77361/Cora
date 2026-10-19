@@ -50,22 +50,31 @@ export function moodSvg(W:number,H:number,accent:string,index:number){
  */
 export async function magazineBackgroundPng(scene:VideoScene,doc:VideoDoc,index:number,scale=1){
  const {width:W,height:H}=frameSize(doc.ratio),lay=magazineLayout(scene,doc,index);
- const accent=scene.background??doc.accent;
- if(lay.kind==='cover'){
-  if(scene.image){const p=await framedPhoto(scene.image,W,H,scene.frame,scene.color);return toPng(svgDoc(W,H,`<image href="${p}" x="0" y="0" width="${W}" height="${H}"/>`),W,H,scale);}
-  return toPng(svgDoc(W,H,moodSvg(W,H,accent,index)),W,H,scale);
- }
- if(lay.panel&&scene.image){
+ if(lay.kind==='cover'&&scene.image){const p=await framedPhoto(scene.image,W,H,scene.frame,scene.color);return toPng(svgDoc(W,H,`<image href="${p}" x="0" y="0" width="${W}" height="${H}"/>`),W,H,scale);}
+ if(lay.kind!=='cover'&&lay.panel&&scene.image){
   const {w,h}=lay.panel,p=await framedPhoto(scene.image,w,h,scene.frame,scene.color);
   return toPng(svgDoc(w,h,`<image href="${p}" x="0" y="0" width="${w}" height="${h}"/>`),w,h,scale);
  }
+ return toPng(magazinePlainBackgroundSvg(scene,doc,index),W,H,scale);
+}
+
+/** 사진 없이 그리는 배경(표지 무드·본문 검은 바탕)의 화면 크기 SVG. 편집기 뷰어도 이것을 그대로 쓴다. */
+export function magazinePlainBackgroundSvg(scene:VideoScene,doc:VideoDoc,index:number){
+ const {width:W,height:H}=frameSize(doc.ratio),lay=magazineLayout(scene,doc,index);
+ const accent=scene.background??doc.accent;
+ if(lay.kind==='cover')return svgDoc(W,H,moodSvg(W,H,accent,index));
  // 본문인데 미디어가 없다: 검은 바탕 위 아래쪽에 은은한 브랜드색 빛만 둔다.
  const glow=tint(accent,.2);
- return toPng(svgDoc(W,H,`<defs><radialGradient id="b" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#0b0b0d"/><rect width="${W}" height="${H}" fill="url(#b)"/>`),W,H,scale);
+ return svgDoc(W,H,`<defs><radialGradient id="b" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#0b0b0d"/><rect width="${W}" height="${H}" fill="url(#b)"/>`);
 }
 
 /** 글자 층(투명 바탕): 표지는 아래 그늘·작은 라벨·큰 제목·워드마크, 본문은 번호·제목·회색 본문·작은 워드마크. */
 export async function magazineOverlayPng(scene:VideoScene,doc:VideoDoc,index:number,scale=1){
+ const {width:W,height:H}=frameSize(doc.ratio);
+ return toPng(magazineOverlaySvg(scene,doc,index),W,H,scale);
+}
+/** 글자 층의 SVG(화면 크기). 렌더와 편집기 뷰어가 같이 쓴다. */
+export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number){
  const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),side=Math.round(W*.075),inner=W-side*2;
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',lay=magazineLayout(scene,doc,index);
  const wordmark=doc.brand.trim().toUpperCase();
@@ -108,11 +117,15 @@ export async function magazineOverlayPng(scene:VideoScene,doc:VideoDoc,index:num
   if(scene.body.trim()){const bs=Math.round(u*.034);parts.push(textSvg(scene.body,{font,weight:400,size:bs,maxWidth:inner,lineHeight:1.65,x:side,y,align:'left',color:'#bdbdbd'}));}
   if(wordmark){const ws=Math.round(u*.02);parts.push(textSvg(wordmark,{font,weight:700,size:ws,maxWidth:inner,x:W-side,y:bottom-ws,align:'right',color:'#ffffff',letterSpacing:Math.round(ws*.25)}));}
  }
- return toPng(svgDoc(W,H,parts.join('')),W,H,scale);
+ return svgDoc(W,H,parts.join(''));
 }
 
 /** 매거진 자막: 상자 없이 굵은 흰 글자에 부드러운 그림자. 핵심어는 브랜드색을 밝힌 색. */
 export async function magazineCaptionPng(text:string,doc:VideoDoc,highlight:string[],centerY:number,scale=1,visible?:number){
+ const {width:W,height:H}=frameSize(doc.ratio);
+ return toPng(magazineCaptionSvg(text,doc,highlight,centerY,visible),W,H,scale);
+}
+export function magazineCaptionSvg(text:string,doc:VideoDoc,highlight:string[],centerY:number,visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H);
  assertGlyphs([text],doc.font);
  const size=Math.round(u*.046),o={font:doc.font,weight:700 as const,size,maxWidth:Math.round(W*.84),lineHeight:1.3};
@@ -120,6 +133,5 @@ export async function magazineCaptionPng(text:string,doc:VideoDoc,highlight:stri
  const words=highlight.filter(Boolean),hi=words.length?{words,color:'#ffd84d'}:undefined;
  const shadow=textSvg(text,{...o,x:W/2,y:top,align:'center',color:'#000000',visible});
  const body=textSvg(text,{...o,x:W/2,y:top,align:'center',color:'#ffffff',highlight:hi,visible});
- const svg=svgDoc(W,H,`<defs><filter id="s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${Math.round(size*.18)}"/></filter></defs><g filter="url(#s)" opacity=".75">${shadow}</g>${body}`);
- return toPng(svg,W,H,scale);
+ return svgDoc(W,H,`<defs><filter id="s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${Math.round(size*.18)}"/></filter></defs><g filter="url(#s)" opacity=".75">${shadow}</g>${body}`);
 }

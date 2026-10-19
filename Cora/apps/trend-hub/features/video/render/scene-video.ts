@@ -21,7 +21,10 @@ const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
  * 클립을 이어 붙이고, 음성 문장을 자막 시각에 놓고, 음악을 음성 아래에 깔고, 소리 크기를 맞춘다.
  * 음성·FFmpeg 작업 전에 모든 글자가 번들 글꼴에 있는지 먼저 확인한다.
  */
-export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SENTENCE_GAP=.25,SCENE_TAIL=.35,SLIDE_SECONDS=.5;
+import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS} from '@/features/video/utils/playback';
+// 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
+export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
+export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
 const r2=(n:number)=>Math.round(n*100)/100;
 const even=(n:number)=>Math.round(n/2)*2;
 
@@ -110,8 +113,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
     const bg=path.join(o.dir,`bg-${i}.png`);await writeFile(bg,await magazineBackgroundPng(s,doc,i,scale));
     // 배경 움직임: 확대는 6%까지 천천히, 밀기는 옆으로 천천히 흐르기, 나머지는 멈춤(서서히 나타남은 아래에서).
     const bw=P?MW:W,bh=P?MH:H;
-    if(s.motion==='zoom')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
-    else if(s.motion==='slide')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z=1.08:x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    if(s.motion==='zoom')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z='1+${ZOOM_AMOUNT}*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
+    else if(s.motion==='slide')chains.push(`[0:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z=${SLIDE_ZOOM}:x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=${bw}x${bh}:fps=${fps},setsar=1[media]`);
     else chains.push(`[0:v]scale=${bw}:${bh},setsar=1,fps=${fps},loop=-1:1:0,trim=duration=${span}[media]`);
     if(s.motion==='zoom'||s.motion==='slide')args.push('-i',bg);else args.push('-loop','1','-t',String(span),'-i',bg);
    }
@@ -122,7 +125,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    // 글자 층: 0.15초 뒤 0.6초 동안 서서히 나타난다.
    // 한 장을 필터 안에서 되풀이한다(입력을 초당 30장씩 다시 읽어 쌓아 두지 않게).
    args.push('-i',text);
-   chains.push(`[1:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span},fade=t=in:st=0.15:d=0.6:alpha=1[tx]`,`[m0][tx]overlay=0:0:shortest=1[mt]`);
+   chains.push(`[1:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span},fade=t=in:st=${TEXT_FADE_START}:d=${TEXT_FADE_SECONDS}:alpha=1[tx]`,`[m0][tx]overlay=0:0:shortest=1[mt]`);
    next=2;
   }
   else if(s.video){
@@ -133,7 +136,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    args.push('-ss',String(s.video.start),'-t',String(len),'-i',file,'-loop','1','-t',String(span),'-i',still);next=2;
    chains.push(`[0:v]${speed!==1?`setpts=PTS/${speed},`:''}scale=${zw}:${zh}:force_original_aspect_ratio=increase,crop=${W}:${H}:(iw-${W})*${fr.x}:(ih-${H})*${fr.y},setsar=1,fps=${fps}${grade?`,${grade}`:''},tpad=stop_mode=clone:stop_duration=${span}[clip]`,`[clip][1:v]overlay=0:0${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);
   }
-  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${even(W*ZOOM_SRC)}:-2,zoompan=z='1+0.06*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
+  else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${even(W*ZOOM_SRC)}:-2,zoompan=z='1+${ZOOM_AMOUNT}*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
   let last=mag?'mt':'m0';

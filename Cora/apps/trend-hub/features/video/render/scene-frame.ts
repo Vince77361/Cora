@@ -49,23 +49,33 @@ export async function framedPhoto(dataUri:string,W:number,H:number,frame:VideoSc
 
 /** `overlay`: 투명한 화면에 글자와 그늘만 그려 장면 영상 클립 위에 얹는다. */
 export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overlay=false){
- const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
- // 글자 크기는 짧은 변을 기준으로 해서 16:9 화면이 1920px 폭 글자로 붐비지 않게 한다.
- const u=Math.min(W,H);
- const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff';
+ const {width:W,height:H}=frameSize(doc.ratio);
  if(scene.card&&scene.image){
   // 카드는 이미 완성된 그림이다: 덧그림 없이 그대로 쓴다. frame·color는 일부러 무시하고, 카드가 문서 비율로 만들어지므로 화면에 맞춰 늘린다.
   const card=await framedPhoto(scene.image,W,H,undefined,undefined);
   const out=Buffer.from(card.slice(card.indexOf(',')+1),'base64');
   return scale===1?out:sharp(out).resize(Math.round(W*scale)).png().toBuffer();
  }
+ const photo=!overlay&&scene.image?await framedPhoto(scene.image,W,H,scene.frame,scene.color):undefined;
+ const png=await sharp(Buffer.from(sceneFrameSvg(scene,doc,{overlay,photo})),{limitInputPixels:W*H*4}).png().toBuffer();
+ return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
+}
+
+/**
+ * 장면 정지 화면의 SVG. `overlay`면 투명 바탕에 그늘과 글자만, 아니면 `photo`(이미 맞춰 자른 사진) 또는 카드 색 바탕 위에 그린다.
+ * 편집기 뷰어는 사진이 있는 장면을 overlay로 받아 브라우저가 그린 사진 위에 얹는다.
+ */
+export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;photo?:string}){
+ const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
+ // 글자 크기는 짧은 변을 기준으로 해서 16:9 화면이 1920px 폭 글자로 붐비지 않게 한다.
+ const u=Math.min(W,H);
+ const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',overlay=o.overlay;
  assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
  const parts:string[]=[];
  if(overlay){
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else if(scene.image){
-  const photo=await framedPhoto(scene.image,W,H,scene.frame,scene.color);
-  parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(photo)}" x="0" y="0" width="${W}" height="${H}"/>`);
+  parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(u*.03);
@@ -83,12 +93,15 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
   y+=layoutText(scene.body,o).height+Math.round(size*.8);
  }
  if(scene.chart)parts.push(chartSvg(scene.chart,{font,x:side,y,width:inner,bottom:Math.round(H*(doc.ratio==='16:9'?.76:.68)),W:u,color}));
- const png=await sharp(Buffer.from(svgDoc(W,H,parts.join(''))),{limitInputPixels:W*H*4}).png().toBuffer();
- return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
+ return svgDoc(W,H,parts.join(''));
 }
 
 /** 문장 하나의 투명한 전체 화면 자막 덧그림. 강조 단어는 프리셋별로 색을 입힌다. */
 export async function captionPng(text:string,preset:CaptionPreset|'custom',doc:VideoDoc,highlight:string[],scale=1,visible?:number){
+ const png=await sharp(Buffer.from(captionSvg(text,preset,doc,highlight,visible))).png().toBuffer();
+ return scale===1?png:sharp(png).resize(Math.round(frameSize(doc.ratio).width*scale)).png().toBuffer();
+}
+export function captionSvg(text:string,preset:CaptionPreset|'custom',doc:VideoDoc,highlight:string[],visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio);
  assertGlyphs([text],doc.font);
  const cc=preset==='custom'?doc.customCaption??DEFAULT_STYLE:null;
@@ -103,6 +116,5 @@ export async function captionPng(text:string,preset:CaptionPreset|'custom',doc:V
  const box=`<rect x="${Math.round(W/2-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
  const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:cc?cc.color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
- const png=await sharp(Buffer.from(svgDoc(W,H,box+body))).png().toBuffer();
- return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
+ return svgDoc(W,H,box+body);
 }
