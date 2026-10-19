@@ -16,8 +16,8 @@
 /* 2026-10-19 피드백: 붙어 있던 버튼·덩어리 띄우기, 버튼은 회색 채움·테두리 없음, 제목은 굵게 */
 .root{letter-spacing:-.01em}
 .root h1{font-weight:800}.root h2{font-weight:800}.root h3{font-weight:700;font-size:17px}
-.root button{border:0;background:rgba(118,118,128,.12);color:#1d1d1f;font-weight:600;border-radius:10px;min-height:38px;padding:8px 14px;margin:0 8px 8px 0}
-.root button:hover:not(:disabled){background:rgba(118,118,128,.2);border:0}
+.root button{border:0;background:rgba(2,32,71,.05);color:#191f28;font-weight:600;border-radius:10px;min-height:38px;padding:8px 14px;margin:0 8px 8px 0}
+.root button:hover:not(:disabled){background:rgba(2,32,71,.08);border:0}
 .root button:active:not(:disabled){transform:scale(.97)}
 .root .primary{background:#205b4a;color:#fff}
 .root .primary:hover:not(:disabled){background:#174536}
@@ -28,11 +28,17 @@
 .grid{gap:20px}
 .panel{padding:28px}
 .panel>h2{margin-bottom:20px}
-.row{padding:20px 0;border-color:rgba(60,60,67,.12)!important}
-.row small{color:rgba(60,60,67,.6)}
+.row{padding:20px 0;border-color:#e5e8eb!important}
+.row small{color:#6b7684}
 .root{max-width:1200px;margin:0 auto;padding:0 0 48px}
 .grid{align-items:stretch}
 /* 재검토: 작업실 안에서 좁은 가운데 칸이 되지 않게(flex 안 margin:auto 금지), 작은 글자·대비 */
 .root{margin:0;width:100%;max-width:none}
-.row small{font-size:13px;color:rgba(60,60,67,.8)}
-.root p{color:rgba(60,60,67,.8)}
+.row small{font-size:13px;color:#4e5968}
+.root p{color:#4e5968}
+
+/* 토스 관행: 컨트롤 모서리 12, 주 버튼 48·700, 카드 24 */
+.root button{border-radius:12px;color:#333d4b}
+.root .primary{min-height:48px;font-size:16px;font-weight:700;color:#fff}
+.panel{border-radius:24px}
+.root input,.root textarea,.root select{border:1px solid #e5e8eb;border-radius:12px}

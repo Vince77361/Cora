@@ -51,15 +51,15 @@
 .app input:not([type=color]),.app textarea,.app select{border-color:#cfdcd5;border-radius:11px}
 .app input:focus,.app textarea:focus,.app select:focus{border-color:#3b8a6e;box-shadow:0 0 0 4px rgba(59,138,110,.14)}
 .app .editor{border-radius:18px;background:#fff}
-.app .canvas{background:#f2f3f5}
+.app .canvas{background:#f2f4f6}
 .app .artwork{border-radius:6px;box-shadow:0 18px 40px -16px rgba(11,38,32,.45)}
 .app .thumbActive{background:#e3f1ea;border-color:#3b8a6e}
 .app .info,.app .inspectorNote{background:#f2f8f5;border-color:#e3f1ea;color:#3c5047}
 .app .success{background:#e3f1ea;border-color:#c9e6d7;color:#164536}
 .app .stepTag,.app .pill,.app .smallBadge{background:#e3f1ea;color:#205b4a}
-.app summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:15px;font-weight:500;color:#1d1d1f}
+.app summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:15px;font-weight:500;color:#191f28}
 .app summary::-webkit-details-marker{display:none}
-.app summary::after{content:'';flex:none;width:7px;height:7px;margin-left:auto;border-right:2px solid rgba(60,60,67,.45);border-bottom:2px solid rgba(60,60,67,.45);transform:rotate(-45deg);transition:transform .2s}
+.app summary::after{content:'';flex:none;width:7px;height:7px;margin-left:auto;border-right:2px solid #8b95a1;border-bottom:2px solid #8b95a1;transform:rotate(-45deg);transition:transform .2s}
 .app details[open]>summary::after{transform:rotate(45deg)}
 .app summary:hover{color:#205b4a}
 .app .sidebar nav .navActive{font-weight:600}
@@ -67,34 +67,34 @@
 .focused{display:block}
 .focused .main{width:100%}
 .studioBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
-.segment{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.12)}
-.segment button{border:0;background:transparent;border-radius:9px;padding:7px 16px;font-size:14px!important;font-weight:500;color:rgba(60,60,67,.8);min-height:0}
+.segment{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(2,32,71,.05)}
+.segment button{border:0;background:transparent;border-radius:9px;padding:7px 16px;font-size:14px!important;font-weight:500;color:#4e5968;min-height:0}
 .segment button.navActive{background:#fff;color:#205b4a;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04)}
-.studioAccount{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:rgba(60,60,67,.72)}
-.studioAccount button{border:0;border-radius:10px;padding:6px 12px;background:rgba(118,118,128,.12);font-size:13px!important;color:#1d1d1f}
+.studioAccount{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:#4e5968}
+.studioAccount button{border:0;border-radius:10px;padding:6px 12px;background:rgba(2,32,71,.05);font-size:13px!important;color:#191f28}
 .filterBar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:16px 20px}
 .filterBar>label{flex:1 1 200px;margin:0}
 .filterBar>details{flex-basis:100%}
-.inlineFold>summary{font-size:13px;color:rgba(60,60,67,.72)}
+.inlineFold>summary{font-size:13px;color:#4e5968}
 .fold{margin:16px 0;padding:0 20px;background:#fff;border-radius:18px}
 .fold>summary{min-height:52px}
 .fold[open]{padding-bottom:16px}
 .focused .pageHeading h1{font-size:34px;font-weight:700;letter-spacing:-.035em}
-.focused .pageHeading p{font-size:17px;color:rgba(60,60,67,.72)}
+.focused .pageHeading p{font-size:17px;color:#4e5968}
 /* 편집기 머리: 제목 크게, 실행 취소·다시 실행은 아이콘, 덜 쓰는 동작은 더보기 */
 .editorTop h1{font-size:28px;font-weight:700;letter-spacing:-.03em}
-.editorTop p{font-size:13px;color:rgba(60,60,67,.72)}
+.editorTop p{font-size:13px;color:#4e5968}
 .actions .iconButton{min-width:38px;padding:0!important;justify-content:center;font-size:16px!important}
 .actions{align-items:center}
 /* 작업 고객사: 한 줄 */
 .clientBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 20px}
-.clientBar>label{display:flex;align-items:center;gap:12px;flex:1 1 320px;margin:0!important;font-size:13px!important;color:rgba(60,60,67,.72)}
+.clientBar>label{display:flex;align-items:center;gap:12px;flex:1 1 320px;margin:0!important;font-size:13px!important;color:#4e5968}
 .clientBar>label>select{flex:1;margin:0!important}
 .clientBar>p{flex-basis:100%;margin:0!important}
 /* 작업실 하위 메뉴: 알약 줄 */
 .subnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 20px}
-.subnav button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:rgba(60,60,67,.8);min-height:0}
-.subnav button:hover{background:rgba(118,118,128,.08)}
+.subnav button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:#4e5968;min-height:0}
+.subnav button:hover{background:rgba(2,32,71,.03)}
 /* 2026-10-19 피드백: 단계 상자·복구함·고객사 사이 띄우기 */
 .content>details{background:#fff;border-radius:14px;padding:0 16px;margin:0 0 16px}
 .content>details>summary{min-height:48px;font-weight:600}
@@ -106,25 +106,25 @@
 .app button{font-weight:600}
 
 /* ═══ 디자이너 검토(2026-10-19) ①⑦: 작업실도 Cora 토큰·최소 글자 크기·초록 포커스·회색 채움 버튼 ═══ */
-.app{--text:#1d1d1f;--muted:rgba(60,60,67,.78);--green:#205b4a;--border:rgba(60,60,67,.14)}
+.app{--text:#191f28;--muted:#4e5968;--green:#205b4a;--border:#e5e8eb}
 .app button:focus-visible,.app a:focus-visible,.authPage button:focus-visible{outline:3px solid rgba(32,91,74,.35)!important;outline-offset:2px}
 .app button:not(:disabled):active{transform:scale(.97)}
 /* 툴바·보조 버튼: 14/600, 높이 36, 테두리 없음 회색 채움 */
 .app .actions button{font-size:14px!important;min-height:36px;padding:7px 14px;border-radius:10px;border:0}
-.app .secondary{border:0!important;background:rgba(118,118,128,.12);color:#1d1d1f;font-size:14px!important;min-height:36px;border-radius:10px;box-shadow:none}
-.app .secondary:hover:not(:disabled){background:rgba(118,118,128,.2)}
+.app .secondary{border:0!important;background:rgba(2,32,71,.05);color:#191f28;font-size:14px!important;min-height:36px;border-radius:10px;box-shadow:none}
+.app .secondary:hover:not(:disabled){background:rgba(2,32,71,.08)}
 .app .primary{font-size:14px!important;min-height:36px;border-radius:10px;border:0}
 /* 비활성: 흐린 초록이 아니라 회색 */
-.app button:disabled{opacity:1!important;background:rgba(118,118,128,.08)!important;color:rgba(60,60,67,.45)!important}
+.app button:disabled{opacity:1!important;background:rgba(2,32,71,.03)!important;color:#8b95a1!important}
 /* 카드 이동 줄: 13/500, 높이 32, '카드 삭제'는 오른쪽 끝 빨간 글자 */
 .app .moveBar{gap:8px;margin-top:16px}
-.app .moveBar button{font-size:13px!important;font-weight:500;min-height:32px;padding:5px 12px!important;border:0!important;border-radius:8px!important;background:rgba(118,118,128,.12)!important;color:#1d1d1f!important}
+.app .moveBar button{font-size:13px!important;font-weight:500;min-height:32px;padding:5px 12px!important;border:0!important;border-radius:8px!important;background:rgba(2,32,71,.05)!important;color:#191f28!important}
 .app .moveBar button:last-child{margin-left:auto;background:transparent!important;color:#c4342d!important}
 /* 작은 글자 최소 12~13px */
-.app .filmstrip>.navLabel{font-size:12px!important;font-weight:600;letter-spacing:0;color:rgba(60,60,67,.78)}
-.app .thumb>span,.app .thumbActive>span{font-size:12px!important;color:rgba(60,60,67,.78)}
-.app .addCard{font-size:13px!important;font-weight:600;border:0;background:rgba(118,118,128,.12);border-radius:8px;color:#1d1d1f}
-.app .canvasBar{font-size:12px!important;color:rgba(60,60,67,.78)}
+.app .filmstrip>.navLabel{font-size:12px!important;font-weight:600;letter-spacing:0;color:#4e5968}
+.app .thumb>span,.app .thumbActive>span{font-size:12px!important;color:#4e5968}
+.app .addCard{font-size:13px!important;font-weight:600;border:0;background:rgba(2,32,71,.05);border-radius:8px;color:#191f28}
+.app .canvasBar{font-size:12px!important;color:#4e5968}
 .app .inspector label{font-size:13px!important;font-weight:600}
 .app .inspectorNote,.app .hint,.app .info,.app .count,.app .colorRow>span,.app .upload,.app .upload small,.app .upload input{font-size:13px!important}
 .app .projectRow small,.app .draftBadge,.app .smallBadge,.app .pill,.app .stepTag{font-size:12px!important}
@@ -132,7 +132,7 @@
 .app label small{font-size:12px}
 .app .draftBadge,.app .smallBadge{padding:3px 8px;border-radius:6px;background:rgba(32,91,74,.1);color:#205b4a;font-weight:600}
 /* 캔버스 아래 안내문: 카드에 붙지 않게 */
-.app .canvas>p,.app .canvas>small{margin-top:12px;background:none;font-size:13px;color:rgba(60,60,67,.78);text-align:center}
+.app .canvas>p,.app .canvas>small{margin-top:12px;background:none;font-size:13px;color:#4e5968;text-align:center}
 /* 터치 기기: 누를 것 44px */
 @media (pointer:coarse){.app button,.app .moveBar button,.app .addCard{min-height:44px}}
 /* 그림자는 카드에만(안내문까지 감싸던 회색 띠 제거) */
@@ -147,11 +147,11 @@
 .subnav button[aria-current=page]{color:#205b4a;font-weight:700;box-shadow:inset 0 -2px #205b4a;border-radius:0}
 .app .inspector .panelTitle h3,.app .inspector h3,.app .panel>h3{font-size:17px!important;font-weight:600}
 .app .editorTop h1{font-size:34px;font-weight:700;letter-spacing:-.035em}
-.app .hint,.app .pageHeading p,.app .editorTop p,.app .inspectorNote,.app .canvasBar,.app .projectRow small,.app .thumb>span,.app .thumbActive>span{color:rgba(60,60,67,.8)!important}
+.app .hint,.app .pageHeading p,.app .editorTop p,.app .inspectorNote,.app .canvasBar,.app .projectRow small,.app .thumb>span,.app .thumbActive>span{color:#4e5968!important}
 .app .pageHeading p{font-size:17px}
 @media(max-width:600px){
  .app .editor{grid-template-columns:1fr!important}
- .app .filmstrip{flex-direction:row!important;overflow-x:auto;max-height:none!important;border-right:0!important;border-top:.5px solid rgba(60,60,67,.14);order:2;padding:10px 12px!important}
+ .app .filmstrip{flex-direction:row!important;overflow-x:auto;max-height:none!important;border-right:0!important;border-top:.5px solid #e5e8eb;order:2;padding:10px 12px!important}
  .app .filmstrip>.navLabel{display:none}
  .app .thumb,.app .thumbActive{flex:0 0 72px}
  .app .addCard{flex:0 0 auto;white-space:nowrap;padding:8px 12px!important}
@@ -159,12 +159,12 @@
  .app .inspector{order:3}
 }
 /* 3차 검토: 작업실 제목·글자색·복구함 버튼·편집기 대비·아이콘 */
-.app h1,.focused .pageHeading h1{font-size:34px!important;font-weight:700!important;letter-spacing:-.035em;color:#1d1d1f}
-.app,.app h2,.app h3,.app b{color:#1d1d1f}
-.studioAccount{color:rgba(60,60,67,.8)}
+.app h1,.focused .pageHeading h1{font-size:34px!important;font-weight:700!important;letter-spacing:-.035em;color:#191f28}
+.app,.app h2,.app h3,.app b{color:#191f28}
+.studioAccount{color:#4e5968}
 .app .secondary,.app .textButton{font-size:14px!important;font-weight:600}
 .app .textButton{color:#205b4a}
-.app .upload,.app .upload small,.app .upload span{color:rgba(60,60,67,.8)!important}
+.app .upload,.app .upload small,.app .upload span{color:#4e5968!important}
 .app .panelTitle>span{width:28px;height:28px;font-size:16px!important}
 .app .inspector .panelTitle h3,.app .inspector h3,.app .panel>h3{font-weight:600!important}
 .app .fileIcon{width:40px;height:48px;border:0;border-radius:8px;background:rgba(32,91,74,.1);color:#205b4a;font-size:20px}
@@ -178,4 +178,12 @@
 .app .editor{padding:0}
 @media(max-width:600px){.app .panel{padding:16px}}
 /* ✎ 아이콘: 채운 원 */
-.app .panelTitle>span{border:0!important;background:rgba(118,118,128,.12);color:rgba(60,60,67,.8)!important;border-radius:50%}
+.app .panelTitle>span{border:0!important;background:rgba(2,32,71,.05);color:#4e5968!important;border-radius:50%}
+
+/* 토스 관행: 컨트롤 모서리 12, 주 버튼 48·700, 카드 24 */
+.app .primary{min-height:48px!important;font-size:16px!important;font-weight:700!important;border-radius:12px!important;padding:12px 20px!important}
+.app .secondary,.app .actions button{border-radius:12px!important;color:#333d4b}
+.app .panel{border-radius:24px!important;padding:28px}
+.app .editor{border-radius:24px!important}
+.app input:not([type=color]),.app textarea,.app select{border:1px solid #e5e8eb!important;border-radius:12px!important}
+.app{letter-spacing:-.02em}
