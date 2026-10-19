@@ -62,7 +62,7 @@ export function SceneEditor({open,audio,onChanged,onError}:{open:OpenDoc;audio:A
    </div>
    <div className={s.row}>
     <button className={s.btn} disabled={!!renderReason} onClick={()=>act('preview',async()=>{await post({action:'render',version:open.meta.version,kind:'preview',confirm:true});await onChanged();})}>{busy==='preview'?'미리 렌더 중…':'미리 보기 렌더(540px)'}</button>
-    <button className={`${s.btn} ${s.primary}`} disabled={!!renderReason} onClick={()=>act('final',async()=>{await post({action:'render',version:open.meta.version,kind:'final',confirm:true,export:exp});await onChanged();})}>{busy==='final'?'MP4 만드는 중…':`MP4 만들기 (저장본 v${open.meta.version} 기준, 약 ${total(doc)}초)`}</button>
+    <button className={`${s.btn} ${s.primary}`} disabled={!!renderReason} onClick={()=>act('final',async()=>{await post({action:'render',version:open.meta.version,kind:'final',confirm:true,export:exp});await onChanged();})}>{busy==='final'?'MP4 만드는 중…':'MP4 만들기'}</button><span className={s.muted}>저장본 v{open.meta.version} 기준 · 약 {total(doc)}초</span>
     {renderReason&&<span className={s.reason}>{renderReason}</span>}
    </div>
    <ExportControl value={exp} seconds={total(doc)} onChange={setExp}/>

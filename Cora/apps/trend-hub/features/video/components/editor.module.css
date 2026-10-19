@@ -75,3 +75,17 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .btn.primary{background:#205b4a;color:#fff}
 .btn.primary:hover:not(:disabled){background:#174536}
 .btn.danger{background:rgba(255,59,48,.1);color:#c4342d}
+/* 디자이너 검토 ⑨⑭: 펼침 화살표 통일, 버튼 크기 통일, 표 줄바꿈 방지, 파일 입력 */
+.page summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px}
+.page summary::-webkit-details-marker{display:none}
+.page summary::after{content:'';width:7px;height:7px;margin-left:auto;border-right:2px solid rgba(60,60,67,.45);border-bottom:2px solid rgba(60,60,67,.45);transform:rotate(-45deg);transition:transform .2s}
+.page details[open]>summary::after{transform:rotate(45deg)}
+.btn{font-size:14px;font-weight:600;min-height:36px;border-radius:10px}
+.btn:disabled{opacity:1;background:rgba(118,118,128,.08);color:rgba(60,60,67,.45)}
+.danger{background:transparent!important}
+.list th,.list td{white-space:nowrap;font-size:13px;padding:10px 8px}
+.tableWrap{overflow-x:auto}
+.muted{color:rgba(60,60,67,.8)}
+.page input[type=file]{font-size:13px}
+.page input[type=file]::file-selector-button{border:0;border-radius:8px;background:rgba(118,118,128,.12);padding:7px 12px;font-weight:600;margin-right:10px;cursor:pointer}
+@media (pointer:coarse){.btn{min-height:44px}}

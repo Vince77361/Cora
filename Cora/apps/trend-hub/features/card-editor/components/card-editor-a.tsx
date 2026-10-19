@@ -18,8 +18,9 @@ export function CharCount({value,max}:{value:string;max:number}){
 export function CardFontPicker({draft,selected,disabled,onChange}:{draft:Draft;selected:number;disabled:boolean;onChange:(d:Draft)=>void}){
  const [scope,setScope]=useState<'card'|'all'>('all');
  const current=scope==='card'?draft.slides[selected]?.style?.font??draft.design?.font??'sans':draft.design?.font??'sans';
- return <fieldset style={{border:0,padding:0,margin:0,display:'grid',gap:6}} disabled={disabled}><legend style={{fontSize:13}}>글꼴</legend>
-  <div style={{display:'flex',gap:12,fontSize:13}}>{(['card','all'] as const).map(v=><label key={v} style={{display:'flex',gap:4,alignItems:'center'}}><input type="radio" name="card-font-scope" checked={scope===v} onChange={()=>setScope(v)}/>{v==='card'?`이 카드만 (${selected+1}번)`:'전체 카드'}</label>)}</div>
+ // 적용 범위는 라디오를 그대로 두되 세그먼트 모양으로(줄바꿈 없이 한 줄).
+ return <fieldset style={{border:0,padding:0,margin:0,display:'grid',gap:6,gridColumn:'span 2'}} disabled={disabled}><legend style={{fontSize:13,fontWeight:600,marginBottom:6}}>글꼴</legend>
+  <div style={{display:'inline-flex',gap:2,padding:3,borderRadius:10,background:'rgba(118,118,128,.12)',justifySelf:'start'}}>{(['card','all'] as const).map(v=><label key={v} style={{position:'relative',display:'flex',alignItems:'center',whiteSpace:'nowrap',padding:'5px 12px',borderRadius:8,fontSize:13,fontWeight:scope===v?600:500,cursor:'pointer',background:scope===v?'#fff':'transparent',color:scope===v?'#205b4a':'rgba(60,60,67,.8)',boxShadow:scope===v?'0 1px 3px rgba(0,0,0,.08)':'none',margin:0}}><input type="radio" name="card-font-scope" checked={scope===v} onChange={()=>setScope(v)} style={{position:'absolute',opacity:0,width:1,height:1}}/>{v==='card'?`이 카드만 (${selected+1}번)`:'전체 카드'}</label>)}</div>
   <select aria-label="서체" value={current} onChange={e=>onChange(applyCardFont(draft,e.target.value as CardFont,scope==='card'?{card:selected}:{all:true}))}>
    {CARD_FONTS.map(f=><option key={f.id} value={f.id} style={{fontFamily:f.family}}>{f.label} · 점심시간, 오늘도 짧죠</option>)}
   </select></fieldset>;
@@ -59,7 +60,7 @@ export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;sl
      {!l.locked&&<span aria-label="크기 조절" role="button" onPointerDown={e=>start(e,l,'size')} style={{position:'absolute',right:-6,bottom:-6,width:12,height:12,background:'#205b4a',borderRadius:2,cursor:'nwse-resize',touchAction:'none'}}/>}
     </div>;})}
   </div>
-  <small style={{color:'#5d6f66'}}>카드 위 제목·본문을 누르면 그 입력칸으로 갑니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
+  <small style={{display:'block',marginTop:12,color:'rgba(60,60,67,.78)',fontSize:13,lineHeight:1.5,textAlign:'center'}}>카드 위 제목·본문을 누르면 그 입력칸으로 갑니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
   {error&&<p role="alert" style={{color:'#a33',margin:0}}>{error}</p>}
  </div>;
 }

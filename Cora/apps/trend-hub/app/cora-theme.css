@@ -1382,6 +1382,111 @@
   font-weight: 800;
 }
 
+
+/* ════ 디자이너 검토(2026-10-19) 반영 ════ */
+/* ⑥ 대비: 보조 글을 조금 진하게(바탕 위 4.5:1 이상), 흐린 색은 글자에 쓰지 않는다 */
+.cora-app { --label-2: rgba(60, 60, 67, .8); }
+.cora-app .prep .result-sub { color: var(--label-2); }
+/* ⑤ 비활성: 흐린 초록 대신 회색(다른 색 버튼처럼 읽히지 않게) */
+.cora-app .prep button:disabled,
+.cora-app .cora-ws button:disabled,
+.cora-app .prep button.primary:disabled,
+.cora-app .cora-ws .primary:disabled {
+  opacity: 1;
+  background: var(--fill-2);
+  color: var(--label-3);
+}
+/* ⑤ 홈 타일의 동작은 텍스트 링크(›) */
+.cora-app .cora-ws .tile .cta {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cora-app .cora-ws .tile .cta::after {
+  content: ' ›';
+}
+/* ⑧ 링크는 눌러지는 것처럼: 옅은 밑줄, 굵게 */
+.cora-app .prep a,
+.cora-app .cora-ws a {
+  text-decoration: underline;
+  text-decoration-color: rgba(32, 91, 74, .35);
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.cora-app .prep a:hover,
+.cora-app .cora-ws a:hover {
+  text-decoration-color: currentColor;
+}
+.cora-app .prep a.cta,
+.cora-app .cora-ws a.cta.primary,
+.cora-app .ui-link,
+.cora-app .gallery a,
+.cora-app .cora-menu-list > a {
+  text-decoration: none;
+}
+.cora-app .cora-menu-list > a,
+.cora-app .cora-menu-list > button {
+  color: var(--label);
+  min-height: 44px;
+  align-content: center;
+}
+/* ④ 페이지 머리: 제목→설명 8px·17px, 설명→단계 20px */
+.cora-app .cora-ws article > h1,
+.cora-app .cora-ws h1 {
+  margin-bottom: 0;
+}
+.cora-app .cora-ws h1 + p {
+  margin-top: 8px !important;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--label-2);
+}
+.cora-app .cora-ws h1 ~ nav[aria-label="콘텐츠 작업 순서"],
+.cora-app .cora-ws h1 + p + nav[aria-label="콘텐츠 작업 순서"] {
+  margin-top: 20px;
+}
+.cora-app .prep > header {
+  margin-bottom: 0;
+}
+.cora-app .prep > header + p:empty,
+.cora-app .prep > p[role=status]:empty {
+  display: none;
+}
+/* ⑨ 펼침: 페이지 바탕 위에 뜬 행도 흰 묶음 44px */
+.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) {
+  margin: 16px 0;
+  padding: 0 16px;
+  background: var(--surface);
+  border-radius: var(--r-group);
+}
+.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) > summary {
+  min-height: 48px;
+}
+.cora-app .cora-ws article > details[open]:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) {
+  padding-bottom: 16px;
+}
+/* ⑪ 홈 갤러리: 타일이 늘어나지 않게 180~220px */
+.cora-app .cora-ws .gallery {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
+  justify-content: start;
+}
+/* ⑥ 모바일: 만들기에서 '만든 초안'(결과 열)을 먼저 */
+@media (max-width: 1023px) {
+  .cora-app .prep .lg\:order-1 {
+    order: -1;
+  }
+}
+/* 터치 기기: 누를 것 44px */
+@media (pointer: coarse) {
+  .cora-app .prep button,
+  .cora-app .cora-ws button,
+  .cora-app .cora-menu > summary {
+    min-height: 44px;
+  }
+}
+
 /* ── 링크 ── */
 .cora-app .prep a,
 .cora-app .cora-ws a {

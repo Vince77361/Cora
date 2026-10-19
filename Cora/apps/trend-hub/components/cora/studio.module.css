@@ -104,3 +104,37 @@
 .app h1,.app h2{font-weight:800}
 .app h3{font-weight:700}
 .app button{font-weight:600}
+
+/* ═══ 디자이너 검토(2026-10-19) ①⑦: 작업실도 Cora 토큰·최소 글자 크기·초록 포커스·회색 채움 버튼 ═══ */
+.app{--text:#1d1d1f;--muted:rgba(60,60,67,.78);--green:#205b4a;--border:rgba(60,60,67,.14)}
+.app button:focus-visible,.app a:focus-visible,.authPage button:focus-visible{outline:3px solid rgba(32,91,74,.35)!important;outline-offset:2px}
+.app button:not(:disabled):active{transform:scale(.97)}
+/* 툴바·보조 버튼: 14/600, 높이 36, 테두리 없음 회색 채움 */
+.app .actions button{font-size:14px!important;min-height:36px;padding:7px 14px;border-radius:10px;border:0}
+.app .secondary{border:0!important;background:rgba(118,118,128,.12);color:#1d1d1f;font-size:14px!important;min-height:36px;border-radius:10px;box-shadow:none}
+.app .secondary:hover:not(:disabled){background:rgba(118,118,128,.2)}
+.app .primary{font-size:14px!important;min-height:36px;border-radius:10px;border:0}
+/* 비활성: 흐린 초록이 아니라 회색 */
+.app button:disabled{opacity:1!important;background:rgba(118,118,128,.08)!important;color:rgba(60,60,67,.45)!important}
+/* 카드 이동 줄: 13/500, 높이 32, '카드 삭제'는 오른쪽 끝 빨간 글자 */
+.app .moveBar{gap:8px;margin-top:16px}
+.app .moveBar button{font-size:13px!important;font-weight:500;min-height:32px;padding:5px 12px!important;border:0!important;border-radius:8px!important;background:rgba(118,118,128,.12)!important;color:#1d1d1f!important}
+.app .moveBar button:last-child{margin-left:auto;background:transparent!important;color:#c4342d!important}
+/* 작은 글자 최소 12~13px */
+.app .filmstrip>.navLabel{font-size:12px!important;font-weight:600;letter-spacing:0;color:rgba(60,60,67,.78)}
+.app .thumb>span,.app .thumbActive>span{font-size:12px!important;color:rgba(60,60,67,.78)}
+.app .addCard{font-size:13px!important;font-weight:600;border:0;background:rgba(118,118,128,.12);border-radius:8px;color:#1d1d1f}
+.app .canvasBar{font-size:12px!important;color:rgba(60,60,67,.78)}
+.app .inspector label{font-size:13px!important;font-weight:600}
+.app .inspectorNote,.app .hint,.app .info,.app .count,.app .colorRow>span,.app .upload,.app .upload small,.app .upload input{font-size:13px!important}
+.app .projectRow small,.app .draftBadge,.app .smallBadge,.app .pill,.app .stepTag{font-size:12px!important}
+.app .editorTop p,.app .sectionTitle>span,.app .formFoot p,.app .ideaStructure,.app .sourceBox p,.app .sourceBox a,.app .idea button,.app .sampleButton{font-size:13px!important}
+.app label small{font-size:12px}
+.app .draftBadge,.app .smallBadge{padding:3px 8px;border-radius:6px;background:rgba(32,91,74,.1);color:#205b4a;font-weight:600}
+/* 캔버스 아래 안내문: 카드에 붙지 않게 */
+.app .canvas>p,.app .canvas>small{margin-top:12px;background:none;font-size:13px;color:rgba(60,60,67,.78);text-align:center}
+/* 터치 기기: 누를 것 44px */
+@media (pointer:coarse){.app button,.app .moveBar button,.app .addCard{min-height:44px}}
+/* 그림자는 카드에만(안내문까지 감싸던 회색 띠 제거) */
+.app .artwork{box-shadow:none!important;background:transparent}
+.app .artwork img,.app .artwork svg{border-radius:6px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)}
