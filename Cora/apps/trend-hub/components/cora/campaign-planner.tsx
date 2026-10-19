@@ -93,7 +93,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
   return <>
     <section><h2>어떤 콘텐츠를 만들지 먼저 고르세요</h2><p>확정한 시리즈에서 후보를 만들고 독자 질문·메시지·구성·출처를 다듬습니다. 선택한 버전만 제작기에 전달하며 기존 반복 제작 설정은 바뀌지 않습니다.</p>
       {blocked&&<p className="notice">운영 입력의 미저장 변경을 먼저 저장·확정하세요. 현재 기획은 기존 확정 브리프를 사용합니다.</p>}
-      {!brief?<p>먼저 브랜드 지식과 운영 방향을 저장하고 브리프를 확정하세요.</p>:<><p className="muted">확정 브리프 v{brief.version} · {brief.createdAt}</p><div className="row">
+      {!brief?null:<><p className="muted">확정 브리프 v{brief.version} · {brief.createdAt}</p><div className="row">
         <button disabled={!owner||busy||blocked} onClick={()=>newPlan()}>직접 콘텐츠 후보 작성</button>
         {brief.proposal?.series.map((s,i)=><button key={i} disabled={!owner||busy||blocked} onClick={()=>newPlan(i)}>{s.title}에서 후보 작성</button>)}
       </div></>}

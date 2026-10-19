@@ -1886,3 +1886,27 @@
 .cora-app .cora-ws .notice[role=status] {
   background: var(--tint-fill);
 }
+/* 4차 검토: 터치 44px 나머지(입력칸·펼침 행·메뉴 항목·체크박스 줄) */
+@media (pointer: coarse) {
+  .cora-app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]),
+  .cora-app select,
+  .cora-app .cora-ws summary,
+  .cora-app .prep summary,
+  .cora-app .cora-navigation .support a,
+  .cora-app .cora-menu-list > a,
+  .cora-app .cora-menu-list > button {
+    min-height: 44px;
+  }
+  .cora-app .cora-ws summary,
+  .cora-app .prep summary {
+    display: flex;
+    align-items: center;
+  }
+  .cora-app label:has(> input[type=checkbox]),
+  .cora-app label:has(> input[type=radio]) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

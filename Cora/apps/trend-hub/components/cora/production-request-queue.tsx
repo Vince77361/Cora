@@ -39,7 +39,7 @@ export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}
       <p>{confirmation.action==='enqueue'?'저장한 기획·브리프·브랜드 규칙과 선택 출처만 보관합니다. 현재 고객사의 편집 권한이 있는 제작자도 이 자료를 볼 수 있습니다. 비용이 드는 생성이나 게시 권한을 부여하지 않습니다.':'제작자에게 전달할 요청만 취소합니다. 기존 기획과 결과는 유지하며 공급사 호출 취소나 환불을 뜻하지 않습니다.'}</p>
       <button disabled={busy} onClick={submit}>{confirmation.action==='enqueue'?'확인 후 인계 저장':'확인 후 인계 취소'}</button><button disabled={busy} onClick={()=>setConfirmation(null)}>돌아가기</button>
     </div>}
-    {!requests.length&&<p>저장한 제작 인계가 없습니다. 기획을 검토·선택한 뒤 인계할 수 있습니다.</p>}
+    {!requests.length&&<div className="ui-empty"><p className="ui-empty-title">아직 넘긴 기획이 없어요</p><p>기획을 검토·선택한 뒤 제작으로 넘길 수 있어요.</p></div>}
     <p className="muted">최근 인계 최대 100개 · 현재 조건은 새로고침 시 확인합니다.</p>
     {requests.map(r=><article className="bubble" key={r.id}><h3>{r.packet.campaign.plan.title}</h3>
       <p>{r.packet.campaign.plan.format==='carousel'?'카드뉴스':'숏폼 영상'} · 기획 v{r.packet.campaign.version} · 인계 v{r.version} · {r.result?'콘텐츠 초안 저장됨':r.status==='cancelled'?'취소':r.current?'제작 연결 대기':'조건 변경 · 재검토 필요'}</p>

@@ -169,3 +169,13 @@
 .app .inspector .panelTitle h3,.app .inspector h3,.app .panel>h3{font-weight:600!important}
 .app .fileIcon{width:40px;height:48px;border:0;border-radius:8px;background:rgba(32,91,74,.1);color:#205b4a;font-size:20px}
 @media(max-width:600px){.app .addCard{white-space:nowrap!important}}
+/* 4차 검토: 편집기가 열리면 단계 표시는 숨기고 작업 고객사 선택은 편집기 아래로(캔버스가 위로) */
+.content[data-view=edit]>nav[aria-label="콘텐츠 작업 순서"]{display:none}
+.content[data-view=edit]>.clientBar{order:40;margin-top:20px}
+.content[data-view=edit]>.studioBar{margin-bottom:8px}
+/* 카드 규격 공통(모서리 20·테두리 없음·여백 24, 모바일 16) */
+.app .panel,.app .editor{border-radius:20px!important;border:0!important;padding:24px}
+.app .editor{padding:0}
+@media(max-width:600px){.app .panel{padding:16px}}
+/* ✎ 아이콘: 채운 원 */
+.app .panelTitle>span{border:0!important;background:rgba(118,118,128,.12);color:rgba(60,60,67,.8)!important;border-radius:50%}
