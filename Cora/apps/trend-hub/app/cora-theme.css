@@ -2325,3 +2325,27 @@
 .cora-app .prep small,
 .cora-app .cora-ws small,
 .cora-app .ui-caption { font-size: 13px; }
+
+/* ════ D26·D27 질문 카드 ════ */
+.cora-app .question-card { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: #f9fafb; border: 1px solid #e5e8eb; }
+.cora-app .question-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; color: #191f28; }
+.cora-app .question-card-page { font-size: 13px; font-weight: 700; color: #6b7684; background: #fff; border-radius: 10px; padding: 2px 10px; }
+.cora-app .question-card-options { display: grid; gap: 8px; }
+.cora-app .question-card-options > button { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 48px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #e5e8eb; background: #fff; color: #191f28; font-weight: 600; }
+.cora-app .question-card-options > button[aria-checked=true] { border-color: #205b4a; background: #f1f7f4; }
+.cora-app .question-card-options small { font-size: 13px; font-weight: 500; color: #6b7684; }
+.cora-app .question-card-options .question-card-unverified { color: #b35c00; }
+.cora-app .question-card-rec { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 700; color: #205b4a; background: #e3f0ea; border-radius: 8px; padding: 1px 8px; }
+.cora-app .question-card-free { display: grid; gap: 6px; font-size: 14px; color: #4e5968; }
+
+/* ════ D57 판 이동·이전 판과 비교 ════ */
+.cora-app .version-nav { display: grid; gap: 8px; margin-top: 6px; }
+.cora-app .version-nav-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #4e5968; }
+.cora-app .version-nav-bar > button { min-height: 32px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(2,32,71,.05); font-weight: 700; font-size: 14px; color: #191f28; }
+.cora-app .version-nav-bar > button[aria-pressed=true] { background: #191f28; color: #fff; }
+.cora-app .version-compare { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: #f9fafb; max-height: 420px; overflow: auto; }
+.cora-app .version-compare-head, .cora-app .version-compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cora-app .version-compare-row > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 14px; }
+.cora-app .version-compare-row[data-changed] > div:last-child { outline: 2px solid #ffd84d; }
+.cora-app .version-compare-row small { color: #8b95a1; font-size: 12px; }
+.cora-app .version-compare-row p { margin: 0; color: #4e5968; white-space: pre-wrap; }

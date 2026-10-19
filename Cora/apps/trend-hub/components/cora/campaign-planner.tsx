@@ -1,5 +1,6 @@
 "use client";
 import {Note} from './note';
+import {QuestionCard} from './question-card';
 import {selectedCopyContract} from "@/lib/cora/selected-copy-contract";
 import {useEffect,useRef,useState} from 'react';
 import {CampaignContentFeedbackPicker} from './campaign-content-feedback';
@@ -22,7 +23,7 @@ async function api<T>(url:string,payload?:unknown):Promise<T>{
 export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:string;clientId:string;brief:StrategyBrief|undefined;owner:boolean;blocked:boolean}) {
   const [state,setState]=useState<State|null>(null),[form,setForm]=useState<LocalDraft|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState<LocalDraft|null>(null);
   type PendingChange={kind:'restore';draft:LocalDraft;source:string}|{kind:'clear';version:number}|{kind:'current';entry:CampaignEntry};
-  const [pendingChange,setPendingChange]=useState<PendingChange|null>(null);
+  const [pendingChange,setPendingChange]=useState<PendingChange|null>(null),[confirmDraft,setConfirmDraft]=useState(false);
   const [checkpoint,setCheckpoint]=useState<CampaignCheckpoint|null>(null);
   const [contentFeedback,setContentFeedback]=useState<ContentFeedbackRef[]>([]);
   const [requireSourceQuotes,setRequireSourceQuotes]=useState(true);
@@ -83,11 +84,18 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
     const v=change.entry;setForm({id:v.id,version:v.version,briefId:v.briefId,plan:v.plan,decision:v.decision});setViewVersion(null);setPendingChange(null);
     await refresh(v.id);setMessage('현재 저장본을 열었습니다. 기존 복구 사본은 유지합니다.');
   }
-  async function save(stage:PlanStage) {
+  /** 초안 생성 전 확인(질문 카드)을 통과한 뒤에만 AI를 부른다. */
+  async function makeDraft(current:CampaignEntry){
+    const v=await request<{run?:{id:string;state:string;error:string}}>({action:'generate',requestKey:`campaign:${current.id}:${current.version}`,campaign:{id:current.id,version:current.version}},'/api/cora/preparation');
+    if(v.run?.state!=='succeeded')throw new Error(`제작 상태: ${v.run?.state??'확인 필요'}. ${v.run?.error??''} 동일 버전은 자동 재호출하지 않습니다. 실행 이력을 확인하고 필요한 수정 후 새 버전으로 선택해 주세요.`);
+    if(mounted.current)setMessage(`선택한 기획 v${current.version} 제작 ${v.run?.state==='succeeded'?'완료':'상태 확인 필요'}. 아래 결과함에서 카드와 캡션을 검수하세요.`);
+  }
+  async function save(stage:PlanStage,decisionText?:string) {
     if(viewVersion!==null)throw new Error('이전 버전은 읽기 전용입니다. 현재 버전을 열어 수정해 주세요.');
     if(!form)throw new Error('후보를 먼저 작성해 주세요.');
     if(!form.id&&stage!=='candidate')throw new Error('먼저 후보를 저장해 주세요.');
-    const v=await request<{entry:CampaignEntry}>(form.id?{action:'update',id:form.id,version:form.version,plan:form.plan,stage,decision:form.decision}:{action:'create',briefId:form.briefId,requestKey:crypto.randomUUID(),plan:form.plan});
+    const decision=decisionText??form.decision;
+    const v=await request<{entry:CampaignEntry}>(form.id?{action:'update',id:form.id,version:form.version,plan:form.plan,stage,decision}:{action:'create',briefId:form.briefId,requestKey:crypto.randomUUID(),plan:form.plan});
     if(!mounted.current)return;clearCache();setForm({id:v.entry.id,version:v.entry.version,briefId:v.entry.briefId,plan:v.entry.plan,decision:v.entry.decision});await refresh(v.entry.id);setMessage(`기획 v${v.entry.version}을 ${labels[v.entry.stage]} 상태로 저장했습니다. 자동 실행·게시 승인이 아닙니다.`+(checkpoint?.payload?' 서버 복구 사본은 별도로 남아 있습니다. 필요 없으면 직접 삭제하세요.':''));
   }
   return <>
@@ -139,18 +147,22 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       {formBrief?.knowledge.filter(k=>form.plan.sourceIds.includes(k.id)).map(k=><label key={k.id}>{k.title} · 원문 인용<textarea aria-label={k.title+' 원문 인용'} maxLength={1000} value={form.plan.sourceQuotes?.find(q=>q.sourceId===k.id)?.quote??''} onChange={e=>update({sourceQuotes:[...(form.plan.sourceQuotes??[]).filter(q=>q.sourceId!==k.id),...(e.target.value.trim()?[{sourceId:k.id,quote:e.target.value}]:[])]})}/></label>)}
       {!form.plan.sourceQuotes?.length&&<p className="muted">원문 인용이 아직 없습니다. 기존 기획은 자동 채우지 않습니다.</p>}</details>
       <p className="muted">제목·메시지·구성은 편집 지시입니다. 사실로 사용할 수 있는 자료는 위에서 선택한 출처뿐입니다.</p>
-      <label>선택·보류·제외 이유<textarea aria-label="기획 판단 이유" maxLength={1000} value={form.decision} onChange={e=>edit({...form,decision:e.target.value})}/></label></fieldset>
+      </fieldset>
       {viewVersion===null&&<div className="row"><button disabled={!owner||busy||!checkpoint||!formBrief} onClick={()=>act(async()=>{
         const v=await request<CampaignCheckpoint>({action:'checkpoint',operation:'put',recoveryVersion:checkpoint!.version,recovery:form});
         if(mounted.current){setCheckpoint(v);setMessage('미저장 기획을 서버 사본으로 보관했습니다. 후보 저장·선택·제작은 실행하지 않았습니다.');}
       })}>미저장 기획 서버에 보관</button><span className="muted">제목·수량·출처 선택이 미완성이어도 입력 사본은 보관할 수 있습니다.</span></div>}
-      <div className="row"><button disabled={!owner||busy||viewVersion!==null||(!form.id&&blocked)} onClick={()=>act(()=>save('candidate'))}>후보로 저장</button>
-      {form.id&&<><button className="primary" disabled={!owner||busy||blocked||viewVersion!==null} onClick={()=>act(()=>save('selected'))}>이 기획 선택</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('held'))}>보류</button><button disabled={!owner||busy||viewVersion!==null} onClick={()=>act(()=>save('excluded'))}>제외</button></>}</div>
-      {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4">{current.plan.format==='carousel'&&<p className="muted" style={{width:'100%'}}>AI 카드 문안: 제목 {selectedCopyContract.headlineMax}자, 첫 장 본문 {selectedCopyContract.firstBodyMax}자, 이후 본문 {selectedCopyContract.bodyMax}자, 캡션 {selectedCopyContract.captionMax}자 이내. 같은 카드 반복이나 길이 초과가 있으면 전체 묶음을 저장하지 않습니다. 기존 결과를 고치거나 자동 재시도하지 않습니다. 사실·브랜드 적합성은 따로 검토하세요.</p>}<button className="primary" disabled={!owner||busy||dirty||blocked||current.plan.format!=='carousel'||current.briefId!==brief?.id} onClick={()=>act(async()=>{
-        const v=await request<{run?:{id:string;state:string;error:string}}>({action:'generate',requestKey:`campaign:${current.id}:${current.version}`,campaign:{id:current.id,version:current.version}},'/api/cora/preparation');
-        if(v.run?.state!=='succeeded')throw new Error(`제작 상태: ${v.run?.state??'확인 필요'}. ${v.run?.error??''} 동일 버전은 자동 재호출하지 않습니다. 실행 이력을 확인하고 필요한 수정 후 새 버전으로 선택해 주세요.`);
-        if(mounted.current)setMessage(`선택한 기획 v${current.version} 제작 ${v.run?.state==='succeeded'?'완료':'상태 확인 필요'}. 아래 결과함에서 카드와 캡션을 검수하세요.`);
-      })}>선택한 버전으로 카드·캡션 만들기</button>{!dirty&&!busy&&<a href={'/api/cora/campaign?'+new URLSearchParams({actorId,clientId,history:current.id,version:String(current.version),download:'1'})}>제작 요청 JSON 내보내기</a>}<a href={'/prepare?clientId='+encodeURIComponent(clientId)}>콘텐츠 결과함 열기 →</a><a href={'/workspace?tab=executions&clientId='+encodeURIComponent(clientId)}>실행 기록·실패 상태 확인 →</a></div>}
+      <div className="row"><button disabled={!owner||busy||viewVersion!==null||(!form.id&&blocked)} onClick={()=>act(()=>save('candidate'))}>후보로 저장</button></div>
+      {/* D26: 선택·보류·제외는 질문 카드로. 고르기 전에는 '정하기'가 꺼져 있고, 선택과 이유는 한 기록(판단 이유)으로 남는다. */}
+      {form.id&&viewVersion===null&&(()=>{const unverified=[...(!form.plan.sourceIds.length?['사실 자료 없음']:[]),...(!form.plan.sourceQuotes?.length?['원문 인용 없음']:[]),...(dirty?['저장 안 된 수정']:[])];
+       return <QuestionCard key={form.id+':'+form.version} disabled={!owner||busy} submitLabel="정하기" onSubmit={answers=>act(async()=>{const a=answers[0];if(a.value==='selected'&&blocked)throw new Error('운영 입력의 미저장 변경을 먼저 저장·확정한 뒤 선택해 주세요.');await save(a.value as PlanStage,a.text.trim()||form.decision);})}
+        pages={[{question:'이 후보를 어떻게 할까요?',options:[{value:'selected',label:'이 기획 선택',recommended:!unverified.length,unverified,hint:'선택한 버전만 제작에 넘어가요'},{value:'held',label:'보류',hint:'나중에 다시 볼게요'},{value:'excluded',label:'제외',hint:'이번 방향과 맞지 않아요'}],
+         freeText:{label:'이유 (선택) · 다음 기획 제안에 참고할 수 있어요',placeholder:form.decision||'예: 독자 질문이 구체적이라 선택',max:1000}}]}/>;})()}
+      {viewVersion===null&&current?.stage==='selected'&&confirmDraft&&current.plan.format==='carousel'&&<div className="mt-4"><QuestionCard key={'draft:'+current.id+':'+current.version} disabled={!owner||busy} submitLabel="카드·캡션 만들기 · AI 1회" onSkip={()=>setConfirmDraft(false)} skipLabel="취소"
+        pages={[{question:`카드 ${current.plan.slideCount}장 · ${current.plan.count}묶음으로 만들까요?`,options:[{value:'ok',label:'이대로 만들기',recommended:true},{value:'change',label:'장수·수량 먼저 바꾸기'}]},
+         {question:`사실 자료 ${current.plan.sourceIds.length}개만 근거로 씁니다. 맞나요?`,options:[{value:'ok',label:'맞아요',recommended:!!current.plan.sourceQuotes?.length,unverified:current.plan.sourceQuotes?.length?[]:['원문 인용 없음']},{value:'change',label:'자료 다시 고르기'}]}]}
+        onSubmit={answers=>{setConfirmDraft(false);if(answers.some(a=>a.value==='change')){setMessage('위 기획에서 장수·자료를 고친 뒤 후보로 저장하고 다시 선택해 주세요. AI는 부르지 않았습니다.');return;}void act(async()=>{await makeDraft(current);});}}/></div>}
+      {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4">{current.plan.format==='carousel'&&<p className="muted" style={{width:'100%'}}>AI 카드 문안: 제목 {selectedCopyContract.headlineMax}자, 첫 장 본문 {selectedCopyContract.firstBodyMax}자, 이후 본문 {selectedCopyContract.bodyMax}자, 캡션 {selectedCopyContract.captionMax}자 이내. 같은 카드 반복이나 길이 초과가 있으면 전체 묶음을 저장하지 않습니다. 기존 결과를 고치거나 자동 재시도하지 않습니다. 사실·브랜드 적합성은 따로 검토하세요.</p>}<button className="primary" disabled={!owner||busy||dirty||blocked||current.plan.format!=='carousel'||current.briefId!==brief?.id||confirmDraft} onClick={()=>setConfirmDraft(true)}>선택한 버전으로 카드·캡션 만들기</button>{!dirty&&!busy&&<a href={'/api/cora/campaign?'+new URLSearchParams({actorId,clientId,history:current.id,version:String(current.version),download:'1'})}>제작 요청 JSON 내보내기</a>}<a href={'/prepare?clientId='+encodeURIComponent(clientId)}>콘텐츠 결과함 열기 →</a><a href={'/workspace?tab=executions&clientId='+encodeURIComponent(clientId)}>실행 기록·실패 상태 확인 →</a></div>}
       {form.id&&<CampaignResultLinks key={actorId+':'+clientId+':'+form.id+':'+form.version} actorId={actorId} clientId={clientId} planId={form.id} version={form.version} blocked={busy||blocked||dirty}/> }
       {viewVersion!==null&&<div className="notice"><p>저장된 기획 버전의 원문입니다. 현재 수정본이나 현재 승인 상태와 구분해서 확인하세요.</p>{current&&<button disabled={busy} onClick={()=>open(current)}>현재 기획 버전 열기</button>}</div>}
       {state&&state.history.length>0&&<details className="mt-4"><summary>기획 수정·판단 이력 ({state.history.length})</summary>{state.history.filter(h=>h.id===form.id).map(h=><div className="bubble" key={h.version}><b>v{h.version} · {labels[h.stage]} · {h.plan.title}</b><p>{h.updatedAt} · {h.decision||'최초 후보'}</p><p className="whitespace-pre-wrap">{h.plan.outline}</p><button disabled={busy} onClick={()=>viewPast(h)}>v{h.version} 원문 열기</button></div>)}</details>}

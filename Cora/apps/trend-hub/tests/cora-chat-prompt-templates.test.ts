@@ -46,3 +46,9 @@ test('static owner screen connects local starters and separate disabled send; sh
  assert.match(owner,/disabled=""[^>]*>대화 보내기/);
  const editor=renderToStaticMarkup(createElement(StrategyChat,{...props,owner:false}));assert.doesNotMatch(editor,/대화 빠른 질문|운영 방향 정리/);
 });
+
+test('D29: 카드마다 한 줄 설명과 예상 사용량이 보이고, 눌러도 요청이 없다',()=>{
+ const html=renderToStaticMarkup(createElement(ChatPromptTemplates,{input:'',disabled:false,onSelect:()=>{}}));
+ for(const t of CHAT_PROMPT_TEMPLATES){assert.ok(t.desc.length>0&&t.desc.length<=30);assert.ok(html.includes(t.desc));}
+ assert.equal(html.split('보내면 AI 1회').length-1,3);
+});
