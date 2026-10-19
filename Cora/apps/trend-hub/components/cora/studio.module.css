@@ -158,3 +158,14 @@
  .app .canvas{order:1}
  .app .inspector{order:3}
 }
+/* 3차 검토: 작업실 제목·글자색·복구함 버튼·편집기 대비·아이콘 */
+.app h1,.focused .pageHeading h1{font-size:34px!important;font-weight:700!important;letter-spacing:-.035em;color:#1d1d1f}
+.app,.app h2,.app h3,.app b{color:#1d1d1f}
+.studioAccount{color:rgba(60,60,67,.8)}
+.app .secondary,.app .textButton{font-size:14px!important;font-weight:600}
+.app .textButton{color:#205b4a}
+.app .upload,.app .upload small,.app .upload span{color:rgba(60,60,67,.8)!important}
+.app .panelTitle>span{width:28px;height:28px;font-size:16px!important}
+.app .inspector .panelTitle h3,.app .inspector h3,.app .panel>h3{font-weight:600!important}
+.app .fileIcon{width:40px;height:48px;border:0;border-radius:8px;background:rgba(32,91,74,.1);color:#205b4a;font-size:20px}
+@media(max-width:600px){.app .addCard{white-space:nowrap!important}}

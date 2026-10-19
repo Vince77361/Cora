@@ -1833,3 +1833,56 @@
   .cora-app .prep section,
   .cora-app .cora-ws section { box-shadow: inset 0 0 0 1px var(--separator); }
 }
+
+/* ════ 디자이너 3차 검토(7.5점) 반영 — 파일 맨 끝에 두어 앞의 규칙보다 우선 ════ */
+/* 1. 터치 기기: 누를 수 있는 것은 모두 44px */
+@media (pointer: coarse) {
+  .cora-app .cora-navigation nav > a,
+  .cora-app .cora-navigation summary,
+  .cora-app .prep button,
+  .cora-app .cora-ws button,
+  .cora-app .cora-ws aside button,
+  .cora-app .cora-ws aside > button,
+  .cora-app .prep select,
+  .cora-app .cora-ws select,
+  .cora-app .ui-disclosure > summary,
+  .cora-app .cora-note > summary,
+  .cora-app .results-help > summary,
+  .cora-app .cora-menu > summary,
+  .cora-app .cora-ws .home-gallery .cta {
+    min-height: 44px;
+  }
+  .cora-app .cora-navigation nav > a,
+  .cora-app .cora-navigation summary {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+/* 6. 모바일 결과 카드: 제목 → 설명 → 미리보기 → 동작 */
+@media (max-width: 700px) {
+  .cora-app .prep .results-grid > article,
+  .cora-app .prep .results-grid > article:only-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .cora-app .prep .results-grid > article > .result-meta { order: 0; }
+  .cora-app .prep .results-grid > article > .result-title { order: 1; }
+  .cora-app .prep .results-grid > article > .result-reason { order: 2; }
+  .cora-app .prep .results-grid > article > .result-sub { order: 3; }
+  .cora-app .prep .results-grid > article > [role=group] { order: 4; }
+  .cora-app .prep .results-grid > article > .result-actions { order: 5; }
+  /* 모바일 사이드바의 로그아웃은 칩 줄 오른쪽 작은 글자 버튼(전체 줄을 차지하지 않게) */
+  .cora-app .cora-ws aside > button {
+    margin: 0;
+    width: auto;
+    font-size: 13px;
+  }
+}
+/* 3. 주황 안내 상자는 실제 경고에만: 일반 안내(.notice)는 회색 묶음 */
+.cora-app .cora-ws .notice:not([role=alert]):not([role=status]) {
+  background: var(--grouped);
+  color: var(--label);
+}
+.cora-app .cora-ws .notice[role=status] {
+  background: var(--tint-fill);
+}
