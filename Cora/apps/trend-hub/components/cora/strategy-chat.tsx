@@ -7,7 +7,7 @@ import {validateChatLocal,type ChatChoice,type ChatState,type ChatTurn} from '@/
 type Props={actorId:string;clientId:string;brandVersion:number;profile:StrategyProfile;owner:boolean;blocked:boolean;onApplied:()=>Promise<unknown>};
 const title=(key:string)=>questions.find(q=>q.key===key)?.title??key;
 export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocked,onApplied}:Props){
- const [chat,setChat]=useState<ChatState|null>(null),[input,setInput]=useState(''),[choices,setChoices]=useState<Record<string,ChatChoice[]>>({}),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[ready,setReady]=useState(false),[cacheError,setCacheError]=useState(false);
+ const [chat,setChat]=useState<ChatState|null>(null),[input,setInput]=useState(''),[choices,setChoices]=useState<Record<string,ChatChoice[]>>({}),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[ready,setReady]=useState(false),[cacheError,setCacheError]=useState(false),[failed,setFailed]=useState<{message:string;error:string}|null>(null);
  const mounted=useRef(true),sequence=useRef(0),saved=useRef('');const key=`cora-concept-chat:${actorId}:${clientId}`;
  const local=JSON.stringify({input,choices});
  useEffect(()=>{mounted.current=true;try{const raw=sessionStorage.getItem(key);if(raw){const v=validateChatLocal(JSON.parse(raw));setInput(v.input);setChoices(v.choices);saved.current=JSON.stringify(v);}}catch{setCacheError(true);}setReady(true);return()=>{mounted.current=false;++sequence.current;};},[key]);
@@ -17,6 +17,7 @@ export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocke
  async function reload(){const n=++sequence.current,v=await request<ChatState>();if(!mounted.current||n!==sequence.current)return;setChat(v);return v;}
  useEffect(()=>{if(!owner)return;void reload().catch(e=>{if(mounted.current)setNote(e.message);});},[actorId,clientId,profile.version,brandVersion,owner]);
  async function run(fn:()=>Promise<void>){if(busy||!mounted.current)return;setBusy(true);setNote('');try{await fn();}catch(e){if(mounted.current)setNote(e instanceof Error?e.message:'대화 작업에 실패했습니다.');}finally{if(mounted.current)setBusy(false);}}
+ function send(message:string){return run(async()=>{const key=crypto.randomUUID();let failure:unknown;try{await request({action:'chat',message,requestKey:key,version:profile.version,conversationVersion:chat!.version});}catch(e){failure=e;}if(!mounted.current)return;let sent=false;try{const saved=await reload();sent=!!saved?.turns.some(t=>t.requestKey===key);if(sent){setInput('');setFailed(null);}}catch(e){if(!failure)failure=e;}if(failure&&!sent){setFailed({message,error:failure instanceof Error?failure.message:'대화 요청에 실패했습니다.'});throw failure;}setNote('대화를 저장했습니다. 변경안의 이유를 확인하고 반영할 항목을 선택하세요.');});}
  function rows(t:ChatTurn){const offered=t.reply?.changes??[];return offered.map(c=>{const applied=t.appliedChanges.find(x=>x.key===c.key),cached=choices[t.id]?.find(x=>x.key===c.key);return {key:c.key,value:applied?.after??cached?.value??c.value,selected:!!applied||(cached?.selected??false)};});}
  function change(t:ChatTurn,i:number,value:Partial<ChatChoice>){const values=rows(t).map((v,n)=>n===i?{...v,...value}:v);setChoices(current=>Object.fromEntries(Object.entries({...current,[t.id]:values}).filter(([id])=>chat?.turns.some(turn=>turn.id===id))));}
  function discardChoices(id:string){setChoices(current=>Object.fromEntries(Object.entries(current).filter(([k])=>k!==id)));}
@@ -35,7 +36,9 @@ export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocke
  </>}</div>)}
  <ChatPromptTemplates input={input} disabled={!ready||!chat||busy||blocked||!!pending} onSelect={setInput}/>
  <label>AI에게 이야기하기<textarea aria-label="컨셉 자유 대화 입력" maxLength={3000} value={input} disabled={busy} onChange={e=>setInput(e.target.value)} placeholder="예: Cora를 알리고 싶지만 도구 광고만 하는 계정은 싫어요. 다음 소재를 고르는 방법을 알려주는 계정으로 만들고 싶어요."/></label>
- <button className="primary" disabled={!ready||!chat||busy||blocked||pending||!input.trim()} onClick={()=>run(async()=>{const message=input,key=crypto.randomUUID();let failure:unknown;try{await request({action:'chat',message,requestKey:key,version:profile.version,conversationVersion:chat!.version});}catch(e){failure=e;}if(!mounted.current)return;try{const saved=await reload();if(saved?.turns.some(t=>t.requestKey===key))setInput('');}catch(e){if(!failure)failure=e;}if(failure)throw failure;setNote('대화를 저장했습니다. 변경안의 이유를 확인하고 반영할 항목을 선택하세요.');})}>{busy?'대화 처리 중…':'대화 보내기'}</button>
+ <button className="primary" disabled={!ready||!chat||busy||blocked||pending||!input.trim()} onClick={()=>send(input)}>{busy?'대화 처리 중…':'대화 보내기'}</button>
+ {/* D42: 전송이 실패하면 입력을 남기고, 오류 카드 안에서 같은 글을 다시 보낸다. 성공하면 카드를 바로 지운다. */}
+ {failed&&<div className="send-failed" role="alert"><b>보내지 못했어요</b><p>{failed.error}</p><p className="muted">보낼 글(입력칸에 그대로 남아 있어요): {failed.message.length>80?failed.message.slice(0,80)+'…':failed.message}</p><button type="button" disabled={busy||blocked||!!pending} onClick={()=>send(failed.message)}>다시 보내기</button></div>}
  <p className="muted mt-3">저렴한 테스트 모델 · 캐시 유지 · 자동 재시도/고급 모델 전환 없음 · 시리즈/제작과 하루 호출 한도 공유. 최신50개 대화를 표시하며 고객사당200개 기록을 보관합니다.</p>
  </>}</section>;
 }

@@ -2405,3 +2405,19 @@
 .cora-app .rp-def > summary::after, .cora-app .rp-def > summary::before { display: none !important; content: none !important; }
 .cora-app .rp-check { display: inline-flex !important; flex-direction: row !important; white-space: nowrap; gap: 6px; }
 .cora-app .rp-check input { width: auto; }
+.cora-app .feedback-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.cora-app .feedback-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 16px; background: #e8f3ef; color: #205b4a; font-size: 13px; font-weight: 600; }
+.cora-app .feedback-chip button { min-height: 24px; width: 24px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #205b4a; }
+.cora-app .plan-angle { margin: 10px 0 0; font-size: 16px; font-weight: 800; color: #191f28; line-height: 1.45; }
+.cora-app .send-failed { display: grid; gap: 6px; margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: #fff1f0; color: #b3261e; }
+.cora-app .send-failed p { margin: 0; }
+.cora-app .send-failed button { justify-self: start; }
+.cora-app .caption-count { font-size: 13px; color: #6b7684; }
+.cora-app .caption-count[data-over] { color: #d22030; font-weight: 700; }
+.cora-app .post-mockup { width: 320px; max-width: 100%; margin-top: 12px; border: 1px solid #e5e8eb; border-radius: 12px; background: #fff; overflow: hidden; font-size: 13px; color: #191f28; }
+.cora-app .post-mockup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.cora-app .post-mockup-head i { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7); }
+.cora-app .post-mockup-media { aspect-ratio: 1 / 1; background: #f2f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.cora-app .post-mockup-media img { width: 100%; height: 100%; object-fit: cover; }
+.cora-app .post-mockup-caption { margin: 0; padding: 10px 12px 14px; white-space: pre-wrap; line-height: 1.5; }
+.cora-app .post-mockup-caption button { border: 0; background: none; padding: 0; min-height: 0; color: #8b95a1; font: inherit; }
