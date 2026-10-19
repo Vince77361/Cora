@@ -2242,3 +2242,54 @@
     align-items: center;
   }
 }
+
+/* ════ 6차 검토 반영 ════ */
+/* 1. 회색 바탕 위 보조 글자는 #4e5968(#6b7684 는 흰 카드 위에서만) */
+.cora-app .cora-ws aside p.muted,
+.cora-app .cora-ws aside label,
+.cora-app .cora-note p,
+.cora-app .ui-disclosure p,
+.cora-app .ui-disclosure .ui-caption,
+.cora-app .prep .text-xs,
+.cora-app .prep [aria-label="다음 묶음 준비 상태"] p,
+.cora-app .results-help p,
+.cora-app .tile-sub {
+  color: var(--label-2);
+}
+/* 6. 넓은 면 초록 금지: 안내 상자는 회색 묶음, 중립 배지는 회색 */
+.cora-app .bg-emerald-50 {
+  background-color: var(--grouped);
+  color: var(--label);
+}
+.cora-app .cora-ws .gallery-status,
+.cora-app .prep .result-status {
+  background: var(--fill);
+  color: #4e5968;
+}
+/* 남은 15px → 16(행·펼침), 보조 버튼은 36 높이에서 14 유지 */
+.cora-app .cora-ws aside button,
+.cora-app .prep summary,
+.cora-app .cora-ws summary { font-size: 16px; }
+/* 4. 같은 줄 주 버튼 높이 48 고정(테두리 때문에 50 되던 것) */
+.cora-app .prep button.primary,
+.cora-app .cora-ws .primary {
+  box-sizing: border-box;
+  border: 0;
+}
+/* 2. 터치 기기: 결과 카드 버튼·세그먼트·메뉴도 44 — 맨 끝 */
+@media (pointer: coarse) {
+  .cora-app .prep .result-actions button,
+  .cora-app .prep .result-actions .cora-menu > summary,
+  .cora-app .prep .result-status-seg > button,
+  .cora-app .prep .cora-menu > summary,
+  .cora-app .ui-panel-actions button,
+  .cora-app .results-head-actions button,
+  .cora-app .results-head-actions .cora-menu > summary {
+    min-height: 44px;
+  }
+  .cora-app input[type=checkbox],
+  .cora-app input[type=radio] {
+    width: 20px;
+    height: 20px;
+  }
+}
