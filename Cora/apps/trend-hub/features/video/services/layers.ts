@@ -3,13 +3,19 @@ import {validateVideoDoc,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {frameSize,sceneFrameSvg,captionSvg} from '@/features/video/render/scene-frame';
 import {magazineLayout,magazineOverlaySvg,magazinePlainBackgroundSvg,magazineCaptionSvg,type Panel} from '@/features/video/render/magazine';
 import {inkCount} from '@/features/video/render/text-outline';
+import {textLayerSvg} from '@/features/video/render/layers';
+import type {TemplateBox} from '@/features/video/render/template-text';
 
 /**
  * - magazine: 배경(`background` 또는 브라우저가 그리는 사진·영상, `panel` 칸 안)만 움직이고 `overlay` 글자 층은 서서히 나타난다.
  * - classic: 사진·영상 위에 `overlay`(그늘·글자)를 얹은 한 장이 통째로 움직인다. 미디어가 없으면 `overlay`가 바탕까지 그린 한 장이다.
  * - card: 사진 한 장이 화면 전체. 글자 층이 없다.
  */
-export interface SceneLayers {look:'magazine'|'classic'|'card';width:number;height:number;panel:Panel|null;background?:string;overlay?:string;captions:{start:number;end:number;glyphs:number;svg:string}[]}
+export interface SceneLayers {look:'magazine'|'classic'|'card';width:number;height:number;panel:Panel|null;background?:string;overlay?:string;captions:{start:number;end:number;glyphs:number;svg:string}[];
+ /** 글자 요소 그림(요소 왼쪽 위 기준). 위치·시간은 문서에서 읽으므로 옮겨도 다시 받지 않는다. 글꼴에 없는 글자는 error. */
+ elements:Record<string,{svg:string;width:number;height:number}|{error:string}>;
+ /** 템플릿 제목·본문 자리(뷰어에서 눌러 고치기·자유 배치로 풀기). */
+ boxes:TemplateBox[]}
 
 /** 같은 화면에 SVG 여러 장을 직접 넣으면 그라데이션·필터 id가 겹쳐 엉뚱한 것을 가리킨다. 장면·층마다 앞머리를 붙인다. */
 export const scopeIds=(svg:string,prefix:string)=>svg.replace(/\bid="([^"]+)"/g,`id="${prefix}-$1"`).replace(/url\(#([^)]+)\)/g,`url(#${prefix}-$1)`);
@@ -17,16 +23,18 @@ const norm=(t:string)=>t.replace(/\s+/g,' ').trim();
 
 export function sceneLayers(doc:VideoDoc,index:number):SceneLayers{
  const s=doc.scenes[index];if(!s)throw new Error('장면 번호를 확인해 주세요.');
- const {width,height}=frameSize(doc.ratio),p=(k:string)=>`s${index}${k}`;
- if(s.card&&s.image)return {look:'card',width,height,panel:{x:0,y:0,w:width,h:height},captions:captions(doc,index,false)};
+ const {width,height}=frameSize(doc.ratio),p=(k:string)=>`s${index}${k}`,boxes:TemplateBox[]=[];
+ const elements:SceneLayers['elements']={};
+ for(const l of s.layers??[])if(l.kind==='text'){try{elements[l.id]=textLayerSvg(l,s,doc);}catch(e){elements[l.id]={error:(e as Error).message};}}
+ if(s.card&&s.image)return {look:'card',width,height,panel:{x:0,y:0,w:width,h:height},captions:captions(doc,index,false),elements,boxes};
  if(doc.look==='magazine'){
   const lay=magazineLayout(s,doc,index),media=!!(s.image||s.video);
   return {look:'magazine',width,height,panel:media?lay.panel:null,
    background:media?undefined:scopeIds(magazinePlainBackgroundSvg(s,doc,index),p('b')),
-   overlay:scopeIds(magazineOverlaySvg(s,doc,index),p('o')),captions:captions(doc,index,true)};
+   overlay:scopeIds(magazineOverlaySvg(s,doc,index,boxes),p('o')),captions:captions(doc,index,true),elements,boxes};
  }
  const media=!!(s.image||s.video);
- return {look:'classic',width,height,panel:media?{x:0,y:0,w:width,h:height}:null,overlay:scopeIds(sceneFrameSvg(s,doc,{overlay:media}),p('o')),captions:captions(doc,index,false)};
+ return {look:'classic',width,height,panel:media?{x:0,y:0,w:width,h:height}:null,overlay:scopeIds(sceneFrameSvg(s,doc,{overlay:media,boxes}),p('o')),captions:captions(doc,index,false),elements,boxes};
 }
 
 function captions(doc:VideoDoc,index:number,mag:boolean){

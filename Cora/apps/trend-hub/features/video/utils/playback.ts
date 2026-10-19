@@ -4,6 +4,8 @@ import type {VideoDoc,VideoScene,SceneFrame,Caption} from './scene-doc';
 export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SLIDE_SECONDS=.5;
 /** 매거진 글자 층: 0.15초 뒤 0.6초 동안 나타난다. 확대는 6%까지, 밀기는 1.08배로 키운 채 옆으로 흐른다. */
 export const TEXT_FADE_START=.15,TEXT_FADE_SECONDS=.6,ZOOM_AMOUNT=.06,SLIDE_ZOOM=1.08;
+/** 요소 나타남: 0.4초, 떠오름은 아래 40px(화면 px)에서. */
+export const LAYER_ANIM_SECONDS=.4,LAYER_RISE_PX=40;
 
 const clamp=(n:number,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const f4=(n:number)=>+n.toFixed(4);

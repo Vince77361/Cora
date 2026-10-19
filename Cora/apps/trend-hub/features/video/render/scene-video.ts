@@ -9,6 +9,7 @@ import type {TtsProvider} from './tts';
 import {gradeFilter} from './grade';
 import {magazineLayout,magazineBackgroundPng,magazineOverlayPng,magazineCaptionPng} from './magazine';
 import {sfxFile} from './sfx-file';
+import {textLayerPng,imageLayerPng} from './layers';
 import {CRF,type ExportSettings} from '@/features/video/utils/export-settings';
 /** 작은 서버(512MB)에서도 렌더가 메모리를 넘지 않게: 필터·인코더 스레드와 미리보기 버퍼를 줄인다(코어 수만큼 늘어나 1GB 가까이 쓰던 것). */
 /** 확대·밀기용 원본 배율. 2배는 1080×1920에서 프레임 하나가 커서 512MB 서버를 넘겼다. 1.5배도 6% 확대에는 충분히 매끄럽다. */
@@ -21,7 +22,7 @@ const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
  * 클립을 이어 붙이고, 음성 문장을 자막 시각에 놓고, 음악을 음성 아래에 깔고, 소리 크기를 맞춘다.
  * 음성·FFmpeg 작업 전에 모든 글자가 번들 글꼴에 있는지 먼저 확인한다.
  */
-import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS} from '@/features/video/utils/playback';
+import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX} from '@/features/video/utils/playback';
 // 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
 export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
@@ -61,7 +62,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  assertGlyphs([doc.brand],doc.font);
  // 카드 장면은 그림 그대로라 브랜드·제목·본문 글자는 쓰지 않는다.
  // 입히기를 끄면 자막은 SRT·트랙 글자로만 나가므로 글꼴에 없어도 된다.
- for(const s of doc.scenes)assertGlyphs([...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...(doc.burnCaptions===false?[]:s.captions.map(c=>c.text)),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
+ for(const s of doc.scenes)assertGlyphs([...(s.layers??[]).flatMap(l=>l.kind==='text'?[l.text]:[]),...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...(doc.burnCaptions===false?[]:s.captions.map(c=>c.text)),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
  await mkdir(o.dir,{recursive:true});
  const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
  const scale=o.preview?.5:(o.export?.scale??1),{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
@@ -140,6 +141,19 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
   let last=mag?'mt':'m0';
+  // 요소(글자·이미지): 장면 그림 위, 자막 아래. 한 장을 필터 안에서 되풀이하고 시간·나타남은 필터로 건다.
+  // 낭독으로 장면이 짧아졌으면 요소 끝을 장면 끝에 맞춘다.
+  const layers=(s.layers??[]).filter(l=>l.start<dur);
+  for(const [j,l] of layers.entries()){
+   const f=path.join(o.dir,`layer-${i}-${j}.png`);
+   await writeFile(f,l.kind==='text'?await textLayerPng(l,s,doc,scale):await imageLayerPng(l,doc,scale));
+   const end=r2(Math.min(l.end,dur)),x=Math.round(l.x*W),y=Math.round(l.y*H),rise=Math.round(LAYER_RISE_PX*scale);
+   args.push('-i',f);
+   chains.push(`[${next+j}:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span}${l.anim!=='none'?`,fade=t=in:st=${l.start}:d=${LAYER_ANIM_SECONDS}:alpha=1`:''}[L${j}]`,
+    `[${last}][L${j}]overlay=x=${x}:y='${l.anim==='rise'?`${y}+${rise}*max(0,1-(t-${l.start})/${LAYER_ANIM_SECONDS})`:y}':enable='between(t,${l.start},${end})'[l${j}]`);
+   last=`l${j}`;
+  }
+  next+=layers.length;
   // 자막은 한 장짜리 그림으로 넣는다. overlay 는 마지막 프레임을 계속 쓰므로(-loop 로 초당 30장씩 다시 읽지 않아 메모리가 적다).
   overlays.forEach((c,k)=>{args.push('-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:eof_action=repeat:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   const edges=doc.transition==='fade'?`${s.motion==='fade'||i===0?'':`fade=t=in:st=0:d=${TRANSITION_SECONDS},`}fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:'';

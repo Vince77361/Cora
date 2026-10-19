@@ -14,7 +14,22 @@ import {validateStyle,type SubtitleStyle} from '@/lib/cora/video/template';
 export interface Caption {start:number;end:number;text:string}
 export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
- card?:true;tag?:string}
+ card?:true;tag?:string;
+ /** 장면 위에 자유롭게 놓는 글자·이미지 요소(위에서부터가 아니라 배열 순서대로 위로 쌓인다). */
+ layers?:SceneLayer[]}
+/**
+ * 요소: x·y(왼쪽 위)·w·h는 화면 비율(0..1), start·end는 장면 안 시각.
+ * 글자 크기는 화면 px. 나타남: 없음·서서히(0.4초)·떠오름(아래 40px에서 0.4초).
+ */
+export interface LayerBase {id:string;start:number;end:number;x:number;y:number;w:number;anim:'none'|'fade'|'rise'}
+export interface TextLayer extends LayerBase {kind:'text';text:string;size:number;weight:400|700;color:string;align:'left'|'center'|'right';lineHeight:number;letterSpacing:number;
+ /** 글자를 감싸는 둥근 상자 색. */
+ bg?:string;
+ /** 장면 강조 단어를 칠할 색. */
+ highlight?:string}
+export interface ImageLayer extends LayerBase {kind:'image';src:string;h:number;radius:number}
+export type SceneLayer=TextLayer|ImageLayer;
+export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise'] as const;
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
 export const CLIP_SPEEDS=[.5,.75,1,1.25,1.5,2] as const;
@@ -100,6 +115,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
    if(s.image===undefined||s.video!==undefined||s.chart!==undefined)throw new Error(`${n}번 카드 장면에는 카드 그림만 있어야 합니다.`);
    scene.card=true;}
   if(s.sfx!==undefined){const fx=validateSfx(s.sfx,`${n}번 장면`,s.seconds as number);if(fx.length)scene.sfx=fx;}
+  if(s.layers!==undefined){const l=validateLayers(s.layers,`${n}번 장면`,s.seconds as number);if(l.length)scene.layers=l;}
   return scene;
  });
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as VideoDoc['captionStyle'],transition:v.transition,scenes};
@@ -115,6 +131,36 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  return doc;
 }
+/** 요소 목록 검사. 시간은 장면 안(끝은 장면 길이 이하), 위치는 화면 밖으로 반쯤까지 허용한다. */
+export function validateLayers(value:unknown,where:string,seconds:number):SceneLayer[]{
+ if(!Array.isArray(value)||value.length>MAX_SCENE_LAYERS)throw new Error(`${where} 요소는 ${MAX_SCENE_LAYERS}개까지입니다.`);
+ const ids=new Set<string>();
+ const num=(v:unknown,a:number,b:number,label:string)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<a||v>b)throw new Error(`${where} ${label}을 확인해 주세요.`);return round(v);};
+ return value.map((raw,k)=>{
+  const l=raw as Record<string,unknown>,m=`요소 ${k+1}`;
+  if(!l||typeof l!=='object'||typeof l.id!=='string'||!/^[\w-]{1,40}$/.test(l.id)||ids.has(l.id))throw new Error(`${where} ${m} 아이디를 확인해 주세요.`);ids.add(l.id);
+  const start=num(l.start,0,SCENE_MAX_SECONDS,`${m} 시작`),end=num(l.end,0,SCENE_MAX_SECONDS,`${m} 끝`);
+  if(end<=start||end>seconds+1e-6)throw new Error(`${where} ${m} 시간은 장면 안에서 시작이 끝보다 앞이어야 합니다.`);
+  if(!(LAYER_ANIMS as readonly unknown[]).includes(l.anim))throw new Error(`${where} ${m} 나타남 효과를 확인해 주세요.`);
+  const base={id:l.id,start,end,x:num(l.x,-.5,1.5,`${m} 가로 위치`),y:num(l.y,-.5,1.5,`${m} 세로 위치`),w:num(l.w,.02,2,`${m} 폭`),anim:l.anim as LayerBase['anim']};
+  if(l.kind==='text'){
+   if(l.weight!==400&&l.weight!==700)throw new Error(`${where} ${m} 굵기를 확인해 주세요.`);
+   if(!['left','center','right'].includes(l.align as string))throw new Error(`${where} ${m} 정렬을 확인해 주세요.`);
+   if(typeof l.color!=='string'||!HEX.test(l.color))throw new Error(`${where} ${m} 글자 색은 #RRGGBB 형식입니다.`);
+   const t:TextLayer={...base,kind:'text',text:str(l.text,300,`${where} ${m} 글`,true),size:num(l.size,16,240,`${m} 글자 크기`),weight:l.weight,color:l.color,align:l.align as TextLayer['align'],
+    lineHeight:num(l.lineHeight,.8,2.5,`${m} 행간`),letterSpacing:num(l.letterSpacing,-20,40,`${m} 자간`)};
+   if(l.bg!==undefined){if(typeof l.bg!=='string'||!HEX.test(l.bg))throw new Error(`${where} ${m} 상자 색은 #RRGGBB 형식입니다.`);t.bg=l.bg;}
+   if(l.highlight!==undefined){if(typeof l.highlight!=='string'||!HEX.test(l.highlight))throw new Error(`${where} ${m} 강조 색은 #RRGGBB 형식입니다.`);t.highlight=l.highlight;}
+   return t;
+  }
+  if(l.kind==='image'){
+   if(typeof l.src!=='string'||l.src.length>4_000_000||!IMAGE.test(l.src))throw new Error(`${where} ${m} 이미지 형식을 확인해 주세요.`);
+   return {...base,kind:'image',src:l.src,h:num(l.h,.02,2,`${m} 높이`),radius:num(l.radius,0,.5,`${m} 모서리`)} as ImageLayer;
+  }
+  throw new Error(`${where} ${m} 종류를 확인해 주세요.`);
+ });
+}
+
 export function voice(value:unknown):VideoVoice{
  const v=value as Record<string,unknown>;
  if(!v||typeof v!=='object'||!(OPENAI_VOICES as readonly unknown[]).includes(v.name))throw new Error('목소리를 목록에서 골라 주세요.');

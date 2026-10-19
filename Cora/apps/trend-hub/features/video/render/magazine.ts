@@ -2,6 +2,7 @@
 import sharp from 'sharp';
 import {textSvg,layoutText,assertGlyphs} from './text-outline';
 import {framedPhoto,frameSize,shade} from './scene-frame';
+import {drawTemplateText,type TemplateBox} from './template-text';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 
 export type MagazineKind='cover'|'body';
@@ -74,7 +75,7 @@ export async function magazineOverlayPng(scene:VideoScene,doc:VideoDoc,index:num
  return toPng(magazineOverlaySvg(scene,doc,index),W,H,scale);
 }
 /** 글자 층의 SVG(화면 크기). 렌더와 편집기 뷰어가 같이 쓴다. */
-export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number){
+export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number,boxes?:TemplateBox[]){
  const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),side=Math.round(W*.075),inner=W-side*2;
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',lay=magazineLayout(scene,doc,index);
  const wordmark=doc.brand.trim().toUpperCase();
@@ -98,8 +99,8 @@ export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number){
    parts.push(`<rect x="${side}" y="${py}" width="${Math.round(tw+ts*1.6)}" height="${ph}" rx="${Math.round(ph/2)}" fill="#000" fill-opacity=".25" stroke="#ffffff" stroke-opacity=".85" stroke-width="${Math.max(1.5,Math.round(u*.0018))}"/>`);
    parts.push(textSvg(scene.tag,{font,weight:400,size:ts,maxWidth:inner,x:side+Math.round(ts*.8),y:py+Math.round((ph-ts*1.3)/2),align:'left',color:'#ffffff',letterSpacing:Math.round(ts*.08)}));
   }
-  if(hh)parts.push(textSvg(scene.headline,{...ho,x:side,y,align:'left',color,highlight:hi}));
-  if(bh)parts.push(textSvg(scene.body,{...bo,x:side,y:y+hh+Math.round(bs*.9),align:'left',color:'#e6e6e6'}));
+  if(hh)drawTemplateText(parts,boxes,'headline',scene.headline,{...ho,x:side,y,align:'left',color,highlight:hi});
+  if(bh)drawTemplateText(parts,boxes,'body',scene.body,{...bo,x:side,y:y+hh+Math.round(bs*.9),align:'left',color:'#e6e6e6'});
  }else{
   // 사진 없는 본문: 글 덩어리를 세로 가운데쯤에 두고, 큰 흐린 번호를 장식으로 깐다.
   const bigNo=!lay.panel;
@@ -113,8 +114,8 @@ export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number){
    parts.push(textSvg(String(index),{font,weight:700,size:Math.round(ns*.5),maxWidth:ns,x:side+ns/2,y:ny+Math.round(ns*.22),align:'center',color:'#ffffff'}));}
   const hs=Math.round(u*(bigNo?.074:.064)),ho={font,weight:700 as const,size:hs,maxWidth:inner,lineHeight:1.22,letterSpacing:-Math.round(hs*.025)};
   let y=bigNo?ny:ny+ns+Math.round(u*.035);
-  if(scene.headline.trim()){parts.push(textSvg(scene.headline,{...ho,x:side,y,align:'left',color,highlight:hi}));y+=layoutText(scene.headline,ho).height+Math.round(hs*.45);}
-  if(scene.body.trim()){const bs=Math.round(u*.034);parts.push(textSvg(scene.body,{font,weight:400,size:bs,maxWidth:inner,lineHeight:1.65,x:side,y,align:'left',color:'#bdbdbd'}));}
+  if(scene.headline.trim()){drawTemplateText(parts,boxes,'headline',scene.headline,{...ho,x:side,y,align:'left',color,highlight:hi});y+=layoutText(scene.headline,ho).height+Math.round(hs*.45);}
+  if(scene.body.trim()){const bs=Math.round(u*.034);drawTemplateText(parts,boxes,'body',scene.body,{font,weight:400,size:bs,maxWidth:inner,lineHeight:1.65,x:side,y,align:'left',color:'#bdbdbd'});}
   if(wordmark){const ws=Math.round(u*.02);parts.push(textSvg(wordmark,{font,weight:700,size:ws,maxWidth:inner,x:W-side,y:bottom-ws,align:'right',color:'#ffffff',letterSpacing:Math.round(ws*.25)}));}
  }
  return svgDoc(W,H,parts.join(''));

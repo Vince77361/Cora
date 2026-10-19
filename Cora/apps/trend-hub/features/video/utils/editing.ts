@@ -72,6 +72,8 @@ export function splitScene(d:VideoDoc,index:number,at:number,newId:string):Video
  if(s.video){const speed=s.video.speed??1,mid=Math.min(s.video.end,r(s.video.start+cut*speed));a.video={...s.video,end:mid};
   if(mid<s.video.end)b.video={...s.video,start:mid};else delete b.video;}
  if(s.sfx){a.sfx=s.sfx.filter(x=>x.at<cut);b.sfx=s.sfx.filter(x=>x.at>=cut).map(x=>({...x,at:r(x.at-cut)}));if(!a.sfx.length)delete a.sfx;if(!b.sfx.length)delete b.sfx;}
+ // 요소는 시작한 쪽으로 간다(자르는 지점을 넘는 것은 그 지점까지).
+ if(s.layers){a.layers=s.layers.filter(x=>x.start<cut).map(x=>({...x,end:Math.min(x.end,cut)}));b.layers=s.layers.filter(x=>x.start>=cut).map(x=>({...x,start:r(x.start-cut),end:r(x.end-cut)}));if(!a.layers.length)delete a.layers;if(!b.layers.length)delete b.layers;}
  const out=copy(d);out.scenes.splice(index,1,a,b);return out;
 }
 

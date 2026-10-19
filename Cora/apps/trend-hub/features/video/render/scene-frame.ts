@@ -4,6 +4,7 @@ import {textSvg,layoutText,assertGlyphs} from './text-outline';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 import type {CaptionPreset} from '@/features/video/utils/video-template';
 import {gradeSharp} from './grade';
+import {drawTemplateText,type TemplateBox} from './template-text';
 import {DEFAULT_STYLE} from '@/lib/cora/video/template';
 
 /** 번들 글꼴 윤곽선으로 그린 장면 정지 화면과 자막 덧그림(시스템 글꼴은 쓰지 않는다). */
@@ -65,11 +66,11 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
  * 장면 정지 화면의 SVG. `overlay`면 투명 바탕에 그늘과 글자만, 아니면 `photo`(이미 맞춰 자른 사진) 또는 카드 색 바탕 위에 그린다.
  * 편집기 뷰어는 사진이 있는 장면을 overlay로 받아 브라우저가 그린 사진 위에 얹는다.
  */
-export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;photo?:string}){
+export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;photo?:string;boxes?:TemplateBox[]}){
  const {width:W,height:H}=frameSize(doc.ratio),side=Math.round(W*.08),inner=W-side*2;
  // 글자 크기는 짧은 변을 기준으로 해서 16:9 화면이 1920px 폭 글자로 붐비지 않게 한다.
  const u=Math.min(W,H);
- const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',overlay=o.overlay;
+ const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',overlay=o.overlay,boxes=o.boxes;
  assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
  const parts:string[]=[];
  if(overlay){
@@ -84,12 +85,12 @@ export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;p
  let y=Math.round(onMedia||scene.chart?H*.1:H*.3);
  if(scene.headline.trim()){
   const size=Math.round(u*(onMedia?.07:.085)),o={font,weight:700 as const,size,maxWidth:inner,lineHeight:1.25};
-  parts.push(textSvg(scene.headline,{...o,x:W/2,y,align:'center',color,highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined}));
+  drawTemplateText(parts,boxes,'headline',scene.headline,{...o,x:W/2,y,align:'center',color,highlight:scene.keywords?.length?{words:scene.keywords,color:'#ffd84d'}:undefined});
   y+=layoutText(scene.headline,o).height+Math.round(size*.5);
  }
  if(scene.body.trim()){
   const size=Math.round(u*.042),o={font,weight:400 as const,size,maxWidth:inner,lineHeight:1.45};
-  parts.push(textSvg(scene.body,{...o,x:W/2,y,align:'center',color:'#f2f2f2'}));
+  drawTemplateText(parts,boxes,'body',scene.body,{...o,x:W/2,y,align:'center',color:'#f2f2f2'});
   y+=layoutText(scene.body,o).height+Math.round(size*.8);
  }
  if(scene.chart)parts.push(chartSvg(scene.chart,{font,x:side,y,width:inner,bottom:Math.round(H*(doc.ratio==='16:9'?.76:.68)),W:u,color}));

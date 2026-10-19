@@ -1,5 +1,5 @@
 // 타임라인 편집 계산(브라우저용): 장면 길이·순서, 자막 옮기기·늘이기. 결과는 늘 validateVideoDoc을 통과하는 문서다.
-import {SCENE_MIN_SECONDS,SCENE_MAX_SECONDS,MAX_VIDEO_SCENES,type VideoDoc,type VideoScene,type Caption} from './scene-doc';
+import {SCENE_MIN_SECONDS,SCENE_MAX_SECONDS,MAX_VIDEO_SCENES,MAX_SCENE_LAYERS,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
 
 /** 타임라인 끌기는 0.1초 단위로 붙는다. 자막은 최소 0.2초. */
 export const SNAP=.1,MIN_CAPTION=.2;
@@ -18,7 +18,10 @@ export function resizeScene(doc:VideoDoc,i:number,seconds:number){
  const s=doc.scenes[i],len=Math.min(SCENE_MAX_SECONDS,Math.max(SCENE_MIN_SECONDS,snap(seconds)));
  const kept=s.captions.filter(c=>c.start<len-SNAP+1e-9);
  const captions=kept.map(c=>c.end>len?{...c,end:len}:c);
- return {doc:withScene(doc,i,{...s,seconds:len,captions}),dropped:s.captions.length-kept.length};
+ const next:VideoScene={...s,seconds:len,captions};
+ // 요소도 같은 규칙: 끝을 맞추고, 새 끝 근처 이후에 시작하는 것은 뺀다.
+ if(s.layers){const l=s.layers.filter(x=>x.start<len-SNAP+1e-9).map(x=>x.end>len?{...x,end:len}:x);if(l.length)next.layers=l;else delete next.layers;}
+ return {doc:withScene(doc,i,next),dropped:s.captions.length-kept.length+(s.layers?.length??0)-(next.layers?.length??0)};
 }
 
 /** 장면 from을 to 자리로 옮긴다(to는 옮긴 뒤의 번호). */
@@ -80,4 +83,56 @@ export function removeScene(doc:VideoDoc,i:number):VideoDoc|null{
 }
 export function removeCaption(doc:VideoDoc,i:number,k:number):VideoDoc{
  const s=doc.scenes[i];return withScene(doc,i,{...s,captions:s.captions.filter((_,j)=>j!==k)});
+}
+
+// ── 요소(글자·이미지) ──
+const withLayers=(doc:VideoDoc,i:number,layers:SceneLayer[])=>{const s={...doc.scenes[i]};if(layers.length)s.layers=layers;else delete s.layers;return withScene(doc,i,s);};
+export const layerIndex=(s:VideoScene,id:string)=>(s.layers??[]).findIndex(l=>l.id===id);
+
+/** 요소를 고친다(부분 덮어쓰기). */
+export function updateLayer(doc:VideoDoc,i:number,id:string,patch:Partial<TextLayer>|Partial<ImageLayer>):VideoDoc{
+ const s=doc.scenes[i],k=layerIndex(s,id);if(k<0)return doc;
+ return withLayers(doc,i,s.layers!.map((l,j)=>j===k?{...l,...patch} as SceneLayer:l));
+}
+/** 요소를 길이 그대로 장면 안에서 옮긴다. */
+export function moveLayerTime(doc:VideoDoc,i:number,id:string,start:number):VideoDoc{
+ const s=doc.scenes[i],l=s.layers?.[layerIndex(s,id)];if(!l)return doc;
+ const len=r2(l.end-l.start),at=r2(Math.min(Math.max(snap(start),0),s.seconds-len));
+ return updateLayer(doc,i,id,{start:Math.max(0,at),end:r2(Math.max(0,at)+len)});
+}
+/** 요소 한쪽 끝(최소 0.2초, 장면 안). */
+export function resizeLayerTime(doc:VideoDoc,i:number,id:string,edge:'start'|'end',value:number):VideoDoc{
+ const s=doc.scenes[i],l=s.layers?.[layerIndex(s,id)];if(!l)return doc;const v=snap(value);
+ return edge==='start'?updateLayer(doc,i,id,{start:r2(Math.min(Math.max(v,0),l.end-MIN_CAPTION))}):updateLayer(doc,i,id,{end:r2(Math.max(Math.min(v,s.seconds),l.start+MIN_CAPTION))});
+}
+/** 요소를 더한다(최대 10개). 기본 시간은 장면 전체. */
+export function addLayer(doc:VideoDoc,i:number,layer:SceneLayer){
+ const s=doc.scenes[i];if((s.layers?.length??0)>=MAX_SCENE_LAYERS)return null;
+ return withLayers(doc,i,[...(s.layers??[]),{...layer,start:Math.min(layer.start,s.seconds-MIN_CAPTION),end:Math.min(layer.end,s.seconds)} as SceneLayer]);
+}
+export function removeLayer(doc:VideoDoc,i:number,id:string):VideoDoc{return withLayers(doc,i,(doc.scenes[i].layers??[]).filter(l=>l.id!==id));}
+export function duplicateLayer(doc:VideoDoc,i:number,id:string,newId:string){
+ const s=doc.scenes[i],l=s.layers?.[layerIndex(s,id)];if(!l)return null;
+ return addLayer(doc,i,{...structuredClone(l),id:newId,x:l.x+.03,y:l.y+.03});
+}
+/** 쌓는 순서: dir 1은 한 칸 위(앞으로), -1은 한 칸 아래. */
+export function reorderLayer(doc:VideoDoc,i:number,id:string,dir:1|-1):VideoDoc{
+ const s=doc.scenes[i],k=layerIndex(s,id),j=k+dir;if(k<0||j<0||j>=(s.layers?.length??0))return doc;
+ const layers=[...s.layers!];[layers[k],layers[j]]=[layers[j],layers[k]];return withLayers(doc,i,layers);
+}
+
+/** 템플릿 자리의 글자 설정. render/template-text.ts의 TemplateBox와 같은 꼴(브라우저에서 서버 코드를 가져오지 않으려고 따로 둔다). */
+export interface TemplateText {field:'headline'|'body';x:number;y:number;w:number;h:number;size:number;weight:400|700;lineHeight:number;letterSpacing:number;align:'left'|'center'|'right';color:string;highlight?:string}
+/**
+ * 템플릿 제목·본문을 같은 자리·크기·색의 글자 요소로 바꾼다(화면 모습은 그대로). 그다음부터 옮기고 크기를 바꿀 수 있다.
+ * W·H는 화면 크기(px).
+ */
+export function detachTemplateText(doc:VideoDoc,i:number,boxes:TemplateText[],W:number,H:number,newId:(f:string)=>string){
+ const s=doc.scenes[i];if((s.layers?.length??0)+boxes.length>MAX_SCENE_LAYERS)return null;
+ const layers:TextLayer[]=boxes.map(b=>{const l:TextLayer={id:newId(b.field),kind:'text',text:b.field==='headline'?s.headline:s.body,start:0,end:s.seconds,
+  x:b.x/W,y:b.y/H,w:b.w/W,anim:'none',size:b.size,weight:b.weight,color:b.color,align:b.align,lineHeight:b.lineHeight,letterSpacing:b.letterSpacing};
+  if(b.highlight)l.highlight=b.highlight;return l;});
+ const next={...s,layers:[...(s.layers??[]),...layers]};
+ for(const b of boxes)next[b.field]='';
+ return withScene(doc,i,next);
 }
