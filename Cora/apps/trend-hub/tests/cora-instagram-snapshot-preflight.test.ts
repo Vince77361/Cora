@@ -41,8 +41,9 @@ async function setup(){
  const input={periodStart:'2026-08-01T00:00:00Z',periodEnd:'2026-08-31T23:59:59Z',timezone:'UTC',theme:'정보',limit:20,version:1,binding:{accountId:binding.accountId,version:binding.version}};
  const db=s.module('preflight-peek',db=>db);
  const snapshot=()=>({
-  schema:db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name').all(),
-  tables:Object.fromEntries((db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name<>'ig_accounts' ORDER BY name").all() as {name:string}[]).map(({name})=>[name,db.prepare('SELECT * FROM "'+name.replaceAll('"','""')+'"').all()]))
+  // D112: 조회 수 기록(cora_ig_lookups)은 미리보기도 남기는 것이 맞다.
+  schema:db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE tbl_name<>'cora_ig_lookups' ORDER BY type,name").all(),
+  tables:Object.fromEntries((db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT IN ('ig_accounts','cora_ig_lookups') ORDER BY name").all() as {name:string}[]).map(({name})=>[name,db.prepare('SELECT * FROM "'+name.replaceAll('"','""')+'"').all()]))
  });
  return {s,owner,client,ig,accounts,binding,input,d,refreshing,refreshCalls,snapshotCalls,snapshot,release:()=>release(ok({access_token:'synthetic-refreshed',expires_in:5184000}))};
 }

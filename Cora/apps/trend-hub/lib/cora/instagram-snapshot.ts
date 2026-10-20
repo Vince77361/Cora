@@ -1,3 +1,4 @@
+import {igQuotaModule,type IgQuota} from './ig-quota';
 import type {CoraStore} from './store';
 import {ClientAccounts,validateBindingVersion,type BindingVersion} from './client-accounts';
 import {igOf} from './loop-service';
@@ -10,7 +11,7 @@ import {validateSnapshot,type AccountSnapshot,type MeasuredPost} from './strateg
 type Options={periodStart:string;periodEnd:string;timezone:string;theme:string;limit:number;insights?:boolean};
 type Dependencies={ig:InstagramConnections;accounts:ClientAccounts;key:string;transport:typeof fetch;now:()=>number};
 type Receipt={actor:string;client:string;version:number;binding:BindingVersion;igUserId:string;expires:number;snapshot:AccountSnapshot};
-export type InstagramPreview={snapshot:AccountSnapshot;receipt:string;version:number;binding:BindingVersion};
+export type InstagramPreview={snapshot:AccountSnapshot;receipt:string;version:number;binding:BindingVersion;quota?:IgQuota};
 export function instagramSnapshotModules(s:CoraStore):Dependencies {
  const ig=igOf(s);strategyModule(s);
  return {ig,accounts:s.module('client-accounts',db=>new ClientAccounts(db,s,ig)),key:igConfig().key,transport:fetch,now:Date.now};
@@ -83,10 +84,12 @@ export async function previewInstagramSnapshot(s:CoraStore,actor:string,client:s
  const ready=context(s,actor,client,input.version,input.binding,d);if(ready.igUserId!==binding.igUserId)throw new Error('CONFLICT');
  // Insights only for connections that recorded the insights scope; older rows with unknown scopes are not assumed to have it.
  const granted=d.ig.accounts(actor).find(a=>a.igUserId===binding.igUserId)?.scopes??[];
+ // D112: 실제로 Instagram을 읽기 직전에 이번 달 조회 수를 하나 쓴다(한도면 막는다).
+ const quota=igQuotaModule(s).consume(actor,d.now());
  const snapshot=await collectInstagramSnapshot(binding.igUserId,token,{...o,insights:insightsGranted(granted)},d.transport,d.now());
  const current=context(s,actor,client,input.version,input.binding,d);if(current.igUserId!==binding.igUserId)throw new Error('CONFLICT');
  const value:Receipt={actor,client,version:input.version as number,binding:{accountId:binding.accountId,version:binding.version},igUserId:binding.igUserId,expires:d.now()+600000,snapshot};
- return {snapshot,version:value.version,binding:value.binding,receipt:seal(JSON.stringify(value),d.key)};
+ return {snapshot,version:value.version,binding:value.binding,receipt:seal(JSON.stringify(value),d.key),quota};
 }
 export function acceptInstagramSnapshot(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,d=instagramSnapshotModules(s)) {
  const m=strategyModule(s);let r:Receipt;
