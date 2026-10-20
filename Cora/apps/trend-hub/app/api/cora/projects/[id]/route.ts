@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/cora/store';
+import { imageBytes } from '@/lib/cora/brand-photos';
 import { validateDraft } from '@/lib/cora/model';
 import {savedLogoLayout} from '@/lib/cora/saved-logo-layout';
 import { json, user, sameOrigin, body } from '@/lib/cora/http';
@@ -8,6 +9,10 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: NextRequest, ctx: Ctx) {
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
+ const slideParam=req.nextUrl.searchParams.get('image');
+ // D121: 카드 사진 한 장의 파일(열 수 있는 콘텐츠만).
+ if(slideParam!==null){const p=store().getAccessible(u.id,(await ctx.params).id),img=p?.slides[Number(slideParam)]?.image,file=img?imageBytes(img):null;
+  return file?new Response(new Uint8Array(file.bytes),{headers:{'Content-Type':file.type,'Cache-Control':'private, max-age=300'}}):json({error:'사진을 찾을 수 없습니다.'},404);}
  if(req.nextUrl.searchParams.get('format')!=='logo-layout'){
   const p=store().getAccessible(u.id,(await ctx.params).id);return p?json({project:p}):json({error:'작업을 찾을 수 없습니다.'},404);
  }
