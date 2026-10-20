@@ -2421,3 +2421,9 @@
 .cora-app .post-mockup-media img { width: 100%; height: 100%; object-fit: cover; }
 .cora-app .post-mockup-caption { margin: 0; padding: 10px 12px 14px; white-space: pre-wrap; line-height: 1.5; }
 .cora-app .post-mockup-caption button { border: 0; background: none; padding: 0; min-height: 0; color: #8b95a1; font: inherit; }
+.cora-app .sentence-rewrite { display: grid; gap: 8px; margin-top: 8px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e8eb; }
+.cora-app .sentence-rewrite-head { display: flex; justify-content: space-between; align-items: center; }
+.cora-app .sentence-rewrite-head button { min-height: 28px; padding: 0 8px; border: 0; background: none; }
+.cora-app .sentence-before { margin: 0; color: #8b95a1; text-decoration: line-through; }
+.cora-app .sentence-after { margin: 0; font-weight: 700; color: #191f28; }
+.cora-app .sentence-error { margin: 0; color: #d22030; }
