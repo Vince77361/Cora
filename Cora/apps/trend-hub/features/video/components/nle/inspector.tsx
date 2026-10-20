@@ -1,5 +1,6 @@
 'use client';
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
+import {AiImageMaker} from '@/components/cora/ai-image-maker';
 import {useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene,TextLayer,ImageLayer} from '@/features/video/utils/scene-doc';
@@ -114,6 +115,7 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    {sc.video&&sc.motion!=='fade'&&sc.motion!=='none'&&<p className={s.note}>영상 장면은 &lsquo;서서히&rsquo;만 적용됩니다.</p>}
    <h3>사진</h3>
    <F label="사진 바꾸기"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{setDoc(swapPhoto(doc,i,await resizeImage(f)),'사진');}catch(x){onError((x as Error).message);}}}/></F>
+   <AiImageMaker target="video" ratio={doc.ratio} headline={sc.headline} body={sc.body} disabled={!!sc.card} onUse={uri=>{try{setDoc(swapPhoto(doc,i,uri),'AI 사진');notify(`${i+1}번 장면에 AI 사진을 넣었어요. 저장해야 렌더에 들어가요.`);}catch(x){onError((x as Error).message);}}}/>
    {sc.image&&!sc.card&&<Seg label="사진 놓기" value={sc.fit??'cover'} options={[['cover','꽉 채우기'],['contain','전체 보기']]} onChange={v=>{const next={...sc};if(v==='contain'){next.fit='contain';next.backdrop=next.backdrop??'blur';}else{delete next.fit;delete next.backdrop;}replace(next,'사진 놓기');}}/>}
    {sc.image&&sc.fit==='contain'&&<Seg label="빈 곳 배경" value={sc.backdrop??'blur'} options={[['blur','흐린 사진'],['dark','어둡게'],['light','밝게'],['brand','브랜드색']] as [Backdrop,string][]} onChange={v=>patch({backdrop:v},'빈 곳 배경')}/>}
    {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;delete next.fit;delete next.backdrop;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>

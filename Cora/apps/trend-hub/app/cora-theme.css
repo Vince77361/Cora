@@ -2515,3 +2515,11 @@
 .cora-app .library-grid .library-thumb { position: relative; overflow: hidden; background: #f2f4f6 !important; }
 .cora-app .library-grid .library-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cora-app .library-grid .library-thumb.video i { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-style: normal; font-size: 18px; }
+.ai-image { margin: 8px 0; display: grid; gap: 8px; }
+.ai-image summary { cursor: pointer; font-weight: 700; color: #205b4a; }
+.ai-image textarea { width: 100%; }
+.ai-image-agree { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.ai-image-agree input { width: auto; }
+.ai-image-result { display: grid; gap: 6px; }
+.ai-image-result img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #f2f4f6; }
+.ai-image-error { color: #d22030; margin: 0; font-size: 13px; }

@@ -277,7 +277,7 @@ export async function falImageGenerator(prompt:string,signal:AbortSignal,transpo
  return {bytes:image.bytes,provider:'fal',model,actualCostKRW:null};
 }
 
-async function syntheticGenerator(prompt:string,signal:AbortSignal):Promise<Generated>{
+export async function syntheticGenerator(prompt:string,signal:AbortSignal):Promise<Generated>{
  // 화면에서 취소를 확인할 수 있게 지연을 줄 수 있다. 유료 공급사로 넘어가는 일은 없다.
  const delay=Math.min(2000,Math.max(0,Number(process.env.CORA_IMAGE_TEST_DELAY_MS)||0));
  if(delay)await new Promise<void>((resolve,reject)=>{

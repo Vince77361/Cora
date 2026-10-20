@@ -45,11 +45,16 @@ test('recovery and JSON reopening retain the explicit answer, and empty input re
  assert.equal(validateStrategyRecovery(recovery(input())).draft.answers.kpi,'');
  assert.equal(validateStrategyRecovery(JSON.parse(JSON.stringify(recovery(chooseUndecidedKpi(input()))))).draft.answers.kpi,undecidedKpiAnswer);
 });
-test('only current KPI question offers explicit action; existing text is protected and action performs no request',()=>{
- const source=readFileSync('components/cora/strategy-workspace.tsx','utf8');
- const a=source.indexOf("{q.key==='kpi'&&"),b=source.indexOf('<div className="row"><button className="primary" disabled={busy||!owner||!answer.trim()}',a);
- const ui=source.slice(a,b);
- assert.ok(a>0&&b>a);assert.match(ui,/disabled={!owner\|\|busy\|\|!!answer\.trim\(\)\|\|!!draft\.answers\.kpi\.trim\(\)}/);
- assert.match(ui,/chooseUndecidedKpi\(draft\);setAnswer\(next\.answers\.kpi\);update\(next\);/);
- assert.doesNotMatch(ui,/request\(|save\(|confirm\(|propose/);
+test('only current KPI question offers explicit action; existing text is protected and action performs no request',async()=>{
+ // D27 이후 여섯 질문은 질문 카드 한 장이다. 같은 약속을 카드 구조로 확인한다.
+ const {conceptPages,applyConceptAnswers}=await import('../lib/cora/concept-questions');
+ const pages=conceptPages();
+ assert.deepEqual(pages.map(p=>p.options.some(o=>o.value==='undecided')),[false,false,false,true,false,false]);
+ const kpi=pages[3].options.find(o=>o.value==='undecided')!;assert.equal(kpi.emptyTextOnly,true);
+ // 적은 KPI 글이 있으면 미정을 골라도 덮어쓰지 않는다.
+ const base=emptyStrategy(),answers=pages.map(()=>({value:'',text:''}));answers[3]={value:'undecided',text:'저장 수'};
+ assert.throws(()=>applyConceptAnswers(base,answers),/비운 뒤/);
+ // 고르는 일 자체는 요청을 보내지 않는다(저장은 마지막 쪽 제출 한 번).
+ const source=readFileSync('components/cora/strategy-workspace.tsx','utf8'),a=source.indexOf('onChange={answers=>'),b=source.indexOf('onSubmit=',a);
+ assert.ok(a>0&&b>a);assert.doesNotMatch(source.slice(a,b),/request\(|save\(|confirm\(|propose/);
 });

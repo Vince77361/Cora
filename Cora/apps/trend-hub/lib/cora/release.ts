@@ -13,7 +13,7 @@ const methods: Record<string, string[]> = {
  'ad-creative':['GET','POST'], 'ops-analytics':['GET'], 'ops-report':['GET'],
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
  'video-editor':['GET','POST'], reports:['GET','POST'], 'video-audio':['GET','POST'], 'video-sources':['GET','POST'],
- 'preparation-images':['GET','POST'], consent:['GET','POST'],
+ 'preparation-images':['GET','POST'], consent:['GET','POST'], 'ai-image':['GET','POST'],
 };
 const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],

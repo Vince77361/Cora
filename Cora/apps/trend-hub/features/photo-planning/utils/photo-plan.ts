@@ -97,7 +97,7 @@ export function parsePlan(text: string, slideCount: number, rules: BrandRules): 
   }
 }
 
-const accentWord = (hex: string) => /^#[\da-f]{6}$/i.test(hex) ? ` Subtle color accents close to ${hex}.` : '';
+export const accentWord = (hex: string) => /^#[\da-f]{6}$/i.test(hex) ? ` Subtle color accents close to ${hex}.` : '';
 
 /** 그림 AI 에 보내는 지시문(영어). 영어 장면이 없으면 한국어 장면을 주제로 넘긴다. */
 export function imagePrompt(plan: PhotoPlan, slot: PlanSlot, rules: BrandRules) {
@@ -113,7 +113,7 @@ export function imagePrompt(plan: PhotoPlan, slot: PlanSlot, rules: BrandRules) 
   ].filter(Boolean).join(' ');
 }
 
-const OBJECT_FIRST = 'Make objects, food, drinks, interiors or hands the hero of the frame. If a person appears, show them from behind or cropped below the shoulders; never show a face.';
+export const OBJECT_FIRST = 'Make objects, food, drinks, interiors or hands the hero of the frame. If a person appears, show them from behind or cropped below the shoulders; never show a face.';
 
 /** 계획 없이 카드에 사진을 요청할 때의 지시문. scene(영어 장면)이 있으면 그것을, 없으면 카드 문구를 주제로만 넘긴다. */
 export function cardImagePrompt(slide: { headline: string; body: string }, card: number, total: number, rules: BrandRules, scene?: string) {
