@@ -35,3 +35,16 @@ test('D131 내가 검토할 것·내가 보낸 것 탭과 상태 3단계·브랜
  assert.deepEqual(filterReviews(items,'a','sent','changes_requested','책방').map(r=>r.id),['3']);
  assert.deepEqual(REVIEW_FILTERS.map(f=>f[1]),['전체','검토 대기','반려','승인']);
 });
+
+test('D27 여섯 질문은 카드 한 장 6쪽, 한 번 저장으로 여섯 답, 기록은 말풍선 하나',async()=>{
+ const {conceptPages,conceptInitial,applyConceptAnswers}=await import('../lib/cora/concept-questions');
+ const {emptyStrategy}=await import('../lib/cora/strategy-model');
+ const {undecidedKpiAnswer}=await import('../lib/cora/kpi-answer');
+ const {answerBubble}=await import('../components/cora/question-card');
+ const pages=conceptPages();assert.equal(pages.length,6);assert.equal(pages[3].options.length,2);
+ const d=emptyStrategy(),answers=conceptInitial(d).map((a,i)=>i===3?{value:'undecided',text:''}:{...a,text:'답 '+(i+1)});
+ const next=applyConceptAnswers(d,answers);
+ assert.deepEqual(Object.values(next.answers),['답 1','답 2','답 3',undecidedKpiAnswer,'답 5','답 6']);
+ const bubble=answerBubble(pages,answers);assert.equal(bubble.split('\n').length,6);assert.match(bubble,/KPI 미정으로 두기/);
+ assert.equal(conceptInitial(next)[3].value,'undecided');assert.equal(conceptInitial(next)[0].text,'답 1');
+});
