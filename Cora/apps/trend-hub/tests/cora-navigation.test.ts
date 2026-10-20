@@ -27,3 +27,12 @@ test('only explicit new-brand intent is propagated without a selected client',()
 test('current section follows internal workflow tabs rather than the old top-level workspaces',()=>{
  for(const [path,query,section] of [['/workspace','','home'],['/workspace','?tab=campaign','plan'],['/workspace','?tab=concept','plan'],['/workspace','?tab=knowledge','brand'],['/workspace','?tab=account','brand'],['/workspace','?tab=executions','settings'],['/prepare','','content'],['/studio','?view=reviews','content'],['/studio','?view=library','results'],['/studio','?view=publications','results'],['/studio','?view=performance','results'],['/studio','?view=settings','settings'],['/studio','?view=connections','brand'],['/help','','help']] as const)assert.equal(coraSectionFor(path,query),section);
 });
+test('만들기의 세 갈래는 고른 브랜드만 넘기고 영상은 템플릿 고르기로 바로 간다',async()=>{
+ const {contentChoices,noClientHeading}=await import('../lib/cora/navigation-model');
+ const id=randomUUID(),links=contentChoices(id).map(c=>c.href);
+ assert.deepEqual(links,[`/studio?clientId=${id}`,`/video?new=1&clientId=${id}`,`/studio?view=weekly&clientId=${id}`]);
+ assert.deepEqual(contentChoices('').map(c=>c.href),['/studio','/video?new=1','/studio?view=weekly']);
+ assert.equal(contentChoices('x&token=1')[0].href,'/studio');
+ assert.notEqual(noClientHeading.overview,noClientHeading.campaign);
+ assert.equal(coraSectionFor('/video','?new=1'),'content');
+});

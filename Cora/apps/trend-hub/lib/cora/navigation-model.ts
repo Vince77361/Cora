@@ -27,3 +27,15 @@ export function coraSectionFor(path:string,query:string):CoraSection{
  if(path.startsWith('/studio'))return ['library','performance','publications'].includes(q.get('view')??'')?'results':['settings','team','billing'].includes(q.get('view')??'')?'settings':['clients','connections','assets'].includes(q.get('view')??'clients')?'brand':'content';
  return 'home';
 }
+
+/** 만들기에서 고르는 세 갈래. 고른 브랜드만 넘긴다(작업·계정 값은 넘기지 않는다). */
+export function contentChoices(clientId?:string){
+ const q=(extra:Record<string,string>)=>{const p=new URLSearchParams(extra);if(clientId&&/^[\da-f-]{36}$/i.test(clientId))p.set('clientId',clientId);return p.size?'?'+p.toString():'';};
+ return [
+  {id:'card',icon:'▤',label:'카드뉴스',hint:'자료로 카드와 캡션 초안을 만들고 고쳐요',href:'/studio'+q({})},
+  {id:'video',icon:'▶',label:'영상 · 쇼츠',hint:'템플릿을 고르고 장면·자막·음악을 편집해 MP4로 받아요',href:'/video'+q({new:'1'})},
+  {id:'weekly',icon:'▦',label:'주간 묶음',hint:'이번 주에 올릴 후보 3개를 골라 한 번에 준비해요',href:'/studio'+q({view:'weekly'})},
+ ] as const;
+}
+/** 브랜드를 아직 고르지 않았을 때 메뉴별 제목(홈과 기획이 같은 화면으로 보이지 않게). */
+export const noClientHeading:Record<string,string>={overview:'어느 브랜드의 홈을 볼까요?',campaign:'어느 브랜드를 기획할까요?',knowledge:'어느 브랜드의 자료를 볼까요?',account:'어느 브랜드의 계정을 볼까요?',reports:'어느 브랜드의 성과를 볼까요?'};

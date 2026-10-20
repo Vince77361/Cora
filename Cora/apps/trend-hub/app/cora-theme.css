@@ -2470,3 +2470,15 @@
 .cora-app .consent-banner input { width: auto; }
 .signup-consent { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
 .signup-consent input { width: auto; }
+.cora-app .content-chooser { display: grid; gap: 12px; margin-bottom: 24px; }
+.cora-app .content-chooser h2 { margin: 0; font-size: 20px; }
+.cora-app .content-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cora-app .content-choice { display: grid; gap: 6px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #e5e8eb; color: #191f28; text-decoration: none; }
+.cora-app .content-choice:hover { border-color: #205b4a; box-shadow: 0 4px 16px rgba(32, 91, 74, .12); }
+.cora-app .content-choice span { font-size: 22px; color: #205b4a; }
+.cora-app .content-choice small { color: #6b7684; }
+.cora-app .brand-picker { display: grid; gap: 10px; margin-bottom: 18px; }
+.cora-app .brand-picker-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.cora-app .brand-picker-list button { display: grid; gap: 2px; text-align: left; min-width: 160px; padding: 12px 16px; border-radius: 14px; }
+.cora-app .brand-picker-list small { color: #6b7684; font-weight: 400; }
+@media (max-width: 640px) { .cora-app .content-choices { grid-template-columns: 1fr; } }

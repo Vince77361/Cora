@@ -1,5 +1,6 @@
 // /video 페이지의 영상 편집기 화면 시작점.
 'use client';
+import {useCoraNavigationScope} from '@/components/cora/navigation-context';
 import {useCallback,useEffect,useState} from 'react';
 import s from './editor.module.css';
 import {TemplatePicker,type TemplateCard} from './template-picker';
@@ -16,19 +17,23 @@ export async function api<T>(url:string,data?:unknown):Promise<T>{
 
 /** /video: 템플릿 → 옵션 → 만들기 → 장면 편집 → 렌더 → 내려받기 (작업 13). */
 export function VideoEditorApp(){
- const [state,setState]=useState<State|null>(null),[view,setView]=useState<'list'|'new'|'edit'>('list'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
+ const [clientId,setClientId]=useState(''),[state,setState]=useState<State|null>(null),[view,setView]=useState<'list'|'new'|'edit'>('list'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
  const load=useCallback(async(id?:string)=>{
   try{const v=await api<State>('/api/cora/video-editor'+(id?`?id=${encodeURIComponent(id)}`:''));setState(v);setView(id?'edit':'list');setError('');}
   catch(e){if((e as {status?:number}).status===401)setNeedsLogin(true);else setError((e as Error).message);}
  },[]);
- useEffect(()=>{const id=new URLSearchParams(window.location.search).get('id')??undefined;void load(id);},[load]);
+ useEffect(()=>{const q=new URLSearchParams(window.location.search),id=q.get('id')??undefined;setClientId(q.get('clientId')??'');void load(id).then(()=>{if(!id&&q.get('new')==='1')setView('new');});},[load]);
+ // 메뉴의 브랜드 이름·만들기 표시를 맞춘다.
+ const [clientName,setClientName]=useState('');
+ useEffect(()=>{if(!clientId)return;let live=true;fetch('/api/cora/clients',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{const c=(v?.clients??[]).find((x:{id:string;name:string})=>x.id===clientId);if(live&&c)setClientName(c.name);}).catch(()=>{});return()=>{live=false;};},[clientId]);
+ useCoraNavigationScope({clientId:clientId||null,name:clientName,section:'content',blocked:false});
  const open=(id:string)=>{window.history.replaceState(null,'',`/video?id=${encodeURIComponent(id)}`);void load(id);};
  async function run(f:()=>Promise<void>){setBusy(true);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
 
  if(needsLogin)return <main className={s.page}><div className={s.wrap}><section className={s.panel}><h1>영상 제작</h1><p>먼저 Cora에 로그인해 주세요.</p><a className={`${s.btn} ${s.primary}`} href="/studio">로그인하러 가기</a></section></div></main>;
  return <main className={s.page}><div className={s.wrap}>
   <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>템플릿을 고르고 장면을 고친 뒤 MP4로 받습니다. 한글은 앱에 넣은 글꼴로만 그립니다.</p></div>
-   <div className={s.row}><a className={s.btn} href="/workspace">작업 공간으로</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
+   <div className={s.row}><a className={s.btn} href={'/prepare'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>← 만들기로</a><a className={s.btn} href={'/studio'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>카드뉴스 만들기</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
   {error&&<p role="alert" className={s.error}>{error}</p>}
   {!state&&!error&&<p className={s.muted}>불러오는 중…</p>}
   {state&&view==='list'&&state.inbox.length>0&&<section className={s.panel} aria-label="제작 인계함"><h2>제작 인계함에서 받기</h2>
@@ -40,7 +45,7 @@ export function VideoEditorApp(){
    {!state.docs.length?<p>아직 만든 영상이 없습니다. <button className={s.btn} onClick={()=>setView('new')}>새 영상 만들기</button></p>:
    <div className={s.tableWrap}><table className={s.list}><thead><tr><th>제목</th><th>저장본</th><th>수정</th><th></th></tr></thead><tbody>{state.docs.map(d=><tr key={d.id}><td>{d.title}</td><td>v{d.version}</td><td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td><td><button className={s.btn} onClick={()=>open(d.id)}>열기</button></td></tr>)}</tbody></table></div>}
   </section>}
-  {state&&view==='new'&&<TemplatePicker templates={state.templates} photoLibrary={state.photoLibrary} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input});open(v.doc.meta.id);})}/>}
+  {state&&view==='new'&&<TemplatePicker templates={state.templates} photoLibrary={state.photoLibrary} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input,...(clientId?{clientId}:{})});open(v.doc.meta.id);})}/>}
   {/* 편집 화면은 창 전체를 덮는다(뷰어·타임라인·속성 패널). 저장해도 다시 그리지 않도록 문서 id로만 구분한다. */}
   {state&&view==='edit'&&state.doc&&<NleEditor key={state.doc.meta.id} open={state.doc} audio={state.audio} onChanged={()=>load(state.doc!.meta.id)} onClose={()=>{window.history.replaceState(null,'','/video');void load();}}/>}
  </div></main>;
