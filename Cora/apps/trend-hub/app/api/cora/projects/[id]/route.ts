@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/cora/store';
 import { imageBytes } from '@/lib/cora/brand-photos';
+import { cardThumbnail } from '@/lib/cora/card-thumbnail';
 import { validateDraft } from '@/lib/cora/model';
 import {savedLogoLayout} from '@/lib/cora/saved-logo-layout';
 import { json, user, sameOrigin, body } from '@/lib/cora/http';
@@ -9,6 +10,9 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: NextRequest, ctx: Ctx) {
  const u=user(req);if(!u)return json({error:'로그인이 필요합니다.'},401);
+ // 결과 3열 카드의 그림: 저장본 첫 장(열 수 있는 콘텐츠만).
+ if(req.nextUrl.searchParams.get('thumb')==='1'){const p=store().getAccessible(u.id,(await ctx.params).id);if(!p)return json({error:'작업을 찾을 수 없습니다.'},404);
+  try{return new Response(new Uint8Array(await cardThumbnail(p.id+':'+p.version,p)),{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=300'}});}catch{return json({error:'그림을 만들지 못했습니다.'},500);}}
  const slideParam=req.nextUrl.searchParams.get('image');
  // D121: 카드 사진 한 장의 파일(열 수 있는 콘텐츠만).
  if(slideParam!==null){const p=store().getAccessible(u.id,(await ctx.params).id),img=p?.slides[Number(slideParam)]?.image,file=img?imageBytes(img):null;

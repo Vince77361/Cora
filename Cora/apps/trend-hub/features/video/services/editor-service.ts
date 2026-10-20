@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {renderThumbnail,composedThumbnail} from './thumbnail';
 import type {VideoSummary} from '@/lib/cora/library-items';
 import {setRenderProgress,clearRenderProgress} from './render-progress';
 import path from 'node:path';
@@ -36,6 +37,15 @@ const int=(v:unknown,label:string)=>{if(!Number.isInteger(v)||(v as number)<1)th
 
 /** 문서들의 장면 사진(서로 다른 것)을 센다. */
 export function brandPhotoCount(docs:{scenes:{image?:string}[]}[]){return new Set(docs.flatMap(d=>d.scenes.map(x=>x.image).filter((x):x is string=>!!x))).size;}
+/** 결과 3열 카드의 영상 그림(JPEG). 지금 저장본의 렌더가 있으면 그 화면, 없으면 첫 장면을 겹쳐 그린다. */
+const composedCache=new Map<string,Buffer>();
+export async function videoThumbnail(s:CoraStore,user:string,id:string){
+ const m=editorModule(s),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
+ const renders=m.renders(user,id),r=renders.find(x=>!x.stale)??null;
+ if(r){try{return await renderThumbnail(r.dir,got.doc.scenes[0]?.seconds??2);}catch{/* 파일이 지워졌으면 겹쳐 그린다 */}}
+ const key=id+':'+got.meta.version,hit=composedCache.get(key);if(hit)return hit;
+ const out=await composedThumbnail(got.doc);if(composedCache.size>100)composedCache.delete(composedCache.keys().next().value!);composedCache.set(key,out);return out;
+}
 /** 결과 화면용 영상 요약(장면 수·길이·최근 최종 MP4). */
 export function videoLibrary(s:CoraStore,user:string):VideoSummary[]{
  const m=editorModule(s);
