@@ -5,7 +5,7 @@ import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
-import { editorAction, editorFile, editorState, fontSamplePng, ttsFromEnv } from '@/features/video/server';
+import { editorAction, editorFile, editorState, videoLibrary, fontSamplePng, ttsFromEnv } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 /** GET: templates, my documents and the open document; with render & file, the rendered file itself. */
@@ -15,6 +15,8 @@ export async function GET(req: NextRequest) {
   try {
     const sample = q.get('fontSample');
     if (sample) return new Response(new Uint8Array(await fontSamplePng(sample)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=86400' } });
+    // 결과 화면 한 목록용 영상 요약.
+    if (q.get('library') === '1') return json({ videos: videoLibrary(store(), a.u.id) });
     // D41: 렌더 중 진행(장면 n/전체, 단계, 시작 시각). 자기 문서만.
     if (id && q.get('progress') === '1') return json({ progress: getRenderProgress(a.u.id, id) });
     if (id && render && file) {

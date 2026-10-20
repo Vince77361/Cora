@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import type {VideoSummary} from '@/lib/cora/library-items';
 import {setRenderProgress,clearRenderProgress} from './render-progress';
 import path from 'node:path';
 import {stat,mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -35,6 +36,13 @@ const int=(v:unknown,label:string)=>{if(!Number.isInteger(v)||(v as number)<1)th
 
 /** 문서들의 장면 사진(서로 다른 것)을 센다. */
 export function brandPhotoCount(docs:{scenes:{image?:string}[]}[]){return new Set(docs.flatMap(d=>d.scenes.map(x=>x.image).filter((x):x is string=>!!x))).size;}
+/** 결과 화면용 영상 요약(장면 수·길이·최근 최종 MP4). */
+export function videoLibrary(s:CoraStore,user:string):VideoSummary[]{
+ const m=editorModule(s);
+ return m.list(user).map(meta=>{const doc=m.get(user,meta.id)?.doc,fin=m.renders(user,meta.id).find(r=>r.kind==='final');
+  return {id:meta.id,title:meta.title,clientId:meta.clientId,version:meta.version,updatedAt:meta.updatedAt,scenes:doc?.scenes.length??0,seconds:Math.round((doc?.scenes??[]).reduce((n,x)=>n+x.seconds,0)),
+   final:fin?{id:fin.id,version:fin.version,createdAt:fin.createdAt,stale:fin.stale}:null};});
+}
 export function editorState(s:CoraStore,user:string,q:{id?:string;clientId?:string|null}){
  const m=editorModule(s);
  const templates=STARTER_TEMPLATES.map(t=>({...t,summary:templateSummary(t)}));
