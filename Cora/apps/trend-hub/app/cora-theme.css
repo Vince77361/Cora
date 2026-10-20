@@ -2427,3 +2427,8 @@
 .cora-app .sentence-before { margin: 0; color: #8b95a1; text-decoration: line-through; }
 .cora-app .sentence-after { margin: 0; font-weight: 700; color: #191f28; }
 .cora-app .sentence-error { margin: 0; color: #d22030; }
+.cora-app .generation-progress { display: grid; gap: 6px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f8f5; border: 1px solid #cfe5da; }
+.cora-app .generation-progress ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #333d4b; }
+.cora-app .gated { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cora-app .gated-reason { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #6b7684; }
+.cora-app .gated-reason button, .cora-app .gated-reason a { min-height: 30px; padding: 0 10px; font-size: 13px; }

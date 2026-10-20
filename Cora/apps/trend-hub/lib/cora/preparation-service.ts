@@ -58,6 +58,19 @@ export function preparationAction(s:CoraStore,actor:string,input:unknown,now=Dat
   throw new Error('지원하지 않는 작업입니다.');
  });
 }
+/** 생성 진행 화면(D40)에 쓰는 '적용 중' 목록. prepareBatch와 같은 함수로 자료를 골라 실행 기록 inputSnapshot.sources와 같다. 저장·호출은 하지 않는다. */
+export const GENERATION_CHECKS=['금지 표현','숫자·사실 대조','글자 한도','카드 장수·중복'] as const;
+export function generationPreview(s:CoraStore,actor:string,client:string,selection?:CampaignSelection){
+ const {p,w}=preparationModules(s),campaign=campaignModule(s);
+ return s.withClientAccess(actor,client,owner=>{
+  const selected=selection?campaign.get(owner,client,selection.id):null;if(selection&&(!selected||selected.version!==selection.version))throw new Error('NOT_FOUND');
+  const profile=p.profile(owner,client),settings=selected?{...profile.settings,count:selected.plan.count,slideCount:selected.plan.slideCount,material:'',sourceIds:[]}:profile.settings;
+  const brief=strategyModule(s).briefs(owner,client)[0]??null,rules=s.clients.rules(owner,client);
+  let sources:{id:string;title:string}[]=[],problem:string|null=null;
+  try{sources=sourcesFor(w,owner,client,settings,brief?.knowledge.filter(k=>!selected||selected.plan.sourceIds.includes(k.id)).map(k=>({...k,id:'strategy:'+brief.id+':'+k.id}))??[]).map(x=>({id:x.id,title:x.title}));}catch(e){problem=e instanceof Error?e.message:'자료를 확인해 주세요.';}
+  return {brandName:rules.name,brandVersion:rules.version,briefVersion:brief?.version??null,planVersion:selected?.version??null,count:settings.count,slideCount:settings.slideCount,sources,problem,checks:[...GENERATION_CHECKS]};
+ });
+}
 function sourcesFor(w:WeeklyStore,owner:string,client:string,settings:ReturnType<typeof validateProduction>,extra:{id:string;title:string;text:string;url:string}[]=[]){
  const sources=[...extra,...(settings.material?[{id:'brief',title:'브랜드 사실 자료',text:settings.material,url:''}]:[]),...settings.sourceIds.map(id=>{const x=w.source(owner,client,id);if(!x)throw new Error('NOT_FOUND');return {id:x.id,title:x.title,text:x.text,url:x.url};})];
  if(!sources.length||sources.every(x=>x.text.trim().length<10))throw new Error('사실 자료를 입력하거나 저장한 소재를 선택해 주세요.');
@@ -76,7 +89,7 @@ export async function prepareBatch(s:CoraStore,actor:string,client:string,key:st
   if(selection){if(owner!==actor)throw new Error('소유자만 선택한 기획의 제작을 요청할 수 있습니다.');if(!selected)throw new Error('NOT_FOUND');if(selected.version!==selection.version)throw new Error('CONFLICT');if(selected.stage!=='selected')throw new Error('먼저 기획을 선택해 주세요.');currentCampaignBrief(s,owner,client,selected.briefId);if(selected.plan.format!=='carousel')throw new Error('영상 기획은 저장·내보내기까지 지원합니다. 영상 제작 모듈 연결은 검증 대기입니다.');}
   const profile=p.profile(owner,client);if(scheduled&&(!deps.automaticEnabled||!profile.settings.enabled||Date.parse(profile.nextAt)>now()))throw new Error('AUTOMATIC_OFF');
   const settings=selected?{...profile.settings,count:selected.plan.count,slideCount:selected.plan.slideCount,material:'',sourceIds:[]}:profile.settings;
-  budget(s,p,owner,client,now());if(p.backlog(owner,client)+settings.count>profile.settings.maxBacklog)throw new Error('BACKLOG_LIMIT');
+  budget(s,p,owner,client,now());{const backlog=p.backlog(owner,client);if(backlog+settings.count>profile.settings.maxBacklog)throw new Error(`BACKLOG_LIMIT:${backlog}:${profile.settings.maxBacklog}:${settings.count}`);}
   const brief=strategyModule(s).briefs(owner,client)[0]??null;if(brief)currentCampaignBrief(s,owner,client,brief.id);
   const sources=sourcesFor(w,owner,client,settings,brief?.knowledge.filter(k=>!selected||selected.plan.sourceIds.includes(k.id)).map(k=>({...k,id:'strategy:'+brief.id+':'+k.id}))??[]),rules=s.clients.rules(owner,client),memory=p.memoryVersion(owner,client),memoryText=memoryPrompt(s,owner,client),previous=p.items(owner,client).filter(x=>x.status!=='excluded').slice(0,12).map(x=>x.title);
   // Only the provider input uses batch source IDs. Saved plans and handoff packets keep their original IDs.
