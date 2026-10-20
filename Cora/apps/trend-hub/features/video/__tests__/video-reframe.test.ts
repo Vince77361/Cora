@@ -43,3 +43,14 @@ test('복사본은 새 문서·새 비율, 원본은 그대로, 저장본 기준
   assert.ok(dims.includes('1080,1080'),dims.join(' '));
  }finally{s.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('가로 화면 본문: 사진은 오른쪽 절반 전체 높이, 자막은 사진 칸 가운데, 세로 화면은 예전 그대로',async()=>{
+ const {magazineLayout,landscapeTextWidth}=await import('../render/magazine');
+ const scene={id:'s',headline:'제목',body:'본문',image:'data:image/png;base64,AAAA',captions:[],narration:'',motion:'none',seconds:3} as never;
+ const wide=magazineLayout(scene,{ratio:'16:9'} as never,1);
+ assert.deepEqual(wide.panel,{x:960,y:0,w:960,h:1080});assert.equal(wide.captionX,1440);
+ assert.equal(landscapeTextWidth(1920,115,wide.panel),960-230);
+ const tall=magazineLayout(scene,{ratio:'9:16'} as never,1);
+ assert.equal(tall.panel!.x,0);assert.equal(tall.panel!.w,1080);assert.equal(tall.captionX,undefined);
+ assert.equal(magazineLayout(scene,{ratio:'1:1'} as never,1).panel!.w,1080);
+});

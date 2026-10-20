@@ -100,7 +100,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
    for(let step=1;step<=steps;step++){
     const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
-    await writeFile(f,mag?await magazineCaptionPng(c.text,doc,s.keywords??[],lay!.captionY,scale,steps>1?Math.ceil(n*step/steps):undefined):await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
+    await writeFile(f,mag?await magazineCaptionPng(c.text,doc,s.keywords??[],{y:lay!.captionY,x:lay!.captionX,w:lay!.captionW},scale,steps>1?Math.ceil(n*step/steps):undefined):await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
     overlays.push({file:f,start:r2(c.start+reveal*(step-1)/steps),end:step<steps?r2(c.start+reveal*step/steps):c.end});
    }
   }

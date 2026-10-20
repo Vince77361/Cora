@@ -8,7 +8,12 @@ import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 export type MagazineKind='cover'|'body';
 /** 미디어(사진·영상)가 들어가는 칸. 표지는 화면 전체, 본문은 위쪽 칸. */
 export interface Panel {x:number;y:number;w:number;h:number}
-export interface MagazineLayout {kind:MagazineKind;panel:Panel|null;captionY:number}
+export interface MagazineLayout {kind:MagazineKind;panel:Panel|null;captionY:number;
+ /** 가로 화면: 자막을 사진 칸 가운데에 둔다(없으면 화면 가운데). */ captionX?:number;captionW?:number}
+/** 가로 화면(16:9 등): 본문은 왼쪽 글 · 오른쪽 사진으로 나눈다. */
+export const isLandscape=(W:number,H:number)=>W>H*1.2;
+/** 가로 화면에서 글이 차지하는 폭(표지·사진 없는 본문은 60%, 사진 있는 본문은 왼쪽 칸). */
+export function landscapeTextWidth(W:number,side:number,panel:Panel|null){return panel&&panel.x>0?panel.x-side*2:Math.round(W*.6)-side;}
 
 const svgDoc=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 const hasMedia=(s:VideoScene)=>!!(s.image||s.video);
@@ -24,6 +29,7 @@ export function magazineLayout(scene:VideoScene,doc:VideoDoc,index:number):Magaz
  const {width:W,height:H}=frameSize(doc.ratio);
  if(index===0)return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.42)};
  if(!hasMedia(scene))return {kind:'body',panel:null,captionY:Math.round(H*.3)};
+ if(isLandscape(W,H)){const pw=Math.round(W*.5/2)*2;return {kind:'body',panel:{x:W-pw,y:0,w:pw,h:H},captionY:Math.round(H*.86),captionX:W-pw/2,captionW:Math.round(pw*.86)};}
  const ph=Math.round(H*(H>W*1.5?.52:.46)/2)*2;
  return {kind:'body',panel:{x:0,y:0,w:W,h:ph},captionY:ph-Math.round(Math.min(W,H)*.06)};
 }
@@ -76,8 +82,9 @@ export async function magazineOverlayPng(scene:VideoScene,doc:VideoDoc,index:num
 }
 /** 글자 층의 SVG(화면 크기). 렌더와 편집기 뷰어가 같이 쓴다. */
 export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number,boxes?:TemplateBox[]){
- const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),side=Math.round(W*.075),inner=W-side*2;
+ const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),wide=isLandscape(W,H),side=Math.round(W*(wide?.06:.075));
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',lay=magazineLayout(scene,doc,index);
+ const inner=wide?landscapeTextWidth(W,side,lay.kind==='body'?lay.panel:null):W-side*2;
  const wordmark=doc.brand.trim().toUpperCase();
  assertGlyphs([scene.headline,scene.body,wordmark,scene.tag??''],font);
  // 핵심어는 사진 위에서도 또렷한 노랑. 브랜드색을 밝힌 색은 어두운 브랜드에서 흐려졌다.
@@ -105,9 +112,12 @@ export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number,bo
   // 사진 없는 본문: 글 덩어리를 세로 가운데쯤에 두고, 큰 흐린 번호를 장식으로 깐다.
   const bigNo=!lay.panel;
   if(bigNo){const gs=Math.round(u*.42);parts.push(textSvg(String(index).padStart(2,'0'),{font,weight:700,size:gs,maxWidth:W,x:W-side,y:Math.round(H*.06),align:'right',color:'#ffffff',letterSpacing:-Math.round(gs*.04)}).replace(/<path /g,'<path fill-opacity=".06" '));}
-  const top=lay.panel?lay.panel.y+lay.panel.h:Math.round(H*(H>W*1.5?.4:.34));
+  const side_=wide&&lay.panel;
+  const top=side_?Math.round(H*.2):lay.panel?lay.panel.y+lay.panel.h:Math.round(H*(H>W*1.5?.4:.34));
+  // 가로 화면: 사진 칸 왼쪽 경계를 부드럽게 녹인다.
+  if(side_)parts.push(`<defs><linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0b0d" stop-opacity="1"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="0"/></linearGradient></defs><rect x="${lay.panel!.x-1}" width="${Math.round(lay.panel!.w*.18)}" height="${H}" fill="url(#fadeX)"/>`);
   // 칸 아래 경계를 부드럽게: 사진이 검은 바탕으로 녹아들게 한다.
-  if(lay.panel)parts.push(`<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0d" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="1"/></linearGradient></defs><rect y="${top-Math.round(H*.08)}" width="${W}" height="${Math.round(H*.08)+2}" fill="url(#fade)"/>`);
+  else if(lay.panel)parts.push(`<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0d" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="1"/></linearGradient></defs><rect y="${top-Math.round(H*.08)}" width="${W}" height="${Math.round(H*.08)+2}" fill="url(#fade)"/>`);
   const ns=Math.round(u*.05),ny=top+Math.round(u*.06);
   // 큰 흐린 번호가 있으면 작은 동그라미 번호는 겹치니 그리지 않는다.
   if(!bigNo){parts.push(`<circle cx="${side+ns/2}" cy="${ny+ns/2}" r="${ns/2}" fill="#ffffff" fill-opacity=".14"/>`);
@@ -122,17 +132,17 @@ export function magazineOverlaySvg(scene:VideoScene,doc:VideoDoc,index:number,bo
 }
 
 /** 매거진 자막: 상자 없이 굵은 흰 글자에 부드러운 그림자. 핵심어는 브랜드색을 밝힌 색. */
-export async function magazineCaptionPng(text:string,doc:VideoDoc,highlight:string[],centerY:number,scale=1,visible?:number){
+export async function magazineCaptionPng(text:string,doc:VideoDoc,highlight:string[],at:number|{y:number;x?:number;w?:number},scale=1,visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio);
- return toPng(magazineCaptionSvg(text,doc,highlight,centerY,visible),W,H,scale);
+ return toPng(magazineCaptionSvg(text,doc,highlight,at,visible),W,H,scale);
 }
-export function magazineCaptionSvg(text:string,doc:VideoDoc,highlight:string[],centerY:number,visible?:number){
- const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H);
+export function magazineCaptionSvg(text:string,doc:VideoDoc,highlight:string[],at:number|{y:number;x?:number;w?:number},visible?:number){
+ const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),centerY=typeof at==='number'?at:at.y,cx=typeof at==='number'?W/2:at.x??W/2,cw=typeof at==='number'?undefined:at.w;
  assertGlyphs([text],doc.font);
- const size=Math.round(u*.046),o={font:doc.font,weight:700 as const,size,maxWidth:Math.round(W*.84),lineHeight:1.3};
+ const size=Math.round(u*.046),o={font:doc.font,weight:700 as const,size,maxWidth:cw??Math.round(W*.84),lineHeight:1.3};
  const lay=layoutText(text,o),top=Math.round(centerY-lay.height/2);
  const words=highlight.filter(Boolean),hi=words.length?{words,color:'#ffd84d'}:undefined;
- const shadow=textSvg(text,{...o,x:W/2,y:top,align:'center',color:'#000000',visible});
- const body=textSvg(text,{...o,x:W/2,y:top,align:'center',color:'#ffffff',highlight:hi,visible});
+ const shadow=textSvg(text,{...o,x:cx,y:top,align:'center',color:'#000000',visible});
+ const body=textSvg(text,{...o,x:cx,y:top,align:'center',color:'#ffffff',highlight:hi,visible});
  return svgDoc(W,H,`<defs><filter id="s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${Math.round(size*.18)}"/></filter></defs><g filter="url(#s)" opacity=".75">${shadow}</g>${body}`);
 }

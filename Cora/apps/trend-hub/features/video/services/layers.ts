@@ -39,7 +39,7 @@ export function sceneLayers(doc:VideoDoc,index:number):SceneLayers{
 
 function captions(doc:VideoDoc,index:number,mag:boolean){
  const s=doc.scenes[index];if(doc.burnCaptions===false)return [];
- const y=mag?magazineLayout(s,doc,index).captionY:0;
+ const ml=mag?magazineLayout(s,doc,index):null,y=ml?{y:ml.captionY,x:ml.captionX,w:ml.captionW}:0;
  // 매거진은 제목·본문과 같은 자막을 화면에 두 번 쓰지 않는다(렌더와 같은 규칙).
  return s.captions.filter(c=>!mag||(norm(c.text)!==norm(s.headline)&&norm(c.text)!==norm(s.body))).map((c,k)=>({start:c.start,end:c.end,glyphs:inkCount(c.text),
   svg:scopeIds(mag?magazineCaptionSvg(c.text,doc,s.keywords??[],y):captionSvg(c.text,doc.captionStyle,doc,s.keywords??[]),`s${index}c${k}`)}));
