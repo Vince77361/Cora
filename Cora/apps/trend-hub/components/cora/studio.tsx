@@ -45,6 +45,7 @@ import { CopyButton, outlineText } from './copy-button';
 import { PostMockup, captionCount, CAPTION_FOLD } from './post-mockup';
 import { SentenceRewrite } from './sentence-rewrite';
 import { saveStatus } from '@/lib/cora/save-status';
+import { CHAT_DRAFT_KEY } from '@/lib/cora/chat-drafts';
 import { GenerationProgress } from './generation-progress';
 import { ChecklistView } from './checklist-view';
 import { KnowledgePanel } from './platform-knowledge';
@@ -95,6 +96,9 @@ export function Studio({productMode='focused'}:{productMode?:ProductMode}){
  const [user,setUser]=useState<Account|null>(null),[loaded,setLoaded]=useState(false),[mode,setMode]=useState<'signup'|'login'>('signup');
  const [view,setView]=useState<View>(focused?'clients':'brief'),[brief,setBrief]=useState<Brief>({...blankBrief}),[draft,setDraft]=useState<Draft|null>(null),[project,setProject]=useState<(Project&{access?:'owner'|'editor';ownerEmail?:string})|null>(null); const sharedFrom=project?.access==='editor'?(project.ownerEmail||'다른 소유자'):''; const [videoOptions,setVideoOptions]=useState<VideoOptionsValue>(defaultVideoOptions);
  useEffect(()=>{if(!focused&&new URLSearchParams(window.location.search).get('view')==='loop')setView('loop');},[]);
+ // D114: 대화에서 고른 초안 문장을 고치지 않은 원문 그대로 자료 칸에 넣는다(한 번만).
+ useEffect(()=>{try{const raw=sessionStorage.getItem(CHAT_DRAFT_KEY);if(!raw)return;sessionStorage.removeItem(CHAT_DRAFT_KEY);const v=JSON.parse(raw) as {text?:string;clientId?:string};if(typeof v.text!=='string'||!v.text.trim())return;
+  if(typeof v.clientId==='string'&&v.clientId)setClientId(v.clientId);setBrief(b=>({...b,material:b.material.trim()?b.material+'\n'+v.text:v.text!}));setView('brief');setNotice(`🔒 대화에서 고른 문장을 원문 그대로 자료 칸에 넣었습니다: “${v.text.slice(0,60)}”`);}catch{/* 저장소를 못 쓰면 무시 */}},[]);
  const [audioReading,setAudioReading]=useState(false);
  const [viewingVersion,setViewingVersion]=useState<number|null>(null),[showMockup,setShowMockup]=useState(false),[restoredFrom,setRestoredFrom]=useState<Draft|null>(null),[rewriteSince,setRewriteSince]=useState<number|null>(null),[aiRequest,setAiRequest]=useState(''),[seedDesign,setSeedDesign]=useState<Partial<Pick<Design,'ratio'|'font'>>>({}),[seedCta,setSeedCta]=useState(''),[checkOpen,setCheckOpen]=useState<{id:string;project:Project}|null>(null),[sentenceSel,setSentenceSel]=useState<{field:'headline'|'body';start:number;end:number}|null>(null),[selected,setSelected]=useState(0),[projects,setProjects]=useState<Summary[]>([]),[saved,setSaved]=useState(''),[workBusy,setBusy]=useState(false),[skillGenerating,setSkillGenerating]=useState(false),[adBusy,setAdBusy]=useState(false);const busy=workBusy||skillGenerating||adBusy||templateApplying;const [error,setError]=useState(''),[notice,setNotice]=useState('');
  const [brands,setBrands]=useState<BrandProfile[]>([]),[brandNotes,setBrandNotes]=useState(''),[brandFilter,setBrandFilter]=useState(''),[statusFilter,setStatusFilter]=useState('');

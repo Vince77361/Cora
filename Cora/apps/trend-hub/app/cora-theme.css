@@ -2445,3 +2445,6 @@
 .cora-app .checklist li.fail > span { color: #d22030; }
 .cora-app .restore-compare { display: grid; gap: 6px; padding: 12px; margin-top: 8px; border-radius: 12px; background: #fff8e7; }
 .cora-app .restore-compare ul { margin: 0; padding-left: 18px; }
+.cora-app .chat-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #f2f8f5; margin: 6px 0; }
+.cora-app .chat-draft p { margin: 0; flex: 1; min-width: 200px; }
+.cora-app .quick-questions button { min-height: 32px; font-size: 13px; }
