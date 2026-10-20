@@ -15,7 +15,7 @@ export async function resolveFont(): Promise<string> {
 export interface RasterJob {
   out: string; text: string; size: number; maxWidth: number; color?: string; highlight?: string; keyword?: string; bold?: boolean;
   /** 'subtitle' draws on a full canvas (canvasWidth x canvasHeight) with a dark box; 'block' crops to the text. */
-  mode: 'subtitle' | 'block'; canvasWidth?: number; canvasHeight?: number; position?: 'bottom' | 'middle';
+  mode: 'subtitle' | 'block'; canvasWidth?: number; canvasHeight?: number; position?: 'bottom' | 'middle' | 'top';
 }
 export const PY = String.raw`
 import sys, json
@@ -58,8 +58,12 @@ for j in req["jobs"]:
         W, H = j["canvasWidth"], j["canvasHeight"]
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
         bx0 = (W - bw) // 2 - pad; bx1 = bx0 + bw + 2 * pad
-        by1 = int(H * .88) if j.get("position", "bottom") == "bottom" else (H + bh) // 2 + pad
-        by0 = by1 - bh - 2 * pad
+        pos = j.get("position", "bottom")
+        if pos == "top":
+            by0 = int(H * .08); by1 = by0 + bh + 2 * pad
+        else:
+            by1 = int(H * .88) if pos == "bottom" else (H + bh) // 2 + pad
+            by0 = by1 - bh - 2 * pad
         d.rounded_rectangle((bx0, by0, bx1, by1), radius=pad, fill=(0, 0, 0, 150)); ox = (W - bw) // 2; oy = by0 + pad
         size = (W, H)
     else:

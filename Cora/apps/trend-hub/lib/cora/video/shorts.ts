@@ -8,6 +8,7 @@ import { videoStore, type SourceRow } from './db';
 import { userVideoDir } from './paths';
 import { rasterize, type RasterJob } from './raster';
 import { shiftSegments, type Segment } from './srt';
+import { titleBoxText, TITLE_BOX_SECONDS } from './title-box';
 import { audioPath } from './audio';
 import { clipPath, sourcePath, LIMITS } from './clips';
 
@@ -167,11 +168,11 @@ export async function planShorts(userId: string, sourceId: string, input: PlanIn
   return shortsPlans().add(userId, sourceId, input, 'ai', parsed, `${r.provider}/${r.model}`,sourceHash);
 }
 
-export interface ShortRender { start: number; end: number; title?: string; keyword?: string; hook?: string }
-export interface ShortOptions { fit: 'crop' | 'blur'; burn: boolean; hookCard: boolean; bgmId: string; bgmVolume: number; voiceVolume: number; fadeOut: number }
+export interface ShortRender { start: number; end: number; title?: string; keyword?: string; hook?: string; titleBox?: string }
+export interface ShortOptions { fit: 'crop' | 'blur'; burn: boolean; hookCard: boolean; /** D146 첫 5초 제목 상자(기본 켜짐). */ titleBox: boolean; bgmId: string; bgmVolume: number; voiceVolume: number; fadeOut: number }
 export function validateShortOptions(b: Record<string, unknown>): ShortOptions {
   const fit = b.fit === 'blur' ? 'blur' : 'crop'; const num = (v: unknown, d: number, lo: number, hi: number) => { const n = v === undefined ? d : Number(v); if (!Number.isFinite(n) || n < lo || n > hi) throw new Error('음량·페이드 값을 확인해 주세요.'); return n; };
-  return { fit, burn: b.burn !== false, hookCard: b.hookCard !== false, bgmId: typeof b.bgmId === 'string' ? b.bgmId.slice(0, 64) : '', bgmVolume: num(b.bgmVolume, 0.18, 0, 1), voiceVolume: num(b.voiceVolume, 1, 0, 2), fadeOut: num(b.fadeOut, 1.5, 0, 5) };
+  return { fit, burn: b.burn !== false, hookCard: b.hookCard !== false, titleBox: b.titleBox !== false, bgmId: typeof b.bgmId === 'string' ? b.bgmId.slice(0, 64) : '', bgmVolume: num(b.bgmVolume, 0.18, 0, 1), voiceVolume: num(b.voiceVolume, 1, 0, 2), fadeOut: num(b.fadeOut, 1.5, 0, 5) };
 }
 
 /** Renders one vertical 1080x1920 short: crop-to-fill or blurred background, burned subtitles with keyword, first-2-second hook card, music under the voice. */
@@ -191,9 +192,13 @@ export async function renderShort(userId: string, sourceId: string, seg: ShortRe
     const subs = o.burn ? shiftSegments(s.srt, seg.start, seg.end) : [];
     const jobs: RasterJob[] = [...subs.map((x, i) => ({ out: path.join(work, `s${i}.png`), text: x.text, size: 60, maxWidth: Math.round(W * .84), color: '#ffffff', highlight: '#ffd84d', keyword: seg.keyword && x.text.includes(seg.keyword) ? seg.keyword : undefined, mode: 'subtitle' as const, canvasWidth: W, canvasHeight: H, position: 'bottom' as const }))];
     if (o.hookCard && seg.hook) jobs.push({ out: path.join(work, 'hook.png'), text: seg.hook, size: 78, maxWidth: Math.round(W * .86), color: '#ffffff', highlight: '#ffd84d', keyword: undefined, mode: 'subtitle' as const, canvasWidth: W, canvasHeight: H, position: 'middle' as const });
+    // D146: 첫 5초 제목 상자. 자막 원문 한 문장만(맞지 않으면 만들지 않는다).
+    const boxText = o.titleBox ? titleBoxText(shiftSegments(s.srt, seg.start, seg.end), seg.titleBox, seg.keyword) : null;
+    if (boxText) jobs.push({ out: path.join(work, 'title.png'), text: boxText, size: 64, maxWidth: Math.round(W * .84), color: '#ffffff', highlight: '#ffd84d', keyword: undefined, mode: 'subtitle' as const, canvasWidth: W, canvasHeight: H, position: 'top' as const });
     if (jobs.length) await rasterize(jobs);
     subs.forEach((x, i) => overlays.push({ file: jobs[i].out, from: x.start, to: x.end }));
     if (o.hookCard && seg.hook) overlays.push({ file: path.join(work, 'hook.png'), from: 0, to: Math.min(2, duration) });
+    if (boxText) overlays.push({ file: path.join(work, 'title.png'), from: 0, to: Math.min(TITLE_BOX_SECONDS, duration) });
     for (const ov of overlays) { args.push('-i', ov.file); chains.push(`[v${last}][${n}:v]overlay=0:0:enable='between(t,${ov.from.toFixed(3)},${ov.to.toFixed(3)})'[v${last + 1}]`); n++; last++; }
     const audio: string[] = []; let aMap = '';
     if (bgm) { args.push('-stream_loop', '-1', '-i', audioPath(userId, bgm)); const bi = n++; const fade = Math.max(0, duration - o.fadeOut);
@@ -204,7 +209,7 @@ export async function renderShort(userId: string, sourceId: string, seg: ShortRe
     args.push('-t', String(duration), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', ...(aMap ? ['-c:a', 'aac', '-b:a', '160k'] : []), '-movflags', '+faststart', out);
     await run(ffmpegBin(), args, { timeoutMs: 300000, failMessage: '숏츠 만들기에 실패했습니다.' }); await rename(out, clipPath(userId, id));
     const clip = videoStore().addClip(userId, id, { sourceId, start: seg.start, end: seg.end, burn: o.burn, track: false, bytes: (await stat(clipPath(userId, id))).size });
-    return { clip, duration, title: seg.title ?? '', bgm: bgm ? { id: bgm.id, name: bgm.name, license: bgm.license } : null };
+    return { clip, duration, titleBox: boxText, title: seg.title ?? '', bgm: bgm ? { id: bgm.id, name: bgm.name, license: bgm.license } : null };
   } finally { await rm(work, { recursive: true, force: true }); await rm(out, { force: true }); }
 }
 
