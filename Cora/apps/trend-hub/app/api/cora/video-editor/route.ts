@@ -1,3 +1,4 @@
+import { getRenderProgress } from '@/features/video/services/render-progress';
 import { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { json, body } from '@/lib/cora/http';
@@ -14,6 +15,8 @@ export async function GET(req: NextRequest) {
   try {
     const sample = q.get('fontSample');
     if (sample) return new Response(new Uint8Array(await fontSamplePng(sample)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=86400' } });
+    // D41: 렌더 중 진행(장면 n/전체, 단계, 시작 시각). 자기 문서만.
+    if (id && q.get('progress') === '1') return json({ progress: getRenderProgress(a.u.id, id) });
     if (id && render && file) {
       const f = editorFile(store(), a.u.id, id, render, file as 'mp4' | 'srt' | 'manifest' | 'gif');
       return new Response(new Uint8Array(await readFile(f.path)), { headers: { 'Content-Type': f.type, 'Content-Disposition': `${q.get('inline') ? 'inline' : 'attachment'}; filename="${f.filename}"`, 'Cache-Control': 'private, no-store' } });

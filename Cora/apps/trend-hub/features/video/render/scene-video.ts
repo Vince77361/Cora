@@ -40,9 +40,12 @@ export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefi
  return {seconds,captions,audio};
 }
 
+export interface RenderProgress {done:number;total:number;stage:string}
 export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musicDir?:string;voice?:string;speed?:number;timeoutMs?:number;
  /** 최종 렌더의 크기·프레임·화질(미리 보기는 늘 540px, 30fps). */
  export?:Pick<ExportSettings,'scale'|'fps'|'quality'>;
+ /** D41 진행: 장면을 하나 마칠 때마다 done이 1 오르고, 마지막에 '마무리' 단계를 알린다. */
+ onProgress?:(p:RenderProgress)=>void;
  /** 음성·음악·효과음이 하나도 없으면 무음 소리 트랙을 넣지 않는다(교수님 카드 영상은 배경음악이 없으면 소리 트랙이 없다). */
  omitSilentAudio?:boolean;
  /** 장면 하나짜리 문서(글자 모션)를 허용한다. 편집기 문서는 2장 이상이어야 한다. */
@@ -79,6 +82,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const videoFile=async(source:string)=>{if(!o.videoFile)throw new Error('장면 영상 파일을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return o.videoFile(source);};
  const clips:string[]=[],sceneAudio:string[]=[];
  for(const [i,s] of scenes.entries()){
+  o.onProgress?.({done:i,total:scenes.length,stage:`장면 ${i+1}/${scenes.length} 렌더 중`});
   const dur=s.seconds,still=path.join(o.dir,`still-${i}.png`);
   // 크로스페이드: 마지막을 뺀 모든 장면은 겹치는 만큼 더 이어진다(움직임이 다음 장면 아래에서 계속된다).
   // 그래서 장면 시작과 음성 시각은 그대로다. `span`은 클립을 렌더하는 길이다.
@@ -177,6 +181,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
 
  const total=r2(scenes.reduce((n,s)=>n+s.seconds,0));
  const vlist=path.join(o.dir,'clips.txt'),alist=path.join(o.dir,'audio.txt');
+ o.onProgress?.({done:scenes.length,total:scenes.length,stage:'장면을 잇고 소리·자막을 넣는 중'});
  await writeFile(vlist,clips.map(c=>`file '${c}'`).join('\n'));await writeFile(alist,sceneAudio.map(a=>`file '${a}'`).join('\n'));
  const video=path.join(o.dir,'video-only.mp4'),voice=path.join(o.dir,'voice.wav');
  // 막대는 글자색을 쓴다: 브랜드색은 브랜드색 카드 위에서 보이지 않는다.

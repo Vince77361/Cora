@@ -1,5 +1,6 @@
 'use client';
 // 영상 편집기: 위 막대 + 뷰어(재생) + 속성 패널 + 타임라인. 편집은 브라우저에서 바로 보이고, 서버는 저장과 MP4 만들기에만 쓴다.
+import {RenderProgressBar} from './render-progress';
 import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc} from '@/features/video/utils/scene-doc';
@@ -149,6 +150,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
     </div>
    </Menu>
   </header>
+  <RenderProgressBar docId={open.meta.id} active={busy==='final'||busy==='preview'} label={busy==='final'?'MP4 만드는 중':'미리 보기 렌더 중'}/>
   {notice&&<p className={s.toast} role="status">{notice}</p>}
   {err&&<p className={`${s.toast} ${s.toastErr}`} role="alert">{err}<button type="button" aria-label="오류 닫기" onClick={()=>onError('')}>✕</button></p>}
   <div className={s.main}>

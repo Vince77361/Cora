@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {setRenderProgress,clearRenderProgress} from './render-progress';
 import path from 'node:path';
 import {stat,mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -114,12 +115,15 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(doc.bgm&&!videoStore().getAudio(user,doc.bgm.file.replace(/\.[a-z0-9]+$/,'')))throw new Error('배경음악을 찾을 수 없습니다. 음악을 다시 골라 주세요.');
    return withUserLock(user,async()=>{
     const dir=path.join(dataRoot(),safeId(user),'video','editor',safeId(id),`v${got.meta.version}-${kind}-${Date.now()}`);
-    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',musicDir:userVideoDir(user,'audio'),export:exp,
+    setRenderProgress(user,id,{done:0,total:doc.scenes.length,stage:'렌더 준비 중'});
+    try{
+    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',onProgress:p=>setRenderProgress(user,id,p),musicDir:userVideoDir(user,'audio'),export:exp,
      videoFile:async source=>{const v=videoStore().getSource(user,source);if(!v||v.status!=='ready')throw new Error('장면 영상을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return sourcePath(user,v);}});
     if(exp?.format==='gif')await gifFromMp4(r.file,path.join(dir,'video.gif'),r.seconds);
     const rid=m.addRender(user,id,{version:got.meta.version,kind,seconds:r.seconds,dir,bytes:(await stat(r.file)).size,export:exp});
     const {dir:_dir,...render}=m.render(user,id,rid)!;
     return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};
+    }finally{clearRenderProgress(user,id);}
    });
   }
   case 'voice-sample':{
