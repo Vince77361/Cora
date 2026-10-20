@@ -2496,3 +2496,19 @@
 .cora-app .library-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .cora-app .kind-tag { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #e5e8eb; color: #4e5968; }
 .cora-app .kind-tag.video { background: #205b4a; color: #fff; }
+/* 결과: 작업물을 3열 카드 표로 */
+.cora-app .library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.cora-app .library-grid > .library-row { display: flex; flex-direction: column; gap: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #e5e8eb; overflow: hidden; min-width: 0; }
+.cora-app .library-grid > .library-row:hover { box-shadow: 0 0 0 1px #205b4a, 0 6px 18px rgba(32, 91, 74, .12); }
+.cora-app .library-grid > .library-row:has(.checklist) { grid-column: 1 / -1; }
+.cora-app .library-grid > .library-row > :first-child { flex: 1; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 10px !important; margin: 0 !important; padding: 16px !important; min-height: 0 !important; border-radius: 0 !important; box-shadow: none !important; text-align: left; text-decoration: none; color: inherit; }
+.cora-app .library-grid > .library-row > :first-child > span:first-child { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; display: grid; place-items: center; border-radius: 12px; font-size: 28px; }
+.cora-app .library-grid > .library-row > :first-child > span:nth-child(2) { display: grid; gap: 6px; min-width: 0; }
+.cora-app .library-grid > .library-row > :first-child b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cora-app .library-grid > .library-row > :first-child small { line-height: 1.5; }
+.cora-app .library-grid > .library-row > :first-child > :nth-child(3) { align-self: flex-start; }
+.cora-app .library-grid > .library-row > :first-child > svg, .cora-app .library-grid > .library-row > :first-child > :nth-child(4) { display: none; }
+.cora-app .library-grid > .library-row > :not(:first-child) { justify-self: auto; align-self: flex-start; margin: 0 16px 14px; }
+.cora-app .library-grid > .library-row > .checklist { align-self: stretch; }
+@media (max-width: 1000px) { .cora-app .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .cora-app .library-grid { grid-template-columns: 1fr; } }
