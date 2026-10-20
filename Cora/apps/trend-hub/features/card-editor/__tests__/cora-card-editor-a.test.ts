@@ -95,3 +95,20 @@ test('템플릿을 이름·비율·디자인·글꼴 낱말로 찾는다 (F021)'
  assert.equal(templateMatches(t,''),true);assert.equal(templateMatches(t,'카페 4:5'),true);assert.equal(templateMatches(t,'볼드 프리텐다드'),true);
  assert.equal(templateMatches(t,'명조'),false);
 });
+
+test('브랜드 글꼴·바탕색·글자색이 새 카드 기본값이 되고, 목록 밖 글꼴은 서버가 거부한다 (D04)',async()=>{
+ const {validateClient}=await import('../../../lib/cora/clients');
+ const {brandDesign,validateDraft:vd,fontFamily}=await import('../../../lib/cora/model');
+ const {artwork}=await import('../../../lib/cora/artwork');
+ const base={name:'합성',audience:'',goal:'',voice:'',visualRules:'',pillars:'',avoid:'',accent:'#205b4a'};
+ assert.throws(()=>validateClient({...base,font:'comic-sans'}),/한글 글꼴/);
+ assert.throws(()=>validateClient({...base,font:'sans'}),/한글 글꼴/);
+ assert.throws(()=>validateClient({...base,background:'red'}),/바탕색/);
+ const c=validateClient({...base,font:'noto-sans-kr',background:'#fff8e7',textColor:'#222222'});
+ const design=brandDesign(c);assert.equal(design.font,'noto-sans-kr');
+ const d=vd({brief:{brand:'합성',audience:'',goal:'',material:'합성 자료 문장입니다.',sourceUrl:'',accent:'#205b4a'},idea:'',caption:'',design:{...design,template:'editorial'},slides:[{id:'a',headline:'표지',body:''},{id:'b',headline:'본문 카드',body:'본문'}]});
+ const svg=artwork(d.slides[1],d,1).svg;
+ assert.ok(svg.includes(`font-family="${fontFamily('noto-sans-kr')}"`)||svg.includes(fontFamily('noto-sans-kr')));
+ assert.ok(svg.includes('fill="#fff8e7"'));assert.ok(svg.includes('fill="#222222"'));
+ assert.throws(()=>vd({...d,design:{...d.design,background:'nope'}}),/디자인 설정/);
+});

@@ -1,7 +1,10 @@
 import type { CoraStore } from '../store';
 import { validateDraft, type Draft } from '../model';
 
-export interface RevisionSummary { version: number; created: string; slideCount: number; captionPreview: string; current: boolean }
+export interface RevisionSummary { version: number; created: string; slideCount: number; captionPreview: string; current: boolean; kind: string }
+/** D60 되돌리기 버튼에 적는 판 종류. */
+export const revisionKind=(version:number,origin?:string)=>version===1?(origin==='llmgw'?'AI 초안':'자료 기반 초안'):'수정본';
+export const restoreLabel=(r:{version:number;kind:string})=>`v${r.version}(${r.kind})로 되돌리기`;
 type AccessibleProject=NonNullable<ReturnType<CoraStore['getAccessible']>>;
 /** A client-scoped editor must not read another client's historical snapshot after reassignment. */
 function allowed(project:AccessibleProject,draft:Draft){return project.access==='owner'||(draft.clientId===project.clientId&&(!!draft.clientId||draft.brief.brand===project.brief.brand));}
@@ -17,9 +20,9 @@ export function listRevisions(s: CoraStore, userId: string, projectId: string): 
   const project = typeof projectId === 'string' ? s.getAccessible(userId, projectId) : null;
   if (!project) throw new Error('NOT_FOUND');
   return revisionsReader(s).list(projectId).filter(r=>{try{return allowed(project,JSON.parse(r.body) as Draft);}catch{return project.access==='owner';}}).map(r => {
-    let slideCount = 0, caption = '';
-    try { const b = JSON.parse(r.body) as Draft; slideCount = b.slides.length; caption = b.caption; } catch { /* unreadable body is listed without details */ }
-    return { version: Number(r.version), created: String(r.created), slideCount, captionPreview: Array.from(caption).slice(0, 60).join(''), current: Number(r.version) === project.version };
+    let slideCount = 0, caption = '', origin: string | undefined;
+    try { const b = JSON.parse(r.body) as Draft; slideCount = b.slides.length; caption = b.caption; origin = b.origin; } catch { /* unreadable body is listed without details */ }
+    return { version: Number(r.version), created: String(r.created), slideCount, captionPreview: Array.from(caption).slice(0, 60).join(''), current: Number(r.version) === project.version, kind: revisionKind(Number(r.version), origin) };
   });
 }
 /**

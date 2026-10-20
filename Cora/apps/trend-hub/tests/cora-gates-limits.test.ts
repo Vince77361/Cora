@@ -8,9 +8,9 @@ import {limitNoticeFor,backlogNotice} from '../lib/cora/limit-notice';
 
 test('비활성 버튼 옆에 사유와 다음 행동이 항상 함께 그려진다',()=>{
  const gate=firstGate([[false,{reason:'안 보임'}],[true,{reason:'연결된 계정 없음',next:{label:'계정 연결',href:'/connect'}}]]);
- const html=renderToStaticMarkup(React.createElement(GatedButton,{gate,onClick:()=>{}},'조회'));
+ const html=renderToStaticMarkup(React.createElement(GatedButton,{gate,onClick:()=>{},children:'조회'}));
  assert.match(html,/<button[^>]*disabled=""[^>]*>조회<\/button>/);assert.match(html,/연결된 계정 없음/);assert.match(html,/href="\/connect"[^>]*>계정 연결/);
- const open=renderToStaticMarkup(React.createElement(GatedButton,{gate:firstGate([[false,{reason:'x'}]]),onClick:()=>{}},'조회'));
+ const open=renderToStaticMarkup(React.createElement(GatedButton,{gate:firstGate([[false,{reason:'x'}]]),onClick:()=>{},children:'조회'}));
  assert.doesNotMatch(open,/disabled/);assert.doesNotMatch(open,/gated-reason/);
 });
 test('대기 상한: 몇 개를 정리하면 되는지 문장과 결과함 링크',()=>{

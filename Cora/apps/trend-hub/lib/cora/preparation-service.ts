@@ -12,7 +12,7 @@ import {PreparationStore,type PreparationRun} from './preparation';
 import {WeeklyStore} from './weekly';
 import {validateProduction,type EditTarget,type MemoryScope} from './preparation-model';
 import {brandRulesPrompt} from './brand-rules';
-import {validateDraft,type Draft,type Project} from './model';
+import {validateDraft,brandDesign,type Draft,type Project} from './model';
 import {recordRunFailureUsage,recordRunUsage} from './usage-settlement';
 export type PrepGenerator=(owner:string,prompt:string)=>Promise<{text:string;provider:string;model:string;cost:number|null}>;
 export interface PrepDeps {generate:PrepGenerator;now?:()=>number;automaticEnabled?:boolean}
@@ -108,7 +108,7 @@ export async function prepareBatch(s:CoraStore,actor:string,client:string,key:st
    if(!record(x)||!Array.isArray(x.slides)||x.slides.length!==claim.settings.slideCount||!Array.isArray(x.sourceIds)||!x.sourceIds.length||new Set(x.sourceIds).size!==x.sourceIds.length||x.sourceIds.some(id=>!claim.sources.some(y=>y.id===id)))throw new Error('AI 카드 장수 또는 출처 ID가 맞지 않습니다.');
    if(claim.selected)validateSelectedCopy(x);
    const title=str(x.title,80,'제목'),reason=str(x.reason,500,'추천 이유'),sourceIds=x.sourceIds as string[],used=claim.sources.filter(y=>sourceIds.includes(y.id));
-   const draft=validateDraft({clientId:client,brandRules:claim.rules,brief:{brand:claim.rules.name,audience:claim.rules.audience,goal:claim.rules.goal,material:used.map(y=>y.title+'\n'+y.text).join('\n\n'),sourceUrl:used.find(y=>y.url)?.url??'',accent:claim.rules.accent},idea:title,slides:x.slides.map((slide:unknown)=>{if(!record(slide))throw new Error('카드 형식을 확인해 주세요.');return {id:randomUUID(),headline:slide.headline,body:slide.body};}),caption:x.caption,origin:'llmgw',postedUrl:'',workStatus:'draft',reviewNotes:'AI 초안. 추천 이유는 편집 제안이며 사실 확인·성과 예측·게시 승인이 아닙니다.'});return {draft,title,reason,sourceIds};
+   const draft=validateDraft({clientId:client,brandRules:claim.rules,design:brandDesign(claim.rules),brief:{brand:claim.rules.name,audience:claim.rules.audience,goal:claim.rules.goal,material:used.map(y=>y.title+'\n'+y.text).join('\n\n'),sourceUrl:used.find(y=>y.url)?.url??'',accent:claim.rules.accent},idea:title,slides:x.slides.map((slide:unknown)=>{if(!record(slide))throw new Error('카드 형식을 확인해 주세요.');return {id:randomUUID(),headline:slide.headline,body:slide.body};}),caption:x.caption,origin:'llmgw',postedUrl:'',workStatus:'draft',reviewNotes:'AI 초안. 추천 이유는 편집 제안이며 사실 확인·성과 예측·게시 승인이 아닙니다.'});return {draft,title,reason,sourceIds};
   });
   if(new Set(candidates.map(x=>comparable(x.title))).size!==candidates.length||new Set(candidates.map(x=>comparable(x.draft.slides.map(s=>s.headline+'\n'+s.body).join('\n')))).size!==candidates.length)throw new Error('AI가 같은 제목 또는 카드 내용을 반복했습니다. 묶음을 저장하지 않았습니다. 기존 콘텐츠는 유지되며 자동 재시도하지 않습니다.');
   return s.withClientAccess(actor,client,(owner,save)=>{

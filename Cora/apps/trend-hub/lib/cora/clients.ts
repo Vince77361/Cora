@@ -1,8 +1,11 @@
+import {BRAND_FONTS} from './model';
 import {validateBrandRules,type BrandRules} from './brand-rules';
 import {schemaStep} from './schema';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
-export interface ClientInput {name:string;audience:string;goal:string;voice:string;visualRules:string;pillars:string;avoid:string;accent:string;ruleEvidence?:string;changeNote?:string}
+export interface ClientInput {name:string;audience:string;goal:string;voice:string;visualRules:string;pillars:string;avoid:string;accent:string;ruleEvidence?:string;changeNote?:string;
+ /** D04 브랜드 글꼴(번들 한글 글꼴만)·바탕색·글자색. 강조색은 accent. */
+ font?:string;background?:string;textColor?:string}
 export interface Client extends ClientInput {id:string;workspaceId:string;version:number;createdAt:string;updatedAt:string}
 export interface AccessibleClient extends Client {access:'owner'|'editor';ownerEmail?:string}
 export function validateClient(value:unknown):ClientInput {
@@ -10,6 +13,9 @@ export function validateClient(value:unknown):ClientInput {
  const text=(key:string,max:number)=>{const x=v[key]??'';if(typeof x!=='string'||x.length>max)throw new Error('고객사 입력 길이를 확인해 주세요.');return x.trim();};
  const c={name:text('name',80),audience:text('audience',160),goal:text('goal',200),voice:text('voice',2000),visualRules:text('visualRules',2000),pillars:text('pillars',2000),avoid:text('avoid',2000),accent:text('accent',7)||'#205b4a',ruleEvidence:text('ruleEvidence',1000),changeNote:text('changeNote',500)};
  if(!c.name||!/^#[\da-f]{6}$/i.test(c.accent))throw new Error('고객사 이름과 색상을 확인해 주세요.');
+ const o=value as Record<string,unknown>;
+ if(o.font!==undefined&&o.font!==''){if(typeof o.font!=='string'||!(BRAND_FONTS as string[]).includes(o.font))throw new Error('브랜드 글꼴은 Cora에 들어 있는 한글 글꼴(프리텐다드·Noto Sans KR) 중에서 골라 주세요.');(c as ClientInput).font=o.font;}
+ for(const k of ['background','textColor'] as const){const x=o[k];if(x!==undefined&&x!==''){if(typeof x!=='string'||!/^#[\da-f]{6}$/i.test(x))throw new Error('브랜드 바탕색·글자색을 확인해 주세요.');(c as ClientInput)[k]=x;}}
  return c;
 }
 /** Additive schema: never infer identity or merge legacy brands by name. */

@@ -2432,3 +2432,16 @@
 .cora-app .gated { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cora-app .gated-reason { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #6b7684; }
 .cora-app .gated-reason button, .cora-app .gated-reason a { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.cora-app .brand-visual { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #e5e8eb; border-radius: 12px; padding: 12px; margin: 8px 0; }
+.cora-app .brand-visual legend { font-size: 13px; color: #6b7684; padding: 0 4px; }
+.cora-app .save-state { font-weight: 600; color: #205b4a; }
+.cora-app .save-state.dirty { color: #b35c00; }
+.cora-app .library-row { display: grid; gap: 4px; }
+.cora-app .library-row > button:not(:first-child) { justify-self: end; }
+.cora-app .checklist { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e8eb; margin: 8px 0; }
+.cora-app .checklist ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.cora-app .checklist li > span { display: inline-block; min-width: 46px; font-weight: 700; font-size: 12px; }
+.cora-app .checklist li.pass > span { color: #205b4a; }
+.cora-app .checklist li.fail > span { color: #d22030; }
+.cora-app .restore-compare { display: grid; gap: 6px; padding: 12px; margin-top: 8px; border-radius: 12px; background: #fff8e7; }
+.cora-app .restore-compare ul { margin: 0; padding-left: 18px; }

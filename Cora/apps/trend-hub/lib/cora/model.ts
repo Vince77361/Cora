@@ -27,6 +27,16 @@ export const CARD_FONTS:{id:CardFont;label:string;family:string}[]=[
  {id:'pretendard',label:'프리텐다드',family:'Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif'},
  {id:'noto-sans-kr',label:'Noto Sans KR',family:'Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif'},
 ];
+/** D04 브랜드 설정에서 고를 수 있는 글꼴: 서버에 번들한 한글 글꼴만. */
+export const BRAND_FONTS:CardFont[]=['pretendard','noto-sans-kr'];
+export const HEX=/^#[\da-f]{6}$/i;
+/** D04 브랜드 값으로 새 초안의 디자인 기본값을 만든다. */
+export function brandDesign(r?:{font?:string;background?:string;textColor?:string}|null):Design{
+ const d:Design={...defaultDesign};if(!r)return d;
+ if(r.font&&(BRAND_FONTS as string[]).includes(r.font))d.font=r.font as CardFont;if(r.background&&HEX.test(r.background))d.background=r.background;if(r.textColor&&HEX.test(r.textColor))d.textColor=r.textColor;return d;
+}
+/** 브랜드 글꼴·색만(다른 디자인 값은 그대로 둔다). */
+export function brandColors(r?:{font?:string;background?:string;textColor?:string}|null):Partial<Design>{const d=brandDesign(r),o:Partial<Design>={};if(r?.font&&d.font===r.font)o.font=d.font;if(d.background)o.background=d.background;if(d.textColor)o.textColor=d.textColor;return o;}
 export const fontFamily=(id:CardFont|undefined)=>(CARD_FONTS.find(f=>f.id===id)??CARD_FONTS[0]).family;
 /** F017 card ratios on the 1080px-wide canvas. */
 export const CARD_RATIOS={'4:5':1350,'1:1':1080,'9:16':1920,'3:4':1440,'16:9':608} as const;
@@ -37,7 +47,9 @@ export const CARD_TEXT_LIMITS={headline:30,body:150,caption:2200} as const;
 export const MAX_LAYERS=12;
 export interface Slide { id: string; headline: string; body: string; image?: string; seconds?:number; subtitle?:string; keyword?:string; style?:SlideStyle; layers?:Layer[] }
 export type WorkStatus = 'draft' | 'review' | 'ready';
-export interface Design { ratio: CardRatio; template:'editorial'|'minimal'|'bold'|'magazine'; font:CardFont; textScale:number; lang?:'ko'|'en' }
+export interface Design { ratio: CardRatio; template:'editorial'|'minimal'|'bold'|'magazine'; font:CardFont; textScale:number; lang?:'ko'|'en';
+ /** D04 브랜드 바탕색·글자색(본문 카드). 없으면 템플릿 기본. */
+ background?:string; textColor?:string }
 export const defaultDesign:Design={ratio:'4:5',template:'magazine',font:'sans',textScale:1};
 export interface Draft { templateLayout?:TemplateLayout; adBriefReference?:AdDraftReference; backgroundAudio?:SavedAudio; brandRules?:BrandRules; clientId?:string; design?:Design; brief: Brief; idea: string; slides: Slide[]; caption: string; origin: 'source-outline' | 'llmgw'; postedUrl: string; workStatus?: WorkStatus; reviewNotes?: string }
 export interface Project extends Draft { id: string; version: number; createdAt: string; updatedAt: string }
@@ -155,7 +167,7 @@ export function validateDraft(value: unknown): Draft {
     return slide;
   });
   if (v.workStatus !== undefined && !['draft','review','ready'].includes(v.workStatus)) throw new Error('작업 상태를 확인해 주세요.');
-  const design={...defaultDesign,...v.design};if(!Object.hasOwn(CARD_RATIOS,design.ratio)||!['editorial','minimal','bold','magazine'].includes(design.template)||!CARD_FONTS.some(f=>f.id===design.font)||![.85,1,1.15].includes(design.textScale)||(design.lang!==undefined&&design.lang!=='ko'&&design.lang!=='en'))throw new Error('디자인 설정을 확인해 주세요.');
+  const design={...defaultDesign,...v.design};if(!Object.hasOwn(CARD_RATIOS,design.ratio)||!['editorial','minimal','bold','magazine'].includes(design.template)||!CARD_FONTS.some(f=>f.id===design.font)||![.85,1,1.15].includes(design.textScale)||(design.lang!==undefined&&design.lang!=='ko'&&design.lang!=='en')||[design.background,design.textColor].some(c=>c!==undefined&&(typeof c!=='string'||!HEX.test(c))))throw new Error('디자인 설정을 확인해 주세요.');
   if(design.lang===undefined)delete design.lang;
   if(v.clientId!==undefined&&(typeof v.clientId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v.clientId)))throw new Error('고객사 ID를 확인해 주세요.');
   const brandRules=v.brandRules===undefined?undefined:validateBrandRules(v.brandRules);if(brandRules&&brandRules.clientId!==v.clientId)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');
