@@ -1,5 +1,6 @@
 'use client';
 // 영상 편집기: 위 막대 + 뷰어(재생) + 속성 패널 + 타임라인. 편집은 브라우저에서 바로 보이고, 서버는 저장과 MP4 만들기에만 쓴다.
+import {RatioCopy} from './ratio-copy';
 import {RenderProgressBar} from './render-progress';
 import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
@@ -68,6 +69,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  const fileUrl=(r:Render,kind:'mp4'|'srt'|'manifest'|'gif',inline=false)=>`/api/cora/video-editor?id=${encodeURIComponent(open.meta.id)}&render=${r.id}&file=${kind}${inline?'&inline=1':''}`;
  const save=async()=>{const v=await post({action:'save',expectedVersion:open.meta.version,doc,note:'편집'}) as {doc:OpenDoc};return v.doc.meta.version;};
  const doSave=()=>act('save',async()=>{await save();await onChanged();notify('저장했습니다.');});
+ const copyRatio=(ratio:VideoDoc['ratio'])=>act('ratio',async()=>{clock.pause();const v=dirty?await save():open.meta.version;const r=await post({action:'copy-ratio',version:v,ratio}) as {doc?:{meta:{id:string}}};const q=new URLSearchParams(window.location.search);q.set('id',r.doc!.meta.id);q.delete('new');window.location.href='/video?'+q.toString();});
  const makeMp4=()=>act('final',async()=>{clock.pause();const v=dirty?await save():open.meta.version;await post({action:'render',version:v,kind:'final',confirm:true,export:exp});await onChanged();notify('MP4를 만들었습니다. ‘MP4 내보내기’에서 받을 수 있어요.');});
 
  // 편집 도구(타임라인 위 버튼·단축키가 같이 쓴다)
@@ -147,6 +149,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
      <button type="button" className={`${s.btn} ${s.primary}`} disabled={!!busy} onClick={makeMp4}>{busy==='final'?'MP4 만드는 중…':dirty?'저장하고 MP4 만들기':'MP4 만들기'}</button>
      <p className={s.note}>약 {total}초 · 음성·음악·효과음이 들어간 최종 파일을 서버에서 만듭니다.</p>
      {latestFinal&&<a className={s.btn} href={fileUrl(latestFinal,'mp4')}>MP4 받기 (v{latestFinal.version})</a>}
+     <RatioCopy ratio={doc.ratio} busy={busy} dirty={dirty} onCopy={copyRatio}/>
     </div>
    </Menu>
   </header>

@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {reframeDoc,RATIO_LABELS} from '../utils/reframe';
 import {renderThumbnail,composedThumbnail} from './thumbnail';
 import type {VideoSummary} from '@/lib/cora/library-items';
 import {setRenderProgress,clearRenderProgress} from './render-progress';
@@ -10,7 +11,7 @@ import {strategyModule} from '@/lib/cora/strategy';
 import {STARTER_TEMPLATES} from '@/features/video/utils/starter-templates';
 import {templateSummary} from '@/features/video/utils/video-template';
 import {VideoEditorStore,docFromTemplate} from './editor-store';
-import {validateVideoDoc,voice as checkVoice,splitSentences} from '@/features/video/utils/scene-doc';
+import {validateVideoDoc,voice as checkVoice,splitSentences,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {checkFacts} from './fact-check';
 import {layersFor} from './layers';
 import {aiEdit} from './ai-edit';
@@ -122,6 +123,14 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    const material=typeof b.material==='string'&&b.material.trim()?b.material.slice(0,60000):clientMaterial(s,user,got.meta.clientId);
    if(!material.trim())throw new Error('대조할 브랜드 자료가 없습니다. 브랜드 지식에 자료를 넣거나 대조할 글을 붙여 넣어 주세요.');
    return {findings:checkFacts(got.doc,material)};
+  }
+  // 다른 비율로 다시 만들기: 지금 저장본을 새 비율 복사본 문서로 만든다(원본은 그대로).
+  case 'copy-ratio':{
+   const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
+   if(b.version!==got.meta.version)throw new Error(`저장본 v${got.meta.version} 기준으로만 복사합니다. 저장한 뒤 다시 눌러 주세요.`);
+   const to=b.ratio as VideoDoc['ratio'];if(!Object.hasOwn(RATIO_LABELS,to))throw new Error('비율을 골라 주세요.');
+   const doc=validateVideoDoc(reframeDoc(got.doc,to));
+   const created=m.create(user,got.meta.clientId,`${got.meta.title} · ${to}`.slice(0,80),got.meta.templateId,doc);return view(created.id);
   }
   case 'render':{
    if(b.confirm!==true)throw new Error('렌더를 확인해 주세요.');
