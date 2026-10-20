@@ -39,6 +39,9 @@ type Preview={url:string;height:number;regions:{headline:{x:number;y:number;w:nu
  */
 export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;slide:Slide;disabled:boolean;onLayers:(s:Slide)=>void}){
  const box=useRef<HTMLDivElement>(null),[drag,setDrag]=useState<{id:string;mode:'move'|'size';x:number;y:number;dx:number;dy:number}|null>(null),[error,setError]=useState('');
+ // D66: 글자 요소를 두 번 누르면 그 자리에서 바로 입력한다.
+ const [typing,setTyping]=useState<{id:string;text:string}|null>(null);
+ const commit=()=>{if(!typing)return;const t=typing;setTyping(null);try{onLayers(updateLayer(slide,t.id,{text:t.text}));setError('');}catch(x){setError((x as Error).message);}};
  const pct=(n:number,of:number)=>`${n/of*100}%`;
  const scale=()=>1080/(box.current?.clientWidth||1080);
  const focus=(label:string)=>{const el=document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`);el?.focus();el?.scrollIntoView({block:'center',behavior:'smooth'});};
@@ -55,12 +58,13 @@ export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;sl
    {(['headline','body'] as const).map(k=>{const r=preview.regions[k];return <button key={k} type="button" aria-label={k==='headline'?'카드 제목 고치기':'카드 본문 고치기'} title={k==='headline'?'제목 고치기':'본문 고치기'} onClick={()=>focus(k==='headline'?'카드 제목':'카드 본문')}
     style={{position:'absolute',left:pct(r.x,1080),top:pct(r.y,preview.height),width:pct(r.w,1080),height:pct(r.h,preview.height),background:'transparent',border:'1px dashed transparent',cursor:'text'}} onMouseEnter={e=>(e.currentTarget.style.borderColor='#205b4a88')} onMouseLeave={e=>(e.currentTarget.style.borderColor='transparent')}/>;})}
    {layers.map(l=>{const moving=group(l),dx=moving&&drag?.mode==='move'?drag.dx:0,dy=moving&&drag?.mode==='move'?drag.dy:0,dw=drag?.id===l.id&&drag.mode==='size'?drag.dx:0,dh=drag?.id===l.id&&drag.mode==='size'?drag.dy:0;
-    return <div key={l.id} role="button" tabIndex={0} aria-label={`요소 옮기기: ${l.type==='text'?(l.text??'').slice(0,20):l.type}`} onPointerDown={e=>start(e,l,'move')}
+    return <div key={l.id} role="button" tabIndex={0} aria-label={`요소 옮기기: ${l.type==='text'?(l.text??'').slice(0,20):l.type}`} onPointerDown={e=>start(e,l,'move')} onDoubleClick={()=>{if(l.type==='text'&&!l.locked&&!disabled)setTyping({id:l.id,text:l.text??''});}}
      style={{position:'absolute',left:pct(l.x+dx,1080),top:pct(l.y+dy,preview.height),width:pct(Math.max(10,l.w+dw),1080),height:pct(Math.max(10,l.h+dh),preview.height),outline:`1px ${l.locked?'dotted #999':'solid #205b4a'}`,cursor:l.locked?'not-allowed':'move',touchAction:l.locked?'auto':'none',transform:l.rotation?`rotate(${l.rotation}deg)`:undefined}}>
+     {typing?.id===l.id&&<textarea aria-label="글자 요소 바로 고치기" autoFocus onFocus={e=>e.currentTarget.select()} value={typing.text} maxLength={500} onPointerDown={e=>e.stopPropagation()} onChange={e=>setTyping({id:l.id,text:e.target.value})} onBlur={commit} onKeyDown={e=>{if(e.key==='Escape')setTyping(null);if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))commit();}} style={{position:'absolute',inset:0,width:'100%',height:'100%',font:'inherit',fontSize:14,background:'#fffffff2',border:'2px solid #205b4a',resize:'none',zIndex:2}}/>}
      {!l.locked&&<span aria-label="크기 조절" role="button" onPointerDown={e=>start(e,l,'size')} style={{position:'absolute',right:-6,bottom:-6,width:12,height:12,background:'#205b4a',borderRadius:2,cursor:'nwse-resize',touchAction:'none'}}/>}
     </div>;})}
   </div>
-  <small style={{display:'block',marginTop:12,color:'rgba(60,60,67,.78)',fontSize:13,lineHeight:1.5,textAlign:'center'}}>카드 위 제목·본문을 누르면 그 입력칸으로 갑니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
+  <small style={{display:'block',marginTop:12,color:'rgba(60,60,67,.78)',fontSize:13,lineHeight:1.5,textAlign:'center'}}>카드 위 제목·본문을 누르면 그 입력칸으로 갑니다. 글자 요소는 두 번 누르면 바로 고칩니다. 요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.</small>
   {error&&<p role="alert" style={{color:'#a33',margin:0}}>{error}</p>}
  </div>;
 }
