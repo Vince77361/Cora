@@ -10,7 +10,7 @@ export function run(bin: string, args: string[], opts: { timeoutMs?: number; inp
     const timer = setTimeout(() => { p.kill('SIGKILL'); finish(() => reject(new Error(opts.timeoutMessage || '렌더 시간 초과'))); }, opts.timeoutMs ?? 120000);
     p.stdout!.on('data', d => { if (stdout.length < 1_000_000) stdout += d; });
     p.stderr!.on('data', d => { stderr = (stderr + d).slice(-4000); });
-    p.on('error', () => finish(() => reject(new Error('FFmpeg 설치 경로를 확인해 주세요.'))));
+    p.on('error', () => finish(() => reject(new Error('영상을 만들려면 FFmpeg가 필요해요. 터미널에서 brew install ffmpeg 로 설치한 뒤 Cora를 다시 실행해 주세요(설치 안내서 3단계).'))));
     p.on('close', code => finish(() => code === 0 ? resolve({ stdout, stderr }) : reject(Object.assign(new Error(opts.failMessage), { stderr }))));
     if (opts.input !== undefined) { p.stdin!.on('error', () => {}); p.stdin!.end(opts.input); }
   });
