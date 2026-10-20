@@ -37,6 +37,8 @@ export function brandDesign(r?:{font?:string;background?:string;textColor?:strin
 }
 /** 브랜드 글꼴·색만(다른 디자인 값은 그대로 둔다). */
 export function brandColors(r?:{font?:string;background?:string;textColor?:string}|null):Partial<Design>{const d=brandDesign(r),o:Partial<Design>={};if(r?.font&&d.font===r.font)o.font=d.font;if(d.background)o.background=d.background;if(d.textColor)o.textColor=d.textColor;return o;}
+/** D45 한 줄 요청과 CTA를 브랜드 지시 뒤에 붙인다(펼치지 않으면 브랜드 지시만). */
+export function seedInstructions(brandNotes:string,request:string,cta:string){return [brandNotes.trim(),request.trim()&&`이번 요청: ${request.trim()}`,cta.trim()&&`마지막 카드의 행동 안내는 '${cta.trim()}'로 끝낸다.`].filter(Boolean).join('\n');}
 export const fontFamily=(id:CardFont|undefined)=>(CARD_FONTS.find(f=>f.id===id)??CARD_FONTS[0]).family;
 /** F017 card ratios on the 1080px-wide canvas. */
 export const CARD_RATIOS={'4:5':1350,'1:1':1080,'9:16':1920,'3:4':1440,'16:9':608} as const;
