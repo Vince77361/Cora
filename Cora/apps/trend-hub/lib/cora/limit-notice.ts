@@ -11,3 +11,8 @@ export function limitNoticeFor(message:string):LimitNotice|null{
  if(message==='CALL_LIMIT')return callLimitNotice();
  return null;
 }
+/** D133 공유받은 브랜드에서 꺼진 버튼들의 공통 사유(버튼마다 같은 문장을 반복하지 않는다). */
+export const OWNER_ONLY_NOTE={
+ preparation:'공유받은 브랜드예요. 제작 설정·자동 실행·묶음 준비·브랜드 기억은 소유자만 바꿀 수 있어 그 버튼은 꺼져 있어요. 초안 고치기와 검토는 할 수 있어요.',
+ campaign:'공유받은 브랜드예요. 기획 후보 저장·선택·제작 요청은 소유자만 할 수 있어 그 버튼은 꺼져 있어요. 기획과 이력은 볼 수 있어요.',
+} as const;

@@ -1,6 +1,7 @@
 "use client";
 import { GenerationProgress, type GenerationPreview } from './generation-progress';
 import { GatedButton, firstGate } from './gated-button';
+import { OWNER_ONLY_NOTE } from '@/lib/cora/limit-notice';
 import {Note} from './note';
 import {QuestionCard} from './question-card';
 import {selectedCopyContract} from "@/lib/cora/selected-copy-contract";
@@ -109,7 +110,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
     if(!mounted.current)return;clearCache();setForm({id:v.entry.id,version:v.entry.version,briefId:v.entry.briefId,plan:v.entry.plan,decision:v.entry.decision});await refresh(v.entry.id);setMessage(`기획 v${v.entry.version}을 ${labels[v.entry.stage]} 상태로 저장했습니다. 자동 실행·게시 승인이 아닙니다.`+(checkpoint?.payload?' 서버 복구 사본은 별도로 남아 있습니다. 필요 없으면 직접 삭제하세요.':''));
   }
   return <>
-    <section><h2>어떤 콘텐츠를 만들지 먼저 고르세요</h2><p>확정한 시리즈에서 후보를 만들고 독자 질문·메시지·구성·출처를 다듬습니다. 선택한 버전만 제작기에 전달하며 기존 반복 제작 설정은 바뀌지 않습니다.</p>
+    <section><h2>어떤 콘텐츠를 만들지 먼저 고르세요</h2>{!owner&&<p className="notice" role="note">{OWNER_ONLY_NOTE.campaign}</p>}<p>확정한 시리즈에서 후보를 만들고 독자 질문·메시지·구성·출처를 다듬습니다. 선택한 버전만 제작기에 전달하며 기존 반복 제작 설정은 바뀌지 않습니다.</p>
       {blocked&&<p className="notice">운영 입력의 미저장 변경을 먼저 저장·확정하세요. 현재 기획은 기존 확정 브리프를 사용합니다.</p>}
       {!brief?null:<><p className="muted">확정 브리프 v{brief.version} · {brief.createdAt}</p><div className="row">
         <button disabled={!owner||busy||blocked} onClick={()=>newPlan()}>직접 콘텐츠 후보 작성</button>
