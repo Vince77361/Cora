@@ -13,7 +13,7 @@ const methods: Record<string, string[]> = {
  'ad-creative':['GET','POST'], 'ops-analytics':['GET'], 'ops-report':['GET'],
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
  'video-editor':['GET','POST'], reports:['GET','POST'], 'video-audio':['GET','POST'], 'video-sources':['GET','POST'],
- 'preparation-images':['GET','POST'],
+ 'preparation-images':['GET','POST'], consent:['GET','POST'],
 };
 const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
@@ -28,7 +28,7 @@ const actions: Record<string, string[]> = {
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
  if(mode==='labs')return null;
  if(isCoraGuidePath(path))return ['GET','HEAD'].includes(method)?null:'사용 안내는 읽기만 가능합니다.';
- if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/help'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
+ if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/help'||path==='/terms'||path==='/privacy'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
  if(!path.startsWith('/api/'))return '이 화면은 후속 기능으로 보존되어 있습니다.';
  const relative=path.replace(/^\/api\/cora\//,'');
  let allowed=Object.hasOwn(methods,relative)?methods[relative]:undefined;

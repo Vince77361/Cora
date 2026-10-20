@@ -2465,3 +2465,8 @@
 .cora-app .first-use li.done .first-use-no { background: #205b4a; color: #fff; }
 .cora-app .first-use li a { white-space: nowrap; font-size: 13px; }
 @media (max-width: 480px) { .cora-app .first-use li { grid-template-columns: 28px 1fr; } .cora-app .first-use li a { grid-column: 2; } }
+.cora-app .consent-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px auto 0; max-width: 1180px; padding: 12px 16px; border-radius: 14px; background: #fff8e7; border: 1px solid #f5d48a; font-size: 14px; }
+.cora-app .consent-banner label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cora-app .consent-banner input { width: auto; }
+.signup-consent { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.signup-consent input { width: auto; }
