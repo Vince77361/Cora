@@ -63,3 +63,14 @@ test('템플릿을 채우면 칸 값과 반복 항목이 자리표시자 없는 
  assert.throws(()=>fillVideoTemplate(t,{title:'',brand:'x',cta:'y',accent:'#205b4a'},{steps:[{heading:'a',description:'b'}]}),/title/);
  assert.throws(()=>fillVideoTemplate(t,{title:'a',brand:'x',cta:'y',accent:'#205b4a'},{steps:[]}),/steps/);
 });
+
+test('템플릿 카드는 사진 수를 세고 자료함보다 많으면 모자란 장수를 적는다 (D115)',async()=>{
+ const {templateSummary,photoShortfall}=await import('../utils/video-template');
+ const {STARTER_TEMPLATES}=await import('../utils/starter-templates');
+ const {brandPhotoCount}=await import('../services/editor-service');
+ const five=STARTER_TEMPLATES.find(t=>templateSummary(t).photos===5)??STARTER_TEMPLATES.reduce((a,b)=>templateSummary(b).photos>templateSummary(a).photos?b:a);
+ const need=templateSummary(five).photos;
+ const docs=[{scenes:[{image:'p1'},{image:'p2'},{}]},{scenes:[{image:'p2'},{image:'p3'}]}];
+ assert.equal(brandPhotoCount(docs),3);
+ assert.equal(photoShortfall(five,3),Math.max(0,need-3));
+});

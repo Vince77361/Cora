@@ -32,13 +32,17 @@ const usageTable=(s:CoraStore)=>s.module('video-editor-tts-usage',db=>{db.exec('
 const str=(v:unknown,label:string)=>{if(typeof v!=='string'||!v.trim()||v.length>200)throw new Error(`${label}을 확인해 주세요.`);return v.trim();};
 const int=(v:unknown,label:string)=>{if(!Number.isInteger(v)||(v as number)<1)throw new Error(`${label}을 확인해 주세요.`);return v as number;};
 
+/** 문서들의 장면 사진(서로 다른 것)을 센다. */
+export function brandPhotoCount(docs:{scenes:{image?:string}[]}[]){return new Set(docs.flatMap(d=>d.scenes.map(x=>x.image).filter((x):x is string=>!!x))).size;}
 export function editorState(s:CoraStore,user:string,q:{id?:string;clientId?:string|null}){
  const m=editorModule(s);
  const templates=STARTER_TEMPLATES.map(t=>({...t,summary:templateSummary(t)}));
  const docs=m.list(user,q.clientId===undefined?undefined:q.clientId),inbox=videoInbox(s,user,m);
- if(!q.id)return {templates,docs,inbox,doc:null};
+ // D115 이 브랜드 자료함의 사진 수: 이 브랜드 영상 문서에 올린 서로 다른 사진.
+ const photoLibrary=brandPhotoCount(docs.map(d=>m.get(user,d.id)?.doc).filter((d):d is NonNullable<typeof d>=>!!d));
+ if(!q.id)return {templates,docs,inbox,doc:null,photoLibrary};
  const got=m.get(user,q.id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
- return {templates,docs,inbox,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
+ return {templates,docs,inbox,photoLibrary,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
 }
 
 /** 사용자 고객의 숏폼 인계 요청 중 아직 어떤 편집 문서도 가져가지 않은 대기 건. */
