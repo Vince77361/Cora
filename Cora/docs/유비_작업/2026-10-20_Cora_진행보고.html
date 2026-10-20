@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Cora 진행 보고 · 2026-10-20</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:#191f28;font-size:10.5pt;line-height:1.55}
+h1{font-size:22pt;margin:0 0 4px;color:#205b4a}
+h2{font-size:15pt;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #205b4a;page-break-after:avoid}
+h3{font-size:12pt;margin:16px 0 6px;color:#205b4a;page-break-after:avoid}
+p{margin:4px 0}
+.sub{color:#6b7684;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:9.5pt;page-break-inside:auto}
+tr{page-break-inside:avoid}
+th,td{border:1px solid #d9dde1;padding:4px 6px;vertical-align:top;text-align:left}
+th{background:#f2f8f5}
+td.c{white-space:nowrap}
+ul,ol{margin:4px 0 8px;padding-left:20px}
+li{margin:2px 0}
+.box{background:#f9fafb;border:1px solid #e5e8eb;border-radius:8px;padding:8px 12px;margin:8px 0}
+.tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:8.5pt;font-weight:700}
+.mine{background:#205b4a;color:#fff}.prof{background:#e5e8eb;color:#333}.both{background:#fff3c4;color:#6b4e00}
+.brk{page-break-before:always}
+code{font-family:Menlo,monospace;font-size:8.8pt;background:#f2f4f6;padding:0 3px;border-radius:3px}
+.small{font-size:9pt;color:#4e5968}
+</style></head><body>
+
+<h1>Cora 진행 보고</h1>
+<p class="sub">작성 2026-10-20 · 이유비 · 브랜치 <code>cora/yubi-integration</code> (PR <code>brhyu614/Cora#2</code> → <code>cora/founder-work</code>)</p>
+
+<div class="box">
+<b>한눈에</b>
+<ul>
+<li>교수님 <code>cora/founder-work</code> 이후 커밋 113개 · 새 파일 286개 · 교수님 파일 수정 99개 · 삭제 0개</li>
+<li>시험 2,137건 통과 · 실제 배포용 빌드 통과 · 두 저장소(brhyu614/Cora, Vince77361/Cora)에 올림</li>
+<li>07 작업지시: 작업 1·3·6·7·9·10·13·14·15·16·17·20 완료, 설계 결정 52건(P0 4·P1 29·P2 19) 전부 반영</li>
+<li>Mirr와 겹치는 기능 <b>40개</b>(아래 2장), Mirr에 없는 Cora 기능은 3장</li>
+</ul>
+</div>
+
+<h2>1. 앞으로 2주 목표 (10/21 ~ 11/3)</h2>
+<h3>1주차 · 2차 마감 10/23(금), 출시 10/26(월)</h3>
+<table>
+<tr><th style="width:13%">날짜</th><th>할 일</th><th style="width:30%">완료 기준</th></tr>
+<tr><td class="c">10/21(화)</td><td><b>AI 사진 자동 생성(카드·영상)</b> — 카드 편집기와 영상 장면에 'AI로 사진 만들기'. 기존 사진 생성 장치(개발: 무료 합성, 운영: fal + 비용 상한) 재사용, 유료 생성은 매번 비용 동의. <span class="small">(시작 단계: 기존 함수 몇 개만 바깥에서 쓰게 열어 둠, 커밋 안 됨)</span></td><td>합성 모드로 카드 1장·영상 장면 1개에 사진이 들어가고 MP4까지 렌더됨</td></tr>
+<tr><td class="c">10/21(화)</td><td><b>2차 마감 자료 확보</b> — 재현명세 3종·10_Cora_반영설계서·11 CSV를 Drive에서 받음(이 Mac에는 없음)</td><td>대조표를 원문 기준으로 다시 맞춤</td></tr>
+<tr><td class="c">10/22(수)</td><td><b>배포 플랫폼 결정</b> — 512MB에서는 최종 렌더가 서버 본체와 합쳐 넘침. 1GB 이상 요금제 또는 렌더 전용 서버</td><td>cora-demo에서 최종 MP4가 끝까지 만들어짐</td></tr>
+<tr><td class="c">10/22(수)</td><td><b>실제 AI 전체 흐름 3회</b>(비용 승인 뒤): 브리프 → 후보 → 카드 → 영상 → MP4</td><td>3회 기록·비용·막힌 곳 표</td></tr>
+<tr><td class="c">10/23(금)</td><td><b>2차 마감 제출</b> — Drive <code>10_개발자_제출/</code>에 캡처·진행표·대조표·설치 안내·부하 시험·결제 제안 업로드. PR #2 최신화. 교수님 결정 요청: 약관 동의 전 가입 막기 여부, 범위 밖 메뉴 숨기기(작업 11), 안내·약관 문구 확정</td><td>제출 폴더와 결정 요청 목록</td></tr>
+<tr><td class="c">10/24~26</td><td><b>출시 준비</b> — 다른 Mac에서 다른 사람이 설치 안내서로 설치(작업 8). 유경 피드백 반영(작업 18). 출시 전 회귀: 전체 시험·빌드·375px·5계정 부하</td><td>설치 성공 기록, 피드백 목록 처리 상태</td></tr>
+</table>
+<h3>2주차 · 영상 집중 (10/27 ~ 11/3)</h3>
+<table>
+<tr><th style="width:4%">#</th><th>할 일</th><th style="width:34%">완료 기준</th></tr>
+<tr><td>1</td><td>가로(16:9) 비율로 바꿀 때 직접 올린 글자 요소를 글 칸에 자동 배치</td><td>요소가 글 칸·사진 칸 경계에 걸치지 않음</td></tr>
+<tr><td>2</td><td>결과 화면 영상 상태(MP4 있음 / 다시 만들기 필요) 거르기, 썸네일 캐시 정리</td><td>필터로 상태별 영상만 보임</td></tr>
+<tr><td>3</td><td>영상 템플릿 4종 → 8종(카페·책방·교육·뷰티 업종별)</td><td>템플릿마다 렌더 프레임 확인</td></tr>
+<tr><td>4</td><td>Meta 심사·Instagram 실제 연결 재개 시점 결정(지금 보류)</td><td>재개 날짜 또는 계속 보류 결정</td></tr>
+<tr><td>5</td><td>결제 1단계: 토스페이먼츠 빌링 가입(유비) → 요금제 표·무료 체험 종료일 저장</td><td>요금제에 따라 하루 한도가 바뀜</td></tr>
+<tr><td>6</td><td>운영 알림 주소(CORA_ALERT_WEBHOOK)와 백업 외부 보관 연결</td><td>시험 오류 알림 수신, 백업 파일 외부 사본</td></tr>
+</table>
+
+<h2 class="brk">2. Mirr에 있던 기능 (Mirr와 겹치는 것)</h2>
+<p class="small">기준: <code>docs/Mirr_기능해부_상세보고서.md</code>의 기능 번호(F001~F109). 만든 곳 — <span class="tag mine">유비</span> 내가 새로 만든 모듈, <span class="tag prof">교수님</span> 교수님 원래 코드, <span class="tag both">함께</span> 교수님 코드에 내가 더함. 블로그(F056~F063)·자동 게시(F064~F074)·댓글·DM(F075~F084)·API·추천(F106~F108)은 이번 범위에서 만들지 않음.</p>
+
+<h3>카드뉴스</h3>
+<table>
+<tr><th style="width:7%">Mirr</th><th style="width:22%">기능</th><th>Cora에서 한 것</th><th style="width:9%">만든 곳</th></tr>
+<tr><td>F002</td><td>주제·완성 대본 직접 입력</td><td>자료를 붙여 넣어 카드 초안, 대화 문장을 잠긴 문장으로 편집기에 가져오기(D114)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F003</td><td>자기 사진·영상 사용</td><td>카드 사진 올리기, 브랜드 사진에서 골라 그 카드만 교체·'사용중' 표시(D121), 영상 장면에 내 영상 클립</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F016</td><td>빠른 카드뉴스 생성</td><td>'요청 한 줄 + 세부 설정 펼치기'(장수·비율·글꼴·강조색·CTA, D45)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F017</td><td>카드 비율·언어</td><td>비율 5종(4:5·1:1·9:16·3:4·16:9), 한국어·영어</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F020</td><td>슬라이드 수 제어</td><td>정한 장수에 맞춰 자료를 합치되 글자를 빠뜨리지 않음</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F021</td><td>템플릿 찾아 생성</td><td>템플릿을 이름·비율·디자인·글꼴 낱말로 찾기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F023</td><td>카드별 시각 편집</td><td>카드 위 제목·본문을 누르면 입력칸으로(D63), 캔버스 끌기·크기, 매거진 서식</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F025</td><td>카드뉴스 → Reel</td><td>카드→MP4를 새 장면 렌더러로 교체(교수님 renderVideo 대체)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F026</td><td>카드뉴스 이력</td><td>다시 쓰기는 새 판, 'v2 / 3' 판 이동과 이전 판 비교(D57), 'v1(AI 초안)로 되돌리기'(D60)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F028</td><td>글자·이미지·로고·영상 요소 추가</td><td>글자·이미지·도형 요소, 글자 요소 두 번 눌러 바로 고치기(D66)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F029</td><td>레이어 선택·순서·복제</td><td>묶기·풀기, 함께 옮기기, 끌어서 순서 바꾸기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F030</td><td>서체·크기·색</td><td>번들 한글 글꼴 2종만(프리텐다드·Noto Sans KR), '이 글만 / 전체 글'(D120), 브랜드 글꼴·색 3개가 새 카드 기본값(D04)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F031</td><td>문자 강조·정렬</td><td>강조 단어 색, 왼쪽·가운데·오른쪽</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F032</td><td>자간·행간</td><td>요소별 자간·줄간격 유지</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F034</td><td>실행 취소·저장 상태</td><td>'저장됨 16:39 · v3 / 저장 안 됨(변경 n곳)'(D59)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F035</td><td>자연어 AI 수정</td><td>문장 하나만 다시 쓰기(제안·바꾸기·아래에 추가·다시 만들기, D56·D61)</td><td><span class="tag mine">유비</span></td></tr>
+</table>
+
+<h3>영상</h3>
+<table>
+<tr><th style="width:7%">Mirr</th><th style="width:22%">기능</th><th>Cora에서 한 것</th><th style="width:9%">만든 곳</th></tr>
+<tr><td>F036</td><td>영상 생성 경로 선택</td><td>만들기 → '무엇을 만들까요?'(카드뉴스·영상·주간 묶음), 템플릿 4종 고르기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F037</td><td>대본 다시 쓰기·원문 유지</td><td>'AI로 수정'(장면 하나 또는 전체, 전후 비교 → 적용·취소)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F038</td><td>영상 비율·언어</td><td>다른 비율로 만들기(9:16·4:5·1:1·3:4·16:9 복사본), 가로 화면은 글 왼쪽·사진 오른쪽</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F039</td><td>영상 길이 조절</td><td>타임라인에서 장면 끝을 끌어 길이, 장면 나누기·복제·삭제</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F040</td><td>사실 검색과 검토</td><td>브랜드 자료와 대조: 가격·시간·날짜·단위가 다르거나 '오븐/5분'처럼 숫자와 발음이 비슷한 낱말 표시</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F041</td><td>음성 선택·미리 듣기</td><td>음성 10종·빠르기 0.7~1.3배, 렌더 전 미리 듣기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F043</td><td>배경음악 자동 추가</td><td>새 영상에 최근 음악 자동, 말할 때 음악 낮추기, 구간·페이드·볼륨(D127)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F044</td><td>자막 핵심어 강조</td><td>강조 단어 노랑, 자막 단어 고치기와 '같은 단어 모두 바꾸기'(D122)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F045</td><td>영상 템플릿 재사용</td><td>템플릿 JSON 규격(D91)과 기본 4종, 장수·사진 수 표시(D115)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F047</td><td>모션그래픽</td><td>글자 모션을 장면 렌더러로(교수님 renderMotion 대체), 장면 움직임 4종(D65)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F049</td><td>초안·확정·MP4 렌더 분리</td><td>저장본 기준으로만 렌더(D48), 파일 v와 저장본 v 비교(D73), 내보낸 파일 목록(D70)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F050</td><td>편집 가능한 영상 문서</td><td>장면 문서(장면·자막·요소·전환·음악), 뷰어·타임라인·속성 칸 편집기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F051</td><td>말 길이와 장면 길이</td><td>음성 길이를 장면 길이 기준으로, 문장 단위 자막(D93·D98)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F052</td><td>AI 수정 충돌 방지</td><td>AI 수정은 제안만 → 사람이 적용, 저장본 버전 확인</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F053</td><td>렌더 진행·실패</td><td>'장면 3/6 렌더 중 · 경과 n초'(D41), 실패 문장 안내</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F054</td><td>미디어 출처 제어</td><td>음악 이름·출처·이용 조건을 저장본과 manifest에 기록(D127)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F055</td><td>자막·전환·차트 구조</td><td>장면 사이 전환 6종, 막대 차트, 진행 막대, 자막 프리셋 4종(D92), 한 글자씩 자막</td><td><span class="tag mine">유비</span></td></tr>
+</table>
+
+<h3>분석·일정·결제</h3>
+<table>
+<tr><th style="width:7%">Mirr</th><th style="width:22%">기능</th><th>Cora에서 한 것</th><th style="width:9%">만든 곳</th></tr>
+<tr><td>F085</td><td>통합 성과 분석</td><td>성과 보고서(작업 14): 지표 12개, 숫자·그래프·표 위젯</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F088</td><td>기간 비교·팔로워 추이</td><td>이번·이전 기간 비교(비율은 %p, 작은 값은 생략 D105), 추정은 점선(D109)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F089</td><td>계정 분석 리포트</td><td>월간 성과·계정 진단·경쟁 비교 3종, A4 PDF, AI 해석(표에 없는 숫자 거부)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F086</td><td>성과 질의 AI</td><td>보고서 'AI 해석'(집계표 숫자만 사용)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>F067</td><td>캘린더</td><td>주간 달력: 초안을 마감일에 회색 카드, 게시 메모만(게시 동작 없음, D82)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F093</td><td>SNS 연결</td><td>Instagram 게시물 인사이트(도달·저장·공유·조회), 이달 조회 한도 표시(D112)</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>F101~105</td><td>체험·구독·사용량</td><td>설계만: 토스페이먼츠 빌링, 요금제, 14일 체험, 환불(작업 20). 하루 AI 한도는 구현(CORA_DAILY_AI_CALLS)</td><td><span class="tag mine">유비</span></td></tr>
+</table>
+
+<h2 class="brk">3. Mirr에 없는 Cora 기능</h2>
+<table>
+<tr><th style="width:26%">기능</th><th>내용</th><th style="width:9%">만든 곳</th></tr>
+<tr><td>한글 깨짐 없는 렌더</td><td>번들 글꼴을 윤곽선으로 그림, 글꼴에 없는 글자는 렌더 전에 거절(D143). 브라우저 뷰어와 서버 렌더가 같은 그림 함수</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>점검표 6줄(D78·D87)</td><td>글자 한도·캡션 길이·금지 표현·숫자 대조·장수·출처. 저장은 막지 않고 미통과 표시, 자료함에서 바로 열기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>생성 사진 속 글자 검사</td><td>AI 사진에 가짜 가격·간판 글자가 있으면 OCR로 찾아 적용을 막음</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>질문 카드(D26·D27)</td><td>결정이 필요할 때 선택지·추천·확인 안 된 점·자유 입력, 여러 질문은 1/6~6/6 한 번 저장·말풍선 하나</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>생성 진행 패널(D40)</td><td>적용 중인 브랜드 규칙 v·브리프 v·자료 제목·점검 기준 목록(실행 기록과 같은 목록)</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>꺼진 버튼 사유(D133)·상한 안내(D44)</td><td>'자료를 10자 이상…', '대기 초안 10개가 차 있어… 3개를 정리하면' + 다음 행동 버튼·링크</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>검토·승인(D80·D131)</td><td>'승인 v2 · 현재 v3(승인 무효)', 받은·보낸 탭, 상태 3단계</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>숏츠 첫 5초 제목 상자(D146)</td><td>자막 원문의 한 문장과 글자까지 같을 때만, 끄기 버튼</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>결과 한 목록·3열 표·썸네일</td><td>카드뉴스와 영상을 고친 시각 순으로, 종류 필터, 첫 장·첫 장면 그림, MP4 상태와 받기</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>첫 사용 안내·약관 동의</td><td>브랜드 등록 → PNG 내려받기 5단계, /terms·/privacy(판 기록), 미동의 띠</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>운영 안전장치</td><td>오류 알림(웹훅·비밀 가림·10분 묶음), 하루 1회 자동 백업(7개)·복구 실습, AI 호출·비용 한도</td><td><span class="tag mine">유비</span></td></tr>
+<tr><td>렌더 대기열</td><td>서버 전체 FFmpeg 동시 작업 제한 → 5명 동시 렌더 메모리 2.3GB → 약 490MB</td><td><span class="tag both">함께</span></td></tr>
+<tr><td>시험 도구</td><td>사용자 분리 시험(116요청, 유출 0), 5계정 부하 시험(섞임 0), 3층 자동 품질 평가기(research), 설치 ZIP과 처음 설치 흉내 시험</td><td><span class="tag mine">유비</span></td></tr>
+</table>
+
+<h2>4. 교수님 코드에서 고친 부분 (99개 파일)</h2>
+<table>
+<tr><th style="width:20%">영역</th><th>고친 파일과 내용</th></tr>
+<tr><td>렌더 엔진 교체</td><td><code>lib/cora/video.ts</code>·<code>production-video.ts</code>·<code>api/cora/video</code>·<code>video-motion</code>: 교수님 <code>renderVideo</code>·<code>renderMotion</code>·<code>bgmFilter</code>를 지우고 장면 렌더러로. 기본값(움직임 없음·바로 넘김·24fps·자막 트랙)은 그대로</td></tr>
+<tr><td>영상 저수준</td><td><code>lib/cora/video/</code>: ffmpeg(설치 안내 오류 문장), lock(서버 전체 렌더 대기열), raster(자막 위쪽 위치), shorts(제목 상자), db·geometry·motion, video-shorts 경로</td></tr>
+<tr><td>모델·저장</td><td><code>model.ts</code>(카드 비율·언어·요소·묶음, 브랜드 글꼴·색, 잠긴 문장), <code>store.ts</code>, <code>clients.ts</code>(브랜드 글꼴·바탕·글자색), <code>brand-rules.ts</code>, <code>artwork.ts</code>(브랜드 색·매거진 서식), <code>editor/</code>(layers·revisions·ratio-copy·logo-layout), <code>template-layout.ts</code></td></tr>
+<tr><td>생성·기획</td><td><code>api/cora/generate</code>(문장 하나 다시 쓰기·잠금 확인), <code>preparation-service.ts</code>(적용 규칙 미리보기·대기 상한 안내), <code>content-generation.ts</code>(잠긴 문장 보존), <code>campaign.ts</code>, <code>strategy.ts</code>, <code>strategy-chat.ts</code>, <code>skill-card-generation.ts</code>, <code>weekly.ts</code>·<code>weekly-model.ts</code>(게시 메모·주 달력)</td></tr>
+<tr><td>출시 범위·보안</td><td><code>release.ts</code>(새 경로·동작 허용), <code>legacy-access.ts</code>(약관 공개), <code>api/cora/session</code>(가입 동의 기록), <code>instrumentation.ts</code>(알림·백업 시작, 엣지 빌드 수정), <code>instagram-snapshot.ts</code>(조회 한도)</td></tr>
+<tr><td>화면(약 40개)</td><td>studio, strategy-workspace, campaign-planner, preparation-workspace, reviews, weekly, legacy-shell, clients, editor-history, library, shorts, instagram-snapshot, strategy-chat 등: 메뉴 이동(홈·기획 같은 화면 문제 → 브랜드 고르기, 영상 진입로), 결과 한 목록·3열, 저장 상태·되돌리기, 브랜드 사진 고르기, 잠긴 문장, 질문 카드, 주간 달력. 디자인 7차 검토(토스·Apple HIG, 8.8점)</td></tr>
+<tr><td>시험 8개</td><td>release·navigation·library·instagram-snapshot 등을 새 동작에 맞춤. 교수님 원래 완료 기준(증명 스크립트 버튼 이름 등)은 유지</td></tr>
+<tr><td>설치</td><td><code>Cora_학생용_실행.command</code>: FFmpeg 확인·Homebrew 경로 보완</td></tr>
+</table>
+
+<h3>07 작업지시 결과</h3>
+<table>
+<tr><th style="width:18%">상태</th><th>작업</th></tr>
+<tr><td>✅ 완료</td><td>1 비교표 답변 · 3 모듈 합치기 · 6 사용자 분리 · 7 코드 검토·합치기(PR #2) · 9 운영 안전장치 · 10 휴대폰 375px · 13 영상 편집 재현 · 14 분석·성과 · 15 다중 사용자·부하 · 16 첫 사용 안내 · 17 약관 화면 · 19 P1·P2 결정 · 20 결제 설계</td></tr>
+<tr><td>🔶 일부</td><td>4 배포(512MB에서 최종 렌더 초과) · 8 설치 시험(다른 Mac 확인만 남음)</td></tr>
+<tr><td>⏸ 보류</td><td>2 Meta 앱 심사 · 12 Instagram 실제 연결</td></tr>
+<tr><td>🔒 결정·계정 필요</td><td>5 실제 AI 3회(비용 승인) · 11 메뉴 숨기기(교수님) · 18 유경 피드백 목록</td></tr>
+</table>
+
+<h2 class="brk">5. 사용 방법</h2>
+<h3>5-1. 설치와 실행 (Mac)</h3>
+<ol>
+<li><b>Node.js 22.13 이상</b>: nodejs.org에서 LTS 설치 → 터미널 <code>node --version</code></li>
+<li><b>FFmpeg</b>(영상에 필요): Homebrew 설치 뒤 <code>brew install ffmpeg</code>. (선택) 숏츠 자막: <code>python3 -m pip install --user pillow</code></li>
+<li><b>설치 ZIP</b>(<code>bash Cora/scripts/make-install-zip.sh</code>로 만듦)을 Finder에서 두 번 눌러 풀기. 터미널 <code>unzip</code>은 한글 파일 이름에서 실패할 수 있음. 동기화 폴더(iCloud·Drive) 밖에 둠</li>
+<li><code>Cora_학생용_실행.command</code>를 <b>오른쪽 클릭 → 열기</b>(처음 한 번 '확인되지 않은 개발자' 경고). 처음엔 약 400MB를 내려받음</li>
+<li>브라우저(Chrome)에서 <b>http://127.0.0.1:3210/studio</b> → 계정 만들기(메일 안 감, 비밀번호 10자 이상) → 약관 동의</li>
+<li>끄기: 실행 창에서 Control+C. 작업 DB는 <code>apps/trend-hub/data/cora-review</code></li>
+</ol>
+<p class="small">기본은 '예제·직접 편집 모드'(AI 호출 없음). 실제 AI는 <code>npm run review:setup-ai</code> 후 <code>npm run review:ai</code>(비용 발생). 포트가 사용 중이면 <code>CORA_REVIEW_PORT=3510</code>. 자세한 안내: <code>docs/유비_작업/2026-10-21_새컴퓨터_설치안내.md</code></p>
+
+<h3>5-2. 처음 쓰는 순서</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">메뉴</th><th>하는 일</th></tr>
+<tr><td>1</td><td>홈</td><td>'처음 오셨나요?' 5단계 안내를 따라감. 브랜드가 여러 개면 위 고객사 선택에서 고름</td></tr>
+<tr><td>2</td><td>브랜드·계정</td><td>브랜드 이름, 독자·말투·시각 규칙, <b>브랜드 글꼴과 색 3개</b>(새 카드 기본값), 확인된 사실 자료 추가. Instagram 계정 자료 가져오기(선택)</td></tr>
+<tr><td>3</td><td>기획</td><td>컨셉 여섯 질문을 질문 카드로(1/6~6/6, 마지막에 한 번 저장) → 브리프 확정 → 콘텐츠 후보 작성 → 질문 카드로 '선택·보류·제외'</td></tr>
+<tr><td>4</td><td>만들기</td><td>맨 위 <b>'무엇을 만들까요?'</b>에서 카드뉴스 / 영상·쇼츠 / 주간 묶음 고르기. 선택한 기획은 '선택한 버전으로 카드·캡션 만들기'(진행 패널에 적용 규칙·자료 표시)</td></tr>
+<tr><td>5</td><td>결과</td><td>카드뉴스와 영상이 3열 표로 한곳에. 전체 / 영상 / 카드뉴스 거르기, 점검표 보기, MP4 받기</td></tr>
+<tr><td>6</td><td>검토·승인</td><td>'저장한 버전 검토 요청' → 받은·보낸 탭, 승인 뒤 고치면 '승인 무효' 표시</td></tr>
+</table>
+
+<h3>5-3. 카드뉴스 편집기</h3>
+<ul>
+<li>카드 위 제목·본문을 누르면 오른쪽 입력칸으로 감. 글자 수(제목 30·본문 150)는 넘으면 주황, 미리보기는 자동 축소</li>
+<li>본문에서 글을 드래그해 고르면 <b>'이 문장만 다시 쓰기'</b> → 제안 받기 → 바꾸기·아래에 추가·다시 만들기·취소</li>
+<li>'AI로 카드 다시 쓰기'는 결과를 새 판으로 저장 → 위 '‹ v2 / 3 ›'로 판 이동, '이전 판과 비교'</li>
+<li>사진: 올리기 또는 <b>'브랜드 사진에서 고르기'</b>(누르면 그 카드만 바뀜, '사용중 · n번')</li>
+<li>요소: '사진·로고·텍스트 요소 편집'에서 추가 → 캔버스에서 끌기·크기, 글자 요소는 두 번 눌러 바로 고치기</li>
+<li>저장 상태 줄: '저장됨 16:39 · v3' / '저장 안 됨(변경 n곳)'. '작업 저장' → 'PNG 묶음 내보내기'</li>
+<li>'버전 이력'에서 'v1(AI 초안)로 되돌리기' → 차이 비교 → 저장하면 새 판</li>
+</ul>
+
+<h3>5-4. 영상 편집기</h3>
+<ul>
+<li>만들기 → 영상·쇼츠 → <b>템플릿 고르기</b>(약 n초·장면·사진·글 수 표시) → 칸 채우기 → '이 내용으로 영상 초안 만들기'</li>
+<li>화면: 가운데 <b>뷰어</b>(재생·멈춤), 아래 <b>타임라인</b>(장면·자막·요소·음악 줄), 오른쪽 <b>속성 칸</b>(고른 것의 설정)</li>
+<li>타임라인: 장면 끌어 순서, 끝을 끌어 길이, '나누기'(재생 위치에서), 장면 사이 ◇로 전환 6종, 자막 줄 끌기</li>
+<li>뷰어: '+ 텍스트', '+ 이미지'로 요소 추가 → 끌기·크기·회전. 사진 '전체 보기'(잘리지 않게, 뒷배경 흐림·어둡게·밝게·브랜드색)</li>
+<li>속성 칸: 장면 글·낭독·자막('같은 단어 모두 바꾸기'), 글꼴·색, 음성·빠르기·미리 듣기, 배경음악 구간·페이드·볼륨, 색보정·효과음</li>
+<li>'✦ AI로 수정': 지시 → 바뀔 글을 전후로 보고 적용·취소(AI 1회)</li>
+<li>더보기: 저장본 기록(되돌리기), 브랜드 자료와 대조(가격·시간 다르면 표시), 내보낸 파일</li>
+<li><b>MP4 내보내기</b>: 크기·프레임·화질 → 'MP4 만들기'(장면 n/전체 진행 표시) → 'MP4 받기'. 같은 메뉴의 <b>'다른 비율로 만들기'</b>로 9:16·4:5·1:1·3:4·16:9 복사본</li>
+</ul>
+
+<h3>5-5. 운영자 설정 (서버 환경 변수, 값은 저장소에 쓰지 않음)</h3>
+<table>
+<tr><th style="width:34%">변수</th><th>뜻</th></tr>
+<tr><td><code>CORA_DAILY_AI_CALLS</code></td><td>계정 하루 AI 호출 한도(기본 10)</td></tr>
+<tr><td><code>CORA_AI_BUDGET_POLICY</code></td><td>월 원화 예산 한도</td></tr>
+<tr><td><code>CORA_RENDER_CONCURRENCY</code></td><td>서버 전체 동시 렌더 수(기본 1)</td></tr>
+<tr><td><code>CORA_ALERT_WEBHOOK</code></td><td>오류 알림 주소(https만)</td></tr>
+<tr><td><code>CORA_IG_MONTHLY_LOOKUPS</code></td><td>Instagram 이달 조회 한도(기본 200)</td></tr>
+<tr><td><code>CORA_IMAGE_*</code>·<code>FAL_KEY</code></td><td>사진 생성. 비용 상한·견적 근거가 없으면 꺼짐(개발은 무료 합성)</td></tr>
+<tr><td><code>CORA_FFMPEG</code>·<code>CORA_PYTHON</code></td><td>FFmpeg·Python 경로(없으면 PATH에서 찾음)</td></tr>
+<tr><td><code>CORA_DATA_DIR</code></td><td>DB·렌더 파일 위치(자동 백업은 그 안 <code>backups/</code>)</td></tr>
+</table>
+
+</body></html>
