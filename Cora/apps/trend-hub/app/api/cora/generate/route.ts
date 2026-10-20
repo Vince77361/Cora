@@ -11,6 +11,7 @@ export async function POST(req:NextRequest){if(!sameOrigin(req))return json({err
  try{const b=await body(req),base=validateDraft(b.draft),s=store();
  // D56: 문장 하나만 다시 쓰기. 하루 한도를 먼저 잡고 사용을 기록하며, 다른 문장·카드는 건드리지 않는다.
  if(b.scope==='sentence'){const slide=Number(b.slide),field=b.field as 'headline'|'body';if(!Number.isInteger(slide)||!base.slides[slide]||(field!=='headline'&&field!=='body'))throw new Error('다시 쓸 문장을 확인해 주세요.');
+  if(field==='body'&&base.slides[slide].locked)throw new Error('잠긴 문장이에요. 잠금을 푼 뒤 다시 써 주세요.');
   const sentence=typeof b.sentence==='string'?b.sentence.trim():'';if(!sentence||sentence.length>300||!base.slides[slide][field].includes(sentence))throw new Error('다시 쓸 문장이 카드에 없습니다. 문장을 다시 골라 주세요.');
   const run=s.reserveGeneration(u.id,null,'AI 문장 다시 쓰기',{scope:'sentence'}).id;let out:Awaited<ReturnType<typeof generateText>>;
   try{out=await generateText(u.id,sentencePrompt(base,slide,field,sentence,typeof b.instructions==='string'?b.instructions:''));}catch(e){recordRunFailureUsage(s,u.id,run,e);throw e;}
