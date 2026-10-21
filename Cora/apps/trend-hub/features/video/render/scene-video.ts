@@ -2,7 +2,7 @@
 import {mkdir,writeFile,access} from 'node:fs/promises';
 import path from 'node:path';
 import {run,ffmpegBin,probe} from '@/lib/cora/video/ffmpeg';
-import {validateVideoDoc,splitSentences,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
+import {validateVideoDoc,splitSentences,captionsFromText,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
 import {chartValue,sceneFramePng,captionPng,frameSize} from './scene-frame';
 import {assertGlyphs,inkCount} from './text-outline';
 import type {TtsProvider} from './tts';
@@ -75,6 +75,11 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
 
  const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[];
  for(const [i,s] of doc.scenes.entries()){
+  // 본인 목소리 녹음이 있으면 AI 음성 대신 그 파일을 쓰고, 자막은 녹음 길이에 맞춰 문장 비율로 나눈다.
+  if(s.voiceTake&&o.musicDir){const lead=.1,take=s.voiceTake.seconds,seconds=r2(Math.max(1,lead+take+SCENE_TAIL));
+   const text=s.narration.trim()||s.captions.map(c=>c.text).join(' ');
+   scenes.push({...s,seconds,captions:text?captionsFromText(text,take).map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)})):s.captions});
+   voiceParts.push([{file:path.join(o.musicDir,s.voiceTake.file),start:lead}]);continue;}
   if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
   else{scenes.push(s);voiceParts.push([]);}
  }

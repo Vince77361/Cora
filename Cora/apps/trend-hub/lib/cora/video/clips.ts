@@ -10,7 +10,7 @@ import { parseLang, type Lang } from './geometry';
 import { validateStyle } from './template';
 /** E207 owned long-form video: chunked upload, SRT segments, cutting clips. All paths derive from the caller's user id. */
 export const SOURCE_MAX_BYTES = 200 * 1024 * 1024, CHUNK_MAX_BYTES = 8 * 1024 * 1024, SRT_MAX_BYTES = 1024 * 1024, SOURCE_MAX_SECONDS = 4 * 3600;
-export const LIMITS = { sources: 10, clips: 50, audio: 20, templates: 30 };
+export const LIMITS = { sources: 10, clips: 50, audio: 60, templates: 30 };
 const EXTS = ['mp4', 'mov', 'm4v', 'mkv', 'webm'];
 export const sourcePath = (userId: string, s: Pick<SourceRow, 'id' | 'ext'>) => path.join(userVideoDir(userId, 'sources'), `${safeId(s.id)}.${s.ext}`);
 export const clipPath = (userId: string, id: string) => path.join(userVideoDir(userId, 'clips'), `${safeId(id)}.mp4`);

@@ -1,5 +1,7 @@
 'use client';
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
+import {VoiceRecorder} from './voice-recorder';
+import {VOICE_TAKE_LICENSE} from '../../utils/scene-doc';
 import {AiImageMaker} from '@/components/cora/ai-image-maker';
 import {useState} from 'react';
 import s from './nle.module.css';
@@ -101,6 +103,7 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    <F label="화면 본문" hint={<Counter value={sc.body} max={60}/>}><textarea rows={3} value={sc.body} onChange={e=>patch({body:e.target.value},'화면 본문')}/></F>
    <F label="강조 단어 (쉼표로, 최대 5개)"><input value={(sc.keywords??[]).join(', ')} onChange={e=>{const k=e.target.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);if(k.length)patch({keywords:k},'강조 단어');else without('keywords','강조 단어');}}/></F>
    <F label="낭독 문장 (비우면 음성 없이 자막만)" hint={<Counter value={sc.narration} max={200}/>}><textarea rows={3} value={sc.narration} onChange={e=>patch({narration:e.target.value},'낭독 문장')}/></F>
+   <VoiceRecorder scene={i} take={sc.voiceTake} disabled={!!sc.card} onError={onError} onTake={t=>{const next={...sc};if(t)next.voiceTake=t;else delete next.voiceTake;replace(next,t?'내 목소리 녹음':'녹음 빼기');}}/>
    {locked?<p className={s.note}>낭독이 있는 장면은 MP4를 만들 때 음성 길이로 장면 길이와 자막 시간을 다시 정합니다.</p>
    :<F label="장면 길이 (초)"><input type="number" min={1} max={30} step={.1} value={sc.seconds} onChange={e=>{const v=Number(e.target.value);if(v>=1&&v<=30){const r=resizeScene(doc,i,v);setDoc(r.doc,'장면 길이');if(r.dropped)notify(`장면 밖으로 나간 자막 ${r.dropped}개를 뺐습니다.`);}}}/></F>}
    <button type="button" className={s.btn} onClick={()=>patch({captions:captionsFromText(sc.narration||sc.captions.map(c=>c.text).join(' ')||sc.body,sc.seconds)},'자막 다시 나누기')}>문장대로 자막 다시 나누기</button>
@@ -177,7 +180,7 @@ function MusicPanel({doc,setDoc,audio,setSel}:InspectorProps){
   <section>
    <F label="음원"><select value={b?.file??''} onChange={e=>{const a=audio.find(x=>`${x.id}.${x.ext}`===e.target.value);if(!a){const next={...doc};delete next.bgm;setDoc(next,'배경음악 빼기');return;}
     setDoc({...doc,bgm:{file:`${a.id}.${a.ext}`,title:a.name,author:'',source:a.source||'직접 올림',license:a.license,start:b?.start??0,volume:b?.volume??.25,fadeIn:b?.fadeIn??0,fadeOut:b?.fadeOut??2,duck:b?.duck??true}},'배경음악');}}>
-    <option value="">없음</option>{audio.map(a=><option key={a.id} value={`${a.id}.${a.ext}`}>{a.name} ({a.duration}초)</option>)}</select></F>
+    <option value="">없음</option>{audio.filter(a=>a.license!==VOICE_TAKE_LICENSE).map(a=><option key={a.id} value={`${a.id}.${a.ext}`}>{a.name} ({a.duration}초)</option>)}</select></F>
    {!audio.length&&<p className={s.note}>올린 음악이 없습니다. 이용 조건을 확인한 음악을 먼저 올려 주세요.</p>}
    {b&&<>
     <F label={`볼륨 ${Math.round(b.volume*100)}%`}><input type="range" min={0} max={1} step={.05} value={b.volume} onChange={e=>set({volume:Number(e.target.value)})}/></F>

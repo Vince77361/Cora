@@ -12,7 +12,10 @@ import {validateStyle,type SubtitleStyle} from '@/lib/cora/video/template';
  * 장면 안에서 시작·끝이 따로 있는 문장 자막, 선택적인 내레이션, 움직임이 있다.
  */
 export interface Caption {start:number;end:number;text:string}
-export interface VideoScene {id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
+/** 장면 낭독을 본인 목소리로: 올린 녹음 파일(사용자 오디오 폴더)과 길이. 있으면 AI 음성 대신 쓴다. */
+export interface VoiceTake {file:string;seconds:number}
+export const VOICE_TAKE_LICENSE='본인 목소리 녹음';
+export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -111,6 +114,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
    if(x.speed!==undefined&&x.speed!==1){if(!(CLIP_SPEEDS as readonly unknown[]).includes(x.speed))throw new Error(`${n}번 장면 영상 속도는 ${CLIP_SPEEDS.join('·')}배 중 하나입니다.`);scene.video.speed=x.speed as number;}}
   if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
   if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
+  if(s.voiceTake!==undefined&&s.voiceTake!==null){const t=s.voiceTake as Record<string,unknown>;if(!t||typeof t.file!=='string'||!/^[\w-]{8,64}\.(mp3|m4a|wav)$/.test(t.file)||typeof t.seconds!=='number'||!(t.seconds>=.5&&t.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 내 목소리 녹음을 확인해 주세요(${SCENE_MAX_SECONDS}초 이하).`);scene.voiceTake={file:t.file,seconds:Math.round(t.seconds*100)/100};}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
   if(s.tag!==undefined&&s.tag!==''){scene.tag=str(s.tag,24,`${n}번 장면 작은 라벨`);}
   if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;

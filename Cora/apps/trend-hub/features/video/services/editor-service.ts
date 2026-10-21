@@ -155,7 +155,9 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(b.version!==got.meta.version)throw new Error(`저장본 v${got.meta.version} 기준으로만 렌더합니다. 저장한 뒤 다시 눌러 주세요.`);
    {const total=got.doc.scenes.reduce((n,x)=>n+x.seconds,0);if(got.doc.format==='short'&&total>SHORT_MAX_SECONDS+.5)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 ${Math.round(total)}초). 장면을 줄이거나 '일반 영상(롱폼)으로 바꾸기'를 눌러 주세요.`);}
    const kind=b.kind==='final'?'final':'preview',doc=got.doc,exp=kind==='final'?validateExport(b.export):undefined;
-   const chars=doc.scenes.reduce((n,x)=>n+x.narration.length,0);
+   // 본인 녹음을 쓴 장면은 AI 음성을 만들지 않으니 글자 수에서 뺀다.
+   const chars=doc.scenes.reduce((n,x)=>n+(x.voiceTake?0:x.narration.length),0);
+   for(const [k,x] of doc.scenes.entries())if(x.voiceTake&&!videoStore().getAudio(user,x.voiceTake.file.replace(/\.[a-z0-9]+$/,'')))throw new Error(`${k+1}번 장면의 내 목소리 녹음 파일을 찾을 수 없어요. 다시 녹음해 주세요.`);
    if(chars&&!ttsAllowance(s,user,deps.tts.id,chars))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 시도하거나 낭독을 줄여 주세요.');
    if(doc.bgm&&!videoStore().getAudio(user,doc.bgm.file.replace(/\.[a-z0-9]+$/,'')))throw new Error('배경음악을 찾을 수 없습니다. 음악을 다시 골라 주세요.');
    return withUserLock(user,async()=>{
