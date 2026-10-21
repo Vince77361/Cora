@@ -2527,3 +2527,8 @@
 .cora-app .snapshot-posts { display: grid; gap: 8px; margin: 8px 0; }
 .cora-app .snapshot-post { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; align-items: end; padding: 10px; border-radius: 12px; background: #f9fafb; }
 .cora-app .snapshot-post label { font-size: 12px; }
+.cora-app .brand-channel-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.cora-app .brand-channel-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f9fafb; }
+.cora-app .brand-channel-list li > button { margin-left: auto; }
+.cora-app .tag.linked { background: #205b4a; color: #fff; }
+.cora-app .brand-channel-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; align-items: end; }
