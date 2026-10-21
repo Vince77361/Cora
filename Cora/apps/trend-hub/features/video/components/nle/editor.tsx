@@ -4,7 +4,7 @@ import {RatioCopy} from './ratio-copy';
 import {RenderProgressBar} from './render-progress';
 import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
-import type {VideoDoc} from '@/features/video/utils/scene-doc';
+import {SHORT_MAX_SECONDS,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {splitScene,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/features/video/utils/editing';
 import {totalSeconds,locate,sceneStarts,scenePeek} from '@/features/video/utils/playback';
 import {appendScene,duplicateScene,removeScene,removeCaption,addLayer,removeLayer,duplicateLayer,updateLayer,layerIndex} from '@/features/video/utils/timeline';
@@ -132,6 +132,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
    <input className={s.title} aria-label="영상 제목" value={title} maxLength={80} onChange={e=>setTitle(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')(e.target as HTMLInputElement).blur();}}
     onBlur={()=>title.trim()&&title!==open.meta.title&&act('rename',async()=>{await post({action:'rename',title});await onChanged();})}/>
    <span className={s.status} data-dirty={dirty>0||undefined} role="status">{status}</span>
+   {doc.format==='short'&&<span className={s.status} data-dirty={total>SHORT_MAX_SECONDS||undefined} title="숏폼은 1분까지">숏폼 · {Math.round(total)}/{SHORT_MAX_SECONDS}초{total>SHORT_MAX_SECONDS&&<> · <button type="button" className={s.btn} onClick={()=>setDoc({...doc,format:undefined})}>일반 영상(롱폼)으로 바꾸기</button></>}</span>}
    <span className={s.spacer}/>
    <button type="button" className={s.aiBtn} aria-pressed={sel.kind==='ai'} onClick={()=>setSel(sel.kind==='ai'?{kind:'doc'}:{kind:'ai'})}>✦ AI로 수정</button>
    <button type="button" className={s.iconBtn} aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled={!history.past.length} onClick={undo}>↶</button>

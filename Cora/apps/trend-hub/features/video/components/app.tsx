@@ -1,6 +1,7 @@
 // /video 페이지의 영상 편집기 화면 시작점.
 'use client';
 import {useCoraNavigationScope} from '@/components/cora/navigation-context';
+import {ShortsMaker} from './shorts-maker';
 import {useCallback,useEffect,useState} from 'react';
 import s from './editor.module.css';
 import {TemplatePicker,type TemplateCard} from './template-picker';
@@ -17,7 +18,7 @@ export async function api<T>(url:string,data?:unknown):Promise<T>{
 
 /** /video: 템플릿 → 옵션 → 만들기 → 장면 편집 → 렌더 → 내려받기 (작업 13). */
 export function VideoEditorApp(){
- const [clientId,setClientId]=useState(''),[state,setState]=useState<State|null>(null),[view,setView]=useState<'list'|'new'|'edit'>('list'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
+ const [clientId,setClientId]=useState(''),[newMode,setNewMode]=useState<'ai'|'template'>('ai'),[state,setState]=useState<State|null>(null),[view,setView]=useState<'list'|'new'|'edit'>('list'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[needsLogin,setNeedsLogin]=useState(false);
  const load=useCallback(async(id?:string)=>{
   try{const v=await api<State>('/api/cora/video-editor'+(id?`?id=${encodeURIComponent(id)}`:''));setState(v);setView(id?'edit':'list');setError('');}
   catch(e){if((e as {status?:number}).status===401)setNeedsLogin(true);else setError((e as Error).message);}
@@ -45,7 +46,9 @@ export function VideoEditorApp(){
    {!state.docs.length?<p>아직 만든 영상이 없습니다. <button className={s.btn} onClick={()=>setView('new')}>새 영상 만들기</button></p>:
    <div className={s.tableWrap}><table className={s.list}><thead><tr><th>제목</th><th>저장본</th><th>수정</th><th></th></tr></thead><tbody>{state.docs.map(d=><tr key={d.id}><td>{d.title}</td><td>v{d.version}</td><td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td><td><button className={s.btn} onClick={()=>open(d.id)}>열기</button></td></tr>)}</tbody></table></div>}
   </section>}
-  {state&&view==='new'&&<TemplatePicker templates={state.templates} photoLibrary={state.photoLibrary} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input,...(clientId?{clientId}:{})});open(v.doc.meta.id);})}/>}
+  {state&&view==='new'&&<div className={s.row} role="tablist" aria-label="만드는 방법"><button type="button" role="tab" aria-selected={newMode==='ai'} className={`${s.btn} ${newMode==='ai'?s.primary:''}`} onClick={()=>setNewMode('ai')}>✦ AI로 숏폼 만들기</button><button type="button" role="tab" aria-selected={newMode==='template'} className={`${s.btn} ${newMode==='template'?s.primary:''}`} onClick={()=>setNewMode('template')}>템플릿으로 만들기</button></div>}
+  {state&&view==='new'&&newMode==='ai'&&<ShortsMaker clientId={clientId} busy={busy} onOpen={open}/>}
+  {state&&view==='new'&&newMode==='template'&&<TemplatePicker templates={state.templates} photoLibrary={state.photoLibrary} busy={busy} onCreate={input=>run(async()=>{const v=await api<{doc:{meta:{id:string}}}>('/api/cora/video-editor',{action:'create',...input,...(clientId?{clientId}:{})});open(v.doc.meta.id);})}/>}
   {/* 편집 화면은 창 전체를 덮는다(뷰어·타임라인·속성 패널). 저장해도 다시 그리지 않도록 문서 id로만 구분한다. */}
   {state&&view==='edit'&&state.doc&&<NleEditor key={state.doc.meta.id} open={state.doc} audio={state.audio} onChanged={()=>load(state.doc!.meta.id)} onClose={()=>{window.history.replaceState(null,'','/video');void load();}}/>}
  </div></main>;

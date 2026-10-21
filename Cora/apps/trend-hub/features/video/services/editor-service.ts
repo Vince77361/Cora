@@ -1,4 +1,6 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {shortsScript,shortsDoc,validateShortsScript} from './shorts-ai';
+import {titleLines} from '../utils/shorts-script';
 import {reframeDoc,RATIO_LABELS} from '../utils/reframe';
 import {renderThumbnail,composedThumbnail} from './thumbnail';
 import type {VideoSummary} from '@/lib/cora/library-items';
@@ -11,7 +13,7 @@ import {strategyModule} from '@/lib/cora/strategy';
 import {STARTER_TEMPLATES} from '@/features/video/utils/starter-templates';
 import {templateSummary} from '@/features/video/utils/video-template';
 import {VideoEditorStore,docFromTemplate} from './editor-store';
-import {validateVideoDoc,voice as checkVoice,splitSentences,type VideoDoc} from '@/features/video/utils/scene-doc';
+import {validateVideoDoc,voice as checkVoice,splitSentences,SHORT_MAX_SECONDS,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {checkFacts} from './fact-check';
 import {layersFor} from './layers';
 import {aiEdit} from './ai-edit';
@@ -117,6 +119,21 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
     generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
    return {...r,usage:s.generationWindow(user)};
   }
+  // AI로 숏폼 만들기: 대본(AI 1회, AI가 꺼진 서버면 예시 대본) → 고친 대본으로 숏폼 문서.
+  case 'shorts-script':{
+   const r=await shortsScript(b,{offline:process.env.CORA_GATEWAY==='offline'&&!deps.generate,
+    reserve:()=>{try{return s.reserveGeneration(user,typeof b.clientId==='string'&&b.clientId?b.clientId:null,'숏폼 대본',{shorts:true}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 시도해 주세요.`);throw e;}},
+    record:(run,out)=>recordRunUsage(s,user,run,out),fail:(run,e)=>recordRunFailureUsage(s,user,run,e),
+    generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
+   return {...r,usage:s.generationWindow(user)};
+  }
+  case 'shorts-create':{
+   const clientId=b.clientId===undefined||b.clientId===null||b.clientId===''?null:str(b.clientId,'고객사');
+   let brand='',accent='#205b4a';
+   if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
+   const script=validateShortsScript(b.script);
+   const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||'AI 숏폼',`narrated-scenes`,shortsDoc(script,{brand,accent}));return view(id);
+  }
   case 'rename':{const id=str(b.id,'영상 문서');m.rename(user,id,str(b.title,'영상 제목'));return view(id);}
   case 'fact-check':{
    const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
@@ -136,6 +153,7 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(b.confirm!==true)throw new Error('렌더를 확인해 주세요.');
    const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
    if(b.version!==got.meta.version)throw new Error(`저장본 v${got.meta.version} 기준으로만 렌더합니다. 저장한 뒤 다시 눌러 주세요.`);
+   {const total=got.doc.scenes.reduce((n,x)=>n+x.seconds,0);if(got.doc.format==='short'&&total>SHORT_MAX_SECONDS+.5)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 ${Math.round(total)}초). 장면을 줄이거나 '일반 영상(롱폼)으로 바꾸기'를 눌러 주세요.`);}
    const kind=b.kind==='final'?'final':'preview',doc=got.doc,exp=kind==='final'?validateExport(b.export):undefined;
    const chars=doc.scenes.reduce((n,x)=>n+x.narration.length,0);
    if(chars&&!ttsAllowance(s,user,deps.tts.id,chars))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 시도하거나 낭독을 줄여 주세요.');

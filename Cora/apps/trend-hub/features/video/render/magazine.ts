@@ -27,7 +27,8 @@ const tint=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>{const c=parseInt(hex.
 /** 첫 장면은 표지, 나머지는 본문. 본문에 미디어가 있으면 위쪽 칸(세로 화면은 52%, 그 밖은 46%)에 넣는다. */
 export function magazineLayout(scene:VideoScene,doc:VideoDoc,index:number):MagazineLayout{
  const {width:W,height:H}=frameSize(doc.ratio);
- if(index===0)return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.42)};
+ // 숏폼(교수님 Cardnews-shorts의 전체 화면형): 모든 장면이 사진 전체 화면, 자막은 가운데.
+ if(index===0||doc.format==='short')return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.42)};
  if(!hasMedia(scene))return {kind:'body',panel:null,captionY:Math.round(H*.3)};
  if(isLandscape(W,H)){const pw=Math.round(W*.5/2)*2;return {kind:'body',panel:{x:W-pw,y:0,w:pw,h:H},captionY:Math.round(H*.86),captionX:W-pw/2,captionW:Math.round(pw*.86)};}
  const ph=Math.round(H*(H>W*1.5?.52:.46)/2)*2;

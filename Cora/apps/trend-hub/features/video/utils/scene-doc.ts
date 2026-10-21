@@ -54,10 +54,14 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  burnCaptions?:false;
  transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
- look?:'magazine'}
+ look?:'magazine';
+ /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
+ format?:'short'}
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
+/** 숏폼 최대 길이(초). */
+export const SHORT_MAX_SECONDS=60;
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
 const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const round=(n:number)=>Math.round(n*100)/100;
@@ -141,6 +145,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine')throw new Error('디자인 모양을 확인해 주세요.');doc.look='magazine';}
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
+ if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}
  return doc;
 }
 /** 요소 목록 검사. 시간은 장면 안(끝은 장면 길이 이하), 위치는 화면 밖으로 반쯤까지 허용한다. */
