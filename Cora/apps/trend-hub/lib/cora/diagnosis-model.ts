@@ -1,4 +1,5 @@
 import {engagementDefinitions,reachEngagement} from './engagement-metrics';
+import {reachRates,standoutPosts} from './diagnosis-signals';
 import {diagnose,comparePeers,comparisonFormat,snapshotForFormat,snapshotFormats,type AccountSnapshot} from './strategy-model';
 
 const metrics=['likes','comments','views','shares','saves','reach'] as const;
@@ -39,5 +40,7 @@ export function diagnosisBundle(snapshot:AccountSnapshot,peers:AccountSnapshot[]
  const references=(referenceStatus==='shown'?[...comparison.eligible]:[]).sort((a,b)=>diagnose(b).engagementRate!-diagnose(a).engagementRate!||a.handle.localeCompare(b.handle)).slice(0,3).map(s=>{
   const d=diagnose(s),measured=s.posts.filter(p=>p.likes!==null&&p.comments!==null);return {handle:s.handle,platform:s.platform,accountType:s.accountType,source:s.source,followers:s.followers,engagementRate:d.engagementRate,measuredCount:d.measuredCount,observedAt:s.observedAt,observationGapDays:Math.abs(Date.parse(s.observedAt)-Date.parse(snapshot.observedAt))/86400000,reason:'비교 조건을 통과한 등록 표본에서 참여율이 높은 순으로 고른 검토 사례입니다. 성장 성공이나 따라 할 콘텐츠의 적합성을 검증한 추천은 아닙니다.',postsConsidered:measured.length,postSelectionMethod:referencePostSelection,posts:measured.sort((a,b)=>(b.likes!+b.comments!)-(a.likes!+a.comments!)||a.id.localeCompare(b.id)).slice(0,2)};
  });
- return {analysisVersion:'format-cohort-topics-v3' as const,scope:{format:format??null},diagnosis,comparison,assessment,referenceStatus,references};
+ // 1·3단계: 도달 대비 저장·공유율, 평소 대비 배수로 잘 된 게시물(선택 형식 안).
+ const signals={rates:reachRates(scoped),standouts:standoutPosts(scoped)};
+ return {analysisVersion:'format-cohort-topics-v3' as const,scope:{format:format??null},diagnosis,comparison,assessment,signals,referenceStatus,references};
 }
