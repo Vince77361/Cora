@@ -2,7 +2,8 @@
 // 영상 편집기: 위 막대 + 뷰어(재생) + 속성 패널 + 타임라인. 편집은 브라우저에서 바로 보이고, 서버는 저장과 MP4 만들기에만 쓴다.
 import {RatioCopy} from './ratio-copy';
 import {RenderProgressBar} from './render-progress';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {reviewVideo} from '@/features/video/utils/review';
 import s from './nle.module.css';
 import {SHORT_MAX_SECONDS,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {splitScene,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/features/video/utils/editing';
@@ -57,7 +58,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  const redo=()=>{const r=redoEdit(history,doc);if(!r)return;setHistory(r.history);setDocRaw(r.doc);lastEdit.current=0;clampSel(r.doc);};
  const dirty=changes(open.doc,doc);
  // 속성 패널에서 고칠 때 재생 위치가 그 장면 밖이면(또는 글자가 아직 나타나기 전이면) 고친 것이 보이는 곳으로 옮긴다.
- const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||sel.kind==='doc'||sel.kind==='music'||sel.kind==='ai'||!next.scenes[sel.i])return;
+ const editDoc=(next:VideoDoc)=>{setDoc(next);if(clock.playing()||sel.kind==='doc'||sel.kind==='music'||sel.kind==='ai'||sel.kind==='review'||!next.scenes[sel.i])return;
   const st=sceneStarts(next.scenes)[sel.i],t=clock.time();
   if(sel.kind==='caption'){const c=next.scenes[sel.i].captions[sel.k];if(c&&(t<st+c.start||t>st+c.end))clock.seek(st+(c.start+c.end)/2);}
   else if(sel.kind==='layer'){const l=next.scenes[sel.i].layers?.[layerIndex(next.scenes[sel.i],sel.id)];if(l&&(t<st+l.start||t>st+l.end))clock.seek(st+Math.min(l.end-.05,l.start+.45));}
@@ -124,6 +125,8 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  },[clock]);
  useEffect(()=>{const on=(e:BeforeUnloadEvent)=>{if(changes(open.doc,doc)){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',on);return()=>window.removeEventListener('beforeunload',on);},[open.doc,doc]);
 
+ // 검수의 '꼭 고칠 것' 수(밝기 없이 세는 빠른 검사).
+ const reviewMust=useMemo(()=>reviewVideo(doc).filter(f=>f.level==='must').length,[doc]);
  const latestFinal=open.renders.find(r=>r.kind==='final'&&!r.stale);
  const status=busy==='final'?'MP4 만드는 중…':busy==='save'?'저장 중…':dirty?`저장 안 됨 · 변경 ${dirty}곳`:`저장됨 · v${open.meta.version}`;
  return <div className={s.root}>
@@ -134,6 +137,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
    <span className={s.status} data-dirty={dirty>0||undefined} role="status">{status}</span>
    {doc.format==='short'&&<span className={s.status} data-dirty={total>SHORT_MAX_SECONDS||undefined} title="숏폼은 1분까지">숏폼 · {Math.round(total)}/{SHORT_MAX_SECONDS}초{total>SHORT_MAX_SECONDS&&<> · <button type="button" className={s.btn} onClick={()=>setDoc({...doc,format:undefined})}>일반 영상(롱폼)으로 바꾸기</button></>}</span>}
    <span className={s.spacer}/>
+   <button type="button" className={s.btn} aria-pressed={sel.kind==='review'} title="첫 1~2초·이음·자막·소리를 검사하고 고쳐요" onClick={()=>setSel(sel.kind==='review'?{kind:'doc'}:{kind:'review'})}>✓ 검수{reviewMust>0&&<b className={s.danger}> {reviewMust}</b>}</button>
    <button type="button" className={s.aiBtn} aria-pressed={sel.kind==='ai'} onClick={()=>setSel(sel.kind==='ai'?{kind:'doc'}:{kind:'ai'})}>✦ AI로 수정</button>
    <button type="button" className={s.iconBtn} aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled={!history.past.length} onClick={undo}>↶</button>
    <button type="button" className={s.iconBtn} aria-label="다시 실행" title="다시 실행 (⌘⇧Z)" disabled={!history.future.length} onClick={redo}>↷</button>

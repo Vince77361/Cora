@@ -1,12 +1,14 @@
 import { consentModule, LEGAL_VERSION } from '@/lib/cora/consent';
 import {productMode} from '@/lib/cora/release';
+import {textAiState} from '@/lib/cora/gateway';
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/cora/store';
 import { attributeSignup } from '@/lib/cora/platform/referral';
 import { COOKIE, json, user, sameOrigin, body, allowAuth } from '@/lib/cora/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export function GET(req: NextRequest) { return json({ user: user(req) ?? null }); }
+// textAi: AI 글쓰기가 꺼진 서버면 버튼 옆에 미리 이유를 보여 준다.
+export function GET(req: NextRequest) { return json({ user: user(req) ?? null, textAi: textAiState() }); }
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return json({ error: '같은 사이트에서 요청해 주세요.' }, 403);
   if (!allowAuth(req)) return json({ error: '시도가 많습니다. 잠시 후 다시 해 주세요.' }, 429);

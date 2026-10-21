@@ -1,4 +1,5 @@
 'use client';
+import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
 import{useCallback,useEffect,useState}from'react';import s from'./workbench.module.css';import l from'./loop.module.css';
 import{InstagramSetupGuide}from'./instagram-setup';
 import type{Brief}from'@/lib/cora/model';
@@ -24,6 +25,8 @@ const SOURCE_TYPE:Record<string,string>={official:'플랫폼 공식',press:'보�
 
 /** Cora's core loop on one screen: candidates → human choice → post record → daily metrics → review and next action. */
 export function ContentLoopStudio({brief:initial,onOpen}:{brief?:Brief;onOpen?:(id:string)=>void}){
+
+ const aiOff=textAiOff(useTextAi());
  const[st,setSt]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const[brief,setBrief]=useState({brand:initial?.brand??'',audience:initial?.audience??'',goal:initial?.goal??'',material:initial?.material??''});
  const[format,setFormat]=useState('carousel'),[count,setCount]=useState(3),[instructions,setInstructions]=useState(''),[fromAction,setFromAction]=useState<Action|null>(null);
@@ -61,7 +64,7 @@ export function ContentLoopStudio({brief:initial,onOpen}:{brief?:Brief;onOpen?:(
     <label>후보 수<input aria-label="순환 후보 수" type="number" min={2} max={5} value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
     <label>이번 회차 지시(선택)<input aria-label="순환 지시" value={instructions} onChange={e=>setInstructions(e.target.value)}/></label>
    </div></div>
-   <div className={s.actions}><button disabled={busy} onClick={()=>generate('rules')}>규칙으로 후보 만들기(AI 없음)</button><button className={l.primary} disabled={busy} onClick={()=>generate('ai')}>AI로 후보 만들기</button></div>
+   <div className={s.actions}><button disabled={busy} onClick={()=>generate('rules')}>규칙으로 후보 만들기(AI 없음)</button><button className={l.primary} disabled={busy||!!aiOff} title={aiOff??undefined} onClick={()=>generate('ai')}>AI로 후보 만들기</button>{aiOff&&<p role="note" className={s.muted}>{aiOff}</p>}</div>
    <p className={s.muted}>AI 없이 만든 후보는 카드 구성과 첫 장 제목만 다르고 본문은 입력한 자료 그대로입니다. AI 후보는 1회 호출로 여러 개를 만들며 하루 생성 한도에 포함됩니다.</p>
   </div>
 

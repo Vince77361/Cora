@@ -6,6 +6,7 @@ import s from './editor.module.css';
 import {api} from './app';
 import {SHORTS_MIN_SCENES,SHORTS_MAX_SCENES,shortsSeconds,titleLines,type ShortsScript} from '../utils/shorts-script';
 import {SHORT_MAX_SECONDS} from '../utils/scene-doc';
+import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
 
 type ImageState={enabled:boolean;simulation:boolean;unitCapKRW:number|null;used:number;limit:number;reason:string};
 type Created={doc:{meta:{id:string;version:number};doc:{scenes:{image?:string}[]}&Record<string,unknown>}};
@@ -13,6 +14,7 @@ type Created={doc:{meta:{id:string;version:number};doc:{scenes:{image?:string}[]
 export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean;onOpen:(id:string)=>void}){
  const [topic,setTopic]=useState(''),[audience,setAudience]=useState(''),[material,setMaterial]=useState(''),[count,setCount]=useState(5);
  const [script,setScript]=useState<ShortsScript|null>(null),[fix,setFix]=useState(''),[work,setWork]=useState(''),[error,setError]=useState(''),[note,setNote]=useState('');
+ const aiOff=textAiOff(useTextAi());
  const [img,setImg]=useState<ImageState|null>(null),[agree,setAgree]=useState(false),[withImages,setWithImages]=useState(true);
  useEffect(()=>{fetch('/api/cora/ai-image',{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v.error)setImg(v);}).catch(()=>{});},[]);
  const seconds=script?shortsSeconds(script):0,tooLong=seconds>SHORT_MAX_SECONDS,left=img?Math.max(0,img.limit-img.used):0;
@@ -44,8 +46,9 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <label className={s.field}>장 수<select value={count} disabled={disabled} onChange={e=>setCount(Number(e.target.value))}>{Array.from({length:SHORTS_MAX_SCENES-SHORTS_MIN_SCENES+1},(_,i)=>i+SHORTS_MIN_SCENES).map(n=><option key={n} value={n}>{n}장</option>)}</select></label>
   </div>
   <label className={s.field}>참고 자료(선택) · 이 안의 사실만 써요<textarea rows={4} maxLength={20000} value={material} disabled={disabled} onChange={e=>setMaterial(e.target.value)} placeholder="메뉴·가격·시간 같은 사실을 붙여 넣으면 AI가 그 안에서만 써요."/></label>
-  <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||Array.from(topic.trim()).length<4} onClick={()=>void write()}>{work.startsWith('대본')?work:script?'대본 새로 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
+  <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||Array.from(topic.trim()).length<4} onClick={()=>void write()}>{work.startsWith('대본')?work:aiOff?(script?'예시 대본 새로 만들기':'예시 대본 만들기 · 무료'):script?'대본 새로 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
    {Array.from(topic.trim()).length<4&&<span className={s.muted}>주제를 네 글자 이상 적으면 켜져요.</span>}</div>
+  {aiOff&&!note&&<p className={s.muted} role="note">이 서버는 AI 글쓰기가 꺼져 있어, 자료 문장으로 예시 대본을 만들어요(비용 없음). AI 대본은 데모 서버에서 써 주세요.</p>}
   {note&&<p className={s.muted} role="status">{note}</p>}
   {error&&<p role="alert" className={s.danger}>{error}</p>}
   {script&&<div className={s.panel}>
@@ -54,7 +57,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <ol style={{display:'grid',gap:8,paddingLeft:20}}>{script.scenes.map((sc,i)=><li key={i}><textarea aria-label={`${i+1}장 내레이션`} rows={2} maxLength={200} value={sc.narration} disabled={disabled} onChange={e=>patch(i,e.target.value)} style={{width:'100%'}}/><small className={s.muted}>그림: {sc.imagePrompt||'(설명 없음)'} · *별표* 단어는 자막에서 노랑</small></li>)}</ol>
    {script.facts.length>0&&<div><b>사실 확인</b><ul>{script.facts.map((f,i)=><li key={i} style={{color:f.inMaterial?undefined:'#c25e00'}}>{f.inMaterial?'자료에 있음':'확인 필요'} · {f.claim}{f.note?` — ${f.note}`:''}</li>)}</ul></div>}
    <label className={s.field}>이 대본 고치기<textarea rows={2} maxLength={2000} value={fix} disabled={disabled} onChange={e=>setFix(e.target.value)} placeholder="예: 2장을 더 짧게, 마지막 장은 예약 안내로"/></label>
-   <div className={s.row}><button type="button" className={s.btn} disabled={disabled||!fix.trim()} onClick={()=>void write(fix)}>고친 점 반영하기 · AI 1회</button></div>
+   <div className={s.row}><button type="button" className={s.btn} disabled={disabled||!fix.trim()||!!aiOff} title={aiOff??undefined} onClick={()=>void write(fix)}>고친 점 반영하기 · AI 1회</button></div>
    <div className={s.panel}>
     <label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={withImages} disabled={disabled||!img?.enabled} onChange={e=>setWithImages(e.target.checked)}/>장면 그림 {script.scenes.length}장도 AI로 만들기</label>
     <p className={s.muted}>{!img?'그림 설정을 확인하는 중…':!img.enabled?`지금은 AI 그림을 만들 수 없어요: ${img.reason}`:img.simulation?`무료 시험 그림으로 만들어요 · 오늘 ${left}장 남음`:`실제 AI 그림 · 장당 최대 ${img.unitCapKRW?.toLocaleString('ko-KR')}원 · 오늘 ${left}장 남음`}</p>
