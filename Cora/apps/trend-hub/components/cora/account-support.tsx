@@ -2,7 +2,7 @@ import type {CSSProperties} from 'react';
 
 const cell:CSSProperties={padding:'12px',textAlign:'left',verticalAlign:'top',whiteSpace:'normal',overflow:'visible',overflowWrap:'anywhere',borderBottom:'1px solid #dbe1d5'};
 const instagramRead='승인·고객사 지정 후 계정명, 팔로워, 게시물, 좋아요·댓글을 명시적으로 읽습니다.';
-const manualRead='자동 수집은 없습니다. 소유자 내보내기 또는 공개 관찰 자료를 JSON으로 직접 등록할 수 있습니다.';
+const manualRead='자동 수집은 없습니다. 계정 숫자를 입력 칸에 적거나 시트에서 복사해 붙여 넣을 수 있습니다.';
 
 /** Describes Cora's implemented paths; it does not infer a connected account's permissions. */
 export function AccountSupport(){
@@ -24,6 +24,6 @@ export function AccountSupport(){
   </div>
   <p>Instagram의 현재 수집 경로는 저장·공유·조회·도달 인사이트를 요청하지 않습니다. 비즈니스·크리에이터 세부 유형도 조회하지 않으므로 수집 자료에는 ‘프로페셔널 · 세부 유형 미확인’으로 표시하고 동급 계정 비교에서 제외합니다.</p>
   <p>읽기 연결은 기본 정보·인사이트 권한을 요청하지만, 요청한 범위가 실제 허용되었다는 뜻은 아닙니다. 승인된 계정과 기능별 권한은 별도 확인이 필요하며 연결만으로 수집하거나 게시하지 않습니다.</p>
-  <p>직접 등록한 JSON의 계정 종류는 입력한 분류입니다. 공식 연결이나 권한 허용의 증거가 아닙니다. 공개 관찰로 비공개 인사이트를 확인할 수 없으며, 없는 지표는 0 대신 자료 없음으로 남깁니다.</p>
+  <p>직접 입력한 자료의 계정 종류는 입력한 분류입니다. 공식 연결이나 권한 허용의 증거가 아닙니다. 공개 관찰로 비공개 인사이트를 확인할 수 없으며, 없는 지표는 0 대신 자료 없음으로 남깁니다.</p>
  </section>;
 }
