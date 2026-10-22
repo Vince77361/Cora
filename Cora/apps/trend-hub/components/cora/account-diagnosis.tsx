@@ -20,10 +20,12 @@ export function AccountDiagnosis({snapshots,reportLink}:{snapshots:AccountSnapsh
  <div className="bubble" aria-label="도달 기준 저장률·공유율"><h3>도달 기준 저장률·공유율 (%)</h3>{g.rates.restricted?<p>남의 계정 공개 관찰에는 저장·공유·도달이 없어 계산하지 않습니다.</p>:<>
   <div className="grid">{([['저장률',g.rates.save],['공유율',g.rates.share],['저장+공유율',g.rates.saveShare]] as const).map(([label,r])=><div key={label}><p>{label}</p><p className="metric">{number(r.value)}</p><p className="muted">유효 {r.measuredCount} / {r.totalCount}개</p></div>)}</div>
   <p className="muted">{g.rates.saveShare.formula}. 저장·공유는 인사이트 권한으로 연결한 내 계정에서만 들어옵니다.</p></>}</div>
- <div className="bubble" aria-label="평소 대비 잘 된 게시물"><h3>평소 대비 잘 된 게시물</h3><p>평소 수준({g.standouts.metricLabel}, 최근 게시물 최대 20개 중앙값): {number(g.standouts.usual)}</p>
-  {!g.standouts.top.length?<p>{g.standouts.posts.length?'평소보다 1.2배 이상 나온 게시물이 없습니다.':'같은 형식 게시물이 5개 이상 있어야 배수를 계산합니다.'}</p>:
-  <ol>{g.standouts.top.map(p=><li key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt.slice(0,10)}</a> · <b>평소의 {number(p.multiple)}배</b> ({BAND_LABELS[p.band]}) · {g.standouts.metricLabel} {number(p.value)} / 평소 {number(p.baseline)} · 비교 {p.comparedWith}개</li>)}</ol>}
-  <p className="muted">{g.standouts.method}{g.standouts.excludedFresh?` 48시간 안 된 게시물 ${g.standouts.excludedFresh}개 제외.`:''}{g.standouts.excludedFewPeers?` 비교 게시물이 부족한 ${g.standouts.excludedFewPeers}개 제외.`:''}</p></div>
+ <div className="bubble" aria-label="평소 대비 잘 된 게시물"><h3>평소 대비 잘 된 게시물</h3>
+  <p className="muted" title={g.standouts.definition}>ⓘ {g.standouts.definition}</p>
+  <p>평소 수준(최근 90일 {g.standouts.metricLabel} 중앙값) {number(g.standouts.usual)} · 최근 90일 3배 이상 {g.standouts.bigCount}개 · 주당 게시 {g.standouts.postsPerWeek===null?'계산 불가':number(g.standouts.postsPerWeek)+'개'}</p>
+  {!g.standouts.top.length?<p>{g.standouts.posts.length?'평소보다 1.2배 이상 나온 게시물이 없습니다.':'게시물마다 직전 90일 게시물이 5개 이상 있어야 배수를 계산합니다.'}</p>:
+  <ol>{g.standouts.top.map(p=><li key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{p.format} · {p.publishedAt.slice(0,10)}</a> · <b title={g.standouts.definition}>평소의 {p.multiple.toFixed(1)}배</b> ({BAND_LABELS[p.band]}) · {g.standouts.metricLabel} {number(p.value)} / 직전 90일 중앙값 {number(p.baseline)} · 비교 {p.comparedWith}개</li>)}</ol>}
+  <p className="muted">{g.standouts.method}{g.standouts.excludedFresh?` 48시간 안 된 게시물 ${g.standouts.excludedFresh}개 제외.`:''}{g.standouts.excludedFewPeers?` 직전 90일 게시물이 부족한 ${g.standouts.excludedFewPeers}개 제외.`:''}</p></div>
  <h3>자료 충분성과 누락</h3><p>등록 게시물 {a.loadedPostCount}개 · 선택 범위 {a.scopedPostCount}개 · 참여율 유효 {d.measuredCount}개</p><p>{a.status==='no_posts'?'게시물 자료 없음':a.status==='unavailable'?'참여율 계산 불가':a.status==='limited'?'계산 가능 · 상대 위치 표시 제한':'기술통계 가능 · 성과 판정 아님'}</p>
  <div style={{overflowX:'auto'}}><table><thead><tr><th>지표</th><th>관측값 있는 게시물 / 선택 범위</th><th>제한</th></tr></thead><tbody>{a.coverage.map(row=><tr key={row.key}><td>{labels[row.key]}</td><td>{row.available} / {row.total}</td><td>{row.restricted?'공개 관찰로 확인할 수 없음':row.available<row.total?'누락 제외':'등록 범위에서 관측'}</td></tr>)}</tbody></table></div>
  {a.ageDays&&<p>관측 시점 게시 경과일: {number(a.ageDays.min)}–{number(a.ageDays.max)}일. 경과일 보정 없음.</p>}<p>{d.formula}</p>{[...d.warnings,...a.limitations].map(w=><p className="muted" key={w}>• {w}</p>)}
