@@ -25,6 +25,8 @@ function options(v:Record<string,unknown>,now:number):Options {
 }
 const count=(v:unknown):number|null=>Number.isSafeInteger(v)&&Number(v)>=0?Number(v):null;
 const identifier=(v:unknown)=>typeof v==='string'&&/^\d{1,40}$/.test(v);
+/** 공식 응답의 account_type(Business·Media_Creator)을 진단 계정 유형으로. 모르는 값이면 '프로페셔널·세부 유형 미확인'으로 둔다. */
+export const igAccountType=(v:unknown):'business'|'creator'|'professional'=>{const t=typeof v==='string'?v.trim().toUpperCase():'';return t==='BUSINESS'?'business':t==='MEDIA_CREATOR'||t==='CREATOR'?'creator':'professional';};
 /** Fixed official host, bearer header and local cursors only. Never follow paging.next or return raw provider errors. */
 export async function collectInstagramSnapshot(id:string,token:string,o:Options,transport:typeof fetch=fetch,now=Date.now()):Promise<AccountSnapshot> {
  if(!identifier(id)||!token)throw new Error('유효한 연결 계정이 필요합니다.');
@@ -37,7 +39,7 @@ export async function collectInstagramSnapshot(id:string,token:string,o:Options,
   let v:Record<string,unknown>;try{v=JSON.parse(text);}catch{throw new Error('Instagram 응답 형식이 올바르지 않습니다.');}
   if(!v||typeof v!=='object'||Array.isArray(v)||v.error)throw new Error('Instagram 자료 응답을 확인해 주세요.');return v;
  }
- const profile=await get(id,{fields:'user_id,username,followers_count'});
+ const profile=await get(id,{fields:'user_id,username,followers_count,account_type'});const accountType=igAccountType(profile.account_type);
  if(profile.user_id!==id||typeof profile.username!=='string'||!profile.username.trim()||profile.username.length>100)throw new Error('요청한 연결 계정과 응답 계정이 다릅니다.');
  const posts:MeasuredPost[]=[],seen=new Set<string>(),cursors=new Set<string>();let cursor='',pages=0,examined=0,partial=false,skipped=0;
  while(pages<5&&posts.length<o.limit) {
@@ -60,10 +62,10 @@ export async function collectInstagramSnapshot(id:string,token:string,o:Options,
  }
  let insight={collected:0,incomplete:0};
  if(o.insights)insight=await collectMediaInsights(posts,token,transport,deadline);
- const warnings=[o.insights?`게시물 ${posts.length}개 중 ${insight.collected}개의 인사이트(도달·저장·공유·조회)를 받았습니다.${insight.incomplete?` ${insight.incomplete}개 게시물은 일부 지표 없이 비워 두었습니다.`:''}`:'이 연결은 인사이트 권한(instagram_business_manage_insights)이 없어 저장·공유·조회·도달을 요청하지 않았습니다.','비즈니스/크리에이터 세부 유형을 조회하지 않아 프로페셔널로 표시합니다.','기간 밖 자료도 포함된 최신 게시물 목록을 최대5페이지까지만 탐색합니다. 전체 과거 게시물 수집을 보장하지 않습니다.'];
+ const warnings=[o.insights?`게시물 ${posts.length}개 중 ${insight.collected}개의 인사이트(도달·저장·공유·조회)를 받았습니다.${insight.incomplete?` ${insight.incomplete}개 게시물은 일부 지표 없이 비워 두었습니다.`:''}`:'이 연결은 인사이트 권한(instagram_business_manage_insights)이 없어 저장·공유·조회·도달을 요청하지 않았습니다.',accountType==='professional'?'비즈니스/크리에이터 세부 유형을 응답에서 확인하지 못해 프로페셔널로 표시합니다. 이 자료는 동급 계정 비교에서 빠집니다.':`공식 응답의 계정 유형: ${accountType==='business'?'비즈니스':'크리에이터'}.`,'기간 밖 자료도 포함된 최신 게시물 목록을 최대5페이지까지만 탐색합니다. 전체 과거 게시물 수집을 보장하지 않습니다.'];
  if(partial)warnings.push('수집 상한 또는 페이지 정보 때문에 목록이 일부입니다.');
  if(skipped)warnings.push('중복 또는 형식이 맞지 않는 게시물 '+skipped+'개를 제외했습니다.');
- return validateSnapshot({platform:'instagram',handle:profile.username,accountType:'professional',source:'official_api',observedAt:new Date(now).toISOString(),...o,followers:count(profile.followers_count),posts,origin:{kind:'instagram_api',accountId:id,apiVersion:IG_API_VERSION,pages,examined,partial,warnings}});
+ return validateSnapshot({platform:'instagram',handle:profile.username,accountType,source:'official_api',observedAt:new Date(now).toISOString(),...o,followers:count(profile.followers_count),posts,origin:{kind:'instagram_api',accountId:id,apiVersion:IG_API_VERSION,pages,examined,partial,warnings}});
 }
 function context(s:CoraStore,actor:string,client:string,version:unknown,binding:unknown,d:Dependencies) {
  return s.withClientAccess(actor,client,owner=>{
