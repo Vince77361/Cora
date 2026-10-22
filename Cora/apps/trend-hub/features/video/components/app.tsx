@@ -33,7 +33,7 @@ export function VideoEditorApp(){
 
  if(needsLogin)return <main className={s.page}><div className={s.wrap}><section className={s.panel}><h1>영상 제작</h1><p>먼저 Cora에 로그인해 주세요.</p><a className={`${s.btn} ${s.primary}`} href="/studio">로그인하러 가기</a></section></div></main>;
  return <main className={s.page}><div className={s.wrap}>
-  <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>템플릿을 고르고 장면을 고친 뒤 MP4로 받습니다. 한글은 앱에 넣은 글꼴로만 그립니다.</p></div>
+  <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>AI로 숏폼을 만들거나 템플릿으로 만든 뒤 장면을 고쳐 MP4로 받습니다. 한글은 앱에 넣은 글꼴로만 그립니다.</p></div>
    <div className={s.row}><a className={s.btn} href={'/prepare'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>← 만들기로</a><a className={s.btn} href={'/studio'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>카드뉴스 만들기</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
   {error&&<p role="alert" className={s.error}>{error}</p>}
   {!state&&!error&&<p className={s.muted}>불러오는 중…</p>}

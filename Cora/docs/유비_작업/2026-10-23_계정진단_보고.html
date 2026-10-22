@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Cora 계정 진단 보고 · 2026-10-23</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:#191f28;font-size:10.5pt;line-height:1.55}
+h1{font-size:22pt;margin:0 0 4px;color:#205b4a}
+h2{font-size:15pt;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #205b4a;page-break-after:avoid}
+h3{font-size:12pt;margin:16px 0 6px;color:#205b4a;page-break-after:avoid}
+p{margin:4px 0}
+.sub{color:#6b7684;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:9.5pt;page-break-inside:auto}
+tr{page-break-inside:avoid}
+th,td{border:1px solid #d9dde1;padding:4px 6px;vertical-align:top;text-align:left}
+th{background:#f2f8f5}
+td.c{white-space:nowrap}
+ul,ol{margin:4px 0 8px;padding-left:20px}
+li{margin:2px 0}
+.box{background:#f9fafb;border:1px solid #e5e8eb;border-radius:8px;padding:8px 12px;margin:8px 0}
+.tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:8.5pt;font-weight:700}
+.mine{background:#205b4a;color:#fff}.prof{background:#e5e8eb;color:#333}.both{background:#fff3c4;color:#6b4e00}
+.brk{page-break-before:always}
+code{font-family:Menlo,monospace;font-size:8.8pt;background:#f2f4f6;padding:0 3px;border-radius:3px}
+.small{font-size:9pt;color:#4e5968}
+</style></head><body>
+<h1>계정 진단 보고</h1>
+<p class="sub">Cora · 10/20 회의 과제 · 2026-10-23 · 이유비</p>
+
+<div class="box"><b>결론.</b> 연결하는 본인 계정이 <b>프로페셔널(비즈니스·크리에이터)</b>이면 진단에 필요한 숫자 대부분을 인스타 공식 방법으로 받을 수 있다. <b>개인 계정은 공식 방법이 없다.</b> 남의 계정은 그 계정도 프로페셔널일 때 공개 숫자 일부(팔로워, 좋아요, 댓글, 조회)만 받을 수 있고, 저장·도달·공유는 받을 수 없다. 그래서 "너랑 비슷한데 대박 난 콘텐츠"는 <b>공개 숫자로 '평소 대비 몇 배'</b>를 계산해 찾는다. 이번 주에 그 계산과 저장률·공유율을 진단에 넣었다.</div>
+
+<h2>1. 계정 종류별로 받을 수 있는 것</h2>
+<table><tr><th>계정 종류</th><th>공식 연결</th><th>받을 수 있는 것</th><th>비고</th></tr>
+<tr><td class="c">비즈니스</td><td>됨 (인스타 로그인, 페이스북 페이지 불필요)</td><td>아이디, 팔로워 수, 게시물 목록(형식·올린 시각), 게시물별 좋아요·댓글, <b>인사이트</b>(도달·조회·저장·공유)</td><td>인사이트 권한 <code>instagram_business_manage_insights</code>. 다른 사람이 쓰려면 앱 심사 필요</td></tr>
+<tr><td class="c">크리에이터</td><td>됨</td><td>위와 같음</td><td>같음</td></tr>
+<tr><td class="c">개인</td><td><b>안 됨</b></td><td>없음</td><td>개인용 Basic Display API는 2024년 12월 종료. "프로페셔널로 전환(무료)" 안내가 필요</td></tr></table>
+<ul class="small"><li>팔로워 100명 미만이면 일부 인사이트가 나오지 않는다. 계정 단위 인사이트는 최근 90일만 보관된다.</li>
+<li>Cora는 연결할 때 최신 게시물을 최대 50개(5쪽)까지 읽는다. 캡션(본문 글)은 지금 요청하지 않는다.</li>
+<li>댓글 내용을 읽는 권한(<code>instagram_business_manage_comments</code>)은 연결 권한 목록에 이미 들어 있다.</li></ul>
+
+<h2>2. 남의 계정(비슷한 계정·레퍼런스)</h2>
+<table><tr><th>방법</th><th>받을 수 있는 것</th><th>조건</th></tr>
+<tr><td>Business Discovery (인스타 공식)</td><td>상대의 팔로워 수, 게시물 수, 게시물별 좋아요·댓글·조회</td><td>상대가 <b>프로페셔널</b>이어야 함. 우리 쪽은 페이스북 로그인 방식 권한과 앱 심사 필요. <b>Cora에는 아직 없음</b></td></tr>
+<tr><td>사람이 공개 숫자 입력 (Cora에 있음)</td><td>화면에서 보고 적은 숫자</td><td>저장·도달은 적을 수 없게 막아 둠</td></tr>
+<tr><td>연구실 데이터</td><td>먹방 60계정·게시물 9,144건(릴스 조회 7,119건), 뷰티 120계정·103,384건 등</td><td>서비스 추천에 써도 되는지 사용 권리 확인 필요</td></tr>
+<tr><td>외부 수집 서비스</td><td>공개 게시물·숫자</td><td>유료·약관 확인 필요</td></tr></table>
+
+<h2>3. 지금 Cora 진단이 하는 것</h2>
+<table><tr><th>진단</th><th>상태</th></tr>
+<tr><td>팔로워 기준 좋아요·댓글률, 도달 기준 좋아요·댓글률</td><td>있음</td></tr>
+<tr><td><b>도달 기준 저장률·공유율·저장+공유율</b></td><td><b>10/22 추가</b>. 저장 합 ÷ 도달 합 × 100. 공개 관찰 계정은 계산하지 않음</td></tr>
+<tr><td><b>평소 대비 잘 된 게시물 상위 5개</b></td><td><b>10/22 추가</b>. 배수 = 이 게시물 조회수 ÷ 같은 형식에서 날짜가 가까운 다른 게시물 최대 20개의 중앙값. 3배 이상 크게 잘 됨 · 1.2배 이상 평소보다 잘 됨 · 0.8배 이하 평소보다 낮음. 48시간 안 된 게시물과 비교 게시물 5개 미만은 제외. 조회수가 5개 미만이면 좋아요+댓글로 계산. 원문 링크 함께 표시</td></tr>
+<tr><td>사람이 붙인 주제별로 나눠 보기</td><td>있음</td></tr>
+<tr><td>비슷한 계정과 비교 (팔로워 0.5~2배, 게시물 3개 이상)</td><td>있음. 단, 인스타로 연결한 계정은 비즈니스/크리에이터 구분을 아직 조회하지 않아 비교에서 빠짐</td></tr>
+<tr><td>계정 자료 직접 입력</td><td>10/22에 JSON 입력을 없애고 입력 칸 + 시트 붙여 넣기로 바꿈</td></tr>
+<tr><td>브랜드 안에 SNS 계정 여러 개</td><td>10/22 추가 (최대 30개, 공식 연결 표시)</td></tr></table>
+<p class="small">화면: 상단 '기획' → 브랜드·기획 세부 도구 '계정과 진단'. 진단 보고서(인쇄)와 JSON 내보내기에도 같은 값이 들어간다. 아직 실제 인스타 계정으로는 시험하지 않았다.</p>
+
+<h2 class="brk">4. "비슷한 계정의 잘 된 콘텐츠" 추천 6단계</h2>
+<p>핵심: 절대 조회수가 아니라 <b>그 계정 평소 대비 몇 배</b>로 찾는다. 팔로워 100만 계정의 100만 조회는 평범하고, 팔로워 1만 계정의 30만 조회는 대박이다.</p>
+<table><tr><th>단계</th><th>내용</th><th>상태</th></tr>
+<tr><td class="c">1 내 계정 진단</td><td>연결해서 게시물·성과를 받고 평소 수준(최근 20개 중앙값)을 정한다</td><td><span class="tag mine">만듦</span> 10/22</td></tr>
+<tr><td class="c">2 비슷한 계정 묶기</td><td>같은 업종 + 팔로워 구간(1천 미만 / 1천~1만 / 1만~10만 / 10만 이상) + 같은 형식. 자동 추천(사람이 확인 후 추가)과 직접 넣기 둘 다</td><td><span class="tag both">일부</span> 직접 넣기만 있음</td></tr>
+<tr><td class="c">3 잘 된 콘텐츠 찾기</td><td>평소 대비 배수 계산(위 3장 규칙)</td><td><span class="tag mine">만듦</span> 내 계정에 적용. 다음은 비슷한 계정 게시물에도 적용</td></tr>
+<tr><td class="c">4 왜 잘 됐는지</td><td>연구실 코드북(20요소): 첫 문장 유형, 첫 화면, 영상 길이, 소리, 맛 등</td><td><span class="tag prof">자료 있음</span> Cora 연결 안 됨</td></tr>
+<tr><td class="c">5 나에게 맞춰 추천</td><td>비슷한 계정에서 잘 된 유형 중 내가 안 해 본 것 → 대표 게시물 3개 + 공통 특징 + 기획 후보</td><td>없음</td></tr>
+<tr><td class="c">6 결과 반영</td><td>추천대로 만든 콘텐츠를 내 평소 수준과 비교해 다음 추천에 반영</td><td><span class="tag both">일부</span> 콘텐츠 순환에 규칙 수준</td></tr></table>
+<p>비교 계정이 적을 때를 위한 다른 추천 근거: <b>내 댓글 요청</b>("마라탕도 먹어 주세요" 12번), <b>이번 주 급증 소재</b>(지난 4주 대비 2배), <b>연구 결과 형식</b>(관찰 결과·인과 아님 표시), <b>다가오는 일정</b>(2주 앞 공휴일·행사).</p>
+
+<h2>5. 교수님·유경 결정이 필요한 것</h2>
+<ol>
+<li>연구실 데이터를 Cora 추천에 써도 되는지 (사용 권리)</li>
+<li>첫 시험 업종을 먹방으로 해도 되는지 (릴스 조회수가 충분한 자료는 먹방뿐)</li>
+<li>비슷한 계정 찾기를 "자동 추천 + 직접 넣기" 둘 다 둘지 (현재 설계 D110은 직접 넣기만). 자동 추천은 사용자가 확인한 뒤에만 비교 대상에 넣는 방식 제안</li>
+<li>댓글에서 요청 찾기를 첫 출시 차별점으로 할지 (고객이 댓글 관리 권한까지 허락해야 함)</li>
+<li>진단 대상은 프로페셔널 계정만 받고, 개인 계정이면 전환 안내를 보여 줄지</li>
+<li>Meta 앱 심사를 다시 할 때 인사이트 권한과 Business Discovery 권한을 같이 신청할지 (현재 심사 보류, 개발 모드 시험 사용자만 연결됨)</li>
+</ol>
+
+<h2>출처</h2>
+<ul class="small">
+<li>Instagram Platform · Insights — developers.facebook.com/docs/instagram-platform/insights</li>
+<li>Instagram API with Instagram Login — developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login</li>
+<li>Business Discovery — developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery</li>
+<li>Cora 코드: <code>lib/cora/instagram-snapshot.ts</code>, <code>lib/cora/instagram-connect.ts</code>, <code>lib/cora/strategy-model.ts</code>, <code>lib/cora/diagnosis-signals.ts</code></li>
+<li>공유 폴더: 17_룰북_작업/D_데이터와모델_설계.md (연구실 데이터 규모), 13_데이터큐레이션_구현대조</li>
+</ul>
+</body></html>

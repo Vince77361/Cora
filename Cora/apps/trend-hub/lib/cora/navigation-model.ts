@@ -33,7 +33,7 @@ export function contentChoices(clientId?:string){
  const q=(extra:Record<string,string>)=>{const p=new URLSearchParams(extra);if(clientId&&/^[\da-f-]{36}$/i.test(clientId))p.set('clientId',clientId);return p.size?'?'+p.toString():'';};
  return [
   {id:'card',icon:'▤',label:'카드뉴스',hint:'자료로 카드와 캡션 초안을 만들고 고쳐요',href:'/studio'+q({})},
-  {id:'video',icon:'▶',label:'영상 · 쇼츠',hint:'템플릿을 고르고 장면·자막·음악을 편집해 MP4로 받아요',href:'/video'+q({new:'1'})},
+  {id:'video',icon:'▶',label:'영상 · 쇼츠',hint:'AI로 숏폼을 만들거나 템플릿으로 롱폼을 만들고, 장면·자막·음악·목소리를 편집해 MP4로 받아요',href:'/video'+q({new:'1'})},
   {id:'weekly',icon:'▦',label:'주간 묶음',hint:'이번 주에 올릴 후보 3개를 골라 한 번에 준비해요',href:'/studio'+q({view:'weekly'})},
  ] as const;
 }
