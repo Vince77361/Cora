@@ -1,7 +1,7 @@
 'use client';
 // 브랜드 계정 목록: 한 브랜드에 인스타·틱톡·유튜브 등 여러 계정. 공식 연결된 인스타 계정은 표시한다.
 import React,{useEffect,useState} from 'react';
-import {CHANNEL_PLATFORMS,type BrandChannel,type ChannelPlatform} from '@/lib/cora/brand-channels-model';
+import {CHANNEL_PLATFORMS,type BrandChannel,type ChannelPlatform} from '../utils/model';
 
 const LABEL=Object.fromEntries(CHANNEL_PLATFORMS) as Record<ChannelPlatform,string>;
 export function BrandChannels({clientId,brandName,blocked}:{clientId:string;brandName:string;blocked:boolean}){

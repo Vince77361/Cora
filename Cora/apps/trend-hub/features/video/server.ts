@@ -4,5 +4,6 @@ export {fontSamplePng} from './render/font-sample';
 export {renderSceneVideo} from './render/scene-video';
 export {renderCardVideo,type CardVideoResult} from './services/card-video';
 export {ttsFromEnv} from './render/tts';
-export {assertGlyphs,BUNDLED_FONTS} from './render/text-outline';
+export {assertGlyphs,BUNDLED_FONTS,textSvg,missingGlyphs} from './render/text-outline';
+export {getRenderProgress} from './services/render-progress';
 export {renderMotionVideo,type MotionVideoResult} from './services/motion-video';

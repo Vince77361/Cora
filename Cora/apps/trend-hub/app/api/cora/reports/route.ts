@@ -3,7 +3,7 @@ import { json, user, sameOrigin, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { generateText } from '@/lib/cora/gateway';
 import { recordRunUsage, recordRunFailureUsage } from '@/lib/cora/usage-settlement';
-import { reportAction, reportPdf } from '@/features/analytics-reports/services/reports';
+import { reportAction, reportPdf } from '@/features/analytics-reports/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const fail = (e: unknown) => { const m = e instanceof Error ? e.message : '보고서 요청에 실패했습니다.'; return json({ error: m === 'NOT_FOUND' ? '고객사를 찾을 수 없습니다.' : m === 'CALL_LIMIT' ? '오늘 AI 사용 한도에 도달했어요.' : m }, m === 'NOT_FOUND' ? 404 : m === 'CALL_LIMIT' ? 429 : 400); };

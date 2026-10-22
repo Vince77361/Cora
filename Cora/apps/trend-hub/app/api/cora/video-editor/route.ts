@@ -1,11 +1,10 @@
-import { getRenderProgress } from '@/features/video/services/render-progress';
 import { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
-import { editorAction, editorFile, editorState, videoLibrary, videoThumbnail, fontSamplePng, ttsFromEnv } from '@/features/video/server';
+import { editorAction, editorFile, editorState, videoLibrary, videoThumbnail, fontSamplePng, ttsFromEnv, getRenderProgress } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 /** GET: templates, my documents and the open document; with render & file, the rendered file itself. */

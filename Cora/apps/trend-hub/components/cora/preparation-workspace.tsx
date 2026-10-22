@@ -1,5 +1,5 @@
  'use client';
-import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import {ContentChooser} from './content-chooser';
 import {OWNER_ONLY_NOTE} from '@/lib/cora/limit-notice';
 import {ContentFeedbackHistoryPanel} from './content-feedback-history';

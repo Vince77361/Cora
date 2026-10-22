@@ -1,5 +1,5 @@
 'use client';
-import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import{useCallback,useEffect,useState}from'react';import s from'./workbench.module.css';import l from'./loop.module.css';
 import{InstagramSetupGuide}from'./instagram-setup';
 import type{Brief}from'@/lib/cora/model';

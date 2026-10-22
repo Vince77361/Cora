@@ -6,7 +6,7 @@ import s from './editor.module.css';
 import {api} from './app';
 import {SHORTS_MIN_SCENES,SHORTS_MAX_SCENES,shortsSeconds,titleLines,type ShortsScript} from '../utils/shorts-script';
 import {SHORT_MAX_SECONDS} from '../utils/scene-doc';
-import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 
 type ImageState={enabled:boolean;simulation:boolean;unitCapKRW:number|null;used:number;limit:number;reason:string};
 type Created={doc:{meta:{id:string;version:number};doc:{scenes:{image?:string}[]}&Record<string,unknown>}};

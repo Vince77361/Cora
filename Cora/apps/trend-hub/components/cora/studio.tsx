@@ -1,5 +1,5 @@
 'use client';
-import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 
 import {Menu,MenuItem} from './menu';
 import {TemplateLayoutPanel} from './template-layout';

@@ -1,7 +1,7 @@
 // 보고서 PDF: A4 쪽마다 SVG(번들 글꼴 윤곽선 글자 + 같은 그래프)를 그림으로 만들어 PDF로 묶는다. 한글이 깨지지 않는다.
 import {deflateSync} from 'node:zlib';
 import sharp from 'sharp';
-import {textSvg,missingGlyphs} from '@/features/video/render/text-outline';
+import {textSvg,missingGlyphs} from '@/features/video/server';
 import {lineChartSvg,barChartSvg,short,PALETTE,type TextFn} from '../utils/charts';
 import {METRIC_DEFS,kstDate} from '../utils/metrics';
 import {TEMPLATE_LABEL} from '../utils/report-model';

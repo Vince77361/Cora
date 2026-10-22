@@ -2,7 +2,7 @@
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
 import {VoiceRecorder} from './voice-recorder';
 import {ReviewPanel} from './review-panel';
-import {useTextAi,textAiOff} from '@/components/cora/use-text-ai';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import {VOICE_TAKE_LICENSE} from '../../utils/scene-doc';
 import {AiImageMaker} from '@/components/cora/ai-image-maker';
 import {useState} from 'react';
