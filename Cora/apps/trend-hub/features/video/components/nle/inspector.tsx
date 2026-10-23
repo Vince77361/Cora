@@ -39,12 +39,12 @@ export interface InspectorProps {doc:VideoDoc;setDoc:SetDoc;sel:Selection;setSel
  /** 장면마다 뷰어 층(템플릿 글자 자리 포함). */
  sceneLayers:(SceneLayers|null)[];newId:(prefix:string)=>string;
  voiceSample:(v:NonNullable<VideoDoc['voice']>)=>Promise<{text:string;voice:string;audio:string}>;
- /** AI 검수(의견만 받는다, AI 1회). */
+ /** AI 검수(의견만 받는다, 하루 횟수 한도 없음). */
  aiReview:(doc:VideoDoc)=>Promise<AiReviewResult&{usage:{used:number;limit:number}}>}
 
 export function Inspector(p:InspectorProps){
  const {sel,doc}=p;
- // AI 검수 결과는 'AI로 고치기'로 다른 패널에 다녀와도 남아 있어야 한다(AI 1회를 다시 쓰지 않게).
+ // AI 검수 결과는 'AI로 고치기'로 다른 패널에 다녀와도 남아 있어야 한다(같은 검수를 다시 받지 않게).
  const [aiReviewed,setAiReviewed]=useState<AiReviewed|null>(null);
  // 장면·자막이 바뀌면 패널 안의 입력 중 상태(차트 글, 단어 고치기)를 새로 시작한다.
  if(sel.kind==='scene'&&doc.scenes[sel.i])return <ScenePanel key={doc.scenes[sel.i].id} {...p} i={sel.i}/>;
@@ -266,13 +266,13 @@ function TemplateTextPanel({doc,setDoc,i,field,setSel,sceneLayers,newId,notify}:
 const MOTION_LABEL:Record<string,string>={none:'움직임 없음',fade:'서서히',zoom:'다가감',slide:'밀려옴'};
 /** 'AI로 수정': 범위(현재 장면·영상 전체)를 고르고 말로 요청하면, 바뀔 곳을 먼저 보여 주고 적용한다. */
 function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:InspectorProps){
- // 검수에서 넘어오면 범위·요청이 채워져 있다(누를 때만 AI 1회).
+ // 검수에서 넘어오면 범위·요청이 채워져 있다(AI는 누를 때만 부른다).
  const preset=sel.kind==='ai'?sel.preset:undefined,aiOff=textAiOff(useTextAi());
  const [scope,setScope]=useState<'scene'|'all'>(preset?(preset.scene==='all'?'all':'scene'):'all'),[scene]=useState(()=>preset&&preset.scene!=='all'?preset.scene:currentScene()),[text,setText]=useState(preset?.text??''),[busy,setBusy]=useState(false);
  const [result,setResult]=useState<{proposal:AiProposal;usage:{used:number;limit:number}}|null>(null);
  const chips=scope==='all'?['영상 전체 톤 통일','자막을 짧고 리듬감 있게','장면 흐름과 전환 다듬기','제목을 더 강하게']:['이 장면 제목을 더 강하게','자막을 더 짧게','어울리는 움직임으로'];
  const ask=async(instruction:string)=>{setBusy(true);setResult(null);try{setResult(await aiEdit(scope==='all'?'all':scene,instruction));}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
- // 검수의 'AI로 모두 고치기'로 오면 채운 요청을 바로 보낸다(누른 그 버튼이 AI 1회).
+ // 검수의 'AI로 모두 고치기'로 오면 채운 요청을 바로 보낸다(누른 그 버튼이 곧 요청이다).
  // 한 번만 보낸다(개발 모드의 효과 두 번 실행에도 AI를 두 번 부르지 않게).
  const autoSent=useRef(false);
  useEffect(()=>{if(preset?.auto&&!aiOff&&!autoSent.current){autoSent.current=true;void ask(preset.text);}
@@ -289,7 +289,7 @@ function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:Insp
    <div className={s.chips}>{chips.map(c=><button key={c} type="button" disabled={busy||!!aiOff} onClick={()=>{setText(c);void ask(c);}}>{c}</button>)}</div>
    <textarea rows={3} aria-label="AI에게 요청할 내용" placeholder="예: 20대 직장인 말투로, 자막은 한 줄 10자 안팎으로" value={text} maxLength={1500} onChange={e=>setText(e.target.value)}/>
    <button type="button" className={`${s.btn} ${s.primary}`} disabled={busy||!text.trim()||!!aiOff} onClick={()=>void ask(text)}>{busy?'AI가 고치는 중…':'AI에게 요청'}</button>
-   <p className={s.note}>요청 한 번이 오늘 AI 사용량에 들어가요.{result?` (오늘 ${result.usage.used}/${result.usage.limit}회)`:''} 자료에 없는 가격·날짜는 만들지 않게 했어요.</p>
+   <p className={s.note}>횟수 제한 없이 요청할 수 있어요(비용은 사용 기록에 남아요). 자료에 없는 가격·날짜는 만들지 않게 했어요.</p>
   </section>
   {p&&<section aria-label="AI 제안">
    <h3>바뀔 곳</h3>

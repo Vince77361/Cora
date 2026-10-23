@@ -39,17 +39,18 @@ test('응답 검사: 장면 번호·항목이 맞지 않거나 너무 많으면 
  assert.throws(()=>parseAiReview('그냥 글',doc()),/읽지 못했어요/);
 });
 
-test('편집기 동작: 한도를 먼저 잡고 사용을 기록하며, 실패해도 하루 사용량에 들고, 문서는 바꾸지 않는다',async()=>{
+test('편집기 동작: 하루 횟수 한도 없이 쓰고, 사용 기록은 남기며, 문서는 바꾸지 않는다',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'cora-ai-review-'));process.env.CORA_DATA_DIR=root;const prev=process.env.CORA_DAILY_AI_CALLS;process.env.CORA_DAILY_AI_CALLS='2';
  const s=new CoraStore(':memory:'),u=s.signup('ai-review@synthetic.test','synthetic-password');
  try{
   let calls=0;const ok={tts:syntheticTts(),generate:async(prompt:string)=>{calls++;assert.match(prompt,/검수자/);return {text:JSON.stringify({summary:'좋아요',notes:[{scene:2,area:'cta',level:'should',message:'예약 방법이 없어요.',instruction:'3번 장면 낭독을 예약 안내로 끝내 줘.'}]})};}};
   const d=doc('short');
   const r=await editorAction(s,u.id,{action:'ai-review',doc:d},ok) as {notes:{instruction:string}[];usage:{used:number;limit:number}};
-  assert.equal(r.notes.length,1);assert.equal(r.usage.used,1);assert.equal(calls,1);assert.deepEqual(d,doc('short'));
+  assert.equal(r.notes.length,1);assert.equal(r.usage.used,0);assert.equal(calls,1);assert.deepEqual(d,doc('short'));
   await assert.rejects(editorAction(s,u.id,{action:'ai-review',doc:d},{tts:syntheticTts(),generate:async()=>{throw new Error('AI 요청에 실패했습니다.');}}),/실패/);
-  assert.equal(s.generationCount(u.id),2);
-  await assert.rejects(editorAction(s,u.id,{action:'ai-review',doc:d},ok),/한도\(2회\)/);assert.equal(calls,1);
+  assert.equal(s.generationCount(u.id),0);
+  for(let k=0;k<3;k++)await editorAction(s,u.id,{action:'ai-review',doc:d},ok);assert.equal(calls,4,'한도(2회)를 넘어도 계속 받는다');
+  assert.equal((s.module('test-db',db=>db).prepare("SELECT COUNT(*) n FROM work_items WHERE user_id=? AND kind='run'").get(u.id) as {n:number}).n,5);
   assert.equal(releaseDenial('/api/cora/video-editor','POST',{action:'ai-review'},'focused'),null);
  }finally{s.close();if(prev===undefined)delete process.env.CORA_DAILY_AI_CALLS;else process.env.CORA_DAILY_AI_CALLS=prev;await rm(root,{recursive:true,force:true});}
 });

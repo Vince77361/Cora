@@ -115,7 +115,7 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
   // 'AI로 수정': 하루 AI 한도 안에서 한 번 요청하고, 바로 적용하지 않고 제안만 돌려준다.
   case 'ai-edit':{
    const r=await aiEdit(b,{
-    reserve:()=>{try{return s.reserveGeneration(user,null,'영상 AI 수정',{scope:b.scope}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 요청하거나 직접 고쳐 주세요.`);throw e;}},
+    reserve:()=>{try{return s.reserveGeneration(user,null,'영상 AI 수정',{scope:b.scope},Date.now(),{uncounted:true}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 요청하거나 직접 고쳐 주세요.`);throw e;}},
     record:(run,result)=>recordRunUsage(s,user,run,result),fail:(run,e)=>recordRunFailureUsage(s,user,run,e),
     generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
    return {...r,usage:s.generationWindow(user)};
@@ -123,7 +123,7 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
   // AI 검수: 규칙이 못 보는 훅·메시지·행동 안내·사실·흐름 의견(AI 1회). 문서는 고치지 않는다.
   case 'ai-review':{
    const r=await aiReview(b,{
-    reserve:()=>{try{return s.reserveGeneration(user,null,'영상 AI 검수',{review:true}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 받거나 규칙 검수만 써 주세요.`);throw e;}},
+    reserve:()=>{try{return s.reserveGeneration(user,null,'영상 AI 검수',{review:true},Date.now(),{uncounted:true}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 받거나 규칙 검수만 써 주세요.`);throw e;}},
     record:(run,result)=>recordRunUsage(s,user,run,result),fail:(run,e)=>recordRunFailureUsage(s,user,run,e),
     generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
    return {...r,usage:s.generationWindow(user)};

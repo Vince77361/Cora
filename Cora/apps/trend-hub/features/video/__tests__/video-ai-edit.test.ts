@@ -41,17 +41,21 @@ test('적용: 자막 시간은 그대로, 글·움직임·전환·요소 글만 
  assert.deepEqual(next.scenes[1],doc().scenes[1]);validateVideoDoc(next);
 });
 
-test('편집기 동작: 한도를 먼저 잡고 사용을 기록하며, 실패해도 기록하고, 한도가 차면 거절한다',async()=>{
+test('편집기 동작: 하루 횟수 한도에 넣지 않고(유비 요청 10/23), 요청마다 사용 기록을 남기며, 실패도 기록한다',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'cora-ai-edit-'));process.env.CORA_DATA_DIR=root;const prev=process.env.CORA_DAILY_AI_CALLS;process.env.CORA_DAILY_AI_CALLS='2';
  const s=new CoraStore(':memory:'),u=s.signup('ai-edit@synthetic.test','synthetic-password');
  try{
   let calls=0;const ok={tts:syntheticTts(),generate:async(prompt:string)=>{calls++;assert.match(prompt,/영상 전체/);return {text:JSON.stringify({summary:'다듬음',scenes:[{i:1,headline:'갓 볶은 원두'}]})};}};
   const r=await editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:'제목을 더 구체적으로'},ok) as {proposal:{scenes:unknown[]};usage:{used:number;limit:number}};
-  assert.deepEqual(r.proposal.scenes,[{i:1,headline:'갓 볶은 원두'}]);assert.equal(r.usage.used,1);assert.equal(r.usage.limit,2);assert.equal(calls,1);
+  assert.deepEqual(r.proposal.scenes,[{i:1,headline:'갓 볶은 원두'}]);assert.equal(r.usage.used,0,'하루 횟수에 들지 않는다');assert.equal(r.usage.limit,2);assert.equal(calls,1);
   const bad={tts:syntheticTts(),generate:async()=>{throw new Error('AI 요청에 실패했습니다.');}};
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:0,instruction:'짧게'},bad),/실패/);
-  assert.equal(s.generationCount(u.id),2,'실패도 하루 사용량에 든다');
-  await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:0,instruction:'짧게'},ok),/한도\(2회\)/);assert.equal(calls,1,'한도가 차면 AI를 부르지 않는다');
+  assert.equal(s.generationCount(u.id),0,'실패도 하루 횟수에는 들지 않는다');
+  for(let k=0;k<3;k++)await editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:'짧게'},ok);assert.equal(calls,4,'한도(2회)를 넘어도 계속 쓸 수 있다');
+  const runs=s.module('test-db',db=>db).prepare("SELECT data FROM work_items WHERE user_id=? AND kind='run'").all(u.id) as {data:string}[];
+  assert.equal(runs.length,5,'요청마다 사용 기록은 남는다');assert.ok(runs.every(r=>JSON.parse(r.data).uncounted===true));
+  // 다른 AI 기능은 그대로 하루 한도를 쓴다.
+  s.reserveGeneration(u.id,null,'다른 AI',{});s.reserveGeneration(u.id,null,'다른 AI',{});assert.throws(()=>s.reserveGeneration(u.id,null,'다른 AI',{}),/CALL_LIMIT/);
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:9,instruction:'짧게'},ok),/범위/);
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:' '},ok),/1,500자/);
  }finally{s.close();if(prev===undefined)delete process.env.CORA_DAILY_AI_CALLS;else process.env.CORA_DAILY_AI_CALLS=prev;await rm(root,{recursive:true,force:true});}
