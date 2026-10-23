@@ -39,9 +39,9 @@ services:
       - key: CORA_AI_BUDGET_POLICY
         sync: false
 
-      # 낭독 음성: openai로 바꾸고 키를 넣으면 실제 목소리, 그 전에는 무료 무음 음성.
+      # 낭독 음성: 실제 시험을 위해 openai(10/23). CORA_OPENAI_API_KEY가 없으면 렌더·미리 듣기에서 키가 없다고 알린다.
       - key: CORA_TTS
-        value: synthetic
+        value: openai
       - key: CORA_OPENAI_API_KEY
         sync: false
       - key: CORA_TTS_DAILY_CHARS

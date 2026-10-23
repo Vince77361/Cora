@@ -54,6 +54,11 @@ export function openaiTts({apiKey,model=OPENAI_TTS_MODEL,transport=fetch}:{apiKe
  }};
 }
 
+/** 목소리 설정을 실제로 쓸 때(렌더·미리 듣기) 읽는다. 키가 없어도 저장·AI 검수 같은 다른 요청은 막지 않는다. */
+export function lazyTts(env:Record<string,string|undefined>=process.env):TtsProvider{
+ let real:TtsProvider|null=null;const get=()=>real??=ttsFromEnv(env);
+ return {get id(){return get().id;},synthesize:(text,out,o)=>get().synthesize(text,out,o)};
+}
 export function ttsFromEnv(env:Record<string,string|undefined>=process.env):TtsProvider{
  const mode=env.CORA_TTS??'synthetic';
  if(mode==='synthetic')return syntheticTts();

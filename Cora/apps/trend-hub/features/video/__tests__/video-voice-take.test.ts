@@ -30,3 +30,10 @@ test('녹음한 장면은 녹음 길이로 렌더된다',async()=>{
   assert.equal(r.scenes[0].seconds,2.95);assert.equal(r.scenes[0].captions.length,2);assert.ok(r.scenes[0].captions[0].start>=.1);assert.ok(r.scenes[0].captions.at(-1)!.end<=2.65);
  }finally{s.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('목소리 설정은 실제로 쓸 때만 읽는다(키가 없어도 저장 같은 요청은 막지 않음)',async()=>{
+ const {lazyTts}=await import('../render/tts');
+ const t=lazyTts({CORA_TTS:'openai'});
+ assert.throws(()=>t.id,/CORA_OPENAI_API_KEY/);
+ assert.equal(lazyTts({CORA_TTS:'synthetic'}).id,'synthetic');
+});

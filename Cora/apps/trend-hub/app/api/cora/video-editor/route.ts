@@ -4,7 +4,7 @@ import { json, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
-import { editorAction, editorFile, editorState, videoLibrary, videoThumbnail, fontSamplePng, ttsFromEnv, getRenderProgress } from '@/features/video/server';
+import { editorAction, editorFile, editorState, videoLibrary, videoThumbnail, fontSamplePng, lazyTts, getRenderProgress } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 /** GET: templates, my documents and the open document; with render & file, the rendered file itself. */
@@ -30,5 +30,5 @@ export async function GET(req: NextRequest) {
 /** POST actions: create, save, restore, rename, fact-check, render (requests stay under the 3MB request limit). */
 export async function POST(req: NextRequest) {
   const a = auth(req, true); if ('res' in a) return a.res;
-  try { return json(await editorAction(store(), a.u.id, await body(req), { tts: ttsFromEnv() })); } catch (e) { return fail(e); }
+  try { return json(await editorAction(store(), a.u.id, await body(req), { tts: lazyTts() })); } catch (e) { return fail(e); }
 }
