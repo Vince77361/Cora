@@ -4,6 +4,8 @@ import {validateVideoDoc,TRANSITIONS,type VideoDoc,type VideoScene,type Transiti
 import type {SceneMotion} from '@/features/video/utils/video-template';
 
 const MOTIONS=['none','fade','slide','zoom'] as const;
+/** 'AI로 수정' 요청 길이 상한. 검수의 'AI로 모두 고치기'가 여러 요청을 한 번에 담는다. */
+export const AI_EDIT_INSTRUCTION_MAX=1500;
 /** 화면에 맞는 길이(편집기 글자 수 안내와 같음). 넘으면 그 항목은 버린다. */
 export const AI_LIMITS={headline:40,body:80,caption:60,narration:300,keyword:20,layer:80};
 
@@ -86,7 +88,7 @@ export async function aiEdit(b:Record<string,unknown>,deps:AiEditDeps){
  const doc=validateVideoDoc(b.doc);
  const scope:AiScope=b.scope==='all'?'all':typeof b.scope==='number'&&Number.isInteger(b.scope)&&b.scope>=0&&b.scope<doc.scenes.length?b.scope:(()=>{throw new Error('고칠 범위를 골라 주세요.');})();
  const instruction=typeof b.instruction==='string'?b.instruction.trim():'';
- if(!instruction||instruction.length>500)throw new Error('바꾸고 싶은 점을 500자 안으로 적어 주세요.');
+ if(!instruction||instruction.length>AI_EDIT_INSTRUCTION_MAX)throw new Error('바꾸고 싶은 점을 1,500자 안으로 적어 주세요.');
  const run=deps.reserve();let result:{text:string};
  try{result=await deps.generate(aiEditPrompt(doc,scope,instruction));}catch(e){deps.fail(run,e);throw e;}
  deps.record(run,result);

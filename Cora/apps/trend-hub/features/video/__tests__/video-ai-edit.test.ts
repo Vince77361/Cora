@@ -53,6 +53,6 @@ test('편집기 동작: 한도를 먼저 잡고 사용을 기록하며, 실패�
   assert.equal(s.generationCount(u.id),2,'실패도 하루 사용량에 든다');
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:0,instruction:'짧게'},ok),/한도\(2회\)/);assert.equal(calls,1,'한도가 차면 AI를 부르지 않는다');
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:9,instruction:'짧게'},ok),/범위/);
-  await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:' '},ok),/500자/);
+  await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:' '},ok),/1,500자/);
  }finally{s.close();if(prev===undefined)delete process.env.CORA_DAILY_AI_CALLS;else process.env.CORA_DAILY_AI_CALLS=prev;await rm(root,{recursive:true,force:true});}
 });

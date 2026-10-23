@@ -115,3 +115,16 @@ export function applyAllReviewFixes(doc:VideoDoc,findings:ReviewFinding[]){
  for(const f of findings)if(f.fix&&f.fix.kind!=='to-long'){next=applyReviewFix(next,f.fix);count++;}
  return {doc:next,count};
 }
+
+/** 'AI로 모두 고치기': 검수에서 나온 고칠 요청(규칙·AI 의견)을 'AI로 수정' 요청 하나로 묶는다. 길이 상한 안에서 앞쪽(중요한 것)부터 담는다. */
+export function fixAllInstruction(items:{scene:number|'all'|null;instruction:string}[],max=1500){
+ const head='검수에서 나온 점을 한 번에 고쳐 줘. 있는 사실·가격·날짜는 바꾸지 말고, 아래에 없는 곳은 그대로 둬.';
+ const lines:string[]=[];let used=Array.from(head).length,skipped=0;
+ for(const it of items){
+  const text=it.instruction.trim();if(!text)continue;
+  const line=`${lines.length+1}) ${typeof it.scene==='number'?`${it.scene+1}번 장면: `:''}${text}`;
+  if(used+1+Array.from(line).length>max){skipped++;continue;}
+  lines.push(line);used+=1+Array.from(line).length;
+ }
+ return {instruction:lines.length?[head,...lines].join('\n'):'',count:lines.length,skipped};
+}

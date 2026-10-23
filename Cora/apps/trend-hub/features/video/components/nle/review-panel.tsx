@@ -1,10 +1,13 @@
 'use client';
 // 검수 패널: 편집 중인 문서를 바로 검사하고(저장 안 해도 됨, AI·비용 없음), 기계적으로 고칠 것은 한 번에 고친다.
 // 글을 다시 써야 하는 것은 'AI로 수정'에 요청을 채워 넘긴다(AI 1회는 사용자가 누를 때만).
+// AI 검수는 규칙이 못 보는 훅·메시지·행동 안내·사실·흐름 의견을 받고, 'AI로 모두 고치기'는 고칠 요청을 한 번에 묶어 보낸다.
 import {useEffect,useMemo,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc} from '@/features/video/utils/scene-doc';
-import {REVIEW_AREAS,applyAllReviewFixes,applyReviewFix,reviewVideo} from '@/features/video/utils/review';
+import {REVIEW_AREAS,applyAllReviewFixes,applyReviewFix,fixAllInstruction,reviewVideo} from '@/features/video/utils/review';
+import {AI_REVIEW_LABELS,type AiReviewResult} from '@/features/video/services/ai-review';
+import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import type {Selection,SetDoc} from './types';
 
 // 사진 밝기(0..1)는 한 번 잰 값을 다시 쓴다. 사진 글자열이 그대로 키다.
@@ -28,9 +31,16 @@ export function useSceneBrightness(doc:VideoDoc){
  return b;
 }
 
-export function ReviewPanel({doc,setDoc,setSel,notify}:{doc:VideoDoc;setDoc:SetDoc;setSel:(s:Selection)=>void;notify:(m:string)=>void}){
- const brightness=useSceneBrightness(doc);
+/** 받은 AI 검수와 그때의 문서(바뀌면 '검수 뒤 바뀜'으로 알린다). */
+export type AiReviewed={doc:VideoDoc;result:AiReviewResult;usage:{used:number;limit:number}};
+
+export function ReviewPanel({doc,setDoc,setSel,notify,onError,aiReview,aiReviewed,setAiReviewed}:{doc:VideoDoc;setDoc:SetDoc;setSel:(s:Selection)=>void;notify:(m:string)=>void;onError:(m:string)=>void;
+ aiReview:(doc:VideoDoc)=>Promise<AiReviewResult&{usage:{used:number;limit:number}}>;aiReviewed:AiReviewed|null;setAiReviewed:(v:AiReviewed|null)=>void}){
+ const brightness=useSceneBrightness(doc),aiOff=textAiOff(useTextAi()),[busy,setBusy]=useState(false);
  const findings=useMemo(()=>reviewVideo(doc,brightness),[doc,brightness]);
+ const ai=aiReviewed?.result,stale=!!aiReviewed&&aiReviewed.doc!==doc;
+ const fixAll=fixAllInstruction([...findings.filter(f=>f.ai).map(f=>({scene:f.ai!.scene,instruction:f.ai!.instruction})),...(ai&&!stale?ai.notes.map(n=>({scene:n.scene,instruction:n.instruction})):[])]);
+ const askAi=async()=>{setBusy(true);try{const r=await aiReview(doc);const {usage,...result}=r;setAiReviewed({doc,result,usage});}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
  const fixable=findings.filter(f=>f.fix&&f.fix.kind!=='to-long').length,must=findings.filter(f=>f.level==='must').length;
  return <div className={s.insp}>
   <header className={s.inspHead}><button type="button" className={s.back} onClick={()=>setSel({kind:'doc'})} aria-label="영상 전체 설정으로">‹</button>
@@ -40,6 +50,29 @@ export function ReviewPanel({doc,setDoc,setSel,notify}:{doc:VideoDoc;setDoc:SetD
     <p className={s.aiLead}>{must?`꼭 고칠 것 ${must}곳`:'꼭 고칠 것은 없어요'} · 고치면 좋은 것 {findings.length-must}곳</p>
     {fixable>0&&<button type="button" className={`${s.btn} ${s.primary}`} onClick={()=>{const r=applyAllReviewFixes(doc,findings);setDoc(r.doc,'검수 자동 수정');notify(`${r.count}곳을 고쳤어요. ⌘Z로 되돌릴 수 있어요.`);}}>바로 고칠 수 있는 {fixable}곳 모두 고치기</button>}
     <p className={s.note}>바로 고치기는 AI를 쓰지 않아요. 글을 다시 써야 하는 곳은 &lsquo;AI로 고치기&rsquo;로 요청을 채워 드려요(누르면 AI 1회).</p>
+   </>}
+  </section>
+  <section aria-label="AI 검수">
+   <h3>✦ AI 검수</h3>
+   <p className={s.note}>규칙이 못 보는 것(첫 1~2초 훅의 힘, 장면당 메시지 하나, 마지막 행동 안내, 확인이 필요한 사실, 흐름)을 AI가 보고 의견을 줘요. 문서는 바로 바뀌지 않아요.</p>
+   {aiOff&&<p className={s.warn} role="note">{aiOff}</p>}
+   <div className={s.row}>
+    <button type="button" className={s.aiBtn} disabled={busy||!!aiOff} onClick={()=>void askAi()}>{busy?'AI가 보는 중…':ai?'AI 검수 다시 받기 · AI 1회':'AI 검수 받기 · AI 1회'}</button>
+    {fixAll.count>0&&<button type="button" className={`${s.btn} ${s.primary}`} disabled={busy||!!aiOff} title={aiOff??undefined} onClick={()=>setSel({kind:'ai',preset:{scene:'all',text:fixAll.instruction,auto:true}})}>✦ AI로 {fixAll.count}곳 모두 고치기 · AI 1회</button>}
+   </div>
+   {fixAll.count>0&&<p className={s.note}>규칙 검수{ai&&!stale?'와 AI 의견':''}에서 글을 다시 써야 하는 {fixAll.count}곳을 요청 하나로 보내요. 바뀔 곳을 먼저 보여 주고, &lsquo;적용&rsquo;을 눌러야 바뀌어요(⌘Z로 되돌리기).{fixAll.skipped?` 길어서 ${fixAll.skipped}곳은 빠졌어요.`:''}</p>}
+   {ai&&<>
+    {stale&&<p className={s.warn}>AI 검수 뒤에 영상이 바뀌었어요. 아래 의견은 바뀌기 전 기준이에요.</p>}
+    {ai.summary&&<p className={s.quote}>{ai.summary}</p>}
+    {!ai.notes.length?<p className={s.ok}>AI도 따로 고칠 점을 찾지 못했어요.</p>:
+    <ul className={s.files}>{ai.notes.map(n=><li key={n.id}>
+     <div><b className={n.level==='must'?s.danger:undefined}>AI 의견 · {n.level==='must'?'꼭 · ':''}{AI_REVIEW_LABELS[n.area]}{n.scene!==null?` · ${n.scene+1}번 장면`:''}</b><small>{n.message}</small></div>
+     <div className={s.row} style={{flexDirection:'column',alignItems:'stretch'}}>
+      {n.instruction&&<button type="button" className={s.aiBtn} disabled={!!aiOff} onClick={()=>setSel({kind:'ai',preset:{scene:n.scene??'all',text:n.instruction}})}>✦ AI로 고치기</button>}
+      {n.scene!==null&&<button type="button" className={s.btn} onClick={()=>setSel({kind:'scene',i:n.scene!})}>장면 보기</button>}
+     </div>
+    </li>)}</ul>}
+    <p className={s.note}>오늘 AI {aiReviewed!.usage.used}/{aiReviewed!.usage.limit}회{ai.dropped?` · 형식이 맞지 않은 의견 ${ai.dropped}개는 뺐어요`:''}</p>
    </>}
   </section>
   {findings.length>0&&<section aria-label="검수 결과"><ul className={s.files}>{findings.map(f=><li key={f.id}>

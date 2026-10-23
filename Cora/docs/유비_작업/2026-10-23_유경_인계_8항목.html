@@ -37,7 +37,7 @@ code{font-family:Menlo,monospace;font-size:8.8pt;background:#f2f4f6;padding:0 3p
 <tr><td>5</td><td>롱폼</td><td><span class="tag ok">됨</span> 긴 영상 내보내기는 서버 용량 문제</td><td>만들기 → 영상 → 템플릿으로 만들기</td></tr>
 <tr><td>6</td><td>TTS</td><td><span class="tag ok">됨</span></td><td>영상 편집기 → 목소리 / 장면 '내 목소리로 낭독'</td></tr>
 <tr><td>7</td><td>숏폼 제작</td><td><span class="tag ok">됨</span></td><td>만들기 → 영상 → '✦ AI로 숏폼 만들기'</td></tr>
-<tr><td>8</td><td>리뷰 판단 기준 + 숏폼 자동 수정</td><td><span class="tag ok">됨</span></td><td>영상 편집기 위 '✓ 검수'</td></tr></table>
+<tr><td>8</td><td>리뷰 판단 기준 + 숏폼 자동 수정</td><td><span class="tag ok">됨</span> 규칙 검수 + AI 검수 + AI로 모두 고치기</td><td>영상 편집기 위 '✓ 검수'</td></tr></table>
 
 <h2>항목별</h2>
 <div class="item"><h3>1. 계정 진단</h3>
@@ -82,8 +82,10 @@ code{font-family:Menlo,monospace;font-size:8.8pt;background:#f2f4f6;padding:0 3p
 <tr><td>자막</td><td>장면보다 늦게 끝남, 겹침, 0.7초 미만, 초당 9자 넘게 빠름</td><td>글은 그대로, 시간만 다시 나누기</td></tr>
 <tr><td>소리</td><td>배경음악이 목소리를 가림, 한 장면만 목소리 없음</td><td>음악 줄이고 목소리 때 낮추기</td></tr>
 <tr><td>그림·길이</td><td>사진 없는 장면, 연속 같은 사진, 숏폼 장면 10초 초과, 숏폼 60초 초과</td><td>롱폼으로 바꾸기(사람이 선택)</td></tr></table>
-<ul><li><b>시험:</b> 영상 편집기 위 '✓ 검수' → 목록 확인 → '바로 고칠 수 있는 n곳 모두 고치기' → ⌘Z로 되돌려 보기.</li>
-<li><b>참고:</b> 판단은 정해 둔 규칙으로 해서 비용이 없고 결과가 늘 같습니다. 글을 다시 써야 하는 곳만 AI(누를 때 1회)를 씁니다.</li></ul></div>
+<p><b>AI 검수(새로 추가):</b> '✓ 검수' 안의 'AI 검수 받기'(AI 1회)를 누르면 규칙이 못 보는 것을 AI가 봅니다. 첫 1~2초 훅의 힘, 장면당 메시지 하나, 마지막 행동 안내, 확인이 필요한 사실, 흐름을 보고, 규칙 검수와 겹치지 않는 의견을 최대 6개 줍니다. 문서는 바로 바뀌지 않습니다.</p>
+<p><b>AI로 모두 고치기:</b> 규칙 검수와 AI 의견에서 글을 다시 써야 하는 곳을 요청 하나로 묶어 'AI로 수정'에 보냅니다(AI 1회). 바뀔 곳을 먼저 보여 주고, '적용'을 눌러야 바뀝니다(⌘Z로 되돌리기).</p>
+<ul><li><b>시험:</b> 영상 편집기 위 '✓ 검수' → '바로 고칠 수 있는 n곳 모두 고치기' → 'AI 검수 받기' → AI 의견 확인 → 'AI로 n곳 모두 고치기' → 바뀔 곳 보고 '적용' → ⌘Z로 되돌려 보기.</li>
+<li><b>참고:</b> 규칙 검수는 비용이 없고 결과가 늘 같습니다. AI 검수와 AI로 고치기는 누를 때마다 하루 AI 한도에 1회씩 들어갑니다. AI가 꺼진 서버에서는 버튼 옆에 이유가 보입니다.</li></ul></div>
 
 <h2>남은 것</h2>
 <table><tr><th>할 일</th><th>누가</th></tr>

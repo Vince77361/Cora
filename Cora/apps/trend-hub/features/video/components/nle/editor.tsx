@@ -18,6 +18,7 @@ import {api} from '../app';
 import {useClock,useTime,usePlaying,timecode,type Clock} from './clock';
 import {useLayers,stripDoc} from './use-layers';
 import type {AiEditProposal} from '@/features/video/services/ai-edit';
+import type {AiReviewResult} from '@/features/video/services/ai-review';
 import {Viewer} from './viewer';
 import {Timeline} from './timeline';
 import {Inspector} from './inspector';
@@ -182,7 +183,8 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
     <Inspector doc={doc} setDoc={editDoc} sel={sel} setSel={setSel} audio={audio} notify={notify} onError={onError} sceneLayers={layers} newId={newId}
      aiEdit={async(scope,instruction)=>await post({action:'ai-edit',doc:stripDoc(doc),scope,instruction}) as unknown as {proposal:AiEditProposal;usage:{used:number;limit:number}}}
      currentScene={()=>sel.kind==='scene'||sel.kind==='caption'||sel.kind==='layer'||sel.kind==='text'?sel.i:locate(doc.scenes,clock.time()).index}
-     voiceSample={async v=>(await post({action:'voice-sample',voice:v})).sample as {text:string;voice:string;audio:string}}/>
+     voiceSample={async v=>(await post({action:'voice-sample',voice:v})).sample as {text:string;voice:string;audio:string}}
+     aiReview={async d=>await post({action:'ai-review',doc:stripDoc(d)}) as unknown as AiReviewResult&{usage:{used:number;limit:number}}}/>
    </aside>
   </div>
   <Timeline doc={doc} setDoc={setDoc} sel={sel} setSel={setSel} clock={clock} notify={notify} tools={<span className={s.tlActions}>

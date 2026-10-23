@@ -1,11 +1,12 @@
 'use client';
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
 import {VoiceRecorder} from './voice-recorder';
-import {ReviewPanel} from './review-panel';
+import {ReviewPanel,type AiReviewed} from './review-panel';
+import type {AiReviewResult} from '@/features/video/services/ai-review';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import {VOICE_TAKE_LICENSE} from '../../utils/scene-doc';
 import {AiImageMaker} from '@/components/cora/ai-image-maker';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene,TextLayer,ImageLayer} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
@@ -37,16 +38,20 @@ export interface InspectorProps {doc:VideoDoc;setDoc:SetDoc;sel:Selection;setSel
  aiEdit:(scope:'all'|number,instruction:string)=>Promise<{proposal:AiProposal;usage:{used:number;limit:number}}>;currentScene:()=>number;
  /** 장면마다 뷰어 층(템플릿 글자 자리 포함). */
  sceneLayers:(SceneLayers|null)[];newId:(prefix:string)=>string;
- voiceSample:(v:NonNullable<VideoDoc['voice']>)=>Promise<{text:string;voice:string;audio:string}>}
+ voiceSample:(v:NonNullable<VideoDoc['voice']>)=>Promise<{text:string;voice:string;audio:string}>;
+ /** AI 검수(의견만 받는다, AI 1회). */
+ aiReview:(doc:VideoDoc)=>Promise<AiReviewResult&{usage:{used:number;limit:number}}>}
 
 export function Inspector(p:InspectorProps){
  const {sel,doc}=p;
+ // AI 검수 결과는 'AI로 고치기'로 다른 패널에 다녀와도 남아 있어야 한다(AI 1회를 다시 쓰지 않게).
+ const [aiReviewed,setAiReviewed]=useState<AiReviewed|null>(null);
  // 장면·자막이 바뀌면 패널 안의 입력 중 상태(차트 글, 단어 고치기)를 새로 시작한다.
  if(sel.kind==='scene'&&doc.scenes[sel.i])return <ScenePanel key={doc.scenes[sel.i].id} {...p} i={sel.i}/>;
  if(sel.kind==='caption'&&doc.scenes[sel.i]?.captions[sel.k])return <CaptionPanel key={doc.scenes[sel.i].id+':'+sel.k} {...p} i={sel.i} k={sel.k}/>;
  if(sel.kind==='music')return <MusicPanel {...p}/>;
  if(sel.kind==='ai')return <AiPanel key={sel.preset?`${sel.preset.scene}:${sel.preset.text}`:''} {...p}/>;
- if(sel.kind==='review')return <ReviewPanel doc={doc} setDoc={p.setDoc} setSel={p.setSel} notify={p.notify}/>;
+ if(sel.kind==='review')return <ReviewPanel doc={doc} setDoc={p.setDoc} setSel={p.setSel} notify={p.notify} onError={p.onError} aiReview={p.aiReview} aiReviewed={aiReviewed} setAiReviewed={setAiReviewed}/>;
  if(sel.kind==='layer'&&doc.scenes[sel.i]&&layerIndex(doc.scenes[sel.i],sel.id)>=0)return <LayerPanel key={sel.id} {...p} i={sel.i} id={sel.id}/>;
  if(sel.kind==='text'&&doc.scenes[sel.i])return <TemplateTextPanel key={sel.i+sel.field} {...p} i={sel.i} field={sel.field}/>;
  return <DocPanel {...p}/>;
@@ -267,6 +272,12 @@ function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:Insp
  const [result,setResult]=useState<{proposal:AiProposal;usage:{used:number;limit:number}}|null>(null);
  const chips=scope==='all'?['영상 전체 톤 통일','자막을 짧고 리듬감 있게','장면 흐름과 전환 다듬기','제목을 더 강하게']:['이 장면 제목을 더 강하게','자막을 더 짧게','어울리는 움직임으로'];
  const ask=async(instruction:string)=>{setBusy(true);setResult(null);try{setResult(await aiEdit(scope==='all'?'all':scene,instruction));}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
+ // 검수의 'AI로 모두 고치기'로 오면 채운 요청을 바로 보낸다(누른 그 버튼이 AI 1회).
+ // 한 번만 보낸다(개발 모드의 효과 두 번 실행에도 AI를 두 번 부르지 않게).
+ const autoSent=useRef(false);
+ useEffect(()=>{if(preset?.auto&&!aiOff&&!autoSent.current){autoSent.current=true;void ask(preset.text);}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[]);
  const p=result?.proposal;
  return <div className={s.insp}>
   <Head title="✦ AI로 수정" sub="바로 바뀌지 않아요. 바뀔 곳을 보고 적용해요." onBack={()=>setSel({kind:'doc'})}/>
@@ -276,7 +287,7 @@ function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:Insp
    <p className={s.note}>대본, 장면 흐름, 스타일, 자막 등 원하는 변경을 자연스럽게 말해 주세요.</p>
    {aiOff&&<p className={s.warn} role="note">{aiOff}</p>}
    <div className={s.chips}>{chips.map(c=><button key={c} type="button" disabled={busy||!!aiOff} onClick={()=>{setText(c);void ask(c);}}>{c}</button>)}</div>
-   <textarea rows={3} aria-label="AI에게 요청할 내용" placeholder="예: 20대 직장인 말투로, 자막은 한 줄 10자 안팎으로" value={text} maxLength={500} onChange={e=>setText(e.target.value)}/>
+   <textarea rows={3} aria-label="AI에게 요청할 내용" placeholder="예: 20대 직장인 말투로, 자막은 한 줄 10자 안팎으로" value={text} maxLength={1500} onChange={e=>setText(e.target.value)}/>
    <button type="button" className={`${s.btn} ${s.primary}`} disabled={busy||!text.trim()||!!aiOff} onClick={()=>void ask(text)}>{busy?'AI가 고치는 중…':'AI에게 요청'}</button>
    <p className={s.note}>요청 한 번이 오늘 AI 사용량에 들어가요.{result?` (오늘 ${result.usage.used}/${result.usage.limit}회)`:''} 자료에 없는 가격·날짜는 만들지 않게 했어요.</p>
   </section>
