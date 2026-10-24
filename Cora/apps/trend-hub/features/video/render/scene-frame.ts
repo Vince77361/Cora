@@ -132,12 +132,14 @@ export function captionSvg(text:string,preset:CaptionPreset|'custom',doc:VideoDo
  const small=preset==='top-small',size=cc?cc.size:Math.round(W*(small?.036:.05)),maxWidth=Math.round(W*(cc?.82:.84)),pad=Math.round(size*.45);
  const o={font:doc.font,weight:700 as const,size,maxWidth,lineHeight:1.3};
  const lay=layoutText(text,o),boxW=Math.round(Math.max(...lay.lines.map(l=>l.width))+pad*2),boxH=lay.height+pad*2;
- const top=small?Math.round(H*.08):Math.round(H*(cc?(cc.position==='middle'?.5:.74):doc.ratio==='16:9'?.8:.74)-boxH/2);
+ // 뷰어에서 끌어 옮긴 자막 위치(영상 전체)가 있으면 그 자리가 가운데다.
+ const pos=doc.captionPos,cx=pos?Math.round(pos.x*W):W/2;
+ const top=pos?Math.round(pos.y*H-boxH/2):small?Math.round(H*.08):Math.round(H*(cc?(cc.position==='middle'?.5:.74):doc.ratio==='16:9'?.8:.74)-boxH/2);
  // 브랜드 상자는 강조색보다 어두운 색조로 해서 브랜드색 카드 위에서도 눈에 띄게 한다.
  const fill=preset==='brand-box'?shade(doc.accent,.55):'#000000',opacity=preset==='brand-box'?1:.62;
  const hiColor=cc?cc.highlight:preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
- const box=`<rect x="${Math.round(W/2-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
+ const box=`<rect x="${Math.round(cx-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
- const body=textSvg(text,{...o,x:W/2,y:top+pad,align:'center',color:cc?cc.color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
+ const body=textSvg(text,{...o,x:cx,y:top+pad,align:'center',color:cc?cc.color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});
  return svgDoc(W,H,box+body);
 }

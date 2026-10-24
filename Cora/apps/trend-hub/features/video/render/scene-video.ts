@@ -112,13 +112,14 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[],speechIssues:SpeechIssue[]=[];
  for(const [i,s] of doc.scenes.entries()){
   // 본인 목소리 녹음이 있으면 AI 음성 대신 그 파일을 쓰고, 자막은 녹음 길이에 맞춰 문장 비율로 나눈다.
-  if(s.voiceTake&&o.musicDir){const lead=.1,take=s.voiceTake.seconds,seconds=r2(Math.max(1,lead+take+SCENE_TAIL));
+  if(s.voiceTake&&o.musicDir){const lead=r2(.1+(s.lead??0)),take=s.voiceTake.seconds,seconds=r2(Math.min(SCENE_MAX_SECONDS,Math.max(1,lead+take+SCENE_TAIL+(s.hold??0))));
    const text=s.narration.trim()||s.captions.map(c=>c.text).join(' ');
    scenes.push({...s,seconds,captions:text?captionsFromText(text,take).map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)})):s.captions});
    voiceParts.push([{file:path.join(o.musicDir,s.voiceTake.file),start:lead}]);continue;}
   if(s.narration.trim()){const short=doc.format==='short',t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed,pronounce:doc.pronounce,
    ...(short?{gap:SHORT_SENTENCE_GAP,tail:i===doc.scenes.length-1?SHORT_LAST_TAIL:SHORT_SCENE_TAIL,trim:o.tts.id!=='synthetic'}:{}),...(o.verify?{verify:o.verify}:{})});
-   speechIssues.push(...t.issues.map(x=>({...x,scene:i})));scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
+   speechIssues.push(...t.issues.map(x=>({...x,scene:i})));const lead=s.lead??0,seconds=r2(Math.min(SCENE_MAX_SECONDS,t.seconds+lead+(s.hold??0)));
+   scenes.push({...s,seconds,captions:t.captions.map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)}))});voiceParts.push(t.audio.map(a=>({...a,start:a.start+lead})));}
   else{scenes.push(s);voiceParts.push([]);}
  }
  // 숏폼은 낭독·녹음으로 만든 문장 자막을 한 줄 구절 자막으로 나눈다(교수님 숏츠 규칙). 직접 쓴 자막 장면은 그대로 둔다.

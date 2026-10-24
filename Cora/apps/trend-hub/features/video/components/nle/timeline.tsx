@@ -4,7 +4,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,TextLayer,Transition} from '@/features/video/utils/scene-doc';
 import {sceneStarts,totalSeconds,locate,scenePeek,boundary} from '@/features/video/utils/playback';
-import {resizeScene,moveScene,dropIndex,moveCaption,resizeCaption,insertCaption,timingLocked,moveLayerTime,resizeLayerTime,layerIndex} from '@/features/video/utils/timeline';
+import {resizeScene,moveScene,dropIndex,moveCaption,resizeCaption,insertCaption,timingLocked,moveLayerTime,resizeLayerTime,layerIndex,holdScene,leadScene,trimVideoStart} from '@/features/video/utils/timeline';
 import {type Clock,useTime} from './clock';
 import type {Selection,SetDoc} from './types';
 
@@ -12,7 +12,7 @@ const MIN_PPS=20,MAX_PPS=200,PAD=48;
 /** 장면 사이 전환 이름과 표시. */
 export const TRANSITION_LABELS:[Transition,string,string][]=[['cut','바로','│'],['fade','부드럽게','◐'],['crossfade','겹쳐서','◇'],['slide','밀어내기','→'],['wipe','닦아내기','▎'],['zoom','확대하며','⤢']];
 const mark=(t:Transition)=>TRANSITION_LABELS.find(x=>x[0]===t)![2];
-type Drag={type:'scene-move'|'scene-resize'|'cap-move'|'cap-pick'|'cap-start'|'cap-end'|'layer-move'|'layer-start'|'layer-end'|'scrub';i:number;k:number;id?:string;x0:number;base:VideoDoc;moved:boolean;pointer:number};
+type Drag={type:'scene-move'|'scene-resize'|'scene-hold'|'scene-trim'|'cap-lead'|'cap-move'|'cap-pick'|'cap-start'|'cap-end'|'layer-move'|'layer-start'|'layer-end'|'scrub';i:number;k:number;id?:string;x0:number;base:VideoDoc;moved:boolean;pointer:number};
 const ROW=26;
 
 function Playhead({clock,pps}:{clock:Clock;pps:number}){
@@ -48,6 +48,10 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
   const sc=d.base.scenes[d.i],sec=dx/pps;
   switch(d.type){
    case 'cap-pick':break;
+   // 낭독 장면: 끝을 끌면 말이 끝난 뒤 머무는 시간, 자막 줄을 끌면 말 시작 시각이 바뀐다(자막은 음성에 맞춰 같이 움직인다).
+   case 'scene-hold':setDoc(holdScene(d.base,d.i,sc.seconds+sec),'끝 여유');break;
+   case 'cap-lead':setDoc(leadScene(d.base,d.i,(sc.lead??0)+sec),'말 시작');break;
+   case 'scene-trim':setDoc(trimVideoStart(d.base,d.i,sec),'영상 앞 자르기');break;
    case 'scrub':clock.seek(timeAt(e.clientX));break;
    case 'scene-move':setGhost({i:d.i,dx,slot:dropIndex(d.base.scenes,d.i,timeAt(e.clientX))});break;
    case 'scene-resize':setDoc(resizeScene(d.base,d.i,sc.seconds+sec).doc,'장면 길이');break;
@@ -75,7 +79,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
 
  const sceneKeys=(e:React.KeyboardEvent,i:number)=>{
   if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;
-  if(e.shiftKey){if(timingLocked(doc.scenes[i]))return notify('낭독이 있는 장면은 음성 길이로 맞춰집니다.');setDoc(resizeScene(doc,i,doc.scenes[i].seconds+dir*.5).doc,'장면 길이');}
+  if(e.shiftKey){if(timingLocked(doc.scenes[i]))setDoc(holdScene(doc,i,doc.scenes[i].seconds+dir*.5),'끝 여유');else setDoc(resizeScene(doc,i,doc.scenes[i].seconds+dir*.5).doc,'장면 길이');}
   else{const to=i+dir;if(to<0||to>=doc.scenes.length)return;setDoc(moveScene(doc,i,to),'장면 순서');setSel({kind:'scene',i:to});}
  };
  const addCaptionAt=(t:number)=>{
@@ -111,7 +115,8 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
          <span className={s.thumb} style={sc.image?{backgroundImage:`url(${sc.image})`}:{background:sc.background??doc.accent}}/>
          <span className={s.sceneText}><b>{i+1}</b> {sc.headline||sc.layers?.find((l):l is TextLayer=>l.kind==='text')?.text||'(제목 없음)'}<small>{sc.seconds}초{sc.video?' · 영상':''}{locked?' · 음성':''}</small></span>
         </button>
-        {!locked&&<span className={s.edge} role="presentation" title="끌어서 길이 바꾸기" onPointerDown={e=>begin(e,'scene-resize',i)} {...handlers}/>}
+        {sc.video&&<span className={`${s.edge} ${s.edgeStart}`} role="presentation" title="끌어서 영상 앞부분 자르기" onPointerDown={e=>begin(e,'scene-trim',i)} {...handlers}/>}
+        <span className={s.edge} role="presentation" title={locked?'끌어서 말이 끝난 뒤 머무는 시간 바꾸기(음성보다 짧게는 안 돼요)':'끌어서 길이 바꾸기'} onPointerDown={e=>begin(e,locked?'scene-hold':'scene-resize',i)} {...handlers}/>
        </div>;})}
       {/* 장면 사이 전환: 눌러서 이 경계만 바꾼다(없으면 영상 기본값). */}
       {doc.scenes.slice(0,-1).map((sc,i)=>{const k=boundary(doc,i),own=!!sc.transition;
@@ -130,7 +135,7 @@ export function Timeline({doc,setDoc,sel,setSel,clock,notify,tools}:{doc:VideoDo
         {ed?<input autoFocus className={s.capInput} aria-label="자막 글" value={editing.text} onChange={e=>setEditing({...editing,text:e.target.value})}
           onKeyDown={e=>{if(e.key==='Enter')commitEdit();if(e.key==='Escape')setEditing(null);e.stopPropagation();}} onBlur={commitEdit}/>
         :<button type="button" className={s.capBody} aria-pressed={isSel(i,k)} aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked?' 낭독에서 만들어짐':''}`} title={c.text}
-          onPointerDown={e=>begin(e,locked?'cap-pick':'cap-move',i,k)} {...handlers} onDoubleClick={()=>{if(!locked)setEditing({i,k,text:c.text});}}
+          onPointerDown={e=>begin(e,locked?'cap-lead':'cap-move',i,k)} {...handlers} onDoubleClick={()=>{if(!locked)setEditing({i,k,text:c.text});}}
           onClick={e=>{if(e.detail===0){setSel({kind:'caption',i,k});clock.seek(starts[i]+c.start);}}}>{c.text}</button>}
         {!ed&&!locked&&<><span className={`${s.edge} ${s.edgeStart}`} role="presentation" onPointerDown={e=>begin(e,'cap-start',i,k)} {...handlers}/>
          <span className={s.edge} role="presentation" onPointerDown={e=>begin(e,'cap-end',i,k)} {...handlers}/></>}

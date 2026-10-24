@@ -1,7 +1,7 @@
 'use client';
 // 캔버스 조작: 뷰어 화면 위에서 요소를 눌러 고르고, 끌어 옮기고, 손잡이로 크기를 바꾸고, 두 번 눌러 글을 고친다.
 // 화면 좌표(px, 확대 전)로 계산하고 문서에는 비율(0..1)로 저장한다.
-import {useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,SceneLayer,TextLayer} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
@@ -23,7 +23,32 @@ export function Canvas({doc,index,local,layers,sel,setSel,setDoc,scale,frameEl,a
  const scene=doc.scenes[index],W=layers?.width??1080,H=layers?.height??1920;
  const drag=useRef<{h:Handle;id:string;x0:number;y0:number;base:VideoDoc;l:SceneLayer;r:Rect;moved:boolean;pointer:number}|null>(null);
  const [guides,setGuides]=useState<{v?:number;h?:number}>({}),[editing,setEditing]=useState<{kind:'layer';id:string;text:string}|{kind:'field';field:'headline'|'body';text:string}|null>(null);
+ // 자막 끌기(영상 전체 자막 위치): 지금 보이는 자막 글자 자리를 재서 그 위에 잡을 곳을 둔다.
+ // 끄는 동안은 화면에서만 옮겨 보이고(서버에 다시 묻지 않게), 놓을 때 문서에 저장한다.
+ const [capBox,setCapBox]=useState<Rect|null>(null),capDrag=useRef<{x0:number;y0:number;box:Rect;pointer:number;dx:number;dy:number;moved:boolean}|null>(null);
+ const capEls=()=>[...(frameEl.current?.querySelectorAll<HTMLElement>('[data-caption]')??[])];
+ useLayoutEffect(()=>{
+  if(capDrag.current)return;
+  const f=frameEl.current;if(!active||!f){if(capBox)setCapBox(null);return;}
+  const fr=f.getBoundingClientRect();let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const p of f.querySelectorAll('[data-caption] path')){const r=p.getBoundingClientRect();if(!r.width||!r.height||(p as SVGElement).style.visibility==='hidden')continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom);}
+  const box=x1>x0?{x:(x0-fr.left)/scale,y:(y0-fr.top)/scale,w:(x1-x0)/scale,h:(y1-y0)/scale}:null;
+  const same=box&&capBox&&Math.abs(box.x-capBox.x)+Math.abs(box.y-capBox.y)+Math.abs(box.w-capBox.w)+Math.abs(box.h-capBox.h)<1;
+  if(!same&&(box||capBox))setCapBox(box);
+ });
+ // 새 자막 그림이 오면(저장한 위치로 다시 그려짐) 끄는 동안 걸어 둔 이동을 지운다.
+ useEffect(()=>{for(const el of capEls())el.style.transform='';},[layers]);// eslint-disable-line react-hooks/exhaustive-deps
  if(!active||!scene)return null;
+ const capBegin=(e:React.PointerEvent)=>{if(e.button!==0||!capBox||editing)return;e.stopPropagation();(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);const p=toFrame(e);capDrag.current={x0:p.x,y0:p.y,box:capBox,pointer:e.pointerId,dx:0,dy:0,moved:false};};
+ const capMove=(e:React.PointerEvent)=>{const d=capDrag.current;if(!d||d.pointer!==e.pointerId)return;const p=toFrame(e);let dx=p.x-d.x0;const dy=p.y-d.y0;
+  if(!d.moved&&Math.hypot(dx,dy)<3)return;d.moved=true;
+  // 가로 가운데에 붙는다.
+  const cx=d.box.x+d.box.w/2+dx,g:{v?:number}={};if(Math.abs(cx-W/2)<SNAP){dx=W/2-d.box.x-d.box.w/2;g.v=W/2;}setGuides(g);
+  d.dx=dx;d.dy=dy;for(const el of capEls())el.style.transform=`translate(${dx}px,${dy}px)`;(e.currentTarget as HTMLElement).style.transform=`translate(${dx}px,${dy}px)`;};
+ const capEnd=(e:React.PointerEvent)=>{const d=capDrag.current;if(!d||d.pointer!==e.pointerId)return;capDrag.current=null;setGuides({});(e.currentTarget as HTMLElement).style.transform='';
+  if(!d.moved)return;const c=(v:number)=>Math.round(Math.min(.95,Math.max(.05,v))*1000)/1000;
+  setDoc({...doc,captionPos:{x:c((d.box.x+d.box.w/2+d.dx)/W),y:c((d.box.y+d.box.h/2+d.dy)/H)}},'자막 위치');};
+
  const toFrame=(e:React.PointerEvent)=>{const r=frameEl.current!.getBoundingClientRect();return {x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale};};
  const selected=sel.kind==='layer'&&sel.i===index?sel.id:null;
 
@@ -76,6 +101,9 @@ export function Canvas({doc,index,local,layers,sel,setSel,setDoc,scale,frameEl,a
  const visible=(scene.layers??[]).filter(l=>layerState(l,local));
  const boxes=layers?.boxes??[];
  return <div className={s.canvas} style={{'--k':1/scale} as React.CSSProperties} onPointerDown={e=>{if(e.target===e.currentTarget&&!editing)setSel({kind:'scene',i:index});}}>
+  {/* 자막: 끌어서 영상 전체 자막 위치를 옮긴다. 요소·제목보다 아래에 깔아 그것들을 먼저 잡게 한다. */}
+  {capBox&&!editing&&<div className={s.hit} data-kind="caption" title="끌어서 자막 위치 옮기기 (영상 전체)" aria-label="자막 위치 옮기기" style={{left:capBox.x-8,top:capBox.y-8,width:capBox.w+16,height:capBox.h+16,cursor:'move'}}
+   onPointerDown={capBegin} onPointerMove={capMove} onPointerUp={capEnd} onPointerCancel={capEnd}/>}
   {/* 템플릿 제목·본문: 눌러 고르고 두 번 눌러 그 자리에서 고친다. */}
   {boxes.map(b=>{const on=sel.kind==='text'&&sel.i===index&&sel.field===b.field,ed=editing?.kind==='field'&&editing.field===b.field;
    return ed?<div key={b.field}>{editBox(b,b)}</div>:<div key={b.field} className={s.hit} data-selected={on||undefined} data-kind="template" style={{left:b.x,top:b.y,width:b.w,height:b.h}}

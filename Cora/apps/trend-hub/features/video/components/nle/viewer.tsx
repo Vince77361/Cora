@@ -24,7 +24,7 @@ function Caption({svg,visible}:{svg:string;visible?:number}){
   const groups=[[...root.querySelectorAll(':scope > path')],...[...root.querySelectorAll(':scope > g')].map(g=>[...g.querySelectorAll('path')])];
   for(const list of groups)list.forEach((p,i)=>{(p as SVGElement).style.visibility=visible===undefined||i<visible?'':'hidden';});
  },[svg,visible]);
- return <div ref={ref} className={s.layer} dangerouslySetInnerHTML={{__html:svg}}/>;
+ return <div ref={ref} className={s.layer} data-caption="" dangerouslySetInnerHTML={{__html:svg}}/>;
 }
 
 type Size={w:number;h:number};

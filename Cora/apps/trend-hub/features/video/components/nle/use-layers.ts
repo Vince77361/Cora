@@ -12,7 +12,7 @@ const strip=(s:VideoScene):VideoScene=>{let x=s.image?{...s,image:PLACEHOLDER}:s
 /** 요소의 위치·시간·나타남은 그림을 바꾸지 않으므로 다시 받을 기준에서 뺀다(끄는 동안 서버에 묻지 않게). */
 const keyScene=(s:VideoScene)=>{const x=strip(s);return x.layers?{...x,layers:x.layers.map(({x:_x,y:_y,start:_s,end:_e,anim:_a,...rest})=>rest)}:x;};
 export const stripDoc=(d:VideoDoc):VideoDoc=>({...d,scenes:d.scenes.map(strip)});
-const styleKey=(d:VideoDoc)=>JSON.stringify([d.ratio,d.font,d.textColor,d.brand,d.accent,d.captionStyle,d.customCaption,d.burnCaptions,d.look]);
+const styleKey=(d:VideoDoc)=>JSON.stringify([d.ratio,d.font,d.textColor,d.brand,d.accent,d.captionStyle,d.customCaption,d.burnCaptions,d.look,d.format,d.captionPos]);
 /** 장면 층은 문서 모양·장면 번호(표지·번호)·장면 내용으로 정해진다. */
 const keyOf=(d:VideoDoc,i:number,style:string)=>style+'|'+i+'|'+JSON.stringify(keyScene(d.scenes[i]));
 

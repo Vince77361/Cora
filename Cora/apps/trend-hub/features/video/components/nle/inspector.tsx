@@ -6,7 +6,7 @@ import {VoiceRecorder} from './voice-recorder';
 import {ReviewPanel,type AiReviewed} from './review-panel';
 import type {AiReviewResult} from '@/features/video/services/ai-review';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
-import {VOICE_TAKE_LICENSE} from '../../utils/scene-doc';
+import {VOICE_TAKE_LICENSE,MAX_LEAD,MAX_HOLD} from '../../utils/scene-doc';
 import {AiImageMaker} from '@/components/cora/ai-image-maker';
 import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
@@ -16,7 +16,7 @@ import type {AiEditProposal as AiProposal} from '@/features/video/services/ai-ed
 import {applyAiEdit} from '@/features/video/services/ai-edit';
 import {captionsFromText} from '@/features/video/utils/scene-doc';
 import {countWord,replaceWord,swapPhoto,setTextStyle,chartToText,chartFromText} from '@/features/video/utils/editing';
-import {resizeCaption,removeCaption,timingLocked,resizeScene,updateLayer,removeLayer,duplicateLayer,reorderLayer,resizeLayerTime,detachTemplateText,layerIndex} from '@/features/video/utils/timeline';
+import {holdScene,leadScene,resizeCaption,removeCaption,timingLocked,resizeScene,updateLayer,removeLayer,duplicateLayer,reorderLayer,resizeLayerTime,detachTemplateText,layerIndex} from '@/features/video/utils/timeline';
 import {resizeImage,uploadVideo} from '@/features/video/utils/upload';
 import {OPENAI_VOICES,type OpenAiVoice} from '@/features/video/utils/voices';
 import type {FontId} from '@/features/video/render/text-outline';
@@ -77,6 +77,8 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
    <F label="브랜드 색"><input type="color" value={doc.accent} onChange={e=>set({accent:e.target.value},'브랜드 색')}/></F>
   </section>
   <section><h3>자막</h3>
+   <div className={s.row}><span className={s.note}>자막 위치: {doc.captionPos?`직접 옮김 (가로 ${Math.round(doc.captionPos.x*100)}%, 세로 ${Math.round(doc.captionPos.y*100)}%)`:'자막 모양의 기본 자리'} · 뷰어에서 자막을 끌어 옮기면 영상 전체에 적용돼요.</span>
+    {doc.captionPos&&<button type="button" className={s.btn} onClick={()=>{const next={...doc};delete next.captionPos;setDoc(next,'자막 위치 원래대로');}}>원래 위치로</button>}</div>
    <F label="자막 모양"><select value={doc.captionStyle} onChange={e=>set({captionStyle:e.target.value as VideoDoc['captionStyle']},'자막 모양')}>{PRESETS.map(([v,l])=><option key={v} value={v}>{l}</option>)}{doc.captionStyle==='custom'&&<option value="custom">직접 지정</option>}</select></F>
    <Seg label="나타나는 방식" value={doc.captionAnim??'none'} options={[['none','한 번에'],['typewriter','한 글자씩']]} onChange={v=>opt('captionAnim',v==='typewriter'?'typewriter':undefined,'자막 방식')}/>
    <label className={s.check}><input type="checkbox" checked={doc.burnCaptions!==false} onChange={e=>opt('burnCaptions',e.target.checked?undefined:false,'자막 입히기')}/>화면에 자막 입히기</label>
@@ -114,6 +116,11 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    <F label="화면 본문" hint={<Counter value={sc.body} max={60}/>}><textarea rows={3} value={sc.body} onChange={e=>patch({body:e.target.value},'화면 본문')}/></F>
    <F label="강조 단어 (쉼표로, 최대 5개)"><input value={(sc.keywords??[]).join(', ')} onChange={e=>{const k=e.target.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);if(k.length)patch({keywords:k},'강조 단어');else without('keywords','강조 단어');}}/></F>
    <F label="낭독 문장 (비우면 음성 없이 자막만)" hint={<Counter value={sc.narration} max={200}/>}><textarea rows={3} value={sc.narration} onChange={e=>patch({narration:e.target.value},'낭독 문장')}/></F>
+   {(sc.narration.trim()||sc.voiceTake)&&<div className={s.row}>
+    <F label="말 시작 (초 뒤)"><input type="number" min={0} max={MAX_LEAD} step={.1} value={sc.lead??0} onChange={e=>{const v=Number(e.target.value);if(v>=0&&v<=MAX_LEAD)setDoc(leadScene(doc,i,v),'말 시작');}}/></F>
+    <F label="끝 여유 (초)"><input type="number" min={0} max={MAX_HOLD} step={.1} value={sc.hold??0} onChange={e=>{const v=Number(e.target.value);if(v>=0&&v<=MAX_HOLD)setDoc(holdScene(doc,i,sc.seconds-(sc.hold??0)+v),'끝 여유');}}/></F>
+   </div>}
+   {(sc.narration.trim()||sc.voiceTake)&&<p className={s.note}>낭독 장면 길이는 음성 길이로 정해져요. 타임라인에서 장면 끝을 끌면 끝 여유가, 자막 줄을 끌면 말 시작이 바뀌어요.</p>}
    <VoiceRecorder scene={i} take={sc.voiceTake} disabled={!!sc.card} onError={onError} onTake={t=>{const next={...sc};if(t)next.voiceTake=t;else delete next.voiceTake;replace(next,t?'내 목소리 녹음':'녹음 빼기');}}/>
    {locked?<p className={s.note}>낭독이 있는 장면은 MP4를 만들 때 음성 길이로 장면 길이와 자막 시간을 다시 정합니다.</p>
    :<F label="장면 길이 (초)"><input type="number" min={1} max={30} step={.1} value={sc.seconds} onChange={e=>{const v=Number(e.target.value);if(v>=1&&v<=30){const r=resizeScene(doc,i,v);setDoc(r.doc,'장면 길이');if(r.dropped)notify(`장면 밖으로 나간 자막 ${r.dropped}개를 뺐습니다.`);}}}/></F>}

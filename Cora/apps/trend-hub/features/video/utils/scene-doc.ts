@@ -18,7 +18,9 @@ export interface VoiceTake {file:string;seconds:number}
 export const VOICE_TAKE_LICENSE='본인 목소리 녹음';
 export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body:string;image?:string;
  /** 숏폼 두 번째 사진: 2~3초마다 바뀌는 컷에서 첫 사진과 번갈아 쓴다(교수님 숏츠 image_prompt_2). */
- image2?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
+ image2?:string;
+ /** 낭독 장면 시간: 장면이 시작한 뒤 말을 시작하기까지(0~3초), 말이 끝난 뒤 더 머무는 시간(0~10초). 렌더는 음성 길이에 이 둘을 더한다. */
+ lead?:number;hold?:number;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -64,13 +66,17 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
  format?:'short';
  /** 발음 사전: 음성에만 쓰는 읽기(브랜드 영어 이름 → 한글 읽기). 자막은 쓴 글 그대로. */
- pronounce?:PronounceEntry[]}
+ pronounce?:PronounceEntry[];
+ /** 자막 위치(영상 전체): 자막 가운데가 놓일 화면 비율 좌표(0.05~0.95). 없으면 자막 모양마다 정해진 자리. */
+ captionPos?:{x:number;y:number}}
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
 /** 숏폼 최대 길이(초). */
 export const SHORT_MAX_SECONDS=60;
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
+/** 낭독 장면 말 시작 늦추기·끝 여유 상한(초). */
+export const MAX_LEAD=3,MAX_HOLD=10;
 const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const round=(n:number)=>Math.round(n*100)/100;
 const str=(v:unknown,max:number,label:string,required=false)=>{if(typeof v!=='string'||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)||(required&&!v.trim()))throw new Error(`${label}을 확인해 주세요.`);return v;};
@@ -113,6 +119,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
    if(typeof x.start!=='number'||typeof x.end!=='number'||x.start<last-1e-6||x.end<=x.start||x.end>(s.seconds as number)+1e-6)throw new Error(`${n}번 장면 자막 시간은 장면 안에서 겹치지 않고 순서대로여야 합니다.`);
    last=x.end;return {start:x.start,end:x.end,text:str(x.text,captionMax,`${n}번 장면 자막`,true)};});
   const scene:VideoScene={id:s.id,headline:str(s.headline,120,`${n}번 장면 제목`),body:str(s.body,300,`${n}번 장면 본문`),captions,narration:str(s.narration??'',1000,`${n}번 장면 낭독문`),motion:s.motion as SceneMotion,seconds:s.seconds};
+  for(const [k,max,label] of [['lead',MAX_LEAD,'말 시작'],['hold',MAX_HOLD,'끝 여유']] as const){const v=s[k];if(v===undefined)continue;if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>max)throw new Error(`${n}번 장면 ${label}${k==='lead'?'은':'는'} 0~${max}초입니다.`);if(v>0)scene[k]=round(v);}
   if(s.image!==undefined)scene.image=s.image as string;if(s.image2!==undefined)scene.image2=s.image2 as string;if(s.background!==undefined)scene.background=s.background as string;
   if(s.video!==undefined){const x=s.video as Record<string,unknown>;
    if(!x||typeof x.source!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.source)||typeof x.start!=='number'||typeof x.end!=='number'||!(x.start>=0)||!(x.end>x.start)||x.end-x.start>60)throw new Error(`${n}번 장면 영상 구간을 확인해 주세요(최대 60초).`);
@@ -156,6 +163,8 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}
+ if(v.captionPos!==undefined&&v.captionPos!==null){const c=v.captionPos as Record<string,unknown>,ok=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=.05&&n<=.95;
+  if(!c||!ok(c.x)||!ok(c.y))throw new Error('자막 위치를 확인해 주세요.');doc.captionPos={x:round(c.x as number),y:round(c.y as number)};}
  if(v.pronounce!==undefined&&v.pronounce!==null){
   if(!Array.isArray(v.pronounce)||v.pronounce.length>MAX_PRONOUNCE)throw new Error(`발음 사전은 ${MAX_PRONOUNCE}개까지예요.`);
   const list=v.pronounce.map((e,k)=>{const x=(e??{}) as Record<string,unknown>;return {from:str(x.from,40,`발음 사전 ${k+1}번 원래 글`,true).trim(),to:str(x.to,40,`발음 사전 ${k+1}번 읽기`,true).trim()};});

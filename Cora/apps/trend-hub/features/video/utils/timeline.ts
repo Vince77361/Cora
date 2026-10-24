@@ -1,5 +1,5 @@
 // 타임라인 편집 계산(브라우저용): 장면 길이·순서, 자막 옮기기·늘이기. 결과는 늘 validateVideoDoc을 통과하는 문서다.
-import {SCENE_MIN_SECONDS,SCENE_MAX_SECONDS,MAX_VIDEO_SCENES,MAX_SCENE_LAYERS,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
+import {SCENE_MIN_SECONDS,SCENE_MAX_SECONDS,MAX_VIDEO_SCENES,MAX_SCENE_LAYERS,MAX_LEAD,MAX_HOLD,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
 
 /** 타임라인 끌기는 0.1초 단위로 붙는다. 자막은 최소 0.2초. */
 export const SNAP=.1,MIN_CAPTION=.2;
@@ -9,6 +9,38 @@ const withScene=(doc:VideoDoc,i:number,scene:VideoScene):VideoDoc=>({...doc,scen
 
 /** 낭독이 있는 장면은 렌더할 때 음성 길이로 길이·자막 시간을 다시 정하므로 손으로 바꾸지 못한다. */
 export const timingLocked=(s:Pick<VideoScene,'narration'>)=>!!s.narration.trim();
+
+/** 장면 끝이 바뀔 때 요소 시간 맞추기: 끝까지 가던 요소(위 고정 제목 등)는 새 끝까지, 넘치는 것은 잘라 낸다. */
+function fitLayers(s:VideoScene,oldEnd:number,newEnd:number):VideoScene{
+ if(!s.layers)return s;
+ const layers=s.layers.filter(l=>l.start<newEnd-.1).map(l=>Math.abs(l.end-oldEnd)<.06||l.end>newEnd?{...l,end:newEnd}:l);
+ const next:VideoScene={...s,layers};if(!layers.length)delete next.layers;return next;
+}
+/**
+ * 낭독 장면 끝 여유: 음성 부분(장면 길이 − 지금 끝 여유)은 그대로 두고, 말이 끝난 뒤 머무는 시간만 0~10초로 바꾼다.
+ * 음성보다 짧게는 못 줄인다(렌더가 음성 길이로 정하므로).
+ */
+export function holdScene(doc:VideoDoc,i:number,seconds:number):VideoDoc{
+ const s=doc.scenes[i],base=r2(s.seconds-(s.hold??0)),hold=r2(Math.min(MAX_HOLD,SCENE_MAX_SECONDS-base,Math.max(0,snap(seconds)-base)));
+ const next={...fitLayers(s,s.seconds,r2(base+hold)),seconds:r2(base+hold)};if(hold>0)next.hold=hold;else delete next.hold;
+ return withScene(doc,i,next);
+}
+/** 낭독 장면 말 시작: 장면이 시작한 뒤 말을 시작하는 시각(0~3초). 자막도 같이 움직이고 장면 길이도 그만큼 바뀐다. */
+export function leadScene(doc:VideoDoc,i:number,lead:number):VideoDoc{
+ const s=doc.scenes[i],old=s.lead??0,want=r2(Math.min(MAX_LEAD,Math.max(0,snap(lead)))),delta=r2(Math.min(want-old,SCENE_MAX_SECONDS-s.seconds));
+ if(!delta)return doc;
+ const seconds=r2(s.seconds+delta),captions=s.captions.map(c=>({...c,start:r2(Math.max(0,c.start+delta)),end:r2(Math.min(seconds,c.end+delta))})).filter(c=>c.end>c.start);
+ const next={...fitLayers(s,s.seconds,seconds),seconds,captions},nl=r2(old+delta);if(nl>0)next.lead=nl;else delete next.lead;
+ return withScene(doc,i,next);
+}
+/** 영상 장면 앞부분 자르기: 클립 시작을 sec초(장면 시간) 뒤로 옮긴다. 낭독 장면이 아니면 장면도 그만큼 짧아진다. */
+export function trimVideoStart(doc:VideoDoc,i:number,sec:number):VideoDoc{
+ const s=doc.scenes[i];if(!s.video)return doc;const speed=s.video.speed??1;
+ const start=r2(Math.min(s.video.end-.5,Math.max(0,s.video.start+snap(sec)*speed))),used=r2((start-s.video.start)/speed);
+ if(!used)return doc;
+ const moved=withScene(doc,i,{...s,video:{...s.video,start}});
+ return timingLocked(s)?moved:resizeScene(moved,i,s.seconds-used).doc;
+}
 
 /**
  * 장면 길이 바꾸기(1~30초). 새 끝을 넘는 자막은 끝을 맞추고, 시작이 끝 0.1초 앞보다 늦은 자막은 뺀다.

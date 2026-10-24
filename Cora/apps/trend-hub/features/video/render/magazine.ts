@@ -26,6 +26,11 @@ const tint=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>{const c=parseInt(hex.
 
 /** 첫 장면은 표지, 나머지는 본문. 본문에 미디어가 있으면 위쪽 칸(세로 화면은 52%, 그 밖은 46%)에 넣는다. */
 export function magazineLayout(scene:VideoScene,doc:VideoDoc,index:number):MagazineLayout{
+ const lay=baseLayout(scene,doc,index),{width:W,height:H}=frameSize(doc.ratio);
+ // 사용자가 뷰어에서 끌어 옮긴 자막 위치(영상 전체)가 있으면 그 자리에 둔다.
+ return doc.captionPos?{...lay,captionY:Math.round(doc.captionPos.y*H),captionX:Math.round(doc.captionPos.x*W)}:lay;
+}
+function baseLayout(scene:VideoScene,doc:VideoDoc,index:number):MagazineLayout{
  const {width:W,height:H}=frameSize(doc.ratio);
  // 숏폼(교수님 Cardnews-shorts의 전체 화면형): 모든 장면이 사진 전체 화면, 자막은 가운데.
  // 숏폼 자막은 교수님 full 화면형처럼 화면 61% 높이(1920 기준 1180)에 둔다.
