@@ -1,4 +1,5 @@
 // 편집기 뷰어가 장면을 그릴 층(배경·글자·자막 SVG). 최종 렌더와 같은 그리기 함수를 쓰므로 뷰어 화면이 곧 MP4 화면이다.
+import {phraseCaptions} from '@/features/video/utils/phrases';
 import {validateVideoDoc,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {frameSize,sceneFrameSvg,captionSvg} from '@/features/video/render/scene-frame';
 import {magazineLayout,magazineOverlaySvg,magazinePlainBackgroundSvg,magazineCaptionSvg,type Panel} from '@/features/video/render/magazine';
@@ -41,7 +42,9 @@ function captions(doc:VideoDoc,index:number,mag:boolean){
  const s=doc.scenes[index];if(doc.burnCaptions===false)return [];
  const ml=mag?magazineLayout(s,doc,index):null,y=ml?{y:ml.captionY,x:ml.captionX,w:ml.captionW}:0;
  // 매거진은 제목·본문과 같은 자막을 화면에 두 번 쓰지 않는다(렌더와 같은 규칙).
- return s.captions.filter(c=>!mag||(norm(c.text)!==norm(s.headline)&&norm(c.text)!==norm(s.body))).map((c,k)=>({start:c.start,end:c.end,glyphs:inkCount(c.text),
+ // 숏폼 낭독 장면은 렌더와 같이 한 줄 구절 자막으로 보여 준다.
+ const list=doc.format==='short'&&(s.voiceTake||s.narration.trim())?phraseCaptions(s.captions,s.seconds):s.captions;
+ return list.filter(c=>!mag||(norm(c.text)!==norm(s.headline)&&norm(c.text)!==norm(s.body))).map((c,k)=>({start:c.start,end:c.end,glyphs:inkCount(c.text),
   svg:scopeIds(mag?magazineCaptionSvg(c.text,doc,s.keywords??[],y):captionSvg(c.text,doc.captionStyle,doc,s.keywords??[]),`s${index}c${k}`)}));
 }
 

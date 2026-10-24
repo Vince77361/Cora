@@ -28,7 +28,9 @@ const tint=(hex:string,amount:number)=>'#'+[1,3,5].map(i=>{const c=parseInt(hex.
 export function magazineLayout(scene:VideoScene,doc:VideoDoc,index:number):MagazineLayout{
  const {width:W,height:H}=frameSize(doc.ratio);
  // 숏폼(교수님 Cardnews-shorts의 전체 화면형): 모든 장면이 사진 전체 화면, 자막은 가운데.
- if(index===0||doc.format==='short')return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.42)};
+ // 숏폼 자막은 교수님 full 화면형처럼 화면 61% 높이(1920 기준 1180)에 둔다.
+ if(doc.format==='short')return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.615)};
+ if(index===0)return {kind:'cover',panel:{x:0,y:0,w:W,h:H},captionY:Math.round(H*.42)};
  if(!hasMedia(scene))return {kind:'body',panel:null,captionY:Math.round(H*.3)};
  if(isLandscape(W,H)){const pw=Math.round(W*.5/2)*2;return {kind:'body',panel:{x:W-pw,y:0,w:pw,h:H},captionY:Math.round(H*.86),captionX:W-pw/2,captionW:Math.round(pw*.86)};}
  const ph=Math.round(H*(H>W*1.5?.52:.46)/2)*2;
@@ -140,6 +142,7 @@ export async function magazineCaptionPng(text:string,doc:VideoDoc,highlight:stri
 export function magazineCaptionSvg(text:string,doc:VideoDoc,highlight:string[],at:number|{y:number;x?:number;w?:number},visible?:number){
  const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),centerY=typeof at==='number'?at:at.y,cx=typeof at==='number'?W/2:at.x??W/2,cw=typeof at==='number'?undefined:at.w;
  assertGlyphs([text],doc.font);
+ if(doc.format==='short')return shortsCaptionSvg(text,doc,highlight,cx,centerY,visible);
  const size=Math.round(u*.046),o={font:doc.font,weight:700 as const,size,maxWidth:cw??Math.round(W*.84),lineHeight:1.3};
  const lay=layoutText(text,o),top=Math.round(centerY-lay.height/2);
  const words=highlight.filter(Boolean),hi=words.length?{words,color:'#ffd84d'}:undefined;
@@ -147,3 +150,22 @@ export function magazineCaptionSvg(text:string,doc:VideoDoc,highlight:string[],a
  const body=textSvg(text,{...o,x:cx,y:top,align:'center',color:'#ffffff',highlight:hi,visible});
  return svgDoc(W,H,`<defs><filter id="s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${Math.round(size*.18)}"/></filter></defs><g filter="url(#s)" opacity=".75">${shadow}</g>${body}`);
 }
+
+/** 숏폼 숫자 강조(교수님 compose._NUM_TOKEN): 숫자와 붙은 단위는 노랗게. */
+const NUM_TOKEN=/\d[\d,.]*\s*(?:%p|%|퍼센트|만|천|억|조|년|명|개|배|일|초|분|시간|위|번|원|달러|살|곳|가지)*/g;
+/**
+ * 숏폼 구절 자막(교수님 compose.caption_image): 한 줄, 굵은 흰 글씨 + 검은 테두리, 상자 없음, 핵심어·숫자는 노랑(#FFDD00).
+ * 한 줄을 넘으면 글자를 줄인다(1080폭 기준 74px에서 48px까지).
+ */
+export function shortsCaptionSvg(text:string,doc:VideoDoc,highlight:string[],cx:number,centerY:number,visible?:number){
+ const {width:W,height:H}=frameSize(doc.ratio),u=Math.min(W,H),limit=Math.round(W*.926);
+ const words=[...highlight.filter(Boolean),...(text.match(NUM_TOKEN)??[]).map(x=>x.trim()).filter(Boolean)];
+ let size=Math.round(u*74/1080);const min=Math.round(u*48/1080);
+ const opts=()=>({font:doc.font,weight:700 as const,size,maxWidth:W*4,lineHeight:1.2});
+ while(size>min&&Math.max(...layoutText(text,opts()).lines.map(l=>l.width))>limit)size-=2;
+ const o=opts(),lay=layoutText(text,o),top=Math.round(centerY-lay.height/2),stroke=Math.max(Math.round(u*5/1080),Math.round(size/11))*2;
+ const outline=textSvg(text,{...o,x:cx,y:top,align:'center',color:'#000000',stroke:{color:'#000000',width:stroke},visible});
+ const body=textSvg(text,{...o,x:cx,y:top,align:'center',color:'#ffffff',highlight:words.length?{words,color:'#ffdd00'}:undefined,visible});
+ return svgDoc(W,H,`<defs><filter id="s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${Math.round(size*.12)}"/></filter></defs><g filter="url(#s)" opacity=".6" transform="translate(3,4)">${outline}</g>${outline}${body}`);
+}
+

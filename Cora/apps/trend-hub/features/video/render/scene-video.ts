@@ -1,4 +1,5 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
+import {phraseCaptions} from '@/features/video/utils/phrases';
 import {mkdir,writeFile,access} from 'node:fs/promises';
 import path from 'node:path';
 import {run,ffmpegBin,probe} from '@/lib/cora/video/ffmpeg';
@@ -83,6 +84,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
   else{scenes.push(s);voiceParts.push([]);}
  }
+ // 숏폼은 낭독·녹음으로 만든 문장 자막을 한 줄 구절 자막으로 나눈다(교수님 숏츠 규칙). 직접 쓴 자막 장면은 그대로 둔다.
+ if(doc.format==='short')scenes.forEach((x,k)=>{if(doc.scenes[k].voiceTake||doc.scenes[k].narration.trim())scenes[k]={...x,captions:phraseCaptions(x.captions,x.seconds)};});
 
  const videoFile=async(source:string)=>{if(!o.videoFile)throw new Error('장면 영상 파일을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return o.videoFile(source);};
  const clips:string[]=[],sceneAudio:string[]=[];

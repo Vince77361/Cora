@@ -57,11 +57,13 @@ export function layoutText(text:string,o:LayoutOptions){
 
 export interface TextSvgOptions extends LayoutOptions {x:number;y:number;align:'left'|'center'|'right';color:string;highlight?:{words:string[];color:string};
  /** 보이는 글자 앞 n개만 그리고 나머지는 자리를 지킨다(타자기 자막). */
- visible?:number}
+ visible?:number;
+ /** 글자 테두리(숏폼 구절 자막: 흰 글씨에 검은 테두리). 이 층을 먼저 그리고 그 위에 글자를 한 번 더 그린다. */
+ stroke?:{color:string;width:number}}
 const HEX=/^#[0-9a-fA-F]{6}$/;
 /** 왼쪽 위(또는 위쪽 가운데·오른쪽)가 x,y인 글 덩어리의 SVG <path> 요소. */
 export function textSvg(text:string,o:TextSvgOptions){
- if(!HEX.test(o.color)||(o.highlight&&!HEX.test(o.highlight.color)))throw new Error('글자 색은 #RRGGBB 형식입니다.');
+ if(!HEX.test(o.color)||(o.highlight&&!HEX.test(o.highlight.color))||(o.stroke&&(!HEX.test(o.stroke.color)||!(o.stroke.width>0&&o.stroke.width<=40))))throw new Error('글자 색은 #RRGGBB 형식입니다.');
  assertGlyphs([text],o.font);
  const font=bundledFont(o.font,o.weight),{lines,lineHeight}=layoutText(text,o);
  const ascent=font.ascender/font.unitsPerEm*o.size,words=(o.highlight?.words??[]).filter(Boolean);
@@ -72,7 +74,7 @@ export function textSvg(text:string,o:TextSvgOptions){
   for(const seg of segments(line.text,words)){
    for(const ch of Array.from(seg.text)){
     const d=drawable(ch)&&(o.visible===undefined||shown++<o.visible)?font.getPath(ch,x,baseline,o.size).toPathData(2):'';
-    if(d)parts.push(`<path d="${d}" fill="${seg.hit?o.highlight!.color:o.color}"/>`);
+    if(d)parts.push(o.stroke?`<path d="${d}" fill="${o.stroke.color}" stroke="${o.stroke.color}" stroke-width="${o.stroke.width}" stroke-linejoin="round"/>`:`<path d="${d}" fill="${seg.hit?o.highlight!.color:o.color}"/>`);
     x+=font.getAdvanceWidth(ch,o.size,{kerning:true})+(o.letterSpacing??0);
    }
   }
