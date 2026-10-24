@@ -67,3 +67,37 @@ test('숏폼 음성 앞뒤 무음 자르기: 실제 소리는 남기고 앞뒤 �
   assert.equal((await timeNarration('무음.',silent,dir,'s',{trim:true})).captions[0].end,1.5);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('발음 검사: 90% 미만이면 또박또박 읽기로 최대 3번 다시 만들고, 가장 잘 맞은 것을 쓰며, 끝까지 못 미치면 알린다',async()=>{
+ const {SPEECH_ATTEMPTS}=await import('../render/scene-video');
+ const dir=await mkdtemp(path.join(tmpdir(),'cora-verify-'));
+ try{
+  const calls:{text:string;instructions?:string}[]=[];
+  const tts:TtsProvider={id:'openai',async synthesize(text,out,o={}){calls.push({text,instructions:o.instructions});const b=silentWav(1+calls.length/10);await writeFile(out,b);return {file:out,seconds:wavSeconds(b)};}};
+  // 첫 문장: 두 번째 시도에서 맞는다. 둘째 문장: 끝까지 틀린다.
+  const heard=['오늘은 소개해요','오늘은 라떼를 소개해요','엉뚱한 말','완전히 다른 말','전혀 다른 말'];let k=0;
+  const r=await timeNarration('오늘은 라떼를 소개해요. 4,500원이에요.',tts,dir,'v',{verify:async()=>heard[k++]});
+  assert.equal(calls.length,2+SPEECH_ATTEMPTS);
+  assert.equal(calls[0].instructions,undefined);assert.match(calls[1].instructions!,/또박또박/);
+  assert.equal(r.captions[0].end,1.2,'두 번째 시도(맞은 것)의 길이를 쓴다');
+  assert.equal(r.issues.length,1);assert.equal(r.issues[0].sentence,'4,500원이에요.');assert.ok(r.issues[0].match<.9);
+  // 받아 적기가 실패하면 검사 없이 그 음성을 쓴다
+  const r2=await timeNarration('한 문장.',tts,dir,'w',{verify:async()=>{throw new Error('x');}});assert.equal(r2.issues.length,0);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('받아 적기: 실제 음성·키가 있을 때만 켜고(끄기 CORA_TTS_VERIFY=0), 한국어로 mp3를 보낸다',async()=>{
+ const {transcriberFromEnv,openaiTranscriber}=await import('../render/transcribe');
+ assert.equal(transcriberFromEnv({CORA_TTS:'synthetic',CORA_OPENAI_API_KEY:'k'}),undefined);
+ assert.equal(transcriberFromEnv({CORA_TTS:'openai'}),undefined);
+ assert.equal(transcriberFromEnv({CORA_TTS:'openai',CORA_OPENAI_API_KEY:'k',CORA_TTS_VERIFY:'0'}),undefined);
+ assert.equal(typeof transcriberFromEnv({CORA_TTS:'openai',CORA_OPENAI_API_KEY:'k'}),'function');
+ const dir=await mkdtemp(path.join(tmpdir(),'cora-tr-'));
+ try{
+  const wav=path.join(dir,'s.wav');await writeFile(wav,silentWav(.5));
+  let seen:FormData|null=null;
+  const t=openaiTranscriber({apiKey:'synthetic-key',transport:(async(url:string,init?:RequestInit)=>{assert.equal(url,'https://api.openai.com/v1/audio/transcriptions');seen=init!.body as FormData;return new Response(JSON.stringify({text:' 세 명이 왔어요 '}));}) as typeof fetch});
+  assert.equal(await t(wav),'세 명이 왔어요');
+  assert.equal(seen!.get('language'),'ko');assert.equal((seen!.get('file') as File).type,'audio/mpeg');
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

@@ -8,7 +8,9 @@ import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
  * `openai`는 서버에 CORA_TTS=openai와 CORA_OPENAI_API_KEY가 모두 있을 때만 쓴다.
  */
 export interface TtsResult {file:string;seconds:number}
-export interface TtsOptions {voice?:string;speed?:number}
+export interface TtsOptions {voice?:string;speed?:number;
+ /** 읽는 방식 지시(gpt-4o-mini-tts). 발음 검사에서 다시 만들 때 또박또박 읽게 한다. */
+ instructions?:string}
 export interface TtsProvider {id:'openai'|'synthetic';synthesize(text:string,out:string,o?:TtsOptions):Promise<TtsResult>}
 import {OPENAI_VOICES} from '@/features/video/utils/voices';
 export {OPENAI_VOICES};
@@ -45,7 +47,7 @@ export function openaiTts({apiKey,model=OPENAI_TTS_MODEL,transport=fetch}:{apiKe
   if(!(OPENAI_VOICES as readonly string[]).includes(voice))throw new Error('지원하지 않는 목소리입니다: '+OPENAI_VOICES.join(', '));
   if(!(speed>=.5&&speed<=2))throw new Error('말 속도는 0.5~2배입니다.');
   let r:Response;
-  try{r=await transport('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model,input,voice,response_format:'wav',speed}),signal:AbortSignal.timeout(60000),redirect:'error'});}
+  try{r=await transport('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model,input,voice,response_format:'wav',speed,...(o.instructions?{instructions:o.instructions.slice(0,300)}:{})}),signal:AbortSignal.timeout(60000),redirect:'error'});}
   catch{throw new Error('음성 합성 요청이 중단되었습니다. 자동으로 다시 요청하지 않았습니다.');}
   // 제공자 메시지에는 요청 내용이나 키 일부가 들어 있을 수 있어 그대로 전달하지 않는다.
   if(!r.ok)throw new Error(`음성 합성에 실패했습니다(상태 ${r.status}). 서버의 음성 설정과 사용 한도를 확인해 주세요.`);

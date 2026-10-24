@@ -1,6 +1,7 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
 import {wavSeconds} from './tts';
-import {speakable,type PronounceEntry} from '@/features/video/utils/speech-text';
+import {speakable,matchRatio,type PronounceEntry} from '@/features/video/utils/speech-text';
+import type {Transcriber} from './transcribe';
 import {phraseCaptions} from '@/features/video/utils/phrases';
 import {mkdir,writeFile,access,readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -31,6 +32,11 @@ export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
 /** 숏폼 시간(교수님 숏츠 engine.py): 문장 사이 0.14초, 장면 끝 0.3초, 마지막 장면은 마지막 말을 읽을 시간 0.9초. */
 export const SHORT_SENTENCE_GAP=.14,SHORT_SCENE_TAIL=.3,SHORT_LAST_TAIL=.9;
+/** 발음 검사(교수님 숏츠): 일치율 0.90 미만이면 다시 만든다. 최대 3번. */
+export const SPEECH_OK=.9,SPEECH_ATTEMPTS=3;
+const CLEAR_READING='한국어 원고를 한 글자도 빼거나 바꾸지 말고, 또박또박 자연스러운 한국어 발음으로 읽어 주세요.';
+/** 발음 검사에서 기준에 못 미친 문장(가장 잘 맞은 시도 기준). */
+export interface SpeechIssue {sentence:string;heard:string;match:number;scene?:number}
 const r2=(n:number)=>Math.round(n*100)/100;
 const even=(n:number)=>Math.round(n/2)*2;
 
@@ -38,16 +44,25 @@ const even=(n:number)=>Math.round(n/2)*2;
  * 문장마다 음성을 만들고 그 길이로 자막 시간을 정한다. 음성에는 숫자 한글 읽기·발음 사전을 적용한 글을 보내고, 자막은 쓴 글 그대로다.
  * 숏폼은 교수님 숏츠 시간(문장 사이 0.14초, 장면 끝 0.3초·마지막 장면 0.9초)과 음성 앞뒤 무음 자르기를 쓴다.
  */
-export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number;pronounce?:PronounceEntry[];gap?:number;tail?:number;trim?:boolean}={}){
- const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[],gap=o.gap??SENTENCE_GAP;let t=0;
+export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number;pronounce?:PronounceEntry[];gap?:number;tail?:number;trim?:boolean;verify?:Transcriber}={}){
+ const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[],gap=o.gap??SENTENCE_GAP,issues:SpeechIssue[]=[];let t=0;
  for(const [i,s] of sentences.entries()){
-  let r=await tts.synthesize(speakable(s,o.pronounce),path.join(dir,`${prefix}-${i}.wav`),{voice:o.voice,speed:o.speed});
-  if(o.trim)r=await trimSilence(r,path.join(dir,`${prefix}-${i}-trim.wav`));
+  // 발음 검사(교수님 숏츠): 받아 적은 글이 원고와 90% 넘게 맞을 때까지 최대 3번 만들고 가장 잘 맞은 것을 쓴다.
+  let best:{r:{file:string;seconds:number};match:number;heard:string}|null=null;
+  for(let attempt=0;attempt<(o.verify?SPEECH_ATTEMPTS:1);attempt++){
+   let r=await tts.synthesize(speakable(s,o.pronounce),path.join(dir,`${prefix}-${i}-a${attempt}.wav`),{voice:o.voice,speed:o.speed,...(attempt?{instructions:CLEAR_READING}:{})});
+   if(o.trim)r=await trimSilence(r,path.join(dir,`${prefix}-${i}-a${attempt}-trim.wav`));
+   if(!o.verify){best={r,match:1,heard:''};break;}
+   let heard='',match=1;try{heard=await o.verify(r.file);match=matchRatio(s,heard);}catch{heard='(받아 적기 실패)';match=1;}
+   if(!best||match>best.match)best={r,match,heard};
+   if(match>=SPEECH_OK)break;
+  }
+  const r=best!.r;if(best!.match<SPEECH_OK)issues.push({sentence:s,heard:best!.heard,match:Math.round(best!.match*100)/100});
   captions.push({start:r2(t),end:r2(t+r.seconds),text:s});audio.push({file:r.file,start:t});t+=r.seconds+gap;
  }
  const seconds=r2(Math.max(1,t-gap+(o.tail??SCENE_TAIL)));
  if(seconds>SCENE_MAX_SECONDS)throw new Error(`낭독이 ${seconds}초라 장면 최대 ${SCENE_MAX_SECONDS}초를 넘습니다. 문장을 나누어 다른 장면으로 옮겨 주세요.`);
- return {seconds,captions,audio};
+ return {seconds,captions,audio,issues};
 }
 
 /** 음성 앞뒤 무음을 잘라 문장 길이를 정확히 맞춘다(교수님 숏츠 silenceremove). 너무 짧아지면(무음 합성 음성 등) 원래 것을 쓴다. */
@@ -70,9 +85,13 @@ export interface RenderOptions {dir:string;tts:TtsProvider;preview?:boolean;musi
  /** 자막 한 항목의 글자 수 상한(기본 200). 줄이 쌓이는 글자 모션에서만 키운다. */
  captionMax?:number;
  /** 장면 영상의 원본 id를 이 사용자의 읽을 수 있는 파일로 바꾼다 (F003). */
- videoFile?:(source:string)=>Promise<string>}
+ videoFile?:(source:string)=>Promise<string>;
+ /** 발음 검사(받아 적기). 있으면 문장마다 원고와 비교해 다시 만들고, 못 미친 문장을 결과에 남긴다. */
+ verify?:Transcriber}
 /** subtitleTrack: MP4에 자막 트랙을 실제로 넣었는가(자막 줄이 없으면 요청해도 false). */
-export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[];subtitleTrack:boolean}
+export interface RenderResult {file:string;srt:string;manifest:string;seconds:number;scenes:VideoScene[];subtitleTrack:boolean;
+ /** 발음 검사에서 원고와 90% 넘게 맞지 않은 문장(검사를 안 했으면 빈 배열). */
+ speechIssues:SpeechIssue[]}
 
 const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
 
@@ -90,7 +109,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  let musicFile:string|null=null;
  if(doc.bgm){musicFile=path.join(o.musicDir??o.dir,doc.bgm.file);try{await access(musicFile);}catch{throw new Error('배경음악 파일을 찾을 수 없습니다.');}}
 
- const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[];
+ const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[],speechIssues:SpeechIssue[]=[];
  for(const [i,s] of doc.scenes.entries()){
   // 본인 목소리 녹음이 있으면 AI 음성 대신 그 파일을 쓰고, 자막은 녹음 길이에 맞춰 문장 비율로 나눈다.
   if(s.voiceTake&&o.musicDir){const lead=.1,take=s.voiceTake.seconds,seconds=r2(Math.max(1,lead+take+SCENE_TAIL));
@@ -98,7 +117,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    scenes.push({...s,seconds,captions:text?captionsFromText(text,take).map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)})):s.captions});
    voiceParts.push([{file:path.join(o.musicDir,s.voiceTake.file),start:lead}]);continue;}
   if(s.narration.trim()){const short=doc.format==='short',t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed,pronounce:doc.pronounce,
-   ...(short?{gap:SHORT_SENTENCE_GAP,tail:i===doc.scenes.length-1?SHORT_LAST_TAIL:SHORT_SCENE_TAIL,trim:o.tts.id!=='synthetic'}:{})});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
+   ...(short?{gap:SHORT_SENTENCE_GAP,tail:i===doc.scenes.length-1?SHORT_LAST_TAIL:SHORT_SCENE_TAIL,trim:o.tts.id!=='synthetic'}:{}),...(o.verify?{verify:o.verify}:{})});
+   speechIssues.push(...t.issues.map(x=>({...x,scene:i})));scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
   else{scenes.push(s);voiceParts.push([]);}
  }
  // 숏폼은 낭독·녹음으로 만든 문장 자막을 한 줄 구절 자막으로 나눈다(교수님 숏츠 규칙). 직접 쓴 자막 장면은 그대로 둔다.
@@ -260,9 +280,9 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const silent=!!o.omitSilentAudio&&!doc.bgm&&!hasVoice&&!scenes.some(s=>s.sfx?.length);
  await ff([...args,...(silent?['-map','0:v']:['-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]']),...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy',...(silent?[]:['-c:a','aac','-b:a','160k']),'-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
- await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',
+ await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',speechCheck:{checked:!!o.verify,issues:speechIssues},
   bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,
   sfx:scenes.flatMap(s=>(s.sfx??[]).map(x=>({scene:s.id,sound:x.sound,at:x.at}))),
   scenes:scenes.map(s=>({id:s.id,seconds:s.seconds,motion:s.motion,captions:s.captions}))},null,2));
- return {file:out,srt,manifest,seconds:total,scenes,subtitleTrack:!!track};
+ return {file:out,srt,manifest,seconds:total,scenes,subtitleTrack:!!track,speechIssues};
 }

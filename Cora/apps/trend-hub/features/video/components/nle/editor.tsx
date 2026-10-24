@@ -1,5 +1,6 @@
 'use client';
 // 영상 편집기: 위 막대 + 뷰어(재생) + 속성 패널 + 타임라인. 편집은 브라우저에서 바로 보이고, 서버는 저장과 MP4 만들기에만 쓴다.
+import type {SpeechIssue} from '@/features/video/render/scene-video';
 import {RatioCopy} from './ratio-copy';
 import {RenderProgressBar} from './render-progress';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -45,6 +46,7 @@ function Transport({clock,doc}:{clock:Clock;doc:VideoDoc}){
 export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:AudioItem[];onChanged:()=>Promise<void>|void;onClose:()=>void}){
  const [err,onError]=useState('');
  const [doc,setDocRaw]=useState<VideoDoc>(open.doc),[sel,setSelRaw]=useState<Selection>({kind:'doc'}),[busy,setBusy]=useState(''),[notice,setNotice]=useState('');
+ const [speech,setSpeech]=useState<SpeechIssue[]>([]);
  const [title,setTitle]=useState(open.meta.title),[exp,setExp]=useState<ExportSettings>(DEFAULT_EXPORT),[drawer,setDrawer]=useState<DrawerKind|null>(null);
  // 실행 취소: 0.8초 안에 이어진 편집(끌기·입력)은 한 단계다. 저장본이 바뀌면(저장·되돌리기) 기록을 새로 시작한다.
  const [history,setHistory]=useState(emptyHistory),lastEdit=useRef(0);
@@ -72,7 +74,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
  const save=async()=>{const v=await post({action:'save',expectedVersion:open.meta.version,doc,note:'편집'}) as {doc:OpenDoc};return v.doc.meta.version;};
  const doSave=()=>act('save',async()=>{await save();await onChanged();notify('저장했습니다.');});
  const copyRatio=(ratio:VideoDoc['ratio'])=>act('ratio',async()=>{clock.pause();const v=dirty?await save():open.meta.version;const r=await post({action:'copy-ratio',version:v,ratio}) as {doc?:{meta:{id:string}}};const q=new URLSearchParams(window.location.search);q.set('id',r.doc!.meta.id);q.delete('new');window.location.href='/video?'+q.toString();});
- const makeMp4=()=>act('final',async()=>{clock.pause();const v=dirty?await save():open.meta.version;await post({action:'render',version:v,kind:'final',confirm:true,export:exp});await onChanged();notify('MP4를 만들었습니다. ‘MP4 내보내기’에서 받을 수 있어요.');});
+ const makeMp4=()=>act('final',async()=>{clock.pause();const v=dirty?await save():open.meta.version;const r=await post({action:'render',version:v,kind:'final',confirm:true,export:exp}) as {speechIssues?:SpeechIssue[]};await onChanged();setSpeech(r.speechIssues??[]);notify(r.speechIssues?.length?`MP4를 만들었어요. 발음이 원고와 다를 수 있는 문장이 ${r.speechIssues.length}개 있어요(아래 확인).`:'MP4를 만들었습니다. ‘MP4 내보내기’에서 받을 수 있어요.');});
 
  // 편집 도구(타임라인 위 버튼·단축키가 같이 쓴다)
  const split=()=>{const {index,local}=locate(doc.scenes,clock.time());try{setDoc(splitScene(doc,index,local,newId()));setSel({kind:'scene',i:index+1});notify(`${index+1}번 장면을 ${Math.round(local*10)/10}초에서 나눴습니다.`);}catch(e){notify((e as Error).message);}};
@@ -161,6 +163,12 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
   </header>
   <RenderProgressBar docId={open.meta.id} active={busy==='final'||busy==='preview'} label={busy==='final'?'MP4 만드는 중':'미리 보기 렌더 중'}/>
   {notice&&<p className={s.toast} role="status">{notice}</p>}
+  {speech.length>0&&<div className={s.toast} role="status" style={{display:'grid',gap:4,maxWidth:560}}>
+   <b>발음 확인 필요 {speech.length}문장 · 받아 적은 말이 원고와 90% 넘게 맞지 않았어요(3번까지 다시 만든 뒤 가장 나은 것을 썼어요)</b>
+   {speech.slice(0,5).map((x,k)=><small key={k}>{typeof x.scene==='number'?`${x.scene+1}번 장면 · `:''}&ldquo;{x.sentence}&rdquo; → 들린 말 &ldquo;{x.heard}&rdquo; ({Math.round(x.match*100)}%)</small>)}
+   <small>숫자·영어 이름이면 &lsquo;영상 전체 설정 → 발음&rsquo;에 읽기를 적고 다시 만들어 보세요.</small>
+   <button type="button" aria-label="발음 확인 닫기" onClick={()=>setSpeech([])}>닫기</button>
+  </div>}
   {err&&<p className={`${s.toast} ${s.toastErr}`} role="alert">{err}<button type="button" aria-label="오류 닫기" onClick={()=>onError('')}>✕</button></p>}
   <div className={s.main}>
    <section className={s.stage} aria-label="뷰어">

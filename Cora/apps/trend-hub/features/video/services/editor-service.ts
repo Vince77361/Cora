@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {transcriberFromEnv,type Transcriber} from '../render/transcribe';
 import {speakable} from '@/features/video/utils/speech-text';
 import {shortsScript,shortsDoc,validateShortsScript} from './shorts-ai';
 import {titleLines} from '../utils/shorts-script';
@@ -95,7 +96,9 @@ function clientMaterial(s:CoraStore,user:string,clientId:string|null){
  return s.withClientAccess(user,clientId,owner=>strategyModule(s).profile(owner,clientId).draft.knowledge.filter(k=>k.enabled).map(k=>k.title+'\n'+k.text).join('\n\n'));
 }
 
-export async function editorAction(s:CoraStore,user:string,b:Record<string,unknown>,deps:{tts:TtsProvider;generate?:(prompt:string)=>Promise<{text:string}>}){
+export async function editorAction(s:CoraStore,user:string,b:Record<string,unknown>,deps:{tts:TtsProvider;generate?:(prompt:string)=>Promise<{text:string}>;
+ /** 발음 검사(받아 적기). 없으면 서버 설정(CORA_TTS=openai, CORA_TTS_VERIFY≠0)으로 정한다. 최종 MP4에서만 쓴다. */
+ verify?:Transcriber}){
  const m=editorModule(s);
  const view=(id:string)=>({doc:editorState(s,user,{id}).doc});
  switch(b.action){
@@ -174,12 +177,13 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
     const dir=path.join(dataRoot(),safeId(user),'video','editor',safeId(id),`v${got.meta.version}-${kind}-${Date.now()}`);
     setRenderProgress(user,id,{done:0,total:doc.scenes.length,stage:'렌더 준비 중'});
     try{
-    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',onProgress:p=>setRenderProgress(user,id,p),musicDir:userVideoDir(user,'audio'),export:exp,
+    const verify=kind==='final'?deps.verify??transcriberFromEnv():undefined;
+    const r=await renderSceneVideo(doc,{dir,tts:deps.tts,preview:kind==='preview',...(verify?{verify}:{}),onProgress:p=>setRenderProgress(user,id,p),musicDir:userVideoDir(user,'audio'),export:exp,
      videoFile:async source=>{const v=videoStore().getSource(user,source);if(!v||v.status!=='ready')throw new Error('장면 영상을 찾을 수 없습니다. 영상을 다시 올려 주세요.');return sourcePath(user,v);}});
     if(exp?.format==='gif')await gifFromMp4(r.file,path.join(dir,'video.gif'),r.seconds);
     const rid=m.addRender(user,id,{version:got.meta.version,kind,seconds:r.seconds,dir,bytes:(await stat(r.file)).size,export:exp});
     const {dir:_dir,...render}=m.render(user,id,rid)!;
-    return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions}))};
+    return {render,scenes:r.scenes.map(x=>({id:x.id,seconds:x.seconds,captions:x.captions})),speechIssues:r.speechIssues};
     }finally{clearRenderProgress(user,id);}
    });
   }

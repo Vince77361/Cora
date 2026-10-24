@@ -46,6 +46,9 @@ services:
         sync: false
       - key: CORA_TTS_DAILY_CHARS
         value: "20000"
+      # 발음 검사(교수님 숏츠): 최종 MP4에서 문장마다 받아 적어 원고와 90% 넘게 맞는지 보고 최대 3번 다시 만든다. 0이면 끔.
+      - key: CORA_TTS_VERIFY
+        value: "1"
 
       # Instagram 로그인(Meta 앱 심사 뒤). 복귀 주소는 CORA_ORIGIN + /api/cora/connect/instagram/callback와 글자까지 같아야 한다.
       - key: CORA_IG_APP_ID
