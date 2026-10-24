@@ -15,9 +15,10 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  const [topic,setTopic]=useState(''),[audience,setAudience]=useState(''),[material,setMaterial]=useState(''),[count,setCount]=useState(5);
  const [script,setScript]=useState<ShortsScript|null>(null),[fix,setFix]=useState(''),[work,setWork]=useState(''),[error,setError]=useState(''),[note,setNote]=useState('');
  const aiOff=textAiOff(useTextAi());
- const [img,setImg]=useState<ImageState|null>(null),[agree,setAgree]=useState(false),[withImages,setWithImages]=useState(true);
+ const [img,setImg]=useState<ImageState|null>(null),[agree,setAgree]=useState(false),[withImages,setWithImages]=useState(true),[second,setSecond]=useState(true);
  useEffect(()=>{fetch('/api/cora/ai-image',{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v.error)setImg(v);}).catch(()=>{});},[]);
  const seconds=script?shortsSeconds(script):0,tooLong=seconds>SHORT_MAX_SECONDS,left=img?Math.max(0,img.limit-img.used):0;
+ const useSecond=second&&withImages,need=script?script.scenes.length*(useSecond?2:1):0;
  async function step(label:string,f:()=>Promise<void>){setWork(label);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setWork('');}}
  const write=(instruction?:string)=>step(instruction?'대본 고치는 중…':'대본 쓰는 중…',async()=>{
   const v=await api<{script:ShortsScript;sample:boolean;tooLong:boolean}>('/api/cora/video-editor',{action:'shorts-script',topic,audience,material,count,...(clientId?{clientId}:{}),...(instruction&&script?{previous:script,instruction}:{})});
@@ -27,11 +28,14 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
   const c=await api<Created>('/api/cora/video-editor',{action:'shorts-create',script,...(clientId?{clientId}:{})});
   if(withImages&&img?.enabled&&script){
    const doc=structuredClone(c.doc.doc);let made=0;
-   for(const [i,sc] of script.scenes.entries()){
-    if(made>=left)break;setWork(`장면 그림 ${i+1}/${script.scenes.length} 만드는 중…`);
-    const desc=[sc.imagePrompt,script.visualStyle&&`Style: ${script.visualStyle}`].filter(Boolean).join('. ').slice(0,300);
-    try{const r=await api<{image:string}>('/api/cora/ai-image',{target:'video',clientId:clientId||null,description:desc,ratio:'9:16',confirm:agree});doc.scenes[i].image=r.image;delete (doc.scenes[i] as {background?:string}).background;made++;}
-    catch(e){setError(`${i+1}번 장면 그림을 만들지 못했어요: ${(e as Error).message} 편집기에서 다시 만들 수 있어요.`);break;}
+   // 첫 그림을 모든 장면에 먼저 만들고, 두 번째 그림(가까이 본 장면)은 그다음에 만든다(장 수가 모자라면 첫 그림이 우선).
+   const jobs=[...script.scenes.map((sc,i)=>({i,second:false,prompt:sc.imagePrompt})),...(useSecond?script.scenes.map((sc,i)=>({i,second:true,prompt:sc.imagePrompt2||sc.imagePrompt})):[])];
+   for(const [n,j] of jobs.entries()){
+    if(made>=left)break;setWork(`장면 그림 ${n+1}/${jobs.length} 만드는 중…`);
+    const desc=[j.prompt,script.visualStyle&&`Style: ${script.visualStyle}`].filter(Boolean).join('. ').slice(0,300);
+    try{const r=await api<{image:string}>('/api/cora/ai-image',{target:'video',clientId:clientId||null,description:desc,ratio:'9:16',confirm:agree});
+     const sc=doc.scenes[j.i] as {image?:string;image2?:string;background?:string};if(j.second)sc.image2=r.image;else{sc.image=r.image;delete sc.background;}made++;}
+    catch(e){setError(`${j.i+1}번 장면 ${j.second?'두 번째 ':''}그림을 만들지 못했어요: ${(e as Error).message} 편집기에서 다시 만들 수 있어요.`);break;}
    }
    if(made)await api('/api/cora/video-editor',{action:'save',id:c.doc.meta.id,expectedVersion:c.doc.meta.version,doc,note:`AI 장면 그림 ${made}장`});
   }
@@ -59,9 +63,11 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <label className={s.field}>이 대본 고치기<textarea rows={2} maxLength={2000} value={fix} disabled={disabled} onChange={e=>setFix(e.target.value)} placeholder="예: 2장을 더 짧게, 마지막 장은 예약 안내로"/></label>
    <div className={s.row}><button type="button" className={s.btn} disabled={disabled||!fix.trim()||!!aiOff} title={aiOff??undefined} onClick={()=>void write(fix)}>고친 점 반영하기 · AI 1회</button></div>
    <div className={s.panel}>
-    <label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={withImages} disabled={disabled||!img?.enabled} onChange={e=>setWithImages(e.target.checked)}/>장면 그림 {script.scenes.length}장도 AI로 만들기</label>
+    <label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={withImages} disabled={disabled||!img?.enabled} onChange={e=>setWithImages(e.target.checked)}/>장면 그림도 AI로 만들기</label>
+    <label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={second} disabled={disabled||!withImages||!img?.enabled} onChange={e=>setSecond(e.target.checked)}/>장면마다 2장(가까이 본 그림까지, 2~3초마다 화면이 바뀌어요) · 모두 {need}장</label>
+    {img?.enabled&&need>left&&<p className={s.muted}>오늘 남은 {left}장까지만 만들고, 나머지는 편집기에서 만들 수 있어요(첫 그림부터 채워요).</p>}
     <p className={s.muted}>{!img?'그림 설정을 확인하는 중…':!img.enabled?`지금은 AI 그림을 만들 수 없어요: ${img.reason}`:img.simulation?`무료 시험 그림으로 만들어요 · 오늘 ${left}장 남음`:`실제 AI 그림 · 장당 최대 ${img.unitCapKRW?.toLocaleString('ko-KR')}원 · 오늘 ${left}장 남음`}</p>
-    {withImages&&img?.enabled&&!img.simulation&&<label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={agree} onChange={e=>setAgree(e.target.checked)}/>그림 {Math.min(script.scenes.length,left)}장 비용(장당 최대 {img.unitCapKRW?.toLocaleString('ko-KR')}원)에 동의해요</label>}
+    {withImages&&img?.enabled&&!img.simulation&&<label style={{display:'flex',gap:6,alignItems:'center'}}><input type="checkbox" style={{width:'auto'}} checked={agree} onChange={e=>setAgree(e.target.checked)}/>그림 {Math.min(need,left)}장 비용(장당 최대 {img.unitCapKRW?.toLocaleString('ko-KR')}원)에 동의해요</label>}
     <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||tooLong||(withImages&&!!img?.enabled&&!img.simulation&&!agree)} onClick={()=>void make()}>{work&&!work.startsWith('대본')?work:'이 대본으로 숏폼 만들기'}</button>
      {tooLong&&<span className={s.danger}>{SHORT_MAX_SECONDS}초를 넘어요. 장을 줄이거나 내레이션을 짧게 고쳐 주세요.</span>}</div>
    </div>

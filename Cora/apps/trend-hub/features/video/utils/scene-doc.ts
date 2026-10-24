@@ -15,7 +15,9 @@ export interface Caption {start:number;end:number;text:string}
 /** 장면 낭독을 본인 목소리로: 올린 녹음 파일(사용자 오디오 폴더)과 길이. 있으면 AI 음성 대신 쓴다. */
 export interface VoiceTake {file:string;seconds:number}
 export const VOICE_TAKE_LICENSE='본인 목소리 녹음';
-export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body:string;image?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
+export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body:string;image?:string;
+ /** 숏폼 두 번째 사진: 2~3초마다 바뀌는 컷에서 첫 사진과 번갈아 쓴다(교수님 숏츠 image_prompt_2). */
+ image2?:string;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -100,6 +102,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
   if(typeof s.seconds!=='number'||!(s.seconds>=SCENE_MIN_SECONDS&&s.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 길이는 ${SCENE_MIN_SECONDS}~${SCENE_MAX_SECONDS}초입니다.`);
   if(!['none','fade','slide','zoom'].includes(s.motion as string))throw new Error(`${n}번 장면 움직임을 확인해 주세요.`);
   if(s.image!==undefined&&(typeof s.image!=='string'||s.image.length>8_000_000||!IMAGE.test(s.image)))throw new Error(`${n}번 장면 사진 형식을 확인해 주세요.`);
+  if(s.image2!==undefined&&(typeof s.image2!=='string'||s.image2.length>8_000_000||!IMAGE.test(s.image2)))throw new Error(`${n}번 장면 두 번째 사진 형식을 확인해 주세요.`);
   if(s.background!==undefined&&(typeof s.background!=='string'||!HEX.test(s.background)))throw new Error(`${n}번 장면 배경 색을 확인해 주세요.`);
   if(!Array.isArray(s.captions)||s.captions.length>20)throw new Error(`${n}번 장면 자막 목록을 확인해 주세요.`);
   let last=0;
@@ -107,7 +110,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
    if(typeof x.start!=='number'||typeof x.end!=='number'||x.start<last-1e-6||x.end<=x.start||x.end>(s.seconds as number)+1e-6)throw new Error(`${n}번 장면 자막 시간은 장면 안에서 겹치지 않고 순서대로여야 합니다.`);
    last=x.end;return {start:x.start,end:x.end,text:str(x.text,captionMax,`${n}번 장면 자막`,true)};});
   const scene:VideoScene={id:s.id,headline:str(s.headline,120,`${n}번 장면 제목`),body:str(s.body,300,`${n}번 장면 본문`),captions,narration:str(s.narration??'',1000,`${n}번 장면 낭독문`),motion:s.motion as SceneMotion,seconds:s.seconds};
-  if(s.image!==undefined)scene.image=s.image as string;if(s.background!==undefined)scene.background=s.background as string;
+  if(s.image!==undefined)scene.image=s.image as string;if(s.image2!==undefined)scene.image2=s.image2 as string;if(s.background!==undefined)scene.background=s.background as string;
   if(s.video!==undefined){const x=s.video as Record<string,unknown>;
    if(!x||typeof x.source!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.source)||typeof x.start!=='number'||typeof x.end!=='number'||!(x.start>=0)||!(x.end>x.start)||x.end-x.start>60)throw new Error(`${n}번 장면 영상 구간을 확인해 주세요(최대 60초).`);
    scene.video={source:x.source,start:x.start,end:x.end};
@@ -129,7 +132,7 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
   if(s.card!==undefined){
    if(s.card!==true)throw new Error(`${n}번 장면 카드 표시를 확인해 주세요.`);
    // 카드는 사진 한 장이 전부라서 사진이 없거나 영상·차트와 겹치면 안 된다.
-   if(s.image===undefined||s.video!==undefined||s.chart!==undefined)throw new Error(`${n}번 카드 장면에는 카드 그림만 있어야 합니다.`);
+   if(s.image===undefined||s.image2!==undefined||s.video!==undefined||s.chart!==undefined)throw new Error(`${n}번 카드 장면에는 카드 그림만 있어야 합니다.`);
    scene.card=true;}
   if(s.sfx!==undefined){const fx=validateSfx(s.sfx,`${n}번 장면`,s.seconds as number);if(fx.length)scene.sfx=fx;}
   if(s.transition!==undefined){if(!(TRANSITIONS as readonly unknown[]).includes(s.transition))throw new Error(`${n}번 장면 전환을 확인해 주세요.`);scene.transition=s.transition as Transition;}

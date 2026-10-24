@@ -4,7 +4,7 @@ import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 import type {SceneLayers} from '@/features/video/services/layers';
-import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState,transitionStyle,containBox,BACKDROP_BLUR,BACKDROP_DIM,type TransitionFx} from '@/features/video/utils/playback';
+import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState,transitionStyle,containBox,BACKDROP_BLUR,BACKDROP_DIM,type TransitionFx,sceneShots,shotAt} from '@/features/video/utils/playback';
 import type {SceneLayer} from '@/features/video/utils/scene-doc';
 import {Canvas} from './canvas';
 import type {Selection,SetDoc} from './types';
@@ -72,7 +72,11 @@ function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:numbe
 }
 
 function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;fx?:TransitionFx;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){
- const scene=doc.scenes[index],fx=sceneEffects(doc,index,local);
+ const base=doc.scenes[index],fx=sceneEffects(doc,index,local);
+ // 숏폼 컷: 2~3초마다 사진(첫·두 번째)과 확대·이동이 바뀐다(렌더와 같은 계획).
+ const shots=layers?sceneShots(doc,base,layers.captions.map(c=>c.start)):null,at=shots?shotAt(shots,local):null;
+ const scene=at?.shot.image===1&&base.image2?{...base,image:base.image2}:base;
+ if(at){fx.transform=`scale(${Math.round(at.z*10000)/10000})`;fx.origin=`${Math.round(at.fx*1000)/10}% ${Math.round(at.fy*1000)/10}%`;}
  if(!layers)return <div className={s.scene} style={{opacity,background:scene.background??doc.accent}}/>;
  const {width:W,height:H}=layers,panel=layers.panel,hasMedia=!!(scene.image||scene.video);
  const P=panel??{x:0,y:0,w:W,h:H};

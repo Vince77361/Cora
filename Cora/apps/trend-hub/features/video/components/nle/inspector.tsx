@@ -129,8 +129,15 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    <AiImageMaker target="video" ratio={doc.ratio} headline={sc.headline} body={sc.body} disabled={!!sc.card} onUse={uri=>{try{setDoc(swapPhoto(doc,i,uri),'AI 사진');notify(`${i+1}번 장면에 AI 사진을 넣었어요. 저장해야 렌더에 들어가요.`);}catch(x){onError((x as Error).message);}}}/>
    {sc.image&&!sc.card&&<Seg label="사진 놓기" value={sc.fit??'cover'} options={[['cover','꽉 채우기'],['contain','전체 보기']]} onChange={v=>{const next={...sc};if(v==='contain'){next.fit='contain';next.backdrop=next.backdrop??'blur';}else{delete next.fit;delete next.backdrop;}replace(next,'사진 놓기');}}/>}
    {sc.image&&sc.fit==='contain'&&<Seg label="빈 곳 배경" value={sc.backdrop??'blur'} options={[['blur','흐린 사진'],['dark','어둡게'],['light','밝게'],['brand','브랜드색']] as [Backdrop,string][]} onChange={v=>patch({backdrop:v},'빈 곳 배경')}/>}
-   {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;delete next.fit;delete next.backdrop;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>
+   {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;delete next.image2;delete next.fit;delete next.backdrop;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>
    :<F label="카드 색"><input type="color" value={sc.background??doc.accent} onChange={e=>patch({background:e.target.value},'카드 색')}/></F>}
+   {doc.format==='short'&&sc.image&&!sc.card&&!sc.video&&<>
+    <h3>두 번째 사진</h3>
+    <p className={s.note}>숏폼은 장면을 2~3초 컷으로 나눠 확대·이동을 바꿔요. 두 번째 사진을 넣으면 컷마다 첫 사진과 번갈아 나와요.</p>
+    <F label={sc.image2?'두 번째 사진 바꾸기':'두 번째 사진 넣기'}><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{patch({image2:await resizeImage(f)},'두 번째 사진');}catch(x){onError((x as Error).message);}}}/></F>
+    <AiImageMaker target="video" ratio={doc.ratio} headline={sc.headline} body={sc.body} onUse={uri=>{patch({image2:uri},'AI 두 번째 사진');notify(`${i+1}번 장면에 두 번째 사진을 넣었어요. 저장해야 렌더에 들어가요.`);}}/>
+    {sc.image2&&<button type="button" className={s.btn} onClick={()=>without('image2','두 번째 사진 빼기')}>두 번째 사진 빼기</button>}
+   </>}
    <h3>영상</h3>
    {!sc.video?<F label="이 장면에 내 영상 넣기 (200MB 이하)" hint={upload&&<span role="status" className={s.note}>{upload}</span>}><input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={!!upload||!!sc.card} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const v=await uploadVideo(f,n=>setUpload(`올리는 중 ${n}%`));patch({video:{source:v.id,start:0,end:Math.max(.5,Math.min(v.duration,60))}},'영상 넣기');}catch(x){onError((x as Error).message);}finally{setUpload('');}}}/></F>
    :<div className={s.grid2}>

@@ -5,6 +5,8 @@ import { store } from '@/lib/cora/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
 import { editorAction, editorFile, editorState, videoLibrary, videoThumbnail, fontSamplePng, lazyTts, getRenderProgress } from '@/features/video/server';
+/** 영상 문서 저장 요청 상한: 숏폼 장면마다 사진 2장(장당 400KB 안)까지 담는다. */
+const VIDEO_DOC_MAX_BYTES = 12_000_000;
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 /** GET: templates, my documents and the open document; with render & file, the rendered file itself. */
@@ -30,5 +32,5 @@ export async function GET(req: NextRequest) {
 /** POST actions: create, save, restore, rename, fact-check, render (requests stay under the 3MB request limit). */
 export async function POST(req: NextRequest) {
   const a = auth(req, true); if ('res' in a) return a.res;
-  try { return json(await editorAction(store(), a.u.id, await body(req), { tts: lazyTts() })); } catch (e) { return fail(e); }
+  try { return json(await editorAction(store(), a.u.id, await body(req, VIDEO_DOC_MAX_BYTES), { tts: lazyTts() })); } catch (e) { return fail(e); }
 }

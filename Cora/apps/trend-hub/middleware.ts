@@ -6,7 +6,8 @@ export async function middleware(req:NextRequest){
  const path=req.nextUrl.pathname;
  let scopeError=releaseDenial(path,req.method);
  if(!scopeError&&needsReleaseBody(path,req.method)){
-  try{scopeError=releaseDenial(path,req.method,await body(req.clone()));}
+  // 영상 문서 저장은 사진을 여러 장 담아 12MB까지 받는다(라우트와 같은 상한).
+  try{scopeError=releaseDenial(path,req.method,await body(req.clone(),path==='/api/cora/video-editor'?12_000_000:undefined));}
   catch{return NextResponse.json({error:'요청 형식 또는 크기를 확인해 주세요.'},{status:400});}
  }
  if(scopeError)return NextResponse.json({error:scopeError},{status:404,headers:{'Cache-Control':'private, no-store'}});

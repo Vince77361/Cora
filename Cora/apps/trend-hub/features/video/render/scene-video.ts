@@ -23,7 +23,7 @@ const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
  * 클립을 이어 붙이고, 음성 문장을 자막 시각에 놓고, 음악을 음성 아래에 깔고, 소리 크기를 맞춘다.
  * 음성·FFmpeg 작업 전에 모든 글자가 번들 글꼴에 있는지 먼저 확인한다.
  */
-import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,boundary,overlaps,XFADE} from '@/features/video/utils/playback';
+import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,boundary,overlaps,XFADE,sceneShots} from '@/features/video/utils/playback';
 // 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
 export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
@@ -97,6 +97,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   const out=boundary({transition:doc.transition,scenes},i),tail=overlaps(out)&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
   // 매거진 모양: 배경(사진·빛 번짐·영상)만 움직이고 글자 층은 위에 서서히 나타난다. 카드 장면은 예전 길을 그대로 쓴다.
   const mag=doc.look==='magazine'&&!s.card,lay=mag?magazineLayout(s,doc,i):null;
+  const shots=mag?sceneShots(doc,s,s.captions.map(c=>c.start)):null;
   const norm=(t:string)=>t.replace(/\s+/g,' ').trim();
   if(!mag)await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
     // 덧그림은 두 시각 사이에 보이는 그림 한 장이다. 타자기 자막은 단계마다 글자가 더 나타나는 그림 최대 8장이 되고
@@ -122,6 +123,18 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
     const fr=s.frame??{x:.5,y:.5,zoom:1},zw=even(MW*fr.zoom),zh=even(MH*fr.zoom),grade=gradeFilter(s.color);
     args.push('-ss',String(s.video.start),'-t',String(len),'-i',file);
     chains.push(`[0:v]${speed!==1?`setpts=PTS/${speed},`:''}scale=${zw}:${zh}:force_original_aspect_ratio=increase,crop=${MW}:${MH}:(iw-${MW})*${fr.x}:(ih-${MH})*${fr.y},setsar=1,fps=${fps}${grade?`,${grade}`:''},tpad=stop_mode=clone:stop_duration=${span}[media]`);
+   }else if(shots){
+    // 숏폼 컷: 컷마다 사진(첫·두 번째)을 따로 확대·이동하고 이어 붙인다. 마지막 컷은 겹침 구간(span)까지 이어진다.
+    const bw=P?MW:W,bh=P?MH:H,bgs=[path.join(o.dir,`bg-${i}.png`)];await writeFile(bgs[0],await magazineBackgroundPng(s,doc,i,scale));
+    if(s.image2){bgs.push(path.join(o.dir,`bg-${i}-2.png`));await writeFile(bgs[1],await magazineBackgroundPng({...s,image:s.image2},doc,i,scale));}
+    let used=0;
+    shots.forEach((sh,k)=>{
+     const n=k===shots.length-1?Math.max(1,frames-used):Math.max(1,Math.round((sh.end-sh.start)*fps));used+=n;
+     const z=`${sh.z0}+${r2(sh.z1-sh.z0)}*on/${n}`,fx=`(${sh.f0[0]}+${r2(sh.f1[0]-sh.f0[0])}*on/${n})`,fy=`(${sh.f0[1]}+${r2(sh.f1[1]-sh.f0[1])}*on/${n})`;
+     args.push('-i',bgs[sh.image]??bgs[0]);
+     chains.push(`[${k}:v]scale=${even(bw*ZOOM_SRC)}:-2,zoompan=z='${z}':x='(iw-iw/zoom)*${fx}':y='(ih-ih/zoom)*${fy}':d=${n}:s=${bw}x${bh}:fps=${fps},setsar=1[sh${k}]`);
+    });
+    chains.push(`${shots.map((_,k)=>`[sh${k}]`).join('')}concat=n=${shots.length}:v=1:a=0[media]`);
    }else{
     const bg=path.join(o.dir,`bg-${i}.png`);await writeFile(bg,await magazineBackgroundPng(s,doc,i,scale));
     // 배경 움직임: 확대는 6%까지 천천히, 밀기는 옆으로 천천히 흐르기, 나머지는 멈춤(서서히 나타남은 아래에서).
@@ -137,9 +150,10 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    else chains.push(`[${media}]null[m0]`);
    // 글자 층: 0.15초 뒤 0.6초 동안 서서히 나타난다.
    // 한 장을 필터 안에서 되풀이한다(입력을 초당 30장씩 다시 읽어 쌓아 두지 않게).
+   const textIn=shots&&!s.video?shots.length:1;
    args.push('-i',text);
-   chains.push(`[1:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span},fade=t=in:st=${TEXT_FADE_START}:d=${TEXT_FADE_SECONDS}:alpha=1[tx]`,`[m0][tx]overlay=0:0:shortest=1[mt]`);
-   next=2;
+   chains.push(`[${textIn}:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span},fade=t=in:st=${TEXT_FADE_START}:d=${TEXT_FADE_SECONDS}:alpha=1[tx]`,`[m0][tx]overlay=0:0:shortest=1[mt]`);
+   next=textIn+1;
   }
   else if(s.video){
    // 클립은 화면을 채우고(맞춰 잘림) 장면보다 짧으면 마지막 프레임이 유지된다.

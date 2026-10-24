@@ -129,3 +129,34 @@ export function layerState(l:Pick<LayerBase,'start'|'end'|'anim'>,local:number):
  const p=l.anim==='none'?1:clamp((local-l.start)/LAYER_ANIM_SECONDS);
  return {opacity:p,dy:l.anim==='rise'?LAYER_RISE_PX*(1-p):0};
 }
+
+/**
+ * 숏폼 컷(교수님 Rita-agent compose.plan_shots): 장면을 약 2.6초 컷으로 나눠 화면이 2~3초마다 바뀌게 한다.
+ * 컷은 자막 구절이 바뀌는 시각 가운데 이상적인 자리에 가장 가까운 곳(양 끝 1.2초 안쪽)에 둔다.
+ * 사진이 둘이면 번갈아 쓰고, 같은 사진을 다시 쓸 때는 카메라 움직임을 바꾼다(확대 → 좌우 → 축소 → 상하).
+ * z는 확대 배율, f는 화면이 따라가는 지점(사진 안 비율 좌표). 렌더는 FFmpeg zoompan, 뷰어는 CSS scale+origin으로 같은 그림을 만든다.
+ */
+export interface Shot {start:number;end:number;image:0|1;z0:number;z1:number;f0:[number,number];f1:[number,number]}
+export const SHOT_TARGET=2.6;
+const PHOTO_MOVES:[number,number,[number,number],[number,number]][]=[[1,1.1,[.5,.45],[.5,.45]],[1.18,1.2,[.38,.5],[.62,.5]],[1.14,1.02,[.5,.5],[.5,.5]],[1.2,1.22,[.5,.36],[.5,.6]]];
+export function planShots(seconds:number,cutPoints:number[],images:1|2,target=SHOT_TARGET):Shot[]{
+ const k=Math.max(1,Math.min(6,Math.round(seconds/target))),bounds=[0];
+ for(let i=1;i<k;i++){
+  const ideal=seconds*i/k,cand=cutPoints.filter(c=>c>=bounds[bounds.length-1]+1.2&&c<=seconds-1.2);
+  bounds.push(cand.length?cand.reduce((a,b)=>Math.abs(b-ideal)<Math.abs(a-ideal)?b:a):ideal);
+ }
+ bounds.push(seconds);
+ const b=[...new Set(bounds.map(x=>Math.round(x*1000)/1000))].sort((x,y)=>x-y);
+ return b.slice(0,-1).map((start,i)=>{const use=images>1?Math.floor(i/images):i,[z0,z1,f0,f1]=PHOTO_MOVES[use%PHOTO_MOVES.length];
+  return {start,end:b[i+1],image:(i%images) as 0|1,z0,z1,f0,f1};});
+}
+/** 숏폼 사진 장면이면 컷 목록(영상·카드·사진 없는 장면, 롱폼은 null). cutPoints는 자막 구절 시작 시각. */
+export function sceneShots(doc:Pick<VideoDoc,'format'>,s:Pick<VideoScene,'seconds'|'image'|'image2'|'video'|'card'>,cutPoints:number[]):Shot[]|null{
+ if(doc.format!=='short'||s.video||s.card||!s.image)return null;
+ return planShots(s.seconds,cutPoints,s.image2?2:1);
+}
+/** local초의 컷과 그 순간의 배율·지점. 마지막 컷은 장면 뒤 겹침 구간까지 이어진다. */
+export function shotAt(shots:Shot[],local:number){
+ const shot=shots.find(x=>local<x.end)??shots[shots.length-1],p=clamp((local-shot.start)/Math.max(.001,shot.end-shot.start));
+ return {shot,z:shot.z0+(shot.z1-shot.z0)*p,fx:shot.f0[0]+(shot.f1[0]-shot.f0[0])*p,fy:shot.f0[1]+(shot.f1[1]-shot.f0[1])*p};
+}

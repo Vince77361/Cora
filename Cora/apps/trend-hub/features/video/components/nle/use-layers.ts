@@ -7,7 +7,7 @@ import {api} from '../app';
 
 /** 사진 데이터는 보내지 않는다. 글자 층은 사진이 있는지만 알면 된다. */
 const PLACEHOLDER='data:image/png;base64,AA==';
-const strip=(s:VideoScene):VideoScene=>{let x=s.image?{...s,image:PLACEHOLDER}:s;
+const strip=(s:VideoScene):VideoScene=>{let x=s.image?{...s,image:PLACEHOLDER}:s;if(x.image2)x={...x,image2:PLACEHOLDER};
  if(x.layers?.some(l=>l.kind==='image'))x={...x,layers:x.layers!.map(l=>l.kind==='image'?{...l,src:PLACEHOLDER}:l)};return x;};
 /** 요소의 위치·시간·나타남은 그림을 바꾸지 않으므로 다시 받을 기준에서 뺀다(끄는 동안 서버에 묻지 않게). */
 const keyScene=(s:VideoScene)=>{const x=strip(s);return x.layers?{...x,layers:x.layers.map(({x:_x,y:_y,start:_s,end:_e,anim:_a,...rest})=>rest)}:x;};

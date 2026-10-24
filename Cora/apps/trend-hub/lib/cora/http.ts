@@ -9,12 +9,13 @@ export function sameOrigin(req: NextRequest) {
   // Next may normalize req.url to localhost; the browser's Host is the actual target.
   try { const parsed = new URL(origin); return ['http:', 'https:'].includes(parsed.protocol) && parsed.host === req.headers.get('host'); } catch { return false; }
 }
-export async function body(req: Request) {
+/** max: 요청 크기 상한(기본 3MB). 사진을 여러 장 담는 영상 문서 저장만 더 크게 받는다. */
+export async function body(req: Request, max = 3_000_000) {
   if (!req.headers.get('content-type')?.includes('application/json')) throw new Error('JSON 요청이 필요합니다.');
   // Bound the stream itself, not just the caller-controlled Content-Length header.
   const reader = req.body?.getReader(); if (!reader) throw new Error('요청이 비어 있습니다.');
   let total = 0; const chunks: Uint8Array[] = [];
-  while (true) { const { value, done } = await reader.read(); if (done) break; total += value.byteLength; if (total > 3_000_000) { await reader.cancel(); throw new Error('사진을 줄여 주세요. 요청은 3MB 이내여야 합니다.'); } chunks.push(value); }
+  while (true) { const { value, done } = await reader.read(); if (done) break; total += value.byteLength; if (total > max) { await reader.cancel(); throw new Error(`사진을 줄여 주세요. 요청은 ${Math.round(max / 1_000_000)}MB 이내여야 합니다.`); } chunks.push(value); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 // Local beta throttle. Shared/distributed rate limiting is required before public operation.
