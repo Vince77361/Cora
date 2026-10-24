@@ -1,5 +1,7 @@
 'use client';
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
+import {parsePronounce,speakable} from '@/features/video/utils/speech-text';
+import {splitSentences} from '@/features/video/utils/scene-doc';
 import {VoiceRecorder} from './voice-recorder';
 import {ReviewPanel,type AiReviewed} from './review-panel';
 import type {AiReviewResult} from '@/features/video/services/ai-review';
@@ -92,6 +94,7 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
    {sample&&<><audio controls autoPlay src={sample.audio} aria-label="목소리 미리 듣기"/><p className={s.note}>“{sample.text}”{sample.voice==='synthetic'?' · 개발용 무음 목소리':''}</p></>}
    <p className={s.note}>미리 듣기는 오늘 쓸 수 있는 음성 글자 수에서 빠집니다. 뷰어에서는 음성 대신 자막만 보여요.</p>
   </section>
+  <PronounceSection doc={doc} setDoc={setDoc} onError={onError}/>
  </div>;
 }
 
@@ -318,4 +321,17 @@ function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:Insp
    </div>
   </section>}
  </div>;
+}
+
+/** 발음 사전과 음성에 보내는 글 미리 보기. 숫자는 자동으로 한글 읽기로 바꾸고, 자막은 쓴 글 그대로다. */
+function PronounceSection({doc,setDoc,onError}:Pick<InspectorProps,'doc'|'setDoc'|'onError'>){
+ const toText=(d:VideoDoc)=>(d.pronounce??[]).map(e=>`${e.from}=${e.to}`).join('\n');
+ const [text,setText]=useState(toText(doc));
+ const first=doc.scenes.map(x=>splitSentences(x.narration)[0]).find(Boolean)??'';
+ const save=()=>{try{const list=parsePronounce(text);const next={...doc};if(list.length)next.pronounce=list;else delete next.pronounce;if(toText(next)!==toText(doc))setDoc(next,'발음 사전');}catch(e){onError((e as Error).message);}};
+ return <section><h3>발음</h3>
+  <p className={s.note}>숫자는 음성에서 자동으로 한글로 읽어요(54% → 오십사 퍼센트, 3명 → 세 명). 브랜드 영어 이름처럼 잘못 읽는 말은 아래에 &ldquo;원래 글=읽기&rdquo;로 한 줄씩 적어 주세요. 자막은 쓴 글 그대로예요.</p>
+  <textarea rows={3} aria-label="발음 사전" placeholder={'HaruCafe=하루카페\nlatte=라떼'} value={text} onChange={e=>setText(e.target.value)} onBlur={save}/>
+  {first&&<p className={s.note}>음성에 보내는 첫 문장: &ldquo;{speakable(first,doc.pronounce)}&rdquo;</p>}
+ </section>;
 }

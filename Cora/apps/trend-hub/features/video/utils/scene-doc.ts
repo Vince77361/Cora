@@ -1,4 +1,5 @@
 // 영상 문서(장면·자막·내레이션) 타입과 검증(브라우저에서도 쓴다).
+import {MAX_PRONOUNCE,type PronounceEntry} from './speech-text';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import type {SceneMotion,CaptionPreset} from './video-template';
 import type {FontId} from '@/features/video/render/text-outline';
@@ -61,7 +62,9 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
  look?:'magazine';
  /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
- format?:'short'}
+ format?:'short';
+ /** 발음 사전: 음성에만 쓰는 읽기(브랜드 영어 이름 → 한글 읽기). 자막은 쓴 글 그대로. */
+ pronounce?:PronounceEntry[]}
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
 export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
@@ -153,6 +156,11 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}
+ if(v.pronounce!==undefined&&v.pronounce!==null){
+  if(!Array.isArray(v.pronounce)||v.pronounce.length>MAX_PRONOUNCE)throw new Error(`발음 사전은 ${MAX_PRONOUNCE}개까지예요.`);
+  const list=v.pronounce.map((e,k)=>{const x=(e??{}) as Record<string,unknown>;return {from:str(x.from,40,`발음 사전 ${k+1}번 원래 글`,true).trim(),to:str(x.to,40,`발음 사전 ${k+1}번 읽기`,true).trim()};});
+  if(list.length)doc.pronounce=list;
+ }
  return doc;
 }
 /** 요소 목록 검사. 시간은 장면 안(끝은 장면 길이 이하), 위치는 화면 밖으로 반쯤까지 허용한다. */

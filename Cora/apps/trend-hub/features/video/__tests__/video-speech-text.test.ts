@@ -1,0 +1,69 @@
+// 음성 원고 다듬기(교수님 speech_text.py): 숫자 한글 읽기·발음 사전·일치율, 음성에만 적용(자막은 그대로), 숏폼 시간.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {sino,native,speakable,parsePronounce,matchRatio} from '../utils/speech-text';
+import {timeNarration,SHORT_SENTENCE_GAP,SENTENCE_GAP} from '../render/scene-video';
+import {silentWav,wavSeconds,type TtsProvider} from '../render/tts';
+import {validateVideoDoc} from '../utils/scene-doc';
+
+test('수 읽기: 한자어·고유어',()=>{
+ assert.equal(sino(1936),'천구백삼십육');assert.equal(sino(10000),'만');assert.equal(sino(25000),'이만오천');assert.equal(sino(0),'영');
+ assert.equal(native(3),'세');assert.equal(native(25),'스물다섯');assert.equal(native(20),'스물');
+});
+
+test('음성 원고: 퍼센트·소수, 세는 말은 고유어(19까지, 나이는 99까지), 발음 사전',()=>{
+ assert.equal(speakable('예측은 54%, 실제는 60.8%'),'예측은 오십사 퍼센트, 실제는 육십 점 팔 퍼센트');
+ assert.equal(speakable('3명이 왔어요'),'세 명이 왔어요');
+ assert.equal(speakable('25살 사장님'),'스물다섯 살 사장님');
+ assert.equal(speakable('25명이 왔어요'),'이십오 명이 왔어요');
+ assert.equal(speakable('라떼 4,500원'),'라떼 사천오백 원');
+ assert.equal(speakable('2.5%p 올랐어요'),'이 점 오 퍼센트포인트 올랐어요');
+ assert.equal(speakable('AI로 만든 SNS 영상'),'에이아이로 만든 에스엔에스 영상');
+ assert.equal(speakable('HaruCafe에 오세요',[{from:'HaruCafe',to:'하루카페'}]),'하루카페에 오세요');
+ assert.equal(speakable('FAIR 단어 속 AI는 그대로'),'FAIR 단어 속 에이아이는 그대로');
+});
+
+test('발음 사전 글 읽기와 검사',()=>{
+ assert.deepEqual(parsePronounce('HaruCafe=하루카페\n\n latte = 라떼 '),[{from:'HaruCafe',to:'하루카페'},{from:'latte',to:'라떼'}]);
+ assert.throws(()=>parsePronounce('그냥 글'),/1번째 줄/);
+ const base={ratio:'9:16',font:'pretendard',brand:'b',accent:'#205b4a',captionStyle:'basic',transition:'cut',scenes:[
+  {id:'a',headline:'',body:'',captions:[],narration:'',motion:'zoom',seconds:3},{id:'b',headline:'',body:'',captions:[],narration:'',motion:'zoom',seconds:3}]};
+ assert.deepEqual(validateVideoDoc({...base,pronounce:[{from:'HaruCafe',to:'하루카페'}]}).pronounce,[{from:'HaruCafe',to:'하루카페'}]);
+ assert.throws(()=>validateVideoDoc({...base,pronounce:[{from:'',to:'x'}]}),/발음 사전/);
+});
+
+test('일치율: 숫자 읽기를 맞춰 비교하고, 영어 이름은 빼고, 빠진 글자만큼 낮아진다',()=>{
+ assert.equal(matchRatio('세 명이 왔어요','3명이 왔어요'),1);
+ assert.equal(matchRatio('Landon 54% 사람','랜던 오십사 퍼센트 사람'),1);
+ assert.ok(matchRatio('오늘은 라떼를 소개합니다','오늘은 소개합니다')<.8);
+});
+
+test('음성에는 다듬은 글, 자막은 쓴 글 그대로, 숏폼은 문장 사이 0.14초·장면 끝 0.3초',async()=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'cora-speech-'));
+ try{
+  const sent:string[]=[];
+  const tts:TtsProvider={id:'synthetic',async synthesize(text,out){sent.push(text);const b=silentWav(1);await writeFile(out,b);return {file:out,seconds:wavSeconds(b)};}};
+  const r=await timeNarration('라떼는 4,500원이에요. 3명이 왔어요.',tts,dir,'v',{pronounce:[{from:'라떼',to:'라테'}],gap:SHORT_SENTENCE_GAP,tail:.3});
+  assert.deepEqual(sent,['라테는 사천오백 원이에요.','세 명이 왔어요.']);
+  assert.deepEqual(r.captions.map(c=>c.text),['라떼는 4,500원이에요.','3명이 왔어요.']);
+  assert.equal(r.captions[1].start,1.14);assert.equal(r.seconds,2.44);
+  const long=await timeNarration('하나. 둘.',tts,dir,'w');assert.equal(long.captions[1].start,1+SENTENCE_GAP);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('숏폼 음성 앞뒤 무음 자르기: 실제 소리는 남기고 앞뒤 무음만 뺀다(무음뿐이면 원래 것)',async()=>{
+ const {spawnSync}=await import('node:child_process'),{readFile}=await import('node:fs/promises');
+ const dir=await mkdtemp(path.join(tmpdir(),'cora-trim-'));
+ try{
+  const tone=path.join(dir,'tone.wav');
+  spawnSync('ffmpeg',['-v','error','-y','-f','lavfi','-i','sine=frequency=440:duration=1','-af','adelay=500,apad=pad_dur=0.5','-ar','24000','-ac','1',tone]);
+  const tts:TtsProvider={id:'openai',async synthesize(_t,out){await writeFile(out,await readFile(tone));return {file:out,seconds:wavSeconds(await readFile(tone))};}};
+  const r=await timeNarration('한 문장.',tts,dir,'t',{trim:true,tail:.3,gap:.14});
+  assert.ok(r.captions[0].end>.85&&r.captions[0].end<1.15,`잘린 길이 ${r.captions[0].end}`);
+  const silent:TtsProvider={id:'openai',async synthesize(_t,out){const b=silentWav(1.5);await writeFile(out,b);return {file:out,seconds:1.5};}};
+  assert.equal((await timeNarration('무음.',silent,dir,'s',{trim:true})).captions[0].end,1.5);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

@@ -1,6 +1,8 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
+import {wavSeconds} from './tts';
+import {speakable,type PronounceEntry} from '@/features/video/utils/speech-text';
 import {phraseCaptions} from '@/features/video/utils/phrases';
-import {mkdir,writeFile,access} from 'node:fs/promises';
+import {mkdir,writeFile,access,readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {run,ffmpegBin,probe} from '@/lib/cora/video/ffmpeg';
 import {validateVideoDoc,splitSentences,captionsFromText,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
@@ -27,18 +29,32 @@ import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLI
 // 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
 export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
+/** 숏폼 시간(교수님 숏츠 engine.py): 문장 사이 0.14초, 장면 끝 0.3초, 마지막 장면은 마지막 말을 읽을 시간 0.9초. */
+export const SHORT_SENTENCE_GAP=.14,SHORT_SCENE_TAIL=.3,SHORT_LAST_TAIL=.9;
 const r2=(n:number)=>Math.round(n*100)/100;
 const even=(n:number)=>Math.round(n/2)*2;
 
-export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number}={}){
- const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[];let t=0;
+/**
+ * 문장마다 음성을 만들고 그 길이로 자막 시간을 정한다. 음성에는 숫자 한글 읽기·발음 사전을 적용한 글을 보내고, 자막은 쓴 글 그대로다.
+ * 숏폼은 교수님 숏츠 시간(문장 사이 0.14초, 장면 끝 0.3초·마지막 장면 0.9초)과 음성 앞뒤 무음 자르기를 쓴다.
+ */
+export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number;pronounce?:PronounceEntry[];gap?:number;tail?:number;trim?:boolean}={}){
+ const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[],gap=o.gap??SENTENCE_GAP;let t=0;
  for(const [i,s] of sentences.entries()){
-  const r=await tts.synthesize(s,path.join(dir,`${prefix}-${i}.wav`),o);
-  captions.push({start:r2(t),end:r2(t+r.seconds),text:s});audio.push({file:r.file,start:t});t+=r.seconds+SENTENCE_GAP;
+  let r=await tts.synthesize(speakable(s,o.pronounce),path.join(dir,`${prefix}-${i}.wav`),{voice:o.voice,speed:o.speed});
+  if(o.trim)r=await trimSilence(r,path.join(dir,`${prefix}-${i}-trim.wav`));
+  captions.push({start:r2(t),end:r2(t+r.seconds),text:s});audio.push({file:r.file,start:t});t+=r.seconds+gap;
  }
- const seconds=r2(Math.max(1,t-SENTENCE_GAP+SCENE_TAIL));
+ const seconds=r2(Math.max(1,t-gap+(o.tail??SCENE_TAIL)));
  if(seconds>SCENE_MAX_SECONDS)throw new Error(`낭독이 ${seconds}초라 장면 최대 ${SCENE_MAX_SECONDS}초를 넘습니다. 문장을 나누어 다른 장면으로 옮겨 주세요.`);
  return {seconds,captions,audio};
+}
+
+/** 음성 앞뒤 무음을 잘라 문장 길이를 정확히 맞춘다(교수님 숏츠 silenceremove). 너무 짧아지면(무음 합성 음성 등) 원래 것을 쓴다. */
+async function trimSilence(r:{file:string;seconds:number},out:string){
+ await run(ffmpegBin(),['-v','error','-y','-i',r.file,'-af','silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse',out],{timeoutMs:60000,failMessage:'음성 앞뒤 무음을 자르지 못했습니다.'});
+ const seconds=wavSeconds(await readFile(out));
+ return seconds>=.2?{file:out,seconds}:r;
 }
 
 export interface RenderProgress {done:number;total:number;stage:string}
@@ -81,7 +97,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    const text=s.narration.trim()||s.captions.map(c=>c.text).join(' ');
    scenes.push({...s,seconds,captions:text?captionsFromText(text,take).map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)})):s.captions});
    voiceParts.push([{file:path.join(o.musicDir,s.voiceTake.file),start:lead}]);continue;}
-  if(s.narration.trim()){const t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
+  if(s.narration.trim()){const short=doc.format==='short',t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed,pronounce:doc.pronounce,
+   ...(short?{gap:SHORT_SENTENCE_GAP,tail:i===doc.scenes.length-1?SHORT_LAST_TAIL:SHORT_SCENE_TAIL,trim:o.tts.id!=='synthetic'}:{})});scenes.push({...s,seconds:t.seconds,captions:t.captions});voiceParts.push(t.audio);}
   else{scenes.push(s);voiceParts.push([]);}
  }
  // 숏폼은 낭독·녹음으로 만든 문장 자막을 한 줄 구절 자막으로 나눈다(교수님 숏츠 규칙). 직접 쓴 자막 장면은 그대로 둔다.

@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {speakable} from '@/features/video/utils/speech-text';
 import {shortsScript,shortsDoc,validateShortsScript} from './shorts-ai';
 import {titleLines} from '../utils/shorts-script';
 import {reframeDoc,RATIO_LABELS} from '../utils/reframe';
@@ -190,7 +191,7 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    const first=got?.doc.scenes.map(x=>splitSentences(x.narration)[0]).find(Boolean)??'',line=(first||'안녕하세요. 이 목소리로 영상을 읽어 드릴게요.').slice(0,60);
    if(!ttsAllowance(s,user,deps.tts.id,line.length))throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 들어 주세요.');
    const dir=await mkdtemp(path.join(tmpdir(),'cora-voice-'));
-   try{const r=await deps.tts.synthesize(line,path.join(dir,'sample.wav'),{voice:v.name,speed:v.speed});
+   try{const r=await deps.tts.synthesize(speakable(line,got?.doc.pronounce),path.join(dir,'sample.wav'),{voice:v.name,speed:v.speed});
     return {sample:{text:line,voice:deps.tts.id==='openai'?v.name:'synthetic',seconds:r.seconds,audio:'data:audio/wav;base64,'+(await readFile(r.file)).toString('base64')}};}
    finally{await rm(dir,{recursive:true,force:true});}
   }
