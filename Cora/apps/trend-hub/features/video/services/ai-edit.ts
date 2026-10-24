@@ -29,7 +29,7 @@ export function aiEditPrompt(doc:VideoDoc,scope:AiScope,instruction:string){
   '- 자료에 없는 가격·날짜·수치·혜택을 새로 만들지 않는다. 있는 사실은 바꾸지 않는다.',
   `- 화면 제목 ${AI_LIMITS.headline}자, 본문 ${AI_LIMITS.body}자, 자막 한 줄 ${AI_LIMITS.caption}자 이내. 한국어로 짧고 리듬감 있게.`,
   '- captions는 장면의 자막 개수와 같은 개수의 배열로만 준다(시간은 그대로 쓴다).',
-  `- motion은 ${MOTIONS.join('·')}, transition은 다음 장면으로 넘어가는 전환으로 ${TRANSITIONS.join('·')} 중 하나.`,
+  `- motion은 ${MOTIONS.join('·')} 중 하나. transition(다음 장면으로 넘어가는 전환: ${TRANSITIONS.join('·')})은 요청에 전환·트랜지션이 직접 들어 있을 때만 바꾸고, 그 밖에는 넣지 않는다.`,
   '- keywords는 화면 제목 안에 실제로 있는 단어 최대 5개(강조 색이 칠해진다).',
   '- layers는 주어진 id의 글만 바꾼다.',
   '- 바꾼 항목만 넣는다. 고칠 범위 밖 장면은 넣지 않는다.',
@@ -84,6 +84,12 @@ export function applyAiEdit(doc:VideoDoc,p:Pick<AiEditProposal,'scenes'>):VideoD
 
 export interface AiEditDeps {reserve:()=>string;record:(run:string,result:unknown)=>void;fail:(run:string,e:unknown)=>void;generate:(prompt:string)=>Promise<{text:string}>}
 /** 요청 하나: 하루 AI 한도를 먼저 잡고(실패도 기록), 응답을 검사해 제안을 돌려준다. */
+/** 요청에 전환을 직접 말했는가. 아니면 AI가 끼워 넣은 전환 바꾸기는 버린다(유비 요청 10/24). */
+const asked=(instruction:string)=>/전환|트랜지션|transition|넘어가|페이드|크로스|와이프|슬라이드/i.test(instruction);
+function withoutTransitions(p:AiEditProposal):AiEditProposal{
+ let n=0;const scenes=p.scenes.map(e=>{if(!e.transition)return e;n++;const {transition:_t,...rest}=e;return rest;}).filter(e=>Object.keys(e).length>1);
+ return n?{...p,scenes,dropped:[...p.dropped,`전환 ${n}곳(요청할 때만 바꿔요)`]}:p;
+}
 export async function aiEdit(b:Record<string,unknown>,deps:AiEditDeps){
  const doc=validateVideoDoc(b.doc);
  const scope:AiScope=b.scope==='all'?'all':typeof b.scope==='number'&&Number.isInteger(b.scope)&&b.scope>=0&&b.scope<doc.scenes.length?b.scope:(()=>{throw new Error('고칠 범위를 골라 주세요.');})();
@@ -92,7 +98,7 @@ export async function aiEdit(b:Record<string,unknown>,deps:AiEditDeps){
  const run=deps.reserve();let result:{text:string};
  try{result=await deps.generate(aiEditPrompt(doc,scope,instruction));}catch(e){deps.fail(run,e);throw e;}
  deps.record(run,result);
- const proposal=parseAiEdit(result.text,doc,scope);
+ const proposal=asked(instruction)?parseAiEdit(result.text,doc,scope):withoutTransitions(parseAiEdit(result.text,doc,scope));
  validateVideoDoc(applyAiEdit(doc,proposal));
  return {proposal};
 }

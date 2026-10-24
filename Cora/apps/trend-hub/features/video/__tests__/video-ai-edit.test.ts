@@ -60,3 +60,16 @@ test('편집기 동작: 하루 횟수 한도에 넣지 않고(유비 요청 10/2
   await assert.rejects(editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:' '},ok),/1,500자/);
  }finally{s.close();if(prev===undefined)delete process.env.CORA_DAILY_AI_CALLS;else process.env.CORA_DAILY_AI_CALLS=prev;await rm(root,{recursive:true,force:true});}
 });
+
+test('AI로 수정: 요청에 전환이 없으면 AI가 끼워 넣은 전환 바꾸기는 버린다(요청하면 받는다)',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-ai-trans-'));process.env.CORA_DATA_DIR=root;
+ const s=new CoraStore(':memory:'),u=s.signup('ai-trans@synthetic.test','synthetic-password');
+ try{
+  const gen={tts:syntheticTts(),generate:async()=>({text:JSON.stringify({summary:'다듬음',scenes:[{i:0,headline:'라떼 한 잔',transition:'wipe'},{i:1,transition:'zoom'}]})})};
+  const plain=await editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:'제목을 더 짧게'},gen) as {proposal:{scenes:{i:number;transition?:string}[];dropped:string[]}};
+  assert.deepEqual(plain.proposal.scenes,[{i:0,headline:'라떼 한 잔'}]);assert.ok(plain.proposal.dropped.some(d=>/전환 2곳/.test(d)));
+  const asked=await editorAction(s,u.id,{action:'ai-edit',doc:doc(),scope:'all',instruction:'장면 흐름과 전환 다듬기'},gen) as {proposal:{scenes:{transition?:string}[]}};
+  assert.equal(asked.proposal.scenes[0].transition,'wipe');
+  assert.match(aiEditPrompt(doc(),'all','x'),/전환·트랜지션이 직접 들어 있을 때만/);
+ }finally{s.close();await rm(root,{recursive:true,force:true});}
+});

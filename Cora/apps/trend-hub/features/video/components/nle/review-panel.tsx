@@ -5,7 +5,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import s from './nle.module.css';
 import type {VideoDoc} from '@/features/video/utils/scene-doc';
-import {REVIEW_AREAS,applyAllReviewFixes,applyReviewFix,fixAllInstruction,reviewVideo} from '@/features/video/utils/review';
+import {REVIEW_AREAS,applyAllReviewFixes,applyReviewFix,autoFixable,fixAllInstruction,reviewVideo} from '@/features/video/utils/review';
 import {AI_REVIEW_LABELS,type AiReviewResult} from '@/features/video/services/ai-review';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import type {Selection,SetDoc} from './types';
@@ -41,7 +41,7 @@ export function ReviewPanel({doc,setDoc,setSel,notify,onError,aiReview,aiReviewe
  const ai=aiReviewed?.result,stale=!!aiReviewed&&aiReviewed.doc!==doc;
  const fixAll=fixAllInstruction([...findings.filter(f=>f.ai).map(f=>({scene:f.ai!.scene,instruction:f.ai!.instruction})),...(ai&&!stale?ai.notes.map(n=>({scene:n.scene,instruction:n.instruction})):[])]);
  const askAi=async()=>{setBusy(true);try{const r=await aiReview(doc);const {usage,...result}=r;setAiReviewed({doc,result,usage});}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
- const fixable=findings.filter(f=>f.fix&&f.fix.kind!=='to-long').length,must=findings.filter(f=>f.level==='must').length;
+ const fixable=findings.filter(autoFixable).length,must=findings.filter(f=>f.level==='must').length;
  return <div className={s.insp}>
   <header className={s.inspHead}><button type="button" className={s.back} onClick={()=>setSel({kind:'doc'})} aria-label="영상 전체 설정으로">‹</button>
    <div><h2>✓ 검수</h2><p>{doc.format==='short'?'숏폼: 첫 1~2초, 이음, 자막, 소리, 1분 길이를 봐요.':'영상: 첫 장면, 이음, 자막, 소리, 그림 빈 곳을 봐요.'}</p></div></header>

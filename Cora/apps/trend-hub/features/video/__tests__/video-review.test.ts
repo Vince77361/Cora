@@ -33,9 +33,11 @@ test('바로 넘어가는 이음에서 밝기가 크게 바뀌면 겹쳐 넘어�
  const d={...base(),transition:'cut' as const};
  assert.ok(!ids(d,[.5,.55,.5,.5]).some(x=>x.startsWith('join-')));
  const f=reviewVideo(d,[.9,.2,.5,.5]).find(x=>x.id==='join-0')!;
- assert.equal(applyReviewFix(d,f.fix!).scenes[0].transition,'crossfade');
+ assert.equal(applyReviewFix(d,f.fix!).scenes[0].transition,'crossfade','직접 누르면 겹쳐서 넘어가기');
+ assert.equal(applyAllReviewFixes(d,[f]).count,0,'모두 고치기는 전환을 넣지 않는다');
  // 숏폼에서 검은 화면을 거치는 전환도 끊겨 보인다.
- assert.ok(ids({...d,transition:'fade'}).includes('join-1'));
+ const fade=reviewVideo({...d,transition:'fade'}).find(x=>x.id==='join-1')!;
+ assert.equal(fade.fix!.kind,'join-cut');assert.equal(applyReviewFix({...d,transition:'fade'},fade.fix!).scenes[1].transition,'cut','검은 화면 전환은 빼서 바로 넘어가기');
 });
 
 test('자막 시간 문제를 찾아 글은 그대로 두고 다시 나눈다',()=>{
@@ -57,7 +59,7 @@ test('배경음악·숏폼 길이: 모두 고치기는 롱폼 바꾸기를 빼�
  assert.ok(found.some(f=>f.id==='length-short'&&f.level==='must'));assert.ok(found.some(f=>f.id==='bgm-loud'));
  const {doc,count}=applyAllReviewFixes(d,found);
  assert.ok(count>=3);assert.equal(doc.format,'short');assert.equal(doc.bgm!.duck,true);assert.equal(doc.bgm!.volume,.25);assert.equal(doc.scenes[0].motion,'zoom');
- assert.ok(doc.scenes.slice(0,-1).every(s=>s.transition==='crossfade'));
+ assert.ok(doc.scenes.slice(0,-1).every(s=>s.transition==='cut'),'검은 화면 전환은 빼고, 새 전환은 넣지 않는다');
  validateVideoDoc(doc);
  assert.equal(applyReviewFix(d,{kind:'to-long'}).format,undefined);
  assert.notEqual(d.bgm.volume,.25,'원본은 그대로');

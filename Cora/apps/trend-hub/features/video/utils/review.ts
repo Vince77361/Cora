@@ -11,6 +11,7 @@ export type ReviewFix=
  |{kind:'hook-narrate';scene:number}
  |{kind:'hook-motion';scene:number}
  |{kind:'join-crossfade';scene:number}
+ |{kind:'join-cut';scene:number}
  |{kind:'caption-retime';scene:number}
  |{kind:'bgm-duck'}
  |{kind:'to-long'};
@@ -93,8 +94,8 @@ export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[],sizes:({w
   if(i<scenes.length-1){
    const t=boundary(doc,i),a=brightness[i],b=brightness[i+1];
    if(t==='cut'&&a!=null&&b!=null&&Math.abs(a-b)>=HARSH_JUMP&&!s.video&&!scenes[i+1].video)
-    out.push({id:`join-${i}`,area:'join',scene:i,level:'should',message:`${n}→${n+1}번 장면이 바로 넘어가는데 밝기가 크게 달라 번쩍여 보여요.`,fix:{kind:'join-crossfade',scene:i},fixLabel:'겹쳐서 넘어가기로'});
-   else if(short&&t==='fade')out.push({id:`join-${i}`,area:'join',scene:i,level:'should',message:`${n}→${n+1}번 장면이 검은 화면을 거쳐 넘어가요. 숏폼에서는 끊겨 보여요.`,fix:{kind:'join-crossfade',scene:i},fixLabel:'겹쳐서 넘어가기로'});
+    out.push({id:`join-${i}`,area:'join',scene:i,level:'should',message:`${n}→${n+1}번 장면이 바로 넘어가는데 밝기가 크게 달라 번쩍여 보여요.`,fix:{kind:'join-crossfade',scene:i},fixLabel:'겹쳐서 넘어가기로(직접 고르기)'});
+   else if(short&&t==='fade')out.push({id:`join-${i}`,area:'join',scene:i,level:'should',message:`${n}→${n+1}번 장면이 검은 화면을 거쳐 넘어가요. 숏폼에서는 끊겨 보여요.`,fix:{kind:'join-cut',scene:i},fixLabel:'바로 넘어가기로'});
   }
  });
  if(doc.bgm&&scenes.some(spoken)&&(!doc.bgm.duck||doc.bgm.volume>.4))
@@ -115,6 +116,7 @@ export function applyReviewFix(doc:VideoDoc,fix:ReviewFix):VideoDoc{
   case 'hook-narrate':{const s=scenes[fix.scene];if(s&&!s.narration.trim())s.narration=[s.headline,s.body].map(x=>x.trim()).filter(Boolean).join(' ');break;}
   case 'hook-motion':{const s=scenes[fix.scene];if(s)s.motion='zoom';break;}
   case 'join-crossfade':{const s=scenes[fix.scene];if(s)s.transition='crossfade';break;}
+  case 'join-cut':{const s=scenes[fix.scene];if(s)s.transition='cut';break;}
   case 'caption-retime':{const s=scenes[fix.scene];if(s)s.captions=retime(s.captions,s.seconds);break;}
   case 'bgm-duck':return doc.bgm?{...doc,scenes,bgm:{...doc.bgm,duck:true,volume:Math.min(doc.bgm.volume,.25)}}:doc;
   case 'to-long':return {...doc,scenes,format:undefined};
@@ -122,16 +124,18 @@ export function applyReviewFix(doc:VideoDoc,fix:ReviewFix):VideoDoc{
  return {...doc,scenes};
 }
 
-/** 고칠 수 있는 것을 모두 고친다. 롱폼 바꾸기는 사람이 고를 일이라 넣지 않는다. */
+/** '모두 고치기'에 넣는 수정인가. 롱폼 바꾸기와 전환 넣기(겹쳐서 넘어가기)는 사람이 고를 일이라 넣지 않는다(유비 요청 10/24: 자동 수정은 전환을 넣지 않는다). */
+export const autoFixable=(f:ReviewFinding)=>!!f.fix&&f.fix.kind!=='to-long'&&f.fix.kind!=='join-crossfade';
+/** 고칠 수 있는 것을 모두 고친다. */
 export function applyAllReviewFixes(doc:VideoDoc,findings:ReviewFinding[]){
  let next=doc,count=0;
- for(const f of findings)if(f.fix&&f.fix.kind!=='to-long'){next=applyReviewFix(next,f.fix);count++;}
+ for(const f of findings)if(autoFixable(f)){next=applyReviewFix(next,f.fix!);count++;}
  return {doc:next,count};
 }
 
 /** 'AI로 모두 고치기': 검수에서 나온 고칠 요청(규칙·AI 의견)을 'AI로 수정' 요청 하나로 묶는다. 길이 상한 안에서 앞쪽(중요한 것)부터 담는다. */
 export function fixAllInstruction(items:{scene:number|'all'|null;instruction:string}[],max=1500){
- const head='검수에서 나온 점을 한 번에 고쳐 줘. 있는 사실·가격·날짜는 바꾸지 말고, 아래에 없는 곳은 그대로 둬.';
+ const head='검수에서 나온 점을 한 번에 고쳐 줘. 있는 사실·가격·날짜와 장면 전환은 바꾸지 말고, 아래에 없는 곳은 그대로 둬.';
  const lines:string[]=[];let used=Array.from(head).length,skipped=0;
  for(const it of items){
   const text=it.instruction.trim();if(!text)continue;
