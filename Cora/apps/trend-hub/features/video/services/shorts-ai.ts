@@ -30,7 +30,8 @@ export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string}):Vi
  const parts=script.scenes.map(s=>starKeywords(s.narration));
  const doc=docFromTemplate(t,{brand:o.brand||'브랜드',accent:o.accent},{beats:parts.map(p=>({narration:p.text,headline:''}))});
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;sc.layers=titleLayers(script.title,sc.seconds);});
- doc.format='short';doc.captionStyle='basic';
+ // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).
+ doc.format='short';doc.captionStyle='basic';doc.transition='cut';doc.scenes.forEach(sc=>{delete sc.transition;});
  const v=validateVideoDoc(doc),total=v.scenes.reduce((n,x)=>n+x.seconds,0);
  if(total>SHORT_MAX_SECONDS)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 약 ${Math.round(total)}초). 장이나 내레이션을 줄이거나 일반 영상(롱폼)으로 만들어 주세요.`);
  return v;

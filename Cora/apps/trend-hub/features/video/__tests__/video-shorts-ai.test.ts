@@ -59,3 +59,8 @@ test('숏폼은 모든 장면이 사진 전체 화면(자막 가운데), 일반 
  assert.deepEqual(magazineLayout(scene,{ratio:'9:16',format:'short'} as never,2).panel,{x:0,y:0,w:1080,h:1920});
  assert.notEqual(magazineLayout(scene,{ratio:'9:16'} as never,2).panel!.h,1920);
 });
+
+test('AI 숏폼은 장면 사이 전환 없이 바로 넘어간다',()=>{
+ const d=shortsDoc(sampleShortsScript(validateShortsRequest({topic:'가을 신메뉴 라떼',count:3,material:''})),{brand:'b',accent:'#205b4a'});
+ assert.equal(d.transition,'cut');assert.ok(d.scenes.every(s=>s.transition===undefined));
+});
