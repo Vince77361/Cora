@@ -4,6 +4,7 @@
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {boundary} from './playback';
 import {SHORT_MAX_SECONDS,splitSentences,type Caption,type VideoDoc,type VideoScene} from './scene-doc';
+import {visualLength} from './phrases';
 
 export type ReviewArea='hook'|'join'|'caption'|'sound'|'visual'|'length';
 export type ReviewFix=
@@ -27,6 +28,8 @@ export const HARSH_JUMP=.35;
 /** 한국어 자막을 편하게 읽는 속도 상한(초당 글자). */
 export const CAPTION_CPS=9;
 const MIN_CAPTION=.7;
+/** 렌더 전 점검(교수님 check_project): 장당 낭독 권장 110자·최대 160자, 숏폼 15초 미만 경고, 위 고정 제목 한 줄 16자, 사진 가로 600px. */
+export const NARRATION_SOFT=110,NARRATION_HARD=160,SHORT_MIN_SECONDS=15,TITLE_LINE_MAX=16,PHOTO_MIN_WIDTH=600;
 
 const spoken=(s:VideoScene)=>!!(s.voiceTake||s.narration.trim());
 const hasVisual=(s:VideoScene)=>!!(s.image||s.video||s.chart||s.card||s.background||(s.layers??[]).some(l=>l.kind==='image'));
@@ -48,7 +51,7 @@ export function captionProblem(s:VideoScene):string|null{
 /**
  * 검수. brightness는 장면마다 사진 밝기(0..1, 모르면 null). 반환 순서: 꼭 고칠 것 → 고치면 좋은 것.
  */
-export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[]):ReviewFinding[]{
+export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[],sizes:({w:number;h:number}|null)[]=[]):ReviewFinding[]{
  const out:ReviewFinding[]=[],short=doc.format==='short',scenes=doc.scenes,first=scenes[0];
  const total=r2(scenes.reduce((n,s)=>n+s.seconds,0));
  if(!first)return out;
@@ -66,10 +69,20 @@ export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[]):ReviewFi
  if(short&&!first.headline.trim()&&!(first.layers??[]).some(l=>l.kind==='text'&&l.text.trim()))
   out.push({id:'hook-title',area:'hook',scene:0,level:'should',message:'첫 장면에 제목 글자가 없어요. 소리를 끄고 보는 사람도 무슨 영상인지 알 수 있게 위에 제목을 두세요.',ai:{scene:0,instruction:'이 장면 화면 제목(headline)을 14자 이내로, 영상 주제가 바로 보이게 써 줘.'}});
  // 길이
+ if(short&&total>0&&total<SHORT_MIN_SECONDS)out.push({id:'length-short-min',area:'length',scene:null,level:'should',message:`숏폼이 ${Math.round(total)}초예요. 15초보다 짧으면 내용이 전달되기 어려워요.`});
+ // 위 고정 제목: 한 줄이 16자를 넘으면 글자가 작아진다(숏폼 첫 장면의 글자 요소).
+ if(short)for(const l of first.layers??[])if(l.kind==='text'&&visualLength(l.text)>TITLE_LINE_MAX){out.push({id:'title-long',area:'hook',scene:0,level:'should',message:`위 고정 제목 "${l.text}"이 한 줄 16자를 넘어 글자가 작아져요.`,ai:{scene:'all',instruction:`위 고정 제목 글자 요소를 한 줄 ${TITLE_LINE_MAX}자 안으로 줄여 줘. 모든 장면에서 같게.`}});break;}
  if(short&&total>SHORT_MAX_SECONDS+.5)out.push({id:'length-short',area:'length',scene:null,level:'must',message:`숏폼은 ${SHORT_MAX_SECONDS}초까지인데 지금 ${Math.round(total)}초예요. 장면을 줄이거나 일반 영상(롱폼)으로 바꾸세요.`,fix:{kind:'to-long'},fixLabel:'일반 영상(롱폼)으로 바꾸기'});
  scenes.forEach((s,i)=>{const n=i+1;
   if(short&&s.seconds>SHORT_SCENE_SECONDS)out.push({id:`scene-long-${i}`,area:'length',scene:i,level:'should',message:`${n}번 장면이 ${s.seconds}초예요. 숏폼은 장면이 ${SHORT_SCENE_SECONDS}초를 넘으면 지루해져요. 나누거나 낭독을 줄이세요.`,
    ai:{scene:i,instruction:'이 장면 낭독을 뜻은 그대로 두고 절반 길이로 줄여 줘.'}});
+  // 낭독 길이(공백 포함 글자 수): 110자 넘으면 한 장이 길어지고, 160자 넘으면 꼭 줄인다.
+  const narLen=Array.from(s.narration.trim()).length;
+  if(!s.voiceTake&&narLen>NARRATION_HARD)out.push({id:`narration-${i}`,area:'length',scene:i,level:'must',message:`${n}번 장면 낭독이 ${narLen}자예요. 한 장에 ${NARRATION_HARD}자 이하로 줄여야 해요(권장 40~${NARRATION_SOFT}자).`,ai:{scene:i,instruction:`이 장면 낭독을 뜻은 그대로 두고 ${NARRATION_SOFT}자 안으로 줄여 줘.`}});
+  else if(!s.voiceTake&&narLen>NARRATION_SOFT)out.push({id:`narration-${i}`,area:'length',scene:i,level:'should',message:`${n}번 장면 낭독이 ${narLen}자예요. ${NARRATION_SOFT}자를 넘으면 한 장이 너무 길어져요.`,ai:{scene:i,instruction:`이 장면 낭독을 뜻은 그대로 두고 ${NARRATION_SOFT}자 안으로 줄여 줘.`}});
+  // 사진 해상도: 가로 600px보다 작으면 화면 전체로 키울 때 흐려진다.
+  const sz=sizes[i];
+  if(s.image&&sz&&sz.w<PHOTO_MIN_WIDTH)out.push({id:`photo-small-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면 사진 가로가 ${sz.w}px예요. 화면 전체로 키우면 흐려져요. 1080px 이상 사진을 권해요.`});
   // 그림·목소리 빈 곳
   if(!hasVisual(s))out.push({id:`visual-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면에 사진·영상이 없어요. 오른쪽 장면 설정의 'AI로 그림 만들기'로 채울 수 있어요.`});
   else if(i>0&&s.image&&s.image===scenes[i-1].image)out.push({id:`visual-same-${i}`,area:'visual',scene:i,level:'should',message:`${i}·${n}번 장면이 같은 사진이에요. 화면이 멈춘 것처럼 보일 수 있어요.`});

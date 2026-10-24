@@ -62,3 +62,20 @@ test('배경음악·숏폼 길이: 모두 고치기는 롱폼 바꾸기를 빼�
  assert.equal(applyReviewFix(d,{kind:'to-long'}).format,undefined);
  assert.notEqual(d.bgm.volume,.25,'원본은 그대로');
 });
+
+test('렌더 전 점검(교수님 check_project): 낭독 110/160자, 숏폼 15초 미만, 제목 한 줄 16자, 사진 가로 600px',()=>{
+ const d=base();
+ d.scenes[1]={...d.scenes[1],narration:'가'.repeat(120)};d.scenes[2]={...d.scenes[2],narration:'나'.repeat(170)};
+ const f=reviewVideo(d);
+ assert.equal(f.find(x=>x.id==='narration-1')!.level,'should');assert.equal(f.find(x=>x.id==='narration-2')!.level,'must');
+ assert.match(f.find(x=>x.id==='narration-2')!.ai!.instruction,/110자 안으로/);
+ // 본인 녹음 장면은 글자 수를 보지 않는다
+ d.scenes[2]={...d.scenes[2],voiceTake:{file:'abcdefgh.wav',seconds:3}};assert.ok(!reviewVideo(d).some(x=>x.id==='narration-2'));
+ const short=base();short.scenes=short.scenes.map(s=>({...s,seconds:3}));
+ assert.ok(reviewVideo(short).some(x=>x.id==='length-short-min'));
+ const titled=base();titled.scenes[0]={...titled.scenes[0],layers:[{...(titled.scenes[0].layers![0] as import('../utils/scene-doc').TextLayer),text:'열일곱 글자가 넘는 아주 긴 위 고정 제목'}]};
+ assert.equal(reviewVideo(titled).find(x=>x.id==='title-long')!.ai!.scene,'all');
+ const img=base();img.scenes[1]={...img.scenes[1],image:'data:image/png;base64,AA=='};
+ assert.ok(reviewVideo(img,[],[null,{w:400,h:700}]).some(x=>x.id==='photo-small-1'));
+ assert.ok(!reviewVideo(img,[],[null,{w:1080,h:1920}]).some(x=>x.id==='photo-small-1'));
+});

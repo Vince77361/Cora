@@ -11,10 +11,10 @@ import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import type {Selection,SetDoc} from './types';
 
 // 사진 밝기(0..1)는 한 번 잰 값을 다시 쓴다. 사진 글자열이 그대로 키다.
-const measured=new Map<string,number>();
+const measured=new Map<string,number>(),dims=new Map<string,{w:number;h:number}>();
 function luminance(src:string):Promise<number|null>{
  const hit=measured.get(src);if(hit!==undefined)return Promise.resolve(hit);
- return new Promise(resolve=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d')!;g.drawImage(img,0,0,16,16);
+ return new Promise(resolve=>{const img=new Image();img.onload=()=>{dims.set(src,{w:img.naturalWidth,h:img.naturalHeight});try{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d')!;g.drawImage(img,0,0,16,16);
   const d=g.getImageData(0,0,16,16).data;let n=0;for(let i=0;i<d.length;i+=4)n+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;const v=n/(d.length/4);measured.set(src,v);resolve(v);}catch{resolve(null);}};
   img.onerror=()=>resolve(null);img.src=src;});
 }
@@ -22,9 +22,9 @@ const hexLum=(h:string)=>{const n=parseInt(h.slice(1),16);return (.2126*(n>>16&2
 
 export function useSceneBrightness(doc:VideoDoc){
  const key=doc.scenes.map(x=>(x.image?x.image.length+':'+x.image.slice(-24):'')+(x.background??'')).join('|');
- const [b,setB]=useState<(number|null)[]>([]);
+ const [b,setB]=useState<{brightness:(number|null)[];sizes:({w:number;h:number}|null)[]}>({brightness:[],sizes:[]});
  useEffect(()=>{let live=true;
-  void Promise.all(doc.scenes.map(x=>x.image?luminance(x.image):Promise.resolve(x.background?hexLum(x.background):null))).then(v=>{if(live)setB(v);});
+  void Promise.all(doc.scenes.map(x=>x.image?luminance(x.image):Promise.resolve(x.background?hexLum(x.background):null))).then(v=>{if(live)setB({brightness:v,sizes:doc.scenes.map(x=>x.image?dims.get(x.image)??null:null)});});
   return()=>{live=false;};
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[key]);
@@ -36,8 +36,8 @@ export type AiReviewed={doc:VideoDoc;result:AiReviewResult;usage:{used:number;li
 
 export function ReviewPanel({doc,setDoc,setSel,notify,onError,aiReview,aiReviewed,setAiReviewed}:{doc:VideoDoc;setDoc:SetDoc;setSel:(s:Selection)=>void;notify:(m:string)=>void;onError:(m:string)=>void;
  aiReview:(doc:VideoDoc)=>Promise<AiReviewResult&{usage:{used:number;limit:number}}>;aiReviewed:AiReviewed|null;setAiReviewed:(v:AiReviewed|null)=>void}){
- const brightness=useSceneBrightness(doc),aiOff=textAiOff(useTextAi()),[busy,setBusy]=useState(false);
- const findings=useMemo(()=>reviewVideo(doc,brightness),[doc,brightness]);
+ const measuredScenes=useSceneBrightness(doc),aiOff=textAiOff(useTextAi()),[busy,setBusy]=useState(false);
+ const findings=useMemo(()=>reviewVideo(doc,measuredScenes.brightness,measuredScenes.sizes),[doc,measuredScenes]);
  const ai=aiReviewed?.result,stale=!!aiReviewed&&aiReviewed.doc!==doc;
  const fixAll=fixAllInstruction([...findings.filter(f=>f.ai).map(f=>({scene:f.ai!.scene,instruction:f.ai!.instruction})),...(ai&&!stale?ai.notes.map(n=>({scene:n.scene,instruction:n.instruction})):[])]);
  const askAi=async()=>{setBusy(true);try{const r=await aiReview(doc);const {usage,...result}=r;setAiReviewed({doc,result,usage});}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
