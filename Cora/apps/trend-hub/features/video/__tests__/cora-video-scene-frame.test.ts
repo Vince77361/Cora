@@ -22,8 +22,9 @@ test('영상 문서는 자막을 자기 장면 안에 순서대로 둔다',()=>{
  const late=doc();late.scenes[0].captions=[{start:0,end:3.5,text:'너무 길어요'}];assert.throws(()=>validateVideoDoc(late),/자막/);
  const overlap=doc();overlap.scenes[0].captions=[{start:0,end:2,text:'하나'},{start:1.5,end:3,text:'둘'}];assert.throws(()=>validateVideoDoc(overlap),/자막/);
  assert.throws(()=>validateVideoDoc(doc({font:'arial' as never})),/글꼴/);
- assert.throws(()=>validateVideoDoc(doc({scenes:[doc().scenes[0]]})),/장면/);
- const longScene=doc();longScene.scenes[0].seconds=31;assert.throws(()=>validateVideoDoc(longScene),/길이/);
+ // 숏폼은 장면 2개 이상·장면 30초까지, 롱폼은 장면 1개·긴 장면도 된다(교수님 10/26 긴 영상 편집).
+ assert.throws(()=>validateVideoDoc(doc({format:'short',scenes:[doc().scenes[0]]})),/장면/);assert.equal(validateVideoDoc(doc({scenes:[doc().scenes[0]]})).scenes.length,1);
+ const longScene=doc();longScene.scenes[0].seconds=31;assert.throws(()=>validateVideoDoc({...longScene,format:'short'}),/길이/);assert.equal(validateVideoDoc(longScene).scenes[0].seconds,31);
 });
 
 test('화면 크기는 네 가지 비율을 따른다',()=>{
@@ -64,8 +65,8 @@ test('브랜드색 자막 상자는 강조색보다 어두워서 브랜드 카�
  assert.equal(shade('#205b4a',0),'#205b4a');assert.equal(shade('#205b4a',1),'#000000');assert.equal(shade('#ffffff',.5),'#808080');
 });
 
-test('장면 영상 참조를 확인한다: id, 60초 안의 시작과 끝',()=>{
+test('장면 영상 참조를 확인한다: id, 시작과 끝(숏폼은 60초 안)',()=>{
  const ok=doc();ok.scenes[0].video={source:'11111111-2222-3333-4444-555555555555',start:0,end:3};assert.deepEqual(validateVideoDoc(ok),ok);
  const bad=doc();bad.scenes[0].video={source:'../x',start:0,end:3};assert.throws(()=>validateVideoDoc(bad),/영상/);
- const long=doc();long.scenes[0].video={source:'11111111-2222-3333-4444-555555555555',start:0,end:90};assert.throws(()=>validateVideoDoc(long),/영상/);
+ const long=doc();long.scenes[0].video={source:'11111111-2222-3333-4444-555555555555',start:0,end:90};assert.throws(()=>validateVideoDoc({...long,format:'short'}),/영상/);assert.equal(validateVideoDoc(long).scenes[0].video!.end,90,'롱폼은 60초 넘는 구간도 된다');
 });

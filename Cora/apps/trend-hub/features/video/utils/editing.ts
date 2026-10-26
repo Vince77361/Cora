@@ -1,6 +1,6 @@
 // 영상 문서를 고치는 순수 편집 함수와 실행 취소 기록.
 import type {VideoDoc,SceneChart,VideoScene} from './scene-doc';
-import {splitSentences,SCENE_MIN_SECONDS,MAX_VIDEO_SCENES} from './scene-doc';
+import {splitSentences,SCENE_MIN_SECONDS,docLimits} from './scene-doc';
 import type {FontId} from '@/features/video/render/text-outline';
 
 /** 영상 문서에 대한 순수한 편집. 모든 함수는 입력을 바꾸지 않고 새 문서를 돌려준다. */
@@ -60,7 +60,7 @@ export function chartFromText(text:string,unit:string):SceneChart|undefined{
  */
 export function splitScene(d:VideoDoc,index:number,at:number,newId:string):VideoDoc{
  const s=d.scenes[index];if(!s)throw new Error('나눌 장면을 골라 주세요.');
- if(d.scenes.length>=MAX_VIDEO_SCENES)throw new Error(`장면은 ${MAX_VIDEO_SCENES}개까지입니다.`);
+ if(d.scenes.length>=docLimits(d).scenes)throw new Error(`장면은 ${docLimits(d).scenes}개까지입니다.`);
  const cut=Math.round(at*10)/10;
  if(!(cut>=SCENE_MIN_SECONDS&&s.seconds-cut>=SCENE_MIN_SECONDS))throw new Error(`나눌 위치는 ${SCENE_MIN_SECONDS}~${Math.round((s.seconds-SCENE_MIN_SECONDS)*10)/10}초 사이여야 합니다.`);
  const r=(n:number)=>Math.round(n*100)/100;
@@ -83,3 +83,13 @@ export const emptyHistory=():History=>({past:[],future:[]});
 export const recordEdit=(h:History,before:VideoDoc,limit=50):History=>({past:[...h.past,before].slice(-limit),future:[]});
 export function undoEdit(h:History,current:VideoDoc){const prev=h.past.at(-1);if(!prev)return null;return {doc:prev,history:{past:h.past.slice(0,-1),future:[current,...h.future]}};}
 export function redoEdit(h:History,current:VideoDoc){const next=h.future[0];if(!next)return null;return {doc:next,history:{past:[...h.past,current],future:h.future.slice(1)}};}
+
+/**
+ * 재생 위치에서 장면의 앞부분(before) 또는 뒷부분(after)을 잘라 낸다(Q/W, CapCut·프리미어와 같은 키). 뒤 장면은 그 자리로 붙는다.
+ * 영상 장면은 클립 구간도 같이 잘린다. 잘라 낼 부분이나 남길 부분이 1초보다 짧으면 못 자른다.
+ */
+export function cutAtPlayhead(d:VideoDoc,index:number,at:number,side:'before'|'after',newId:string):VideoDoc{
+ const s=d.scenes[index];if(!s)throw new Error('자를 장면이 없습니다.');
+ const split=splitScene(d,index,at,newId);
+ return {...split,scenes:split.scenes.filter((_,k)=>k!==(side==='before'?index:index+1))};
+}

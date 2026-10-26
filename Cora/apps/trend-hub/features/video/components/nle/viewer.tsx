@@ -40,7 +40,7 @@ function Media({scene,box,local,playing,natural,brand}:{scene:VideoScene;box:{w:
  const v=scene.video,key=v?'v:'+v.source:'i:'+scene.id+':'+(scene.image?.length??0),size=natural.sizes[key];
  // 영상: 재생 중에는 스스로 흐르게 두고 0.15초 넘게 어긋날 때만 맞춘다. 멈춰 있으면 그 시각으로 옮긴다.
  useEffect(()=>{const el=ref.current;if(!el||!v)return;const target=videoTime(v,local);
-  el.playbackRate=v.speed??1;
+  el.playbackRate=v.speed??1;el.volume=Math.min(1,Math.max(0,v.volume??1));
   if(playing&&local*(v.speed??1)<v.end-v.start){if(Math.abs(el.currentTime-target)>.15)el.currentTime=target;if(el.paused)void el.play().catch(()=>{});}
   else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-target)>1/60)el.currentTime=target;}
  });
@@ -54,7 +54,8 @@ function Media({scene,box,local,playing,natural,brand}:{scene:VideoScene;box:{w:
    :<div style={{position:'absolute',inset:0,background:bd==='brand'?brand:bd==='dark'?'#111111':'#f2f2f2'}}/>}
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={scene.image} alt="" draggable={false} style={style} onLoad={e=>natural.measure(key,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}/></>;}
- if(v)return <video ref={ref} src={`/api/cora/video-sources/${encodeURIComponent(v.source)}/file`} muted playsInline preload="auto" style={style}
+ // 원본 소리: 재생 중에만 들린다(멈춰 있을 때 위치를 옮겨도 소리가 나지 않게). 크기 0이면 끈다.
+ if(v)return <video ref={ref} src={`/api/cora/video-sources/${encodeURIComponent(v.source)}/file`} muted={!playing||(v.volume??1)===0} playsInline preload="auto" style={style}
   onLoadedMetadata={e=>natural.measure(key,e.currentTarget.videoWidth,e.currentTarget.videoHeight)}/>;
  // eslint-disable-next-line @next/next/no-img-element
  return scene.image?<img src={scene.image} alt="" draggable={false} style={style} onLoad={e=>natural.measure(key,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}/>:null;

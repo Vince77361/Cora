@@ -7,7 +7,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {reviewVideo} from '@/features/video/utils/review';
 import s from './nle.module.css';
 import {SHORT_MAX_SECONDS,type VideoDoc} from '@/features/video/utils/scene-doc';
-import {splitScene,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/features/video/utils/editing';
+import {splitScene,cutAtPlayhead,emptyHistory,recordEdit,undoEdit,redoEdit} from '@/features/video/utils/editing';
 import {totalSeconds,locate,sceneStarts,scenePeek} from '@/features/video/utils/playback';
 import {appendScene,duplicateScene,removeScene,removeCaption,addLayer,removeLayer,duplicateLayer,updateLayer,layerIndex} from '@/features/video/utils/timeline';
 import type {SceneLayer} from '@/features/video/utils/scene-doc';
@@ -78,9 +78,11 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
 
  // 편집 도구(타임라인 위 버튼·단축키가 같이 쓴다)
  const split=()=>{const {index,local}=locate(doc.scenes,clock.time());try{setDoc(splitScene(doc,index,local,newId()));setSel({kind:'scene',i:index+1});notify(`${index+1}번 장면을 ${Math.round(local*10)/10}초에서 나눴습니다.`);}catch(e){notify((e as Error).message);}};
+ // Q·W: 재생 위치 앞/뒤를 잘라 내고 붙인다. 앞을 자르면 재생 위치는 잘린 자리(남은 부분의 처음)로 간다.
+ const cut=(side:'before'|'after')=>{clock.pause();const {index,local}=locate(doc.scenes,clock.time());try{const next=cutAtPlayhead(doc,index,local,side,newId());setDoc(next);setSel({kind:'scene',i:index});clock.seek(sceneStarts(next.scenes)[index]+(side==='before'?0:Math.max(0,next.scenes[index].seconds-.05)));notify(`${index+1}번 장면 ${side==='before'?'앞':'뒤'}부분을 잘라 냈어요. ⌘Z로 되돌릴 수 있어요.`);}catch(e){notify((e as Error).message);}};
  const remove=()=>{
   if(sel.kind==='caption'){setDoc(removeCaption(doc,sel.i,sel.k));setSel({kind:'scene',i:sel.i});}
-  else if(sel.kind==='scene'){const r=removeScene(doc,sel.i);if(!r)return notify('장면은 2개 이상이어야 해요.');setDoc(r);setSel({kind:'doc'});}
+  else if(sel.kind==='scene'){const r=removeScene(doc,sel.i);if(!r)return notify(doc.format==='short'?'숏폼은 장면이 2개 이상이어야 해요.':'마지막 장면은 지울 수 없어요.');setDoc(r);setSel({kind:'doc'});}
   else if(sel.kind==='music'&&doc.bgm){const next={...doc};delete next.bgm;setDoc(next);}
   else if(sel.kind==='layer'){setDoc(removeLayer(doc,sel.i,sel.id));setSel({kind:'scene',i:sel.i});}
  };
@@ -103,7 +105,7 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
   setDoc(updateLayer(doc,sel.i,sel.id,{x:Math.round((l.x+dx/W)*10000)/10000,y:Math.round((l.y+dy/H)*10000)/10000}));return true;};
  const add=()=>{const r=appendScene(doc,newId());if(!r)return notify('장면은 20개까지예요.');setDoc(r);setSel({kind:'scene',i:r.scenes.length-1});clock.seek(totalSeconds(doc.scenes));};
 
- const keys=useRef({undo,redo,split,remove,doSave,dirty,busy,nudge,duplicate});keys.current={undo,redo,split,remove,doSave,dirty,busy,nudge,duplicate};
+ const keys=useRef({undo,redo,split,cut,remove,doSave,dirty,busy,nudge,duplicate});keys.current={undo,redo,split,cut,remove,doSave,dirty,busy,nudge,duplicate};
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{const k=keys.current,mod=e.metaKey||e.ctrlKey,key=e.key.toLowerCase();
    if(mod&&key==='s'){e.preventDefault();if(k.dirty&&!k.busy)void k.doSave();return;}
@@ -118,6 +120,8 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
    else if(e.key==='Home'){e.preventDefault();clock.seek(0);}
    else if(e.key==='End'){e.preventDefault();clock.seek(Infinity);}
    else if(key==='s'){e.preventDefault();k.split();}
+   else if(key==='q'){e.preventDefault();k.cut('before');}
+   else if(key==='w'){e.preventDefault();k.cut('after');}
    else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();k.remove();}
    else if(e.key==='Escape')setSelRaw({kind:'doc'});
   };
@@ -197,6 +201,8 @@ export function NleEditor({open,audio,onChanged,onClose}:{open:OpenDoc;audio:Aud
   </div>
   <Timeline doc={doc} setDoc={setDoc} sel={sel} setSel={setSel} clock={clock} notify={notify} tools={<span className={s.tlActions}>
    <button type="button" onClick={split} title="재생 위치에서 나누기 (S)">나누기</button>
+   <button type="button" onClick={()=>cut('before')} title="재생 위치 앞부분 잘라 내기 (Q)">앞 자르기</button>
+   <button type="button" onClick={()=>cut('after')} title="재생 위치 뒷부분 잘라 내기 (W)">뒤 자르기</button>
    <button type="button" disabled={sel.kind!=='scene'&&sel.kind!=='layer'} onClick={duplicate}>복제</button>
    <button type="button" disabled={sel.kind==='doc'||(sel.kind==='music'&&!doc.bgm)} onClick={remove} title="지우기 (Delete)">삭제</button>
    <button type="button" onClick={add}>+ 장면</button>

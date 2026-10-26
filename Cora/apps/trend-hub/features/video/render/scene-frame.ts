@@ -94,15 +94,16 @@ export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;p
  const u=Math.min(W,H);
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',overlay=o.overlay,boxes=o.boxes;
  assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
- const parts:string[]=[];
- if(overlay){
+ const parts:string[]=[],plain=doc.look==='plain';
+ if(plain&&(overlay||scene.image)){if(!overlay)parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`);}
+ else if(overlay){
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else if(scene.image){
   parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`);
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(u*.03);
- parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
+ if(!plain)parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
  const onMedia=overlay||!!scene.image;
  let y=Math.round(onMedia||scene.chart?H*.1:H*.3);
  if(scene.headline.trim()){

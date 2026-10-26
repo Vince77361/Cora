@@ -1,4 +1,6 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {videoDocFromSource} from '../utils/source-edit';
+import {importFileAsSource} from '@/lib/cora/video/clips';
 import {transcriberFromEnv,type Transcriber} from '../render/transcribe';
 import {speakable} from '@/features/video/utils/speech-text';
 import {shortsScript,shortsDoc,validateShortsScript} from './shorts-ai';
@@ -146,6 +148,23 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
    const script=validateShortsScript(b.script);
    const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||'AI 숏폼',`narrated-scenes`,shortsDoc(script,{brand,accent}));return view(id);
+  }
+  // 긴 영상 자르기 편집: 올린 영상(또는 Cora에서 만든 영상)을 통째로 한 장면에 깔아 새 문서를 만든다.
+  case 'video-create':{
+   const clientId=b.clientId===undefined||b.clientId===null||b.clientId===''?null:str(b.clientId,'고객사');
+   let brand='',accent='#205b4a';
+   if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
+   const src=videoStore().getSource(user,str(b.sourceId,'원본 영상'));
+   if(!src||src.status!=='ready')throw new Error('원본 영상을 찾을 수 없습니다. 다시 올려 주세요.');
+   const title=(typeof b.title==='string'&&b.title.trim()?b.title:src.name.replace(/\.[^.]+$/,'')).slice(0,80);
+   const {id}=m.create(user,clientId,title,'video-edit',videoDocFromSource(src,{brand,accent}));return view(id);
+  }
+  // 내가 만든 영상(MP4)을 원본 영상으로 들여 다시 자르고 편집할 수 있게 한다.
+  case 'render-to-source':{
+   const id=str(b.id,'영상 문서'),got=m.get(user,id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
+   const f=editorFile(s,user,id,str(b.renderId,'만든 영상'),'mp4');
+   const src=await importFileAsSource(user,f.path,`${got.meta.title.replace(/[^\w가-힣 .-]/g,'').trim().slice(0,60)||'cora-video'}.mp4`);
+   return {source:{id:src.id,name:src.name,duration:src.duration}};
   }
   case 'rename':{const id=str(b.id,'영상 문서');m.rename(user,id,str(b.title,'영상 제목'));return view(id);}
   case 'fact-check':{

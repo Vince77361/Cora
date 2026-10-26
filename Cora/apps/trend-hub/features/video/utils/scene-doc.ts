@@ -20,7 +20,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
  /** 숏폼 두 번째 사진: 2~3초마다 바뀌는 컷에서 첫 사진과 번갈아 쓴다(교수님 숏츠 image_prompt_2). */
  image2?:string;
  /** 낭독 장면 시간: 장면이 시작한 뒤 말을 시작하기까지(0~3초), 말이 끝난 뒤 더 머무는 시간(0~10초). 렌더는 음성 길이에 이 둘을 더한다. */
- lead?:number;hold?:number;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
+ lead?:number;hold?:number;background?:string;captions:Caption[];narration:string;motion:SceneMotion;seconds:number;keywords?:string[];font?:FontId;textColor?:string;video?:{source:string;start:number;end:number;speed?:number;
+  /** 원본 소리 크기(0~1, 없으면 1). 0이면 원본 소리를 빼고 낭독·음악만. */ volume?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -62,7 +63,7 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  burnCaptions?:false;
  transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
- look?:'magazine';
+ look?:'magazine'|'plain';
  /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
  format?:'short';
  /** 발음 사전: 음성에만 쓰는 읽기(브랜드 영어 이름 → 한글 읽기). 자막은 쓴 글 그대로. */
@@ -75,6 +76,15 @@ export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 /** 숏폼 최대 길이(초). */
 export const SHORT_MAX_SECONDS=60;
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
+/**
+ * 문서 종류별 상한. 숏폼은 짧게(장면 30초·20개·클립 60초·장면당 자막 20개),
+ * 롱폼은 제한을 두지 않는다(교수님 10/26: 긴 영상을 올려 자르고 편집해 내보내기). 숫자는 원본 영상 최대 길이(4시간)와 안전 상한일 뿐이다.
+ */
+export const LONG_MAX_SECONDS=4*3600,LONG_MAX_SCENES=1000,LONG_MAX_CAPTIONS=5000;
+export function docLimits(d:{format?:'short'|null}){
+ return d.format==='short'?{sceneSeconds:SCENE_MAX_SECONDS,scenes:MAX_VIDEO_SCENES,clipSeconds:60,captions:20}
+  :{sceneSeconds:LONG_MAX_SECONDS,scenes:LONG_MAX_SCENES,clipSeconds:LONG_MAX_SECONDS,captions:LONG_MAX_CAPTIONS};
+}
 /** 낭독 장면 말 시작 늦추기·끝 여유 상한(초). */
 export const MAX_LEAD=3,MAX_HOLD=10;
 const HEX=/^#[0-9a-fA-F]{6}$/,IMAGE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -92,9 +102,9 @@ export function captionsFromText(text:string,seconds:number):Caption[]{
  let t=0;return sentences.map((s,i)=>{const start=round(t);t+=seconds*weights[i]/total;return {start,end:i===sentences.length-1?round(seconds):round(t),text:s};});
 }
 
-/** minScenes: 편집기 문서는 2장 이상이고, 글자 모션처럼 장면 하나로 그리는 곳만 1로 낮춘다. */
+/** minScenes: 숏폼은 2장 이상, 롱폼은 1장(긴 영상 한 편)도 된다. 글자 모션처럼 장면 하나로 그리는 곳은 1을 넘긴다. */
 /** captionMax: 자막 한 항목의 글자 수 상한. 글자 모션은 줄이 쌓인 자막(최대 6줄)이라 더 크게 쓴다. */
-export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):VideoDoc{
+export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200):VideoDoc{
  if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
  const v=value as Record<string,unknown>;
  // 3:4는 교수님 카드 비율(F017)이라 카드→MP4에서 쓴다.
@@ -103,17 +113,18 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
  if(!['basic','yellow','brand-box','top-small','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
  if(!(TRANSITIONS as readonly unknown[]).includes(v.transition))throw new Error('장면 전환을 확인해 주세요.');
- if(!Array.isArray(v.scenes)||v.scenes.length<minScenes||v.scenes.length>MAX_VIDEO_SCENES)throw new Error(`장면은 ${minScenes}~${MAX_VIDEO_SCENES}개입니다.`);
+ const lim=docLimits({format:v.format==='short'?'short':undefined}),min=minScenes??(v.format==='short'?2:1);
+ if(!Array.isArray(v.scenes)||v.scenes.length<min||v.scenes.length>lim.scenes)throw new Error(`장면은 ${min}~${lim.scenes}개입니다.`);
  const ids=new Set<string>();
  const scenes=v.scenes.map((raw,i)=>{
   const s=raw as Record<string,unknown>,n=i+1;
   if(typeof s.id!=='string'||!/^[\w-]{1,60}$/.test(s.id)||ids.has(s.id))throw new Error(`${n}번 장면 아이디를 확인해 주세요.`);ids.add(s.id);
-  if(typeof s.seconds!=='number'||!(s.seconds>=SCENE_MIN_SECONDS&&s.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 길이는 ${SCENE_MIN_SECONDS}~${SCENE_MAX_SECONDS}초입니다.`);
+  if(typeof s.seconds!=='number'||!(s.seconds>=SCENE_MIN_SECONDS&&s.seconds<=lim.sceneSeconds))throw new Error(`${n}번 장면 길이는 ${SCENE_MIN_SECONDS}~${lim.sceneSeconds}초입니다.`);
   if(!['none','fade','slide','zoom'].includes(s.motion as string))throw new Error(`${n}번 장면 움직임을 확인해 주세요.`);
   if(s.image!==undefined&&(typeof s.image!=='string'||s.image.length>8_000_000||!IMAGE.test(s.image)))throw new Error(`${n}번 장면 사진 형식을 확인해 주세요.`);
   if(s.image2!==undefined&&(typeof s.image2!=='string'||s.image2.length>8_000_000||!IMAGE.test(s.image2)))throw new Error(`${n}번 장면 두 번째 사진 형식을 확인해 주세요.`);
   if(s.background!==undefined&&(typeof s.background!=='string'||!HEX.test(s.background)))throw new Error(`${n}번 장면 배경 색을 확인해 주세요.`);
-  if(!Array.isArray(s.captions)||s.captions.length>20)throw new Error(`${n}번 장면 자막 목록을 확인해 주세요.`);
+  if(!Array.isArray(s.captions)||s.captions.length>lim.captions)throw new Error(`${n}번 장면 자막 목록을 확인해 주세요.`);
   let last=0;
   const captions=s.captions.map(c=>{const x=c as Record<string,unknown>;
    if(typeof x.start!=='number'||typeof x.end!=='number'||x.start<last-1e-6||x.end<=x.start||x.end>(s.seconds as number)+1e-6)throw new Error(`${n}번 장면 자막 시간은 장면 안에서 겹치지 않고 순서대로여야 합니다.`);
@@ -122,9 +133,10 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
   for(const [k,max,label] of [['lead',MAX_LEAD,'말 시작'],['hold',MAX_HOLD,'끝 여유']] as const){const v=s[k];if(v===undefined)continue;if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>max)throw new Error(`${n}번 장면 ${label}${k==='lead'?'은':'는'} 0~${max}초입니다.`);if(v>0)scene[k]=round(v);}
   if(s.image!==undefined)scene.image=s.image as string;if(s.image2!==undefined)scene.image2=s.image2 as string;if(s.background!==undefined)scene.background=s.background as string;
   if(s.video!==undefined){const x=s.video as Record<string,unknown>;
-   if(!x||typeof x.source!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.source)||typeof x.start!=='number'||typeof x.end!=='number'||!(x.start>=0)||!(x.end>x.start)||x.end-x.start>60)throw new Error(`${n}번 장면 영상 구간을 확인해 주세요(최대 60초).`);
+   if(!x||typeof x.source!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.source)||typeof x.start!=='number'||typeof x.end!=='number'||!(x.start>=0)||!(x.end>x.start)||x.end-x.start>lim.clipSeconds)throw new Error(`${n}번 장면 영상 구간을 확인해 주세요(최대 ${lim.clipSeconds}초).`);
    scene.video={source:x.source,start:x.start,end:x.end};
-   if(x.speed!==undefined&&x.speed!==1){if(!(CLIP_SPEEDS as readonly unknown[]).includes(x.speed))throw new Error(`${n}번 장면 영상 속도는 ${CLIP_SPEEDS.join('·')}배 중 하나입니다.`);scene.video.speed=x.speed as number;}}
+   if(x.speed!==undefined&&x.speed!==1){if(!(CLIP_SPEEDS as readonly unknown[]).includes(x.speed))throw new Error(`${n}번 장면 영상 속도는 ${CLIP_SPEEDS.join('·')}배 중 하나입니다.`);scene.video.speed=x.speed as number;}
+   if(x.volume!==undefined&&x.volume!==1){if(typeof x.volume!=='number'||!(x.volume>=0&&x.volume<=1))throw new Error(`${n}번 장면 원본 소리 크기는 0~1입니다.`);scene.video.volume=round(x.volume);}}
   if(s.font!==undefined){if(s.font!=='pretendard'&&s.font!=='noto-sans-kr')throw new Error(`${n}번 장면 글꼴은 번들 글꼴만 쓸 수 있습니다.`);scene.font=s.font;}
   if(s.textColor!==undefined){if(typeof s.textColor!=='string'||!HEX.test(s.textColor))throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);scene.textColor=s.textColor;}
   if(s.voiceTake!==undefined&&s.voiceTake!==null){const t=s.voiceTake as Record<string,unknown>;if(!t||typeof t.file!=='string'||!/^[\w-]{8,64}\.(mp3|m4a|wav)$/.test(t.file)||typeof t.seconds!=='number'||!(t.seconds>=.5&&t.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 내 목소리 녹음을 확인해 주세요(${SCENE_MAX_SECONDS}초 이하).`);scene.voiceTake={file:t.file,seconds:Math.round(t.seconds*100)/100};}
@@ -159,7 +171,8 @@ export function validateVideoDoc(value:unknown,minScenes=2,captionMax=200):Video
  if(v.burnCaptions!==undefined){if(v.burnCaptions!==false&&v.burnCaptions!==true)throw new Error('자막 입히기 설정을 확인해 주세요.');if(v.burnCaptions===false)doc.burnCaptions=false;}
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
- if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine')throw new Error('디자인 모양을 확인해 주세요.');doc.look='magazine';}
+ // plain: 영상 위에 브랜드·그늘을 그리지 않는다(긴 영상 자르기 편집).
+ if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine'&&v.look!=='plain')throw new Error('디자인 모양을 확인해 주세요.');doc.look=v.look;}
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}
@@ -180,7 +193,7 @@ export function validateLayers(value:unknown,where:string,seconds:number):SceneL
  return value.map((raw,k)=>{
   const l=raw as Record<string,unknown>,m=`요소 ${k+1}`;
   if(!l||typeof l!=='object'||typeof l.id!=='string'||!/^[\w-]{1,40}$/.test(l.id)||ids.has(l.id))throw new Error(`${where} ${m} 아이디를 확인해 주세요.`);ids.add(l.id);
-  const start=num(l.start,0,SCENE_MAX_SECONDS,`${m} 시작`),end=num(l.end,0,SCENE_MAX_SECONDS,`${m} 끝`);
+  const start=num(l.start,0,LONG_MAX_SECONDS,`${m} 시작`),end=num(l.end,0,LONG_MAX_SECONDS,`${m} 끝`);
   if(end<=start||end>seconds+1e-6)throw new Error(`${where} ${m} 시간은 장면 안에서 시작이 끝보다 앞이어야 합니다.`);
   if(!(LAYER_ANIMS as readonly unknown[]).includes(l.anim))throw new Error(`${where} ${m} 나타남 효과를 확인해 주세요.`);
   const base={id:l.id,start,end,x:num(l.x,-.5,1.5,`${m} 가로 위치`),y:num(l.y,-.5,1.5,`${m} 세로 위치`),w:num(l.w,.02,2,`${m} 폭`),anim:l.anim as LayerBase['anim']};

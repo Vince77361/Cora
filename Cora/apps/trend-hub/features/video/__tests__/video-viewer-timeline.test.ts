@@ -91,12 +91,12 @@ test('배경음악 위치와 페이드',()=>{
  assert.equal(bgmAt(b,10,30,12).at,3);
 });
 
-test('장면 길이 바꾸기: 1~30초, 넘치는 자막은 맞추거나 빼고 문서는 늘 유효하다',()=>{
+test('장면 길이 바꾸기: 숏폼 1~30초(롱폼은 제한 없음), 넘치는 자막은 맞추거나 빼고 문서는 늘 유효하다',()=>{
  const r=resizeScene(doc(),0,1.53);
  assert.equal(r.doc.scenes[0].seconds,1.5);assert.equal(r.dropped,1);assert.deepEqual(r.doc.scenes[0].captions,[{start:0,end:1.5,text:'시험 카페는 오늘도'}]);
  validateVideoDoc(r.doc);
  const c=resizeScene(doc(),0,2);assert.equal(c.dropped,0);assert.equal(c.doc.scenes[0].captions[1].end,2);validateVideoDoc(c.doc);
- assert.equal(resizeScene(doc(),0,.2).doc.scenes[0].seconds,1);assert.equal(resizeScene(doc(),0,99).doc.scenes[0].seconds,30);
+ assert.equal(resizeScene(doc(),0,.2).doc.scenes[0].seconds,1);assert.equal(resizeScene({...doc(),format:'short'},0,99).doc.scenes[0].seconds,30);assert.equal(resizeScene(doc(),0,99).doc.scenes[0].seconds,99,'롱폼은 30초 제한 없음');
  assert.equal(timingLocked(doc().scenes[2]),true);assert.equal(timingLocked(doc().scenes[0]),false);
 });
 
@@ -124,14 +124,15 @@ test('자막 옮기기·늘이기는 앞뒤 자막과 장면을 넘지 않는다
  assert.equal(insertCaption(d,1,1),null);assert.equal(insertCaption(d,0,1),null);
 });
 
-test('장면 더하기·복제·지우기는 2~20개를 지킨다',()=>{
+test('장면 더하기·복제·지우기: 숏폼은 2~20개, 롱폼은 1개부터 제한 없음',()=>{
  const d=doc();
  const a=appendScene(d,'new-1')!;assert.equal(a.scenes.length,4);validateVideoDoc(a);
  assert.equal(duplicateScene(d,0,'dup')!.scenes[1].id,'dup');
- assert.equal(removeScene({...d,scenes:d.scenes.slice(0,2)},0),null);
+ assert.equal(removeScene({...d,format:'short',scenes:d.scenes.slice(0,2)},0),null);assert.equal(removeScene({...d,scenes:d.scenes.slice(0,2)},0)!.scenes.length,1,'롱폼은 1장까지');
  assert.equal(removeScene(d,0)!.scenes.length,2);
- const full={...d,scenes:Array.from({length:20},(_,i)=>({...d.scenes[1],id:'s'+i}))};
+ const full={...d,format:'short' as const,scenes:Array.from({length:20},(_,i)=>({...d.scenes[1],id:'s'+i}))};
  assert.equal(appendScene(full,'x'),null);assert.equal(duplicateScene(full,0,'x'),null);
+ assert.equal(appendScene({...full,format:undefined},'x')!.scenes.length,21,'롱폼은 20개 제한 없음');
 });
 
 test('장면 층: 렌더와 같은 SVG를 주고, id가 장면마다 겹치지 않는다',()=>{

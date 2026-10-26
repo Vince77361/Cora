@@ -1,5 +1,5 @@
 // 타임라인 편집 계산(브라우저용): 장면 길이·순서, 자막 옮기기·늘이기. 결과는 늘 validateVideoDoc을 통과하는 문서다.
-import {SCENE_MIN_SECONDS,SCENE_MAX_SECONDS,MAX_VIDEO_SCENES,MAX_SCENE_LAYERS,MAX_LEAD,MAX_HOLD,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
+import {SCENE_MIN_SECONDS,MAX_SCENE_LAYERS,MAX_LEAD,MAX_HOLD,docLimits,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
 
 /** 타임라인 끌기는 0.1초 단위로 붙는다. 자막은 최소 0.2초. */
 export const SNAP=.1,MIN_CAPTION=.2;
@@ -21,13 +21,13 @@ function fitLayers(s:VideoScene,oldEnd:number,newEnd:number):VideoScene{
  * 음성보다 짧게는 못 줄인다(렌더가 음성 길이로 정하므로).
  */
 export function holdScene(doc:VideoDoc,i:number,seconds:number):VideoDoc{
- const s=doc.scenes[i],base=r2(s.seconds-(s.hold??0)),hold=r2(Math.min(MAX_HOLD,SCENE_MAX_SECONDS-base,Math.max(0,snap(seconds)-base)));
+ const s=doc.scenes[i],base=r2(s.seconds-(s.hold??0)),hold=r2(Math.min(MAX_HOLD,docLimits(doc).sceneSeconds-base,Math.max(0,snap(seconds)-base)));
  const next={...fitLayers(s,s.seconds,r2(base+hold)),seconds:r2(base+hold)};if(hold>0)next.hold=hold;else delete next.hold;
  return withScene(doc,i,next);
 }
 /** 낭독 장면 말 시작: 장면이 시작한 뒤 말을 시작하는 시각(0~3초). 자막도 같이 움직이고 장면 길이도 그만큼 바뀐다. */
 export function leadScene(doc:VideoDoc,i:number,lead:number):VideoDoc{
- const s=doc.scenes[i],old=s.lead??0,want=r2(Math.min(MAX_LEAD,Math.max(0,snap(lead)))),delta=r2(Math.min(want-old,SCENE_MAX_SECONDS-s.seconds));
+ const s=doc.scenes[i],old=s.lead??0,want=r2(Math.min(MAX_LEAD,Math.max(0,snap(lead)))),delta=r2(Math.min(want-old,docLimits(doc).sceneSeconds-s.seconds));
  if(!delta)return doc;
  const seconds=r2(s.seconds+delta),captions=s.captions.map(c=>({...c,start:r2(Math.max(0,c.start+delta)),end:r2(Math.min(seconds,c.end+delta))})).filter(c=>c.end>c.start);
  const next={...fitLayers(s,s.seconds,seconds),seconds,captions},nl=r2(old+delta);if(nl>0)next.lead=nl;else delete next.lead;
@@ -47,7 +47,7 @@ export function trimVideoStart(doc:VideoDoc,i:number,sec:number):VideoDoc{
  * dropped: 뺀 자막 수(알림용).
  */
 export function resizeScene(doc:VideoDoc,i:number,seconds:number){
- const s=doc.scenes[i],len=Math.min(SCENE_MAX_SECONDS,Math.max(SCENE_MIN_SECONDS,snap(seconds)));
+ const s=doc.scenes[i],len=Math.min(docLimits(doc).sceneSeconds,Math.max(SCENE_MIN_SECONDS,snap(seconds)));
  const kept=s.captions.filter(c=>c.start<len-SNAP+1e-9);
  const captions=kept.map(c=>c.end>len?{...c,end:len}:c);
  const next:VideoScene={...s,seconds:len,captions};
@@ -102,16 +102,17 @@ export function insertCaption(doc:VideoDoc,i:number,at:number,text='새 자막')
 
 /** 끝에 브랜드색 장면을 하나 더한다(최대 20개). */
 export function appendScene(doc:VideoDoc,id:string):VideoDoc|null{
- if(doc.scenes.length>=MAX_VIDEO_SCENES)return null;
+ if(doc.scenes.length>=docLimits(doc).scenes)return null;
  return {...doc,scenes:[...doc.scenes,{id,headline:'새 장면',body:'',captions:[],narration:'',motion:'fade',seconds:3,background:doc.accent}]};
 }
 export function duplicateScene(doc:VideoDoc,i:number,id:string):VideoDoc|null{
- if(doc.scenes.length>=MAX_VIDEO_SCENES)return null;
+ if(doc.scenes.length>=docLimits(doc).scenes)return null;
  const scenes=[...doc.scenes];scenes.splice(i+1,0,{...structuredClone(doc.scenes[i]),id});return {...doc,scenes};
 }
 /** 편집기 문서는 장면이 2개 이상이어야 한다. */
 export function removeScene(doc:VideoDoc,i:number):VideoDoc|null{
- if(doc.scenes.length<=2)return null;return {...doc,scenes:doc.scenes.filter((_,k)=>k!==i)};
+ // 숏폼은 2장 이상, 롱폼은 1장까지 남길 수 있다.
+ if(doc.scenes.length<=(doc.format==='short'?2:1))return null;return {...doc,scenes:doc.scenes.filter((_,k)=>k!==i)};
 }
 export function removeCaption(doc:VideoDoc,i:number,k:number):VideoDoc{
  const s=doc.scenes[i];return withScene(doc,i,{...s,captions:s.captions.filter((_,j)=>j!==k)});

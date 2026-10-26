@@ -86,3 +86,17 @@ export async function cutClip(userId: string, sourceId: string, req: ClipRequest
     return { clip, duration: range.duration, subtitleSegments: shifted.length };
   } finally { await rm(work, { recursive: true, force: true }); await rm(out, { force: true }); }
 }
+
+/** 서버에 이미 있는 영상 파일(예: Cora에서 만든 MP4)을 원본 영상으로 들인다. 올리기와 같은 길(조각 쓰기 → ffprobe 확인)을 거친다. */
+export async function importFileAsSource(userId: string, file: string, name: string) {
+  const size = (await stat(file)).size, s = beginSource(userId, { name, size });
+  const fh = await open(file, 'r');
+  try {
+    for (let off = 0; off < size; off += CHUNK_MAX_BYTES) {
+      const buf = Buffer.alloc(Math.min(CHUNK_MAX_BYTES, size - off));
+      await fh.read(buf, 0, buf.length, off);
+      await appendChunk(userId, s.id, off, buf);
+    }
+  } catch (e) { await removeSource(userId, s.id); throw e; } finally { await fh.close(); }
+  return completeSource(userId, s.id);
+}

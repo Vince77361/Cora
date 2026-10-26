@@ -6,7 +6,7 @@ import {VoiceRecorder} from './voice-recorder';
 import {ReviewPanel,type AiReviewed} from './review-panel';
 import type {AiReviewResult} from '@/features/video/services/ai-review';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
-import {VOICE_TAKE_LICENSE,MAX_LEAD,MAX_HOLD} from '../../utils/scene-doc';
+import {VOICE_TAKE_LICENSE,MAX_LEAD,MAX_HOLD,docLimits} from '../../utils/scene-doc';
 import {AiImageMaker} from '@/components/cora/ai-image-maker';
 import {useEffect,useRef,useState} from 'react';
 import s from './nle.module.css';
@@ -71,7 +71,7 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
  return <div className={s.insp}>
   <Head title="영상 설정" sub="장면이나 자막을 누르면 그것만 고칠 수 있어요."/>
   <section><h3>모양</h3>
-   <Seg label="디자인" value={doc.look??'classic'} options={[['magazine','매거진'],['classic','기본']]} onChange={v=>opt('look',v==='magazine'?'magazine':undefined,'디자인')}/>
+   <Seg label="디자인" value={doc.look??'classic'} options={[['magazine','매거진'],['classic','기본'],['plain','영상만']]} onChange={v=>opt('look',v==='classic'?undefined:v as 'magazine'|'plain','디자인')}/>
    <Seg label="글꼴" value={doc.font} options={FONTS} onChange={v=>setDoc(setTextStyle(doc,{font:v},{all:true}),'글꼴')}/>
    <F label="글자 색"><input type="color" value={doc.textColor??'#ffffff'} onChange={e=>setDoc(setTextStyle(doc,{color:e.target.value},{all:true}),'글자 색')}/></F>
    <F label="브랜드 색"><input type="color" value={doc.accent} onChange={e=>set({accent:e.target.value},'브랜드 색')}/></F>
@@ -104,6 +104,10 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
  const sc=doc.scenes[i],[tab,setTab]=useState<'text'|'look'|'sound'>('text'),[upload,setUpload]=useState('');
  const [chart,setChart]=useState({text:chartToText(sc.chart),unit:sc.chart?.unit??''}),[chartError,setChartError]=useState('');
  const patch=(p:Partial<VideoScene>,note:string)=>setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===i?{...x,...p}:x)},note);
+ // 영상 넣기(새로 올림·전에 올린 영상): 클립은 원본 전체(문서 종류 상한까지), 낭독이 없으면 장면 길이도 클립에 맞춘다.
+ const putVideo=(source:string,duration:number)=>{const lim=docLimits(doc),clip=Math.max(.5,Math.min(duration,lim.clipSeconds,lim.sceneSeconds));
+  const next={...doc,scenes:doc.scenes.map((x,k)=>k===i?{...x,video:{source,start:0,end:Math.round(clip*100)/100}}:x)};
+  setDoc(timingLocked(sc)?next:resizeScene(next,i,Math.max(1,clip)).doc,'영상 넣기');};
  const replace=(next:VideoScene,note:string)=>setDoc({...doc,scenes:doc.scenes.map((x,k)=>k===i?next:x)},note);
  const without=(key:keyof VideoScene,note:string)=>{const next={...sc};delete next[key];replace(next,note);};
  const locked=timingLocked(sc);
@@ -149,11 +153,15 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
     {sc.image2&&<button type="button" className={s.btn} onClick={()=>without('image2','두 번째 사진 빼기')}>두 번째 사진 빼기</button>}
    </>}
    <h3>영상</h3>
-   {!sc.video?<F label="이 장면에 내 영상 넣기 (200MB 이하)" hint={upload&&<span role="status" className={s.note}>{upload}</span>}><input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={!!upload||!!sc.card} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const v=await uploadVideo(f,n=>setUpload(`올리는 중 ${n}%`));patch({video:{source:v.id,start:0,end:Math.max(.5,Math.min(v.duration,60))}},'영상 넣기');}catch(x){onError((x as Error).message);}finally{setUpload('');}}}/></F>
+   {!sc.video?<F label="이 장면에 내 영상 넣기 (200MB 이하)" hint={upload&&<span role="status" className={s.note}>{upload}</span>}><input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={!!upload||!!sc.card} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const v=await uploadVideo(f,n=>setUpload(`올리는 중 ${n}%`));putVideo(v.id,v.duration);}catch(x){onError((x as Error).message);}finally{setUpload('');}}}/></F>
+   :null}
+   {!sc.video&&!sc.card&&<SourceSelect onPick={(id,d)=>putVideo(id,d)}/>}
+   {!sc.video?null
    :<div className={s.grid2}>
     <F label="시작 (초)"><input type="number" min={0} step={.1} value={sc.video.start} onChange={e=>{const v=Number(e.target.value);if(v>=0&&v<sc.video!.end)patch({video:{...sc.video!,start:v}},'영상 구간');}}/></F>
-    <F label="끝 (초)"><input type="number" min={0} step={.1} value={sc.video.end} onChange={e=>{const v=Number(e.target.value);if(v>sc.video!.start&&v-sc.video!.start<=60)patch({video:{...sc.video!,end:v}},'영상 구간');}}/></F>
+    <F label="끝 (초)"><input type="number" min={0} step={.1} value={sc.video.end} onChange={e=>{const v=Number(e.target.value);if(v>sc.video!.start&&v-sc.video!.start<=docLimits(doc).clipSeconds)patch({video:{...sc.video!,end:v}},'영상 구간');}}/></F>
     <SpeedSelect speed={sc.video.speed??1} onChange={v=>{const video={...sc.video!};if(v===1)delete video.speed;else video.speed=v;patch({video},'영상 속도');}}/>
+    <F label={`원본 소리 ${Math.round((sc.video.volume??1)*100)}%`}><input type="range" aria-label="원본 소리 크기" min={0} max={1} step={.05} value={sc.video.volume??1} onChange={e=>{const v=Number(e.target.value),video={...sc.video!};if(v===1)delete video.volume;else video.volume=v;patch({video},'원본 소리');}}/></F>
     <button type="button" className={s.btn} onClick={()=>without('video','영상 빼기')}>영상 빼기</button>
    </div>}
    {(sc.image||sc.video)&&!sc.card&&<FrameAndColor compact scene={sc} onChange={v=>{const next={...sc};if(v.frame)next.frame=v.frame;else delete next.frame;if(v.color)next.color=v.color;else delete next.color;replace(next,'위치·색');}}
@@ -341,4 +349,13 @@ function PronounceSection({doc,setDoc,onError}:Pick<InspectorProps,'doc'|'setDoc
   <textarea rows={3} aria-label="발음 사전" placeholder={'HaruCafe=하루카페\nlatte=라떼'} value={text} onChange={e=>setText(e.target.value)} onBlur={save}/>
   {first&&<p className={s.note}>음성에 보내는 첫 문장: &ldquo;{speakable(first,doc.pronounce)}&rdquo;</p>}
  </section>;
+}
+
+/** 전에 올린 영상에서 골라 이 장면에 넣는다(다시 올리지 않게). */
+function SourceSelect({onPick}:{onPick:(id:string,duration:number)=>void}){
+ const [list,setList]=useState<{id:string;name:string;duration:number}[]|null>(null);
+ useEffect(()=>{fetch('/api/cora/video-sources',{cache:'no-store'}).then(r=>r.json()).then(v=>setList((v.sources??[]).filter((x:{status:string})=>x.status==='ready'))).catch(()=>setList([]));},[]);
+ if(!list?.length)return null;
+ return <F label="전에 올린 영상에서 고르기"><select value="" onChange={e=>{const x=list.find(y=>y.id===e.target.value);if(x)onPick(x.id,x.duration);}}>
+  <option value="">영상을 고르세요</option>{list.map(x=><option key={x.id} value={x.id}>{x.name} · {Math.floor(x.duration/60)}분 {Math.round(x.duration%60)}초</option>)}</select></F>;
 }

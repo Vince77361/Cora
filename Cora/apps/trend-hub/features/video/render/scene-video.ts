@@ -6,7 +6,7 @@ import {phraseCaptions} from '@/features/video/utils/phrases';
 import {mkdir,writeFile,access,readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {run,ffmpegBin,probe} from '@/lib/cora/video/ffmpeg';
-import {validateVideoDoc,splitSentences,captionsFromText,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
+import {validateVideoDoc,docLimits,splitSentences,captionsFromText,SCENE_MAX_SECONDS,type Caption,type VideoDoc,type VideoScene} from '@/features/video/utils/scene-doc';
 import {chartValue,sceneFramePng,captionPng,frameSize} from './scene-frame';
 import {assertGlyphs,inkCount} from './text-outline';
 import type {TtsProvider} from './tts';
@@ -44,7 +44,7 @@ const even=(n:number)=>Math.round(n/2)*2;
  * 문장마다 음성을 만들고 그 길이로 자막 시간을 정한다. 음성에는 숫자 한글 읽기·발음 사전을 적용한 글을 보내고, 자막은 쓴 글 그대로다.
  * 숏폼은 교수님 숏츠 시간(문장 사이 0.14초, 장면 끝 0.3초·마지막 장면 0.9초)과 음성 앞뒤 무음 자르기를 쓴다.
  */
-export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number;pronounce?:PronounceEntry[];gap?:number;tail?:number;trim?:boolean;verify?:Transcriber}={}){
+export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefix:string,o:{voice?:string;speed?:number;pronounce?:PronounceEntry[];gap?:number;tail?:number;trim?:boolean;verify?:Transcriber;maxSeconds?:number}={}){
  const sentences=splitSentences(text),captions:Caption[]=[],audio:{file:string;start:number}[]=[],gap=o.gap??SENTENCE_GAP,issues:SpeechIssue[]=[];let t=0;
  for(const [i,s] of sentences.entries()){
   // 발음 검사(교수님 숏츠): 받아 적은 글이 원고와 90% 넘게 맞을 때까지 최대 3번 만들고 가장 잘 맞은 것을 쓴다.
@@ -61,7 +61,8 @@ export async function timeNarration(text:string,tts:TtsProvider,dir:string,prefi
   captions.push({start:r2(t),end:r2(t+r.seconds),text:s});audio.push({file:r.file,start:t});t+=r.seconds+gap;
  }
  const seconds=r2(Math.max(1,t-gap+(o.tail??SCENE_TAIL)));
- if(seconds>SCENE_MAX_SECONDS)throw new Error(`낭독이 ${seconds}초라 장면 최대 ${SCENE_MAX_SECONDS}초를 넘습니다. 문장을 나누어 다른 장면으로 옮겨 주세요.`);
+ const max=o.maxSeconds??SCENE_MAX_SECONDS;
+ if(seconds>max)throw new Error(`낭독이 ${seconds}초라 장면 최대 ${max}초를 넘습니다. 문장을 나누어 다른 장면으로 옮겨 주세요.`);
  return {seconds,captions,audio,issues};
 }
 
@@ -96,14 +97,15 @@ export interface RenderResult {file:string;srt:string;manifest:string;seconds:nu
 const stamp=(s:number)=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`;};
 
 export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<RenderResult>{
- const doc=validateVideoDoc(input,o.singleScene?1:2,o.captionMax);
+ const doc=validateVideoDoc(input,o.singleScene?1:undefined,o.captionMax),lim=docLimits(doc);
  // 글자 확인을 먼저 한다: 없는 글자는 유료 음성 호출과 FFmpeg 전에 멈춰야 한다.
  assertGlyphs([doc.brand],doc.font);
  // 카드 장면은 그림 그대로라 브랜드·제목·본문 글자는 쓰지 않는다.
  // 입히기를 끄면 자막은 SRT·트랙 글자로만 나가므로 글꼴에 없어도 된다.
  for(const s of doc.scenes)assertGlyphs([...(s.layers??[]).flatMap(l=>l.kind==='text'?[l.text]:[]),...(s.card?[]:[doc.brand,s.headline,s.body]),s.narration,...(doc.burnCaptions===false?[]:s.captions.map(c=>c.text)),...(s.chart?.items.map(i=>i.label+chartValue(i.value,s.chart!.unit))??[])],s.font??doc.font);
  await mkdir(o.dir,{recursive:true});
- const ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??180000,failMessage});
+ // 긴 영상(롱폼)은 장면 하나도 몇 분이 될 수 있어, FFmpeg 한 번의 제한 시간을 길이에 맞춰 늘린다(실제 길이의 3배 + 1분).
+ const longest=Math.max(...doc.scenes.map(x=>x.seconds)),ff=(args:string[],failMessage:string)=>run(ffmpegBin(),['-v','error','-y',...args],{timeoutMs:o.timeoutMs??Math.max(180000,Math.round(longest*3000+60000)),failMessage});
  const scale=o.preview?.5:(o.export?.scale??1),{width,height}=frameSize(doc.ratio),W=even(width*scale),H=even(height*scale);
  const fps=o.preview?FPS:(o.export?.fps??FPS),crf=String(o.preview?30:CRF[o.export?.quality??'standard']);
  let musicFile:string|null=null;
@@ -112,13 +114,13 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const scenes:VideoScene[]=[],voiceParts:{file:string;start:number}[][]=[],speechIssues:SpeechIssue[]=[];
  for(const [i,s] of doc.scenes.entries()){
   // 본인 목소리 녹음이 있으면 AI 음성 대신 그 파일을 쓰고, 자막은 녹음 길이에 맞춰 문장 비율로 나눈다.
-  if(s.voiceTake&&o.musicDir){const lead=r2(.1+(s.lead??0)),take=s.voiceTake.seconds,seconds=r2(Math.min(SCENE_MAX_SECONDS,Math.max(1,lead+take+SCENE_TAIL+(s.hold??0))));
+  if(s.voiceTake&&o.musicDir){const lead=r2(.1+(s.lead??0)),take=s.voiceTake.seconds,seconds=r2(Math.min(lim.sceneSeconds,Math.max(1,lead+take+SCENE_TAIL+(s.hold??0))));
    const text=s.narration.trim()||s.captions.map(c=>c.text).join(' ');
    scenes.push({...s,seconds,captions:text?captionsFromText(text,take).map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)})):s.captions});
    voiceParts.push([{file:path.join(o.musicDir,s.voiceTake.file),start:lead}]);continue;}
-  if(s.narration.trim()){const short=doc.format==='short',t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed,pronounce:doc.pronounce,
+  if(s.narration.trim()){const short=doc.format==='short',t=await timeNarration(s.narration,o.tts,o.dir,`voice-${i}`,{voice:o.voice??doc.voice?.name,speed:o.speed??doc.voice?.speed,pronounce:doc.pronounce,maxSeconds:lim.sceneSeconds,
    ...(short?{gap:SHORT_SENTENCE_GAP,tail:i===doc.scenes.length-1?SHORT_LAST_TAIL:SHORT_SCENE_TAIL,trim:o.tts.id!=='synthetic'}:{}),...(o.verify?{verify:o.verify}:{})});
-   speechIssues.push(...t.issues.map(x=>({...x,scene:i})));const lead=s.lead??0,seconds=r2(Math.min(SCENE_MAX_SECONDS,t.seconds+lead+(s.hold??0)));
+   speechIssues.push(...t.issues.map(x=>({...x,scene:i})));const lead=s.lead??0,seconds=r2(Math.min(lim.sceneSeconds,t.seconds+lead+(s.hold??0)));
    scenes.push({...s,seconds,captions:t.captions.map(c=>({...c,start:r2(c.start+lead),end:r2(c.end+lead)}))});voiceParts.push(t.audio.map(a=>({...a,start:a.start+lead})));}
   else{scenes.push(s);voiceParts.push([]);}
  }
@@ -228,11 +230,15 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   await ff([...args,'-filter_complex',chains.join(';'),'-map','[v]','-t',String(span),'-r',String(fps),...LEAN,'-c:v','libx264',...X264,'-preset',o.preview?'ultrafast':'veryfast','-crf',crf,'-an',clip],`${i+1}번 장면 영상을 만들지 못했습니다.`);
   clips.push(clip);
   const aud=path.join(o.dir,`scene-audio-${i}.wav`);
-  // 장면 길이의 무음 위에 음성 문장과 효과음을 각자의 시각에 올린다.
-  const parts=[...voiceParts[i].map(p=>({file:p.file,start:p.start,volume:1})),...await Promise.all((s.sfx??[]).filter(x=>x.at<dur).map(async x=>({file:await sfxFile(x.sound,o.dir,o.musicDir),start:x.at,volume:x.volume})))];
+  // 장면 길이의 무음 위에 영상 원본 소리, 음성 문장, 효과음을 각자의 시각에 올린다.
+  type Part={file:string;start:number;volume:number;seek?:number;len?:number;tempo?:number};
+  const parts:Part[]=[...voiceParts[i].map(p=>({file:p.file,start:p.start,volume:1})),...await Promise.all((s.sfx??[]).filter(x=>x.at<dur).map(async x=>({file:await sfxFile(x.sound,o.dir,o.musicDir),start:x.at,volume:x.volume})))];
+  // 영상 원본 소리(교수님 10/26: 긴 영상 편집). 소리 트랙이 있고 크기가 0이 아니면 클립 구간 그대로(배속이면 같이 빠르게) 넣는다.
+  if(s.video&&(s.video.volume??1)>0){const file=await videoFile(s.video.source);
+   if((await probe(file)).hasAudio){const speed=s.video.speed??1;parts.unshift({file,start:0,volume:s.video.volume??1,seek:s.video.start,len:r2(Math.min(dur*speed,s.video.end-s.video.start)),tempo:speed});}}
   if(parts.length){
-   const ain=['-f','lavfi','-t',String(dur),'-i','anullsrc=r=48000:cl=stereo',...parts.flatMap(p=>['-i',p.file])];
-   const mix=parts.map((p,k)=>{const ms=Math.round(p.start*1000);return `[${k+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${p.volume},adelay=${ms}|${ms}[a${k}]`;});
+   const ain=['-f','lavfi','-t',String(dur),'-i','anullsrc=r=48000:cl=stereo',...parts.flatMap(p=>[...(p.seek!==undefined?['-ss',String(p.seek),'-t',String(p.len)]:[]),'-i',p.file])];
+   const mix=parts.map((p,k)=>{const ms=Math.round(p.start*1000);return `[${k+1}:a]aresample=48000,aformat=channel_layouts=stereo,${p.tempo&&p.tempo!==1?`atempo=${p.tempo},`:''}volume=${p.volume},adelay=${ms}|${ms}[a${k}]`;});
    mix.push(`[0:a]${parts.map((_,k)=>`[a${k}]`).join('')}amix=inputs=${parts.length+1}:normalize=0:duration=first[a]`);
    await ff([...ain,'-filter_complex',mix.join(';'),'-map','[a]','-ar','48000','-ac','2',aud],`${i+1}번 장면 소리를 맞추지 못했습니다.`);
   } else await ff(['-f','lavfi','-t',String(dur),'-i','anullsrc=r=48000:cl=stereo',aud],'무음 구간을 만들지 못했습니다.');
