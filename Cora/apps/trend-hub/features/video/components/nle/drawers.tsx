@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import s from './nle.module.css';
 import type {OpenDoc,Render} from './types';
+import {chapters,chapterProblem,chapterText,type Chapter} from '@/features/video/utils/chapters';
 
 export type DrawerKind='files'|'versions'|'facts'|'submit';
 type Finding={scene:number;where:string;value:string;expected?:string;message:string};
@@ -14,6 +15,12 @@ export function Drawer({kind,open,dirty,busy,onClose,act,post,fileUrl,onPickScen
  onPickScene:(i:number)=>void;onChanged:()=>Promise<void>|void}){
  const [material,setMaterial]=useState(''),[findings,setFindings]=useState<Finding[]|null>(null);
  const preview=open.renders.find(r=>r.kind==='preview');
+ // 롱폼 챕터(잘 된 영상의 특징 L3): 최근 MP4 기록의 실제 시각을 쓰고, 없으면 저장본 장면 길이로 어림한다.
+ const est=chapters(open.doc),[copied,setCopied]=useState('');
+ const copyChapters=async()=>{let list:Chapter[]=est.list,exact=false;
+  const last=open.renders.find(r=>r.kind==='final'&&!r.stale);
+  if(last)try{const m=await (await fetch(fileUrl(last,'manifest',true))).json() as {chapters?:Chapter[]};if(Array.isArray(m.chapters)&&m.chapters.length){list=m.chapters;exact=true;}}catch{}
+  try{await navigator.clipboard.writeText(chapterText(list));setCopied(exact?'MP4 시각으로 복사했어요. 유튜브 설명란에 붙여 넣으세요.':'저장본 길이로 어림해 복사했어요. MP4를 만든 뒤 다시 복사하면 정확해요.');}catch{setCopied('복사하지 못했어요. 아래 글을 직접 골라 복사해 주세요.');}};
  const saveFirst=dirty>0&&<p className={s.warn}>저장하지 않은 변경 {dirty}곳이 있어요. 저장한 뒤에 할 수 있어요.</p>;
  return <div className={s.drawerScrim} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <aside className={s.drawer} role="dialog" aria-modal="true" aria-label={TITLES[kind]} onKeyDown={e=>{if(e.key==='Escape')onClose();}}>
@@ -30,6 +37,14 @@ export function Drawer({kind,open,dirty,busy,onClose,act,post,fileUrl,onPickScen
     {saveFirst}
     <button type="button" className={s.btn} disabled={!!busy||dirty>0} onClick={()=>act('preview',async()=>{await post({action:'render',version:open.meta.version,kind:'preview',confirm:true});await onChanged();})}>{busy==='preview'?'미리 렌더 중…':'미리 보기 렌더(540px)'}</button>
     {preview&&<video className={s.drawerVideo} controls src={fileUrl(preview,'mp4',true)} key={preview.id}/>}
+    {open.doc.format!=='short'&&<>
+     <h3>유튜브 챕터</h3>
+     {!est.list.length?<p className={s.note}>장면 설정에서 &lsquo;챕터 제목&rsquo;을 달면 유튜브 설명란에 붙여 넣을 챕터 목록을 만들어요(0:00부터, 3개 이상, 챕터마다 10초 이상).</p>:<>
+      <pre className={s.note} style={{whiteSpace:'pre-wrap'}}>{chapterText(est.list)}</pre>
+      {chapterProblem(est.list,est.total)&&<p className={s.warn}>{chapterProblem(est.list,est.total)}</p>}
+      <button type="button" className={s.btn} onClick={()=>void copyChapters()}>챕터 목록 복사</button>{copied&&<p className={s.note} role="status">{copied}</p>}
+     </>}
+    </>}
    </>}
    {kind==='versions'&&<>{saveFirst}<ul className={s.files}>{open.versions.map(v=><li key={v.version}>
     <div><b>v{v.version}{v.version===open.meta.version?' (지금)':''}</b><small>{v.note} · {new Date(v.createdAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>

@@ -150,10 +150,13 @@ export function planShots(seconds:number,cutPoints:number[],images:1|2,target=SH
  return b.slice(0,-1).map((start,i)=>{const use=images>1?Math.floor(i/images):i,[z0,z1,f0,f1]=PHOTO_MOVES[use%PHOTO_MOVES.length];
   return {start,end:b[i+1],image:(i%images) as 0|1,z0,z1,f0,f1};});
 }
-/** 숏폼 사진 장면이면 컷 목록(영상·카드·사진 없는 장면, 롱폼은 null). cutPoints는 자막 구절 시작 시각. */
+/** 롱폼에서 사진 두 장을 번갈아 쓸 때 컷 길이(초): 한 그림이 오래 멈춰 있지 않게(잘 된 영상의 특징 L4). */
+export const LONG_SHOT_TARGET=8;
+/** 사진 장면이면 컷 목록(영상·카드·사진 없는 장면은 null). 숏폼은 2~3초 컷, 롱폼은 두 번째 사진이 있을 때만 약 8초 컷. cutPoints는 자막 구절 시작 시각. */
 export function sceneShots(doc:Pick<VideoDoc,'format'>,s:Pick<VideoScene,'seconds'|'image'|'image2'|'video'|'card'>,cutPoints:number[]):Shot[]|null{
- if(doc.format!=='short'||s.video||s.card||!s.image)return null;
- return planShots(s.seconds,cutPoints,s.image2?2:1);
+ if(s.video||s.card||!s.image)return null;
+ if(doc.format==='short')return planShots(s.seconds,cutPoints,s.image2?2:1);
+ return s.image2?planShots(s.seconds,cutPoints,2,LONG_SHOT_TARGET):null;
 }
 /** local초의 컷과 그 순간의 배율·지점. 마지막 컷은 장면 뒤 겹침 구간까지 이어진다. */
 export function shotAt(shots:Shot[],local:number){

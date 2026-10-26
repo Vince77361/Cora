@@ -8,6 +8,10 @@ import type {VideoDoc} from '@/features/video/utils/scene-doc';
 import {REVIEW_AREAS,applyAllReviewFixes,applyReviewFix,autoFixable,fixAllInstruction,reviewVideo} from '@/features/video/utils/review';
 import {AI_REVIEW_LABELS,type AiReviewResult} from '@/features/video/services/ai-review';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
+import {ruleName} from '@/features/video/utils/success-rules';
+
+/** 잘 된 영상의 특징 이름(예: "S2 첫 문장이 훅"). */
+const ruleTag=(id?:string)=>id&&ruleName(id)?<span title="잘 된 영상의 특징" style={{marginLeft:6,fontWeight:400,opacity:.75}}>· {id} {ruleName(id)}</span>:null;
 import type {Selection,SetDoc} from './types';
 
 // 사진 밝기(0..1)는 한 번 잰 값을 다시 쓴다. 사진 글자열이 그대로 키다.
@@ -66,7 +70,7 @@ export function ReviewPanel({doc,setDoc,setSel,notify,onError,aiReview,aiReviewe
     {ai.summary&&<p className={s.quote}>{ai.summary}</p>}
     {!ai.notes.length?<p className={s.ok}>AI도 따로 고칠 점을 찾지 못했어요.</p>:
     <ul className={s.files}>{ai.notes.map(n=><li key={n.id}>
-     <div><b className={n.level==='must'?s.danger:undefined}>AI 의견 · {n.level==='must'?'꼭 · ':''}{AI_REVIEW_LABELS[n.area]}{n.scene!==null?` · ${n.scene+1}번 장면`:''}</b><small>{n.message}</small></div>
+     <div><b className={n.level==='must'?s.danger:undefined}>AI 의견 · {n.level==='must'?'꼭 · ':''}{AI_REVIEW_LABELS[n.area]}{n.scene!==null?` · ${n.scene+1}번 장면`:''}{ruleTag(n.rule)}</b><small>{n.message}</small></div>
      <div className={s.row} style={{flexDirection:'column',alignItems:'stretch'}}>
       {n.instruction&&<button type="button" className={s.aiBtn} disabled={!!aiOff} onClick={()=>setSel({kind:'ai',preset:{scene:n.scene??'all',text:n.instruction}})}>✦ AI로 고치기</button>}
       {n.scene!==null&&<button type="button" className={s.btn} onClick={()=>setSel({kind:'scene',i:n.scene!})}>장면 보기</button>}
@@ -76,7 +80,7 @@ export function ReviewPanel({doc,setDoc,setSel,notify,onError,aiReview,aiReviewe
    </>}
   </section>
   {findings.length>0&&<section aria-label="검수 결과"><ul className={s.files}>{findings.map(f=><li key={f.id}>
-   <div><b className={f.level==='must'?s.danger:undefined}>{f.level==='must'?'꼭 · ':''}{REVIEW_AREAS[f.area]}{f.scene!==null?` · ${f.scene+1}번 장면`:''}</b><small>{f.message}</small></div>
+   <div><b className={f.level==='must'?s.danger:undefined}>{f.level==='must'?'꼭 · ':''}{REVIEW_AREAS[f.area]}{f.scene!==null?` · ${f.scene+1}번 장면`:''}{ruleTag(f.rule)}</b><small>{f.message}</small></div>
    <div className={s.row} style={{flexDirection:'column',alignItems:'stretch'}}>
     {f.fix&&<button type="button" className={s.btn} onClick={()=>{setDoc(applyReviewFix(doc,f.fix!),'검수 수정');notify(`${f.fixLabel}: 고쳤어요.`);}}>{f.fixLabel}</button>}
     {f.ai&&<button type="button" className={s.aiBtn} onClick={()=>setSel({kind:'ai',preset:{scene:f.ai!.scene,text:f.ai!.instruction}})}>✦ AI로 고치기</button>}

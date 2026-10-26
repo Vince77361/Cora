@@ -134,10 +134,10 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
     generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
    return {...r,usage:s.generationWindow(user)};
   }
-  // AI로 숏폼 만들기: 대본(AI 1회, AI가 꺼진 서버면 예시 대본) → 고친 대본으로 숏폼 문서.
+  // AI로 숏폼·롱폼 만들기: 대본(AI 1회, AI가 꺼진 서버면 예시 대본) → 고친 대본으로 숏폼(9:16)·롱폼(16:9) 문서.
   case 'shorts-script':{
    const r=await shortsScript(b,{offline:process.env.CORA_GATEWAY==='offline'&&!deps.generate,
-    reserve:()=>{try{return s.reserveGeneration(user,typeof b.clientId==='string'&&b.clientId?b.clientId:null,'숏폼 대본',{shorts:true}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 시도해 주세요.`);throw e;}},
+    reserve:()=>{try{return s.reserveGeneration(user,typeof b.clientId==='string'&&b.clientId?b.clientId:null,b.kind==='long'?'롱폼 대본':'숏폼 대본',{shorts:true,kind:b.kind==='long'?'long':'short'}).id;}catch(e){if((e as Error).message==='CALL_LIMIT')throw new Error(`오늘 AI 사용 한도(${s.generationWindow(user).limit}회)에 도달했어요. 내일 다시 시도해 주세요.`);throw e;}},
     record:(run,out)=>recordRunUsage(s,user,run,out),fail:(run,e)=>recordRunFailureUsage(s,user,run,e),
     generate:prompt=>(deps.generate??((p:string)=>generateText(user,p,'json')))(prompt)});
    return {...r,usage:s.generationWindow(user)};
@@ -147,7 +147,7 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    let brand='',accent='#205b4a';
    if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
    const script=validateShortsScript(b.script);
-   const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||'AI 숏폼',`narrated-scenes`,shortsDoc(script,{brand,accent}));return view(id);
+   const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||(script.kind==='long'?'AI 롱폼':'AI 숏폼'),`narrated-scenes`,shortsDoc(script,{brand,accent}));return view(id);
   }
   // 긴 영상 자르기 편집: 올린 영상(또는 Cora에서 만든 영상)을 통째로 한 장면에 깔아 새 문서를 만든다.
   case 'video-create':{

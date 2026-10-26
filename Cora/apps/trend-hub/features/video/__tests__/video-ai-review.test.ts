@@ -22,7 +22,8 @@ test('프롬프트: 숏폼은 첫 1~2초 훅을 가장 중요하게, 규칙 검�
  const p=aiReviewPrompt(doc('short'));
  assert.match(p,/숏폼\(60초 이하\)/);assert.match(p,/첫 1~2초.*가장 중요하다/);assert.match(p,/<already_found>[\s\S]*첫 장면에 목소리가 없어요[\s\S]*<\/already_found>/);
  assert.match(p,/"i":1/);assert.match(p,/"nextTransition":"cut"/);assert.match(p,/지어내지 않는다/);
- assert.doesNotMatch(aiReviewPrompt(doc()),/가장 중요하다/);
+ // 롱폼은 첫 1~2초가 아니라 첫 30초(잘 된 롱폼의 특징 L1)를 본다.
+ assert.match(aiReviewPrompt(doc()),/첫 30초/);assert.doesNotMatch(aiReviewPrompt(doc()),/첫 1~2초/);
 });
 
 test('응답 검사: 장면 번호·항목이 맞지 않거나 너무 많으면 버리고, 수준 기본값은 고치면 좋은 것',()=>{

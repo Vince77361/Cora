@@ -7,7 +7,8 @@ import {imageCapabilities,falImageGenerator,syntheticGenerator,fitSlideImage,typ
 import {checkImageText,defaultOcrRunner,type TextCheck} from './image-text-check';
 import {quickImagePrompt,quickImageSize,type QuickTarget} from '../utils/quick-image';
 
-export interface QuickImageInput {target:QuickTarget;clientId?:string|null;description:string;headline?:string;body?:string;ratio?:string;confirm?:boolean}
+export interface QuickImageInput {target:QuickTarget;clientId?:string|null;description:string;headline?:string;body?:string;ratio?:string;
+ /** 영상 전체 화풍(AI 대본의 visual_style). 장면마다 같은 화풍으로. */ style?:string;confirm?:boolean}
 export interface QuickImageResult {image:string;provider:string;model:string;simulation:boolean;textCheck:TextCheck;used:number;limit:number}
 
 const day=(now:number)=>new Date(now+9*3600_000).toISOString().slice(0,10);
@@ -29,7 +30,7 @@ export async function quickImage(s:CoraStore,user:string,input:QuickImageInput,d
  const clientId=typeof input.clientId==='string'&&input.clientId?input.clientId:null;
  let brand='',accent='';
  if(clientId)s.withClientAccess(user,clientId,owner=>{const r=s.clients.rules(owner,clientId);brand=r.name;accent=r.accent;});
- const prompt=quickImagePrompt({description:String(input.description??''),headline:input.headline,body:input.body,brand,accent,target:input.target});
+ const prompt=quickImagePrompt({description:String(input.description??''),headline:input.headline,body:input.body,brand,accent,target:input.target,ratio:input.ratio,style:typeof input.style==='string'?input.style:undefined});
  if(c.used(user,now())>=cap.dailyImages)throw new Error(`오늘 AI 사진 한도(${cap.dailyImages}장)를 다 썼어요. 내일 다시 만들 수 있어요.`);
  if(!cap.simulation&&input.confirm!==true)throw new Error('AI 사진 생성은 비용이 들어요. 비용에 동의한 뒤 다시 눌러 주세요.');
  if(busy.has(user))throw new Error('사진을 만드는 중이에요. 끝난 뒤 다시 눌러 주세요.');

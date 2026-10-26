@@ -24,6 +24,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
   /** 원본 소리 크기(0~1, 없으면 1). 0이면 원본 소리를 빼고 낭독·음악만. */ volume?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
+ /** 롱폼 챕터: 이 장면에서 새 챕터가 시작하면 그 제목(유튜브 챕터 목록·화면 제목에 쓴다). */
+ chapter?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
  transition?:Transition;
  /** 사진 놓기: 'contain'이면 사진 전체가 보이고 빈 곳은 backdrop(흐린 사진·어둡게·밝게·브랜드색). 없으면 꽉 채움. */
@@ -142,6 +144,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
   if(s.voiceTake!==undefined&&s.voiceTake!==null){const t=s.voiceTake as Record<string,unknown>;if(!t||typeof t.file!=='string'||!/^[\w-]{8,64}\.(mp3|m4a|wav)$/.test(t.file)||typeof t.seconds!=='number'||!(t.seconds>=.5&&t.seconds<=SCENE_MAX_SECONDS))throw new Error(`${n}번 장면 내 목소리 녹음을 확인해 주세요(${SCENE_MAX_SECONDS}초 이하).`);scene.voiceTake={file:t.file,seconds:Math.round(t.seconds*100)/100};}
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
   if(s.tag!==undefined&&s.tag!==''){scene.tag=str(s.tag,24,`${n}번 장면 작은 라벨`);}
+  if(s.chapter!==undefined&&s.chapter!==''){scene.chapter=str(s.chapter,30,`${n}번 장면 챕터 제목`);}
   if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;
    if(!c||!Array.isArray(c.items)||c.items.length<2||c.items.length>6)throw new Error(`${n}번 장면 차트는 막대 2~6개입니다.`);
    scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;

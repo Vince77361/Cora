@@ -1,4 +1,5 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
+import {chapters} from '../utils/chapters';
 import {wavSeconds} from './tts';
 import {speakable,matchRatio,type PronounceEntry} from '@/features/video/utils/speech-text';
 import type {Transcriber} from './transcribe';
@@ -32,6 +33,8 @@ export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
 /** 숏폼 시간(교수님 숏츠 engine.py): 문장 사이 0.14초, 장면 끝 0.3초, 마지막 장면은 마지막 말을 읽을 시간 0.9초. */
 export const SHORT_SENTENCE_GAP=.14,SHORT_SCENE_TAIL=.3,SHORT_LAST_TAIL=.9;
+/** 전체 음량(LUFS): 숏폼은 고조회 쇼츠 계측값·플랫폼 재생 기준인 -14(잘 된 영상의 특징 S13), 롱폼은 -16(대화 위주 영상의 여유). */
+export const loudnessTarget=(doc:{format?:string})=>doc.format==='short'?-14:-16;
 /** 발음 검사(교수님 숏츠): 일치율 0.90 미만이면 다시 만든다. 최대 3번. */
 export const SPEECH_OK=.9,SPEECH_ATTEMPTS=3;
 const CLEAR_READING='한국어 원고를 한 글자도 빼거나 바꾸지 말고, 또박또박 자연스러운 한국어 발음으로 읽어 주세요.';
@@ -276,7 +279,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  // loudnorm은 완전한 디지털 무음을 NaN으로 만들므로, 무음 합성 음성만 있을 때는 소리 크기를 맞추지 않는다.
  // 배경음악만 있을 때(카드·글자 모션)도 맞추지 않는다: 맞추면 음악 볼륨(0~1) 설정이 모두 같은 소리 크기로 뭉개진다.
  const loud=(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
- chains.push(`[mix]${loud?'loudnorm=I=-16:TP=-1.5:LRA=11,':''}aresample=48000[aout]`);
+ chains.push(`[mix]${loud?`loudnorm=I=${loudnessTarget(doc)}:TP=-1.5:LRA=11,`:''}aresample=48000[aout]`);
  // SRT는 자막 트랙 입력으로도 쓰이므로 최종 합치기 전에 만든다.
  let offset=0,n=0;const srtRows:string[]=[];
  for(const s of scenes){for(const c of s.captions)srtRows.push(`${++n}\n${stamp(offset+c.start)} --> ${stamp(offset+c.end)}\n${c.text}\n`);offset+=s.seconds;}
@@ -288,6 +291,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  await ff([...args,...(silent?['-map','0:v']:['-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]']),...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy',...(silent?[]:['-c:a','aac','-b:a','160k']),'-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
  await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',speechCheck:{checked:!!o.verify,issues:speechIssues},
+  chapters:chapters({scenes}).list,
   bgm:doc.bgm?{title:doc.bgm.title,author:doc.bgm.author,source:doc.bgm.source,license:doc.bgm.license}:null,fps,
   sfx:scenes.flatMap(s=>(s.sfx??[]).map(x=>({scene:s.id,sound:x.sound,at:x.at}))),
   scenes:scenes.map(s=>({id:s.id,seconds:s.seconds,motion:s.motion,captions:s.captions}))},null,2));

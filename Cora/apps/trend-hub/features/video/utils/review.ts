@@ -5,6 +5,8 @@ import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {boundary} from './playback';
 import {SHORT_MAX_SECONDS,splitSentences,type Caption,type VideoDoc,type VideoScene} from './scene-doc';
 import {visualLength} from './phrases';
+import {chapters,chapterProblem} from './chapters';
+import {leadScene} from './timeline';
 
 export type ReviewArea='hook'|'join'|'caption'|'sound'|'visual'|'length';
 export type ReviewFix=
@@ -14,8 +16,12 @@ export type ReviewFix=
  |{kind:'join-cut';scene:number}
  |{kind:'caption-retime';scene:number}
  |{kind:'bgm-duck'}
- |{kind:'to-long'};
+ |{kind:'to-long'}
+ |{kind:'hook-lead'}
+ |{kind:'captions-on'}
+ |{kind:'caption-pos'};
 export interface ReviewFinding {id:string;area:ReviewArea;scene:number|null;level:'must'|'should';message:string;
+ /** 잘 된 영상의 특징 중 어느 것(success-rules.ts의 id). */ rule?:string;
  /** 누르면 바로 고치는 수정(문서만 바꾼다). */ fix?:ReviewFix;fixLabel?:string;
  /** 글을 다시 써야 할 때 'AI로 수정'에 넘길 요청. */ ai?:{scene:number|'all';instruction:string}}
 
@@ -31,6 +37,14 @@ export const CAPTION_CPS=9;
 const MIN_CAPTION=.7;
 /** 렌더 전 점검(교수님 check_project): 장당 낭독 권장 110자·최대 160자, 숏폼 15초 미만 경고, 위 고정 제목 한 줄 16자, 사진 가로 600px. */
 export const NARRATION_SOFT=110,NARRATION_HARD=160,SHORT_MIN_SECONDS=15,TITLE_LINE_MAX=16,PHOTO_MIN_WIDTH=600;
+/** 잘 된 영상의 특징(success-rules.ts): 숏폼 말 시작 0.4초(S1), 목표 길이 45초(S11), 같은 그림 6초(S5), 자막 아래 한계 0.65(S14),
+ * 롱폼 한 그림 60초(L4), 챕터 검사는 2분 넘는 롱폼부터(L3). */
+export const SHORT_LEAD_MAX=.4,SHORT_TARGET_SECONDS=45,SHORT_STILL_SECONDS=6,CAPTION_LOW_Y=.65,LONG_STILL_SECONDS=60,CHAPTER_FROM_SECONDS=120;
+/** 검수 항목 → 잘 된 영상의 특징 id. */
+const RULE_OF:[RegExp,string,string][]=[[/^hook-(silent|long|lead)/,'S1','L1'],[/^hook-still|^visual-same|^scene-still/,'S5','L4'],[/^hook-title/,'S3','S3'],[/^title-long/,'S4','S4'],
+ [/^length-short|^length-target/,'S11','S11'],[/^scene-long|^narration-/,'S6','L7'],[/^photo-small|^visual-/,'S15','S15'],[/^silent-|^bgm-/,'S13','S13'],[/^caption-(off|low)/,'S7','S7'],[/^caption-/,'S7','S7'],
+ [/^chapters/,'L3','L3'],[/^still-long/,'L4','L4']];
+export function ruleOf(id:string,short:boolean){const r=RULE_OF.find(([re])=>re.test(id));return r?(short?r[1]:r[2]):undefined;}
 
 const spoken=(s:VideoScene)=>!!(s.voiceTake||s.narration.trim());
 const hasVisual=(s:VideoScene)=>!!(s.image||s.video||s.chart||s.card||s.background||(s.layers??[]).some(l=>l.kind==='image'));
@@ -63,7 +77,7 @@ export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[],sizes:({w
    ...(text?{fix:{kind:'hook-narrate',scene:0},fixLabel:'화면 제목을 첫 낭독으로 쓰기'}:{ai:{scene:0,instruction:'이 장면의 낭독(narration)을 놀라운 숫자나 질문으로 시작하는 한 문장(2초 안에 읽히게)으로 써 줘.'}})});
  }else if(first.narration.trim()&&!first.voiceTake){
   const lead=splitSentences(first.narration)[0]??first.narration,sec=estimateNarrationSeconds(lead);
-  if(sec>HOOK_SECONDS)out.push({id:'hook-long',area:'hook',scene:0,level:short?'must':'should',message:`첫 문장이 약 ${sec}초예요. ${HOOK_SECONDS}초 안에 끝나는 질문이나 숫자로 시작하면 덜 넘겨요.`,
+  if(sec>HOOK_SECONDS)out.push({id:'hook-long',rule:short?'S2':'L1',area:'hook',scene:0,level:short?'must':'should',message:`첫 문장이 약 ${sec}초예요. ${HOOK_SECONDS}초 안에 끝나는 질문이나 숫자로 시작하면 덜 넘겨요.`,
    ai:{scene:0,instruction:`첫 낭독 문장을 ${HOOK_SECONDS}초 안에 읽히는 짧은 질문이나 놀라운 숫자로 바꿔 줘. 뒤 문장과 사실은 그대로 둬.`}});
  }
  if(short&&first.motion==='none'&&!first.video)out.push({id:'hook-still',area:'hook',scene:0,level:'should',message:'첫 장면 화면이 멈춰 있어요. 살짝 다가가는 움직임이 있으면 시선이 머물러요.',fix:{kind:'hook-motion',scene:0},fixLabel:'다가가는 움직임 넣기'});
@@ -100,7 +114,19 @@ export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[],sizes:({w
  });
  if(doc.bgm&&scenes.some(spoken)&&(!doc.bgm.duck||doc.bgm.volume>.4))
   out.push({id:'bgm-loud',area:'sound',scene:null,level:'should',message:'배경음악이 목소리를 가릴 수 있어요. 목소리가 나올 때 음악을 낮추세요.',fix:{kind:'bgm-duck'},fixLabel:'음악 줄이고 목소리 때 낮추기'});
- return out.sort((a,b)=>(a.level==='must'?0:1)-(b.level==='must'?0:1));
+ // 잘 된 영상의 특징으로 더 본다(success-rules.ts).
+ if(short&&(first.lead??0)>SHORT_LEAD_MAX)out.push({id:'hook-lead',area:'hook',scene:0,level:'should',message:`첫 장면이 ${first.lead}초 뒤에야 말을 시작해요. 잘 된 숏폼은 0.4초 안에 말이 나와요.`,fix:{kind:'hook-lead'},fixLabel:'바로 말 시작하기'});
+ if(short&&total>SHORT_TARGET_SECONDS&&total<=SHORT_MAX_SECONDS+.5)out.push({id:'length-target',area:'length',scene:null,level:'should',message:`숏폼이 ${Math.round(total)}초예요. 끝까지 보는 사람이 많은 길이는 15~${SHORT_TARGET_SECONDS}초예요.`,
+  ai:{scene:'all',instruction:`사실은 그대로 두고 모든 장면 낭독을 조금씩 줄여 전체를 ${SHORT_TARGET_SECONDS}초 안으로 맞춰 줘. 같은 말 반복부터 빼 줘.`}});
+ if(short&&doc.burnCaptions===false&&scenes.some(spoken))out.push({id:'caption-off',area:'caption',scene:null,level:'should',message:'자막을 입히지 않게 되어 있어요. 소리를 끄고 보는 사람이 많아 숏폼은 자막을 늘 켜 두는 게 좋아요.',fix:{kind:'captions-on'},fixLabel:'자막 입히기'});
+ if(short&&doc.captionPos&&doc.captionPos.y>CAPTION_LOW_Y)out.push({id:'caption-low',area:'caption',scene:null,level:'should',message:'자막이 화면 아래쪽에 있어 앱의 글·버튼에 가려질 수 있어요(아래 35%는 비워 두기).',fix:{kind:'caption-pos'},fixLabel:'자막을 기본 자리로'});
+ scenes.forEach((s,i)=>{const n=i+1;
+  if(short&&s.seconds>SHORT_STILL_SECONDS&&s.image&&!s.image2&&!s.video&&!s.chart)out.push({id:`scene-still-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면이 ${s.seconds}초 동안 같은 그림이에요. 가까이 본 두 번째 그림을 넣으면 2~3초마다 화면이 바뀌어요(장면 설정의 두 번째 사진).`});
+  if(!short&&s.seconds>LONG_STILL_SECONDS&&!s.video)out.push({id:`still-long-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면이 ${Math.round(s.seconds)}초 동안 같은 그림이에요. 1분이 넘기 전에 그림이나 장면을 바꾸면 덜 지루해요.`});
+ });
+ if(!short&&total>=CHAPTER_FROM_SECONDS){const c=chapters(doc),p=chapterProblem(c.list,c.total);
+  if(p)out.push({id:'chapters',area:'length',scene:null,level:'should',message:`${p} 장면 설정에서 챕터 제목을 달면 유튜브에 챕터 목록을 붙여 넣을 수 있어요.`});}
+ return out.map(f=>f.rule?f:{...f,rule:ruleOf(f.id,short)}).sort((a,b)=>(a.level==='must'?0:1)-(b.level==='must'?0:1));
 }
 
 /** 자막 글은 그대로 두고, 장면 길이 안에서 읽는 데 걸리는 시간에 비례해 이어 붙인다. */
@@ -120,12 +146,17 @@ export function applyReviewFix(doc:VideoDoc,fix:ReviewFix):VideoDoc{
   case 'caption-retime':{const s=scenes[fix.scene];if(s)s.captions=retime(s.captions,s.seconds);break;}
   case 'bgm-duck':return doc.bgm?{...doc,scenes,bgm:{...doc.bgm,duck:true,volume:Math.min(doc.bgm.volume,.25)}}:doc;
   case 'to-long':return {...doc,scenes,format:undefined};
+  case 'hook-lead':return leadScene(doc,0,0);
+  case 'captions-on':{const next={...doc,scenes};delete next.burnCaptions;return next;}
+  case 'caption-pos':{const next={...doc,scenes};delete next.captionPos;return next;}
  }
  return {...doc,scenes};
 }
 
-/** '모두 고치기'에 넣는 수정인가. 롱폼 바꾸기와 전환 넣기(겹쳐서 넘어가기)는 사람이 고를 일이라 넣지 않는다(유비 요청 10/24: 자동 수정은 전환을 넣지 않는다). */
-export const autoFixable=(f:ReviewFinding)=>!!f.fix&&f.fix.kind!=='to-long'&&f.fix.kind!=='join-crossfade';
+/** '모두 고치기'에 넣는 수정인가. 롱폼 바꾸기와 전환 넣기(겹쳐서 넘어가기)는 사람이 고를 일이라 넣지 않는다(유비 요청 10/24: 자동 수정은 전환을 넣지 않는다).
+ * 자막 끄기·자막 자리는 사람이 일부러 정했을 수 있어 직접 누를 때만 고친다. */
+const MANUAL_FIXES:ReviewFix['kind'][]=['to-long','join-crossfade','captions-on','caption-pos'];
+export const autoFixable=(f:ReviewFinding)=>!!f.fix&&!MANUAL_FIXES.includes(f.fix.kind);
 /** 고칠 수 있는 것을 모두 고친다. */
 export function applyAllReviewFixes(doc:VideoDoc,findings:ReviewFinding[]){
  let next=doc,count=0;

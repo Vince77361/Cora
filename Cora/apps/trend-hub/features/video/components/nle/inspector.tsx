@@ -115,6 +115,7 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
   <Head title={`장면 ${i+1}`} sub={`${sc.seconds}초${locked?' · 음성 길이로 맞춤':''}${i===0&&doc.look==='magazine'?' · 표지':''}`} onBack={()=>setSel({kind:'doc'})}/>
   <div className={s.tabs} role="tablist">{([['text','글자'],['look','화면'],['sound','소리']] as const).map(([v,l])=><button key={v} type="button" role="tab" aria-selected={tab===v} onClick={()=>setTab(v)}>{l}</button>)}</div>
   {tab==='text'&&<section>
+   {doc.format!=='short'&&<F label="챕터 제목(여기서 새 챕터 시작)"><input aria-label="챕터 제목" maxLength={30} placeholder="예: 핵심 1 · 고르는 법" value={sc.chapter??''} onChange={e=>e.target.value?patch({chapter:e.target.value},'챕터 제목'):without('chapter','챕터 제목')}/></F>}
    {doc.look==='magazine'&&i===0&&<F label="표지 작은 라벨"><input aria-label="표지 작은 라벨" maxLength={24} placeholder="예: STORY | 점심" value={sc.tag??''} onChange={e=>e.target.value?patch({tag:e.target.value},'표지 라벨'):without('tag','표지 라벨')}/></F>}
    <F label="화면 제목" hint={<Counter value={sc.headline} max={24}/>}><textarea rows={2} value={sc.headline} onChange={e=>patch({headline:e.target.value},'화면 제목')}/></F>
    <F label="화면 본문" hint={<Counter value={sc.body} max={60}/>}><textarea rows={3} value={sc.body} onChange={e=>patch({body:e.target.value},'화면 본문')}/></F>
@@ -145,9 +146,9 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    {sc.image&&sc.fit==='contain'&&<Seg label="빈 곳 배경" value={sc.backdrop??'blur'} options={[['blur','흐린 사진'],['dark','어둡게'],['light','밝게'],['brand','브랜드색']] as [Backdrop,string][]} onChange={v=>patch({backdrop:v},'빈 곳 배경')}/>}
    {sc.image?<button type="button" className={s.btn} disabled={!!sc.card} onClick={()=>{const next={...sc};delete next.image;delete next.image2;delete next.fit;delete next.backdrop;next.background=next.background??doc.accent;replace(next,'사진 빼기');}}>사진 빼고 색 카드로</button>
    :<F label="카드 색"><input type="color" value={sc.background??doc.accent} onChange={e=>patch({background:e.target.value},'카드 색')}/></F>}
-   {doc.format==='short'&&sc.image&&!sc.card&&!sc.video&&<>
+   {sc.image&&!sc.card&&!sc.video&&<>
     <h3>두 번째 사진</h3>
-    <p className={s.note}>숏폼은 장면을 2~3초 컷으로 나눠 확대·이동을 바꿔요. 두 번째 사진을 넣으면 컷마다 첫 사진과 번갈아 나와요.</p>
+    <p className={s.note}>{doc.format==='short'?'숏폼은 장면을 2~3초 컷으로 나눠 확대·이동을 바꿔요. 두 번째 사진을 넣으면 컷마다 첫 사진과 번갈아 나와요.':'두 번째 사진을 넣으면 약 8초마다 첫 사진과 번갈아 나와요. 긴 장면에서 한 그림이 오래 멈춰 있지 않아요.'}</p>
     <F label={sc.image2?'두 번째 사진 바꾸기':'두 번째 사진 넣기'}><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{patch({image2:await resizeImage(f)},'두 번째 사진');}catch(x){onError((x as Error).message);}}}/></F>
     <AiImageMaker target="video" ratio={doc.ratio} headline={sc.headline} body={sc.body} onUse={uri=>{patch({image2:uri},'AI 두 번째 사진');notify(`${i+1}번 장면에 두 번째 사진을 넣었어요. 저장해야 렌더에 들어가요.`);}}/>
     {sc.image2&&<button type="button" className={s.btn} onClick={()=>without('image2','두 번째 사진 빼기')}>두 번째 사진 빼기</button>}
