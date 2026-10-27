@@ -45,6 +45,6 @@ test('D27 여섯 질문은 카드 한 장 6쪽, 한 번 저장으로 여섯 답,
  const d=emptyStrategy(),answers=conceptInitial(d).map((a,i)=>i===3?{value:'undecided',text:''}:{...a,text:'답 '+(i+1)});
  const next=applyConceptAnswers(d,answers);
  assert.deepEqual(Object.values(next.answers),['답 1','답 2','답 3',undecidedKpiAnswer,'답 5','답 6']);
- const bubble=answerBubble(pages,answers);assert.equal(bubble.split('\n').length,6);assert.match(bubble,/KPI 미정으로 두기/);
+ const bubble=answerBubble(pages,answers);assert.equal(bubble.split('\n').length,6);assert.match(bubble,/아직 정하지 않기/);
  assert.equal(conceptInitial(next)[3].value,'undecided');assert.equal(conceptInitial(next)[0].text,'답 1');
 });

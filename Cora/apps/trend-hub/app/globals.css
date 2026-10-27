@@ -62,6 +62,9 @@
 }
 
 body {
+  /* 한국어는 단어 중간에서 줄을 바꾸지 않는다(플레이테스터 10/27). 너무 긴 낱말·주소만 끊는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
   background: var(--plane);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {CoraStore} from '../lib/cora/store';
 import {strategyAction,strategyState,strategyModule} from '../lib/cora/strategy';
 import {emptyStrategy,blankAnswers} from '../lib/cora/strategy-model';
-import {chooseUndecidedKpi,undecidedKpiAnswer} from '../lib/cora/kpi-answer';
+import {chooseUndecidedKpi,undecidedKpiAnswer,isUndecidedKpi} from '../lib/cora/kpi-answer';
 import {validateStrategyRecovery} from '../lib/cora/strategy-recovery-model';
 const brand={name:'합성 KPI',audience:'실무자',goal:'직접 확인',voice:'간결',visualRules:'여백',pillars:'확인된 자료',avoid:'성장 보장',accent:'#205b4a'};
 const input=()=>({...emptyStrategy(),answers:{...Object.fromEntries(Object.keys(blankAnswers).map(k=>[k,'사람이 작성한 '+k])) as typeof blankAnswers,kpi:''},knowledge:[{id:'facts',title:'합성 확인 자료',text:'이 합성 자료는 콘텐츠 검수를 위해 사람이 작성했습니다.',url:'',enabled:true}]});
@@ -12,8 +12,10 @@ test('explicit undecided choice changes only empty KPI; no metric inference or i
  const d=input(),before=JSON.stringify(d),v=chooseUndecidedKpi(d);
  assert.equal(v.answers.kpi,undecidedKpiAnswer);assert.equal(JSON.stringify(d),before);
  assert.deepEqual({...v,answers:{...v.answers,kpi:''}},d);
- assert.throws(()=>chooseUndecidedKpi({...d,answers:{...d.answers,kpi:'댓글의 질문'}}),/직접 비운/);
- assert.throws(()=>chooseUndecidedKpi(v),/직접 비운/);
+ assert.throws(()=>chooseUndecidedKpi({...d,answers:{...d.answers,kpi:'댓글의 질문'}}),/먼저 지운 뒤/);
+ assert.throws(()=>chooseUndecidedKpi(v),/먼저 지운 뒤/);
+ // 10/27 전 문구('KPI 미정: …')로 저장된 초안도 '아직 안 정함'으로 읽는다.
+ assert.ok(isUndecidedKpi('KPI 미정: 아직 확인할 지표를 정하지 않았습니다.'));assert.ok(isUndecidedKpi(undecidedKpiAnswer));assert.ok(!isUndecidedKpi('저장 수'));
 });
 test('empty KPI still cannot confirm; selected undecided answer saves and freezes exactly without synthetic targets',()=>{
  const s=new CoraStore(':memory:');try{
@@ -53,7 +55,7 @@ test('only current KPI question offers explicit action; existing text is protect
  const kpi=pages[3].options.find(o=>o.value==='undecided')!;assert.equal(kpi.emptyTextOnly,true);
  // 적은 KPI 글이 있으면 미정을 골라도 덮어쓰지 않는다.
  const base=emptyStrategy(),answers=pages.map(()=>({value:'',text:''}));answers[3]={value:'undecided',text:'저장 수'};
- assert.throws(()=>applyConceptAnswers(base,answers),/비운 뒤/);
+ assert.throws(()=>applyConceptAnswers(base,answers),/지운 뒤/);
  // 고르는 일 자체는 요청을 보내지 않는다(저장은 마지막 쪽 제출 한 번).
  const source=readFileSync('components/cora/strategy-workspace.tsx','utf8'),a=source.indexOf('onChange={answers=>'),b=source.indexOf('onSubmit=',a);
  assert.ok(a>0&&b>a);assert.doesNotMatch(source.slice(a,b),/request\(|save\(|confirm\(|propose/);
