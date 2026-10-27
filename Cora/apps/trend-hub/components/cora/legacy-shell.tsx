@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {coraSections,coraSectionFor,coraSectionLink} from '@/lib/cora/navigation-model';
 import {CoraNavigationContext,type NavigationScope} from './navigation-context';
 import {ConsentBanner} from './consent-banner';
+import {CoraIcon} from './cora-icon';
 export function LegacyShell({children,legacy}:{children:React.ReactNode;legacy:React.ReactNode}){
  const path=usePathname(),[scope,setScope]=useState<NavigationScope|null>(null),[query,setQuery]=useState('');
  useEffect(()=>{setQuery(window.location.search);},[path]);
@@ -12,5 +13,5 @@ export function LegacyShell({children,legacy}:{children:React.ReactNode;legacy:R
  const section=scope?.section??coraSectionFor(path,query);
  const link=(id:typeof coraSections[number]['id'])=>coraSectionLink(id,query,scope?.clientId);
  const item=(s:typeof coraSections[number])=><a key={s.id} href={link(s.id)} aria-current={section===s.id?'page':undefined} aria-disabled={scope?.blocked||undefined} onClick={e=>{if(scope?.blocked)e.preventDefault();}}>{s.label}</a>;
- return <CoraNavigationContext.Provider value={setScope}><div className="cora-app"><header className="cora-navigation"><div className="identity"><span className="wordmark">Cora<i>.</i></span><span className="context" aria-label="현재 브랜드"><i aria-hidden="true"/>{scope?.name||(!scope?.clientId?'브랜드 미선택':'브랜드 확인 중')}</span></div><nav aria-label="Cora 전체 작업">{coraSections.slice(0,4).map(item)}<details><summary>더보기</summary><div className="support">{coraSections.slice(4).map(item)}</div></details></nav></header>{path!=='/terms'&&path!=='/privacy'&&<ConsentBanner/>}{children}</div></CoraNavigationContext.Provider>;
+ return <CoraNavigationContext.Provider value={setScope}><div className="cora-app"><header className="cora-navigation"><div className="identity"><span className="wordmark"><CoraIcon size={26}/><span>Cora<i>.</i></span></span><span className="context" aria-label="현재 브랜드"><i aria-hidden="true"/>{scope?.name||(!scope?.clientId?'브랜드 미선택':'브랜드 확인 중')}</span></div><nav aria-label="Cora 전체 작업">{coraSections.slice(0,4).map(item)}<details><summary>더보기</summary><div className="support">{coraSections.slice(4).map(item)}</div></details></nav></header>{path!=='/terms'&&path!=='/privacy'&&<ConsentBanner/>}{children}</div></CoraNavigationContext.Provider>;
 }

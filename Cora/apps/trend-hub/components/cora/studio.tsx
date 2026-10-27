@@ -1,4 +1,5 @@
 'use client';
+import {CoraIcon} from './cora-icon';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 
 import {Menu,MenuItem} from './menu';
@@ -80,7 +81,7 @@ async function api(url:string,method='GET',data?:unknown) {
   const body=await res.json();if(!res.ok)throw new Error(body.error||'요청을 완료하지 못했습니다.');return body;
 }
 const statusLabel={draft:'작성 중',review:'검토 필요',ready:'내 검토 완료'};
-function Mark(){return <span className={styles.mark} aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M21 7A10 10 0 1 0 21 21" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/><circle cx="21" cy="14" r="3" fill="currentColor"/></svg></span>}
+function Mark(){return <span className={styles.mark} aria-hidden="true"><CoraIcon size={30}/></span>}
 function Arrow(){return <span aria-hidden="true">↗</span>}
 
 export function Studio({productMode='focused'}:{productMode?:ProductMode}){
