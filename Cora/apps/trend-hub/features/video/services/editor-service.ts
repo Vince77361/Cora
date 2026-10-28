@@ -63,13 +63,13 @@ export function videoLibrary(s:CoraStore,user:string):VideoSummary[]{
 }
 export function editorState(s:CoraStore,user:string,q:{id?:string;clientId?:string|null}){
  const m=editorModule(s);
- const templates=STARTER_TEMPLATES.map(t=>({...t,summary:templateSummary(t)}));
  const docs=m.list(user,q.clientId===undefined?undefined:q.clientId),inbox=videoInbox(s,user,m);
  // D115 이 브랜드 자료함의 사진 수: 이 브랜드 영상 문서에 올린 서로 다른 사진.
  const photoLibrary=brandPhotoCount(docs.map(d=>m.get(user,d.id)?.doc).filter((d):d is NonNullable<typeof d>=>!!d));
- if(!q.id)return {templates,docs,inbox,doc:null,photoLibrary};
+ // 템플릿으로 만들기는 없앴다(유비 10/27: 영상 유형으로). 템플릿 틀은 AI 숏폼·인계함 초안이 안에서 쓴다.
+ if(!q.id)return {docs,inbox,doc:null,photoLibrary};
  const got=m.get(user,q.id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
- return {templates,docs,inbox,photoLibrary,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
+ return {docs,inbox,photoLibrary,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
 }
 
 /** 사용자 고객의 숏폼 인계 요청 중 아직 어떤 편집 문서도 가져가지 않은 대기 건. */
@@ -146,8 +146,11 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    const clientId=b.clientId===undefined||b.clientId===null||b.clientId===''?null:str(b.clientId,'고객사');
    let brand='',accent='#205b4a';
    if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
-   const script=validateShortsScript(b.script);
-   const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||(script.kind==='long'?'AI 롱폼':'AI 숏폼'),`narrated-scenes`,shortsDoc(script,{brand,accent}));return view(id);
+   const script=validateShortsScript(b.script),doc=shortsDoc(script,{brand,accent});
+   // 만들 때 고른 자막 자리(플레이테스터 10/27). 숏폼은 앱 버튼이 가리는 아래 35%를 피한다.
+   if(b.captionPos!==undefined&&b.captionPos!==null){const c=b.captionPos as Record<string,unknown>,ok=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=.05&&n<=.95;
+    if(!c||!ok(c.x)||!ok(c.y))throw new Error('자막 자리를 확인해 주세요.');doc.captionPos={x:c.x as number,y:doc.format==='short'?Math.min(c.y as number,.65):c.y as number};}
+   const {id}=m.create(user,clientId,titleLines(script.title).join(' ').slice(0,80)||(script.kind==='long'?'AI 롱폼':'AI 숏폼'),`narrated-scenes`,doc);return view(id);
   }
   // 긴 영상 자르기 편집: 올린 영상(또는 Cora에서 만든 영상)을 통째로 한 장면에 깔아 새 문서를 만든다.
   case 'video-create':{

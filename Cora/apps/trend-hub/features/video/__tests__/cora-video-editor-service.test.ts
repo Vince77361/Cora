@@ -16,11 +16,9 @@ async function setup(){
 }
 const create=(over:Record<string,unknown>={})=>({action:'create',templateId:'narrated-scenes',title:'평일 점심',values:{brand:'샘플카페 하루'},groups:{beats:[{narration:'평일 점심은 짧죠. 5분이면 받아 가요.'},{narration:'라떼는 4,500원입니다.'}]},...over});
 
-test('편집기는 템플릿 네 개를 카드 한 줄과 함께 보여 주고 본인 문서만 보여 준다',async()=>{
+test('편집기는 본인 문서만 보여 준다(템플릿 목록은 10/27에 없앰, 템플릿 틀은 안에서만 씀)',async()=>{
  const f=await setup();try{
-  const st=editorState(f.s,f.u.id,{});
-  assert.deepEqual(st.templates.map(t=>t.id),['tutorial-carousel','quote-carousel','photo-slideshow','narrated-scenes']);
-  assert(st.templates.every(t=>t.summary.scenes>0));
+  assert.equal('templates' in editorState(f.s,f.u.id,{}),false);
   const {doc}=await editorAction(f.s,f.u.id,create(),f.deps) as {doc:{meta:{id:string}}};
   assert.equal(editorState(f.s,f.u.id,{}).docs.length,1);assert.equal(editorState(f.s,f.other.id,{}).docs.length,0);
   assert.throws(()=>editorState(f.s,f.other.id,{id:doc.meta.id}),/찾을 수 없/);

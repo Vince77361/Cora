@@ -23,7 +23,7 @@ import type {FontId} from '@/features/video/render/text-outline';
 import {SpeedSelect,FrameAndColor,SfxControl} from '../pro-controls';
 import {TRANSITION_LABELS} from './timeline';
 import type {Transition,Backdrop} from '@/features/video/utils/scene-doc';
-import {Counter} from '../template-picker';
+import {Counter} from '../counter';
 import type {AudioItem,Selection,SetDoc} from './types';
 
 const MOTIONS:[VideoScene['motion'],string][]=[['none','없음'],['fade','서서히'],['zoom','다가감'],['slide','밀려옴']];
@@ -71,7 +71,9 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
  return <div className={s.insp}>
   <Head title="영상 설정" sub="장면이나 자막을 누르면 그것만 고칠 수 있어요."/>
   <section><h3>모양</h3>
-   <Seg label="디자인" value={doc.look??'classic'} options={[['magazine','매거진'],['classic','기본'],['plain','영상만']]} onChange={v=>opt('look',v==='classic'?undefined:v as 'magazine'|'plain','디자인')}/>
+   <Seg label="디자인" value={doc.look??'classic'} options={[['magazine','매거진'],['classic','기본'],['plain','영상 위 꾸밈 없음'],['board','정보 전달 판']]} onChange={v=>opt('look',v==='classic'?undefined:v as 'magazine'|'plain'|'board','디자인')}/>
+   {/* 플레이테스터 10/27: '영상만'을 골라도 자막은 남는다. 자막 켜기·끄기를 바로 옆에 둔다. */}
+   <label className={s.check}><input type="checkbox" checked={doc.burnCaptions!==false} onChange={e=>opt('burnCaptions',e.target.checked?undefined:false,'자막 입히기')}/>화면에 자막 입히기{doc.look==='plain'&&doc.burnCaptions!==false&&<span className={s.note}> · 자막도 없애려면 체크를 끄세요</span>}</label>
    <Seg label="글꼴" value={doc.font} options={FONTS} onChange={v=>setDoc(setTextStyle(doc,{font:v},{all:true}),'글꼴')}/>
    <F label="글자 색"><input type="color" value={doc.textColor??'#ffffff'} onChange={e=>setDoc(setTextStyle(doc,{color:e.target.value},{all:true}),'글자 색')}/></F>
    <F label="브랜드 색"><input type="color" value={doc.accent} onChange={e=>set({accent:e.target.value},'브랜드 색')}/></F>
@@ -81,7 +83,7 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
     {doc.captionPos&&<button type="button" className={s.btn} onClick={()=>{const next={...doc};delete next.captionPos;setDoc(next,'자막 위치 원래대로');}}>원래 위치로</button>}</div>
    <F label="자막 모양"><select value={doc.captionStyle} onChange={e=>set({captionStyle:e.target.value as VideoDoc['captionStyle']},'자막 모양')}>{PRESETS.map(([v,l])=><option key={v} value={v}>{l}</option>)}{doc.captionStyle==='custom'&&<option value="custom">직접 지정</option>}</select></F>
    <Seg label="나타나는 방식" value={doc.captionAnim??'none'} options={[['none','한 번에'],['typewriter','한 글자씩']]} onChange={v=>opt('captionAnim',v==='typewriter'?'typewriter':undefined,'자막 방식')}/>
-   <label className={s.check}><input type="checkbox" checked={doc.burnCaptions!==false} onChange={e=>opt('burnCaptions',e.target.checked?undefined:false,'자막 입히기')}/>화면에 자막 입히기</label>
+   <p className={s.note}>자막 입히기는 위 '디자인' 바로 아래에서 켜고 끌 수 있어요.</p>
   </section>
   <section><h3>흐름</h3>
    <F label="기본 장면 전환"><select aria-label="기본 장면 전환" value={doc.transition} onChange={e=>set({transition:e.target.value as Transition},'장면 전환')}>{TRANSITION_LABELS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></F>
