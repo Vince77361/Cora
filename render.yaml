@@ -58,6 +58,10 @@ services:
       - key: CORA_IG_REDIRECT_URI
         sync: false
 
+      # 참고 콘텐츠 찾기(다른 계정 릴스·해시태그): Meta 공식 탐색 연결 전에는 TikHub 수집 키로 동작(요청당 약 0.002달러, 사용자당 하루 60회).
+      - key: TIKHUB_KEY
+        sync: false
+
       # 자동 준비 스케줄러는 시험 기간에 끈다(사람이 누를 때만 AI 호출).
       - key: CORA_SCHEDULER
         value: "0"
