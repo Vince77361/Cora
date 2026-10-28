@@ -10,7 +10,7 @@ import type {Selection,SetDoc} from './types';
 
 const MIN_PPS=20,MAX_PPS=200,PAD=48;
 /** 장면 사이 전환 이름과 표시. */
-export const TRANSITION_LABELS:[Transition,string,string][]=[['cut','바로','│'],['fade','부드럽게','◐'],['crossfade','겹쳐서','◇'],['slide','밀어내기','→'],['wipe','닦아내기','▎'],['zoom','확대하며','⤢'],['slideup','위로 밀기','↑']];
+export const TRANSITION_LABELS:[Transition,string,string][]=[['cut','바로','│'],['fade','부드럽게','◐'],['crossfade','겹쳐서','◇'],['slide','밀어내기','→'],['wipe','닦아내기','▎'],['zoom','확대하며','⤢'],['slideup','위로 밀기','↑'],['wipeup','위로 닦아내기','⇡']];
 const mark=(t:Transition)=>TRANSITION_LABELS.find(x=>x[0]===t)![2];
 type Drag={type:'scene-move'|'scene-resize'|'scene-hold'|'scene-trim'|'cap-lead'|'cap-move'|'cap-pick'|'cap-start'|'cap-end'|'layer-move'|'layer-start'|'layer-end'|'scrub';i:number;k:number;id?:string;x0:number;base:VideoDoc;moved:boolean;pointer:number};
 const ROW=26;

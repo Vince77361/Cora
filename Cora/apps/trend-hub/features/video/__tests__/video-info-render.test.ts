@@ -79,3 +79,19 @@ test('렌더: 큰 글자는 튀어나오며 커지고(도중엔 작음), 바탕�
   assert.ok(full-early>40,`차오름(${early}→${full})`);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('렌더: 위로 닦아내기 도중 앞 장면 글자는 제자리, 아래부터 새 장면 색',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-board-wipe-'));
+ try{
+  const d:VideoDoc={ratio:'9:16',format:'short',font:'pretendard',brand:'b',accent:'#205b4a',captionStyle:'basic',transition:'wipeup',look:'board',burnCaptions:false,scenes:[
+   {id:'a',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#FFE14D',visual:{kind:'headline',lines:[{text:'잠깐!',tone:'ink'}],motion:{enter:'none',ease:'out',seconds:.4,exit:false}}},
+   {id:'b',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#0B0B0D',visual:{kind:'headline',lines:[{text:'다음',tone:'white'}]}}]};
+  const r=await renderSceneVideo(d,{dir:root,tts:syntheticTts(),preview:true});
+  const k=.5,h=visualParts(d.scenes[0],d)[0],box={x:h.x*k,y:h.y*k,w:h.w*k,h:h.h*k};
+  const before=await region(await frame(r.file,1.6,root),box),during=await region(await frame(r.file,2.08,root),box);
+  const diff=(a:Buffer,b:Buffer)=>a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)/a.length;
+  assert.ok(diff(before,during)<2,`앞 장면 글자는 그대로(${diff(before,during)})`);
+  const bottom=await sharp(await frame(r.file,2.1,root)).extract({left:200,top:900,width:20,height:20}).raw().toBuffer();
+  assert.ok(bottom[0]<40&&bottom[1]<40,`아래는 새 장면(어두운 색) ${bottom.slice(0,3)}`);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

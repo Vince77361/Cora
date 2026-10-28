@@ -54,7 +54,7 @@ export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise','slide'] as c
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
 /** 장면 전환: 바로·부드럽게(검은 화면 거쳐)·겹쳐서·밀어내기·닦아내기·확대하며. 뒤의 넷은 다음 장면과 0.3초 겹친다. */
-export const TRANSITIONS=['cut','fade','crossfade','slide','wipe','zoom','slideup'] as const;
+export const TRANSITIONS=['cut','fade','crossfade','slide','wipe','zoom','slideup','wipeup'] as const;
 export type Transition=(typeof TRANSITIONS)[number];
 export const BACKDROPS=['blur','dark','light','brand'] as const;
 export type Backdrop=(typeof BACKDROPS)[number];

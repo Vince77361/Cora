@@ -27,9 +27,9 @@ export function locate(scenes:Pick<VideoScene,'seconds'>[],t:number){
 /** 장면 i에서 다음으로 넘어가는 전환(장면 값이 없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
 export const boundary=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number):Transition=>doc.scenes[i]?.transition??doc.transition;
 /** 다음 장면과 0.3초 겹치는 전환. */
-export const overlaps=(t:Transition)=>t==='crossfade'||t==='slide'||t==='wipe'||t==='zoom'||t==='slideup';
+export const overlaps=(t:Transition)=>t==='crossfade'||t==='slide'||t==='wipe'||t==='zoom'||t==='slideup'||t==='wipeup';
 /** FFmpeg xfade 이름. */
-export const XFADE:Record<'crossfade'|'slide'|'wipe'|'zoom'|'slideup',string>={crossfade:'fade',slide:'slideleft',wipe:'wipeleft',zoom:'zoomin',slideup:'slideup'};
+export const XFADE:Record<'crossfade'|'slide'|'wipe'|'zoom'|'slideup'|'wipeup',string>={crossfade:'fade',slide:'slideleft',wipe:'wipeleft',zoom:'zoomin',slideup:'slideup',wipeup:'wipeup'};
 
 /** 렌더 클립 길이: 겹치는 전환이면 다음 장면과 겹치는 만큼 더 이어진다. 움직임은 이 길이에 걸쳐 진행된다. */
 export const sceneSpan=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number)=>doc.scenes[i].seconds+(i<doc.scenes.length-1&&overlaps(boundary(doc,i))?TRANSITION_SECONDS:0);
@@ -50,6 +50,8 @@ export function transitionStyle(fx:TransitionFx|undefined):{transform?:string;cl
  if(fx.kind==='slide')return {transform:`translateX(${f4((fx.role==='in'?1-fx.p:-fx.p)*100)}%)`};
  // 위로 밀기(레퍼런스 모션 영상): 화면 전체가 위로 밀리며 다음 장면이 아래에서 올라온다.
  if(fx.kind==='slideup')return {transform:`translateY(${f4((fx.role==='in'?1-fx.p:-fx.p)*100)}%)`};
+ // 위로 닦아내기(유비 10/29): 앞 장면은 제자리에 두고, 새 장면이 아래부터 드러난다(글자가 같이 밀려 올라가지 않는다).
+ if(fx.kind==='wipeup'&&fx.role==='in')return {clipPath:`inset(${f4((1-fx.p)*100)}% 0 0 0)`};
  if(fx.kind==='wipe'&&fx.role==='in')return {clipPath:`inset(0 0 0 ${f4((1-fx.p)*100)}%)`};
  if(fx.kind==='zoom'&&fx.role==='out')return {transform:`scale(${f4(1+.5*fx.p)})`};
  return {};

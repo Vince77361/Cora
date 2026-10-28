@@ -59,3 +59,9 @@ test('자막을 입히지 않는 세로 영상은 판을 화면 65%까지 넓힌
  const withCap=boardRect(base),noCap=boardRect({...base,burnCaptions:false});
  assert.ok(withCap.y+withCap.h<=1920*.56);assert.ok(Math.abs(noCap.y+noCap.h-1920*.65)<2);assert.equal(noCap.y,withCap.y);
 });
+
+test('위로 닦아내기: 앞 장면은 그대로 두고 새 장면이 아래부터 드러난다(뷰어 잘라내기, 렌더 xfade wipeup)',()=>{
+ assert.equal((XFADE as Record<string,string>).wipeup,'wipeup');
+ assert.equal(transitionStyle({kind:'wipeup',role:'in',p:.25} as never).clipPath,'inset(75% 0 0 0)');
+ assert.deepEqual(transitionStyle({kind:'wipeup',role:'out',p:.25} as never),{},'앞 장면은 움직이지 않는다');
+});
