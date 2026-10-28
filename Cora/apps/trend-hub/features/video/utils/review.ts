@@ -39,15 +39,18 @@ const MIN_CAPTION=.7;
 export const NARRATION_SOFT=110,NARRATION_HARD=160,SHORT_MIN_SECONDS=15,TITLE_LINE_MAX=16,PHOTO_MIN_WIDTH=600;
 /** 잘 된 영상의 특징(success-rules.ts): 숏폼 말 시작 0.4초(S1), 목표 길이 45초(S11), 같은 그림 6초(S5), 자막 아래 한계 0.65(S14),
  * 롱폼 한 그림 60초(L4), 챕터 검사는 2분 넘는 롱폼부터(L3). */
+/** 정보 전달 영상에서 사진 장면 비율 상한(설계 9절). */
+export const INFO_PHOTO_MAX=.3;
 export const SHORT_LEAD_MAX=.4,SHORT_TARGET_SECONDS=45,SHORT_STILL_SECONDS=6,CAPTION_LOW_Y=.65,LONG_STILL_SECONDS=60,CHAPTER_FROM_SECONDS=120;
 /** 검수 항목 → 잘 된 영상의 특징 id. */
 const RULE_OF:[RegExp,string,string][]=[[/^hook-(silent|long|lead)/,'S1','L1'],[/^hook-still|^visual-same|^scene-still/,'S5','L4'],[/^hook-title/,'S3','S3'],[/^title-long/,'S4','S4'],
  [/^length-short|^length-target/,'S11','S11'],[/^scene-long|^narration-/,'S6','L7'],[/^photo-small|^visual-/,'S15','S15'],[/^silent-|^bgm-/,'S13','S13'],[/^caption-(off|low)/,'S7','S7'],[/^caption-/,'S7','S7'],
- [/^chapters/,'L3','L3'],[/^still-long/,'L4','L4']];
+ [/^chapters/,'L3','L3'],[/^still-long/,'L4','L4'],[/^info-photos/,'S15','S15']];
 export function ruleOf(id:string,short:boolean){const r=RULE_OF.find(([re])=>re.test(id));return r?(short?r[1]:r[2]):undefined;}
 
 const spoken=(s:VideoScene)=>!!(s.voiceTake||s.narration.trim());
-const hasVisual=(s:VideoScene)=>!!(s.image||s.video||s.chart||s.card||s.background||(s.layers??[]).some(l=>l.kind==='image'));
+// 정보 전달 판의 화면 요소(사진 요소 빼고)도 그림으로 친다.
+const hasVisual=(s:VideoScene)=>!!(s.image||s.video||s.chart||s.card||s.background||(s.visual&&s.visual.kind!=='photo')||(s.layers??[]).some(l=>l.kind==='image'));
 const r2=(n:number)=>Math.round(n*100)/100;
 
 /** 자막 시간이 장면을 넘거나 겹치거나 너무 짧거나 읽기에 빠르면 그 이유. 낭독 장면은 렌더할 때 다시 맞추니 보지 않는다. */
@@ -124,6 +127,8 @@ export function reviewVideo(doc:VideoDoc,brightness:(number|null)[]=[],sizes:({w
   if(short&&s.seconds>SHORT_STILL_SECONDS&&s.image&&!s.image2&&!s.video&&!s.chart)out.push({id:`scene-still-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면이 ${s.seconds}초 동안 같은 그림이에요. 가까이 본 두 번째 그림을 넣으면 2~3초마다 화면이 바뀌어요(장면 설정의 두 번째 사진).`});
   if(!short&&s.seconds>LONG_STILL_SECONDS&&!s.video)out.push({id:`still-long-${i}`,area:'visual',scene:i,level:'should',message:`${n}번 장면이 ${Math.round(s.seconds)}초 동안 같은 그림이에요. 1분이 넘기 전에 그림이나 장면을 바꾸면 덜 지루해요.`});
  });
+ if(doc.look==='board'&&scenes.length){const photos=scenes.filter(s=>(s.visual??(s.image?{kind:'photo'}:undefined))?.kind==='photo').length;
+  if(photos/scenes.length>INFO_PHOTO_MAX)out.push({id:'info-photos',area:'visual',scene:null,level:'should',message:`사진 장면이 ${photos}장(${Math.round(photos/scenes.length*100)}%)이에요. 정보 전달 영상은 사진을 30% 이하로 두고, 나머지는 숫자 게이지·흐름·비교표 같은 화면 요소로 보여 주면 더 잘 읽혀요.`});}
  if(!short&&total>=CHAPTER_FROM_SECONDS){const c=chapters(doc),p=chapterProblem(c.list,c.total);
   if(p)out.push({id:'chapters',area:'length',scene:null,level:'should',message:`${p} 장면 설정에서 챕터 제목을 달면 유튜브에 챕터 목록을 붙여 넣을 수 있어요.`});}
  return out.map(f=>f.rule?f:{...f,rule:ruleOf(f.id,short)}).sort((a,b)=>(a.level==='must'?0:1)-(b.level==='must'?0:1));

@@ -22,7 +22,9 @@ export function aiReviewPrompt(doc:VideoDoc){
  const short=doc.format==='short',total=Math.round(doc.scenes.reduce((n,s)=>n+s.seconds,0));
  const scenes=doc.scenes.map((s,i)=>({i,seconds:s.seconds,headline:s.headline,body:s.body,narration:s.voiceTake?'(본인 녹음)':s.narration,captions:s.captions.map(c=>c.text),
   titleLayers:(s.layers??[]).filter(l=>l.kind==='text').map(l=>(l as {text:string}).text),motion:s.motion,nextTransition:i<doc.scenes.length-1?boundary(doc,i):null,
-  picture:s.video?'영상':s.image?(s.image2?'사진 2장':'사진'):s.chart?'차트':'없음',...(s.chapter?{chapter:s.chapter}:{})}));
+  picture:s.video?'영상':s.image?(s.image2?'사진 2장':'사진'):s.chart?'차트':s.visual&&s.visual.kind!=='photo'?'화면 요소':'없음',...(s.chapter?{chapter:s.chapter}:{}),
+  // 정보 전달 판의 화면 요소(그림 데이터·움직임은 빼고 글만).
+  ...(s.visual?{visual:(({motion:_m,...v})=>{const x={...v} as Record<string,unknown>;delete x.image;delete x.icon;return x;})(s.visual)}:{})}));
  const found=reviewVideo(doc).map(f=>`- ${f.scene===null?'전체':`${f.scene+1}번 장면`}: ${f.message}`);
  return [
   short?'너는 인스타그램 릴스·유튜브 쇼츠 편집 검수자다. 아래 숏폼(60초 이하)을 보고 고칠 점을 한국어로 짚는다.':'너는 유튜브 롱폼(가로 영상) 편집 검수자다. 아래 영상을 보고 고칠 점을 한국어로 짚는다.',
@@ -35,7 +37,7 @@ export function aiReviewPrompt(doc:VideoDoc){
   `- cta: 마지막 장면(${short?'S12':'L6'}).`,
   '- fact: 가격·날짜·수치·효과처럼 확인이 필요한 주장(맞다 틀리다 단정하지 말고 확인하라고만 한다).',
   `- pace: 길이·속도(${short?'S11':'L4·L7'}).`,
-  '- visual: 그림이 없거나 글과 안 맞는 장면, 화면 변화(S5·S15·L4).',
+  '- visual: 그림이 없거나 글과 안 맞는 장면, 화면 변화(S5·S15·L4). 장면에 visual(화면 요소)이 있으면 그 요소가 장면 문장과 맞는지(숫자·이름이 같은지) 본다.',
   '규칙:',
   `- 의견은 최대 ${AI_REVIEW_MAX_NOTES}개, 중요한 순서로. 고칠 점이 없으면 notes를 빈 배열로.`,
   '- 아래 "이미 찾은 점"과 같은 내용은 다시 쓰지 않는다.',

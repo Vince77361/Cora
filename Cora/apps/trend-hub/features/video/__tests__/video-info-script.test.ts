@@ -52,3 +52,17 @@ test('판 문서 만들기: 숏폼은 9:16 판에 위 고정 제목, 롱폼은 1
  // 예전 사진 대본은 그대로
  assert.notEqual(shortsDoc(sampleShortsScript(validateShortsRequest({topic:'가을 신메뉴 라떼',count:4})),{brand:'b',accent:'#205b4a'}).look,'board');
 });
+
+test('검수: 정보 전달 영상에서 사진 장면이 30%를 넘으면 요소로 바꿔 보라고, AI 검수 자료에 화면 요소',async()=>{
+ const {reviewVideo}=await import('../utils/review');const {aiReviewPrompt}=await import('../services/ai-review');
+ const sh=sampleShortsScript(validateShortsRequest({type:'info',topic:'벤치마크를 버린 이유',count:8,material:'그중 27.6%가 다시 검토됐습니다.'}));
+ const d=shortsDoc(sh,{brand:'b',accent:'#205b4a'});
+ assert.ok(!reviewVideo(d).some(f=>f.id==='info-photos'));
+ const many={...d,scenes:d.scenes.map((s,i)=>i<3?{...s,visual:{kind:'photo' as const}}:s)};
+ const f=reviewVideo(many).find(x=>x.id==='info-photos')!;assert.equal(f.level,'should');assert.equal(f.rule,'S15');assert.match(f.message,/3장/);
+ const p=aiReviewPrompt(d);assert.match(p,/"visual":\{"kind":"number","value":"27.6%"/);
+ // 롱폼 요소 장면도 1분 넘게 그대로면 알린다(L4)
+ const lg=shortsDoc(sampleShortsScript(validateShortsRequest({type:'info',kind:'long',topic:'벤치마크를 버린 이유',count:5})),{brand:'b',accent:'#205b4a'});
+ lg.scenes[1]={...lg.scenes[1],seconds:70};
+ assert.equal(reviewVideo(lg).find(x=>x.id==='still-long-1')?.rule,'L4');
+});
