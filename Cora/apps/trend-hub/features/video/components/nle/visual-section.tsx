@@ -27,6 +27,9 @@ export function starterVisual(kind:VisualKind,word:string):SceneVisual|null{
   case 'ticker':return {kind:'ticker',words:[w,'둘','셋','넷']};
   case 'photo':return {kind:'photo'};
   case 'source':return null;
+  case 'headline':return {kind:'headline',lines:[{text:w,tone:'ink'}]};
+  case 'tiles':return {kind:'tiles',items:[{small:'1',big:w.slice(0,6),tone:'yellow'},{small:'2',big:'둘째',tone:'mint'}]};
+  case 'progress':return {kind:'progress',items:[{tag:'1',label:w,value:.4},{tag:'2',label:'둘째',value:.8}]};
  }
 }
 const lines=(t:string)=>t.split('\n').map(x=>x.trim()).filter(Boolean);

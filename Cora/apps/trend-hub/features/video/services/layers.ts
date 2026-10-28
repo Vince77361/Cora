@@ -8,6 +8,7 @@ import {textLayerSvg} from '@/features/video/render/layers';
 import type {TemplateBox} from '@/features/video/render/template-text';
 import {visualParts,countPartSvg,boardBackgroundSvg,boardCaptionSvg,type VisualPart} from '@/features/video/render/visual';
 import {countFrames} from '@/features/video/utils/motion';
+import {motionOf} from '@/features/video/utils/visual';
 
 /**
  * - magazine: 배경(`background` 또는 브라우저가 그리는 사진·영상, `panel` 칸 안)만 움직이고 `overlay` 글자 층은 서서히 나타난다.
@@ -33,8 +34,9 @@ export function sceneLayers(doc:VideoDoc,index:number):SceneLayers{
  for(const l of s.layers??[])if(l.kind==='text'){try{elements[l.id]=textLayerSvg(l,s,doc);}catch(e){elements[l.id]={error:(e as Error).message};}}
  if(doc.look==='board'){
   const parts=visualParts(s,doc).map((x,k)=>({...x,svg:scopeIds(x.svg,p(`v${k}`))})),counts:Record<string,{t:number;svg:string}[]>={};
-  for(const [k,x] of parts.entries())if(x.role==='count'&&x.countValue)counts[x.id]=countFrames(x.countValue).map(f=>({t:f.t,svg:scopeIds(countPartSvg(x,s,doc,f.text),p(`v${k}`))}));
-  return {look:'board',width,height,panel:null,background:scopeIds(boardBackgroundSvg(doc),p('b')),captions:captions(doc,index,false),elements,boxes,visual:{parts,counts}};
+  const nv=s.visual?.kind==='number'?s.visual:undefined,secs=s.visual?motionOf(s.visual).seconds:undefined;
+  for(const [k,x] of parts.entries())if(x.role==='count'&&x.countValue)counts[x.id]=countFrames(x.countValue,secs,nv?.from).map(f=>({t:f.t,svg:scopeIds(countPartSvg(x,s,doc,f.text),p(`v${k}`))}));
+  return {look:'board',width,height,panel:null,background:scopeIds(boardBackgroundSvg(doc,s),p('b')),captions:captions(doc,index,false),elements,boxes,visual:{parts,counts}};
  }
  if(s.card&&s.image)return {look:'card',width,height,panel:{x:0,y:0,w:width,h:height},captions:captions(doc,index,false),elements,boxes};
  if(doc.look==='magazine'){

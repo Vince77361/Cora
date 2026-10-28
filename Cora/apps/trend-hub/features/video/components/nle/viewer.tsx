@@ -9,7 +9,7 @@ import type {SceneLayer} from '@/features/video/utils/scene-doc';
 import {Canvas} from './canvas';
 import {PLACEHOLDER} from './use-layers';
 import {partState,partStart,marqueeOffset} from '@/features/video/utils/motion';
-import {motionOf,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
+import {motionOf,partMotion,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
 import type {Selection,SetDoc} from './types';
 import {cssFilter} from '../pro-controls';
 import {type Clock,useTime,usePlaying,timecode} from './clock';
@@ -78,14 +78,16 @@ function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:numbe
 type BoardPart=NonNullable<SceneLayers['visual']>['parts'][number];
 /** 판 위 요소 부분 하나: 렌더와 같은 계산식(partState)으로 나타나고, 카운트업은 단계 그림을, 마키는 흐르는 띠를 보여 준다. */
 function BoardPartView({p,layers,motion,local,seconds,exitNext,fromSame,image}:{p:BoardPart;layers:SceneLayers;motion:ReturnType<typeof motionOf>;local:number;seconds:number;exitNext:boolean;fromSame:boolean;image?:string}){
- const st=partState({index:p.index,count:p.count,motion,local,seconds,exitNext,fromSame});if(!st)return null;
- const W=layers.width,H=layers.height,since=local-partStart({index:p.index,count:p.count,motion,seconds});
+ const m=partMotion(motion,p.enter),st=partState({index:p.index,count:p.count,motion:m,local,seconds,exitNext,fromSame,delay:p.delay});if(!st)return null;
+ const W=layers.width,H=layers.height,since=local-partStart({index:p.index,count:p.count,motion:m,seconds})-(p.delay??0);
  let svg=p.svg;
  // 서버에는 사진 대신 자리표시를 보냈으므로 그 자리에 실제 사진을 끼운다.
  if(image&&svg.includes(PLACEHOLDER))svg=svg.split(PLACEHOLDER).join(image);
  if(p.role==='count'){const steps=layers.visual?.counts[p.id]??[];if(since<0&&steps[0])svg=steps[0].svg;for(const c of steps)if(c.t<=since)svg=c.svg;}
  const left=p.role==='marquee'?p.x-marqueeOffset(since,p.w,W):p.x+st.dx*W;
- return <Svg svg={svg} style={{position:'absolute',left,top:p.y+st.dy*H,width:p.w,height:p.h,opacity:st.opacity}}/>;
+ // 튀어나옴은 가운데 기준 크기, 차오름은 왼쪽 기준 가로 크기(렌더와 같은 계산식).
+ const transform=st.scale!==1?`scale(${st.scale})`:p.anchor==='left'||st.sx!==1?`scaleX(${st.sx})`:undefined;
+ return <Svg svg={svg} style={{position:'absolute',left,top:p.y+st.dy*H,width:p.w,height:p.h,opacity:st.opacity,transform,transformOrigin:p.anchor==='left'?'left center':'center'}}/>;
 }
 
 function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;fx?:TransitionFx;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){

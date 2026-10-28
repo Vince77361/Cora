@@ -27,6 +27,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
  card?:true;tag?:string;
  /** 정보 전달 영상: 판 위에 그릴 화면 요소(숫자 게이지·흐름·비교표 등). 있으면 사진 대신 이것을 그린다. */
  visual?:SceneVisual;
+ /** 정보 전달 판 장면 바탕색: 있으면 흰 판 대신 화면 전체를 이 색으로(레퍼런스 모션 영상). */
+ boardBg?:string;
  /** 롱폼 챕터: 이 장면에서 새 챕터가 시작하면 그 제목(유튜브 챕터 목록·화면 제목에 쓴다). */
  chapter?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -52,7 +54,7 @@ export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise','slide'] as c
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
 /** 장면 전환: 바로·부드럽게(검은 화면 거쳐)·겹쳐서·밀어내기·닦아내기·확대하며. 뒤의 넷은 다음 장면과 0.3초 겹친다. */
-export const TRANSITIONS=['cut','fade','crossfade','slide','wipe','zoom'] as const;
+export const TRANSITIONS=['cut','fade','crossfade','slide','wipe','zoom','slideup'] as const;
 export type Transition=(typeof TRANSITIONS)[number];
 export const BACKDROPS=['blur','dark','light','brand'] as const;
 export type Backdrop=(typeof BACKDROPS)[number];
@@ -150,6 +152,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
   if(s.tag!==undefined&&s.tag!==''){scene.tag=str(s.tag,24,`${n}번 장면 작은 라벨`);}
   if(s.chapter!==undefined&&s.chapter!==''){scene.chapter=str(s.chapter,30,`${n}번 장면 챕터 제목`);}
   if(s.visual!==undefined&&s.visual!==null)scene.visual=validateVisual(s.visual,`${n}번 장면`);
+  if(s.boardBg!==undefined&&s.boardBg!==''){if(typeof s.boardBg!=='string'||!HEX.test(s.boardBg))throw new Error(`${n}번 장면 바탕색은 #RRGGBB 형식입니다.`);scene.boardBg=s.boardBg;}
   if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;
    if(!c||!Array.isArray(c.items)||c.items.length<2||c.items.length>6)throw new Error(`${n}번 장면 차트는 막대 2~6개입니다.`);
    scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;

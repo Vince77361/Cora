@@ -1,8 +1,8 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
 import sharp from 'sharp';
-import {visualParts,countPartSvg,boardBackgroundSvg,boardCaptionSvg} from './visual';
-import {motionOf,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
-import {partStart,countFrames,ffmpegEase,IN,OUT,SLIDE,MARQUEE} from '@/features/video/utils/motion';
+import {visualParts,countPartSvg,boardBackgroundSvg,boardCaptionSvg,framedPartSvg} from './visual';
+import {motionOf,partMotion,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
+import {partStart,partState,countFrames,ffmpegEase,IN,OUT,SLIDE,MARQUEE} from '@/features/video/utils/motion';
 import {chapters} from '../utils/chapters';
 import {wavSeconds} from './tts';
 import {speakable,matchRatio,type PronounceEntry} from '@/features/video/utils/speech-text';
@@ -164,20 +164,30 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   if(board){
    // 정보 전달 판: 멈춘 판 배경 위에 요소 부분을 뷰어와 같은 계산식으로 올린다(utils/motion.ts).
    // 위치 이징은 같은 식을 FFmpeg 식으로 쓰고, 투명도는 fade 필터(일정 속도)로 같은 시간에 나타나게 한다.
-   const bg=path.join(o.dir,`board-${i}.png`);await writeFile(bg,await svgPng(boardBackgroundSvg(doc),width,scale));
+   const bg=path.join(o.dir,`board-${i}.png`);await writeFile(bg,await svgPng(boardBackgroundSvg(doc,s),width,scale));
    args.push('-loop','1','-t',String(span),'-i',bg);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}[m0]`);
    const v=boardVisual(s),motion=v?motionOf(v):null,keep=exitsIntoSame({scenes},i),fromSame=i>0&&exitsIntoSame({scenes},i-1);let n=1;
    for(const [j,p] of (v&&motion?visualParts(s,doc):[]).entries()){
-    const start=r2(partStart({index:p.index,count:p.count,motion:motion!,seconds:dur})),m=motion!;
+    const m=partMotion(motion!,p.enter),start=r2(partStart({index:p.index,count:p.count,motion:m,seconds:dur})+(p.delay??0));
     const fadeLen=m.enter==='countup'||m.enter==='marquee'?IN:m.seconds,exit=m.exit&&!keep&&m.enter!=='none'?`,fade=t=out:st=${r2(Math.max(start,dur-OUT))}:d=${OUT}:alpha=1`:'';
     // 앞 장면이 같은 종류 요소면 처음부터 보인다(깜박이지 않게). 카운트업 단계는 그대로 바뀐다.
     const fadeIn=m.enter==='none'||fromSame?'':`,fade=t=in:st=${start}:d=${fadeLen}:alpha=1`;
     const P=`max(0,min(1,(t-${start})/${m.seconds}))`,off=!fromSame&&(m.enter==='slide'||(m.enter==='stagger'&&m.dir))?`*(1-(${ffmpegEase(m.ease,P)}))`:'';
     const px=Math.round(p.x*scale),py=Math.round(p.y*scale),dx=off?(m.dir==='left'?-1:m.dir==='right'?1:0)*SLIDE*W:0,dy=off?(m.dir==='up'?-1:m.dir==='down'?1:0)*SLIDE*H:0;
     const x=p.role==='marquee'?`${px}-mod(max(t-${start},0)*${r2(MARQUEE*W)},${r2(p.w*scale/2)})`:dx?`${px}+(${r2(dx)})${off}`:String(px),y=dy?`${py}+(${r2(dy)})${off}`:String(py);
-    if(p.role==='count'&&p.countValue){
+    if((m.enter==='pop'||m.enter==='grow')&&!fromSame){
+     // 튀어나옴·차오름: 등장 시간 동안 초당 fps장 그림을 미리 그려 이어진 입력으로(카운트업과 같은 방식). 뷰어와 같은 partState를 쓴다.
+     const list=path.join(o.dir,`anim-${i}-${j}.txt`),rows:string[]=[],steps=Math.max(2,Math.round(m.seconds*fps));let last0:{padX:number;padY:number;w:number}|null=null,lastFile='';
+     for(let k=0;k<=steps;k++){const local=start+k/fps,st=partState({index:p.index,count:p.count,motion:m,local:Math.min(local,start+m.seconds),seconds:Math.max(dur,start+m.seconds+OUT+1),exitNext:true,delay:p.delay})??{scale:m.enter==='pop'?.5:1,sx:0,opacity:0};
+      const fr=framedPartSvg(p,st),f=path.join(o.dir,`anim-${i}-${j}-${k}.png`);await writeFile(f,await svgPng(fr.svg,fr.w,scale));last0=fr;lastFile=f;
+      if(k===0){const blank=path.join(o.dir,`anim-${i}-${j}-blank.png`);await sharp({create:{width:Math.max(1,Math.round(fr.w*scale)),height:Math.max(1,Math.round((p.h+fr.padY*2)*scale)),channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toFile(blank);if(start>0)rows.push(`file '${blank}'`,`duration ${start}`);}
+      rows.push(`file '${f}'`,`duration ${k<steps?r2(1/fps):r2(Math.max(.1,span-start-m.seconds))}`);}
+     rows.push(`file '${lastFile}'`);await writeFile(list,rows.join('\n'));args.push('-f','concat','-safe','0','-i',list);
+     const ax=Math.round((p.x-last0!.padX)*scale),ay=Math.round((p.y-last0!.padY)*scale);
+     chains.push(`[${n}:v]format=rgba${exit}[P${j}]`,`[${boardLast}][P${j}]overlay=x=${ax}:y=${ay}:eof_action=repeat[b${j}]`);
+    }else if(p.role==='count'&&p.countValue){
      // 카운트업: 단계 그림을 하나의 이어진 입력(concat)으로 넣어 한 번에 한 장만 풀리게 한다(512MB 서버). 부분 시작 시각만큼 늦춘다.
-     const steps=countFrames(p.countValue,m.seconds),list=path.join(o.dir,`count-${i}-${j}.txt`),rows:string[]=[];
+     const steps=countFrames(p.countValue,m.seconds,s.visual?.kind==='number'?s.visual.from:undefined),list=path.join(o.dir,`count-${i}-${j}.txt`),rows:string[]=[];
      // 시작 전은 투명한 그림(시각을 늦추는 setpts는 버퍼를 크게 잡아 메모리를 130MB 더 쓴다).
      const blank=path.join(o.dir,`part-${i}-${j}-blank.png`),pw=Math.max(1,Math.round(p.w*scale)),ph=Math.max(1,Math.round(p.h*scale));
      await sharp({create:{width:pw,height:ph,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toFile(blank);if(start>0)rows.push(`file '${fromSame?path.join(o.dir,`part-${i}-${j}-0.png`):blank}'`,`duration ${start}`);

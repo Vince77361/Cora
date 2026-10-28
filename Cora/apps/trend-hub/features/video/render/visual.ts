@@ -4,19 +4,28 @@
 import {textSvg,layoutText,type FontId} from './text-outline';
 import {frameSize} from './scene-frame';
 import {parseCount} from '@/features/video/utils/motion';
-import {boardVisual,type SceneVisual} from '@/features/video/utils/visual';
+import {boardVisual,type SceneVisual,type Tone,type Enter} from '@/features/video/utils/visual';
 export {boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 
-export const BOARD_COLORS={bg:'#0b0b0d',board:'#ffffff',dot:'#dfe3e8',ink:'#111418',muted:'#6b7280',line:'#c9ced6',track:'#e5e7eb',onInk:'#ffffff',onInkMuted:'#aab2bd',highlight:'#ffd84d'} as const;
+export const BOARD_COLORS={bg:'#0b0b0d',board:'#ffffff',dot:'#dfe3e8',ink:'#111418',muted:'#6b7280',line:'#c9ced6',track:'#e5e7eb',onInk:'#ffffff',onInkMuted:'#aab2bd',highlight:'#ffd84d',white:'#ffffff'} as const;
 const C=BOARD_COLORS;
+/** 요소 색 이름 → 색(레퍼런스 모션 영상의 쨍한 색). */
+const TONE:Record<Exclude<Tone,'accent'>,string>={ink:'#111418',white:'#ffffff',yellow:'#FFE14D',mint:'#22D3A6',blue:'#4C8DFF',purple:'#7C5CFF',pink:'#FF4D8D',red:'#FF4D4D'};
+export const toneColor=(t:Tone|undefined,accent:string,fallback:string)=>!t?fallback:t==='accent'?accent:TONE[t];
+/** 바탕 밝기에 따라 글자색(검정/흰). */
+export function onColor(hex:string){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?C.ink:C.white;}
+/** 흰 판 없이 바탕색 위에 바로 그리는 요소(큰 글자·타일·진행 막대·큰 숫자). 다른 요소는 바탕색 위에 흰 판을 둔다. */
+export const drawsOnColor=(v:SceneVisual|undefined)=>!!v&&(v.kind==='headline'||v.kind==='tiles'||v.kind==='progress'||(v.kind==='number'&&!!v.big));
 
 export interface VisualPart {id:string;svg:string;
  /** 화면(프레임) 속 자리와 크기(px). */ x:number;y:number;w:number;h:number;
  /** 같은 요소 안에서 몇 번째 부분인지(스태거 순서)와 모두 몇 개인지. */ index:number;count:number;
  role:'static'|'count'|'marquee';
  /** 카운트업 부분의 최종값(예: '27.6%'). */ countValue?:string;
- /** 이 부분에 쓴 가장 작은 글자 크기(px). 글자가 없으면 최소 글자 크기. */ fontPx:number}
+ /** 이 부분에 쓴 가장 작은 글자 크기(px). 글자가 없으면 최소 글자 크기. */ fontPx:number;
+ /** 이 부분만의 늦춤(초, ✓는 카드가 다 나온 뒤)과 등장 덮어쓰기(진행 막대 이름은 서서히, 막대는 차오름). */ delay?:number;enter?:Enter;
+ /** 차오름 기준(왼쪽에서 오른쪽으로). */ anchor?:'left'}
 type Rect={x:number;y:number;w:number;h:number};
 
 const R=(n:number)=>Math.round(n*10)/10;
@@ -46,9 +55,13 @@ function write(text:string,t:T,o:{x:number;y:number;size:number;maxWidth:number;
 }
 const pill=(w:number,h:number,fill:string)=>`<rect x="0" y="0" width="${R(w)}" height="${R(h)}" rx="${R(h/2)}" fill="${fill}"/>`;
 
-/** 판 배경: 어두운 바탕, 둥근 흰 판, 옅은 점 격자. */
-export function boardBackgroundSvg(doc:Pick<VideoDoc,'ratio'>){
+/** 판 배경: 어두운 바탕, 둥근 흰 판, 옅은 점 격자. 장면 바탕색이 있으면 화면 전체를 그 색으로(옅은 격자), 큰 글자·타일·진행 막대는 흰 판 없이. */
+export function boardBackgroundSvg(doc:Pick<VideoDoc,'ratio'>,scene?:Pick<VideoScene,'boardBg'|'visual'|'image'>){
  const {width:W,height:H}=frameSize(doc.ratio),r=boardRect(doc),rx=Math.round(Math.min(W,H)*.03),step=Math.round(Math.min(W,H)*.026);
+ if(scene?.boardBg){const bg=scene.boardBg,line=onColor(bg)===C.ink?'rgba(17,20,24,.07)':'rgba(255,255,255,.06)',g=step*3;
+  return svg(W,H,`<defs><pattern id="grid" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M ${g} 0 L 0 0 0 ${g}" fill="none" stroke="${line}" stroke-width="2"/></pattern></defs>`+
+   `<rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#grid)"/>`+
+   (drawsOnColor(boardVisual(scene))?'':`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${rx}" fill="${C.board}"/>`));}
  return svg(W,H,`<defs><pattern id="dots" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${R(step*.06+.8)}" fill="${C.dot}"/></pattern></defs>`+
   `<rect width="${W}" height="${H}" fill="${C.bg}"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${rx}" fill="${C.board}"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${rx}" fill="url(#dots)"/>`);
 }
@@ -72,6 +85,46 @@ export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):Vis
  const part=(k:number,count:number,rect:Rect,body:string,fontPx:number,extra:Partial<VisualPart>={}):VisualPart=>({id:id(k),svg:svg(rect.w,rect.h,body),x:Math.round(rect.x),y:Math.round(rect.y),w:Math.round(rect.w),h:Math.round(rect.h),index:k,count,role:'static',fontPx,...extra});
  switch(v.kind){
   case 'number':return [numberPart(v,countText)];
+  case 'headline':{
+   // 줄마다 부분 하나(통통 튀며 차례로). 글자는 판 폭에 맞춰 최대한 크게, 알약 글은 위나 아래.
+   const fg=scene.boardBg?onColor(scene.boardBg):C.ink,n=v.lines.length,gap=r.h*.03,pillS=Math.max(t.min,r.h*.05);
+   const sizes=v.lines.map(l=>fit(l.text,r.w*.92,Math.min(r.h*.8/n,r.w*.26),t,700,1));
+   const lineH=sizes.map(s=>s*1.2),pillH=v.pill?pillS*1.9:0,total=lineH.reduce((a,b)=>a+b,0)+gap*(n-1)+(v.pill?pillH+gap:0);
+   let y=r.y+(r.h-total)/2;const parts:VisualPart[]=[],count=n+(v.pill?1:0);let k=0;
+   const addPill=()=>{const pw=layoutText(v.pill!,{font:t.font,weight:700,size:pillS,maxWidth:r.w}).lines[0].width+pillS*1.6,pt=v.pillTone?toneColor(v.pillTone,accent,C.ink):(fg===C.ink?C.ink:C.white),pc=onColor(pt);
+    parts.push(part(k,count,{x:r.x+(r.w-pw)/2,y,w:pw,h:pillH},pill(pw,pillH,pt)+write(v.pill!,t,{x:pw/2,y:(pillH-pillS*1.25)/2,size:pillS,maxWidth:pw,color:pc}).svg,pillS));k++;y+=pillH+gap;};
+   if(v.pill&&v.pillPos==='above')addPill();
+   v.lines.forEach((l,i)=>{const s=sizes[i];parts.push(part(k,count,{x:r.x,y,w:r.w,h:lineH[i]},write(l.text,t,{x:r.w/2,y:(lineH[i]-s*1.25)/2,size:s,maxWidth:r.w*.96,color:toneColor(l.tone,accent,fg)}).svg,s));k++;y+=lineH[i]+gap;});
+   if(v.pill&&v.pillPos!=='above')addPill();
+   return parts;
+  }
+  case 'tiles':{
+   // 2열(5~6장은 3열) 격자. 카드가 차례로 튀어나온 뒤 ✓·✗가 하나씩 붙는다.
+   const n=v.items.length,cols=n>4?3:2,rows=Math.ceil(n/cols),gap=r.w*.03,tw=(r.w-gap*(cols-1))/cols,th=Math.min((r.h-gap*(rows-1))/rows,tw*.78);
+   const y0=r.y+(r.h-(th*rows+gap*(rows-1)))/2,palette:Tone[]=['yellow','mint','blue','purple','pink','red'];
+   const parts:VisualPart[]=[],markD=t.min*1.5;let marks=0;
+   v.items.forEach((it,k)=>{const x=r.x+(k%cols)*(tw+gap),y=y0+Math.floor(k/cols)*(th+gap),bg=toneColor(it.tone??palette[k%palette.length],accent,C.ink),fg=onColor(bg);
+    const bs=fit(it.big,tw*.84,th*.3,t),ss=t.min;
+    parts.push(part(k,n,{x,y,w:tw,h:th},`<rect x="0" y="0" width="${R(tw)}" height="${R(th)}" rx="${R(tw*.08)}" fill="${bg}"/>`+
+     (it.small?write(it.small,t,{x:tw/2,y:th*.5-bs*.62-ss*1.35,size:ss,maxWidth:tw*.84,color:fg,weight:400}).svg:'')+write(it.big,t,{x:tw/2,y:th*.5-bs*.62+(it.small?ss*.35:0),size:bs,maxWidth:tw*.84,color:fg}).svg,Math.min(bs,it.small?ss:bs)));});
+   v.items.forEach((it,k)=>{if(!it.mark)return;const x=r.x+(k%cols)*(tw+gap)+tw-markD*.8,y=y0+Math.floor(k/cols)*(th+gap)-markD*.2,ok=it.mark==='ok',c=ok?C.ink:'#E5484D';
+    const icon=ok?`<path d="M ${R(markD*.28)} ${R(markD*.52)} L ${R(markD*.44)} ${R(markD*.68)} L ${R(markD*.74)} ${R(markD*.34)}" fill="none" stroke="${C.white}" stroke-width="${R(markD*.1)}" stroke-linecap="round" stroke-linejoin="round"/>`
+     :`<path d="M ${R(markD*.33)} ${R(markD*.33)} L ${R(markD*.67)} ${R(markD*.67)} M ${R(markD*.67)} ${R(markD*.33)} L ${R(markD*.33)} ${R(markD*.67)}" stroke="${C.white}" stroke-width="${R(markD*.1)}" stroke-linecap="round"/>`;
+    parts.push(part(n+marks,n,{x,y,w:markD,h:markD},`<circle cx="${R(markD/2)}" cy="${R(markD/2)}" r="${R(markD/2-2)}" fill="${c}" stroke="${C.white}" stroke-width="3"/>`+icon,t.min,{enter:'pop',delay:Math.round((.15*(n-1)+.5+.25*marks)*100)/100}));marks++;});
+   return parts;
+  }
+  case 'progress':{
+   // 줄마다: 꼬리표 알약 + 이름(서서히) / 그 아래 막대 자리와 차오르는 막대(왼쪽부터).
+   const fg=scene.boardBg?onColor(scene.boardBg):C.ink,n=v.items.length,rowH=Math.min(r.h*.9/n,t.min*4.2),y0=r.y+(r.h-rowH*n)/2,bh=Math.max(10,t.min*.42),palette:Tone[]=['yellow','pink','mint','blue'];
+   const track=fg===C.ink?'rgba(17,20,24,.12)':'rgba(255,255,255,.14)',parts:VisualPart[]=[];
+   v.items.forEach((it,k)=>{const y=y0+k*rowH,col=toneColor(palette[k%palette.length],accent,C.ink),s=t.min,tagW=it.tag?layoutText(it.tag,{font:t.font,weight:700,size:s*.9,maxWidth:r.w}).lines[0].width+s*.9:0;
+    const head=(it.tag?`<rect x="0" y="0" width="${R(tagW)}" height="${R(s*1.35)}" rx="${R(s*.25)}" fill="${col}"/>`+write(it.tag,t,{x:tagW/2,y:s*.1,size:s*.9,maxWidth:tagW,color:onColor(col)}).svg:'')+
+     write(it.label,t,{x:tagW+(it.tag?s*.5:0),y:s*.05,size:s,maxWidth:r.w-tagW,color:fg,align:'left'}).svg+`<rect x="0" y="${R(s*1.9)}" width="${R(r.w)}" height="${R(bh)}" rx="${R(bh/2)}" fill="${track}"/>`;
+    parts.push(part(k,n,{x:r.x,y,w:r.w,h:s*1.9+bh},head,s,{enter:'fade'}));
+    const fw=Math.max(bh,r.w*it.value);
+    parts.push(part(k,n,{x:r.x,y:y+s*1.9,w:fw,h:bh},`<rect x="0" y="0" width="${R(fw)}" height="${R(bh)}" rx="${R(bh/2)}" fill="${col}"/>`,s,{anchor:'left',delay:.15}));});
+   return parts;
+  }
   case 'flow':{
    const n=v.steps.length,pad=(h?r.w:r.h)*(h?.06:.03),gap=(h?r.w:r.h)*(h?.04:.025);
    return v.steps.map((s,k)=>{
@@ -162,6 +215,12 @@ export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):Vis
  }
  // 숫자 게이지: 원형 게이지(브랜드색 호) + 큰 숫자 + 검은 이름표. text가 있으면 그 값(카운트업 단계)으로 그린다.
  function numberPart(nv:Extract<SceneVisual,{kind:'number'}>,text:string|undefined):VisualPart{
+  if(nv.big){
+   // 링 없는 큰 숫자(레퍼런스 '151줄 → 0줄'): 위에 작은 이름표, 가운데 아주 큰 숫자.
+   const fg=scene.boardBg?onColor(scene.boardBg):C.ink,shownB=text??nv.value,ls=t.min,ns=fit(nv.value.length>=(nv.from?.length??0)?nv.value:nv.from!,r.w*.9,r.h*.42,t),lh=nv.label?ls*1.6:0,h=lh+ns*1.25;
+   const body=(nv.label?write(nv.label,t,{x:r.w/2,y:0,size:ls,maxWidth:r.w*.9,color:fg,weight:700}).svg:'')+write(shownB,t,{x:r.w/2,y:lh,size:ns,maxWidth:r.w,color:toneColor('yellow',accent,fg)}).svg;
+   return part(0,1,{x:r.x,y:r.y+(r.h-h)/2,w:r.w,h},body,Math.min(ns,nv.label?ls:ns),{role:'count',countValue:nv.value});
+  }
   const d=Math.min(r.h*.62,r.w*.45),label=nv.label,ls=t.min,lh=label?ls*2:0,ph=d+(label?lh+ls*.8:0),pw=Math.max(d,label?layoutText(label,{font:t.font,weight:700,size:ls,maxWidth:r.w*.9}).lines[0].width+ls*1.6:0);
   const shown=text??nv.value,final=parseCount(nv.value),cur=parseCount(shown);
   const full=final?Math.min(1,Math.max(0,nv.max?final.number/nv.max:final.suffix.trim().startsWith('%')?final.number/100:1)):1;
@@ -177,4 +236,12 @@ export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):Vis
 /** 카운트업 한 단계(그 값으로 다시 그린 숫자 게이지). 자리·크기는 최종값 부분과 같다. */
 export function countPartSvg(p:VisualPart,scene:VideoScene,doc:VideoDoc,text:string){
  return scene.visual?.kind==='number'?visualParts(scene,doc,text)[0]?.svg??p.svg:p.svg;
+}
+
+/** 튀어나옴·차오름 한 장: 부분 그림을 크기·투명도를 넣어 감싼다. 넘침(통통)이 잘리지 않게 둘레에 여유를 둔다. 반환 pad는 부분 자리에서 뺄 값(px). */
+export function framedPartSvg(p:Pick<VisualPart,'svg'|'w'|'h'|'anchor'>,st:{scale:number;sx:number;opacity:number}){
+ const pad=p.anchor==='left'?{x:0,y:0,r:Math.round(p.w*.15)}:{x:Math.round(p.w*.15),y:Math.round(p.h*.15),r:Math.round(p.w*.15)};
+ const w2=p.w+pad.x+pad.r,h2=p.h+pad.y*2;
+ const tr=p.anchor==='left'?`translate(${pad.x} ${pad.y}) scale(${st.sx} 1)`:`translate(${R(pad.x+p.w/2)} ${R(pad.y+p.h/2)}) scale(${st.scale}) translate(${R(-p.w/2)} ${R(-p.h/2)})`;
+ return {svg:svg(w2,h2,`<g opacity="${R(st.opacity*1000)/1000}" transform="${tr}">${p.svg.replace(/^<svg /,`<svg x="0" y="0" `)}</g>`),padX:pad.x,padY:pad.y,w:w2,h:h2};
 }

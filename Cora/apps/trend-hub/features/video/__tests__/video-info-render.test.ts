@@ -58,3 +58,24 @@ test('렌더: 같은 종류 요소가 이어지면 다음 장면 시작에도 �
   assert.ok(atStart<80,`다음 장면 시작에 첫 상자가 보여야 함(${atStart})`);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('렌더: 큰 글자는 튀어나오며 커지고(도중엔 작음), 바탕색 장면, 진행 막대는 왼쪽부터 차오른다',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-board-pop-'));
+ try{
+  const d:VideoDoc={ratio:'9:16',format:'short',font:'pretendard',brand:'b',accent:'#205b4a',captionStyle:'basic',transition:'cut',look:'board',scenes:[
+   {id:'a',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#FFE14D',visual:{kind:'headline',lines:[{text:'잠깐!',tone:'ink'}]}},
+   {id:'b',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#0E3B2E',visual:{kind:'progress',items:[{tag:'0~1초',label:'로고 스케일업',value:.9},{tag:'1~3초',label:'텍스트',value:.9}]}}]};
+  const r=await renderSceneVideo(d,{dir:root,tts:syntheticTts(),preview:true});
+  const k=.5,h=visualParts(d.scenes[0],d)[0];
+  // 바탕색: 구석은 노랑
+  const corner=await sharp(await frame(r.file,1,root)).extract({left:5,top:5,width:10,height:10}).raw().toBuffer();assert.ok(corner[0]>200&&corner[1]>180&&corner[2]<140,`노랑 ${corner.slice(0,3)}`);
+  // 글자 줄 영역: 도중(작게)과 끝(제자리)의 그림이 다르고, 끝은 1.5초 장면 안에서 그대로
+  const box={x:h.x*k,y:h.y*k,w:h.w*k,h:h.h*k},mid=await region(await frame(r.file,DELAY+.08,root),box),done=await region(await frame(r.file,1.2,root),box),late=await region(await frame(r.file,1.5,root),box);
+  const diff=(a:Buffer,b:Buffer)=>a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)/a.length;
+  assert.ok(diff(mid,done)>3,`튀어나오는 도중은 다름(${diff(mid,done)})`);assert.ok(diff(done,late)<1,'다 나온 뒤엔 그대로');
+  // 진행 막대: 막 시작했을 때 오른쪽 끝은 아직 비었고, 다 찬 뒤엔 칠해짐
+  const fill=visualParts(d.scenes[1],d).find(x=>x.anchor==='left')!,tip={x:(fill.x+fill.w*.85)*k,y:(fill.y+fill.h*.3)*k,w:fill.w*.05*k,h:Math.max(1,fill.h*.4*k)};
+  const early=await regionMean(await frame(r.file,2+DELAY+.15+.05,root),tip),full=await regionMean(await frame(r.file,3.5,root),tip);
+  assert.ok(full-early>40,`차오름(${early}→${full})`);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
