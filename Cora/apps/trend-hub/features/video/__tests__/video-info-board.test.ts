@@ -58,3 +58,25 @@ test('문서 검사: board 모양과 장면 요소를 받고, 기존 문서는 �
  const l=validateVideoDoc(withLayer).scenes[0].layers![0];assert.equal(l.anim,'slide');assert.equal(l.ease,'in-out');
  assert.throws(()=>validateVideoDoc({...withLayer,scenes:[{...withLayer.scenes[0],layers:[{...withLayer.scenes[0].layers![0],ease:'bounce'}]},old.scenes[1]]}),/나타남/);
 });
+
+test('편집기 층: board 장면은 판 배경·부분·카운트업 단계·검은 상자 자막을 돌려준다',async()=>{
+ const {sceneLayers}=await import('../services/layers');
+ const d=doc('16:9',[{kind:'number',value:'27.6%',label:'다시 본 문제'},flow]);
+ d.scenes[0]={...d.scenes[0],captions:[{start:0,end:2,text:'27.6%를 다시 봤습니다.'}]};
+ const l=sceneLayers(d,0);
+ assert.equal(l.look,'board');assert.match(l.background!,/<pattern/);
+ assert.equal(l.visual!.parts.length,visualParts(d.scenes[0],d).length);
+ const steps=l.visual!.counts[l.visual!.parts[0].id];assert.ok(steps.length>=12&&steps.length<=16);
+ assert.equal(steps.at(-1)!.svg,l.visual!.parts[0].svg,'마지막 단계 = 최종값 그림');
+ assert.match(l.captions[0].svg,/fill="#111418"/,'검은 자막 상자');
+ assert.equal(sceneLayers(d,1).visual!.parts.length,3);
+});
+
+test('글자 요소 나타남: slide는 왼쪽에서 들어오고 이징을 따르며, 기존 fade·rise 값은 그대로',async()=>{
+ const {layerState,LAYER_ANIM_SECONDS,LAYER_RISE_PX}=await import('../utils/playback');
+ assert.deepEqual(layerState({start:0,end:3,anim:'rise'},LAYER_ANIM_SECONDS/2),{opacity:.5,dy:LAYER_RISE_PX/2,dx:0});
+ assert.deepEqual(layerState({start:0,end:3,anim:'fade'},LAYER_ANIM_SECONDS/2),{opacity:.5,dy:0,dx:0});
+ const s=layerState({start:1,end:3,anim:'slide',ease:'out'},1)!;assert.ok(s.dx<0&&s.opacity===0);
+ const m=layerState({start:1,end:3,anim:'slide',ease:'out'},1+LAYER_ANIM_SECONDS/2)!;assert.ok(m.opacity>.5,'끝이 느린 이징이라 반쯤에 절반 넘게');
+ assert.equal(layerState({start:1,end:3,anim:'slide'},1+LAYER_ANIM_SECONDS)!.dx,0);
+});

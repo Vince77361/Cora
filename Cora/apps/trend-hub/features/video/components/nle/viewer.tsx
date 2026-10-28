@@ -7,6 +7,9 @@ import type {SceneLayers} from '@/features/video/services/layers';
 import {visibleScenes,sceneEffects,photoBox,videoBox,videoTime,captionReveal,totalSeconds,bgmAt,layerState,transitionStyle,containBox,BACKDROP_BLUR,BACKDROP_DIM,type TransitionFx,sceneShots,shotAt} from '@/features/video/utils/playback';
 import type {SceneLayer} from '@/features/video/utils/scene-doc';
 import {Canvas} from './canvas';
+import {PLACEHOLDER} from './use-layers';
+import {partState,partStart,marqueeOffset} from '@/features/video/utils/motion';
+import {motionOf,type SceneVisual} from '@/features/video/utils/visual';
 import type {Selection,SetDoc} from './types';
 import {cssFilter} from '../pro-controls';
 import {type Clock,useTime,usePlaying,timecode} from './clock';
@@ -64,12 +67,27 @@ function Media({scene,box,local,playing,natural,brand}:{scene:VideoScene;box:{w:
 /** 요소: 글자는 서버가 그린 SVG(요소 원점 기준), 이미지는 브라우저가 그린다. 나타남은 렌더와 같은 셈. */
 function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:number;W:number;H:number}){
  const st=layerState(l,local);if(!st)return null;
- const base:React.CSSProperties={position:'absolute',left:l.x*W,top:l.y*H+st.dy,opacity:st.opacity};
+ const base:React.CSSProperties={position:'absolute',left:l.x*W+st.dx*W,top:l.y*H+st.dy,opacity:st.opacity};
  if(l.kind==='image'){const w=l.w*W,h=l.h*H;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={l.src} alt="" draggable={false} style={{...base,width:w,height:h,objectFit:'cover',borderRadius:Math.round(Math.min(w,h)*l.radius),maxWidth:'none'}}/>;}
  const e=layers.elements[l.id];if(!e||'error' in e)return null;
  return <Svg svg={e.svg} style={{...base,width:e.width,height:e.height}}/>;
+}
+
+/** 정보 전달 판의 요소. 사진만 있는 장면은 사진 요소로 본다(렌더와 같은 규칙). */
+const boardVisual=(sc:VideoScene):SceneVisual|undefined=>sc.visual??(sc.image?{kind:'photo'}:undefined);
+type BoardPart=NonNullable<SceneLayers['visual']>['parts'][number];
+/** 판 위 요소 부분 하나: 렌더와 같은 계산식(partState)으로 나타나고, 카운트업은 단계 그림을, 마키는 흐르는 띠를 보여 준다. */
+function BoardPartView({p,layers,motion,local,seconds,exitNext,image}:{p:BoardPart;layers:SceneLayers;motion:ReturnType<typeof motionOf>;local:number;seconds:number;exitNext:boolean;image?:string}){
+ const st=partState({index:p.index,count:p.count,motion,local,seconds,exitNext});if(!st)return null;
+ const W=layers.width,H=layers.height,since=local-partStart({index:p.index,count:p.count,motion,seconds});
+ let svg=p.svg;
+ // 서버에는 사진 대신 자리표시를 보냈으므로 그 자리에 실제 사진을 끼운다.
+ if(image&&svg.includes(PLACEHOLDER))svg=svg.split(PLACEHOLDER).join(image);
+ if(p.role==='count'){const steps=layers.visual?.counts[p.id]??[];for(const c of steps)if(c.t<=since)svg=c.svg;}
+ const left=p.role==='marquee'?p.x-marqueeOffset(since,p.w,W):p.x+st.dx*W;
+ return <Svg svg={svg} style={{position:'absolute',left,top:p.y+st.dy*H,width:p.w,height:p.h,opacity:st.opacity}}/>;
 }
 
 function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:VideoDoc;index:number;local:number;opacity:number;fx?:TransitionFx;layers:SceneLayers|null;playing:boolean;natural:ReturnType<typeof useNatural>}){
@@ -80,6 +98,18 @@ function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:
  if(at){fx.transform=`scale(${Math.round(at.z*10000)/10000})`;fx.origin=`${Math.round(at.fx*1000)/10}% ${Math.round(at.fy*1000)/10}%`;}
  if(!layers)return <div className={s.scene} style={{opacity,background:scene.background??doc.accent}}/>;
  const {width:W,height:H}=layers,panel=layers.panel,hasMedia=!!(scene.image||scene.video);
+ const caps0=()=>layers.captions.map((c,k)=>{const r=captionReveal(c,c.glyphs,doc.captionAnim,local);return r?<Caption key={k} svg={c.svg} visible={r.visible}/>:null;});
+ if(layers.look==='board'){
+  // 정보 전달 판: 배경은 멈춰 있고 요소 부분이 차례로 나타난다. 다음 장면이 같은 종류면 사라지지 않는다.
+  const v=boardVisual(base),next=doc.scenes[index+1],exitNext=!!(v&&next&&boardVisual(next)?.kind===v.kind);
+  return <div className={s.scene} style={{opacity,...transitionStyle(tfx)}}>
+   {layers.background&&<Svg svg={layers.background} className={s.layer}/>}
+   {v&&layers.visual?.parts.map(p=><BoardPartView key={p.id} p={p} layers={layers} motion={motionOf(v)} local={local} seconds={base.seconds} exitNext={exitNext} image={v.kind==='photo'?base.image:v.kind==='source'?v.image:v.kind==='card'?v.icon:undefined}/>)}
+   {(scene.layers??[]).map(l=><Layer key={l.id} l={l} layers={layers} local={local} W={W} H={H}/>)}
+   {caps0()}
+   {fx.dim>0&&<div className={s.layer} style={{background:'#000',opacity:fx.dim}}/>}
+  </div>;
+ }
  const P=panel??{x:0,y:0,w:W,h:H};
  const motion=<div className={s.layer} style={{transform:fx.transform,transformOrigin:fx.origin}}>
   {hasMedia&&<Media scene={scene} box={{w:P.w,h:P.h}} local={local} playing={playing} natural={natural} brand={scene.background??doc.accent}/>}

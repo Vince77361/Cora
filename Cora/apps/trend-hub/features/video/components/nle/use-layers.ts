@@ -6,9 +6,12 @@ import type {SceneLayers} from '@/features/video/services/layers';
 import {api} from '../app';
 
 /** 사진 데이터는 보내지 않는다. 글자 층은 사진이 있는지만 알면 된다. */
-const PLACEHOLDER='data:image/png;base64,AA==';
+export const PLACEHOLDER='data:image/png;base64,AA==';
 const strip=(s:VideoScene):VideoScene=>{let x=s.image?{...s,image:PLACEHOLDER}:s;if(x.image2)x={...x,image2:PLACEHOLDER};
- if(x.layers?.some(l=>l.kind==='image'))x={...x,layers:x.layers!.map(l=>l.kind==='image'?{...l,src:PLACEHOLDER}:l)};return x;};
+ if(x.layers?.some(l=>l.kind==='image'))x={...x,layers:x.layers!.map(l=>l.kind==='image'?{...l,src:PLACEHOLDER}:l)};
+ // 정보 전달 판의 출처 화면·카드 아이콘도 사진 데이터는 보내지 않는다(뷰어가 받은 그림의 자리표시에 끼운다).
+ if(x.visual?.kind==='source')x={...x,visual:{...x.visual,image:PLACEHOLDER}};else if(x.visual?.kind==='card'&&x.visual.icon)x={...x,visual:{...x.visual,icon:PLACEHOLDER}};
+ return x;};
 /** 요소의 위치·시간·나타남은 그림을 바꾸지 않으므로 다시 받을 기준에서 뺀다(끄는 동안 서버에 묻지 않게). */
 const keyScene=(s:VideoScene)=>{const x=strip(s);return x.layers?{...x,layers:x.layers.map(({x:_x,y:_y,start:_s,end:_e,anim:_a,...rest})=>rest)}:x;};
 export const stripDoc=(d:VideoDoc):VideoDoc=>({...d,scenes:d.scenes.map(strip)});

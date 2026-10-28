@@ -1,4 +1,5 @@
 // 편집기 뷰어의 재생 계산(브라우저용). 숫자는 최종 렌더(render/scene-video.ts)의 FFmpeg 필터와 같다.
+import {ease,SLIDE} from './motion';
 import type {VideoDoc,VideoScene,SceneFrame,Caption,LayerBase,Transition} from './scene-doc';
 
 export const FPS=30,MOTION_FADE_SECONDS=.6,TRANSITION_SECONDS=.3,SLIDE_SECONDS=.5;
@@ -124,10 +125,13 @@ export function bgmAt(b:NonNullable<VideoDoc['bgm']>,t:number,total:number,durat
 }
 
 /** 요소가 지금 보이는가, 보이면 불투명도와 아래로 내려간 거리(화면 px). 렌더의 fade·떠오름 필터와 같은 셈. */
-export function layerState(l:Pick<LayerBase,'start'|'end'|'anim'>,local:number):{opacity:number;dy:number}|null{
+/** slide는 화면 폭의 이 비율만큼 왼쪽에서 밀려 들어온다(정보 전달 요소의 슬라이드인과 같은 거리). */
+export const LAYER_SLIDE=SLIDE;
+/** 요소 나타남. 이징을 고르지 않은 fade·rise는 예전처럼 일정 속도, slide는 끝이 느리게. dx는 화면 폭 비율. */
+export function layerState(l:Pick<LayerBase,'start'|'end'|'anim'|'ease'>,local:number):{opacity:number;dy:number;dx:number}|null{
  if(local<l.start||local>l.end)return null;
- const p=l.anim==='none'?1:clamp((local-l.start)/LAYER_ANIM_SECONDS);
- return {opacity:p,dy:l.anim==='rise'?LAYER_RISE_PX*(1-p):0};
+ const raw=l.anim==='none'?1:clamp((local-l.start)/LAYER_ANIM_SECONDS),p=ease(l.ease??(l.anim==='slide'?'out':'linear'),raw);
+ return {opacity:p,dy:l.anim==='rise'?LAYER_RISE_PX*(1-p):0,dx:l.anim==='slide'&&p<1?-LAYER_SLIDE*(1-p):0};
 }
 
 /**

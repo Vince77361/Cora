@@ -6,17 +6,21 @@ import {magazineLayout,magazineOverlaySvg,magazinePlainBackgroundSvg,magazineCap
 import {inkCount} from '@/features/video/render/text-outline';
 import {textLayerSvg} from '@/features/video/render/layers';
 import type {TemplateBox} from '@/features/video/render/template-text';
+import {visualParts,countPartSvg,boardBackgroundSvg,boardCaptionSvg,type VisualPart} from '@/features/video/render/visual';
+import {countFrames} from '@/features/video/utils/motion';
 
 /**
  * - magazine: 배경(`background` 또는 브라우저가 그리는 사진·영상, `panel` 칸 안)만 움직이고 `overlay` 글자 층은 서서히 나타난다.
  * - classic: 사진·영상 위에 `overlay`(그늘·글자)를 얹은 한 장이 통째로 움직인다. 미디어가 없으면 `overlay`가 바탕까지 그린 한 장이다.
  * - card: 사진 한 장이 화면 전체. 글자 층이 없다.
  */
-export interface SceneLayers {look:'magazine'|'classic'|'card';width:number;height:number;panel:Panel|null;background?:string;overlay?:string;captions:{start:number;end:number;glyphs:number;svg:string}[];
+export interface SceneLayers {look:'magazine'|'classic'|'card'|'board';width:number;height:number;panel:Panel|null;background?:string;overlay?:string;captions:{start:number;end:number;glyphs:number;svg:string}[];
  /** 글자 요소 그림(요소 왼쪽 위 기준). 위치·시간은 문서에서 읽으므로 옮겨도 다시 받지 않는다. 글꼴에 없는 글자는 error. */
  elements:Record<string,{svg:string;width:number;height:number}|{error:string}>;
  /** 템플릿 제목·본문 자리(뷰어에서 눌러 고치기·자유 배치로 풀기). */
- boxes:TemplateBox[]}
+ boxes:TemplateBox[];
+ /** 정보 전달 판: 요소 부분(자리·크기 px)과 카운트업 단계 그림(부분 시작 기준 초). */
+ visual?:{parts:VisualPart[];counts:Record<string,{t:number;svg:string}[]>}}
 
 /** 같은 화면에 SVG 여러 장을 직접 넣으면 그라데이션·필터 id가 겹쳐 엉뚱한 것을 가리킨다. 장면·층마다 앞머리를 붙인다. */
 export const scopeIds=(svg:string,prefix:string)=>svg.replace(/\bid="([^"]+)"/g,`id="${prefix}-$1"`).replace(/url\(#([^)]+)\)/g,`url(#${prefix}-$1)`);
@@ -27,6 +31,11 @@ export function sceneLayers(doc:VideoDoc,index:number):SceneLayers{
  const {width,height}=frameSize(doc.ratio),p=(k:string)=>`s${index}${k}`,boxes:TemplateBox[]=[];
  const elements:SceneLayers['elements']={};
  for(const l of s.layers??[])if(l.kind==='text'){try{elements[l.id]=textLayerSvg(l,s,doc);}catch(e){elements[l.id]={error:(e as Error).message};}}
+ if(doc.look==='board'){
+  const parts=visualParts(s,doc).map((x,k)=>({...x,svg:scopeIds(x.svg,p(`v${k}`))})),counts:Record<string,{t:number;svg:string}[]>={};
+  for(const [k,x] of parts.entries())if(x.role==='count'&&x.countValue)counts[x.id]=countFrames(x.countValue).map(f=>({t:f.t,svg:scopeIds(countPartSvg(x,s,doc,f.text),p(`v${k}`))}));
+  return {look:'board',width,height,panel:null,background:scopeIds(boardBackgroundSvg(doc),p('b')),captions:captions(doc,index,false),elements,boxes,visual:{parts,counts}};
+ }
  if(s.card&&s.image)return {look:'card',width,height,panel:{x:0,y:0,w:width,h:height},captions:captions(doc,index,false),elements,boxes};
  if(doc.look==='magazine'){
   const lay=magazineLayout(s,doc,index),media=!!(s.image||s.video);
@@ -45,7 +54,7 @@ function captions(doc:VideoDoc,index:number,mag:boolean){
  // 숏폼 낭독 장면은 렌더와 같이 한 줄 구절 자막으로 보여 준다.
  const list=doc.format==='short'&&(s.voiceTake||s.narration.trim())?phraseCaptions(s.captions,s.seconds):s.captions;
  return list.filter(c=>!mag||(norm(c.text)!==norm(s.headline)&&norm(c.text)!==norm(s.body))).map((c,k)=>({start:c.start,end:c.end,glyphs:inkCount(c.text),
-  svg:scopeIds(mag?magazineCaptionSvg(c.text,doc,s.keywords??[],y):captionSvg(c.text,doc.captionStyle,doc,s.keywords??[]),`s${index}c${k}`)}));
+  svg:scopeIds(doc.look==='board'?boardCaptionSvg(c.text,doc,s.keywords??[]):mag?magazineCaptionSvg(c.text,doc,s.keywords??[],y):captionSvg(c.text,doc.captionStyle,doc,s.keywords??[]),`s${index}c${k}`)}));
 }
 
 /** 편집 중인 문서로 장면 층을 만든다. 사진·영상 데이터는 보내지 않으므로(자리표시 값) 요청이 작다. */
