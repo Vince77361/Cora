@@ -1,0 +1,179 @@
+// 정보 전달 영상의 판(board) 그리기(유비 10/27, 레퍼런스 메이커 에반): 어두운 바탕 위 흰 판(점 격자), 판 위 화면 요소, 검은 둥근 자막 상자.
+// 요소는 부분(part)마다 따로 그린다. 뷰어와 렌더가 부분마다 다른 때 나타나게(스태거·슬라이드인) 움직이므로, 부분은 자기 크기의 SVG와 화면 속 자리(px)를 가진다.
+// 글자는 번들 글꼴 윤곽선으로 그린다(뷰어 화면 = MP4 화면). 설계: docs/superpowers/specs/2026-10-27-info-video-components-design.md 4절.
+import {textSvg,layoutText,type FontId} from './text-outline';
+import {frameSize} from './scene-frame';
+import {parseCount} from '@/features/video/utils/motion';
+import type {SceneVisual} from '@/features/video/utils/visual';
+import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
+
+export const BOARD_COLORS={bg:'#0b0b0d',board:'#ffffff',dot:'#dfe3e8',ink:'#111418',muted:'#6b7280',line:'#c9ced6',track:'#e5e7eb',onInk:'#ffffff',onInkMuted:'#aab2bd',highlight:'#ffd84d'} as const;
+const C=BOARD_COLORS;
+
+export interface VisualPart {id:string;svg:string;
+ /** 화면(프레임) 속 자리와 크기(px). */ x:number;y:number;w:number;h:number;
+ /** 같은 요소 안에서 몇 번째 부분인지(스태거 순서)와 모두 몇 개인지. */ index:number;count:number;
+ role:'static'|'count'|'marquee';
+ /** 카운트업 부분의 최종값(예: '27.6%'). */ countValue?:string;
+ /** 이 부분에 쓴 가장 작은 글자 크기(px). 글자가 없으면 최소 글자 크기. */ fontPx:number}
+type Rect={x:number;y:number;w:number;h:number};
+
+const R=(n:number)=>Math.round(n*10)/10;
+const svg=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w)}" height="${Math.round(h)}" viewBox="0 0 ${Math.round(w)} ${Math.round(h)}">${body}</svg>`;
+const wide=(doc:Pick<VideoDoc,'ratio'>)=>{const {width,height}=frameSize(doc.ratio);return width>height;};
+
+/** 판 자리. 세로(9:16)는 위 고정 제목 아래부터 화면 55%까지(자막이 위 65% 안에 들어가게). */
+export function boardRect(doc:Pick<VideoDoc,'ratio'>):Rect{
+ const {width:W,height:H}=frameSize(doc.ratio);
+ const r=doc.ratio==='16:9'?{x:W*.05,y:H*.06,w:W*.9,h:H*.7}:doc.ratio==='9:16'?{x:W*.06,y:H*.17,w:W*.88,h:H*.38}:{x:W*.06,y:H*.08,w:W*.88,h:H*.62};
+ return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h)};
+}
+/** 최소 글자 크기: 16:9는 판 높이의 4%, 그 밖은 화면 폭의 4.5%. */
+export function minFontPx(doc:Pick<VideoDoc,'ratio'>){const {width:W}=frameSize(doc.ratio);return doc.ratio==='16:9'?boardRect(doc).h*.04:W*.045;}
+
+type T={font:FontId;min:number};
+/** maxLines 줄 안에 들어가는 가장 큰 크기(start부터 줄여 가되 min 아래로는 내리지 않는다). */
+function fit(text:string,maxWidth:number,start:number,t:T,weight:400|700=700,maxLines=1){
+ let size=Math.max(t.min,start);
+ while(size>t.min){if(layoutText(text,{font:t.font,weight,size,maxWidth}).lines.length<=maxLines)break;size=Math.max(t.min,size-2);}
+ return size;
+}
+function write(text:string,t:T,o:{x:number;y:number;size:number;maxWidth:number;color:string;weight?:400|700;align?:'left'|'center'|'right';highlight?:{words:string[];color:string}}){
+ const weight=o.weight??700;
+ return {svg:textSvg(text,{font:t.font,weight,size:o.size,maxWidth:o.maxWidth,x:o.x,y:o.y,align:o.align??'center',color:o.color,lineHeight:1.25,...(o.highlight?{highlight:o.highlight}:{})}),
+  height:layoutText(text,{font:t.font,weight,size:o.size,maxWidth:o.maxWidth,lineHeight:1.25}).height};
+}
+const pill=(w:number,h:number,fill:string)=>`<rect x="0" y="0" width="${R(w)}" height="${R(h)}" rx="${R(h/2)}" fill="${fill}"/>`;
+
+/** 판 배경: 어두운 바탕, 둥근 흰 판, 옅은 점 격자. */
+export function boardBackgroundSvg(doc:Pick<VideoDoc,'ratio'>){
+ const {width:W,height:H}=frameSize(doc.ratio),r=boardRect(doc),rx=Math.round(Math.min(W,H)*.03),step=Math.round(Math.min(W,H)*.026);
+ return svg(W,H,`<defs><pattern id="dots" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${R(step*.06+.8)}" fill="${C.dot}"/></pattern></defs>`+
+  `<rect width="${W}" height="${H}" fill="${C.bg}"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${rx}" fill="${C.board}"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${rx}" fill="url(#dots)"/>`);
+}
+
+/** 판 아래 검은 둥근 자막 상자(흰 굵은 글씨, 핵심어 노랑). 세로 화면은 위 65% 안. */
+export function boardCaptionSvg(text:string,doc:VideoDoc,keywords:string[]){
+ const {width:W,height:H}=frameSize(doc.ratio),r=boardRect(doc),t:T={font:doc.font,min:minFontPx(doc)};
+ const size=Math.max(t.min,doc.ratio==='16:9'?H*.04:W*.045),maxWidth=W*.8,padX=size*.7,padY=size*.35;
+ const lay=layoutText(text,{font:t.font,weight:700,size,maxWidth,lineHeight:1.25}),tw=Math.max(...lay.lines.map(l=>l.width),size),bw=tw+padX*2,bh=lay.height+padY*2;
+ const below=r.y+r.h,cy=doc.captionPos?doc.captionPos.y*H:doc.ratio==='9:16'?H*.6:below+(H-below)/2,cx=doc.captionPos?doc.captionPos.x*W:W/2;
+ const x=Math.max(0,cx-bw/2),y=Math.max(0,cy-bh/2);
+ return svg(W,H,`<rect x="${R(x)}" y="${R(y)}" width="${R(bw)}" height="${R(bh)}" rx="${R(Math.min(bh/2,size*.9))}" fill="${C.ink}"/>`+
+  write(text,t,{x:cx,y:y+padY,size,maxWidth,color:C.onInk,highlight:keywords.length?{words:keywords,color:C.highlight}:undefined}).svg);
+}
+
+/** 요소를 부분들로 그린다. 요소가 없거나 사진인데 사진이 없으면 빈 목록. */
+/** countText: 숫자 게이지를 이 값(카운트업 단계)으로 그린다. 크기·자리는 최종값 기준 그대로. */
+export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):VisualPart[]{
+ const v=scene.visual;if(!v)return [];
+ const r=boardRect(doc),t:T={font:scene.font??doc.font,min:minFontPx(doc)},id=(k:number)=>`${scene.id}-v${k}`,h=wide(doc),accent=doc.accent;
+ const part=(k:number,count:number,rect:Rect,body:string,fontPx:number,extra:Partial<VisualPart>={}):VisualPart=>({id:id(k),svg:svg(rect.w,rect.h,body),x:Math.round(rect.x),y:Math.round(rect.y),w:Math.round(rect.w),h:Math.round(rect.h),index:k,count,role:'static',fontPx,...extra});
+ switch(v.kind){
+  case 'number':return [numberPart(v,countText)];
+  case 'flow':{
+   const n=v.steps.length,pad=(h?r.w:r.h)*(h?.06:.03),gap=(h?r.w:r.h)*(h?.04:.025);
+   return v.steps.map((s,k)=>{
+    const boxW=h?(r.w-pad*2-gap*(n-1))/n:r.w*.92,boxH=h?Math.min(r.h*.42,boxW*.62):(r.h-pad*2-gap*(n-1))/n;
+    const x=h?r.x+pad+k*(boxW+gap):r.x+(r.w-boxW)/2,y=h?r.y+(r.h-boxH)/2:r.y+pad+k*(boxH+gap),last=k===n-1,next=v.steps[k+1];
+    const fill=s.pending?C.board:C.ink,fg=s.pending?C.ink:C.onInk,sub=s.pending?C.muted:C.onInkMuted;
+    const box=`<rect x="1.5" y="1.5" width="${R(boxW-3)}" height="${R(boxH-3)}" rx="${R(Math.min(boxW,boxH)*.14)}" fill="${fill}"${s.pending?` stroke="${C.ink}" stroke-width="3" stroke-dasharray="10 8"`:''}/>`;
+    const link=last?'':h?`<line x1="${R(boxW)}" y1="${R(boxH/2)}" x2="${R(boxW+gap)}" y2="${R(boxH/2)}" stroke="${C.line}" stroke-width="3"${next?.pending?' stroke-dasharray="8 6"':''}/>`:`<line x1="${R(boxW/2)}" y1="${R(boxH)}" x2="${R(boxW/2)}" y2="${R(boxH+gap)}" stroke="${C.line}" stroke-width="3"${next?.pending?' stroke-dasharray="8 6"':''}/>`;
+    let body='',min=Infinity;
+    if(h){const ts=fit(s.title,boxW*.84,boxH*.24,t,700,2),ns=t.min;min=Math.min(ts,s.note?ns:ts);
+     const title=write(s.title,t,{x:boxW/2,y:0,size:ts,maxWidth:boxW*.84,color:fg}),noteH=s.note?ns*1.25:0,top=(boxH-title.height-(s.note?noteH+ts*.25:0))/2;
+     body=write(s.title,t,{x:boxW/2,y:top,size:ts,maxWidth:boxW*.84,color:fg}).svg+(s.note?write(s.note,t,{x:boxW/2,y:top+title.height+ts*.25,size:ns,maxWidth:boxW*.84,color:sub,weight:400}).svg:'');}
+    else{const ts=fit(s.title,boxW*.56,boxH*.42,t),ns=t.min;min=Math.min(ts,s.note?ns:ts);const cy=(boxH-ts*1.25)/2;
+     body=write(s.title,t,{x:boxW*.06,y:cy,size:ts,maxWidth:boxW*.56,color:fg,align:'left'}).svg+(s.note?write(s.note,t,{x:boxW*.94,y:(boxH-ns*1.25)/2,size:ns,maxWidth:boxW*.36,color:sub,weight:400,align:'right'}).svg:'');}
+    return part(k,n,{x,y,w:h?boxW+(last?0:gap):boxW,h:h?boxH:boxH+(last?0:gap)},box+body+link,min);
+   });
+  }
+  case 'compare':{
+   const n=v.rows.length+1,tw=r.w*(h?.84:.94),x0=r.x+(r.w-tw)/2,rowH=Math.min(r.h*.86/n,t.min*3.2),y0=r.y+(r.h-rowH*n)/2;
+   const cols=[tw*.3,tw*.35,tw*.35],cx=[cols[0]*.05,cols[0]+cols[1]/2,cols[0]+cols[1]+cols[2]/2];
+   const cell=(text:string,c:number,color:string,weight:400|700)=>{const mw=cols[c]*.9,s=fit(text,mw,rowH*.42,t,weight,1);
+    return {s,svg:write(text,t,{x:cx[c],y:(rowH-s*1.25*Math.min(2,layoutText(text,{font:t.font,weight,size:s,maxWidth:mw}).lines.length))/2,size:s,maxWidth:mw,color,weight,align:c===0?'left':'center'}).svg};};
+   const head=[cell(v.columns[0],1,C.muted,700),cell(v.columns[1],2,C.muted,700)];
+   const parts=[part(0,n,{x:x0,y:y0,w:tw,h:rowH},head.map(c=>c.svg).join('')+`<line x1="0" y1="${R(rowH-2)}" x2="${R(tw)}" y2="${R(rowH-2)}" stroke="${C.ink}" stroke-width="3"/>`,Math.min(...head.map(c=>c.s)))];
+   v.rows.forEach((row,k)=>{const cells=[cell(row.label,0,C.ink,700),cell(row.left,1,C.ink,400),cell(row.right,2,accent,700)];
+    parts.push(part(k+1,n,{x:x0,y:y0+rowH*(k+1),w:tw,h:rowH},cells.map(c=>c.svg).join('')+`<line x1="0" y1="${R(rowH-1)}" x2="${R(tw)}" y2="${R(rowH-1)}" stroke="${C.line}" stroke-width="2"/>`,Math.min(...cells.map(c=>c.s))));});
+   return parts;
+  }
+  case 'bars':{
+   const n=v.items.length,areaW=r.w*.8,colW=areaW/n,x0=r.x+(r.w-areaW)/2,top=r.y+r.h*.1,maxBar=r.h*.56,maxV=Math.max(...v.items.map(i=>i.value),1);
+   return v.items.map((it,k)=>{const bh=Math.max(4,maxBar*it.value/maxV),bw=Math.min(colW*.5,r.w*.11),vs=fit(`${it.value}${v.unit}`,colW*.9,t.min*1.7,t),ls=fit(it.label,colW*.9,t.min*1.25,t,400);
+    const ph=r.h*.86,barTop=top+maxBar-bh-(top-r.y)+vs*1.4,best=it.value===maxV;
+    const body=write(`${it.value}${v.unit}`,t,{x:colW/2,y:barTop-vs*1.35,size:vs,maxWidth:colW*.9,color:best?accent:C.ink}).svg+
+     `<rect x="${R((colW-bw)/2)}" y="${R(barTop)}" width="${R(bw)}" height="${R(bh)}" rx="${R(bw*.12)}" fill="${best?accent:C.ink}"/>`+
+     write(it.label,t,{x:colW/2,y:barTop+bh+ls*.4,size:ls,maxWidth:colW*.9,color:C.muted,weight:400}).svg;
+    return part(k,n,{x:x0+k*colW,y:r.y,w:colW,h:ph},body,Math.min(vs,ls));});
+  }
+  case 'list':{
+   const n=v.items.length,rowH=r.h*.84/n,x0=r.x+r.w*(h?.12:.06),w=r.w*(h?.76:.88),y0=r.y+r.h*.08;
+   return v.items.map((item,k)=>{const d=Math.min(rowH*.62,t.min*1.9),ts=fit(item,w-d*1.5,rowH*.36,t,700,2);
+    const num=v.numbered?`<circle cx="${R(d/2)}" cy="${R(rowH/2)}" r="${R(d/2)}" fill="${accent}"/>`+write(String(k+1),t,{x:d/2,y:rowH/2-Math.max(t.min,d*.5)*.62,size:Math.max(t.min,d*.5),maxWidth:d,color:C.onInk}).svg:`<circle cx="${R(d/2)}" cy="${R(rowH/2)}" r="${R(d*.18)}" fill="${accent}"/>`;
+    const lines=Math.min(2,layoutText(item,{font:t.font,weight:700,size:ts,maxWidth:w-d*1.5}).lines.length);
+    return part(k,n,{x:x0,y:y0+k*rowH,w,h:rowH},num+write(item,t,{x:d*1.5,y:(rowH-ts*1.25*lines)/2,size:ts,maxWidth:w-d*1.5,color:C.ink,align:'left'}).svg,Math.min(ts,v.numbered?Math.max(t.min,d*.5):ts));});
+  }
+  case 'card':{
+   const cw=r.w*(h?.5:.78),ts=fit(v.title,cw*.82,cw*.11,t,700,2),ns=t.min,icon=v.icon?Math.min(cw*.28,r.h*.3):0;
+   const title=layoutText(v.title,{font:t.font,weight:700,size:ts,maxWidth:cw*.82,lineHeight:1.25}),pad=ts*.8;
+   const ch=Math.min(r.h*.9,pad*2+(icon?icon+pad*.6:0)+title.height+(v.note?ns*1.6:0)),x=r.x+(r.w-cw)/2,y=r.y+(r.h-ch)/2;
+   let yy=pad,body=`<rect x="0" y="0" width="${R(cw)}" height="${R(ch)}" rx="${R(cw*.06)}" fill="${C.ink}"/>`;
+   if(v.icon){body+=`<image href="${v.icon}" x="${R((cw-icon)/2)}" y="${R(yy)}" width="${R(icon)}" height="${R(icon)}" preserveAspectRatio="xMidYMid meet"/>`;yy+=icon+pad*.6;}
+   body+=write(v.title,t,{x:cw/2,y:yy,size:ts,maxWidth:cw*.82,color:C.onInk}).svg;yy+=title.height+ns*.35;
+   if(v.note)body+=write(v.note,t,{x:cw/2,y:yy,size:ns,maxWidth:cw*.82,color:C.onInkMuted,weight:400}).svg;
+   return [part(0,1,{x,y,w:cw,h:ch},body,Math.min(ts,v.note?ns:ts))];
+  }
+  case 'relation':{
+   const bw=h?r.w*.3:r.w*.8,bh=h?r.h*.3:r.h*.26,gap=h?r.w*.16:r.h*.16;
+   const lx=h?r.x+(r.w-bw*2-gap)/2:r.x+(r.w-bw)/2,ly=h?r.y+(r.h-bh)/2:r.y+(r.h-bh*2-gap)/2;
+   const ls=fit(v.left,bw*.84,bh*.3,t,700,2),rs=fit(v.right,bw*.84,bh*.3,t,700,2);
+   const box=(text:string,s:number,ox:number,oy:number,filled:boolean)=>`<rect x="${R(ox+1.5)}" y="${R(oy+1.5)}" width="${R(bw-3)}" height="${R(bh-3)}" rx="${R(bh*.16)}" fill="${filled?C.ink:C.board}"${filled?'':` stroke="${C.ink}" stroke-width="3"${v.dashed?' stroke-dasharray="10 8"':''}`}/>`+
+    write(text,t,{x:ox+bw/2,y:oy+(bh-s*1.25*Math.min(2,layoutText(text,{font:t.font,weight:700,size:s,maxWidth:bw*.84}).lines.length))/2,size:s,maxWidth:bw*.84,color:filled?C.onInk:C.ink}).svg;
+   const left=part(0,2,{x:lx,y:ly,w:bw,h:bh},box(v.left,ls,0,0,true),ls);
+   const linkS=t.min,line=h?`<line x1="0" y1="${R(bh/2)}" x2="${R(gap)}" y2="${R(bh/2)}" stroke="${C.ink}" stroke-width="3"${v.dashed?' stroke-dasharray="10 8"':''}/>`:`<line x1="${R(bw/2)}" y1="0" x2="${R(bw/2)}" y2="${R(gap)}" stroke="${C.ink}" stroke-width="3"${v.dashed?' stroke-dasharray="10 8"':''}/>`;
+   const label=v.link?write(v.link,t,{x:h?gap/2:bw/2+linkS*.4,y:h?bh/2-linkS*1.6:gap/2-linkS*.62,size:linkS,maxWidth:h?gap*1.6:bw*.44,color:C.muted,weight:400,align:h?'center':'left'}).svg:'';
+   const right=h?part(1,2,{x:lx+bw,y:ly,w:gap+bw,h:bh},line+label+box(v.right,rs,gap,0,false),Math.min(rs,v.link?linkS:rs)):part(1,2,{x:lx,y:ly+bh,w:bw,h:gap+bh},line+label+box(v.right,rs,0,gap,false),Math.min(rs,v.link?linkS:rs));
+   return [left,right];
+  }
+  case 'ticker':{
+   const {width:W}=frameSize(doc.ratio),s=Math.max(t.min,r.h*.07),gap=s*.8,chipH=s*2;
+   const chip=(w:string)=>layoutText(w,{font:t.font,weight:700,size:s,maxWidth:W*4}).lines[0].width+s*1.6;
+   const words:string[]=[];let width=0;while(width<W||words.length<v.words.length){const w=v.words[words.length%v.words.length];words.push(w);width+=chip(w)+gap;}
+   let x=0,body='';for(const rep of [0,1])for(const w of words){const cw=chip(w);body+=`<rect x="${R(x)}" y="0" width="${R(cw)}" height="${R(chipH)}" rx="${R(chipH/2)}" fill="${C.board}" stroke="${C.ink}" stroke-width="3"/>`+write(w,t,{x:x+cw/2,y:(chipH-s*1.25)/2,size:s,maxWidth:cw,color:C.ink}).svg;x+=cw+gap;void rep;}
+   return [part(0,1,{x:0,y:r.y+(r.h-chipH)/2,w:x,h:chipH},body,s,{role:'marquee'})];
+  }
+  case 'source':{
+   const inset=Math.min(r.w,r.h)*.06,fw=r.w-inset*2,ns=t.min,fh=r.h-inset*2-ns*2.2,bar=Math.max(ns*.9,fh*.07),cid=`clip-${id(0)}`;
+   const body=`<defs><clipPath id="${cid}"><rect x="0" y="${R(bar)}" width="${R(fw)}" height="${R(fh-bar)}"/></clipPath></defs>`+
+    `<rect x="1.5" y="1.5" width="${R(fw-3)}" height="${R(fh-3)}" rx="${R(bar*.4)}" fill="${C.board}" stroke="${C.line}" stroke-width="3"/>`+
+    [0,1,2].map(i=>`<circle cx="${R(bar*(.6+i*.55))}" cy="${R(bar/2)}" r="${R(bar*.16)}" fill="${C.line}"/>`).join('')+
+    `<image href="${v.image}" x="0" y="${R(bar)}" width="${R(fw)}" height="${R(fh-bar)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${cid})"/>`+
+    write(v.name,t,{x:fw/2,y:fh+ns*.5,size:ns,maxWidth:fw,color:C.muted,weight:400}).svg;
+   return [part(0,1,{x:r.x+inset,y:r.y+inset,w:fw,h:fh+ns*2},body,ns)];
+  }
+  case 'photo':{
+   if(!scene.image)return [];
+   const inset=Math.min(r.w,r.h)*.04,w=r.w-inset*2,hh=r.h-inset*2,cid=`clip-${id(0)}`;
+   return [part(0,1,{x:r.x+inset,y:r.y+inset,w,h:hh},`<defs><clipPath id="${cid}"><rect width="${R(w)}" height="${R(hh)}" rx="${R(Math.min(w,hh)*.04)}"/></clipPath></defs><image href="${scene.image}" width="${R(w)}" height="${R(hh)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>`,t.min)];
+  }
+ }
+ // 숫자 게이지: 원형 게이지(브랜드색 호) + 큰 숫자 + 검은 이름표. text가 있으면 그 값(카운트업 단계)으로 그린다.
+ function numberPart(nv:Extract<SceneVisual,{kind:'number'}>,text:string|undefined):VisualPart{
+  const d=Math.min(r.h*.62,r.w*.45),label=nv.label,ls=t.min,lh=label?ls*2:0,ph=d+(label?lh+ls*.8:0),pw=Math.max(d,label?layoutText(label,{font:t.font,weight:700,size:ls,maxWidth:r.w*.9}).lines[0].width+ls*1.6:0);
+  const shown=text??nv.value,final=parseCount(nv.value),cur=parseCount(shown);
+  const full=final?Math.min(1,Math.max(0,nv.max?final.number/nv.max:final.suffix.trim().startsWith('%')?final.number/100:1)):1;
+  const frac=final&&cur&&final.number!==0?full*Math.max(0,Math.min(1,cur.number/final.number)):full;
+  const sw=d*.08,rad=(d-sw)/2,circ=2*Math.PI*rad,cx=pw/2,cy=d/2,ns=fit(shown.length>=nv.value.length?shown:nv.value,d*.72,d*.24,t);
+  let body=`<circle cx="${R(cx)}" cy="${R(cy)}" r="${R(rad)}" fill="none" stroke="${C.track}" stroke-width="${R(sw)}"/>`+
+   `<circle cx="${R(cx)}" cy="${R(cy)}" r="${R(rad)}" fill="none" stroke="${accent}" stroke-width="${R(sw)}" stroke-linecap="round" stroke-dasharray="${R(circ*frac)} ${R(circ)}" transform="rotate(-90 ${R(cx)} ${R(cy)})"/>`+
+   write(shown,t,{x:cx,y:cy-ns*.66,size:ns,maxWidth:d*.8,color:C.ink}).svg;
+  if(label){const lw=pw;body+=`<g transform="translate(${R((pw-lw)/2)} ${R(d+ls*.8)})">${pill(lw,lh,C.ink)}${write(label,t,{x:lw/2,y:(lh-ls*1.25)/2,size:ls,maxWidth:lw*.9,color:C.onInk}).svg}</g>`;}
+  return part(0,1,{x:r.x+(r.w-pw)/2,y:r.y+(r.h-ph)/2,w:pw,h:ph},body,Math.min(ns,label?ls:ns),{role:'count',countValue:nv.value});
+ }
+}
+/** 카운트업 한 단계(그 값으로 다시 그린 숫자 게이지). 자리·크기는 최종값 부분과 같다. */
+export function countPartSvg(p:VisualPart,scene:VideoScene,doc:VideoDoc,text:string){
+ return scene.visual?.kind==='number'?visualParts(scene,doc,text)[0]?.svg??p.svg:p.svg;
+}

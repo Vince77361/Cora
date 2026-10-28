@@ -1,4 +1,5 @@
 // 영상 문서(장면·자막·내레이션) 타입과 검증(브라우저에서도 쓴다).
+import {validateVisual,type SceneVisual,type Ease} from './visual';
 import {MAX_PRONOUNCE,type PronounceEntry} from './speech-text';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import type {SceneMotion,CaptionPreset} from './video-template';
@@ -24,6 +25,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
   /** 원본 소리 크기(0~1, 없으면 1). 0이면 원본 소리를 빼고 낭독·음악만. */ volume?:number};chart?:SceneChart;frame?:SceneFrame;color?:ColorGrade;sfx?:SceneSfx[];
  /** 사진 한 장이 완성된 카드: 덧그림(그림자·브랜드·제목·본문) 없이 화면을 꽉 채워 그대로 쓴다. */
  card?:true;tag?:string;
+ /** 정보 전달 영상: 판 위에 그릴 화면 요소(숫자 게이지·흐름·비교표 등). 있으면 사진 대신 이것을 그린다. */
+ visual?:SceneVisual;
  /** 롱폼 챕터: 이 장면에서 새 챕터가 시작하면 그 제목(유튜브 챕터 목록·화면 제목에 쓴다). */
  chapter?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
@@ -36,7 +39,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
  * 요소: x·y(왼쪽 위)·w·h는 화면 비율(0..1), start·end는 장면 안 시각.
  * 글자 크기는 화면 px. 나타남: 없음·서서히(0.4초)·떠오름(아래 40px에서 0.4초).
  */
-export interface LayerBase {id:string;start:number;end:number;x:number;y:number;w:number;anim:'none'|'fade'|'rise'}
+export interface LayerBase {id:string;start:number;end:number;x:number;y:number;w:number;anim:'none'|'fade'|'rise'|'slide';
+ /** 나타남 속도 곡선(없으면 끝이 느리게). slide는 왼쪽에서 밀려 들어온다. */ ease?:Ease}
 export interface TextLayer extends LayerBase {kind:'text';text:string;size:number;weight:400|700;color:string;align:'left'|'center'|'right';lineHeight:number;letterSpacing:number;
  /** 글자를 감싸는 둥근 상자 색. */
  bg?:string;
@@ -44,7 +48,7 @@ export interface TextLayer extends LayerBase {kind:'text';text:string;size:numbe
  highlight?:string}
 export interface ImageLayer extends LayerBase {kind:'image';src:string;h:number;radius:number}
 export type SceneLayer=TextLayer|ImageLayer;
-export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise'] as const;
+export const MAX_SCENE_LAYERS=10,LAYER_ANIMS=['none','fade','rise','slide'] as const;
 /** 사진·영상이 화면에 놓이는 방식: x,y는 보이게 둘 지점(0..1), 확대는 1..3(1은 꽉 채움). */
 export interface SceneFrame {x:number;y:number;zoom:number}
 /** 장면 전환: 바로·부드럽게(검은 화면 거쳐)·겹쳐서·밀어내기·닦아내기·확대하며. 뒤의 넷은 다음 장면과 0.3초 겹친다. */
@@ -65,7 +69,7 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  burnCaptions?:false;
  transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
- look?:'magazine'|'plain';
+ look?:'magazine'|'plain'|'board';
  /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
  format?:'short';
  /** 발음 사전: 음성에만 쓰는 읽기(브랜드 영어 이름 → 한글 읽기). 자막은 쓴 글 그대로. */
@@ -145,6 +149,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
   if(s.keywords!==undefined){if(!Array.isArray(s.keywords)||s.keywords.length>5)throw new Error(`${n}번 장면 강조 단어를 확인해 주세요.`);scene.keywords=s.keywords.map(k=>str(k,30,`${n}번 장면 강조 단어`,true));}
   if(s.tag!==undefined&&s.tag!==''){scene.tag=str(s.tag,24,`${n}번 장면 작은 라벨`);}
   if(s.chapter!==undefined&&s.chapter!==''){scene.chapter=str(s.chapter,30,`${n}번 장면 챕터 제목`);}
+  if(s.visual!==undefined&&s.visual!==null)scene.visual=validateVisual(s.visual,`${n}번 장면`);
   if(s.chart!==undefined){const c=s.chart as Record<string,unknown>;
    if(!c||!Array.isArray(c.items)||c.items.length<2||c.items.length>6)throw new Error(`${n}번 장면 차트는 막대 2~6개입니다.`);
    scene.chart={unit:str(c.unit??'',6,`${n}번 장면 차트 단위`),items:c.items.map(raw=>{const it=raw as Record<string,unknown>;
@@ -175,7 +180,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
  // plain: 영상 위에 브랜드·그늘을 그리지 않는다(긴 영상 자르기 편집).
- if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine'&&v.look!=='plain')throw new Error('디자인 모양을 확인해 주세요.');doc.look=v.look;}
+ if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine'&&v.look!=='plain'&&v.look!=='board')throw new Error('디자인 모양을 확인해 주세요.');doc.look=v.look;}
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}
@@ -199,7 +204,8 @@ export function validateLayers(value:unknown,where:string,seconds:number):SceneL
   const start=num(l.start,0,LONG_MAX_SECONDS,`${m} 시작`),end=num(l.end,0,LONG_MAX_SECONDS,`${m} 끝`);
   if(end<=start||end>seconds+1e-6)throw new Error(`${where} ${m} 시간은 장면 안에서 시작이 끝보다 앞이어야 합니다.`);
   if(!(LAYER_ANIMS as readonly unknown[]).includes(l.anim))throw new Error(`${where} ${m} 나타남 효과를 확인해 주세요.`);
-  const base={id:l.id,start,end,x:num(l.x,-.5,1.5,`${m} 가로 위치`),y:num(l.y,-.5,1.5,`${m} 세로 위치`),w:num(l.w,.02,2,`${m} 폭`),anim:l.anim as LayerBase['anim']};
+  const base:LayerBase={id:l.id,start,end,x:num(l.x,-.5,1.5,`${m} 가로 위치`),y:num(l.y,-.5,1.5,`${m} 세로 위치`),w:num(l.w,.02,2,`${m} 폭`),anim:l.anim as LayerBase['anim']};
+  if(l.ease!==undefined){if(!['in','out','in-out','linear'].includes(l.ease as string))throw new Error(`${where} ${m} 나타남 속도를 확인해 주세요.`);base.ease=l.ease as Ease;}
   if(l.kind==='text'){
    if(l.weight!==400&&l.weight!==700)throw new Error(`${where} ${m} 굵기를 확인해 주세요.`);
    if(!['left','center','right'].includes(l.align as string))throw new Error(`${where} ${m} 정렬을 확인해 주세요.`);
