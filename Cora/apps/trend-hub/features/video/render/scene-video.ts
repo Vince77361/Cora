@@ -31,7 +31,7 @@ const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
  * 클립을 이어 붙이고, 음성 문장을 자막 시각에 놓고, 음악을 음성 아래에 깔고, 소리 크기를 맞춘다.
  * 음성·FFmpeg 작업 전에 모든 글자가 번들 글꼴에 있는지 먼저 확인한다.
  */
-import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,LAYER_SLIDE,boundary,overlaps,XFADE,sceneShots} from '@/features/video/utils/playback';
+import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,LAYER_SLIDE,boundary,overlaps,XFADE,sceneShots,transitionLength} from '@/features/video/utils/playback';
 // 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
 export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
@@ -141,7 +141,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   const dur=s.seconds,still=path.join(o.dir,`still-${i}.png`);
   // 크로스페이드: 마지막을 뺀 모든 장면은 겹치는 만큼 더 이어진다(움직임이 다음 장면 아래에서 계속된다).
   // 그래서 장면 시작과 음성 시각은 그대로다. `span`은 클립을 렌더하는 길이다.
-  const out=boundary({transition:doc.transition,scenes},i),tail=overlaps(out)&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
+  const join={transition:doc.transition,transitionSeconds:doc.transitionSeconds,scenes};
+  const out=boundary(join,i),tail=overlaps(out)&&i<scenes.length-1?transitionLength(join,i):0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
   // 매거진 모양: 배경(사진·빛 번짐·영상)만 움직이고 글자 층은 위에 서서히 나타난다. 카드 장면은 예전 길을 그대로 쓴다.
   const board=doc.look==='board',mag=!board&&doc.look==='magazine'&&!s.card,lay=mag?magazineLayout(s,doc,i):null;
   const shots=mag?sceneShots(doc,s,s.captions.map(c=>c.start)):null;
@@ -272,8 +273,8 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   // 자막은 한 장짜리 그림으로 넣는다. overlay 는 마지막 프레임을 계속 쓰므로(-loop 로 초당 30장씩 다시 읽지 않아 메모리가 적다).
   overlays.forEach((c,k)=>{args.push('-i',c.file);chains.push(`[${last}][${k+next}:v]overlay=0:0:eof_action=repeat:enable='between(t,${c.start},${c.end})'[c${k}]`);last=`c${k}`;});
   // '부드럽게'는 경계마다: 앞 경계가 부드럽게면 들어올 때 밝아지고, 이 장면의 경계가 부드럽게면 끝에서 어두워진다.
-  const fadeIn=i>0&&boundary({transition:doc.transition,scenes},i-1)==='fade'&&s.motion!=='fade';
-  const edges=`${fadeIn?`fade=t=in:st=0:d=${TRANSITION_SECONDS},`:''}${out==='fade'?`fade=t=out:st=${r2(dur-TRANSITION_SECONDS)}:d=${TRANSITION_SECONDS},`:''}`;
+  const fadeIn=i>0&&boundary(join,i-1)==='fade'&&s.motion!=='fade',inLen=i>0?transitionLength(join,i-1):0,outLen=transitionLength(join,i);
+  const edges=`${fadeIn?`fade=t=in:st=0:d=${inLen},`:''}${out==='fade'?`fade=t=out:st=${r2(dur-outLen)}:d=${outLen},`:''}`;
   chains.push(`[${last}]${edges}format=yuv420p[v]`);
   const clip=path.join(o.dir,`clip-${i}.mp4`);
   await ff([...args,'-filter_complex',chains.join(';'),'-map','[v]','-t',String(span),'-r',String(fps),...LEAN,'-c:v','libx264',...X264,'-preset',o.preview?'ultrafast':'veryfast','-crf',crf,'-an',clip],`${i+1}번 장면 영상을 만들지 못했습니다.`);
@@ -304,10 +305,10 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  const joinKinds=scenes.slice(0,-1).map((_,i)=>boundary({transition:doc.transition,scenes},i)),anyOverlap=joinKinds.some(overlaps);
  if(anyOverlap||bar){
   // F055: 겹치는 전환과 진행 막대는 스트림 복사 대신 모든 장면에 필터를 한 번 거쳐야 한다.
-  // 경계마다 겹치는 전환은 xfade, 나머지는 이어 붙이기. 겹치는 쪽 앞 장면은 0.3초 더 길게 렌더했으므로 시작 시각은 그대로다.
+  // 경계마다 겹치는 전환은 xfade, 나머지는 이어 붙이기. 겹치는 쪽 앞 장면은 전환 시간만큼 더 길게 렌더했으므로 시작 시각은 그대로다.
   const chains:string[]=[];let last='0:v',offset=0;
   if(anyOverlap)for(let i=1;i<clips.length;i++){offset+=scenes[i-1].seconds;const k=joinKinds[i-1];
-   chains.push(overlaps(k)?`[${last}][${i}:v]xfade=transition=${XFADE[k as keyof typeof XFADE]}:duration=${TRANSITION_SECONDS}:offset=${r2(offset)}[x${i}]`:`[${last}][${i}:v]concat=n=2:v=1:a=0[x${i}]`);last=`x${i}`;}
+   chains.push(overlaps(k)?`[${last}][${i}:v]xfade=transition=${XFADE[k as keyof typeof XFADE]}:duration=${transitionLength({transitionSeconds:doc.transitionSeconds,scenes},i-1)}:offset=${r2(offset)}[x${i}]`:`[${last}][${i}:v]concat=n=2:v=1:a=0[x${i}]`);last=`x${i}`;}
   else{chains.push(`${clips.map((_,i)=>`[${i}:v]`).join('')}concat=n=${clips.length}:v=1:a=0[x]`);last='x';}
   if(bar){chains.push(`color=c=${doc.textColor??'#ffffff'}:s=${W}x${bar}:r=${fps}:d=${total}[bar]`,`[${last}][bar]overlay=x='-w+w*t/${total}':y=${H-bar}:shortest=1[pv]`);last='pv';}
   chains.push(`[${last}]format=yuv420p[vout]`);

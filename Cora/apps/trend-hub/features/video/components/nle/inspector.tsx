@@ -23,6 +23,8 @@ import {OPENAI_VOICES,type OpenAiVoice} from '@/features/video/utils/voices';
 import type {FontId} from '@/features/video/render/text-outline';
 import {SpeedSelect,FrameAndColor,SfxControl} from '../pro-controls';
 import {TRANSITION_LABELS} from './timeline';
+import {TransitionSpeed} from './transition-speed';
+import {TRANSITION_SECONDS,transitionLength} from '@/features/video/utils/playback';
 import type {Transition,Backdrop} from '@/features/video/utils/scene-doc';
 import {Counter} from '../counter';
 import type {AudioItem,Selection,SetDoc} from './types';
@@ -88,7 +90,8 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
   </section>
   <section><h3>흐름</h3>
    <F label="기본 장면 전환"><select aria-label="기본 장면 전환" value={doc.transition} onChange={e=>set({transition:e.target.value as Transition},'장면 전환')}>{TRANSITION_LABELS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></F>
-   {doc.scenes.some(x=>x.transition)&&<button type="button" className={s.btn} onClick={()=>setDoc({...doc,scenes:doc.scenes.map(x=>{const n={...x};delete n.transition;return n;})},'전환 통일')}>장면마다 바꾼 전환을 모두 기본값으로</button>}
+   <TransitionSpeed label="전환에 걸리는 시간" value={doc.transitionSeconds} fallback={TRANSITION_SECONDS} onChange={v=>opt('transitionSeconds',v===TRANSITION_SECONDS?undefined:v,'전환 시간')}/>
+   {doc.scenes.some(x=>x.transition||x.transitionSeconds!==undefined)&&<button type="button" className={s.btn} onClick={()=>setDoc({...doc,scenes:doc.scenes.map(x=>{const n={...x};delete n.transition;delete n.transitionSeconds;return n;})},'전환 통일')}>장면마다 바꾼 전환·시간을 모두 기본값으로</button>}
    <p className={s.note}>타임라인 장면 사이 ◇ 단추로 경계마다 따로 바꿀 수 있어요.</p>
    <label className={s.check}><input type="checkbox" checked={!!doc.progress} onChange={e=>opt('progress',e.target.checked||undefined,'진행 막대')}/>아래쪽 진행 막대</label>
   </section>
@@ -142,6 +145,7 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    <Seg label="움직임" value={sc.motion} options={MOTIONS} onChange={v=>patch({motion:v},'움직임')}/>
    {i<doc.scenes.length-1&&<F label="다음 장면으로 넘어가는 전환"><select value={sc.transition??''} onChange={e=>e.target.value?patch({transition:e.target.value as Transition},'장면 전환'):without('transition','장면 전환')}>
     <option value="">영상 기본값 ({TRANSITION_LABELS.find(x=>x[0]===doc.transition)![1]})</option>{TRANSITION_LABELS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></F>}
+   {i<doc.scenes.length-1&&(sc.transition??doc.transition)!=='cut'&&<TransitionSpeed label="이 전환에 걸리는 시간" allowDefault value={sc.transitionSeconds} fallback={doc.transitionSeconds??TRANSITION_SECONDS} onChange={v=>v===undefined?without('transitionSeconds','전환 시간'):patch({transitionSeconds:v},'전환 시간')}/>}
    {sc.video&&sc.motion!=='fade'&&sc.motion!=='none'&&<p className={s.note}>영상 장면은 &lsquo;서서히&rsquo;만 적용됩니다.</p>}
    <h3>사진</h3>
    <F label="사진 바꾸기"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{setDoc(swapPhoto(doc,i,await resizeImage(f)),'사진');}catch(x){onError((x as Error).message);}}}/></F>
@@ -336,6 +340,7 @@ function AiPanel({doc,setDoc,sel,setSel,aiEdit,currentScene,notify,onError}:Insp
     if(e.keywords)rows.push([`${n}번 강조 단어`,(sc.keywords??[]).join(', '),e.keywords.join(', ')]);
     if(e.motion)rows.push([`${n}번 움직임`,MOTION_LABEL[sc.motion],MOTION_LABEL[e.motion]]);
     if(e.transition)rows.push([`${n}번 다음 전환`,TRANSITION_LABELS.find(x=>x[0]===(sc.transition??doc.transition))![1],TRANSITION_LABELS.find(x=>x[0]===e.transition)![1]]);
+    if(e.transitionSeconds!==undefined)rows.push([`${n}번 전환 시간`,`${transitionLength(doc,e.i)}초`,`${e.transitionSeconds}초`]);
     e.layers?.forEach(l=>{const o=sc.layers?.find(x=>x.id===l.id) as {text:string}|undefined;if(o)rows.push([`${n}번 글자 요소`,o.text,l.text]);});
     return rows.map(([label,a,b],k)=><li key={e.i+':'+k}><b>{label}</b><span className={s.before}>{a||'(없음)'}</span><span className={s.after}>{b}</span></li>);})}</ul>
    {p.dropped.length>0&&<p className={s.note}>맞지 않아 뺀 것: {p.dropped.join(', ')}</p>}

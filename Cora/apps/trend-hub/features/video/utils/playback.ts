@@ -26,21 +26,28 @@ export function locate(scenes:Pick<VideoScene,'seconds'>[],t:number){
 
 /** 장면 i에서 다음으로 넘어가는 전환(장면 값이 없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
 export const boundary=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number):Transition=>doc.scenes[i]?.transition??doc.transition;
-/** 다음 장면과 0.3초 겹치는 전환. */
+/** 장면 i 다음 전환에 걸리는 초: 장면 값 > 영상 기본값 > 0.3초. 짧은 장면에서는 양쪽 장면 길이의 절반까지만. */
+export function transitionLength(doc:Pick<VideoDoc,'transitionSeconds'|'scenes'>,i:number){
+ const s=doc.scenes[i],v=s?.transitionSeconds??doc.transitionSeconds??TRANSITION_SECONDS;
+ const room=Math.min(s?.seconds??Infinity,doc.scenes[i+1]?.seconds??Infinity)/2;
+ return Math.round(Math.min(v,room)*100)/100;
+}
+/** 다음 장면과 겹치는 전환(겹치는 길이는 transitionLength). */
 export const overlaps=(t:Transition)=>t==='crossfade'||t==='slide'||t==='wipe'||t==='zoom'||t==='slideup'||t==='wipeup';
 /** FFmpeg xfade 이름. */
 export const XFADE:Record<'crossfade'|'slide'|'wipe'|'zoom'|'slideup'|'wipeup',string>={crossfade:'fade',slide:'slideleft',wipe:'wipeleft',zoom:'zoomin',slideup:'slideup',wipeup:'wipeup'};
 
 /** 렌더 클립 길이: 겹치는 전환이면 다음 장면과 겹치는 만큼 더 이어진다. 움직임은 이 길이에 걸쳐 진행된다. */
-export const sceneSpan=(doc:Pick<VideoDoc,'transition'|'scenes'>,i:number)=>doc.scenes[i].seconds+(i<doc.scenes.length-1&&overlaps(boundary(doc,i))?TRANSITION_SECONDS:0);
+export const sceneSpan=(doc:Pick<VideoDoc,'transition'|'transitionSeconds'|'scenes'>,i:number)=>doc.scenes[i].seconds+(i<doc.scenes.length-1&&overlaps(boundary(doc,i))?transitionLength(doc,i):0);
 
 /** 겹치는 전환 중인 장면의 모습. role: out(앞 장면)·in(다음 장면), p: 0→1. */
 export interface TransitionFx {kind:Transition;p:number;role:'in'|'out'}
-/** 시각 t에 보이는 장면(아래부터). 겹치는 전환 0.3초 동안은 앞 장면이 계속 흐르고 다음 장면이 위에서 나타난다. */
-export function visibleScenes(doc:Pick<VideoDoc,'transition'|'scenes'>,t:number):{index:number;local:number;opacity:number;fx?:TransitionFx}[]{
+/** 시각 t에 보이는 장면(아래부터). 겹치는 전환 동안은 앞 장면이 계속 흐르고 다음 장면이 위에서 나타난다. */
+export function visibleScenes(doc:Pick<VideoDoc,'transition'|'transitionSeconds'|'scenes'>,t:number):{index:number;local:number;opacity:number;fx?:TransitionFx}[]{
  const {index,local}=locate(doc.scenes,t),starts=sceneStarts(doc.scenes);
- if(index>0&&local<TRANSITION_SECONDS){const kind=boundary(doc,index-1);
-  if(overlaps(kind)){const p=local/TRANSITION_SECONDS;
+ const len=index>0?transitionLength(doc,index-1):0;
+ if(index>0&&local<len){const kind=boundary(doc,index-1);
+  if(overlaps(kind)){const p=local/len;
    return [{index:index-1,local:t-starts[index-1],opacity:1,fx:{kind,p,role:'out'}},{index,local,opacity:kind==='crossfade'||kind==='zoom'?p:1,fx:{kind,p,role:'in'}}];}}
  return [{index,local,opacity:1}];
 }
@@ -67,7 +74,7 @@ export interface SceneEffects {
  /** '부드럽게' 전환: 화면 전체(자막 포함) 위 검은 덮개의 불투명도. */
  dim:number;
 }
-export function sceneEffects(doc:Pick<VideoDoc,'transition'|'scenes'|'look'>,i:number,local:number):SceneEffects{
+export function sceneEffects(doc:Pick<VideoDoc,'transition'|'transitionSeconds'|'scenes'|'look'>,i:number,local:number):SceneEffects{
  const s=doc.scenes[i],dur=s.seconds,p=clamp(local/sceneSpan(doc,i)),mag=doc.look==='magazine'&&!s.card;
  let transform='none',origin='50% 50%';
  // 올린 영상 장면은 확대·밀기를 하지 않는다(렌더도 클립을 그대로 쓴다).
@@ -78,10 +85,11 @@ export function sceneEffects(doc:Pick<VideoDoc,'transition'|'scenes'|'look'>,i:n
  }
  const mediaOpacity=s.motion==='fade'?clamp(local/MOTION_FADE_SECONDS):1;
  const textOpacity=mag?clamp((local-TEXT_FADE_START)/TEXT_FADE_SECONDS):1;
- // '부드럽게'(검은 화면 거쳐): 들어오는 쪽은 처음 0.3초 동안 밝아지고, 나가는 쪽은 끝 0.3초 동안 어두워진다.
+ // '부드럽게'(검은 화면 거쳐): 들어오는 쪽은 처음 전환 시간 동안 밝아지고, 나가는 쪽은 끝 전환 시간 동안 어두워진다.
  let dim=0;
- if(i>0&&boundary(doc,i-1)==='fade'&&s.motion!=='fade'&&local<TRANSITION_SECONDS)dim=1-local/TRANSITION_SECONDS;
- if(boundary(doc,i)==='fade'&&local>dur-TRANSITION_SECONDS)dim=Math.max(dim,(local-(dur-TRANSITION_SECONDS))/TRANSITION_SECONDS);
+ const inLen=i>0?transitionLength(doc,i-1):0,outLen=transitionLength(doc,i);
+ if(i>0&&boundary(doc,i-1)==='fade'&&s.motion!=='fade'&&local<inLen)dim=1-local/inLen;
+ if(boundary(doc,i)==='fade'&&local>dur-outLen)dim=Math.max(dim,(local-(dur-outLen))/outLen);
  return {transform,origin,mediaOpacity,textOpacity,dim:clamp(dim)};
 }
 

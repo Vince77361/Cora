@@ -33,6 +33,8 @@ export interface VideoScene {voiceTake?:VoiceTake;id:string;headline:string;body
  chapter?:string;
  /** 이 장면에서 다음 장면으로 넘어가는 전환(없으면 영상 기본값). 마지막 장면은 영상 끝맺음. */
  transition?:Transition;
+ /** 이 장면 다음 전환에 걸리는 초(없으면 영상 기본값). */
+ transitionSeconds?:number;
  /** 사진 놓기: 'contain'이면 사진 전체가 보이고 빈 곳은 backdrop(흐린 사진·어둡게·밝게·브랜드색). 없으면 꽉 채움. */
  fit?:'contain';backdrop?:Backdrop;
  /** 장면 위에 자유롭게 놓는 글자·이미지 요소(위에서부터가 아니라 배열 순서대로 위로 쌓인다). */
@@ -69,6 +71,8 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  subtitleTrack?:{lang:'kor'|'eng'};
  /** false면 화면에 자막을 입히지 않는다(SRT와 트랙은 그대로 만든다). */
  burnCaptions?:false;
+ /** 장면 전환에 걸리는 초(TRANSITION_MIN~TRANSITION_MAX, 없으면 0.3초). 장면 값이 있으면 그 장면이 먼저다. */
+ transitionSeconds?:number;
  transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
  look?:'magazine'|'plain'|'board';
@@ -83,6 +87,8 @@ export interface VideoVoice {name:(typeof OPENAI_VOICES)[number];speed:number}
 
 /** 숏폼 최대 길이(초). */
 export const SHORT_MAX_SECONDS=60;
+/** 전환 시간 범위(초). 유비 10/29: 사람과 AI 수정이 전환 빠르기를 고른다. */
+export const TRANSITION_MIN=.1,TRANSITION_MAX=1.5;
 export const SCENE_MIN_SECONDS=1,SCENE_MAX_SECONDS=30,MAX_VIDEO_SCENES=20;
 /**
  * 문서 종류별 상한. 숏폼은 짧게(장면 30초·20개·클립 60초·장면당 자막 20개),
@@ -112,6 +118,11 @@ export function captionsFromText(text:string,seconds:number):Caption[]{
 
 /** minScenes: 숏폼은 2장 이상, 롱폼은 1장(긴 영상 한 편)도 된다. 글자 모션처럼 장면 하나로 그리는 곳은 1을 넘긴다. */
 /** captionMax: 자막 한 항목의 글자 수 상한. 글자 모션은 줄이 쌓인 자막(최대 6줄)이라 더 크게 쓴다. */
+/** 전환 시간 검사(0.1~1.5초, 소수 둘째 자리까지). */
+function transitionSecondsOf(v:unknown,where:string){
+ if(typeof v!=='number'||!Number.isFinite(v)||v<TRANSITION_MIN||v>TRANSITION_MAX)throw new Error(`${where}전환 시간은 ${TRANSITION_MIN}~${TRANSITION_MAX}초입니다.`);
+ return Math.round(v*100)/100;
+}
 export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200):VideoDoc{
  if(!value||typeof value!=='object')throw new Error('영상 문서 형식을 확인해 주세요.');
  const v=value as Record<string,unknown>;
@@ -169,12 +180,14 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
    scene.card=true;}
   if(s.sfx!==undefined){const fx=validateSfx(s.sfx,`${n}번 장면`,s.seconds as number);if(fx.length)scene.sfx=fx;}
   if(s.transition!==undefined){if(!(TRANSITIONS as readonly unknown[]).includes(s.transition))throw new Error(`${n}번 장면 전환을 확인해 주세요.`);scene.transition=s.transition as Transition;}
+  if(s.transitionSeconds!==undefined&&s.transitionSeconds!==null)scene.transitionSeconds=transitionSecondsOf(s.transitionSeconds,`${n}번 장면 `);
   if(s.fit!==undefined&&s.fit!=='cover'){if(s.fit!=='contain')throw new Error(`${n}번 장면 사진 놓기를 확인해 주세요.`);scene.fit='contain';
    const b=s.backdrop??'blur';if(!(BACKDROPS as readonly unknown[]).includes(b))throw new Error(`${n}번 장면 빈 곳 배경을 확인해 주세요.`);scene.backdrop=b as Backdrop;}
   if(s.layers!==undefined){const l=validateLayers(s.layers,`${n}번 장면`,s.seconds as number);if(l.length)scene.layers=l;}
   return scene;
  });
  const doc:VideoDoc={ratio:v.ratio as VideoDoc['ratio'],font:v.font,brand:str(v.brand,60,'브랜드 이름'),accent:v.accent,captionStyle:v.captionStyle as VideoDoc['captionStyle'],transition:v.transition as Transition,scenes};
+ if(v.transitionSeconds!==undefined&&v.transitionSeconds!==null)doc.transitionSeconds=transitionSecondsOf(v.transitionSeconds,'');
  if(v.textColor!==undefined){if(typeof v.textColor!=='string'||!HEX.test(v.textColor))throw new Error('글자 색은 #RRGGBB 형식입니다.');doc.textColor=v.textColor;}
  if(v.customCaption!==undefined)doc.customCaption=validateStyle(v.customCaption);
  if(doc.captionStyle==='custom'&&!doc.customCaption)throw new Error('직접 지정 자막의 크기·색·위치를 정해 주세요.');

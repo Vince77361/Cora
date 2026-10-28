@@ -95,3 +95,18 @@ test('렌더: 위로 닦아내기 도중 앞 장면 글자는 제자리, 아래�
   assert.ok(bottom[0]<40&&bottom[1]<40,`아래는 새 장면(어두운 색) ${bottom.slice(0,3)}`);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('렌더: 전환 시간을 1초로 늘리면 닦아내기가 그만큼 천천히 진행된다',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-board-wipe-len-'));
+ try{
+  const d:VideoDoc={ratio:'9:16',format:'short',font:'pretendard',brand:'b',accent:'#205b4a',captionStyle:'basic',transition:'wipeup',transitionSeconds:1,look:'board',burnCaptions:false,scenes:[
+   {id:'a',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#FFE14D',visual:{kind:'headline',lines:[{text:'잠깐!',tone:'ink'}]}},
+   {id:'b',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:2,boardBg:'#0B0B0D',visual:{kind:'headline',lines:[{text:'다음',tone:'white'}]}}]};
+  const r=await renderSceneVideo(d,{dir:root,tts:syntheticTts(),preview:true});
+  const px=async(t:number,y:number)=>sharp(await frame(r.file,t,root)).extract({left:20,top:y,width:10,height:10}).raw().toBuffer();
+  const top=await px(2.5,40),bottom=await px(2.5,900);
+  assert.ok(top[0]>200&&top[1]>180,`절반쯤에서 위는 아직 앞 장면(노랑) ${top.slice(0,3)}`);
+  assert.ok(bottom[0]<40,`아래는 새 장면 ${bottom.slice(0,3)}`);
+  assert.ok(Math.abs(r.seconds-4)<.1,`전체 길이는 그대로 ${r.seconds}`);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
