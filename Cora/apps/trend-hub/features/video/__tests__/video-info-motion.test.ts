@@ -71,3 +71,12 @@ test('요소 검사: 종류·개수·글자 수, 맞지 않으면 알기 쉬운 
  assert.equal(validateVisual({kind:'card',title:'제목',motion:{enter:'slide',ease:'in-out',seconds:.5,dir:'up',exit:false}},'x').motion!.dir,'up');
  assert.throws(()=>validateVisual({kind:'card',title:'제목',motion:{enter:'spin',ease:'out',seconds:.5,exit:true}},'x'),/움직임/);
 });
+
+test('앞 장면이 같은 종류 요소면 다음 장면 요소는 처음부터 보인다(깜박이지 않게), 카운트업 값은 그대로 올라간다',()=>{
+ const fade:VisualMotion={enter:'stagger',ease:'out',seconds:IN,dir:'left',exit:true};
+ const s=partState({index:2,count:3,motion:fade,local:0,seconds:3,exitNext:true,fromSame:true})!;
+ assert.equal(s.opacity,1);assert.equal(s.dx,0);
+ const c=partState({index:0,count:1,motion:{enter:'countup',ease:'out',seconds:.8,exit:true},local:DELAY+.4,seconds:3,exitNext:true,fromSame:true})!;
+ assert.equal(c.opacity,1);assert.ok(c.progress>.5&&c.progress<1);
+ assert.equal(partState({index:0,count:1,motion:fade,local:0,seconds:3,exitNext:true}),null,'같은 종류가 아니면 예전처럼 나타나기 전');
+});

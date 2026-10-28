@@ -77,13 +77,13 @@ function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:numbe
 
 type BoardPart=NonNullable<SceneLayers['visual']>['parts'][number];
 /** 판 위 요소 부분 하나: 렌더와 같은 계산식(partState)으로 나타나고, 카운트업은 단계 그림을, 마키는 흐르는 띠를 보여 준다. */
-function BoardPartView({p,layers,motion,local,seconds,exitNext,image}:{p:BoardPart;layers:SceneLayers;motion:ReturnType<typeof motionOf>;local:number;seconds:number;exitNext:boolean;image?:string}){
- const st=partState({index:p.index,count:p.count,motion,local,seconds,exitNext});if(!st)return null;
+function BoardPartView({p,layers,motion,local,seconds,exitNext,fromSame,image}:{p:BoardPart;layers:SceneLayers;motion:ReturnType<typeof motionOf>;local:number;seconds:number;exitNext:boolean;fromSame:boolean;image?:string}){
+ const st=partState({index:p.index,count:p.count,motion,local,seconds,exitNext,fromSame});if(!st)return null;
  const W=layers.width,H=layers.height,since=local-partStart({index:p.index,count:p.count,motion,seconds});
  let svg=p.svg;
  // 서버에는 사진 대신 자리표시를 보냈으므로 그 자리에 실제 사진을 끼운다.
  if(image&&svg.includes(PLACEHOLDER))svg=svg.split(PLACEHOLDER).join(image);
- if(p.role==='count'){const steps=layers.visual?.counts[p.id]??[];for(const c of steps)if(c.t<=since)svg=c.svg;}
+ if(p.role==='count'){const steps=layers.visual?.counts[p.id]??[];if(since<0&&steps[0])svg=steps[0].svg;for(const c of steps)if(c.t<=since)svg=c.svg;}
  const left=p.role==='marquee'?p.x-marqueeOffset(since,p.w,W):p.x+st.dx*W;
  return <Svg svg={svg} style={{position:'absolute',left,top:p.y+st.dy*H,width:p.w,height:p.h,opacity:st.opacity}}/>;
 }
@@ -99,10 +99,10 @@ function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:
  const caps0=()=>layers.captions.map((c,k)=>{const r=captionReveal(c,c.glyphs,doc.captionAnim,local);return r?<Caption key={k} svg={c.svg} visible={r.visible}/>:null;});
  if(layers.look==='board'){
   // 정보 전달 판: 배경은 멈춰 있고 요소 부분이 차례로 나타난다. 다음 장면이 같은 종류면 사라지지 않는다.
-  const v=boardVisual(base),exitNext=exitsIntoSame(doc,index);
+  const v=boardVisual(base),exitNext=exitsIntoSame(doc,index),fromSame=index>0&&exitsIntoSame(doc,index-1);
   return <div className={s.scene} style={{opacity,...transitionStyle(tfx)}}>
    {layers.background&&<Svg svg={layers.background} className={s.layer}/>}
-   {v&&layers.visual?.parts.map(p=><BoardPartView key={p.id} p={p} layers={layers} motion={motionOf(v)} local={local} seconds={base.seconds} exitNext={exitNext} image={v.kind==='photo'?base.image:v.kind==='source'?v.image:v.kind==='card'?v.icon:undefined}/>)}
+   {v&&layers.visual?.parts.map(p=><BoardPartView key={p.id} p={p} layers={layers} motion={motionOf(v)} local={local} seconds={base.seconds} exitNext={exitNext} fromSame={fromSame} image={v.kind==='photo'?base.image:v.kind==='source'?v.image:v.kind==='card'?v.icon:undefined}/>)}
    {(scene.layers??[]).map(l=><Layer key={l.id} l={l} layers={layers} local={local} W={W} H={H}/>)}
    {caps0()}
    {fx.dim>0&&<div className={s.layer} style={{background:'#000',opacity:fx.dim}}/>}

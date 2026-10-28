@@ -94,5 +94,5 @@ export const cardFallback=(text:string):SceneVisual=>({kind:'card',title:Array.f
 
 /** 판에 그릴 요소. 요소 없이 사진만 있는 장면은 판 안에 사진을 넣는다(뷰어·렌더 같은 규칙). */
 export const boardVisual=(scene:{visual?:SceneVisual;image?:string}):SceneVisual|undefined=>scene.visual??(scene.image?{kind:'photo'}:undefined);
-/** 다음 장면이 같은 종류 요소면 이 장면 요소는 사라지지 않고 바로 바뀐다. */
+/** 다음 장면이 같은 종류 요소면 이 장면 요소는 사라지지 않고 바로 바뀐다(다음 장면 요소는 처음부터 보인다: exitsIntoSame(doc,i-1)). */
 export const exitsIntoSame=(doc:{scenes:{visual?:SceneVisual;image?:string}[]},i:number)=>{const a=boardVisual(doc.scenes[i]),b=doc.scenes[i+1]&&boardVisual(doc.scenes[i+1]);return !!(a&&b&&a.kind===b.kind);};

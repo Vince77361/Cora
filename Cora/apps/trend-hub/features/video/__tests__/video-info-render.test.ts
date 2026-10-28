@@ -46,3 +46,15 @@ test('렌더: 흐름 상자가 차례로 나타나고 숫자는 카운트업 뒤
   assert.ok(diff(done,end)<1,`카운트업이 끝나면 최종값 그대로(${diff(done,end)})`);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('렌더: 같은 종류 요소가 이어지면 다음 장면 시작에도 상자가 그대로 보인다(깜박임 없음)',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-board-same-'));
+ try{
+  const base=doc(),flow=base.scenes[0];
+  const d={...base,scenes:[flow,{...flow,id:'c',visual:{kind:'flow' as const,steps:[{title:'다음 단계'},{title:'그다음'},{title:'끝',pending:true}]}}]};
+  const r=await renderSceneVideo(d,{dir:root,tts:syntheticTts(),preview:true});
+  const k=.5,p=visualParts(d.scenes[1],d)[0],box={x:p.x*k+p.w*k*.3,y:p.y*k+p.h*k*.3,w:p.w*k*.2,h:p.h*k*.2};
+  const atStart=await regionMean(await frame(r.file,3.03,root),box);
+  assert.ok(atStart<80,`다음 장면 시작에 첫 상자가 보여야 함(${atStart})`);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

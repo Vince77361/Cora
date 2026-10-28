@@ -22,10 +22,13 @@ export function partStart(o:{index:number;count:number;motion:VisualMotion;secon
  const room=(o.seconds-OUT-DELAY-dur)/(o.count-1),gap=Math.max(0,Math.min(m.gap??GAP,room));
  return DELAY+o.index*gap;
 }
-/** 부분 하나의 상태. dx·dy는 화면 비율, progress는 카운트업 진행(0..1). 아직 나오기 전이면 null. */
-export function partState(o:{index:number;count:number;motion:VisualMotion;local:number;seconds:number;exitNext:boolean}):{opacity:number;dx:number;dy:number;progress:number}|null{
+/** 부분 하나의 상태. dx·dy는 화면 비율, progress는 카운트업 진행(0..1). 아직 나오기 전이면 null.
+ * fromSame: 앞 장면이 같은 종류 요소였으면 사라지지 않고 바로 바뀌므로 처음부터 보인다(카운트업 값만 올라간다). */
+export function partState(o:{index:number;count:number;motion:VisualMotion;local:number;seconds:number;exitNext:boolean;fromSame?:boolean}):{opacity:number;dx:number;dy:number;progress:number}|null{
  const m=o.motion,start=partStart(o);
  if(m.enter==='none')return {opacity:1,dx:0,dy:0,progress:1};
+ if(o.fromSame){let opacity=1;if(m.exit&&!o.exitNext&&o.local>o.seconds-OUT)opacity=1-ease('in',(o.local-(o.seconds-OUT))/OUT);
+  return {opacity,dx:0,dy:0,progress:m.enter==='countup'?(o.local<start?0:ease(m.ease,(o.local-start)/m.seconds)):1};}
  if(o.local<start)return null;
  const e=ease(m.ease,(o.local-start)/m.seconds),fadeIn=m.enter==='countup'||m.enter==='marquee'?ease('out',(o.local-start)/IN):e;
  let opacity=fadeIn;

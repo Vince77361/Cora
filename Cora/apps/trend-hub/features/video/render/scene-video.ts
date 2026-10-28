@@ -166,12 +166,13 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    // 위치 이징은 같은 식을 FFmpeg 식으로 쓰고, 투명도는 fade 필터(일정 속도)로 같은 시간에 나타나게 한다.
    const bg=path.join(o.dir,`board-${i}.png`);await writeFile(bg,await svgPng(boardBackgroundSvg(doc),width,scale));
    args.push('-loop','1','-t',String(span),'-i',bg);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}[m0]`);
-   const v=boardVisual(s),motion=v?motionOf(v):null,keep=exitsIntoSame({scenes},i);let n=1;
+   const v=boardVisual(s),motion=v?motionOf(v):null,keep=exitsIntoSame({scenes},i),fromSame=i>0&&exitsIntoSame({scenes},i-1);let n=1;
    for(const [j,p] of (v&&motion?visualParts(s,doc):[]).entries()){
     const start=r2(partStart({index:p.index,count:p.count,motion:motion!,seconds:dur})),m=motion!;
     const fadeLen=m.enter==='countup'||m.enter==='marquee'?IN:m.seconds,exit=m.exit&&!keep&&m.enter!=='none'?`,fade=t=out:st=${r2(Math.max(start,dur-OUT))}:d=${OUT}:alpha=1`:'';
-    const fadeIn=m.enter==='none'?'':`,fade=t=in:st=${start}:d=${fadeLen}:alpha=1`;
-    const P=`max(0,min(1,(t-${start})/${m.seconds}))`,off=(m.enter==='slide'||(m.enter==='stagger'&&m.dir))?`*(1-(${ffmpegEase(m.ease,P)}))`:'';
+    // 앞 장면이 같은 종류 요소면 처음부터 보인다(깜박이지 않게). 카운트업 단계는 그대로 바뀐다.
+    const fadeIn=m.enter==='none'||fromSame?'':`,fade=t=in:st=${start}:d=${fadeLen}:alpha=1`;
+    const P=`max(0,min(1,(t-${start})/${m.seconds}))`,off=!fromSame&&(m.enter==='slide'||(m.enter==='stagger'&&m.dir))?`*(1-(${ffmpegEase(m.ease,P)}))`:'';
     const px=Math.round(p.x*scale),py=Math.round(p.y*scale),dx=off?(m.dir==='left'?-1:m.dir==='right'?1:0)*SLIDE*W:0,dy=off?(m.dir==='up'?-1:m.dir==='down'?1:0)*SLIDE*H:0;
     const x=p.role==='marquee'?`${px}-mod(max(t-${start},0)*${r2(MARQUEE*W)},${r2(p.w*scale/2)})`:dx?`${px}+(${r2(dx)})${off}`:String(px),y=dy?`${py}+(${r2(dy)})${off}`:String(py);
     if(p.role==='count'&&p.countValue){
@@ -179,7 +180,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
      const steps=countFrames(p.countValue,m.seconds),list=path.join(o.dir,`count-${i}-${j}.txt`),rows:string[]=[];
      // 시작 전은 투명한 그림(시각을 늦추는 setpts는 버퍼를 크게 잡아 메모리를 130MB 더 쓴다).
      const blank=path.join(o.dir,`part-${i}-${j}-blank.png`),pw=Math.max(1,Math.round(p.w*scale)),ph=Math.max(1,Math.round(p.h*scale));
-     await sharp({create:{width:pw,height:ph,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toFile(blank);if(start>0)rows.push(`file '${blank}'`,`duration ${start}`);
+     await sharp({create:{width:pw,height:ph,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toFile(blank);if(start>0)rows.push(`file '${fromSame?path.join(o.dir,`part-${i}-${j}-0.png`):blank}'`,`duration ${start}`);
      for(const [k,st] of steps.entries()){const f=path.join(o.dir,`part-${i}-${j}-${k}.png`);await writeFile(f,await svgPng(countPartSvg(p,s,doc,st.text),p.w,scale));
       const len=k<steps.length-1?r2(steps[k+1].t-st.t):r2(Math.max(.1,span-start-st.t));rows.push(`file '${f}'`,`duration ${len}`);}
      rows.push(`file '${path.join(o.dir,`part-${i}-${j}-${steps.length-1}.png`)}'`);await writeFile(list,rows.join('\n'));
