@@ -80,3 +80,12 @@ test('글자 요소 나타남: slide는 왼쪽에서 들어오고 이징을 따�
  const m=layerState({start:1,end:3,anim:'slide',ease:'out'},1+LAYER_ANIM_SECONDS/2)!;assert.ok(m.opacity>.5,'끝이 느린 이징이라 반쯤에 절반 넘게');
  assert.equal(layerState({start:1,end:3,anim:'slide'},1+LAYER_ANIM_SECONDS)!.dx,0);
 });
+
+test('편집기 요소 고치기: setVisual로 바꾸고 지우며, 결과 문서는 검사를 통과한다',async()=>{
+ const {setVisual}=await import('../utils/timeline');
+ const d=doc('16:9',[flow,{kind:'card',title:'정리'}]);
+ const a=setVisual(d,0,{kind:'list',items:['가','나'],numbered:true});assert.equal(a.scenes[0].visual!.kind,'list');validateVideoDoc(a);
+ assert.equal(d.scenes[0].visual,flow,'원본은 그대로');
+ const b=setVisual(a,0,null);assert.equal(b.scenes[0].visual,undefined);validateVideoDoc(b);
+ assert.throws(()=>setVisual(d,0,{kind:'flow',steps:[]} as unknown as SceneVisual),/흐름은 2~5개/);
+});

@@ -38,7 +38,8 @@ test('예시 대본(AI 없음): 숫자가 있는 문장은 숫자 게이지, 없
  const s=sampleShortsScript(validateShortsRequest({type:'info',topic:'벤치마크를 버린 이유',count:4,material:'OpenAI는 2월에 평가를 멈췄습니다. 그중 27.6%가 다시 검토됐습니다. 순위가 크게 달라졌습니다.'}));
  assert.equal(s.type,'info');
  const kinds=s.scenes.map(x=>x.visual!.kind);assert.ok(kinds.includes('number'));assert.ok(kinds.includes('card'));
- const n=s.scenes.find(x=>x.visual!.kind==='number')!.visual as {value:string};assert.equal(n.value,'27.6%');
+ const n=s.scenes.find(x=>x.visual!.kind==='number')!.visual as {value:string;label:string};assert.equal(n.value,'27.6%');
+ assert.equal(n.label,'그중 다시 검토됐습니다','숫자 뒤 조사(가)는 이름표에 남기지 않는다');
 });
 
 test('판 문서 만들기: 숏폼은 9:16 판에 위 고정 제목, 롱폼은 16:9 판',()=>{

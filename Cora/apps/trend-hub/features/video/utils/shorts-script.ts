@@ -146,7 +146,7 @@ export function sampleShortsScript(r:ShortsRequest):ShortsScript{
 const NUMBER_TOKEN=/-?\d[\d,]*(?:\.\d+)?\s?(?:%|퍼센트|만원|원|명|배|개|위|억|천|잔)/;
 function sampleVisual(narration:string):SceneVisual{
  const k=starKeywords(narration),m=NUMBER_TOKEN.exec(k.text);
- if(m){const value=m[0].replace(/\s/g,'').slice(0,12),label=k.text.replace(m[0],'').replace(/[.!?。]/g,'').replace(/\s+/g,' ').trim();
+ if(m){const value=m[0].replace(/\s/g,'').slice(0,12),label=k.text.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:가|이|은|는|을|를|의|에|도|로|으로)?'),'').replace(/[.!?。]/g,'').replace(/\s+/g,' ').trim();
   try{return validateVisual({kind:'number',value,label:Array.from(label).slice(0,20).join('').trim()},'예시');}catch{/* 아래 카드 */}}
  return cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));
 }

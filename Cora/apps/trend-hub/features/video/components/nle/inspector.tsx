@@ -1,5 +1,6 @@
 'use client';
 // 속성 패널: 고른 것(영상 전체·장면·자막·음악)의 설정만 보여 준다.
+import {VisualSection} from './visual-section';
 import {parsePronounce,speakable} from '@/features/video/utils/speech-text';
 import {splitSentences} from '@/features/video/utils/scene-doc';
 import {VoiceRecorder} from './voice-recorder';
@@ -136,6 +137,7 @@ function ScenePanel({doc,setDoc,i,setSel,audio,onError,notify}:InspectorProps&{i
    <Seg label="글꼴" value={sc.font??doc.font} options={FONTS} onChange={v=>setDoc(setTextStyle(doc,{font:v},{scene:i}),'장면 글꼴')}/>
    <F label="글자 색"><input type="color" value={sc.textColor??doc.textColor??'#ffffff'} onChange={e=>setDoc(setTextStyle(doc,{color:e.target.value},{scene:i}),'장면 글자 색')}/></F>
   </section>}
+  {tab==='look'&&doc.look==='board'&&<VisualSection doc={doc} setDoc={setDoc} i={i} onError={onError}/>}
   {tab==='look'&&<section>
    <Seg label="움직임" value={sc.motion} options={MOTIONS} onChange={v=>patch({motion:v},'움직임')}/>
    {i<doc.scenes.length-1&&<F label="다음 장면으로 넘어가는 전환"><select value={sc.transition??''} onChange={e=>e.target.value?patch({transition:e.target.value as Transition},'장면 전환'):without('transition','장면 전환')}>
@@ -232,7 +234,9 @@ function MusicPanel({doc,setDoc,audio,setSel}:InspectorProps){
  </div>;
 }
 
-const ANIMS:[TextLayer['anim'],string][]=[['none','없음'],['fade','서서히'],['rise','떠오름']];
+const ANIMS:[TextLayer['anim'],string][]=[['none','없음'],['fade','서서히'],['rise','떠오름'],['slide','밀려 들어옴']];
+/** 나타남 속도 곡선(정보 전달 요소와 같은 이징). */
+const LAYER_EASES:[NonNullable<TextLayer['ease']>,string][]=[['out','끝이 느리게'],['in','시작이 느리게'],['in-out','둘 다 느리게'],['linear','일정하게']];
 
 function LayerPanel({doc,setDoc,i,id,setSel,notify,newId,onError}:InspectorProps&{i:number;id:string}){
  const sc=doc.scenes[i],k=layerIndex(sc,id),l=sc.layers![k];
@@ -251,6 +255,7 @@ function LayerPanel({doc,setDoc,i,id,setSel,notify,newId,onError}:InspectorProps
    <F label="이미지 바꾸기"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{up({src:await resizeImage(f)},'이미지 바꾸기');}catch(x){onError((x as Error).message);}}}/></F>
    <F label={`모서리 ${Math.round(l.radius*100)}%`}><input type="range" min={0} max={.5} step={.02} value={l.radius} onChange={e=>up({radius:Number(e.target.value)},'모서리')}/></F>
    <Seg label="나타남" value={l.anim} options={ANIMS} onChange={v=>up({anim:v},'나타남')}/>
+   {l.anim!=='none'&&<Seg label="나타남 속도" value={l.ease??(l.anim==='slide'?'out':'linear')} options={LAYER_EASES} onChange={v=>up({ease:v},'나타남 속도')}/>}
    {timing}{actions}
   </section></div>;
  const t=l as TextLayer;
@@ -271,6 +276,7 @@ function LayerPanel({doc,setDoc,i,id,setSel,notify,newId,onError}:InspectorProps
    </div>
    <label className={s.check}><input type="checkbox" checked={!!t.highlight} onChange={e=>up({highlight:e.target.checked?'#ffd84d':undefined},'강조')}/>장면 강조 단어를 노랗게 ({(sc.keywords??[]).join(', ')||'강조 단어 없음'})</label>
    <Seg label="나타남" value={t.anim} options={ANIMS} onChange={v=>up({anim:v},'나타남')}/>
+   {t.anim!=='none'&&<Seg label="나타남 속도" value={t.ease??(t.anim==='slide'?'out':'linear')} options={LAYER_EASES} onChange={v=>up({ease:v},'나타남 속도')}/>}
    {timing}{actions}
   </section></div>;
 }

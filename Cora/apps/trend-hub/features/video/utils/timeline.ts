@@ -1,4 +1,5 @@
 // 타임라인 편집 계산(브라우저용): 장면 길이·순서, 자막 옮기기·늘이기. 결과는 늘 validateVideoDoc을 통과하는 문서다.
+import {validateVisual,type SceneVisual} from './visual';
 import {SCENE_MIN_SECONDS,MAX_SCENE_LAYERS,MAX_LEAD,MAX_HOLD,docLimits,type VideoDoc,type VideoScene,type Caption,type SceneLayer,type TextLayer,type ImageLayer} from './scene-doc';
 
 /** 타임라인 끌기는 0.1초 단위로 붙는다. 자막은 최소 0.2초. */
@@ -6,6 +7,12 @@ export const SNAP=.1,MIN_CAPTION=.2;
 const r2=(n:number)=>Math.round(n*100)/100;
 export const snap=(n:number,step=SNAP)=>r2(Math.round(n/step)*step);
 const withScene=(doc:VideoDoc,i:number,scene:VideoScene):VideoDoc=>({...doc,scenes:doc.scenes.map((s,k)=>k===i?scene:s)});
+/** 정보 전달 판의 화면 요소를 바꾸거나(null이면) 지운다. 규칙에 맞지 않으면 알기 쉬운 오류. */
+export function setVisual(doc:VideoDoc,i:number,v:SceneVisual|null):VideoDoc{
+ const s=doc.scenes[i];if(!s)throw new Error('장면 번호를 확인해 주세요.');
+ if(v===null){const next={...s};delete next.visual;return withScene(doc,i,next);}
+ return withScene(doc,i,{...s,visual:validateVisual(v,`${i+1}번 장면`)});
+}
 
 /** 낭독이 있는 장면은 렌더할 때 음성 길이로 길이·자막 시간을 다시 정하므로 손으로 바꾸지 못한다. */
 export const timingLocked=(s:Pick<VideoScene,'narration'>)=>!!s.narration.trim();
