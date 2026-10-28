@@ -47,3 +47,15 @@ test('위로 밀기 전환: 뷰어는 세로로, 렌더는 xfade slideup',()=>{
  assert.match(transitionStyle({kind:'slideup',role:'in',p:.25} as never).transform!,/translateY\(75%\)/);
  assert.match(transitionStyle({kind:'slideup',role:'out',p:.25} as never).transform!,/translateY\(-25%\)/);
 });
+
+test('모든 장면 전환에 타임라인 이름표가 있다(없으면 편집기가 멈춘다)',async()=>{
+ const {TRANSITIONS}=await import('../utils/scene-doc');const {readFileSync}=await import('node:fs');
+ const src=readFileSync(new URL('../components/nle/timeline.tsx',import.meta.url),'utf8'),line=src.split('\n').find(l=>l.includes('export const TRANSITION_LABELS'))!;
+ for(const t of TRANSITIONS)assert.match(line,new RegExp(`\\['${t}',`),`${t} 이름표`);
+});
+
+test('자막을 입히지 않는 세로 영상은 판을 화면 65%까지 넓힌다(자막 자리가 필요 없음)',()=>{
+ const base={ratio:'9:16' as const,format:'short' as const};
+ const withCap=boardRect(base),noCap=boardRect({...base,burnCaptions:false});
+ assert.ok(withCap.y+withCap.h<=1920*.56);assert.ok(Math.abs(noCap.y+noCap.h-1920*.65)<2);assert.equal(noCap.y,withCap.y);
+});

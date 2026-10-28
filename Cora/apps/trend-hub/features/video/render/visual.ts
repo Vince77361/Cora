@@ -32,14 +32,15 @@ const R=(n:number)=>Math.round(n*10)/10;
 const svg=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w)}" height="${Math.round(h)}" viewBox="0 0 ${Math.round(w)} ${Math.round(h)}">${body}</svg>`;
 const wide=(doc:Pick<VideoDoc,'ratio'>)=>{const {width,height}=frameSize(doc.ratio);return width>height;};
 
-/** 판 자리. 세로(9:16)는 위 고정 제목 아래부터 화면 55%까지(자막이 위 65% 안에 들어가게). */
-export function boardRect(doc:Pick<VideoDoc,'ratio'>):Rect{
+/** 판 자리. 세로(9:16)는 위 고정 제목 아래부터 화면 55%까지(자막이 위 65% 안에 들어가게), 자막을 입히지 않으면 65%까지. */
+export function boardRect(doc:Pick<VideoDoc,'ratio'>&{burnCaptions?:false}):Rect{
  const {width:W,height:H}=frameSize(doc.ratio);
- const r=doc.ratio==='16:9'?{x:W*.05,y:H*.06,w:W*.9,h:H*.7}:doc.ratio==='9:16'?{x:W*.06,y:H*.17,w:W*.88,h:H*.38}:{x:W*.06,y:H*.08,w:W*.88,h:H*.62};
+ // 자막을 입히지 않으면 자막 자리가 필요 없으므로 세로 판을 앱 버튼이 가리는 아래 35% 바로 위(65%)까지 넓힌다.
+ const r=doc.ratio==='16:9'?{x:W*.05,y:H*.06,w:W*.9,h:H*.7}:doc.ratio==='9:16'?{x:W*.06,y:H*.17,w:W*.88,h:H*(doc.burnCaptions===false?.48:.38)}:{x:W*.06,y:H*.08,w:W*.88,h:H*.62};
  return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h)};
 }
 /** 최소 글자 크기: 16:9는 판 높이의 4%, 그 밖은 화면 폭의 4.5%. */
-export function minFontPx(doc:Pick<VideoDoc,'ratio'>){const {width:W}=frameSize(doc.ratio);return doc.ratio==='16:9'?boardRect(doc).h*.04:W*.045;}
+export function minFontPx(doc:Pick<VideoDoc,'ratio'>&{burnCaptions?:false}){const {width:W}=frameSize(doc.ratio);return doc.ratio==='16:9'?boardRect(doc).h*.04:W*.045;}
 
 type T={font:FontId;min:number};
 /** maxLines 줄 안에 들어가는 가장 큰 크기(start부터 줄여 가되 min 아래로는 내리지 않는다). */
@@ -56,7 +57,7 @@ function write(text:string,t:T,o:{x:number;y:number;size:number;maxWidth:number;
 const pill=(w:number,h:number,fill:string)=>`<rect x="0" y="0" width="${R(w)}" height="${R(h)}" rx="${R(h/2)}" fill="${fill}"/>`;
 
 /** 판 배경: 어두운 바탕, 둥근 흰 판, 옅은 점 격자. 장면 바탕색이 있으면 화면 전체를 그 색으로(옅은 격자), 큰 글자·타일·진행 막대는 흰 판 없이. */
-export function boardBackgroundSvg(doc:Pick<VideoDoc,'ratio'>,scene?:Pick<VideoScene,'boardBg'|'visual'|'image'>){
+export function boardBackgroundSvg(doc:Pick<VideoDoc,'ratio'>&{burnCaptions?:false},scene?:Pick<VideoScene,'boardBg'|'visual'|'image'>){
  const {width:W,height:H}=frameSize(doc.ratio),r=boardRect(doc),rx=Math.round(Math.min(W,H)*.03),step=Math.round(Math.min(W,H)*.026);
  if(scene?.boardBg){const bg=scene.boardBg,line=onColor(bg)===C.ink?'rgba(17,20,24,.07)':'rgba(255,255,255,.06)',g=step*3;
   return svg(W,H,`<defs><pattern id="grid" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M ${g} 0 L 0 0 0 ${g}" fill="none" stroke="${line}" stroke-width="2"/></pattern></defs>`+
