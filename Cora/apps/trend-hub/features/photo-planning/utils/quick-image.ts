@@ -1,5 +1,5 @@
 // AI로 사진 만들기(카드 한 장·영상 장면 하나): 사람이 적은 한 줄 설명을 그림 AI 지시문으로. 화면·서버가 같이 쓴다.
-import {OBJECT_FIRST,NO_TEXT_RULE,accentWord} from './photo-plan';
+import {NO_TEXT_RULE,accentWord} from './photo-plan';
 import {imageRuleLines} from '@/features/video/utils/success-rules';
 
 export type QuickTarget='card'|'video';
@@ -15,6 +15,15 @@ export function videoFrameLines(ratio:string|undefined){
   ...imageRuleLines(format).filter(l=>!/second, closer shot/.test(l))];
 }
 export const QUICK_STYLE_MAX=200;
+/** 설명한 상황을 그대로 그린다(플레이테스터 10/27: "좌절하는 사람"을 넣었는데 음료 사진이 나옴). 얼굴은 알아볼 수 없게. */
+export const SITUATION_FIRST='Depict the described situation literally and specifically; never replace it with unrelated food, drinks or cafe scenes. If a person is part of the situation, show them from behind, in silhouette or cropped so no face is recognisable, and let posture, hands and surroundings carry the emotion.';
+/** 그림 AI(FLUX)는 영어 지시를 가장 잘 따른다. 한글 설명을 영어 장면 한 줄로 바꾸는 글 AI 지시문. */
+export const hasHangul=(s:string)=>/[가-힣]/.test(s);
+export function translateScenePrompt(korean:string){
+ return ['Rewrite this Korean image request as ONE concrete English scene description (at most 40 words) for a photo generator.',
+  "Keep the meaning literally. If it is about a person's feeling or situation, describe their posture, setting and props. Do not add text, logos or brand names.",
+  'Reply with the English sentence only.','',`<request>${Array.from(korean).slice(0,QUICK_IMAGE_MAX).join('')}</request>`].join('\n');
+}
 /** 설명이 비면 카드·장면 글로 장면을 만든다. 글자는 그리지 않는다. style(영상 전체 화풍)이 있으면 모든 장면에 같은 화풍을 쓴다. */
 export function quickImagePrompt(o:{description:string;headline?:string;body?:string;brand?:string;accent?:string;target:QuickTarget;ratio?:string;style?:string}){
  const d=o.description.trim(),topic=[o.headline,o.body].filter(x=>x?.trim()).join(' — '),style=Array.from((o.style??'').trim()).slice(0,QUICK_STYLE_MAX).join('');
@@ -26,6 +35,6 @@ export function quickImagePrompt(o:{description:string;headline?:string;body?:st
   d?`Subject (written in Korean or English; depict it visually and never write it): ${d}.`:`Topic (Korean, depict the situation visually and never write it): ${Array.from(topic).slice(0,200).join('')}.`,
   style?`Visual style shared by every scene of this video: ${style}. Natural light, one clear subject, uncluttered background.`:'Shot on 35mm film, natural light, shallow depth of field, warm realistic tones, one clear subject, uncluttered background.',
   ...(video?videoFrameLines(o.ratio):[]),
-  OBJECT_FIRST,(o.accent?accentWord(o.accent):'').trim(),NO_TEXT_RULE,
+  SITUATION_FIRST,(o.accent?accentWord(o.accent):'').trim(),NO_TEXT_RULE,
  ].filter(Boolean).join(' ');
 }

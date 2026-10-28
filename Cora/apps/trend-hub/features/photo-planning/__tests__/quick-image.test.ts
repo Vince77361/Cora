@@ -40,3 +40,16 @@ test('지시문: 설명이 없으면 카드 글로, 글자는 그리지 않게, 
  assert.throws(()=>quickImagePrompt({description:'',target:'card'}),/한 줄로/);
  assert.deepEqual(['9:16','16:9','1:1','4:5'].map(quickImageSize),['portrait_16_9','landscape_16_9','square_hd','portrait_4_3']);
 });
+test('그림 지시문: 설명한 상황을 그대로(음식·음료로 바꾸지 않게), 얼굴은 알아볼 수 없게',()=>{
+ const p=quickImagePrompt({description:'좌절하는 사람 sns마케팅을 못해서',target:'card'});
+ assert.match(p,/never replace it with unrelated food, drinks/);assert.doesNotMatch(p,/Make objects, food, drinks/);assert.match(p,/no face is recognisable/);
+});
+test('실제 그림 AI: 한글 설명은 영어 장면 한 줄로 바꿔 넣고, 번역이 실패하거나 이상하면 한글 그대로',async()=>{
+ const {s,u}=setup();try{
+  const seen:string[]=[];const generate=async(p:string)=>{seen.push(p);return (await import('sharp')).default({create:{width:8,height:8,channels:3,background:'#888'}}).png().toBuffer();};
+  await quickImage(s,u.id,{target:'card',description:'좌절하는 사람',confirm:true},{env:paidEnv,generate,ocr:null,translate:async()=>'A frustrated person slumped at a desk in front of a laptop, seen from behind'});
+  assert.match(seen[0],/slumped at a desk/);assert.doesNotMatch(seen[0],/좌절/);
+  await quickImage(s,u.id,{target:'card',description:'좌절하는 사람',confirm:true},{env:paidEnv,generate,ocr:null,translate:async()=>{throw new Error('x');}});
+  assert.match(seen[1],/좌절하는 사람/);
+ }finally{s.close();}
+});
