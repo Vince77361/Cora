@@ -1,0 +1,48 @@
+// 정보 전달 영상 MP4 렌더: 판 배경 위 요소 부분이 뷰어와 같은 때 나타나고(스태거), 숫자는 카운트업으로 올라가 최종값에서 멈춘다.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import sharp from 'sharp';
+import {renderSceneVideo} from '../render/scene-video';
+import {syntheticTts} from '../render/tts';
+import {visualParts} from '../render/visual';
+import {DELAY,IN,GAP} from '../utils/motion';
+import type {VideoDoc} from '../utils/scene-doc';
+
+const doc=():VideoDoc=>({ratio:'16:9',font:'pretendard',brand:'b',accent:'#205b4a',captionStyle:'basic',transition:'cut',look:'board',scenes:[
+ {id:'a',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:3,visual:{kind:'flow',steps:[{title:'평가 중단'},{title:'Pro 권고'},{title:'권고 철회',pending:true}]}},
+ {id:'b',headline:'',body:'',captions:[],narration:'',motion:'none',seconds:3,visual:{kind:'number',value:'27.6%',label:'다시 본 문제'}}]});
+
+async function frame(file:string,t:number,dir:string){
+ const out=path.join(dir,`f-${t}.png`);spawnSync('ffmpeg',['-v','error','-y','-ss',String(t),'-i',file,'-frames:v','1',out]);return out;
+}
+async function regionMean(png:string,r:{x:number;y:number;w:number;h:number}){
+ const s=await sharp(png).extract({left:Math.round(r.x),top:Math.round(r.y),width:Math.max(1,Math.round(r.w)),height:Math.max(1,Math.round(r.h))}).greyscale().raw().toBuffer();
+ return s.reduce((a,b)=>a+b,0)/s.length;
+}
+async function region(png:string,r:{x:number;y:number;w:number;h:number}){
+ return sharp(png).extract({left:Math.round(r.x),top:Math.round(r.y),width:Math.round(r.w),height:Math.round(r.h)}).greyscale().raw().toBuffer();
+}
+
+test('렌더: 흐름 상자가 차례로 나타나고 숫자는 카운트업 뒤 최종값에서 멈춘다',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'cora-board-'));
+ try{
+  const d=doc(),r=await renderSceneVideo(d,{dir:root,tts:syntheticTts(),preview:true});
+  assert.ok(Math.abs(r.seconds-6)<.2,`길이 ${r.seconds}`);
+  const k=.5,box=(p:{x:number;y:number;w:number;h:number})=>({x:p.x*k+p.w*k*.3,y:p.y*k+p.h*k*.3,w:p.w*k*.2,h:p.h*k*.2});
+  const flow=visualParts(d.scenes[0],d);
+  // 둘째 상자(검은 상자): 시작 직후는 흰 판, 다 나타난 뒤에는 검다.
+  const before=await regionMean(await frame(r.file,.03,root),box(flow[1]));
+  const after=await regionMean(await frame(r.file,DELAY+GAP+IN+.15,root),box(flow[1]));
+  assert.ok(before>200,`시작 직후 ${before}`);assert.ok(after<80,`나타난 뒤 ${after}`);
+  // 숫자 게이지: 카운트업 도중 그림은 최종값과 다르고, 끝나면(사라지기 전) 최종값 그림 그대로다.
+  const num=visualParts(d.scenes[1],d)[0],nb={x:num.x*k,y:num.y*k,w:num.w*k,h:num.h*k*.6};
+  const mid=await region(await frame(r.file,3+DELAY+.25,root),nb),end=await region(await frame(r.file,5.4,root),nb),done=await region(await frame(r.file,3+DELAY+.85,root),nb);
+  const diff=(a:Buffer,b:Buffer)=>a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)/a.length;
+  assert.ok(diff(mid,end)>2,`카운트업 도중은 최종값과 달라야 함(${diff(mid,end)})`);
+  assert.ok(diff(done,end)<1,`카운트업이 끝나면 최종값 그대로(${diff(done,end)})`);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

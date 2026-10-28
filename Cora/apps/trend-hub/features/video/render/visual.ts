@@ -4,7 +4,8 @@
 import {textSvg,layoutText,type FontId} from './text-outline';
 import {frameSize} from './scene-frame';
 import {parseCount} from '@/features/video/utils/motion';
-import type {SceneVisual} from '@/features/video/utils/visual';
+import {boardVisual,type SceneVisual} from '@/features/video/utils/visual';
+export {boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
 import type {VideoDoc,VideoScene} from '@/features/video/utils/scene-doc';
 
 export const BOARD_COLORS={bg:'#0b0b0d',board:'#ffffff',dot:'#dfe3e8',ink:'#111418',muted:'#6b7280',line:'#c9ced6',track:'#e5e7eb',onInk:'#ffffff',onInkMuted:'#aab2bd',highlight:'#ffd84d'} as const;
@@ -66,8 +67,7 @@ export function boardCaptionSvg(text:string,doc:VideoDoc,keywords:string[]){
 /** 요소를 부분들로 그린다. 요소가 없거나 사진인데 사진이 없으면 빈 목록. */
 /** countText: 숫자 게이지를 이 값(카운트업 단계)으로 그린다. 크기·자리는 최종값 기준 그대로. */
 export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):VisualPart[]{
- // 요소 없이 사진만 있는 장면은 판 안에 사진을 넣는다.
- const v:SceneVisual|undefined=scene.visual??(scene.image?{kind:'photo'}:undefined);if(!v)return [];
+ const v=boardVisual(scene);if(!v)return [];
  const r=boardRect(doc),t:T={font:scene.font??doc.font,min:minFontPx(doc)},id=(k:number)=>`${scene.id}-v${k}`,h=wide(doc),accent=doc.accent;
  const part=(k:number,count:number,rect:Rect,body:string,fontPx:number,extra:Partial<VisualPart>={}):VisualPart=>({id:id(k),svg:svg(rect.w,rect.h,body),x:Math.round(rect.x),y:Math.round(rect.y),w:Math.round(rect.w),h:Math.round(rect.h),index:k,count,role:'static',fontPx,...extra});
  switch(v.kind){

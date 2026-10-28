@@ -9,7 +9,7 @@ import type {SceneLayer} from '@/features/video/utils/scene-doc';
 import {Canvas} from './canvas';
 import {PLACEHOLDER} from './use-layers';
 import {partState,partStart,marqueeOffset} from '@/features/video/utils/motion';
-import {motionOf,type SceneVisual} from '@/features/video/utils/visual';
+import {motionOf,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
 import type {Selection,SetDoc} from './types';
 import {cssFilter} from '../pro-controls';
 import {type Clock,useTime,usePlaying,timecode} from './clock';
@@ -75,8 +75,6 @@ function Layer({l,layers,local,W,H}:{l:SceneLayer;layers:SceneLayers;local:numbe
  return <Svg svg={e.svg} style={{...base,width:e.width,height:e.height}}/>;
 }
 
-/** 정보 전달 판의 요소. 사진만 있는 장면은 사진 요소로 본다(렌더와 같은 규칙). */
-const boardVisual=(sc:VideoScene):SceneVisual|undefined=>sc.visual??(sc.image?{kind:'photo'}:undefined);
 type BoardPart=NonNullable<SceneLayers['visual']>['parts'][number];
 /** 판 위 요소 부분 하나: 렌더와 같은 계산식(partState)으로 나타나고, 카운트업은 단계 그림을, 마키는 흐르는 띠를 보여 준다. */
 function BoardPartView({p,layers,motion,local,seconds,exitNext,image}:{p:BoardPart;layers:SceneLayers;motion:ReturnType<typeof motionOf>;local:number;seconds:number;exitNext:boolean;image?:string}){
@@ -101,7 +99,7 @@ function SceneView({doc,index,local,opacity,fx:tfx,layers,playing,natural}:{doc:
  const caps0=()=>layers.captions.map((c,k)=>{const r=captionReveal(c,c.glyphs,doc.captionAnim,local);return r?<Caption key={k} svg={c.svg} visible={r.visible}/>:null;});
  if(layers.look==='board'){
   // 정보 전달 판: 배경은 멈춰 있고 요소 부분이 차례로 나타난다. 다음 장면이 같은 종류면 사라지지 않는다.
-  const v=boardVisual(base),next=doc.scenes[index+1],exitNext=!!(v&&next&&boardVisual(next)?.kind===v.kind);
+  const v=boardVisual(base),exitNext=exitsIntoSame(doc,index);
   return <div className={s.scene} style={{opacity,...transitionStyle(tfx)}}>
    {layers.background&&<Svg svg={layers.background} className={s.layer}/>}
    {v&&layers.visual?.parts.map(p=><BoardPartView key={p.id} p={p} layers={layers} motion={motionOf(v)} local={local} seconds={base.seconds} exitNext={exitNext} image={v.kind==='photo'?base.image:v.kind==='source'?v.image:v.kind==='card'?v.icon:undefined}/>)}

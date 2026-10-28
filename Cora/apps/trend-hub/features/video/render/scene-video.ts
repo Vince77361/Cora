@@ -1,4 +1,8 @@
 // 장면 문서를 FFmpeg로 영상(MP4·SRT)으로 렌더하는 서버 전용 코드.
+import sharp from 'sharp';
+import {visualParts,countPartSvg,boardBackgroundSvg,boardCaptionSvg} from './visual';
+import {motionOf,boardVisual,exitsIntoSame} from '@/features/video/utils/visual';
+import {partStart,countFrames,ffmpegEase,IN,OUT,SLIDE,MARQUEE} from '@/features/video/utils/motion';
 import {chapters} from '../utils/chapters';
 import {wavSeconds} from './tts';
 import {speakable,matchRatio,type PronounceEntry} from '@/features/video/utils/speech-text';
@@ -27,7 +31,7 @@ const X264=['-threads','1','-x264-params','rc-lookahead=8:sync-lookahead=0'];
  * 클립을 이어 붙이고, 음성 문장을 자막 시각에 놓고, 음악을 음성 아래에 깔고, 소리 크기를 맞춘다.
  * 음성·FFmpeg 작업 전에 모든 글자가 번들 글꼴에 있는지 먼저 확인한다.
  */
-import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,boundary,overlaps,XFADE,sceneShots} from '@/features/video/utils/playback';
+import {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS,ZOOM_AMOUNT,SLIDE_ZOOM,TEXT_FADE_START,TEXT_FADE_SECONDS,LAYER_ANIM_SECONDS,LAYER_RISE_PX,LAYER_SLIDE,boundary,overlaps,XFADE,sceneShots} from '@/features/video/utils/playback';
 // 움직임·전환 숫자는 편집기 뷰어와 같이 쓴다(utils/playback.ts).
 export {FPS,MOTION_FADE_SECONDS,TRANSITION_SECONDS,SLIDE_SECONDS};
 export const SENTENCE_GAP=.25,SCENE_TAIL=.35;
@@ -139,10 +143,10 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   // 그래서 장면 시작과 음성 시각은 그대로다. `span`은 클립을 렌더하는 길이다.
   const out=boundary({transition:doc.transition,scenes},i),tail=overlaps(out)&&i<scenes.length-1?TRANSITION_SECONDS:0,span=r2(dur+tail),frames=Math.max(1,Math.round(span*fps));
   // 매거진 모양: 배경(사진·빛 번짐·영상)만 움직이고 글자 층은 위에 서서히 나타난다. 카드 장면은 예전 길을 그대로 쓴다.
-  const mag=doc.look==='magazine'&&!s.card,lay=mag?magazineLayout(s,doc,i):null;
+  const board=doc.look==='board',mag=!board&&doc.look==='magazine'&&!s.card,lay=mag?magazineLayout(s,doc,i):null;
   const shots=mag?sceneShots(doc,s,s.captions.map(c=>c.start)):null;
   const norm=(t:string)=>t.replace(/\s+/g,' ').trim();
-  if(!mag)await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
+  if(!mag&&!board)await writeFile(still,await sceneFramePng(s,doc,scale,!!s.video));
     // 덧그림은 두 시각 사이에 보이는 그림 한 장이다. 타자기 자막은 단계마다 글자가 더 나타나는 그림 최대 8장이 되고
   // (자막 시간의 최대 60% 동안, 초당 약 15자), 마지막 그림이 끝까지 유지된다.
   const overlays:{file:string;start:number;end:number}[]=[];
@@ -152,12 +156,43 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    const n=inkCount(c.text),steps=doc.captionAnim==='typewriter'?Math.min(8,n):1,reveal=Math.min((c.end-c.start)*.6,n/15);
    for(let step=1;step<=steps;step++){
     const f=path.join(o.dir,`cap-${i}-${k}-${step}.png`);
-    await writeFile(f,mag?await magazineCaptionPng(c.text,doc,s.keywords??[],{y:lay!.captionY,x:lay!.captionX,w:lay!.captionW},scale,steps>1?Math.ceil(n*step/steps):undefined):await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
+    await writeFile(f,board?await svgPng(boardCaptionSvg(c.text,doc,s.keywords??[]),width,scale):mag?await magazineCaptionPng(c.text,doc,s.keywords??[],{y:lay!.captionY,x:lay!.captionX,w:lay!.captionW},scale,steps>1?Math.ceil(n*step/steps):undefined):await captionPng(c.text,doc.captionStyle,doc,s.keywords??[],scale,steps>1?Math.ceil(n*step/steps):undefined));
     overlays.push({file:f,start:r2(c.start+reveal*(step-1)/steps),end:step<steps?r2(c.start+reveal*step/steps):c.end});
    }
   }
-  const args:string[]=[],chains:string[]=[];let next=1;
-  if(mag){
+  const args:string[]=[],chains:string[]=[];let next=1,boardLast='m0';
+  if(board){
+   // 정보 전달 판: 멈춘 판 배경 위에 요소 부분을 뷰어와 같은 계산식으로 올린다(utils/motion.ts).
+   // 위치 이징은 같은 식을 FFmpeg 식으로 쓰고, 투명도는 fade 필터(일정 속도)로 같은 시간에 나타나게 한다.
+   const bg=path.join(o.dir,`board-${i}.png`);await writeFile(bg,await svgPng(boardBackgroundSvg(doc),width,scale));
+   args.push('-loop','1','-t',String(span),'-i',bg);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}[m0]`);
+   const v=boardVisual(s),motion=v?motionOf(v):null,keep=exitsIntoSame({scenes},i);let n=1;
+   for(const [j,p] of (v&&motion?visualParts(s,doc):[]).entries()){
+    const start=r2(partStart({index:p.index,count:p.count,motion:motion!,seconds:dur})),m=motion!;
+    const fadeLen=m.enter==='countup'||m.enter==='marquee'?IN:m.seconds,exit=m.exit&&!keep&&m.enter!=='none'?`,fade=t=out:st=${r2(Math.max(start,dur-OUT))}:d=${OUT}:alpha=1`:'';
+    const fadeIn=m.enter==='none'?'':`,fade=t=in:st=${start}:d=${fadeLen}:alpha=1`;
+    const P=`max(0,min(1,(t-${start})/${m.seconds}))`,off=(m.enter==='slide'||(m.enter==='stagger'&&m.dir))?`*(1-(${ffmpegEase(m.ease,P)}))`:'';
+    const px=Math.round(p.x*scale),py=Math.round(p.y*scale),dx=off?(m.dir==='left'?-1:m.dir==='right'?1:0)*SLIDE*W:0,dy=off?(m.dir==='up'?-1:m.dir==='down'?1:0)*SLIDE*H:0;
+    const x=p.role==='marquee'?`${px}-mod(max(t-${start},0)*${r2(MARQUEE*W)},${r2(p.w*scale/2)})`:dx?`${px}+(${r2(dx)})${off}`:String(px),y=dy?`${py}+(${r2(dy)})${off}`:String(py);
+    if(p.role==='count'&&p.countValue){
+     // 카운트업: 단계 그림을 하나의 이어진 입력(concat)으로 넣어 한 번에 한 장만 풀리게 한다(512MB 서버). 부분 시작 시각만큼 늦춘다.
+     const steps=countFrames(p.countValue,m.seconds),list=path.join(o.dir,`count-${i}-${j}.txt`),rows:string[]=[];
+     // 시작 전은 투명한 그림(시각을 늦추는 setpts는 버퍼를 크게 잡아 메모리를 130MB 더 쓴다).
+     const blank=path.join(o.dir,`part-${i}-${j}-blank.png`),pw=Math.max(1,Math.round(p.w*scale)),ph=Math.max(1,Math.round(p.h*scale));
+     await sharp({create:{width:pw,height:ph,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toFile(blank);if(start>0)rows.push(`file '${blank}'`,`duration ${start}`);
+     for(const [k,st] of steps.entries()){const f=path.join(o.dir,`part-${i}-${j}-${k}.png`);await writeFile(f,await svgPng(countPartSvg(p,s,doc,st.text),p.w,scale));
+      const len=k<steps.length-1?r2(steps[k+1].t-st.t):r2(Math.max(.1,span-start-st.t));rows.push(`file '${f}'`,`duration ${len}`);}
+     rows.push(`file '${path.join(o.dir,`part-${i}-${j}-${steps.length-1}.png`)}'`);await writeFile(list,rows.join('\n'));
+     args.push('-f','concat','-safe','0','-i',list);
+     chains.push(`[${n}:v]format=rgba${fadeIn}${exit}[P${j}]`,`[${boardLast}][P${j}]overlay=x='${x}':y='${y}':eof_action=repeat[b${j}]`);
+    }else{
+     const f=path.join(o.dir,`part-${i}-${j}.png`);await writeFile(f,await svgPng(p.svg,p.w,scale));args.push('-i',f);
+     chains.push(`[${n}:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span}${fadeIn}${exit}[P${j}]`,`[${boardLast}][P${j}]overlay=x='${x}':y='${y}'[b${j}]`);
+    }
+    boardLast=`b${j}`;n++;
+   }
+   next=n;
+  }else if(mag){
    const P=lay!.panel&&lay!.kind==='body'?{x:even(lay!.panel.x*scale),y:even(lay!.panel.y*scale),w:even(lay!.panel.w*scale),h:even(lay!.panel.h*scale)}:null;
    const MW=P?P.w:W,MH=P?P.h:H,text=path.join(o.dir,`text-${i}.png`);
    await writeFile(text,await magazineOverlayPng(s,doc,i,scale));
@@ -209,7 +244,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   else if(s.motion==='zoom'){args.push('-i',still);chains.push(`[0:v]scale=${even(W*ZOOM_SRC)}:-2,zoompan=z='1+${ZOOM_AMOUNT}*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps},setsar=1[m0]`);}
   else if(s.motion==='slide'){args.push('-loop','1','-t',String(span),'-i',still);chains.push(`color=c=black:s=${W}x${H}:r=${fps}:d=${span}[bg]`,`[0:v]scale=${W}:${H},setsar=1[im]`,`[bg][im]overlay=x='if(lt(t,${SLIDE_SECONDS}),${W}-${W}*t/${SLIDE_SECONDS},0)':y=0:shortest=1[m0]`);}
   else{args.push('-loop','1','-t',String(span),'-i',still);chains.push(`[0:v]scale=${W}:${H},setsar=1,fps=${fps}${s.motion==='fade'?`,fade=t=in:st=0:d=${MOTION_FADE_SECONDS}`:''}[m0]`);}
-  let last=mag?'mt':'m0';
+  let last=board?boardLast:mag?'mt':'m0';
   // 요소(글자·이미지): 장면 그림 위, 자막 아래. 한 장을 필터 안에서 되풀이하고 시간·나타남은 필터로 건다.
   // 낭독으로 장면이 짧아졌으면 요소 끝을 장면 끝에 맞춘다.
   const layers=(s.layers??[]).filter(l=>l.start<dur);
@@ -219,7 +254,7 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
    const end=r2(Math.min(l.end,dur)),x=Math.round(l.x*W),y=Math.round(l.y*H),rise=Math.round(LAYER_RISE_PX*scale);
    args.push('-i',f);
    chains.push(`[${next+j}:v]format=rgba,loop=loop=-1:size=1:start=0,setpts=N/${fps}/TB,trim=duration=${span}${l.anim!=='none'?`,fade=t=in:st=${l.start}:d=${LAYER_ANIM_SECONDS}:alpha=1`:''}[L${j}]`,
-    `[${last}][L${j}]overlay=x=${x}:y='${l.anim==='rise'?`${y}+${rise}*max(0,1-(t-${l.start})/${LAYER_ANIM_SECONDS})`:y}':enable='between(t,${l.start},${end})'[l${j}]`);
+    `[${last}][L${j}]overlay=x='${l.anim==='slide'?`${x}-${Math.round(LAYER_SLIDE*W)}*(1-(${ffmpegEase(l.ease??'out',`max(0,min(1,(t-${l.start})/${LAYER_ANIM_SECONDS}))`)}))`:x}':y='${l.anim==='rise'?`${y}+${rise}*max(0,1-(t-${l.start})/${LAYER_ANIM_SECONDS})`:y}':enable='between(t,${l.start},${end})'[l${j}]`);
    last=`l${j}`;
   }
   next+=layers.length;
@@ -296,4 +331,10 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
   sfx:scenes.flatMap(s=>(s.sfx??[]).map(x=>({scene:s.id,sound:x.sound,at:x.at}))),
   scenes:scenes.map(s=>({id:s.id,seconds:s.seconds,motion:s.motion,captions:s.captions}))},null,2));
  return {file:out,srt,manifest,seconds:total,scenes,subtitleTrack:!!track,speechIssues};
+}
+
+/** SVG 한 장 → PNG(렌더 배율). w는 SVG의 원래 폭(px). */
+async function svgPng(svg:string,w:number,scale:number){
+ const png=await sharp(Buffer.from(svg)).png().toBuffer();
+ return scale===1?png:sharp(png).resize(Math.max(1,Math.round(w*scale))).png().toBuffer();
 }
