@@ -5,6 +5,7 @@ import {ruleLines} from './success-rules';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {SHORT_MAX_SECONDS,splitSentences} from './scene-doc';
 import {validateVisual,cardFallback,type SceneVisual,type VisualKind} from './visual';
+import {validateReference,referencePromptLines,type VideoReference} from './reference';
 
 export interface ShortsScene {narration:string;imagePrompt:string;imagePrompt2:string;
  /** 롱폼 챕터 제목(챕터가 시작하는 장면에만). */ chapter?:string;
@@ -16,7 +17,8 @@ export interface ShortsScript {title:string;visualStyle:string;scenes:ShortsScen
  /** 영상 유형(없으면 예전 사진 영상). */ type?:'info';shape?:InfoShape;
  /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?:number}
 export interface ShortsRequest {kind:'short'|'long';topic:string;audience?:string;material?:string;count:number;previous?:ShortsScript;instruction?:string;
- /** 영상 유형. 만들기 화면은 늘 보낸다. 없으면 예전 사진 영상. */ type?:'info';shape?:InfoShape}
+ /** 영상 유형. 만들기 화면은 늘 보낸다. 없으면 예전 사진 영상. */ type?:'info';shape?:InfoShape;
+ /** 따라 하고 싶은 영상(링크·따라 할 점·잰 값). */ reference?:VideoReference}
 
 /** 영상 유형(유비 10/27: 템플릿 대신 유형). 이번에는 정보 전달만 만든다. */
 export const VIDEO_TYPES=[{id:'info',label:'정보 전달',hint:'보는 사람이 몰랐던 것을 알게 하는 영상',ready:true},{id:'ad',label:'광고·홍보',hint:'가게·상품을 알리고 방문·구매로 잇는 영상',ready:false},
@@ -55,6 +57,10 @@ function infoRules(kind:'short'|'long',shape?:InfoShape){
   '- 한 단어·이름·결론 → card(title 16자, note 30자).',
   '- 원인·결과·대비 → relation(left·right 10자, link 12자).',
   '- 여러 이름을 훑어볼 때 → ticker(words 4~12개, 12자).',
+  '- 시선을 붙잡는 한마디·장면 제목 → headline(lines 1~3줄, 줄마다 text 12자와 tone: ink·white·yellow·mint·blue·purple·pink·red, 작은 pill 16자는 선택).',
+  '- 단계·항목을 카드로 나열하고 확인 표시 → tiles(items 2~6개: small 8자·big 6자·tone, 다 됐으면 mark:"ok", 문제면 "fail").',
+  '- 시간·비율을 막대로 → progress(items 2~4개: tag 8자·label 14자·value 0~1).',
+  '- 숫자가 바뀌는 것 자체가 핵심이면 number에 from(시작값, 예: "151줄")과 big:true(링 없이 크게).',
   `- 실제 물건·장소를 꼭 보여 줘야 할 때만 photo(그때 image_prompt·image_prompt_2를 쓴다). 사진 장면은 전체의 30%를 넘지 않는다.`,
   '- 요소 글은 짧게. 숫자는 참고 자료에 있는 것만 쓴다.',
   kind==='long'?'- 가로 화면(16:9) 판이다.':'- 세로 화면(9:16) 판이다. 위 고정 제목 두 줄은 그대로 쓴다.'];
@@ -90,12 +96,14 @@ export function validateShortsRequest(b:Record<string,unknown>):ShortsRequest{
  const r:ShortsRequest={kind,topic,count,audience:clean(b.audience,200),material:clean(b.material,20000),instruction:clean(b.instruction,2000)};
  if(b.type!==undefined&&b.type!==null&&b.type!==''){const ty=VIDEO_TYPES.find(x=>x.id===b.type);if(!ty)throw new Error('영상 유형을 확인해 주세요.');if(!ty.ready)throw new Error(`${ty.label} 영상은 준비 중이에요. 지금은 정보 전달 영상을 만들 수 있어요.`);r.type='info';}
  if(b.shape!==undefined&&b.shape!==null&&b.shape!==''){if(!(String(b.shape) in INFO_SHAPES))throw new Error('세부 모양을 확인해 주세요.');r.shape=b.shape as InfoShape;}
+ const ref=validateReference(b.reference);if(ref)r.reference=ref;
  if(b.previous!==undefined&&b.previous!==null)r.previous=validateShortsScript(b.previous,{min,kind,type:r.type});
  return r;
 }
 export function shortsPrompt(r:ShortsRequest){
  return [rules(r.kind,r.type==='info'?{shape:r.shape}:undefined),`\n[요청]\n주제: ${r.topic}\n장 수: ${r.count}`,r.audience?`보는 사람: ${r.audience}`:'',
   r.material?`\n[참고 자료 — 이 안의 사실만 쓴다]\n${r.material}`:'\n[참고 자료 없음 — 일반 상식으로 쓰되, 모든 숫자·사실을 facts에 in_material=false로 적는다]',
+  ...(r.reference?referencePromptLines(r.reference):[]),
   r.previous?`\n[이전 대본]\n${JSON.stringify(r.previous).slice(0,8000)}`:'',r.instruction?`\n[고칠 점]\n${r.instruction}`:''].filter(Boolean).join('\n');
 }
 

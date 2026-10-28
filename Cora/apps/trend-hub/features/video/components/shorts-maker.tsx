@@ -10,6 +10,8 @@ import {SHORT_MAX_SECONDS} from '../utils/scene-doc';
 import {VISUAL_KINDS,cardFallback,type SceneVisual} from '../utils/visual';
 import {resizeImage} from '../utils/upload';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
+import {ReferenceInput} from './reference-input';
+import type {VideoReference} from '../utils/reference';
 
 type ImageState={enabled:boolean;simulation:boolean;unitCapKRW:number|null;used:number;limit:number;reason:string};
 type Created={doc:{meta:{id:string;version:number};doc:{scenes:{image?:string}[]}&Record<string,unknown>}};
@@ -30,7 +32,8 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  const [kind,setKind]=useState<'short'|'long'>('short'),[shape,setShape]=useState<InfoShape|''>(''),[topic,setTopic]=useState(''),[audience,setAudience]=useState(''),[material,setMaterial]=useState(''),[count,setCount]=useState(5);
  const [script,setScript]=useState<ShortsScript|null>(null),[fix,setFix]=useState(''),[work,setWork]=useState(''),[error,setError]=useState(''),[note,setNote]=useState('');
  const [pics,setPics]=useState<Record<number,Pic>>({}),[uploads,setUploads]=useState<Record<number,string>>({}),[spot,setSpot]=useState<Spot>('auto');
- const original=useRef<Record<number,SceneVisual>>({});
+ const original=useRef<Record<number,SceneVisual>>({}),[reference,setReference]=useState<VideoReference>({});
+ const ref=Object.keys(reference).length?reference:undefined;
  const aiOff=textAiOff(useTextAi());
  const [img,setImg]=useState<ImageState|null>(null),[agree,setAgree]=useState(false);
  useEffect(()=>{fetch('/api/cora/ai-image',{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v.error)setImg(v);}).catch(()=>{});},[]);
@@ -42,7 +45,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  const needAgree=aiJobs.length>0&&!!img?.enabled&&!img.simulation;
  async function step(label:string,f:()=>Promise<void>){setWork(label);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setWork('');}}
  const write=(instruction?:string)=>step(instruction?'대본 고치는 중…':'대본 쓰는 중…',async()=>{
-  const v=await api<{script:ShortsScript;sample:boolean;tooLong:boolean}>('/api/cora/video-editor',{action:'shorts-script',type:'info',...(shape?{shape}:{}),kind,topic,audience,material,count,...(clientId?{clientId}:{}),...(instruction&&script?{previous:script,instruction}:{})});
+  const v=await api<{script:ShortsScript;sample:boolean;tooLong:boolean}>('/api/cora/video-editor',{action:'shorts-script',type:'info',...(shape?{shape}:{}),...(ref?{reference:ref}:{}),kind,topic,audience,material,count,...(clientId?{clientId}:{}),...(instruction&&script?{previous:script,instruction}:{})});
   original.current=Object.fromEntries(v.script.scenes.flatMap((sc,i)=>sc.visual?[[i,sc.visual]]:[]));setPics({});setUploads({});
   setScript(v.script);setFix('');
   setNote([v.sample?'이 서버는 AI가 꺼져 있어 자료 문장으로 예시 대본을 만들었어요(비용 없음). 데모 서버에서는 AI가 대본을 써요.':'AI가 대본과 장면마다 화면 요소를 골랐어요(AI 1회).',
@@ -53,7 +56,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
   patch(i,{visual:choice==='ai'?original.current[i]:choice==='photo'?{kind:'photo'}:cardFallback(starKeywords(sc.narration).keywords[0]??starKeywords(sc.narration).text.split(/\s+/).slice(0,2).join(' '))});
  }
  const make=()=>step('영상 만드는 중…',async()=>{
-  const c=await api<Created>('/api/cora/video-editor',{action:'shorts-create',script,...(spotPos(spot,long)?{captionPos:spotPos(spot,long)}:{}),...(clientId?{clientId}:{})});
+  const c=await api<Created>('/api/cora/video-editor',{action:'shorts-create',script,...(ref?{reference:ref}:{}),...(spotPos(spot,long)?{captionPos:spotPos(spot,long)}:{}),...(clientId?{clientId}:{})});
   const doc=structuredClone(c.doc.doc);let made=0,put=0;
   for(const {i} of photoScenes)if(picOf(i)==='upload'&&uploads[i]){(doc.scenes[i] as {image?:string}).image=uploads[i];put++;}
   for(const [n,{sc,i}] of aiJobs.entries()){
@@ -85,6 +88,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <label className={s.field}>장 수<select value={count} disabled={disabled} onChange={e=>setCount(Number(e.target.value))}>{Array.from({length:maxN-minN+1},(_,i)=>i+minN).map(n=><option key={n} value={n}>{n}장</option>)}</select></label>
   </div>
   <label className={s.field}>참고 자료(선택) · AI는 이 안의 사실과 숫자만 써요<textarea rows={4} maxLength={20000} value={material} disabled={disabled} onChange={e=>setMaterial(e.target.value)} placeholder="기사·보고서·메뉴판 글을 붙여 넣으면 숫자 게이지·비교표에 그 숫자를 그대로 써요."/></label>
+  <ReferenceInput value={reference} onChange={setReference} disabled={disabled}/>
   <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||Array.from(topic.trim()).length<4} onClick={()=>void write()}>{work.startsWith('대본')?work:aiOff?(script?'예시 대본 다시 만들기 · 무료':'예시 대본 만들기 · 무료'):script?'대본 다시 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
    {Array.from(topic.trim()).length<4&&<span className={s.muted}>주제를 네 글자 이상 적으면 눌러져요.</span>}</div>
   {aiOff&&!note&&<p className={s.muted} role="note">이 서버는 AI 글쓰기가 꺼져 있어, 자료 문장으로 예시 대본을 만들어요(비용 없음). AI 대본은 데모 서버에서 써 주세요.</p>}

@@ -27,7 +27,7 @@ function titleLayers(title:string,seconds:number):TextLayer[]{
   start:0,end:seconds,x:.06,y:Number((.055+i*.048).toFixed(3)),w:.88,anim:'none'}));
 }
 /** 대본 → 숏폼(9:16) 영상 문서. 장면 글 대신 위 고정 제목 + 자막(핵심어 노랑) + 사진 칸. */
-export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string}):VideoDoc{
+export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string;palette?:string[]}):VideoDoc{
  if(script.kind==='long')return longDoc(script,o);
  const t=STARTER_TEMPLATES.find(x=>x.id==='narrated-scenes')!;
  const parts=script.scenes.map(s=>starKeywords(s.narration));
@@ -35,14 +35,14 @@ export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string}):Vi
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;sc.layers=titleLayers(script.title,sc.seconds);});
  // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).
  doc.format='short';doc.captionStyle='basic';doc.transition='cut';doc.scenes.forEach(sc=>{delete sc.transition;});
- asBoard(doc,script);
+ asBoard(doc,script,o.palette);
  const v=validateVideoDoc(doc),total=v.scenes.reduce((n,x)=>n+x.seconds,0);
  if(total>SHORT_MAX_SECONDS)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 약 ${Math.round(total)}초). 장이나 내레이션을 줄이거나 일반 영상(롱폼)으로 만들어 주세요.`);
  return v;
 }
 
 /** 대본 → 롱폼(16:9) 영상 문서. 장면 길이는 낭독 길이대로(30초에 막히지 않음), 챕터가 시작하는 장면은 화면 제목에 챕터 이름. */
-export function longDoc(script:ShortsScript,o:{brand:string;accent:string}):VideoDoc{
+export function longDoc(script:ShortsScript,o:{brand:string;accent:string;palette?:string[]}):VideoDoc{
  const t=STARTER_TEMPLATES.find(x=>x.id==='narrated-scenes')!;
  const parts=script.scenes.map(s=>starKeywords(s.narration));
  const doc=docFromTemplate(t,{brand:o.brand||'브랜드',accent:o.accent},{beats:parts.map((p,i)=>({narration:p.text,headline:script.scenes[i].chapter??''}))});
@@ -50,13 +50,14 @@ export function longDoc(script:ShortsScript,o:{brand:string;accent:string}):Vide
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;delete sc.transition;
   const ch=script.scenes[i].chapter;if(ch)sc.chapter=ch;
   sc.seconds=Math.max(sc.seconds,Math.ceil(estimateNarrationSeconds(parts[i].text)+1));});
- asBoard(doc,script);
+ asBoard(doc,script,o.palette);
  return validateVideoDoc(doc);
 }
 /** 정보 전달 대본이면 판 모양으로: 장면마다 화면 요소를 넣는다(사진 요소는 사진을 넣은 뒤 판 안에 보인다). */
-function asBoard(doc:VideoDoc,script:ShortsScript){
+/** palette(레퍼런스 대표 색)가 있으면 장면 바탕색에 돌아가며 쓴다. */
+function asBoard(doc:VideoDoc,script:ShortsScript,palette?:string[]){
  if(script.type!=='info')return;
  doc.look='board';
- doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;});
+ doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;if(palette?.length)sc.boardBg=palette[i%palette.length];});
 }
 export {validateShortsScript};

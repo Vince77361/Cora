@@ -1,4 +1,5 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
+import {validateReference} from '../utils/reference';
 import {videoDocFromSource} from '../utils/source-edit';
 import {importFileAsSource} from '@/lib/cora/video/clips';
 import {transcriberFromEnv,type Transcriber} from '../render/transcribe';
@@ -146,7 +147,8 @@ export async function editorAction(s:CoraStore,user:string,b:Record<string,unkno
    const clientId=b.clientId===undefined||b.clientId===null||b.clientId===''?null:str(b.clientId,'고객사');
    let brand='',accent='#205b4a';
    if(clientId)s.withClientAccess(user,clientId,owner=>{if(owner!==user)throw new Error('소유자만 영상을 만들 수 있습니다.');const c=s.clients.rules(owner,clientId);brand=c.name;accent=c.accent;});
-   const script=validateShortsScript(b.script),doc=shortsDoc(script,{brand,accent});
+   // 레퍼런스 대표 색은 정보 전달 판 장면 바탕색에 돌아가며 쓴다.
+   const ref=validateReference(b.reference),script=validateShortsScript(b.script),doc=shortsDoc(script,{brand,accent,palette:ref?.style?.palette});
    // 만들 때 고른 자막 자리(플레이테스터 10/27). 숏폼은 앱 버튼이 가리는 아래 35%를 피한다.
    if(b.captionPos!==undefined&&b.captionPos!==null){const c=b.captionPos as Record<string,unknown>,ok=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=.05&&n<=.95;
     if(!c||!ok(c.x)||!ok(c.y))throw new Error('자막 자리를 확인해 주세요.');doc.captionPos={x:c.x as number,y:doc.format==='short'?Math.min(c.y as number,.65):c.y as number};}
