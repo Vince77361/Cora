@@ -4,14 +4,32 @@
 import {ruleLines} from './success-rules';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {SHORT_MAX_SECONDS,splitSentences} from './scene-doc';
+import {validateVisual,cardFallback,type SceneVisual,type VisualKind} from './visual';
 
 export interface ShortsScene {narration:string;imagePrompt:string;imagePrompt2:string;
- /** 롱폼 챕터 제목(챕터가 시작하는 장면에만). */ chapter?:string}
+ /** 롱폼 챕터 제목(챕터가 시작하는 장면에만). */ chapter?:string;
+ /** 정보 전달 영상: 판 위에 그릴 화면 요소. */ visual?:SceneVisual}
 export interface ShortsFact {claim:string;inMaterial:boolean;note:string}
 export interface ShortsScript {title:string;visualStyle:string;scenes:ShortsScene[];facts:ShortsFact[];
  /** 롱폼 대본(없으면 숏폼). */ kind?:'long';
- /** AI 없이 자료 문장으로 만든 예시 대본(시험·오프라인). */ sample?:boolean}
-export interface ShortsRequest {kind:'short'|'long';topic:string;audience?:string;material?:string;count:number;previous?:ShortsScript;instruction?:string}
+ /** AI 없이 자료 문장으로 만든 예시 대본(시험·오프라인). */ sample?:boolean;
+ /** 영상 유형(없으면 예전 사진 영상). */ type?:'info';shape?:InfoShape;
+ /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?:number}
+export interface ShortsRequest {kind:'short'|'long';topic:string;audience?:string;material?:string;count:number;previous?:ShortsScript;instruction?:string;
+ /** 영상 유형. 만들기 화면은 늘 보낸다. 없으면 예전 사진 영상. */ type?:'info';shape?:InfoShape}
+
+/** 영상 유형(유비 10/27: 템플릿 대신 유형). 이번에는 정보 전달만 만든다. */
+export const VIDEO_TYPES=[{id:'info',label:'정보 전달',hint:'보는 사람이 몰랐던 것을 알게 하는 영상',ready:true},{id:'ad',label:'광고·홍보',hint:'가게·상품을 알리고 방문·구매로 잇는 영상',ready:false},
+ {id:'review',label:'후기·사용기',hint:'써 보고 느낀 점을 보여 주는 영상',ready:false},{id:'daily',label:'일상',hint:'가게·사람의 하루를 보여 주는 영상',ready:false}] as const;
+export type InfoShape='why'|'compare'|'numbers'|'howto'|'list'|'news';
+/** 정보 전달의 세부 모양: 대본 구성과 자주 쓰는 요소(설계 3절). */
+export const INFO_SHAPES:Record<InfoShape,{label:string;flow:string;prefer:VisualKind[]}>={
+ why:{label:'왜?·이유 풀기',flow:'질문 → 배경 → 이유 2~3개 → 정리',prefer:['flow','relation','card']},
+ compare:{label:'비교',flow:'A·B 소개 → 항목별 비교 → 무엇을 고를지',prefer:['compare','card']},
+ numbers:{label:'숫자로 보기',flow:'핵심 수치 → 의미 → 다른 수치와 비교',prefer:['number','bars']},
+ howto:{label:'방법·순서',flow:'무엇을 할지 → 1·2·3단계 → 확인',prefer:['list','flow']},
+ list:{label:'목록 N가지',flow:'예고 → 하나씩 → 정리',prefer:['list','card']},
+ news:{label:'소식 정리',flow:'무슨 일 → 언제·누가 → 의미',prefer:['flow','card']}};
 
 /** 한 문장 글자 상한(자막 한 항목 200자 안). */
 export const SENTENCE_MAX=180;
@@ -22,7 +40,26 @@ const range=(kind:'short'|'long')=>kind==='long'?[LONG_MIN_SCENES,LONG_MAX_SCENE
  * 대본 규칙: 잘 된 숏폼·롱폼의 특징(success-rules.ts)에서 대본에 쓰는 것을 그대로 옮긴다.
  * 숏폼 규칙의 바탕은 교수님 Rita-agent Cardnews-shorts(고조회 쇼츠 조사)이고, 길이 등은 Cora 기능(숏폼 1분)을 따른다.
  */
-function rules(kind:'short'|'long'){
+/** 정보 전달 영상의 대본·화면 요소 규칙. shape가 없으면 AI가 고른다. */
+function infoRules(kind:'short'|'long',shape?:InfoShape){
+ const shapes=Object.entries(INFO_SHAPES).map(([id,s])=>`  · ${id}(${s.label}): ${s.flow}. 자주 쓰는 요소 ${s.prefer.join('·')}`);
+ return ['','[영상 유형: 정보 전달]',
+  shape?`- 세부 모양은 ${shape}(${INFO_SHAPES[shape].label}). 대본 구성: ${INFO_SHAPES[shape].flow}.`:'- 아래 세부 모양 중 주제에 맞는 하나를 골라 그 구성을 따르고, 고른 것을 shape에 적는다.',
+  ...(shape?[]:shapes),
+  '','[화면 요소 — 장면마다 visual 하나. 사진 대신 판 위에 그린다]',
+  '- 숫자가 핵심인 문장 → number(value는 자료의 숫자와 단위 그대로, 예: "27.6%", label 20자 이내).',
+  '- 여러 항목의 크기 비교 → bars(items 2~6개, label 8자, value 숫자, unit 6자).',
+  '- 순서·시간 흐름 → flow(steps 2~5개, title 10자, note 16자, 아직 안 일어난 일은 pending:true).',
+  '- 두 대상 비교 → compare(columns 2개, rows 2~5개, 칸마다 8자).',
+  '- 셋 이상 나열·단계 → list(items 2~5개, 20자).',
+  '- 한 단어·이름·결론 → card(title 16자, note 30자).',
+  '- 원인·결과·대비 → relation(left·right 10자, link 12자).',
+  '- 여러 이름을 훑어볼 때 → ticker(words 4~12개, 12자).',
+  `- 실제 물건·장소를 꼭 보여 줘야 할 때만 photo(그때 image_prompt·image_prompt_2를 쓴다). 사진 장면은 전체의 30%를 넘지 않는다.`,
+  '- 요소 글은 짧게. 숫자는 참고 자료에 있는 것만 쓴다.',
+  kind==='long'?'- 가로 화면(16:9) 판이다.':'- 세로 화면(9:16) 판이다. 위 고정 제목 두 줄은 그대로 쓴다.'];
+}
+function rules(kind:'short'|'long',info?:{shape?:InfoShape}){
  const head=kind==='long'
   ?'너는 한국어 정보형 롱폼 영상(유튜브 가로 영상) 대본 작가다. 아래 규칙을 모두 지켜 JSON으로만 답한다.'
   :'너는 한국어 정보형 숏츠(15~45초, 최대 60초) 대본 작가다. 아래 규칙을 모두 지켜 JSON으로만 답한다.';
@@ -40,7 +77,9 @@ function rules(kind:'short'|'long'){
   '[그림]',
   `- image_prompt는 그 장면을 넓게, image_prompt_2는 같은 장면을 가까이(손·질감·디테일) 보여 주는 설명. 둘 다 영어. visual_style에 영상 전체 화풍을 영어 한 줄로. 장면 하나만, 분할 화면 금지. 실존 인물 얼굴·실제 브랜드 로고는 그리지 않게. ${kind==='long'?'가로 화면(16:9)':'세로 화면(9:16)에서 주인공을 위쪽 3분의 2에 두고 아래 가운데는 자막 자리로 비운다'}.`,
   '',
-  `JSON 모양: {"title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}`].join('\n');
+  ...(info?infoRules(kind,info.shape):[]),'',
+  info?`JSON 모양: {"type":"info","shape":"why","title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","visual":{"kind":"number","value":"27.6%","label":"..."},"image_prompt":"(photo일 때만)","image_prompt_2":"(photo일 때만)"}],"facts":[{"claim":"...","in_material":true,"note":""}]}`
+  :`JSON 모양: {"title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}`].join('\n');
 }
 
 const clean=(v:unknown,max:number)=>typeof v==='string'?v.trim().slice(0,max):'';
@@ -49,33 +88,41 @@ export function validateShortsRequest(b:Record<string,unknown>):ShortsRequest{
  const topic=clean(b.topic,200);if(Array.from(topic).length<4)throw new Error('주제를 네 글자 이상 적어 주세요.');
  const count=Number(b.count??(kind==='long'?8:5));if(!Number.isInteger(count)||count<min||count>max)throw new Error(`장 수는 ${min}~${max}장입니다.`);
  const r:ShortsRequest={kind,topic,count,audience:clean(b.audience,200),material:clean(b.material,20000),instruction:clean(b.instruction,2000)};
- if(b.previous!==undefined&&b.previous!==null)r.previous=validateShortsScript(b.previous,{min,kind});
+ if(b.type!==undefined&&b.type!==null&&b.type!==''){const ty=VIDEO_TYPES.find(x=>x.id===b.type);if(!ty)throw new Error('영상 유형을 확인해 주세요.');if(!ty.ready)throw new Error(`${ty.label} 영상은 준비 중이에요. 지금은 정보 전달 영상을 만들 수 있어요.`);r.type='info';}
+ if(b.shape!==undefined&&b.shape!==null&&b.shape!==''){if(!(String(b.shape) in INFO_SHAPES))throw new Error('세부 모양을 확인해 주세요.');r.shape=b.shape as InfoShape;}
+ if(b.previous!==undefined&&b.previous!==null)r.previous=validateShortsScript(b.previous,{min,kind,type:r.type});
  return r;
 }
 export function shortsPrompt(r:ShortsRequest){
- return [rules(r.kind),`\n[요청]\n주제: ${r.topic}\n장 수: ${r.count}`,r.audience?`보는 사람: ${r.audience}`:'',
+ return [rules(r.kind,r.type==='info'?{shape:r.shape}:undefined),`\n[요청]\n주제: ${r.topic}\n장 수: ${r.count}`,r.audience?`보는 사람: ${r.audience}`:'',
   r.material?`\n[참고 자료 — 이 안의 사실만 쓴다]\n${r.material}`:'\n[참고 자료 없음 — 일반 상식으로 쓰되, 모든 숫자·사실을 facts에 in_material=false로 적는다]',
   r.previous?`\n[이전 대본]\n${JSON.stringify(r.previous).slice(0,8000)}`:'',r.instruction?`\n[고칠 점]\n${r.instruction}`:''].filter(Boolean).join('\n');
 }
 
 /** AI 답(JSON)이나 화면에서 고친 대본을 검사해 정리한다. */
-export function validateShortsScript(value:unknown,o:{min?:number;count?:number;kind?:'short'|'long'}={}):ShortsScript{
+export function validateShortsScript(value:unknown,o:{min?:number;count?:number;kind?:'short'|'long';type?:'info'}={}):ShortsScript{
  let v=value;if(typeof v==='string'){try{v=JSON.parse(v.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim());}catch{throw new Error('AI 대본 형식을 읽지 못했어요. 다시 만들어 주세요.');}}
  if(!v||typeof v!=='object')throw new Error('대본 형식을 확인해 주세요.');
  const o2=v as Record<string,unknown>,kind=o.kind??(o2.kind==='long'?'long':'short'),[minK,maxK]=range(kind),raw=Array.isArray(o2.scenes)?o2.scenes:[];
+ const info=o.type==='info'||o2.type==='info';let replaced=0;
  const scenes=raw.slice(0,maxK).map((x,i)=>{const s=(x??{}) as Record<string,unknown>;const narration=clean(s.narration,kind==='long'?400:200);
   if(!narration)throw new Error(`${i+1}장 내레이션이 비었어요.`);
   // 자막 한 줄 상한(200자) 안에 들게: 한 문장이 너무 길면 나눠 달라고 한다(롱폼 장면은 여러 문장).
   if(splitSentences(narration).some(x=>Array.from(x).length>SENTENCE_MAX))throw new Error(`${i+1}장에 ${SENTENCE_MAX}자가 넘는 문장이 있어요. 문장을 나눠 주세요.`);
   const chapter=kind==='long'?clean(s.chapter,30):'';
-  return {narration,imagePrompt:clean(s.imagePrompt??s.image_prompt,400),imagePrompt2:clean(s.imagePrompt2??s.image_prompt_2,400),...(chapter?{chapter}:{})};});
+  // 정보 전달: 요소가 규칙에 맞지 않으면 그 장면 핵심어 카드로 바꾼다(몇 장인지 화면에 알린다).
+  let visual:SceneVisual|undefined;
+  if(info){try{visual=validateVisual(s.visual,`${i+1}장`);}catch{const k=starKeywords(narration);visual=cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));replaced++;}}
+  return {narration,imagePrompt:clean(s.imagePrompt??s.image_prompt,400),imagePrompt2:clean(s.imagePrompt2??s.image_prompt_2,400),...(chapter?{chapter}:{}),...(visual?{visual}:{})};});
  const min=o.min??minK;if(scenes.length<min)throw new Error(`장면이 ${min}장보다 적어요.`);
  if(o.count&&scenes.length!==o.count)throw new Error(`요청한 ${o.count}장이 아니라 ${scenes.length}장이 왔어요. 다시 만들어 주세요.`);
  if(kind==='long'&&!scenes[0].chapter)scenes[0].chapter='들어가며';
  const facts=(Array.isArray(o2.facts)?o2.facts:[]).slice(0,40).map(x=>{const f=(x??{}) as Record<string,unknown>;
   return {claim:clean(f.claim,300),inMaterial:f.inMaterial===true||f.in_material===true,note:clean(f.note,300)};}).filter(f=>f.claim);
  const title=clean(o2.title,60)||'제목 없음';
- return {title,visualStyle:clean(o2.visualStyle??o2.visual_style,300),scenes,facts,...(kind==='long'?{kind:'long' as const}:{}),...(o2.sample===true?{sample:true}:{})};
+ const shape=info&&typeof o2.shape==='string'&&o2.shape in INFO_SHAPES?o2.shape as InfoShape:undefined;
+ return {title,visualStyle:clean(o2.visualStyle??o2.visual_style,300),scenes,facts,...(kind==='long'?{kind:'long' as const}:{}),...(o2.sample===true?{sample:true}:{}),
+  ...(info?{type:'info' as const,...(shape?{shape}:{}),...(replaced?{replaced}:{})}:{})};
 }
 
 /** *별표* 핵심어를 빼고 강조 단어로 돌려준다(최대 5개, 글 안에 실제로 있는 것만). */
@@ -91,7 +138,19 @@ export const titleLines=(t:string)=>t.split(/\s*\/\s*/).map(x=>x.trim()).filter(
 
 /** AI 없이(오프라인·시험) 자료 문장으로 예시 대본을 만든다. 사실 확인은 모두 '확인 필요'. */
 export function sampleShortsScript(r:ShortsRequest):ShortsScript{
- if(r.kind==='long')return sampleLongScript(r);
+ const s=r.kind==='long'?sampleLongScript(r):samplePhotoScript(r);
+ return r.type==='info'?{...s,type:'info',shape:r.shape??'why',scenes:s.scenes.map(x=>({...x,visual:sampleVisual(x.narration)}))}:s;
+}
+/** 예시 대본의 화면 요소: 숫자가 있는 문장은 숫자 게이지, 없으면 핵심어 카드. */
+// 단위가 붙은 숫자만 게이지로 쓴다(날짜 '2월'·시각은 빼고).
+const NUMBER_TOKEN=/-?\d[\d,]*(?:\.\d+)?\s?(?:%|퍼센트|만원|원|명|배|개|위|억|천|잔)/;
+function sampleVisual(narration:string):SceneVisual{
+ const k=starKeywords(narration),m=NUMBER_TOKEN.exec(k.text);
+ if(m){const value=m[0].replace(/\s/g,'').slice(0,12),label=k.text.replace(m[0],'').replace(/[.!?。]/g,'').replace(/\s+/g,' ').trim();
+  try{return validateVisual({kind:'number',value,label:Array.from(label).slice(0,20).join('').trim()},'예시');}catch{/* 아래 카드 */}}
+ return cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));
+}
+function samplePhotoScript(r:ShortsRequest):ShortsScript{
  const sentences=(r.material??'').split(/(?<=[.!?。])\s+|\n+/).map(x=>x.trim()).filter(x=>Array.from(x).length>=6);
  const pick=(i:number)=>sentences[i]??`${r.topic}, ${i+1}번째로 알아 둘 점이에요.`;
  const scenes=Array.from({length:r.count},(_,i)=>{const base=i===0?`${r.topic}, 알고 계셨나요? ${pick(0)}`:i===r.count-1?`지금 *${r.topic}* 확인해 보세요.`:pick(i);

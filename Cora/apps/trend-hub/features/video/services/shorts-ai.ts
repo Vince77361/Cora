@@ -16,7 +16,7 @@ export async function shortsScript(input:Record<string,unknown>,d:ShortsAiDeps):
  const r=validateShortsRequest(input);
  let script:ShortsScript;
  if(d.offline)script=sampleShortsScript(r);
- else{const run=d.reserve();let out;try{out=await d.generate(shortsPrompt(r));}catch(e){d.fail(run,e);throw e;}d.record(run,out);script=validateShortsScript(out.text,{count:r.count,kind:r.kind});}
+ else{const run=d.reserve();let out;try{out=await d.generate(shortsPrompt(r));}catch(e){d.fail(run,e);throw e;}d.record(run,out);script=validateShortsScript(out.text,{count:r.count,kind:r.kind,type:r.type});}
  const seconds=shortsSeconds(script);
  return {script,seconds,tooLong:r.kind==='short'&&seconds>SHORT_MAX_SECONDS,sample:!!script.sample};
 }
@@ -35,6 +35,7 @@ export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string}):Vi
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;sc.layers=titleLayers(script.title,sc.seconds);});
  // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).
  doc.format='short';doc.captionStyle='basic';doc.transition='cut';doc.scenes.forEach(sc=>{delete sc.transition;});
+ asBoard(doc,script);
  const v=validateVideoDoc(doc),total=v.scenes.reduce((n,x)=>n+x.seconds,0);
  if(total>SHORT_MAX_SECONDS)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 약 ${Math.round(total)}초). 장이나 내레이션을 줄이거나 일반 영상(롱폼)으로 만들어 주세요.`);
  return v;
@@ -49,6 +50,13 @@ export function longDoc(script:ShortsScript,o:{brand:string;accent:string}):Vide
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;delete sc.transition;
   const ch=script.scenes[i].chapter;if(ch)sc.chapter=ch;
   sc.seconds=Math.max(sc.seconds,Math.ceil(estimateNarrationSeconds(parts[i].text)+1));});
+ asBoard(doc,script);
  return validateVideoDoc(doc);
+}
+/** 정보 전달 대본이면 판 모양으로: 장면마다 화면 요소를 넣는다(사진 요소는 사진을 넣은 뒤 판 안에 보인다). */
+function asBoard(doc:VideoDoc,script:ShortsScript){
+ if(script.type!=='info')return;
+ doc.look='board';
+ doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;});
 }
 export {validateShortsScript};
