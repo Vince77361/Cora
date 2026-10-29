@@ -10,19 +10,23 @@ export const RECIPE_FORMATS={blog:'한국어 블로그 글을 Markdown으로 작
 export type Generate=(userId:string,prompt:string)=>Promise<{text:string;provider:string;model:string;cost:null}>;
 
 /** Builds the handler table. `generate` is injected so tests never reach the paid gateway. */
-export function schedulerHandlers(store:CoraStore,deps:{mode?:ProductMode;provider?:SimulationProvider;generate?:Generate;aiEnabled?:boolean;dailyLimit?:number}={}):Record<JobKind,Handler>{
+export function schedulerHandlers(store:CoraStore,deps:{mode?:ProductMode;provider?:SimulationProvider;generate?:Generate;aiEnabled?:boolean;dailyLimit?:number;
+  /** 자동 게시(유비 10/30): focused 모드에서도 게시 틱을 돌린다(CORA_AUTOPOST=1). */ autopost?:boolean;
+  /** 대기열 항목마다 전송 방법(실제 Instagram/모의). 없으면 provider 하나. */ providerFor?:(userId:string,queueId:string)=>Promise<SimulationProvider>}={}):Record<JobKind,Handler>{
   const provider=deps.provider??localSimulation;
+  const autopost=deps.autopost??process.env.CORA_AUTOPOST==='1';
   const aiEnabled=deps.aiEnabled??process.env.CORA_SCHEDULER_AI==='1';
   const dailyLimit=deps.dailyLimit??10;
   return{
     async publication_tick(claim:Claim,now:number){
-      if((deps.mode??productMode())==='focused')return{outcome:'skipped',detail:'첫 출시에서는 보존한 모의 게시 스케줄러를 실행하지 않습니다.'};
+      if((deps.mode??productMode())==='focused'&&!autopost)return{outcome:'skipped',detail:'첫 출시에서는 보존한 모의 게시 스케줄러를 실행하지 않습니다.'};
       const q=store.publicationQueue;const before=q.get(claim.userId,claim.refId);
       if(!before)return{outcome:'completed',detail:'모의 게시 작업이 없어 예약을 종료합니다.'};
       if(TERMINAL.has(before.state)||(before.state==='unknown'&&!before.submission_id))return{outcome:'completed',detail:`이미 종료 상태(${before.state})입니다.`};
-      await q.tick(claim.userId,claim.refId,provider,now);
+      const live=deps.providerFor?await deps.providerFor(claim.userId,claim.refId):provider;
+      await q.tick(claim.userId,claim.refId,live,now);
       const after=q.get(claim.userId,claim.refId)!;
-      if(TERMINAL.has(after.state)||(after.state==='unknown'&&!after.submission_id)){notifyUser(claim.userId,'publish_result',{title:`모의 게시 결과: ${after.state}`,body:'실제 게시가 아닌 모의 결과입니다.',link:'/studio'},store);return{outcome:'completed',detail:`모의 게시 ${after.state} 상태로 종료 (실제 게시 아님)`};}
+      if(TERMINAL.has(after.state)||(after.state==='unknown'&&!after.submission_id)){notifyUser(claim.userId,'publish_result',live===localSimulation?{title:`모의 게시 결과: ${after.state}`,body:'실제 게시가 아닌 모의 결과입니다.',link:'/results/autopost'}:{title:after.state==='published'?'Instagram에 게시했어요':`Instagram 게시 결과: ${after.state}`,body:after.public_url??'',link:'/results/autopost'},store);return{outcome:'completed',detail:`모의 게시 ${after.state} 상태로 종료 (실제 게시 아님)`};}
       return{outcome:'ok',detail:`모의 상태 ${after.state}`};
     },
     async recipe_run(claim:Claim){

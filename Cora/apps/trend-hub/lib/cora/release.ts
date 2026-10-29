@@ -39,6 +39,8 @@ export function releaseDenial(path: string, method: string, payload?: unknown, m
  if(/^video-sources\/[A-Za-z0-9-]{8,64}\/(chunk|complete)$/.test(relative))allowed=['POST'];
  // Editor viewer playback of the user's own scene video and background music (read-only).
  if(/^video-(sources|audio)\/[A-Za-z0-9-]{8,64}\/file$/.test(relative))allowed=['GET'];
+ // 자동 게시용 공개 이미지(Instagram이 가져가는 JPEG, 로그인 없음, 읽기만).
+ if(/^public-media\/[A-Za-z0-9_-]{43}\.jpg$/.test(relative))allowed=['GET'];
  if(!path.startsWith('/api/cora/')||!allowed||!allowed.includes(method))return '이 기능은 첫 출시 범위에서 제공하지 않습니다.';
  if(method==='POST'&&actions[relative]){
    if(payload===undefined)return null; // middleware reads bounded JSON before the second decision

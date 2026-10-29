@@ -5,6 +5,10 @@ import { schedulerHandlers } from './scheduler-handlers';
 import { generateText } from './gateway';
 import { notifyUser } from './notifier';
 import { loopDailyTick } from './loop-service';
+import { autopostProviderFor } from '@/features/autopost/server';
+
+/** 자동 게시(유비 10/30): 예약 게시 틱. 데모 서버는 기본 꺼짐. */
+const autopostOn=()=>process.env.CORA_AUTOPOST==='1';
 
 /**
  * In-process worker loop. Started once per Node process from instrumentation.ts when
@@ -14,16 +18,20 @@ import { loopDailyTick } from './loop-service';
  */
 const g=globalThis as unknown as {coraSchedulerTimer?:NodeJS.Timeout;coraSchedulerBusy?:boolean};
 export const TICK_MS=Number(process.env.CORA_SCHEDULER_TICK_MS)||15000;
-export function handlers(){return schedulerHandlers(store(),{generate:generateText});}
+export function handlers(){return schedulerHandlers(store(),{generate:generateText,autopost:autopostOn(),providerFor:autopostProviderFor(store())});}
 export async function runOnce(user?:string){
-  if(productMode()==='focused'){if(g.coraSchedulerBusy)return[];g.coraSchedulerBusy=true;try{return await preparationTick(store(),{generate:(owner,prompt)=>generateText(owner,prompt,'json'),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'},user);}finally{g.coraSchedulerBusy=false;}}
+  if(productMode()==='focused'){if(g.coraSchedulerBusy)return[];g.coraSchedulerBusy=true;try{
+    const prepared=await preparationTick(store(),{generate:(owner,prompt)=>generateText(owner,prompt,'json'),automaticEnabled:process.env.CORA_SCHEDULER==='1'&&process.env.CORA_SCHEDULER_AI==='1'},user);
+    // 자동 게시: 승인 후 예약된 게시 틱만 돈다(레시피 실행은 focused에서 계속 건너뜀).
+    if(autopostOn()){try{await store().scheduler.runDue(handlers(),{user});}catch{/* 작업별 실행 기록에 남는다 */}}
+    return prepared;}finally{g.coraSchedulerBusy=false;}}
   if(g.coraSchedulerBusy)return[];g.coraSchedulerBusy=true;
   try{const results=await store().scheduler.runDue(handlers(),{user});for(const r of results){if(r.outcome!=='failed')continue;const job=store().scheduler.list(r.userId).find(j=>j.id===r.id);if(job?.state==='failed')notifyUser(r.userId,'schedule_failed',{title:'예약 작업이 3회 실패해 멈췄습니다',body:r.kind==='recipe_run'?'레시피 반복 실행':'모의 게시 자동 진행',link:'/studio'});}try{await loopDailyTick(store());}catch{/* daily loop review must never stop the job loop */}return results;}finally{g.coraSchedulerBusy=false;}
 }
 export function startScheduler(){
-  if(productMode()==='focused'&&process.env.CORA_SCHEDULER_AI!=='1')return false;
+  if(productMode()==='focused'&&process.env.CORA_SCHEDULER_AI!=='1'&&!autopostOn())return false;
   if(g.coraSchedulerTimer||process.env.CORA_SCHEDULER!=='1')return false;
   g.coraSchedulerTimer=setInterval(()=>{void runOnce().catch(()=>{/* run log already records per-job failures; never crash the server */});},TICK_MS);
   g.coraSchedulerTimer.unref();return true;
 }
-export function schedulerEnabled(){return process.env.CORA_SCHEDULER==='1'&&(productMode()==='labs'||process.env.CORA_SCHEDULER_AI==='1');}
+export function schedulerEnabled(){return process.env.CORA_SCHEDULER==='1'&&(productMode()==='labs'||process.env.CORA_SCHEDULER_AI==='1'||autopostOn());}
