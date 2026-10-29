@@ -21,6 +21,7 @@ export function instagramQueueProvider(o:{userId:string;igUserId:string;origin:s
    if(gate&&!gate.live)return {state:'failed',reason:`실제 게시 조건이 바뀌어 보내지 않았어요: ${gate.reasons[0]}`};
    let urls:string[];
    // 카드를 그리거나 공개 주소를 만들지 못하면 아무것도 보내지 않았으므로 확실한 실패다.
+   o.media.sweep();
    try{urls=(await (o.render??renderCardJpegs)(snapshot)).map(b=>publicMediaUrl(o.origin,o.media.put(o.userId,b)));}
    catch(e){return {state:'failed',reason:`카드 이미지를 준비하지 못했어요: ${e instanceof Error?e.message:'알 수 없는 오류'}`};}
    return o.adapter.submit({igUserId:o.igUserId,caption:(o.caption??captionOf)(snapshot),imageUrls:urls});
