@@ -13,7 +13,7 @@ const methods: Record<string, string[]> = {
  'ad-creative':['GET','POST'], 'ops-analytics':['GET'], 'ops-report':['GET'],
  'client-accounts':['GET','POST'], 'connect/instagram':['GET','POST'], 'connect/instagram/callback':['GET'],
  'video-editor':['GET','POST'], reports:['GET','POST'], 'video-audio':['GET','POST'], 'video-sources':['GET','POST'],
- 'preparation-images':['GET','POST'], consent:['GET','POST'], 'ai-image':['GET','POST'], 'brand-channels':['GET','POST'], discover:['GET','POST'],
+ 'preparation-images':['GET','POST'], consent:['GET','POST'], 'ai-image':['GET','POST'], 'brand-channels':['GET','POST'], discover:['GET','POST'], autopost:['GET','POST'],
 };
 const actions: Record<string, string[]> = {
  'production-document':['export-saved-document'], 'production-pdf':['render-saved-pdf'],
@@ -22,13 +22,13 @@ const actions: Record<string, string[]> = {
  reports:['list','create','update','duplicate','delete','build','interpret'],
  'video-editor':['create','save','restore','rename','fact-check','render','voice-sample','claim-request','submit-request','layers','ai-edit','ai-review','video-create','render-to-source','copy-ratio','shorts-script','shorts-create'],
  'preparation-images':['plan','enqueue','batch','batch-missing','run','run-all','change','apply'],
- 'strategy-next':['hold','reopen'], 'client-skills':['save','prepare-use'], 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'], discover:['save-tags','collect'],
+ 'strategy-next':['hold','reopen'], 'client-skills':['save','prepare-use'], 'client-accounts':['bind','unbind'], publications:['prepare','cancel'], 'connect/instagram':['disconnect'], autopost:['save-settings','cancel'], discover:['save-tags','collect'],
 };
 /** null = permitted by scope only. Route authentication/ownership/CSRF checks still apply. */
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
  if(mode==='labs')return null;
  if(isCoraGuidePath(path))return ['GET','HEAD'].includes(method)?null:'사용 안내는 읽기만 가능합니다.';
- if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/help'||path==='/terms'||path==='/privacy'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
+ if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/results/autopost'||path==='/results/tracking'||/^\/creator\/connect\/[A-Za-z0-9_-]{20,64}$/.test(path)||path==='/help'||path==='/terms'||path==='/privacy'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
  if(!path.startsWith('/api/'))return '이 화면은 후속 기능으로 보존되어 있습니다.';
  const relative=path.replace(/^\/api\/cora\//,'');
  let allowed=Object.hasOwn(methods,relative)?methods[relative]:undefined;

@@ -1,7 +1,7 @@
 /** Legacy data is one shared operator store, never a customer workspace. */
 export function isCoraGuidePath(path:string){return ['/cora-guide/service.html','/cora-guide/usage.md','/cora-guide/feedback.html'].includes(path);}
 export function isCoraPublicPath(path:string){
- return path==='/'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/studio'||path.startsWith('/studio/')||path==='/api/cora'||path.startsWith('/api/cora/')||path.startsWith('/_next/static/')||path==='/_next/image'||path==='/favicon.ico'
+ return path==='/'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/results/autopost'||path==='/results/tracking'||path.startsWith('/creator/connect/')||path==='/studio'||path.startsWith('/studio/')||path==='/api/cora'||path.startsWith('/api/cora/')||path.startsWith('/_next/static/')||path==='/_next/image'||path==='/favicon.ico'
   // Public surfaces: static help/API docs, public link-in-bio pages, and the API-key-authenticated REST API.
   ||isCoraGuidePath(path)||path==='/help'||path==='/terms'||path==='/privacy'||path==='/api-docs'||/^\/l\/[a-z0-9-]{3,30}(\/click)?$/.test(path)||path.startsWith('/api/v1/');
 }

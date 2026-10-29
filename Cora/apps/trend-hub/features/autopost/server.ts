@@ -3,3 +3,4 @@ export {autopostAfterApproval,autopostOf,type AfterApproval} from './services/af
 export {AutopostStore} from './services/store';
 export {validateSettings,liveGate,postTimeFor,DEFAULT_TIME,PUBLISH_SCOPE,type AutopostSettings} from './utils/rules';
 export {autopostProviderFor,instagramQueueProvider,captionOf} from './services/provider';
+export {autopostState,autopostAction} from './services/api';

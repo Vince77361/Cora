@@ -98,3 +98,22 @@ test('승인하면 자동 예약: 게시 권한 없는 계정·끊긴 계정',()
  const g=approved();g.auto.save(g.a.id,g.c.id,{enabled:true,igUserId:'9999',time:'19:00',allowLive:false},NOW);
  assert.throws(()=>autopostAfterApproval(g.s,g.a.id,g.r.id,NOW,env),/연결/);
 });
+
+import {autopostState,autopostAction} from '../services/api';
+
+test('화면 상태와 동작: 설정 저장(내 계정만), 예약 목록·시험/실제 표시, 대기 중 예약 취소, 소유자만',()=>{
+ const f=approved();
+ assert.throws(()=>autopostAction(f.s,f.a.id,f.c.id,{action:'save-settings',settings:{enabled:true,igUserId:'5555',time:'19:00'}},NOW),/계정/);
+ autopostAction(f.s,f.a.id,f.c.id,{action:'save-settings',settings:{enabled:true,igUserId:'1784',time:'19:00',allowLive:false}},NOW);
+ const sched=autopostAfterApproval(f.s,f.a.id,f.r.id,NOW,env);assert.equal(sched.scheduled,true);
+ const st=autopostState(f.s,f.a.id,f.c.id,env);
+ assert.equal(st.owner,true);assert.equal(st.settings.enabled,true);
+ assert.deepEqual(st.accounts.map(a=>[a.username,a.canPublish]),[['haru.cafe',true]]);
+ assert.equal(st.plans.length,1);const plan=st.plans[0];
+ assert.equal(plan.state,'queued');assert.equal(plan.live,false);assert.equal(plan.scheduledLocal,'2026-10-31 19:00');assert.equal(plan.accountLabel,'@haru.cafe');
+ assert.match(st.gate.reasons.join(),/허용/);
+ assert.equal(typeof st.running,'boolean');
+ autopostAction(f.s,f.a.id,f.c.id,{action:'cancel',queueId:plan.queueId},NOW);
+ assert.equal(autopostState(f.s,f.a.id,f.c.id,env).plans[0].state,'cancelled');
+ assert.throws(()=>autopostAction(f.s,f.b.id,f.c.id,{action:'save-settings',settings:{enabled:false}},NOW),/소유자|NOT_FOUND|브랜드/);
+});
