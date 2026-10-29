@@ -74,6 +74,17 @@ export function tikhubSource(o:{key:string;transport?:Fetch}):DiscoverySource{
   }};
 }
 
+/** 게시물 하나(성과 추적용, 유비 10/30). shortcode로 조회·좋아요·댓글·게시 시각·계정 이름을 읽는다. 호출당 과금. */
+export function tikhubPostInfo(o:{key:string;transport?:Fetch}){
+ const t=o.transport??fetch,headers={Authorization:`Bearer ${o.key}`};
+ return async(shortcode:string)=>{
+  const v=await getJson(t,`${TIKHUB}/fetch_post_info?${new URLSearchParams({code_or_url:shortcode})}`,headers,'게시물 정보');
+  const p=tikhubPost(pick(v,['data.data.items.0','data.items.0','data.data','data']));
+  if(!p)throw new Error('게시물 정보를 읽지 못했어요.');
+  return p;
+ };
+}
+
 // ── Meta 공식 (graph.facebook.com, Unified Login·페이스북 로그인 토큰) ──
 export const META_GRAPH_VERSION='v26.0';
 const MEDIA_FIELDS='id,permalink,caption,like_count,comments_count,view_count,media_type,media_product_type,timestamp,thumbnail_url';

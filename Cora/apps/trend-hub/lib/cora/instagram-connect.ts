@@ -98,6 +98,17 @@ export class InstagramConnections {
     const row = this.db.prepare('DELETE FROM ig_oauth_states WHERE state=? AND user_id=? RETURNING user_id,created,scopes,client_id').get(state, user) as { user_id: string; created: number; scopes: string;client_id:string } | undefined;
     if (!row || row.user_id !== user || this.now() - row.created > STATE_TTL) throw new Error('연결 요청이 만료됐거나 다른 계정의 요청입니다. 다시 연결해 주세요.');
     authorize?.(row.client_id);
+    const { token, expiresIn, igId, username } = await this.exchangeCode(code);
+    const t = this.now();
+    // Ownership may change during the three provider requests. Never persist the result after that change.
+    authorize?.(row.client_id);
+    this.db.prepare('INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,ig_user_id) DO UPDATE SET username=excluded.username,token=excluded.token,expires_at=excluded.expires_at,connected=excluded.connected,refreshed=excluded.refreshed,scopes=excluded.scopes')
+      .run(user, igId, username, seal(token, c.key), t + expiresIn * 1000, t, t, row.scopes);
+    return this.status(user);
+  }
+  /** 승인 코드 → 60일 토큰·계정 ID·이름. 저장하지 않는다(크리에이터 연결 링크도 같이 쓴다). */
+  async exchangeCode(code: unknown) {
+    const c = this.cfg();
     if (typeof code !== 'string' || !code.trim()) throw new Error('Instagram이 승인 코드를 보내지 않았습니다. 권한을 허용했는지 확인해 주세요.');
     const clean = code.replace(/#_$/, '').trim();
     const form = new URLSearchParams({ client_id: c.appId, client_secret: c.secret, grant_type: 'authorization_code', redirect_uri: c.redirect, code: clean });
@@ -110,12 +121,7 @@ export class InstagramConnections {
     const token = long.access_token; const expiresIn = tokenSeconds(long.expires_in);
     const me = await this.json(`https://graph.instagram.com/${IG_API_VERSION}/me?fields=user_id,username`, { headers: { Authorization: `Bearer ${token}` } });
     const igId = String(me.user_id ?? me.id ?? ''); if (!/^[0-9]{1,40}$/.test(igId)) throw Object.assign(new Error('Instagram 계정 ID를 확인하지 못했습니다.'), { status: 502 });
-    const t = this.now();
-    // Ownership may change during the three provider requests. Never persist the result after that change.
-    authorize?.(row.client_id);
-    this.db.prepare('INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,ig_user_id) DO UPDATE SET username=excluded.username,token=excluded.token,expires_at=excluded.expires_at,connected=excluded.connected,refreshed=excluded.refreshed,scopes=excluded.scopes')
-      .run(user, igId, String(me.username ?? '').slice(0, 100), seal(token, c.key), t + expiresIn * 1000, t, t, row.scopes);
-    return this.status(user);
+    return { token, expiresIn, igId, username: String(me.username ?? '').slice(0, 100) };
   }
   /** Every connected Instagram account of this Cora user (one user may run several accounts or brands). Never includes tokens. */
   accounts(user: string) {
