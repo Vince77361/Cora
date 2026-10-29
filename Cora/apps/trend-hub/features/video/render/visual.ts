@@ -155,9 +155,12 @@ export function visualParts(scene:VideoScene,doc:VideoDoc,countText?:string):Vis
    return parts;
   }
   case 'bars':{
-   const n=v.items.length,areaW=r.w*.8,colW=areaW/n,x0=r.x+(r.w-areaW)/2,top=r.y+r.h*.1,maxBar=r.h*.56,maxV=Math.max(...v.items.map(i=>i.value),1);
-   return v.items.map((it,k)=>{const bh=Math.max(4,maxBar*it.value/maxV),bw=Math.min(colW*.5,r.w*.11),vs=fit(`${it.value}${v.unit}`,colW*.9,t.min*1.7,t),ls=fit(it.label,colW*.9,t.min*1.25,t,400);
-    const ph=r.h*.86,barTop=top+maxBar-bh-(top-r.y)+vs*1.4,best=it.value===maxV;
+   // 칸 안 좌표(요소 칸 위가 0). 예전에는 판 위치(r.y)를 한 번 더 더해 세로 판에서 막대 아래·이름표가 칸 밖으로 잘렸다(유비 10/29).
+   const n=v.items.length,areaW=r.w*.8,colW=areaW/n,x0=r.x+(r.w-areaW)/2,pad=r.h*.1,ph=r.h*.86,maxV=Math.max(...v.items.map(i=>i.value),1);
+   const sizes=v.items.map(it=>({vs:fit(`${it.value}${v.unit}`,colW*.9,t.min*1.7,t),ls:fit(it.label,colW*.9,t.min*1.25,t,400)}));
+   const vsMax=Math.max(...sizes.map(x=>x.vs)),lsMax=Math.max(...sizes.map(x=>x.ls)),maxBar=Math.max(r.h*.2,Math.min(r.h*.56,ph-pad-vsMax*1.4-lsMax*1.8));
+   return v.items.map((it,k)=>{const bh=Math.max(4,maxBar*it.value/maxV),bw=Math.min(colW*.5,r.w*.11),{vs,ls}=sizes[k];
+    const barTop=pad+maxBar-bh+vsMax*1.4,best=it.value===maxV;
     const body=write(`${it.value}${v.unit}`,t,{x:colW/2,y:barTop-vs*1.35,size:vs,maxWidth:colW*.9,color:best?accent:C.ink}).svg+
      `<rect x="${R((colW-bw)/2)}" y="${R(barTop)}" width="${R(bw)}" height="${R(bh)}" rx="${R(bw*.12)}" fill="${best?accent:C.ink}"/>`+
      write(it.label,t,{x:colW/2,y:barTop+bh+ls*.4,size:ls,maxWidth:colW*.9,color:C.muted,weight:400}).svg;

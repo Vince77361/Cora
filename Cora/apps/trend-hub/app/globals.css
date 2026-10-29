@@ -116,6 +116,8 @@ select:disabled { opacity: .55; cursor: not-allowed; }
   select:not([multiple]):not([size]),
   select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
   select:not([multiple]):not([size])::picker-icon { display: none; }
+  /* base-select는 상자를 flex로 그려 글자가 위에 붙고 왼쪽 여백이 0이 된다(유비 10/29 대본 확인 화면). */
+  select:not([multiple]):not([size]) { align-items: center; padding-left: 12px; }
   select:not([multiple]):not([size])::picker(select) {
     border: 1px solid #dfe5dc;
     border-radius: 12px;

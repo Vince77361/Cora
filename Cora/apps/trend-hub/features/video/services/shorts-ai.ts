@@ -3,7 +3,7 @@
 import {STARTER_TEMPLATES} from '../utils/starter-templates';
 import {docFromTemplate} from './editor-store';
 import {validateVideoDoc,SHORT_MAX_SECONDS,type VideoDoc,type TextLayer} from '../utils/scene-doc';
-import {validateShortsRequest,validateShortsScript,shortsPrompt,sampleShortsScript,starKeywords,shortsSeconds,titleLines,type ShortsScript} from '../utils/shorts-script';
+import {validateShortsRequest,validateShortsScript,shortsPrompt,sampleShortsScript,starKeywords,shortsSeconds,titleLines,DEFAULT_BOARD_BGS,type ShortsScript} from '../utils/shorts-script';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 
 export interface ShortsAiDeps {
@@ -53,6 +53,8 @@ export function longDoc(script:ShortsScript,o:{brand:string;accent:string;palett
  asBoard(doc,script,o.palette);
  return validateVideoDoc(doc);
 }
+/** 상대 밝기가 0.5를 넘는 색(그 위 흰·노랑 글자는 안 읽힌다). */
+function isLight(hex:string){const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]>.5;}
 /** 정보 전달 대본이면 판 모양으로: 장면마다 화면 요소를 넣는다(사진 요소는 사진을 넣은 뒤 판 안에 보인다). */
 /** palette(레퍼런스 대표 색)가 있으면 장면 바탕색에 돌아가며 쓴다. */
 function asBoard(doc:VideoDoc,script:ShortsScript,palette?:string[]){
@@ -60,6 +62,8 @@ function asBoard(doc:VideoDoc,script:ShortsScript,palette?:string[]){
  doc.look='board';
  // AI가 고른 전환(없으면 바로 넘어감). 0.3초는 기본값이라 적지 않는다.
  if(script.transition){doc.transition=script.transition;if(script.transitionSeconds!==undefined&&script.transitionSeconds!==.3)doc.transitionSeconds=script.transitionSeconds;}
- doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;if(palette?.length)sc.boardBg=palette[i%palette.length];});
+ doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;const bgs=palette?.length?palette:DEFAULT_BOARD_BGS;sc.boardBg=bgs[i%bgs.length];
+  // 밝은 바탕(노랑 등)에서는 위 고정 제목(노랑·흰 글자)이 안 보이니 어두운 글자로.
+  if(isLight(sc.boardBg))sc.layers=sc.layers?.map(l=>l.kind==='text'&&l.id.startsWith('shorts-title-')?{...l,color:'#121228'}:l);});
 }
 export {validateShortsScript};

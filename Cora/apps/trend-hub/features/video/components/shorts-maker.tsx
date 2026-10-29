@@ -22,7 +22,7 @@ type Pic='ai'|'upload';
 const KIND_LABEL=Object.fromEntries(VISUAL_KINDS.map(k=>[k.kind,k.label])) as Record<SceneVisual['kind'],string>;
 /** 대본 확인에 보여 줄 요소 이름표(예: '숫자 게이지 · 27.6%'). */
 export function visualTag(v:SceneVisual){
- const d=v.kind==='number'?v.value:v.kind==='flow'?`${v.steps.length}단계`:v.kind==='compare'?`${v.columns[0]} vs ${v.columns[1]}`:v.kind==='list'?`${v.items.length}개`:v.kind==='bars'?`막대 ${v.items.length}개`
+ const d=v.kind==='number'?v.value:v.kind==='flow'?`${v.steps.length}단계`:v.kind==='compare'?`${v.columns[0]} vs ${v.columns[1]}`:v.kind==='list'?`${v.items.length}개`:v.kind==='bars'?v.items.map(x=>`${x.label} ${x.value}${v.unit}`).join(' · ')
   :v.kind==='card'?v.title:v.kind==='relation'?`${v.left} → ${v.right}`:v.kind==='ticker'?`${v.words.length}개`:v.kind==='source'?v.name:'';
  return `${KIND_LABEL[v.kind]}${d?` · ${d}`:''}`;
 }
@@ -52,7 +52,8 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
   original.current=Object.fromEntries(v.script.scenes.flatMap((sc,i)=>sc.visual?[[i,sc.visual]]:[]));setPics({});setUploads({});
   setScript(v.script);setFix('');
   setNote([v.sample?'이 서버는 AI가 꺼져 있어 자료 문장으로 예시 대본을 만들었어요(비용 없음). 데모 서버에서는 AI가 대본을 써요.':'AI가 대본과 장면마다 화면 요소를 골랐어요(AI 1회).',
-   v.script.replaced?`AI가 고른 화면 요소 가운데 ${v.script.replaced}장이 규칙에 맞지 않아 핵심어 카드로 바꿨어요.`:''].filter(Boolean).join(' '));});
+   v.script.replaced?`AI가 고른 화면 요소 가운데 ${v.script.replaced}장이 규칙에 맞지 않아 핵심어 카드로 바꿨어요.`:'',
+   v.script.improved?`화면 요소 ${v.script.improved}장을 내용에 맞게 고쳤어요(숫자 비교는 막대로, ‘미확인’ 글은 핵심어로).`:''].filter(Boolean).join(' '));});
  const patch=(i:number,p:Partial<ShortsScript['scenes'][number]>)=>setScript(x=>x&&{...x,scenes:x.scenes.map((sc,k)=>k===i?{...sc,...p}:sc)});
  function changeVisual(i:number,choice:string){
   const sc=script!.scenes[i];
@@ -105,17 +106,19 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
      {SCRIPT_TRANSITIONS.map(t=><option key={t} value={t}>{TRANSITION_LABELS.find(x=>x[0]===t)?.[1]??t}</option>)}</select></label>
     {script.transition&&script.transition!=='cut'&&<div style={{minWidth:260}}><TransitionSpeed label="전환에 걸리는 시간" value={script.transitionSeconds} fallback={.3} onChange={v=>setScript(x=>x&&{...x,transitionSeconds:v===undefined?undefined:Math.min(v,.8)})}/></div>}
    </div>}
-   <ol style={{display:'grid',gap:12,paddingLeft:20}}>{script.scenes.map((sc,i)=><li key={i}>{sc.chapter&&<b style={{display:'block'}}>챕터 · {sc.chapter}</b>}
-    <textarea aria-label={`${i+1}장 내레이션`} rows={long?4:2} maxLength={long?400:200} value={sc.narration} disabled={disabled} onChange={e=>patch(i,{narration:e.target.value})} style={{width:'100%'}}/>
-    {sc.visual&&<div className={s.row} style={{alignItems:'center',gap:8}}>
-     <span className="tag" style={{background:'#eef4f0',borderRadius:6,padding:'2px 8px'}}>화면: {visualTag(sc.visual)}</span>
-     <label style={{display:'flex',gap:6,alignItems:'center'}}>바꾸기<select aria-label={`${i+1}장 화면 요소`} value={sc.visual.kind==='photo'?'photo':original.current[i]&&JSON.stringify(original.current[i])===JSON.stringify(sc.visual)?'ai':'card'} disabled={disabled} onChange={e=>changeVisual(i,e.target.value)}>
-      {original.current[i]&&<option value="ai">AI가 고른 것({KIND_LABEL[original.current[i].kind]})</option>}<option value="card">핵심어 카드</option><option value="photo">사진</option></select></label>
+   <p className={s.muted}>내레이션의 *별표* 단어는 자막에서 노랗게 강조돼요.</p>
+   <ol className={s.sceneList}>{script.scenes.map((sc,i)=><li key={i} className={s.sceneCard}>
+    <div className={s.sceneHead}><span className={s.sceneNo}>{i+1}</span>{sc.chapter&&<b>챕터 · {sc.chapter}</b>}
+     {sc.visual&&<span className={s.sceneChip} title="이 장면 화면에 그릴 요소">{visualTag(sc.visual)}</span>}
+     {sc.visual&&<select className={s.sceneSelect} aria-label={`${i+1}장 화면 요소`} value={sc.visual.kind==='photo'?'photo':original.current[i]&&JSON.stringify(original.current[i])===JSON.stringify(sc.visual)?'ai':'card'} disabled={disabled} onChange={e=>changeVisual(i,e.target.value)}>
+      {original.current[i]&&<option value="ai">AI가 고른 것({KIND_LABEL[original.current[i].kind]})</option>}<option value="card">핵심어 카드</option><option value="photo">사진</option></select>}
+    </div>
+    <textarea className={s.sceneText} aria-label={`${i+1}장 내레이션`} rows={long?4:2} maxLength={long?400:200} value={sc.narration} disabled={disabled} onChange={e=>patch(i,{narration:e.target.value})}/>
+    {sc.visual?.kind==='photo'&&<div className={s.row} style={{alignItems:'center',gap:8}}>
      {sc.visual.kind==='photo'&&<label style={{display:'flex',gap:6,alignItems:'center'}}>사진<select aria-label={`${i+1}장 사진 고르기`} value={picOf(i)} disabled={disabled} onChange={e=>setPics({...pics,[i]:e.target.value as Pic})}><option value="ai">AI로 만들기</option><option value="upload">내가 올리기</option></select></label>}
      {sc.visual.kind==='photo'&&picOf(i)==='upload'&&<input type="file" accept="image/png,image/jpeg,image/webp" aria-label={`${i+1}장 사진 올리기`} disabled={disabled} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploads({...uploads,[i]:await resizeImage(f)});}catch(x){setError((x as Error).message);}}}/>}
      {sc.visual.kind==='photo'&&picOf(i)==='upload'&&uploads[i]&&<span className={s.muted}>올림 ✓</span>}
-    </div>}
-    <small className={s.muted}>*별표* 단어는 자막에서 노랗게 강조돼요.</small></li>)}</ol>
+    </div>}</li>)}</ol>
    {script.facts.length>0&&<div><b>대본 속 숫자·사실 확인</b><p className={s.muted}>대본에 쓴 숫자와 사실이 넣어 준 참고 자료에 있는지 AI가 표시했어요. 주황색은 자료에 없는 것이라 올리기 전에 직접 확인해 주세요.</p><ul>{script.facts.map((f,i)=><li key={i} style={{color:f.inMaterial?undefined:'#c25e00'}}><b>{f.inMaterial?'자료에 있음':'자료에 없음 · 직접 확인해 주세요'}</b> · {f.claim}{f.note?` — 어디서 확인할지: ${f.note.replace(/^확인 필요\s*[:：]\s*/,'')}`:''}</li>)}</ul></div>}
    <label className={s.field}>이 대본 고치기<textarea rows={2} maxLength={2000} value={fix} disabled={disabled} onChange={e=>setFix(e.target.value)} placeholder="예: 2장을 더 짧게, 3장은 비교표로"/></label>
    <div className={s.row}><button type="button" className={s.btn} disabled={disabled||!fix.trim()||!!aiOff} title={aiOff??undefined} onClick={()=>void write(fix)}>고칠 점 반영해 다시 쓰기 · AI 1회</button></div>

@@ -116,3 +116,11 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 .field>span,.field label,.page label,.muted{font-size:14px}
 .page{letter-spacing:0}
 .page p{letter-spacing:-.01em}
+/* 대본 확인: 장면마다 카드(번호·화면 요소 이름표·바꾸기·내레이션). 유비 10/29: 줄이 흩어져 보기 어렵다. */
+.sceneList{display:grid;gap:10px;padding:0;margin:8px 0 0;list-style:none}
+.sceneCard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;display:grid;gap:8px}
+.sceneHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.sceneNo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#205b4a;color:#fff;font-size:13px;font-weight:700;flex:none}
+.sceneChip{background:#eef4f0;color:#205b4a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sceneSelect{margin-left:auto;width:auto;max-width:100%;min-height:34px;font-size:13px;border:1px solid var(--line);border-radius:8px;background-color:#fff;padding-left:10px}
+.sceneText{width:100%;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:#fff}

@@ -4,7 +4,7 @@
 import {ruleLines} from './success-rules';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {SHORT_MAX_SECONDS,splitSentences,TRANSITION_MIN,TRANSITION_MAX,type Transition} from './scene-doc';
-import {validateVisual,cardFallback,type SceneVisual,type VisualKind} from './visual';
+import {validateVisual,cardFallback,VISUAL_LIMITS,type SceneVisual,type VisualKind} from './visual';
 import {validateReference,referencePromptLines,type VideoReference} from './reference';
 
 export interface ShortsScene {narration:string;imagePrompt:string;imagePrompt2:string;
@@ -16,7 +16,8 @@ export interface ShortsScript {title:string;visualStyle:string;scenes:ShortsScen
  /** AI 없이 자료 문장으로 만든 예시 대본(시험·오프라인). */ sample?:boolean;
  /** 영상 유형(없으면 예전 사진 영상). */ type?:'info';shape?:InfoShape;
  /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?:number;
- /** 정보 전달 영상: AI가 고른 장면 사이 전환과 걸리는 초(유비 10/29). 없으면 바로 넘어간다. */ transition?:Transition;transitionSeconds?:number}
+ /** 정보 전달 영상: AI가 고른 장면 사이 전환과 걸리는 초(유비 10/29). 없으면 바로 넘어간다. */ transition?:Transition;transitionSeconds?:number;
+ /** 내용에 맞게 고친 화면 요소 수(숫자 둘 이상 → 막대, '미확인' 글 → 핵심어 카드). */ improved?:number}
 export interface ShortsRequest {kind:'short'|'long';topic:string;audience?:string;material?:string;count:number;previous?:ShortsScript;instruction?:string;
  /** 영상 유형. 만들기 화면은 늘 보낸다. 없으면 예전 사진 영상. */ type?:'info';shape?:InfoShape;
  /** 따라 하고 싶은 영상(링크·따라 할 점·잰 값). */ reference?:VideoReference}
@@ -69,6 +70,11 @@ function infoRules(kind:'short'|'long',shape?:InfoShape){
   '- 숫자가 바뀌는 것 자체가 핵심이면 number에 from(시작값, 예: "151줄")과 big:true(링 없이 크게).',
   `- 실제 물건·장소를 꼭 보여 줘야 할 때만 photo(그때 image_prompt·image_prompt_2를 쓴다). 사진 장면은 전체의 30%를 넘지 않는다.`,
   '- 요소 글은 짧게. 숫자는 참고 자료에 있는 것만 쓴다.',
+  '- 첫 장면은 headline(큰 글자)으로 시선을 잡는다.',
+  '- 같은 종류를 연달아 쓰지 않는다. card는 영상 전체에서 1번까지(한 단어가 결론일 때만).',
+  '- 한 문장에 숫자가 둘 이상이면 bars(같은 단위) 또는 compare로 나란히 보여 준다.',
+  '- 영상 길이·장 수 같은 영상 자체 정보는 화면 요소로 만들지 않는다.',
+  "- 화면 요소 글에 '미확인'·'확인 중' 같은 말을 쓰지 않는다. 확인이 필요한 것은 facts에만 적는다.",
   `- 장면 사이 전환을 고른다: transition은 ${SCRIPT_TRANSITIONS.join('·')} 중 하나, transition_seconds는 ${TRANSITION_MIN}~${SCRIPT_TRANSITION_MAX}초. 글자가 큰 판이 이어지면 wipeup(앞 장면 글자가 밀려 올라가지 않고 새 장면이 아래부터 드러남). 빠른 영상은 0.15~0.25초, 차분한 설명은 0.3~0.5초.`,
   kind==='long'?'- 가로 화면(16:9) 판이다.':'- 세로 화면(9:16) 판이다. 위 고정 제목 두 줄은 그대로 쓴다.'];
 }
@@ -119,7 +125,7 @@ export function validateShortsScript(value:unknown,o:{min?:number;count?:number;
  let v=value;if(typeof v==='string'){try{v=JSON.parse(v.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim());}catch{throw new Error('AI 대본 형식을 읽지 못했어요. 다시 만들어 주세요.');}}
  if(!v||typeof v!=='object')throw new Error('대본 형식을 확인해 주세요.');
  const o2=v as Record<string,unknown>,kind=o.kind??(o2.kind==='long'?'long':'short'),[minK,maxK]=range(kind),raw=Array.isArray(o2.scenes)?o2.scenes:[];
- const info=o.type==='info'||o2.type==='info';let replaced=0;
+ const info=o.type==='info'||o2.type==='info';let replaced=0,improved=0;
  const scenes=raw.slice(0,maxK).map((x,i)=>{const s=(x??{}) as Record<string,unknown>;const narration=clean(s.narration,kind==='long'?400:200);
   if(!narration)throw new Error(`${i+1}장 내레이션이 비었어요.`);
   // 자막 한 줄 상한(200자) 안에 들게: 한 문장이 너무 길면 나눠 달라고 한다(롱폼 장면은 여러 문장).
@@ -127,7 +133,8 @@ export function validateShortsScript(value:unknown,o:{min?:number;count?:number;
   const chapter=kind==='long'?clean(s.chapter,30):'';
   // 정보 전달: 요소가 규칙에 맞지 않으면 그 장면 핵심어 카드로 바꾼다(몇 장인지 화면에 알린다).
   let visual:SceneVisual|undefined;
-  if(info){try{visual=validateVisual(s.visual,`${i+1}장`);}catch{const k=starKeywords(narration);visual=cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));replaced++;}}
+  if(info){try{visual=validateVisual(s.visual,`${i+1}장`);const better=improveVisual(narration,visual);if(better!==visual){visual=better;improved++;}}
+   catch{const k=starKeywords(narration);visual=cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));replaced++;}}
   return {narration,imagePrompt:clean(s.imagePrompt??s.image_prompt,400),imagePrompt2:clean(s.imagePrompt2??s.image_prompt_2,400),...(chapter?{chapter}:{}),...(visual?{visual}:{})};});
  const min=o.min??minK;if(scenes.length<min)throw new Error(`장면이 ${min}장보다 적어요.`);
  if(o.count&&scenes.length!==o.count)throw new Error(`요청한 ${o.count}장이 아니라 ${scenes.length}장이 왔어요. 다시 만들어 주세요.`);
@@ -141,7 +148,7 @@ export function validateShortsScript(value:unknown,o:{min?:number;count?:number;
  const sec=o2.transitionSeconds??o2.transition_seconds;
  const transitionSeconds=transition&&transition!=='cut'&&typeof sec==='number'&&Number.isFinite(sec)&&sec>=TRANSITION_MIN&&sec<=SCRIPT_TRANSITION_MAX?Math.round(sec*100)/100:undefined;
  return {title,visualStyle:clean(o2.visualStyle??o2.visual_style,300),scenes,facts,...(kind==='long'?{kind:'long' as const}:{}),...(o2.sample===true?{sample:true}:{}),
-  ...(info?{type:'info' as const,...(shape?{shape}:{}),...(replaced?{replaced}:{}),...(transition?{transition}:{}),...(transitionSeconds!==undefined?{transitionSeconds}:{})}:{})};
+  ...(info?{type:'info' as const,...(shape?{shape}:{}),...(replaced?{replaced}:{}),...(improved?{improved}:{}),...(transition?{transition}:{}),...(transitionSeconds!==undefined?{transitionSeconds}:{})}:{})};
 }
 
 /** *별표* 핵심어를 빼고 강조 단어로 돌려준다(최대 5개, 글 안에 실제로 있는 것만). */
@@ -158,14 +165,46 @@ export const titleLines=(t:string)=>t.split(/\s*\/\s*/).map(x=>x.trim()).filter(
 /** AI 없이(오프라인·시험) 자료 문장으로 예시 대본을 만든다. 사실 확인은 모두 '확인 필요'. */
 export function sampleShortsScript(r:ShortsRequest):ShortsScript{
  const s=r.kind==='long'?sampleLongScript(r):samplePhotoScript(r);
- return r.type==='info'?{...s,type:'info',shape:r.shape??'why',transition:'wipeup',transitionSeconds:fastReference(r)?.2:.3,scenes:s.scenes.map(x=>({...x,visual:sampleVisual(x.narration)}))}:s;
+ return r.type==='info'?{...s,type:'info',shape:r.shape??'why',transition:'wipeup',transitionSeconds:fastReference(r)?.2:.3,scenes:s.scenes.map(x=>({...x,visual:improveVisual(x.narration,sampleVisual(x.narration))}))}:s;
 }
 /** 예시 대본의 화면 요소: 숫자가 있는 문장은 숫자 게이지, 없으면 핵심어 카드. */
 // 단위가 붙은 숫자만 게이지로 쓴다(날짜 '2월'·시각은 빼고).
-const NUMBER_TOKEN=/-?\d[\d,]*(?:\.\d+)?\s?(?:%|퍼센트|만원|원|명|배|개|위|억|천|잔)/;
+const NUMBER_TOKEN=/-?\d[\d,]*(?:\.\d+)?\s?(?:%|퍼센트|만원|원|명|배|개|위|억|천|잔|점)/;
+/** 레퍼런스 색이 없을 때 정보 전달 판 장면 바탕색(장면마다 돌아가며). 유비 10/29: 흰 판만 이어지면 단조롭다. */
+export const DEFAULT_BOARD_BGS=['#FFE14D','#121228','#6C4CF5'];
+/** 화면 요소 글에 들어가면 안 되는 말(확인할 것은 facts에만). */
+const HEDGE=/미확인|확인\s*중|확인\s*필요|확인되지/;
+/** 숫자 앞 이름표: 마지막 구절에서 조사를 떼고, 8자가 넘으면 앞 낱말부터 뺀다(뒤 낱말이 모델·상품 이름인 경우가 많다). */
+function barLabel(before:string){
+ let seg=(before.split(/[,，;]|[.!?](?!\d)/).pop()??'').replace(/\s*(은|는|이|가|의|도|와|과|로|으로|이며|이고|에서)?\s*$/,'').trim();
+ const words=seg.split(/\s+/).filter(Boolean);
+ while(words.length>1&&Array.from(words.join(' ')).length>VISUAL_LIMITS.barLabel)words.shift();
+ seg=Array.from(words.join(' ')).slice(-VISUAL_LIMITS.barLabel).join('').trim();
+ return seg;
+}
+/** 문장 속 같은 단위 숫자 둘 이상 → 막대(아니면 null). */
+function barsFrom(text:string):SceneVisual|null{
+ const re=new RegExp(NUMBER_TOKEN.source,'g'),found:{label:string;value:number;unit:string}[]=[];let prev=0,m:RegExpExecArray|null;
+ while((m=re.exec(text))){const raw=m[0].replace(/\s/g,''),unit=(raw.match(/[^\d.,-]+$/)?.[0]??'').replace('퍼센트','%'),value=Number(raw.slice(0,raw.length-unit.length).replace(/,/g,''));
+  const label=barLabel(text.slice(prev,m.index));prev=m.index+m[0].length;
+  if(label&&Number.isFinite(value)&&value>=0)found.push({label,value,unit});}
+ // 순위(1위)는 크기가 아니라서 막대로 그리지 않는다. 같은 이름이 두 번 나오면 하나만.
+ const units=[...new Set(found.map(f=>f.unit))].filter(u=>u!=='위').map(u=>({u,items:found.filter((f,i,all)=>f.unit===u&&all.findIndex(g=>g.unit===u&&g.label===f.label)===i)})).sort((a,b)=>b.items.length-a.items.length);
+ const best=units[0];if(!best||best.items.length<2)return null;
+ try{return validateVisual({kind:'bars',unit:best.u,items:best.items.slice(0,VISUAL_LIMITS.bars[1]).map(({label,value})=>({label,value}))},'막대');}catch{return null;}
+}
+/** AI가 고른 화면 요소를 내용에 맞게 다듬는다. 바꿀 것이 없으면 받은 것을 그대로 돌려준다.
+ *  - 요소 글에 '미확인'·'확인 중'이 있으면 그 장면 핵심어 카드로(확인할 것은 facts에만).
+ *  - 카드·목록·숫자 하나인데 문장에 같은 단위 숫자가 둘 이상이면 막대로. */
+export function improveVisual(narration:string,v:SceneVisual):SceneVisual{
+ const k=starKeywords(narration);
+ if(HEDGE.test(JSON.stringify(v)))return cardFallback(k.keywords.find(w=>!HEDGE.test(w))??k.text.split(/\s+/).slice(0,2).join(' '));
+ if(v.kind==='card'||v.kind==='list'||v.kind==='number'){const b=barsFrom(k.text);if(b)return b;}
+ return v;
+}
 function sampleVisual(narration:string):SceneVisual{
  const k=starKeywords(narration),m=NUMBER_TOKEN.exec(k.text);
- if(m){const value=m[0].replace(/\s/g,'').slice(0,12),label=k.text.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:가|이|은|는|을|를|의|에|도|로|으로)?'),'').replace(/[.!?。]/g,'').replace(/\s+/g,' ').trim();
+ if(m){const value=m[0].replace(/\s/g,'').slice(0,12),label=k.text.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:가|이|은|는|을|를|의|에|도|로|으로)?'),'').replace(/[.!?。](?!\d)/g,'').replace(/\s+/g,' ').trim();
   try{return validateVisual({kind:'number',value,label:Array.from(label).slice(0,20).join('').trim()},'예시');}catch{/* 아래 카드 */}}
  return cardFallback(k.keywords[0]??k.text.split(/\s+/).slice(0,2).join(' '));
 }
