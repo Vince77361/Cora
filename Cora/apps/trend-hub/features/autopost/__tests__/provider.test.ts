@@ -91,5 +91,5 @@ test('전송할 때 만료된 공개 이미지는 지운다',async()=>{
  const old=media.put(f.a.id,JPEG,Date.now()-49*3600_000);
  const provider=instagramQueueProvider({userId:f.a.id,igUserId:'1784',origin:ENV.CORA_ORIGIN,media,adapter:new InstagramAdapter('tok',ig.transport),render:async()=>[JPEG],caption:p=>p.caption});
  await provider.submit({caption:'x'} as never);
- assert.equal(f.s.module('raw-db',d=>d).prepare('SELECT count(*) n FROM public_media WHERE token=?').get(old)!.n,0);
+ assert.equal((f.s.module('raw-db',d=>d).prepare('SELECT count(*) n FROM public_media WHERE token=?').get(old) as {n:number}).n,0);
 });
