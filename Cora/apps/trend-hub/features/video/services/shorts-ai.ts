@@ -58,6 +58,8 @@ export function longDoc(script:ShortsScript,o:{brand:string;accent:string;palett
 function asBoard(doc:VideoDoc,script:ShortsScript,palette?:string[]){
  if(script.type!=='info')return;
  doc.look='board';
+ // AI가 고른 전환(없으면 바로 넘어감). 0.3초는 기본값이라 적지 않는다.
+ if(script.transition){doc.transition=script.transition;if(script.transitionSeconds!==undefined&&script.transitionSeconds!==.3)doc.transitionSeconds=script.transitionSeconds;}
  doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;if(palette?.length)sc.boardBg=palette[i%palette.length];});
 }
 export {validateShortsScript};

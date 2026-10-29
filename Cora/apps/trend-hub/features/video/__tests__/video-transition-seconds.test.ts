@@ -40,3 +40,25 @@ test('AI 수정: 전환 시간을 제안하고 범위를 벗어나면 버린다'
  assert.deepEqual(p.scenes,[{i:0,transitionSeconds:.2}]);assert.ok(p.dropped.some(x=>/2번 전환 시간/.test(x)));
  assert.equal(applyAiEdit(doc(),p).scenes[0].transitionSeconds,.2);
 });
+
+test('AI 대본: 정보 전달 영상은 AI가 전환 종류·시간을 고르고, 맞지 않는 값은 버린다',async()=>{
+ const {validateShortsRequest,shortsPrompt,sampleShortsScript,validateShortsScript}=await import('../utils/shorts-script');
+ const {shortsDoc}=await import('../services/shorts-ai');
+ const r=validateShortsRequest({type:'info',topic:'벤치마크를 버린 이유',count:4});
+ assert.match(shortsPrompt(r),/transition_seconds/);
+ const {transition:_t,transitionSeconds:_s,...base}=sampleShortsScript(r);
+ const s=validateShortsScript({...base,transition:'wipeup',transition_seconds:.2},{type:'info'});
+ assert.equal(s.transition,'wipeup');assert.equal(s.transitionSeconds,.2);
+ const d=shortsDoc(s,{brand:'b',accent:'#205b4a'});assert.equal(d.transition,'wipeup');assert.equal(d.transitionSeconds,.2);
+ const bad=validateShortsScript({...base,transition:'zoom',transition_seconds:5},{type:'info'});
+ assert.equal(bad.transition,undefined);assert.equal(bad.transitionSeconds,undefined);
+ assert.equal(shortsDoc(bad,{brand:'b',accent:'#205b4a'}).transition,'cut');
+});
+
+test('AI 없는 예시 대본: 레퍼런스가 빠른 영상이면 빠른 닦아내기',async()=>{
+ const {validateShortsRequest,sampleShortsScript}=await import('../utils/shorts-script');
+ const fast=sampleShortsScript(validateShortsRequest({type:'info',topic:'벤치마크를 버린 이유',count:4,reference:{style:{palette:['#FFE14D'],avgShot:1.5,cuts:10,duration:16}}}));
+ assert.equal(fast.transition,'wipeup');assert.equal(fast.transitionSeconds,.2);
+ const calm=sampleShortsScript(validateShortsRequest({type:'info',topic:'벤치마크를 버린 이유',count:4}));
+ assert.equal(calm.transition,'wipeup');assert.equal(calm.transitionSeconds,.3);
+});

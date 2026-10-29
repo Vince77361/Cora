@@ -5,13 +5,16 @@
 import React,{useEffect,useRef,useState} from 'react';
 import s from './editor.module.css';
 import {api} from './app';
-import {SHORTS_MIN_SCENES,SHORTS_MAX_SCENES,LONG_MIN_SCENES,LONG_MAX_SCENES,VIDEO_TYPES,INFO_SHAPES,shortsSeconds,titleLines,starKeywords,type ShortsScript,type InfoShape} from '../utils/shorts-script';
+import {SHORTS_MIN_SCENES,SHORTS_MAX_SCENES,SCRIPT_TRANSITIONS,LONG_MIN_SCENES,LONG_MAX_SCENES,VIDEO_TYPES,INFO_SHAPES,shortsSeconds,titleLines,starKeywords,type ShortsScript,type InfoShape} from '../utils/shorts-script';
 import {SHORT_MAX_SECONDS} from '../utils/scene-doc';
 import {VISUAL_KINDS,cardFallback,type SceneVisual} from '../utils/visual';
 import {resizeImage} from '../utils/upload';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import {ReferenceInput} from './reference-input';
 import type {VideoReference} from '../utils/reference';
+import {TRANSITION_LABELS} from './nle/timeline';
+import {TransitionSpeed} from './nle/transition-speed';
+import type {Transition} from '../utils/scene-doc';
 
 type ImageState={enabled:boolean;simulation:boolean;unitCapKRW:number|null;used:number;limit:number;reason:string};
 type Created={doc:{meta:{id:string;version:number};doc:{scenes:{image?:string}[]}&Record<string,unknown>}};
@@ -97,6 +100,11 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
   {script&&<div className={s.panel}>
    <h3>⑤ 대본 확인 · 약 {seconds}초{script.shape&&` · ${INFO_SHAPES[script.shape].label}`}{tooLong&&<span className={s.danger}> · {SHORT_MAX_SECONDS}초를 넘어요</span>}</h3>
    <p><b>{long?'제목':'위에 고정되는 제목'}</b>: {titleLines(script.title).map((l,i)=><span key={i} style={{color:i===0?'#b8860b':undefined,marginRight:8}}>{l}</span>)}</p>
+   {script.type==='info'&&<div className={s.row} style={{alignItems:'flex-end',gap:12,flexWrap:'wrap'}}>
+    <label className={s.field}>장면 전환{script.transition?' (AI가 고름)':''}<select value={script.transition??'cut'} disabled={disabled} onChange={e=>{const t=e.target.value as Transition;setScript(x=>{if(!x)return x;const n={...x,transition:t};if(t==='cut')delete n.transitionSeconds;return n;});}}>
+     {SCRIPT_TRANSITIONS.map(t=><option key={t} value={t}>{TRANSITION_LABELS.find(x=>x[0]===t)?.[1]??t}</option>)}</select></label>
+    {script.transition&&script.transition!=='cut'&&<div style={{minWidth:260}}><TransitionSpeed label="전환에 걸리는 시간" value={script.transitionSeconds} fallback={.3} onChange={v=>setScript(x=>x&&{...x,transitionSeconds:v===undefined?undefined:Math.min(v,.8)})}/></div>}
+   </div>}
    <ol style={{display:'grid',gap:12,paddingLeft:20}}>{script.scenes.map((sc,i)=><li key={i}>{sc.chapter&&<b style={{display:'block'}}>챕터 · {sc.chapter}</b>}
     <textarea aria-label={`${i+1}장 내레이션`} rows={long?4:2} maxLength={long?400:200} value={sc.narration} disabled={disabled} onChange={e=>patch(i,{narration:e.target.value})} style={{width:'100%'}}/>
     {sc.visual&&<div className={s.row} style={{alignItems:'center',gap:8}}>

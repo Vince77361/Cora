@@ -3,7 +3,7 @@
 // 브라우저와 서버가 같이 쓰는 순수 함수만 둔다.
 import {ruleLines} from './success-rules';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
-import {SHORT_MAX_SECONDS,splitSentences} from './scene-doc';
+import {SHORT_MAX_SECONDS,splitSentences,TRANSITION_MIN,TRANSITION_MAX,type Transition} from './scene-doc';
 import {validateVisual,cardFallback,type SceneVisual,type VisualKind} from './visual';
 import {validateReference,referencePromptLines,type VideoReference} from './reference';
 
@@ -15,7 +15,8 @@ export interface ShortsScript {title:string;visualStyle:string;scenes:ShortsScen
  /** 롱폼 대본(없으면 숏폼). */ kind?:'long';
  /** AI 없이 자료 문장으로 만든 예시 대본(시험·오프라인). */ sample?:boolean;
  /** 영상 유형(없으면 예전 사진 영상). */ type?:'info';shape?:InfoShape;
- /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?:number}
+ /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?:number;
+ /** 정보 전달 영상: AI가 고른 장면 사이 전환과 걸리는 초(유비 10/29). 없으면 바로 넘어간다. */ transition?:Transition;transitionSeconds?:number}
 export interface ShortsRequest {kind:'short'|'long';topic:string;audience?:string;material?:string;count:number;previous?:ShortsScript;instruction?:string;
  /** 영상 유형. 만들기 화면은 늘 보낸다. 없으면 예전 사진 영상. */ type?:'info';shape?:InfoShape;
  /** 따라 하고 싶은 영상(링크·따라 할 점·잰 값). */ reference?:VideoReference}
@@ -35,6 +36,11 @@ export const INFO_SHAPES:Record<InfoShape,{label:string;flow:string;prefer:Visua
 
 /** 한 문장 글자 상한(자막 한 항목 200자 안). */
 export const SENTENCE_MAX=180;
+/** AI가 정보 전달 영상에 고를 수 있는 전환과 시간 범위(대본 단계). 확대·옆으로 밀기는 판 글자가 흔들려 뺀다. */
+export const SCRIPT_TRANSITIONS=['cut','fade','crossfade','slideup','wipeup'] as const satisfies readonly Transition[];
+export const SCRIPT_TRANSITION_MAX=.8;
+/** 레퍼런스가 빠른 영상(평균 장면 2.5초 미만)인가. */
+const fastReference=(r:Pick<ShortsRequest,'reference'>)=>!!r.reference?.style&&r.reference.style.avgShot<2.5;
 export const SHORTS_MIN_SCENES=3,SHORTS_MAX_SCENES=8,LONG_MIN_SCENES=4,LONG_MAX_SCENES=20;
 const range=(kind:'short'|'long')=>kind==='long'?[LONG_MIN_SCENES,LONG_MAX_SCENES]:[SHORTS_MIN_SCENES,SHORTS_MAX_SCENES];
 
@@ -63,6 +69,7 @@ function infoRules(kind:'short'|'long',shape?:InfoShape){
   '- 숫자가 바뀌는 것 자체가 핵심이면 number에 from(시작값, 예: "151줄")과 big:true(링 없이 크게).',
   `- 실제 물건·장소를 꼭 보여 줘야 할 때만 photo(그때 image_prompt·image_prompt_2를 쓴다). 사진 장면은 전체의 30%를 넘지 않는다.`,
   '- 요소 글은 짧게. 숫자는 참고 자료에 있는 것만 쓴다.',
+  `- 장면 사이 전환을 고른다: transition은 ${SCRIPT_TRANSITIONS.join('·')} 중 하나, transition_seconds는 ${TRANSITION_MIN}~${SCRIPT_TRANSITION_MAX}초. 글자가 큰 판이 이어지면 wipeup(앞 장면 글자가 밀려 올라가지 않고 새 장면이 아래부터 드러남). 빠른 영상은 0.15~0.25초, 차분한 설명은 0.3~0.5초.`,
   kind==='long'?'- 가로 화면(16:9) 판이다.':'- 세로 화면(9:16) 판이다. 위 고정 제목 두 줄은 그대로 쓴다.'];
 }
 function rules(kind:'short'|'long',info?:{shape?:InfoShape}){
@@ -84,7 +91,7 @@ function rules(kind:'short'|'long',info?:{shape?:InfoShape}){
   `- image_prompt는 그 장면을 넓게, image_prompt_2는 같은 장면을 가까이(손·질감·디테일) 보여 주는 설명. 둘 다 영어. visual_style에 영상 전체 화풍을 영어 한 줄로. 장면 하나만, 분할 화면 금지. 실존 인물 얼굴·실제 브랜드 로고는 그리지 않게. ${kind==='long'?'가로 화면(16:9)':'세로 화면(9:16)에서 주인공을 위쪽 3분의 2에 두고 아래 가운데는 자막 자리로 비운다'}.`,
   '',
   ...(info?infoRules(kind,info.shape):[]),'',
-  info?`JSON 모양: {"type":"info","shape":"why","title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","visual":{"kind":"number","value":"27.6%","label":"..."},"image_prompt":"(photo일 때만)","image_prompt_2":"(photo일 때만)"}],"facts":[{"claim":"...","in_material":true,"note":""}]}`
+  info?`JSON 모양: {"type":"info","shape":"why","title":"줄1 / 줄2","visual_style":"...","transition":"wipeup","transition_seconds":0.2,"scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","visual":{"kind":"number","value":"27.6%","label":"..."},"image_prompt":"(photo일 때만)","image_prompt_2":"(photo일 때만)"}],"facts":[{"claim":"...","in_material":true,"note":""}]}`
   :`JSON 모양: {"title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind==='long'?'"chapter":"챕터 제목(시작 장만)",':''}"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}`].join('\n');
 }
 
@@ -129,8 +136,12 @@ export function validateShortsScript(value:unknown,o:{min?:number;count?:number;
   return {claim:clean(f.claim,300),inMaterial:f.inMaterial===true||f.in_material===true,note:clean(f.note,300)};}).filter(f=>f.claim);
  const title=clean(o2.title,60)||'제목 없음';
  const shape=info&&typeof o2.shape==='string'&&o2.shape in INFO_SHAPES?o2.shape as InfoShape:undefined;
+ // 전환: 고를 수 있는 것 밖이면 버린다(그러면 예전처럼 바로 넘어간다). 시간은 전환이 있을 때만.
+ const transition=info&&(SCRIPT_TRANSITIONS as readonly unknown[]).includes(o2.transition)?o2.transition as Transition:undefined;
+ const sec=o2.transitionSeconds??o2.transition_seconds;
+ const transitionSeconds=transition&&transition!=='cut'&&typeof sec==='number'&&Number.isFinite(sec)&&sec>=TRANSITION_MIN&&sec<=SCRIPT_TRANSITION_MAX?Math.round(sec*100)/100:undefined;
  return {title,visualStyle:clean(o2.visualStyle??o2.visual_style,300),scenes,facts,...(kind==='long'?{kind:'long' as const}:{}),...(o2.sample===true?{sample:true}:{}),
-  ...(info?{type:'info' as const,...(shape?{shape}:{}),...(replaced?{replaced}:{})}:{})};
+  ...(info?{type:'info' as const,...(shape?{shape}:{}),...(replaced?{replaced}:{}),...(transition?{transition}:{}),...(transitionSeconds!==undefined?{transitionSeconds}:{})}:{})};
 }
 
 /** *별표* 핵심어를 빼고 강조 단어로 돌려준다(최대 5개, 글 안에 실제로 있는 것만). */
@@ -147,7 +158,7 @@ export const titleLines=(t:string)=>t.split(/\s*\/\s*/).map(x=>x.trim()).filter(
 /** AI 없이(오프라인·시험) 자료 문장으로 예시 대본을 만든다. 사실 확인은 모두 '확인 필요'. */
 export function sampleShortsScript(r:ShortsRequest):ShortsScript{
  const s=r.kind==='long'?sampleLongScript(r):samplePhotoScript(r);
- return r.type==='info'?{...s,type:'info',shape:r.shape??'why',scenes:s.scenes.map(x=>({...x,visual:sampleVisual(x.narration)}))}:s;
+ return r.type==='info'?{...s,type:'info',shape:r.shape??'why',transition:'wipeup',transitionSeconds:fastReference(r)?.2:.3,scenes:s.scenes.map(x=>({...x,visual:sampleVisual(x.narration)}))}:s;
 }
 /** 예시 대본의 화면 요소: 숫자가 있는 문장은 숫자 게이지, 없으면 핵심어 카드. */
 // 단위가 붙은 숫자만 게이지로 쓴다(날짜 '2월'·시각은 빼고).
