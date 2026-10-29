@@ -67,6 +67,17 @@ services:
         value: "0"
       - key: CORA_SCHEDULER_AI
         value: "0"
+      # 자동 게시(승인 후 예약 게시 틱)와 인플루언서 성과 추적 수집. 켜려면 CORA_SCHEDULER도 "1"이어야 한다.
+      - key: CORA_AUTOPOST
+        value: "0"
+      - key: CORA_TRACKING
+        value: "0"
+      # Instagram 실제 게시 허용. "1"이어도 계정 게시 권한·고객사 허용이 있어야 실제로 올라간다(없으면 시험 모드).
+      - key: CORA_LIVE_PUBLISH
+        value: "0"
+      # 성과 추적 공개 숫자(TikHub) 사용자당 하루 호출 한도(호출당 약 0.002달러).
+      - key: CORA_TRACK_DAILY_CALLS
+        value: "200"
       # 사진 생성: fal 설정 전에는 꺼짐. 시험용 합성 사진을 보려면 CORA_IMAGE_TEST_ONLY=1(운영에서는 시험 때만).
       - key: CORA_IMAGE_TEST_ONLY
         value: ""
