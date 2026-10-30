@@ -12,9 +12,9 @@ import {FRAME_SIZES} from '@/features/video/utils/reframe';
 /** 번들 글꼴 윤곽선으로 그린 장면 정지 화면과 자막 덧그림(시스템 글꼴은 쓰지 않는다). */
 export const frameSize=(ratio:VideoDoc['ratio'])=>FRAME_SIZES[ratio];
 
-/** D92: 한국어 글로 확인한 자막 프리셋 네 가지. 이것만 제공한다. */
+/** D92: 한국어 글로 확인한 자막 프리셋. 테두리 흰 글자는 사진 릴스(유비 10/30, 유빈이tmi 자막)용. */
 export const CAPTION_PRESETS:{id:CaptionPreset;label:string}[]=[
- {id:'basic',label:'기본 흰 글자 + 검은 상자'},{id:'yellow',label:'노란 강조'},{id:'brand-box',label:'브랜드색 상자'},{id:'top-small',label:'상단 작은 자막'},
+ {id:'basic',label:'기본 흰 글자 + 검은 상자'},{id:'yellow',label:'노란 강조'},{id:'brand-box',label:'브랜드색 상자'},{id:'top-small',label:'상단 작은 자막'},{id:'outline',label:'테두리 흰 글자(상자 없음)'},
 ];
 const svgDoc=(w:number,h:number,body:string)=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 /** #RRGGBB 색을 검정 쪽으로 섞는다. amount 0은 그대로, 1은 검정. */
@@ -94,8 +94,13 @@ export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;p
  const u=Math.min(W,H);
  const font=scene.font??doc.font,color=scene.textColor??doc.textColor??'#ffffff',overlay=o.overlay,boxes=o.boxes;
  assertGlyphs([scene.headline,scene.body,doc.brand,...chartTexts(scene)],font);
- const parts:string[]=[],plain=doc.look==='plain';
- if(plain&&(overlay||scene.image)){if(!overlay)parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`);}
+ const parts:string[]=[],plain=doc.look==='plain',reel=doc.look==='reel';
+ // 사진 릴스: 사진 꽉 채움(사진이 없으면 짙은 회색) + 아래로 진해지는 그라데이션. 브랜드 글자는 없다.
+ if(reel){
+  if(!overlay)parts.push(scene.image?`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`:`<rect width="${W}" height="${H}" fill="#1c1c1f"/>`);
+  parts.push(`<defs><linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#reelShade)"/>`);
+ }
+ else if(plain&&(overlay||scene.image)){if(!overlay)parts.push(`<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo??'')}" x="0" y="0" width="${W}" height="${H}"/>`);}
  else if(overlay){
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else if(scene.image){
@@ -103,7 +108,7 @@ export function sceneFrameSvg(scene:VideoScene,doc:VideoDoc,o:{overlay:boolean;p
   parts.push(`<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`);
  } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background??doc.accent}"/>`);
  const brandSize=Math.round(u*.03);
- if(!plain)parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
+ if(!plain&&!reel)parts.push(textSvg(doc.brand,{font,weight:400,size:brandSize,maxWidth:inner,x:side,y:Math.round(H*.05),align:'left',color:'#ffffff'}));
  const onMedia=overlay||!!scene.image;
  let y=Math.round(onMedia||scene.chart?H*.1:H*.3);
  if(scene.headline.trim()){
@@ -139,6 +144,11 @@ export function captionSvg(text:string,preset:CaptionPreset|'custom',doc:VideoDo
  // 브랜드 상자는 강조색보다 어두운 색조로 해서 브랜드색 카드 위에서도 눈에 띄게 한다.
  const fill=preset==='brand-box'?shade(doc.accent,.55):'#000000',opacity=preset==='brand-box'?1:.62;
  const hiColor=cc?cc.highlight:preset==='yellow'?'#ffd84d':preset==='brand-box'?'#ffffff':'#ffd84d';
+ // 테두리 흰 글자: 상자 없이 검은 테두리를 먼저 그리고 그 위에 흰 글자.
+ if(preset==='outline'){
+  const stroke=Math.max(4,Math.round(size*.16)),at={...o,x:cx,y:top+pad,align:'center' as const,visible};
+  return svgDoc(W,H,textSvg(text,{...at,color:'#000000',stroke:{color:'#000000',width:stroke}})+textSvg(text,{...at,color:'#ffffff',highlight:highlight.length?{words:highlight,color:'#ffe14d'}:undefined}));
+ }
  const box=`<rect x="${Math.round(cx-boxW/2)}" y="${top}" width="${boxW}" height="${boxH}" rx="${Math.round(size*.25)}" fill="${fill}" fill-opacity="${opacity}"/>`;
  const words=preset==='brand-box'?[]:highlight;
  const body=textSvg(text,{...o,x:cx,y:top+pad,align:'center',color:cc?cc.color:'#ffffff',highlight:words.length?{words,color:hiColor}:undefined,visible});

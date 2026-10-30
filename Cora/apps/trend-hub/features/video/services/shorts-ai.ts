@@ -3,7 +3,7 @@
 import {STARTER_TEMPLATES} from '../utils/starter-templates';
 import {docFromTemplate} from './editor-store';
 import {validateVideoDoc,SHORT_MAX_SECONDS,type VideoDoc,type TextLayer} from '../utils/scene-doc';
-import {validateShortsRequest,validateShortsScript,shortsPrompt,sampleShortsScript,starKeywords,shortsSeconds,titleLines,DEFAULT_BOARD_BGS,type ShortsScript} from '../utils/shorts-script';
+import {validateShortsRequest,validateShortsScript,shortsPrompt,sampleShortsScript,starKeywords,shortsSeconds,titleLines,coverLines,DEFAULT_BOARD_BGS,type ShortsScript} from '../utils/shorts-script';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 
 export interface ShortsAiDeps {
@@ -35,7 +35,7 @@ export function shortsDoc(script:ShortsScript,o:{brand:string;accent:string;pale
  doc.scenes.forEach((sc,i)=>{if(parts[i].keywords.length)sc.keywords=parts[i].keywords;delete sc.tag;sc.layers=titleLayers(script.title,sc.seconds);});
  // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).
  doc.format='short';doc.captionStyle='basic';doc.transition='cut';doc.scenes.forEach(sc=>{delete sc.transition;});
- asBoard(doc,script,o.palette);
+ asBoard(doc,script,o.palette);asReel(doc,script);
  const v=validateVideoDoc(doc),total=v.scenes.reduce((n,x)=>n+x.seconds,0);
  if(total>SHORT_MAX_SECONDS)throw new Error(`숏폼은 ${SHORT_MAX_SECONDS}초까지예요(지금 약 ${Math.round(total)}초). 장이나 내레이션을 줄이거나 일반 영상(롱폼)으로 만들어 주세요.`);
  return v;
@@ -65,5 +65,18 @@ function asBoard(doc:VideoDoc,script:ShortsScript,palette?:string[]){
  doc.scenes.forEach((sc,i)=>{const v=script.scenes[i]?.visual;if(v)sc.visual=v;delete sc.background;const bgs=palette?.length?palette:DEFAULT_BOARD_BGS;sc.boardBg=bgs[i%bgs.length];
   // 밝은 바탕(노랑 등)에서는 위 고정 제목(노랑·흰 글자)이 안 보이니 어두운 글자로.
   if(isLight(sc.boardBg))sc.layers=sc.layers?.map(l=>l.kind==='text'&&l.id.startsWith('shorts-title-')?{...l,color:'#121228'}:l);});
+}
+/** 사진 릴스 표지 글자(첫 장면): 말머리(작게) + 제목 2~3줄(크게), 왼쪽 정렬, 마지막 줄 위쪽이 화면 60% 높이. 자막(74%)과 겹치지 않는다. */
+export function coverLayers(kicker:string|undefined,title:string,seconds:number):TextLayer[]{
+ const lines=coverLines(title),step=.058,last=.6,firstY=last-(lines.length-1)*step;
+ const base={start:0,end:seconds,x:.07,w:.86,align:'left' as const,letterSpacing:-1,anim:'fade' as const,color:'#ffffff',weight:700 as const};
+ return [...(kicker?[{...base,id:'reel-kicker',kind:'text' as const,text:kicker,size:40,lineHeight:1.2,y:Number((firstY-.04).toFixed(3))}]:[]),
+  ...lines.map((text,i)=>({...base,id:`reel-title-${i}`,kind:'text' as const,text,size:92,lineHeight:1.15,y:Number((firstY+i*step).toFixed(3))}))];
+}
+/** 사진 릴스면: 판·위 고정 제목 없이 사진 꽉 채움(look 'reel'), 테두리 자막, 첫 장면에만 표지 글자, 장면 사이는 컷. */
+function asReel(doc:VideoDoc,script:ShortsScript){
+ if(script.type!=='reel')return;
+ doc.look='reel';doc.captionStyle='outline';doc.transition='cut';
+ doc.scenes.forEach((sc,i)=>{delete sc.visual;delete sc.boardBg;delete sc.background;sc.layers=i===0?coverLayers(script.kicker,script.title,sc.seconds):[];});
 }
 export {validateShortsScript};

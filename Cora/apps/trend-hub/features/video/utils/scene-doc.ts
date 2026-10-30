@@ -75,7 +75,7 @@ export interface VideoDoc {ratio:'4:5'|'1:1'|'9:16'|'16:9'|'3:4';font:FontId;tex
  transitionSeconds?:number;
  transition:Transition;scenes:VideoScene[];bgm?:VideoBgm;voice?:VideoVoice;progress?:boolean;captionAnim?:'typewriter';
  /** 디자인: 'magazine'은 표지·본문 레이아웃(에트매거진 류), 없으면 예전 기본 모양. */
- look?:'magazine'|'plain'|'board';
+ look?:'magazine'|'plain'|'board'|'reel';
  /** 숏폼(1분까지). 없으면 일반 영상(롱폼). 회의 10/20: 숏폼은 길이를 막고 더 길면 롱폼으로 안내. */
  format?:'short';
  /** 발음 사전: 음성에만 쓰는 읽기(브랜드 영어 이름 → 한글 읽기). 자막은 쓴 글 그대로. */
@@ -130,7 +130,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
  if(!['4:5','1:1','9:16','16:9','3:4'].includes(v.ratio as string))throw new Error('영상 비율을 확인해 주세요.');
  if(v.font!=='pretendard'&&v.font!=='noto-sans-kr')throw new Error('번들 글꼴(pretendard, noto-sans-kr)만 쓸 수 있습니다.');
  if(typeof v.accent!=='string'||!HEX.test(v.accent))throw new Error('브랜드 색은 #RRGGBB 형식입니다.');
- if(!['basic','yellow','brand-box','top-small','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
+ if(!['basic','yellow','brand-box','top-small','outline','custom'].includes(v.captionStyle as string))throw new Error('자막 스타일을 확인해 주세요.');
  if(!(TRANSITIONS as readonly unknown[]).includes(v.transition))throw new Error('장면 전환을 확인해 주세요.');
  const lim=docLimits({format:v.format==='short'?'short':undefined}),min=minScenes??(v.format==='short'?2:1);
  if(!Array.isArray(v.scenes)||v.scenes.length<min||v.scenes.length>lim.scenes)throw new Error(`장면은 ${min}~${lim.scenes}개입니다.`);
@@ -196,7 +196,7 @@ export function validateVideoDoc(value:unknown,minScenes?:number,captionMax=200)
  if(v.bgm!==undefined)doc.bgm=bgm(v.bgm);
  if(v.voice!==undefined)doc.voice=voice(v.voice);
  // plain: 영상 위에 브랜드·그늘을 그리지 않는다(긴 영상 자르기 편집).
- if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine'&&v.look!=='plain'&&v.look!=='board')throw new Error('디자인 모양을 확인해 주세요.');doc.look=v.look;}
+ if(v.look!==undefined&&v.look!=='classic'){if(v.look!=='magazine'&&v.look!=='plain'&&v.look!=='board'&&v.look!=='reel')throw new Error('디자인 모양을 확인해 주세요.');doc.look=v.look;}
  if(v.captionAnim!==undefined&&v.captionAnim!=='none'){if(v.captionAnim!=='typewriter')throw new Error('자막 등장 방식을 확인해 주세요.');doc.captionAnim='typewriter';}
  if(v.progress!==undefined){if(typeof v.progress!=='boolean')throw new Error('진행 막대 설정을 확인해 주세요.');if(v.progress)doc.progress=true;}
  if(v.format!==undefined&&v.format!==null){if(v.format!=='short')throw new Error('영상 종류를 확인해 주세요.');doc.format='short';}

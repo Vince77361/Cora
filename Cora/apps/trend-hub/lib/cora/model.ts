@@ -47,12 +47,16 @@ export const cardHeight=(ratio:CardRatio|undefined)=>CARD_RATIOS[ratio??'4:5']??
 /** D64/D119: character counts warn above these limits; saving is never blocked by them. */
 export const CARD_TEXT_LIMITS={headline:30,body:150,caption:2200} as const;
 export const MAX_LAYERS=12;
-export interface Slide { id: string; headline: string; body: string; /** D114·D47 잠긴 본문: AI 다시 쓰기가 바꾸지 않는다. */ locked?: boolean; image?: string; seconds?:number; subtitle?:string; keyword?:string; style?:SlideStyle; layers?:Layer[] }
+export interface Slide { id: string; headline: string; body: string; /** 사진 표지형(reel) 제목 위 작은 말머리 한 줄(30자). */ kicker?: string; /** D114·D47 잠긴 본문: AI 다시 쓰기가 바꾸지 않는다. */ locked?: boolean; image?: string; seconds?:number; subtitle?:string; keyword?:string; style?:SlideStyle; layers?:Layer[] }
 export type WorkStatus = 'draft' | 'review' | 'ready';
-export interface Design { ratio: CardRatio; template:'editorial'|'minimal'|'bold'|'magazine'; font:CardFont; textScale:number; lang?:'ko'|'en';
+/** 카드 템플릿. reel(사진 표지형, 유비 10/30)이 새 기본값이고 예전 템플릿도 그대로 고른다. */
+export const CARD_TEMPLATES=[{id:'reel',label:'사진 표지형(릴스)'},{id:'magazine',label:'매거진'},{id:'editorial',label:'에디토리얼'},{id:'minimal',label:'미니멀'},{id:'bold',label:'볼드'}] as const;
+export type CardTemplate=typeof CARD_TEMPLATES[number]['id'];
+export const isCardTemplate=(v:unknown):v is CardTemplate=>CARD_TEMPLATES.some(t=>t.id===v);
+export interface Design { ratio: CardRatio; template:CardTemplate; font:CardFont; textScale:number; lang?:'ko'|'en';
  /** D04 브랜드 바탕색·글자색(본문 카드). 없으면 템플릿 기본. */
  background?:string; textColor?:string }
-export const defaultDesign:Design={ratio:'4:5',template:'magazine',font:'sans',textScale:1};
+export const defaultDesign:Design={ratio:'4:5',template:'reel',font:'sans',textScale:1};
 export interface Draft { templateLayout?:TemplateLayout; adBriefReference?:AdDraftReference; backgroundAudio?:SavedAudio; brandRules?:BrandRules; clientId?:string; design?:Design; brief: Brief; idea: string; slides: Slide[]; caption: string; origin: 'source-outline' | 'llmgw'; postedUrl: string; workStatus?: WorkStatus; reviewNotes?: string }
 export interface Project extends Draft { id: string; version: number; createdAt: string; updatedAt: string }
 export const blankBrief: Brief = { brand: '', audience: '', goal: '저장하고 다시 보는 콘텐츠', material: '', sourceUrl: '', accent: '#205b4a' };
@@ -163,6 +167,7 @@ export function validateDraft(value: unknown): Draft {
     if (s.image) { if (typeof s.image !== 'string' || s.image.length > 400000 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image)) throw new Error('사진 크기 또는 형식을 확인해 주세요.'); slide.image = s.image; }
     if(s.locked!==undefined){if(typeof s.locked!=='boolean')throw new Error('잠금 표시를 확인해 주세요.');if(s.locked)slide.locked=true;}
     if(s.seconds!==undefined){if(!Number.isInteger(s.seconds)||s.seconds<1||s.seconds>10)throw new Error('장면 길이는 1~10초입니다.');slide.seconds=s.seconds;}
+    if(s.kicker!==undefined&&s.kicker!==''){if(typeof s.kicker!=='string'||Array.from(s.kicker).length>30)throw new Error('말머리는 30자 이내입니다.');slide.kicker=s.kicker;}
     if(s.subtitle!==undefined)slide.subtitle=str(s.subtitle,200,'장면 자막');
     if(s.keyword!==undefined&&s.keyword!==''){const k=str(s.keyword,30,'강조 단어').trim();if(k&&!(slide.subtitle??'').includes(k))throw new Error('영상 강조 단어는 그 장면 자막에 들어 있어야 합니다.');if(k)slide.keyword=k;}
     if(s.style!==undefined)slide.style=validateStyle(s.style);
@@ -170,7 +175,7 @@ export function validateDraft(value: unknown): Draft {
     return slide;
   });
   if (v.workStatus !== undefined && !['draft','review','ready'].includes(v.workStatus)) throw new Error('작업 상태를 확인해 주세요.');
-  const design={...defaultDesign,...v.design};if(!Object.hasOwn(CARD_RATIOS,design.ratio)||!['editorial','minimal','bold','magazine'].includes(design.template)||!CARD_FONTS.some(f=>f.id===design.font)||![.85,1,1.15].includes(design.textScale)||(design.lang!==undefined&&design.lang!=='ko'&&design.lang!=='en')||[design.background,design.textColor].some(c=>c!==undefined&&(typeof c!=='string'||!HEX.test(c))))throw new Error('디자인 설정을 확인해 주세요.');
+  const design={...defaultDesign,...v.design};if(!Object.hasOwn(CARD_RATIOS,design.ratio)||!isCardTemplate(design.template)||!CARD_FONTS.some(f=>f.id===design.font)||![.85,1,1.15].includes(design.textScale)||(design.lang!==undefined&&design.lang!=='ko'&&design.lang!=='en')||[design.background,design.textColor].some(c=>c!==undefined&&(typeof c!=='string'||!HEX.test(c))))throw new Error('디자인 설정을 확인해 주세요.');
   if(design.lang===undefined)delete design.lang;
   if(v.clientId!==undefined&&(typeof v.clientId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v.clientId)))throw new Error('고객사 ID를 확인해 주세요.');
   const brandRules=v.brandRules===undefined?undefined:validateBrandRules(v.brandRules);if(brandRules&&brandRules.clientId!==v.clientId)throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');

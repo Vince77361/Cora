@@ -5,12 +5,12 @@ import {validateShortsRequest,validateShortsScript,shortsPrompt,sampleShortsScri
 import {shortsDoc} from '../services/shorts-ai';
 import {validateVideoDoc} from '../utils/scene-doc';
 
-test('영상 유형: 정보 전달만 만들고 나머지는 준비 중, 유형이 없으면 예전 사진 영상',()=>{
+test('영상 유형: 사진 릴스·정보 전달만 만들고 나머지는 준비 중, 유형이 없으면 예전 사진 영상',()=>{
  assert.throws(()=>validateShortsRequest({type:'ad',topic:'가을 신메뉴 라떼'}),/준비 중/);
  assert.equal(validateShortsRequest({type:'info',topic:'가을 신메뉴 라떼'}).type,'info');
  assert.equal(validateShortsRequest({topic:'가을 신메뉴 라떼'}).type,undefined);
  assert.throws(()=>validateShortsRequest({type:'info',shape:'dance',topic:'가을 신메뉴 라떼'}),/세부 모양/);
- assert.deepEqual(VIDEO_TYPES.map(t=>[t.id,t.ready]),[['info',true],['ad',false],['review',false],['daily',false]]);
+ assert.deepEqual(VIDEO_TYPES.map(t=>[t.id,t.ready]),[['reel',true],['info',true],['ad',false],['review',false],['daily',false]]);
  assert.deepEqual(Object.keys(INFO_SHAPES),['why','compare','numbers','howto','list','news']);
 });
 

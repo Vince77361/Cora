@@ -32,7 +32,7 @@ type Spot=typeof CAPTION_SPOTS[number]['id'];
 const spotPos=(spot:Spot,long:boolean)=>spot==='auto'?undefined:{x:.5,y:spot==='top'?.2:spot==='middle'?.5:long?.88:.62};
 
 export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean;onOpen:(id:string)=>void}){
- const [kind,setKind]=useState<'short'|'long'>('short'),[shape,setShape]=useState<InfoShape|''>(''),[topic,setTopic]=useState(''),[audience,setAudience]=useState(''),[material,setMaterial]=useState(''),[count,setCount]=useState(5);
+ const [type,setType]=useState<'reel'|'info'>('reel'),[kind,setKind]=useState<'short'|'long'>('short'),[shape,setShape]=useState<InfoShape|''>(''),[topic,setTopic]=useState(''),[audience,setAudience]=useState(''),[material,setMaterial]=useState(''),[count,setCount]=useState(5);
  const [script,setScript]=useState<ShortsScript|null>(null),[fix,setFix]=useState(''),[work,setWork]=useState(''),[error,setError]=useState(''),[note,setNote]=useState('');
  const [pics,setPics]=useState<Record<number,Pic>>({}),[uploads,setUploads]=useState<Record<number,string>>({}),[spot,setSpot]=useState<Spot>('auto');
  const original=useRef<Record<number,SceneVisual>>({}),[reference,setReference]=useState<VideoReference>({});
@@ -48,10 +48,10 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  const needAgree=aiJobs.length>0&&!!img?.enabled&&!img.simulation;
  async function step(label:string,f:()=>Promise<void>){setWork(label);setError('');try{await f();}catch(e){setError((e as Error).message);}finally{setWork('');}}
  const write=(instruction?:string)=>step(instruction?'대본 고치는 중…':'대본 쓰는 중…',async()=>{
-  const v=await api<{script:ShortsScript;sample:boolean;tooLong:boolean}>('/api/cora/video-editor',{action:'shorts-script',type:'info',...(shape?{shape}:{}),...(ref?{reference:ref}:{}),kind,topic,audience,material,count,...(clientId?{clientId}:{}),...(instruction&&script?{previous:script,instruction}:{})});
+  const v=await api<{script:ShortsScript;sample:boolean;tooLong:boolean}>('/api/cora/video-editor',{action:'shorts-script',type,...(type==='info'&&shape?{shape}:{}),...(ref?{reference:ref}:{}),kind,topic,audience,material,count,...(clientId?{clientId}:{}),...(instruction&&script?{previous:script,instruction}:{})});
   original.current=Object.fromEntries(v.script.scenes.flatMap((sc,i)=>sc.visual?[[i,sc.visual]]:[]));setPics({});setUploads({});
   setScript(v.script);setFix('');
-  setNote([v.sample?'이 서버는 AI가 꺼져 있어 자료 문장으로 예시 대본을 만들었어요(비용 없음). 데모 서버에서는 AI가 대본을 써요.':'AI가 대본과 장면마다 화면 요소를 골랐어요(AI 1회).',
+  setNote([v.sample?'이 서버는 AI가 꺼져 있어 자료 문장으로 예시 대본을 만들었어요(비용 없음). 데모 서버에서는 AI가 대본을 써요.':v.script.type==='reel'?'AI가 대본과 장면마다 넣을 사진 설명을 썼어요(AI 1회).':'AI가 대본과 장면마다 화면 요소를 골랐어요(AI 1회).',
    v.script.replaced?`AI가 고른 화면 요소 가운데 ${v.script.replaced}장이 규칙에 맞지 않아 핵심어 카드로 바꿨어요.`:'',
    v.script.improved?`화면 요소 ${v.script.improved}장을 내용에 맞게 고쳤어요(숫자 비교는 막대로, ‘미확인’ 글은 핵심어로).`:''].filter(Boolean).join(' '));});
  const patch=(i:number,p:Partial<ShortsScript['scenes'][number]>)=>setScript(x=>x&&{...x,scenes:x.scenes.map((sc,k)=>k===i?{...sc,...p}:sc)});
@@ -76,22 +76,22 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  return <section className={s.panel} aria-label="AI로 영상 만들기">
   <h2>✦ AI로 영상 만들기</h2>
   <h3>① 어떤 영상인가요?</h3>
-  <div className={s.row} role="radiogroup" aria-label="영상 유형">{VIDEO_TYPES.map(t=><button key={t.id} type="button" role="radio" aria-checked={t.id==='info'} disabled={!t.ready||disabled} title={t.ready?t.hint:'준비 중이에요'}
-   className={`${s.btn} ${t.id==='info'?s.primary:''}`}>{t.label}{!t.ready&&' · 준비 중'}</button>)}</div>
-  <p className={s.muted}>정보 전달: {VIDEO_TYPES[0].hint}. 장면마다 사진 대신 숫자 게이지·흐름·비교표 같은 화면 요소가 움직이며 나와요.</p>
+  <div className={s.row} role="radiogroup" aria-label="영상 유형">{VIDEO_TYPES.map(t=><button key={t.id} type="button" role="radio" aria-checked={t.id===type} disabled={!t.ready||disabled} title={t.ready?t.hint:'준비 중이에요'}
+   onClick={()=>{if(t.id===type||(t.id!=='reel'&&t.id!=='info'))return;setType(t.id);setScript(null);setNote('');}} className={`${s.btn} ${t.id===type?s.primary:''}`}>{t.label}{!t.ready&&' · 준비 중'}</button>)}</div>
+  <p className={s.muted}>{type==='reel'?'사진 릴스: 장면마다 사진을 꽉 채우고, 첫 장면에 말머리와 큰 제목, 이후는 짧은 자막 한 줄로 이야기해요. 사진은 AI로 만들거나 직접 올려요.':'정보 전달: 보는 사람이 몰랐던 것을 알게 하는 영상. 장면마다 사진 대신 숫자 게이지·흐름·비교표 같은 화면 요소가 움직이며 나와요.'}</p>
   <h3>② 길이</h3>
   <div className={s.row} role="radiogroup" aria-label="영상 길이">{(['short','long'] as const).map(k=><button key={k} type="button" role="radio" aria-checked={kind===k} className={`${s.btn} ${kind===k?s.primary:''}`} disabled={disabled}
    onClick={()=>{if(k===kind)return;setKind(k);setScript(null);setNote('');setCount(k==='long'?8:5);}}>{k==='short'?'숏폼 (세로 9:16 · 15~45초, 1분까지)':'롱폼 (가로 16:9 · 챕터, 길이 제한 없음)'}</button>)}</div>
-  <h3>③ 세부 모양</h3>
+  {type==='info'&&<><h3>③ 세부 모양</h3>
   <label className={s.field}>대본을 어떤 흐름으로 쓸까요?<select value={shape} disabled={disabled} onChange={e=>setShape(e.target.value as InfoShape|'')}>
-   <option value="">주제를 보고 AI가 고르기</option>{(Object.entries(INFO_SHAPES) as [InfoShape,typeof INFO_SHAPES[InfoShape]][]).map(([id,x])=><option key={id} value={id}>{x.label} — {x.flow}</option>)}</select></label>
-  <h3>④ 주제와 자료</h3>
+   <option value="">주제를 보고 AI가 고르기</option>{(Object.entries(INFO_SHAPES) as [InfoShape,typeof INFO_SHAPES[InfoShape]][]).map(([id,x])=><option key={id} value={id}>{x.label} — {x.flow}</option>)}</select></label></>}
+  <h3>{type==='info'?'④':'③'} 주제와 자료</h3>
   <div className={s.grid}>
-   <label className={s.field}>주제<input value={topic} maxLength={200} disabled={disabled} onChange={e=>setTopic(e.target.value)} placeholder="예: 왜 다들 벤치마크 점수를 버릴까"/></label>
+   <label className={s.field}>주제<input value={topic} maxLength={200} disabled={disabled} onChange={e=>setTopic(e.target.value)} placeholder={type==='reel'?'예: 흔하지 않은 가을 롱슬리브 추천':'예: 왜 다들 벤치마크 점수를 버릴까'}/></label>
    <label className={s.field}>보는 사람(선택)<input value={audience} maxLength={200} disabled={disabled} onChange={e=>setAudience(e.target.value)} placeholder="예: 혼자 SNS를 운영하는 사장님"/></label>
    <label className={s.field}>장 수<select value={count} disabled={disabled} onChange={e=>setCount(Number(e.target.value))}>{Array.from({length:maxN-minN+1},(_,i)=>i+minN).map(n=><option key={n} value={n}>{n}장</option>)}</select></label>
   </div>
-  <label className={s.field}>참고 자료(선택) · AI는 이 안의 사실과 숫자만 써요<textarea rows={4} maxLength={20000} value={material} disabled={disabled} onChange={e=>setMaterial(e.target.value)} placeholder="기사·보고서·메뉴판 글을 붙여 넣으면 숫자 게이지·비교표에 그 숫자를 그대로 써요."/></label>
+  <label className={s.field}>참고 자료(선택) · AI는 이 안의 사실과 숫자만 써요<textarea rows={4} maxLength={20000} value={material} disabled={disabled} onChange={e=>setMaterial(e.target.value)} placeholder={type==='reel'?'상품 설명·후기·가격 같은 글을 붙여 넣으면 AI가 그 안의 사실만 써요.':'기사·보고서·메뉴판 글을 붙여 넣으면 숫자 게이지·비교표에 그 숫자를 그대로 써요.'}/></label>
   <ReferenceInput value={reference} onChange={setReference} disabled={disabled}/>
   <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||Array.from(topic.trim()).length<4} onClick={()=>void write()}>{work.startsWith('대본')?work:aiOff?(script?'예시 대본 다시 만들기 · 무료':'예시 대본 만들기 · 무료'):script?'대본 다시 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
    {Array.from(topic.trim()).length<4&&<span className={s.muted}>주제를 네 글자 이상 적으면 눌러져요.</span>}</div>
@@ -100,7 +100,11 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
   {error&&<p role="alert" className={s.danger}>{error}</p>}
   {script&&<div className={s.panel}>
    <h3>⑤ 대본 확인 · 약 {seconds}초{script.shape&&` · ${INFO_SHAPES[script.shape].label}`}{tooLong&&<span className={s.danger}> · {SHORT_MAX_SECONDS}초를 넘어요</span>}</h3>
-   <p><b>{long?'제목':'위에 고정되는 제목'}</b>: {titleLines(script.title).map((l,i)=><span key={i} style={{color:i===0?'#b8860b':undefined,marginRight:8}}>{l}</span>)}</p>
+   {script.type==='reel'?<div className={s.grid}>
+    <label className={s.field}>표지 말머리(작은 한 줄)<input value={script.kicker??''} maxLength={18} disabled={disabled} onChange={e=>setScript(x=>x&&{...x,kicker:e.target.value||undefined})} placeholder="예: 저장하고 봐야 하는"/></label>
+    <label className={s.field}>표지 제목(줄은 / 로 나눠요, 3줄까지)<input value={script.title} maxLength={60} disabled={disabled} onChange={e=>setScript(x=>x&&{...x,title:e.target.value})}/></label>
+   </div>
+   :<p><b>{long?'제목':'위에 고정되는 제목'}</b>: {titleLines(script.title).map((l,i)=><span key={i} style={{color:i===0?'#b8860b':undefined,marginRight:8}}>{l}</span>)}</p>}
    {script.type==='info'&&<div className={s.row} style={{alignItems:'flex-end',gap:12,flexWrap:'wrap'}}>
     <label className={s.field}>장면 전환{script.transition?' (AI가 고름)':''}<select value={script.transition??'cut'} disabled={disabled} onChange={e=>{const t=e.target.value as Transition;setScript(x=>{if(!x)return x;const n={...x,transition:t};if(t==='cut')delete n.transitionSeconds;return n;});}}>
      {SCRIPT_TRANSITIONS.map(t=><option key={t} value={t}>{TRANSITION_LABELS.find(x=>x[0]===t)?.[1]??t}</option>)}</select></label>
@@ -110,7 +114,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <ol className={s.sceneList}>{script.scenes.map((sc,i)=><li key={i} className={s.sceneCard}>
     <div className={s.sceneHead}><span className={s.sceneNo}>{i+1}</span>{sc.chapter&&<b>챕터 · {sc.chapter}</b>}
      {sc.visual&&<span className={s.sceneChip} title="이 장면 화면에 그릴 요소">{visualTag(sc.visual)}</span>}
-     {sc.visual&&<select className={s.sceneSelect} aria-label={`${i+1}장 화면 요소`} value={sc.visual.kind==='photo'?'photo':original.current[i]&&JSON.stringify(original.current[i])===JSON.stringify(sc.visual)?'ai':'card'} disabled={disabled} onChange={e=>changeVisual(i,e.target.value)}>
+     {sc.visual&&script.type!=='reel'&&<select className={s.sceneSelect} aria-label={`${i+1}장 화면 요소`} value={sc.visual.kind==='photo'?'photo':original.current[i]&&JSON.stringify(original.current[i])===JSON.stringify(sc.visual)?'ai':'card'} disabled={disabled} onChange={e=>changeVisual(i,e.target.value)}>
       {original.current[i]&&<option value="ai">AI가 고른 것({KIND_LABEL[original.current[i].kind]})</option>}<option value="card">핵심어 카드</option><option value="photo">사진</option></select>}
     </div>
     <textarea className={s.sceneText} aria-label={`${i+1}장 내레이션`} rows={long?4:2} maxLength={long?400:200} value={sc.narration} disabled={disabled} onChange={e=>patch(i,{narration:e.target.value})}/>

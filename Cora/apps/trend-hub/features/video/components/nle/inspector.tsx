@@ -30,7 +30,7 @@ import {Counter} from '../counter';
 import type {AudioItem,Selection,SetDoc} from './types';
 
 const MOTIONS:[VideoScene['motion'],string][]=[['none','없음'],['fade','서서히'],['zoom','다가감'],['slide','밀려옴']];
-const PRESETS:[VideoDoc['captionStyle'],string][]=[['basic','기본 흰 글자 + 검은 상자'],['yellow','노란 강조'],['brand-box','브랜드색 상자'],['top-small','상단 작은 자막']];
+const PRESETS:[VideoDoc['captionStyle'],string][]=[['basic','기본 흰 글자 + 검은 상자'],['yellow','노란 강조'],['brand-box','브랜드색 상자'],['top-small','상단 작은 자막'],['outline','테두리 흰 글자(상자 없음)']];
 const FONTS:[FontId,string][]=[['pretendard','프리텐다드'],['noto-sans-kr','Noto Sans KR']];
 
 function Seg<T extends string>({label,value,options,onChange}:{label:string;value:T;options:[T,string][];onChange:(v:T)=>void}){

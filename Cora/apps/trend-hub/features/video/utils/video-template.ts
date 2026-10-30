@@ -8,13 +8,13 @@ export interface TemplateField {key:string;type:FieldType;label:string;required:
 export interface RepeatGroup {key:string;label:string;min:number;max:number;default:number;fields:TemplateField[]}
 export type SceneMotion='none'|'fade'|'slide'|'zoom';
 export interface SceneSpec {id:string;repeat?:string;seconds:number|'voice';headline?:string;body?:string;image?:string;background?:string;caption?:string;narration?:string;motion:SceneMotion}
-export type CaptionPreset='basic'|'yellow'|'brand-box'|'top-small';
+export type CaptionPreset='basic'|'yellow'|'brand-box'|'top-small'|'outline';
 export interface VideoTemplate {id:string;name:string;kind:'carousel'|'slideshow'|'narrated';ratio:'4:5'|'1:1'|'9:16'|'16:9';description:string;fields:TemplateField[];repeatGroups:RepeatGroup[];scenes:SceneSpec[];captionStyle:CaptionPreset;voice:boolean;transition:'cut'|'fade'}
 export interface FilledScene {id:string;headline:string;body:string;image?:string;background?:string;caption:string;narration:string;motion:SceneMotion;seconds:number|'voice'}
 
 const FIELD_TYPES:FieldType[]=['text','longtext','color','image','choice'];
 const MOTIONS:SceneMotion[]=['none','fade','slide','zoom'];
-const PRESETS:CaptionPreset[]=['basic','yellow','brand-box','top-small'];
+const PRESETS:CaptionPreset[]=['basic','yellow','brand-box','top-small','outline'];
 const KEY=/^[a-zA-Z][a-zA-Z0-9]{0,39}$/,ID=/^[a-z0-9][a-z0-9-]{1,59}$/,HEX=/^#[0-9a-fA-F]{6}$/;
 const TEXT_SLOTS=['headline','body','image','background','caption','narration'] as const;
 const PLACEHOLDER=/\{\{([^{}]*)\}\}/g;

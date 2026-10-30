@@ -1,7 +1,7 @@
 import {schemaStep} from './schema';
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
-import { defaultDesign, validateStyle } from './model';
+import { defaultDesign, validateStyle, isCardTemplate } from './model';
 import type { Design, Draft, SlideStyle } from './model';
 
 /**
@@ -19,6 +19,7 @@ type LRow = { id: string; name: string; brand: string; data: string; is_default:
 type CRow = { id: string; text: string; brand: string; uses: number; created: string; last_used: string | null };
 
 export const BUILTIN_TEMPLATES: { id: string; name: string; design: Design; styles: SlideStyle[] }[] = [
+  { id: 'reel', name: '사진 표지형(릴스)', design: { ...defaultDesign, template: 'reel' }, styles: [] },
   { id: 'editorial', name: '에디토리얼', design: { ...defaultDesign, template: 'editorial' }, styles: [] },
   { id: 'minimal', name: '미니멀', design: { ...defaultDesign, template: 'minimal' }, styles: [] },
   { id: 'bold', name: '볼드', design: { ...defaultDesign, template: 'bold' }, styles: [] },
@@ -29,7 +30,7 @@ const text = (x: unknown, max: number, label: string, required = false) => { if 
 /** Same design rules as validateDraft, usable without a full draft. */
 export function validateDesign(value: unknown): Design {
   const d = { ...defaultDesign, ...(value && typeof value === 'object' ? value as Partial<Design> : {}) };
-  if (!['4:5', '1:1', '9:16'].includes(d.ratio) || !['editorial', 'minimal', 'bold', 'magazine'].includes(d.template) || !['sans', 'serif'].includes(d.font) || ![.85, 1, 1.15].includes(d.textScale)) bad('디자인 설정을 확인해 주세요.');
+  if (!['4:5', '1:1', '9:16'].includes(d.ratio) || !isCardTemplate(d.template) || !['sans', 'serif'].includes(d.font) || ![.85, 1, 1.15].includes(d.textScale)) bad('디자인 설정을 확인해 주세요.');
   return { ratio: d.ratio, template: d.template, font: d.font, textScale: d.textScale };
 }
 /** Per-card styles; emphasis words belong to one text and are never stored in a reusable template. */

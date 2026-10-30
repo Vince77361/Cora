@@ -28,8 +28,8 @@ export function ReferenceInput({value,onChange,disabled}:{value:VideoReference;o
  return <details className={s.panel} open={!!(value.url||value.note||value.style)}>
   <summary><b>레퍼런스(선택)</b> · 따라 하고 싶은 영상이 있으면 넣어 주세요</summary>
   <p className={s.muted}>AI가 대본을 쓸 때 분위기·속도·색을 참고하고, 영상 파일에서 읽은 대표 색은 장면 바탕색에 써요. 영상은 이 브라우저에서만 읽고 서버로 보내지 않아요.</p>
-  <label className={s.field}>레퍼런스 링크<input value={value.url??''} maxLength={300} disabled={disabled} placeholder="https://www.youtube.com/@maker-evan" onChange={e=>onChange({...value,url:e.target.value||undefined})}/></label>
-  <label className={s.field}>따라 하고 싶은 점<textarea rows={2} maxLength={500} value={value.note??''} disabled={disabled} placeholder="예: 큰 글자가 통통 튀고, 장면이 위로 밀리며 바뀌는 느낌" onChange={e=>onChange({...value,note:e.target.value||undefined})}/></label>
+  <label className={s.field}>레퍼런스 링크<input value={value.url??''} maxLength={300} disabled={disabled} placeholder="https://www.youtube.com/@yubintmi" onChange={e=>onChange({...value,url:e.target.value||undefined})}/></label>
+  <label className={s.field}>따라 하고 싶은 점<textarea rows={2} maxLength={500} value={value.note??''} disabled={disabled} placeholder="예: 사진이 2~3초마다 바뀌고, 자막은 아래에 짧게 한 줄" onChange={e=>onChange({...value,note:e.target.value||undefined})}/></label>
   <label className={s.field}>레퍼런스 영상 파일(선택 · 앞 2분만 읽어요)<input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={disabled||!!busy} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;
    setBusy('영상 읽는 중…');setError('');try{const style=await analyzeVideoFile(f);setFile(f.name);onChange({...value,style});}catch(x){setError((x as Error).message);}finally{setBusy('');}}}/></label>
   {busy&&<p className={s.muted} role="status">{busy}</p>}

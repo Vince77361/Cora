@@ -47,8 +47,8 @@ test('장면 사진은 화면을 꽉 채운다',async()=>{
  assert(data[0]>150&&data[1]<90,'below the title shade the photo shows unchanged');
 });
 
-test('자막 프리셋 네 가지는 투명한 덧그림으로 렌더되고 글자 상자만 칠해진다 (D92)',async()=>{
- assert.deepEqual(CAPTION_PRESETS.map(p=>p.id),['basic','yellow','brand-box','top-small']);
+test('자막 프리셋(테두리 흰 글자 포함)은 투명한 덧그림으로 렌더되고 글자 상자만 칠해진다 (D92)',async()=>{
+ assert.deepEqual(CAPTION_PRESETS.map(p=>p.id),['basic','yellow','brand-box','top-small','outline']);
  for(const p of CAPTION_PRESETS){
   const png=await captionPng('점심시간, 오늘도 짧죠',p.id,doc(),['점심시간']);
   const img=sharp(png),meta=await img.metadata();assert.equal(meta.width,1080);assert.equal(meta.height,1920);assert.equal(meta.channels,4);

@@ -116,7 +116,41 @@ function magazineArtwork(slide: Slide, draft: Draft, index: number) {
   const regions={headline:{x:80,y:headY-headSize,w:920,h:Math.max(headSize,head.length*headSize*1.2)},body:{x:80,y:bodyY-bodySize,w:920,h:Math.max(bodySize,body.length*bodySize*lh)}};
   return {svg,overflow,regions,height,url:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`};
 }
+/** 사진 표지형(유비 10/30, 레퍼런스 fashion_platform·ekke·the_edit): 모든 장이 사진 꽉 채움 + 아래 그라데이션, 아래 1/3에 말머리·짧은 제목(·본문). 장 번호 없음. */
+function reelArtwork(slide: Slide, draft: Draft, index: number) {
+  const design={...defaultDesign,...draft.design};const height=cardHeight(design.ratio);const cover=index===0;const yellow='#FFE14D';
+  const st=slide.style??{};const ls=st.letterSpacing??-1;const lh=st.lineHeight??1.45;
+  const fam=fontFamily(st.font??(design.font==='sans'?'pretendard':design.font));
+  const x=st.align==='center'?540:st.align==='right'?1008:72;const anchor=st.align==='center'?'middle':st.align==='right'?'end':'start';
+  const em=st.emphasis??'';const width=936;
+  const spans=(line:string)=>!em||!line.includes(em)?escape(line):line.split(em).map(escape).join(`<tspan fill="${yellow}">${escape(em)}</tspan>`);
+  const rows=(lines:string[],y:number,size:number,color:string,weight:number,lineHeight:number,opacity=1)=>lines.map((line,i)=>`<text x="${x}" y="${Math.round(y+i*size*lineHeight)}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${color}"${opacity<1?` fill-opacity="${opacity}"`:''} font-size="${Math.round(size)}" font-weight="${weight}">${spans(line)}</text>`).join('');
+  const fitAttr=st.imageFit==='contain'?'xMidYMid meet':`xMid${st.imagePosition==='top'?'YMin':st.imagePosition==='bottom'?'YMax':'YMid'} slice`;
+  const bright=st.imageBrightness&&st.imageBrightness!==1?st.imageBrightness:0;
+  const filter=bright?`<filter id="bright"><feComponentTransfer><feFuncR type="linear" slope="${bright}"/><feFuncG type="linear" slope="${bright}"/><feFuncB type="linear" slope="${bright}"/></feComponentTransfer></filter>`:'';
+  const back=slide.image?`<rect width="1080" height="${height}" fill="#000000"/><image href="${escape(slide.image)}" x="0" y="0" width="1080" height="${height}" preserveAspectRatio="${fitAttr}"${bright?' filter="url(#bright)"':''}/>`:`<rect width="1080" height="${height}" fill="#1c1c1f"/>`;
+  const fit=(text:string,start:number,min:number,maxLines:number,step:number)=>{let size=start*design.textScale,lines=text?wrapWords(text,width/(size+ls)):[];while(lines.length>maxLines&&size>min){size-=step;lines=wrapWords(text,width/(size+ls));}return {size,lines};};
+  const head=fit(slide.headline,cover?96:70,cover?52:42,3,2),body=fit(slide.body,cover?34:38,24,3,2);
+  const kickSize=(cover?34:30)*design.textScale,kicker=slide.kicker?wrap(slide.kicker,width/(kickSize+ls)).slice(0,1):[];
+  // 아래에서부터 쌓는다: 본문 → 제목 → 말머리.
+  const bottom=height-(cover?120:110);
+  const bodyH=body.lines.length?(body.lines.length-1)*body.size*lh+body.size:0,headH=head.lines.length?(head.lines.length-1)*head.size*1.2+head.size:0;
+  const bodyY=bottom-bodyH+body.size,headY=bottom-bodyH-(bodyH?30:0)-headH+head.size,kickY=headY-head.size-22;
+  const top=kicker.length?kickY-kickSize:headY-head.size;
+  const inner=back+`<rect width="1080" height="${height}" fill="url(#reelShade)"/>`
+    +rows(kicker,kickY,kickSize,'#ffffff',700,1.3,.78)
+    +rows(head.lines,headY,head.size,'#ffffff',800,1.2)
+    +rows(body.lines,bodyY,body.size,'#e9e9ee',500,lh)
+    +`<text x="1008" y="${height-48}" text-anchor="end" fill="#ffffff" fill-opacity=".6" font-size="22" font-weight="700" letter-spacing="1">${escape(draft.brief.brand)}</text>`;
+  const shadeTop=Math.max(.2,Math.min(.5,(top-120)/height));
+  const defs=`<defs>${filter}<linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset="${shadeTop.toFixed(2)}" stop-color="#000" stop-opacity="0"/><stop offset="${Math.min(.85,shadeTop+.3).toFixed(2)}" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".86"/></linearGradient></defs>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="${height}" viewBox="0 0 1080 ${height}">${defs}<g font-family="${fam}">${inner}</g>${layersSvg(slide.layers,height,fam)}</svg>`;
+  const overflow=top<80;
+  const regions={headline:{x:72,y:headY-head.size,w:width,h:Math.max(head.size,headH)},body:{x:72,y:bodyY-body.size,w:width,h:Math.max(body.size,bodyH)}};
+  return {svg,overflow,regions,height,url:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`};
+}
 export function artwork(slide: Slide, draft: Draft, index: number) {
+  if(draft.design?.template==='reel')return reelArtwork(slide,draft,index);
   if(draft.design?.template==='magazine')return magazineArtwork(slide,draft,index);
   const design={...defaultDesign,...draft.design};const height=cardHeight(design.ratio);const photoHeight=height<=1080?220:340;const bottom=height-160;
   const cover = design.template==='bold'||(index === 0&&design.template!=='minimal'); const accent = /^#[\da-f]{6}$/i.test(draft.brief.accent) ? draft.brief.accent : '#205b4a';
