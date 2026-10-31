@@ -1,4 +1,5 @@
 import type { MaterialAsset } from '@/features/brands/server';
+import { toErrorMessage } from '@/lib/http/errors';
 export type MaterialScope = { actorId: string; clientId: string };
 export type MaterialPage = {
   format: 'cora-saved-material-list-v1';
@@ -138,9 +139,7 @@ function context(s: MaterialScope, o: Options) {
     if (!valid()) return null;
     if (!r.ok)
       throw new Error(
-        typeof v?.error === 'string'
-          ? v.error
-          : '저장 자료를 확인하지 못했습니다. 자동으로 다시 요청하지 않습니다.'
+        toErrorMessage(v, '저장 자료를 확인하지 못했습니다. 자동으로 다시 요청하지 않습니다.')
       );
     if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       throw new Error('저장 자료 응답이 아닙니다.');
@@ -285,7 +284,7 @@ export async function downloadSavedMaterial(
   if (!r.ok) {
     const v = await r.json().catch(() => null);
     if (!c.valid()) return false;
-    throw new Error(typeof v?.error === 'string' ? v.error : '저장 자료 파일을 받지 못했습니다.');
+    throw new Error(toErrorMessage(v, '저장 자료 파일을 받지 못했습니다.'));
   }
   const filename = `cora-material-${source.kind}-${source.textSha256!.slice(0, 16)}.txt`;
   if (

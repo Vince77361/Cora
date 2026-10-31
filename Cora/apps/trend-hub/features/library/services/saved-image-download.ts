@@ -1,4 +1,5 @@
 import { savedExportUrl, type SavedExportScope } from './saved-export-download';
+import { toErrorMessage } from '@/lib/http/errors';
 export interface SavedImageSource {
   format: 'cora-saved-image-assets-v1';
   clientId: string;
@@ -114,8 +115,7 @@ function context(s: SavedExportScope, o: Options) {
     if (!valid()) return null;
     const v = await r.json();
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(typeof v?.error === 'string' ? v.error : '저장 사진을 확인하지 못했습니다.');
+    if (!r.ok) throw new Error(toErrorMessage(v, '저장 사진을 확인하지 못했습니다.'));
     if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       throw new Error('저장 사진 응답이 아닙니다.');
     return v;
@@ -193,9 +193,7 @@ export async function downloadSavedImages(
     const v = await r.json().catch(() => null);
     if (!c.valid()) return false;
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : '저장 사진 파일을 받지 못했습니다. 자동으로 다시 실행하지 않습니다.'
+      toErrorMessage(v, '저장 사진 파일을 받지 못했습니다. 자동으로 다시 실행하지 않습니다.')
     );
   }
   const filename = `cora-${s.projectId}-v${s.version}-images.zip`,

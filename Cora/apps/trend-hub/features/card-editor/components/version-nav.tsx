@@ -3,6 +3,7 @@
 // 판을 열면 저장하지 않은 초안으로 들어오고(현재 저장본은 그대로), 저장하면 새 판이 된다.
 import React, { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor/utils/model';
+import { toErrorMessage } from '@/lib/http/errors';
 
 export interface CompareRow {
   index: number;
@@ -46,7 +47,7 @@ async function call<T>(url: string, data?: unknown): Promise<T> {
         }
   );
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error || '판을 불러오지 못했습니다.');
+  if (!r.ok) throw new Error(toErrorMessage(v, '판을 불러오지 못했습니다.'));
   return v as T;
 }
 

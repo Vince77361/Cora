@@ -1,3 +1,4 @@
+import { toErrorMessage } from '@/lib/http/errors';
 export type OrphanFileScope = { actorId: string; clientId: string };
 export type OrphanFile = {
   id: string;
@@ -79,9 +80,7 @@ export async function requestOrphanFiles(
     if (!valid()) return null;
     if (!r.ok)
       throw new Error(
-        typeof v?.error === 'string'
-          ? v.error
-          : '파일 정리를 완료하지 못했습니다. 목록을 다시 조회해 주세요.'
+        toErrorMessage(v, '파일 정리를 완료하지 못했습니다. 목록을 다시 조회해 주세요.')
       );
     return v;
   };

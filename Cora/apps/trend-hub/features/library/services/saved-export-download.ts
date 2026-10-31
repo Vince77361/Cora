@@ -1,3 +1,4 @@
+import { toErrorMessage } from '@/lib/http/errors';
 export interface SavedExportScope {
   actorId: string;
   clientId: string;
@@ -49,10 +50,7 @@ export async function downloadSavedExport(
     if (!valid()) return null;
     const p = (await r.json()) as SvgCheck & { error?: string };
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(
-        typeof p?.error === 'string' ? p.error : '저장본의 현재 버전을 확인하지 못했습니다.'
-      );
+    if (!r.ok) throw new Error(toErrorMessage(p, '저장본의 현재 버전을 확인하지 못했습니다.'));
     if (
       r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json' ||
       !p ||
@@ -83,9 +81,7 @@ export async function downloadSavedExport(
     const v = await r.json().catch(() => null);
     if (!valid()) return false;
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : '저장 파일을 받지 못했습니다. 현재 콘텐츠를 새로 확인해 주세요.'
+      toErrorMessage(v, '저장 파일을 받지 못했습니다. 현재 콘텐츠를 새로 확인해 주세요.')
     );
   }
   const filename = `cora-${s.projectId}-v${s.version}-svg.zip`;

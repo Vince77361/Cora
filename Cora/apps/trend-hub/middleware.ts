@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { body, user, sameOrigin } from '@/lib/http/http';
+import { apiError, body, user, sameOrigin } from '@/lib/http/http';
 import { needsReleaseBody, releaseDenial } from '@/lib/http/release';
 import { legacyRedirect } from '@/lib/http/redirects';
 import { isCoraPublicPath, legacyAccess } from '@/lib/http/legacy-access';
@@ -18,14 +18,10 @@ export async function middleware(req: NextRequest) {
         await body(req.clone(), path === '/api/cora/video-editor' ? 12_000_000 : undefined)
       );
     } catch {
-      return NextResponse.json({ error: '요청 형식 또는 크기를 확인해 주세요.' }, { status: 400 });
+      return apiError(400, '요청 형식 또는 크기를 확인해 주세요.');
     }
   }
-  if (scopeError)
-    return NextResponse.json(
-      { error: scopeError },
-      { status: 404, headers: { 'Cache-Control': 'private, no-store' } }
-    );
+  if (scopeError) return apiError(404, scopeError);
   if (isCoraPublicPath(req.nextUrl.pathname)) return NextResponse.next();
   const operator = process.env.CORA_LEGACY_OPERATOR_ID;
   const denied = legacyAccess(
@@ -36,8 +32,7 @@ export async function middleware(req: NextRequest) {
   );
   if (!denied) return NextResponse.next();
   const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' };
-  if (req.nextUrl.pathname.startsWith('/api/'))
-    return NextResponse.json({ error: denied.error }, { status: denied.status, headers });
+  if (req.nextUrl.pathname.startsWith('/api/')) return apiError(denied.status, denied.error);
   return new NextResponse(
     `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cora · 트렌드 작업실</title><body style="font:18px/1.8 system-ui;background:#f7f5ef;color:#205b4a;padding:60px"><h1>Cora 트렌드 작업실</h1><p>${denied.error}</p><a href="/studio">Cora 소재·제작 작업실로 돌아가기</a></body></html>`,
     { status: denied.status, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } }

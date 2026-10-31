@@ -6,6 +6,7 @@ import {
   type TemplateLayout,
 } from './template-layout';
 import type { Template } from '@/features/card-editor/services/library';
+import { toErrorMessage } from '@/lib/http/errors';
 type Options = { current: () => boolean; signal: AbortSignal; fetcher?: typeof fetch };
 export type TemplateChoice = { id: string; version: number; mode: TemplateLayout['mode'] };
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -145,9 +146,7 @@ export async function requestTemplateLayout(
     if (!response) return null;
     if (!response.ok)
       throw new Error(
-        typeof response.value.error === 'string'
-          ? response.value.error
-          : '템플릿을 적용하지 못했습니다. 입력은 유지합니다.'
+        toErrorMessage(response.value, '템플릿을 적용하지 못했습니다. 입력은 유지합니다.')
       );
     const ref = captureTemplateLayout(before, choice.mode, input.clientId),
       { templateLayout: old, ...unbound } = input;

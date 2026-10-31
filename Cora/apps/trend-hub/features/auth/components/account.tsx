@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
+import { toErrorMessage } from '@/lib/http/errors';
 /** Account data export and deletion. Deletion needs the password and the typed word “탈퇴”. */
 export function AccountPanel() {
   const [open, setOpen] = useState(false),
@@ -20,7 +21,7 @@ export function AccountPanel() {
         body: JSON.stringify({ action: 'delete', password, confirm }),
       });
       const v = await r.json();
-      if (!r.ok) throw new Error(v.error);
+      if (!r.ok) throw new Error(toErrorMessage(v));
       window.location.href = '/studio';
     } catch (e) {
       setError((e as Error).message);

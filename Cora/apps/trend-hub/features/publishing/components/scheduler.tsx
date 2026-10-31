@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import s from '@/components/ui/workbench.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 export type ScheduledJob = {
   id: string;
   kind: 'publication_tick' | 'recipe_run';
@@ -37,7 +38,7 @@ export async function schedulerApi(data?: Record<string, unknown>, id?: string) 
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error);
+  if (!r.ok) throw new Error(toErrorMessage(v));
   return v;
 }
 export function fmtInterval(ms: number | null) {

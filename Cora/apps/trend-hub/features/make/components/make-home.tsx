@@ -6,6 +6,7 @@ import { ContentChooser } from './content-chooser';
 import { MoneyBudgetPanel } from './money-budget-panel';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type Client = { id: string; name: string; access?: string };
 type Status = 'loading' | 'signed-out' | 'ready' | 'error';
@@ -25,7 +26,7 @@ export function MakeHome() {
       .then(async ([session, r]) => {
         if (r.status === 401 || !session?.user) return live && setStatus('signed-out');
         const v = await r.json();
-        if (!r.ok) throw new Error(v.error);
+        if (!r.ok) throw new Error(toErrorMessage(v));
         if (!live) return;
         setUserId(session.user.id);
         setClients(v.clients);

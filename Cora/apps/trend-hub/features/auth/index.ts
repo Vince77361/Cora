@@ -5,3 +5,4 @@ export * from './utils/legal-text';
 export * from './components/consent-banner';
 export * from './components/legal-page';
 export * from './services/consent';
+export * from './schemas/auth';

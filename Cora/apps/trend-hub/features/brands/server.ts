@@ -14,3 +14,4 @@ export * from './services/saved-material-assets';
 export * from './services/source';
 export * from './services/team';
 export * from './services/youtube';
+export * from './schemas/brands';

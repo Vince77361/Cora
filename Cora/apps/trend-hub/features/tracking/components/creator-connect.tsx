@@ -2,6 +2,7 @@
 // 크리에이터 연결 화면(로그인 없음, 유비 10/30): 브랜드가 보낸 링크로 Instagram 읽기 권한을 연결하고, 같은 화면에서 끊는다.
 import React, { useEffect, useState } from 'react';
 import s from './tracking.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type View = {
   valid: boolean;
@@ -44,7 +45,7 @@ export function CreatorConnect({ invite }: { invite: string }) {
         body: JSON.stringify({ invite, action }),
       });
       const d = await r.json();
-      if (!r.ok) throw new Error(d.error || '요청을 처리하지 못했어요.');
+      if (!r.ok) throw new Error(toErrorMessage(d, '요청을 처리하지 못했어요.'));
       if (action === 'start') {
         window.location.href = d.url;
         return;

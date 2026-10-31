@@ -1,8 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/db/store';
+import { codeForStatus, errorBody, type ApiErrorCode } from '@/lib/http/errors';
 export const COOKIE = 'cora_session';
+/** 옛 방식의 { error: '문구' }를 공용 오류 모양 { error: { code, message } }로 바꾼다(그 밖의 필드는 그대로). */
+function withEnvelope(body: unknown, status: number) {
+  if (status < 400 || !body || typeof body !== 'object') return body;
+  const { error, ...rest } = body as { error?: unknown };
+  if (typeof error !== 'string') return body;
+  return { error: errorBody(codeForStatus(status), error).error, ...rest };
+}
 export const json = (body: unknown, status = 200) =>
-  NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+  NextResponse.json(withEnvelope(body, status), {
+    status,
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
+/** 오류 응답을 공용 모양으로 만든다. */
+export const apiError = (status: number, message: string, code?: ApiErrorCode) =>
+  NextResponse.json(errorBody(code ?? codeForStatus(status), message), {
+    status,
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
 export function user(req: NextRequest) {
   return store().user(req.cookies.get(COOKIE)?.value ?? '');
 }

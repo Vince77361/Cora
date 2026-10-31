@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import type { Draft } from '@/features/card-editor/utils/model';
+import { toErrorMessage } from '@/lib/http/errors';
 async function post(url: string, data: Record<string, unknown>) {
   const r = await fetch(url, {
     method: 'POST',
@@ -9,7 +10,7 @@ async function post(url: string, data: Record<string, unknown>) {
     body: JSON.stringify(data),
   });
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error);
+  if (!r.ok) throw new Error(toErrorMessage(v));
   return v;
 }
 type Applied = { path: string; from: unknown; to: unknown };

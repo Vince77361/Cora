@@ -1,4 +1,5 @@
 import { savedExportUrl, type SavedExportScope } from '@/features/library';
+import { toErrorMessage } from '@/lib/http/errors';
 
 interface VideoCheck {
   format: 'cora-saved-video-check-v1';
@@ -57,8 +58,7 @@ export async function downloadSavedVideo(
     if (!valid()) return null;
     const v = await r.json();
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(typeof v?.error === 'string' ? v.error : '저장한 장면을 다시 확인해 주세요.');
+    if (!r.ok) throw new Error(toErrorMessage(v, '저장한 장면을 다시 확인해 주세요.'));
     if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       throw new Error('저장 영상 응답이 아닙니다.');
     return checkOf(v, s);
@@ -82,9 +82,7 @@ export async function downloadSavedVideo(
     const v = await r.json().catch(() => null);
     if (!valid()) return false;
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : '저장 영상 제작에 실패했습니다. 자동으로 다시 실행하지 않습니다.'
+      toErrorMessage(v, '저장 영상 제작에 실패했습니다. 자동으로 다시 실행하지 않습니다.')
     );
   }
   const filename = `cora-${s.projectId}-v${s.version}-video.zip`;

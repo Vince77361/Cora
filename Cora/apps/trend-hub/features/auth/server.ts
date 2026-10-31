@@ -3,3 +3,4 @@ export * from './services/account';
 export * from './services/consent';
 export * from './services/notifier';
 export * from './services/workspace-settings';
+export * from './schemas/auth';

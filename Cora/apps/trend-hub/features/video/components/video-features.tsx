@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import s from '@/features/card-editor/components/studio.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 /** Not mounted yet: the lead mounts <VideoOptions/> beside the existing MP4 button and the other panels in the video section. */
 export type VideoOptionsValue = {
   ratio: '9:16' | '4:5' | '1:1';
@@ -37,7 +38,8 @@ async function call(url: string, method = 'GET', data?: unknown) {
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json();
-  if (!r.ok) throw Object.assign(new Error(v.error || '요청 실패'), { status: r.status, body: v });
+  if (!r.ok)
+    throw Object.assign(new Error(toErrorMessage(v, '요청 실패')), { status: r.status, body: v });
   return v;
 }
 type Audio = { id: string; name: string; license: string; duration: number };
@@ -396,7 +398,7 @@ export function ClipEditor({ onClip }: { onClip: (url: string) => void }) {
         headers: { 'Content-Type': 'application/octet-stream' },
         body: f.slice(off, off + CHUNK),
       });
-      if (!r.ok) throw new Error((await r.json()).error);
+      if (!r.ok) throw new Error(toErrorMessage(await r.json()));
     }
     await call(`/api/cora/video-sources/${id}/complete`, 'POST', {});
     await open(id);
@@ -459,7 +461,7 @@ export function ClipEditor({ onClip }: { onClip: (url: string) => void }) {
                       body: await f.text(),
                     });
                     const v = await r.json();
-                    if (!r.ok) throw new Error(v.error);
+                    if (!r.ok) throw new Error(toErrorMessage(v));
                     setSegs(v.segments);
                   });
               }}

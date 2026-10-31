@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { CARD_FONTS } from '@/features/card-editor/utils/model';
 import { templateMatches } from '@/features/card-editor/utils/template-search';
+import { toErrorMessage } from '@/lib/http/errors';
 type Design = {
   ratio: import('@/features/card-editor/utils/model').CardRatio;
   template: import('@/features/card-editor/utils/model').CardTemplate;
@@ -45,7 +46,7 @@ async function request(data?: Record<string, unknown>, query = ''): Promise<View
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error);
+  if (!r.ok) throw new Error(toErrorMessage(v));
   return v;
 }
 /** Asset library: personal card templates (favorite, copy built-ins, edit), brand logos (max 5), reusable CTA phrases. */

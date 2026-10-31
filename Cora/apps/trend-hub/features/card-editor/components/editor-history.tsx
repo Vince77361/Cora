@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor/utils/model';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type Revision = {
   version: number;
@@ -34,7 +35,7 @@ export function HistoryPanel({
     })
       .then(async r => {
         const b = await r.json();
-        if (!r.ok) throw new Error(b.error || '이력을 불러오지 못했습니다.');
+        if (!r.ok) throw new Error(toErrorMessage(b, '이력을 불러오지 못했습니다.'));
         if (live) {
           setItems(b.revisions);
           setError('');
@@ -67,7 +68,7 @@ export function HistoryPanel({
         body: JSON.stringify({ action: 'restore', projectId, version, currentVersion }),
       });
       const b = await r.json();
-      if (!r.ok) throw new Error(b.error || '복원하지 못했습니다.');
+      if (!r.ok) throw new Error(toErrorMessage(b, '복원하지 못했습니다.'));
       onRestore(b.draft as Draft, version);
     } catch (e) {
       setError(e instanceof Error ? e.message : '복원하지 못했습니다.');

@@ -4,6 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import s from './nle.module.css';
 import { VOICE_TAKE_LICENSE, SCENE_MAX_SECONDS, type VoiceTake } from '../../utils/scene-doc';
+import { toErrorMessage } from '@/lib/http/errors';
 
 /** 녹음(webm 등)을 모노 24kHz 16비트 WAV로 바꾼다. 서버는 mp3·m4a·wav만 받는다. */
 async function toWav(blob: Blob): Promise<{ wav: Blob; seconds: number }> {
@@ -120,7 +121,7 @@ export function VoiceRecorder({
           body: JSON.stringify({ name, license: VOICE_TAKE_LICENSE, data: await b64(file) }),
         }),
         v = await r.json();
-      if (!r.ok) throw new Error(v.error ?? '녹음을 올리지 못했어요.');
+      if (!r.ok) throw new Error(toErrorMessage(v, '녹음을 올리지 못했어요.'));
       const secs = Math.min(SCENE_MAX_SECONDS, seconds ?? v.audio.duration);
       onTake({ file: `${v.audio.id}.${v.audio.ext}`, seconds: secs });
       setDraft(null);

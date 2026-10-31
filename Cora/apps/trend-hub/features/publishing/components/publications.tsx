@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { ScheduledJobs, schedulerApi } from './scheduler';
+import { toErrorMessage } from '@/lib/http/errors';
 type Job = {
   reviewId: string;
   id: string;
@@ -85,7 +86,7 @@ export function PublicationDesk({
       body: data ? JSON.stringify(data) : undefined,
     });
     const v = await r.json();
-    if (!r.ok) throw new Error(v.error);
+    if (!r.ok) throw new Error(toErrorMessage(v));
     return v;
   }
   async function simulation(data?: Record<string, unknown>) {
@@ -95,7 +96,7 @@ export function PublicationDesk({
       body: data ? JSON.stringify(data) : undefined,
     });
     const v = await r.json();
-    if (!r.ok) throw new Error(v.error);
+    if (!r.ok) throw new Error(toErrorMessage(v));
     return v;
   }
   async function refresh() {

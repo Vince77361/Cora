@@ -1,3 +1,4 @@
+import { toErrorMessage } from '@/lib/http/errors';
 export type ReviewVideoScope = {
   actorId: string;
   clientId: string;
@@ -89,8 +90,7 @@ export async function downloadReviewVideo(
     if (!valid()) return null;
     const v = await r.json();
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(typeof v?.error === 'string' ? v.error : '검토 영상을 확인하지 못했습니다.');
+    if (!r.ok) throw new Error(toErrorMessage(v, '검토 영상을 확인하지 못했습니다.'));
     if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       throw new Error('검토 영상 응답이 아닙니다.');
     return checkOf(v, s);
@@ -113,9 +113,7 @@ export async function downloadReviewVideo(
     const v = await r.json().catch(() => null);
     if (!valid()) return false;
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : '검토 영상을 읽지 못했습니다. 자동으로 다시 요청하지 않습니다.'
+      toErrorMessage(v, '검토 영상을 읽지 못했습니다. 자동으로 다시 요청하지 않습니다.')
     );
   }
   const filename =

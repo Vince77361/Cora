@@ -9,6 +9,7 @@ import {
   assertShortsCandidates,
   type BrowserShortsPlan,
 } from '@/features/video/services/shorts-plan-request';
+import { toErrorMessage } from '@/lib/http/errors';
 type Source = {
   id: string;
   name: string;
@@ -45,7 +46,7 @@ async function call(url: string, data?: Record<string, unknown>) {
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(v.error || '요청 실패');
+  if (!r.ok) throw new Error(toErrorMessage(v, '요청 실패'));
   return v;
 }
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

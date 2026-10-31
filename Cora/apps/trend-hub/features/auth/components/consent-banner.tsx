@@ -2,6 +2,7 @@
 // 작업 17: 로그인한 사용자가 현재 판의 이용약관·개인정보처리방침에 동의하지 않았으면 위에 띄운다.
 import React, { useEffect, useState } from 'react';
 import type { ConsentStatus } from '@/features/auth/services/consent';
+import { toErrorMessage } from '@/lib/http/errors';
 
 export function ConsentBanner() {
   const [status, setStatus] = useState<ConsentStatus | null>(null),
@@ -31,7 +32,7 @@ export function ConsentBanner() {
           body: JSON.stringify({ agree: true, version: status!.version }),
         }),
         v = await r.json();
-      if (!r.ok) throw new Error(v.error);
+      if (!r.ok) throw new Error(toErrorMessage(v));
       setStatus(v.consent);
     } catch (e) {
       setError((e as Error).message);

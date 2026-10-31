@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RecoveryPayload, RecoverySummary } from '@/features/card-editor/utils/recovery-model';
 import styles from './studio.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type Slot = {
   actor: string;
@@ -25,7 +26,7 @@ async function request(
     body: JSON.stringify({ actorId: actor, action, id, version, payload }),
   });
   const b = await r.json();
-  if (!r.ok) throw new Error(b.error || '초안을 보관하지 못했습니다.');
+  if (!r.ok) throw new Error(toErrorMessage(b, '초안을 보관하지 못했습니다.'));
   return b;
 }
 /** Content stays on the authenticated server. No customer material enters browser storage. */
@@ -71,7 +72,7 @@ export function useDraftRecovery(
     const r = await fetch('/api/cora/recovery?actorId=' + encodeURIComponent(a));
     const b = await r.json();
     if (currentActor.current !== a) return;
-    if (!r.ok) throw new Error(b.error);
+    if (!r.ok) throw new Error(toErrorMessage(b));
     setDrafts(b.drafts);
   }
   function checkpoint(): Promise<void> {
@@ -181,7 +182,7 @@ export function useDraftRecovery(
     );
     const b = await r.json();
     if (currentActor.current !== a) throw new Error('로그인 사용자가 바뀌었습니다.');
-    if (!r.ok) throw new Error(b.error);
+    if (!r.ok) throw new Error(toErrorMessage(b));
     consumed.current = { actor: a, id, version: b.draft.version, key: '' };
     return b.draft.payload as RecoveryPayload;
   }

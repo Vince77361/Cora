@@ -4,6 +4,7 @@ import {
   type ResultOrganization,
 } from './result-organization';
 import { savedExportUrl, type SavedExportScope } from './saved-export-download';
+import { toErrorMessage } from '@/lib/http/errors';
 export type StoredFileKind = 'video' | 'svg' | 'png';
 export interface FileScope extends SavedExportScope {
   fileKind?: StoredFileKind;
@@ -120,10 +121,10 @@ function context(s: FileScope | BrandFileScope, o: Options) {
     const value = await response.json();
     if (!valid()) return null;
     if (!response.ok) {
-      const message =
-        typeof value?.error === 'string'
-          ? value.error
-          : '파일 자료함을 확인하지 못했습니다. 자동으로 다시 실행하지 않습니다.';
+      const message = toErrorMessage(
+        value,
+        '파일 자료함을 확인하지 못했습니다. 자동으로 다시 실행하지 않습니다.'
+      );
       throw init.method === 'POST' && response.status >= 400 && response.status < 500
         ? new FileStorageRejected(message)
         : new Error(message);
@@ -448,7 +449,7 @@ export async function downloadStoredFile(
   if (!response.ok) {
     const v = await response.json().catch(() => null);
     if (!c.valid()) return false;
-    throw new Error(typeof v?.error === 'string' ? v.error : '보관 파일을 받지 못했습니다.');
+    throw new Error(toErrorMessage(v, '보관 파일을 받지 못했습니다.'));
   }
   if (
     response.headers.get('content-type')?.split(';')[0].trim() !== 'application/zip' ||

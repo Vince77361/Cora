@@ -22,3 +22,4 @@ export * from './utils/sentence-rewrite';
 export * from './utils/template-layout';
 export * from './utils/ad-draft-reference';
 export * from './utils/saved-audio';
+export * from './schemas/recovery';

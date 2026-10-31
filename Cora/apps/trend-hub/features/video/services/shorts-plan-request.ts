@@ -1,3 +1,4 @@
+import { toErrorMessage } from '@/lib/http/errors';
 export interface ShortsPlanInput {
   theme: string;
   custom?: string;
@@ -95,7 +96,7 @@ export async function requestShortsPlan(
     if (!valid()) return null;
     const v = await r.json();
     if (!valid()) return null;
-    if (!r.ok) throw new Error(v.error || '현재 숏츠 자료를 확인하지 못했습니다.');
+    if (!r.ok) throw new Error(toErrorMessage(v, '현재 숏츠 자료를 확인하지 못했습니다.'));
     return v;
   }
   async function session() {

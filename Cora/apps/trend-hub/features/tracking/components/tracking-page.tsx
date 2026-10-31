@@ -6,6 +6,7 @@ import { useCoraNavigationScope } from '@/components/layouts/navigation-context'
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './tracking.module.css';
 import { compact, type Metrics } from '@/features/tracking/utils/model';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type Post = {
   id: string;
@@ -66,7 +67,7 @@ const STATUS: Record<string, string> = {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { cache: 'no-store', ...init });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || '요청을 처리하지 못했습니다.');
+  if (!r.ok) throw new Error(toErrorMessage(d, '요청을 처리하지 못했습니다.'));
   return d as T;
 }
 

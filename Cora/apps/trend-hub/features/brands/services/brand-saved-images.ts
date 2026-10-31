@@ -1,3 +1,4 @@
+import { toErrorMessage } from '@/lib/http/errors';
 export interface BrandImageScope {
   actorId: string;
   clientId: string;
@@ -137,9 +138,7 @@ export async function listBrandSavedImages(
   if (!valid()) return null;
   if (!r.ok)
     throw new Error(
-      typeof value?.error === 'string'
-        ? value.error
-        : '저장 사진 목록을 확인하지 못했습니다. 처음부터 명시 조회해 주세요.'
+      toErrorMessage(value, '저장 사진 목록을 확인하지 못했습니다. 처음부터 명시 조회해 주세요.')
     );
   if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
     throw new Error('저장 사진 목록 응답이 아닙니다.');

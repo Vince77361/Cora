@@ -112,6 +112,7 @@ import { clientLink } from '@/lib/navigation/client-choice';
 import { onLogout, type LogoutRequest } from '@/lib/navigation/logout-event';
 import type { RecoveryPayload } from '@/features/card-editor/utils/recovery-model';
 import { studioEntry, studioLink } from '@/lib/navigation/workspace-links';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type Account = { id: string; email: string };
 type Summary = {
@@ -148,7 +149,7 @@ async function api(url: string, method = 'GET', data?: unknown) {
     body: data ? JSON.stringify(data) : undefined,
   });
   const body = await res.json();
-  if (!res.ok) throw new Error(body.error || '요청을 완료하지 못했습니다.');
+  if (!res.ok) throw new Error(toErrorMessage(body, '요청을 완료하지 못했습니다.'));
   return body;
 }
 const statusLabel = { draft: '작성 중', review: '검토 필요', ready: '내 검토 완료' };

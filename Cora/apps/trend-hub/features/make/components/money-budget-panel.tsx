@@ -21,6 +21,7 @@ import {
   Note,
   shortDateTime,
 } from '@/components/ui/primitives';
+import { toErrorMessage } from '@/lib/http/errors';
 const won = (n: number) => n.toLocaleString('ko-KR') + '원';
 export function MoneyBudgetPanel({
   actorId,
@@ -63,7 +64,7 @@ export function MoneyBudgetPanel({
       if (actor.current !== id || seq.current !== n) return;
       if (!r.ok) {
         if (r.status === 401 || r.status === 409) onIdentityLost();
-        throw new Error(v.error ?? '비용 예약 기록을 읽지 못했습니다.');
+        throw new Error(toErrorMessage(v, '비용 예약 기록을 읽지 못했습니다.'));
       }
       if (v.scope !== 'own-account' || !v.history || (month && v.history.period !== month))
         throw new Error('조회 계정이나 월을 확인하지 못했습니다.');

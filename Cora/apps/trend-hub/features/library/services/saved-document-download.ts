@@ -1,4 +1,5 @@
 import { savedExportUrl, type SavedExportScope } from './saved-export-download';
+import { toErrorMessage } from '@/lib/http/errors';
 interface Check {
   format: 'cora-saved-document-check-v1';
   clientId: string;
@@ -43,8 +44,7 @@ export async function downloadSavedDocument(
     if (!valid()) return null;
     const p = (await r.json()) as Check & { error?: string };
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(typeof p?.error === 'string' ? p.error : '현재 저장 문안을 확인해 주세요.');
+    if (!r.ok) throw new Error(toErrorMessage(p, '현재 저장 문안을 확인해 주세요.'));
     if (
       r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json' ||
       !p ||
@@ -80,9 +80,7 @@ export async function downloadSavedDocument(
     const v = await r.json().catch(() => null);
     if (!valid()) return false;
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : 'DOCX 만들기에 실패했습니다. 자동으로 다시 실행하지 않습니다.'
+      toErrorMessage(v, 'DOCX 만들기에 실패했습니다. 자동으로 다시 실행하지 않습니다.')
     );
   }
   const filename = `cora-${s.projectId}-v${s.version}.docx`,

@@ -2,6 +2,7 @@ import { png } from '@/features/card-editor';
 import { zip } from '@/features/card-editor';
 import { savedExportUrl, type SavedExportScope } from './saved-export-download';
 import { assertBrowserRenderImages } from '@/features/card-editor';
+import { toErrorMessage } from '@/lib/http/errors';
 
 interface PngSource {
   format: 'cora-saved-png-source-v1';
@@ -104,10 +105,7 @@ export async function downloadSavedPng(
     if (!valid()) return null;
     const data = await r.json();
     if (!valid()) return null;
-    if (!r.ok)
-      throw new Error(
-        typeof data?.error === 'string' ? data.error : '저장 콘텐츠를 다시 확인해 주세요.'
-      );
+    if (!r.ok) throw new Error(toErrorMessage(data, '저장 콘텐츠를 다시 확인해 주세요.'));
     if (r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       throw new Error('저장 파일 응답이 아닙니다.');
     return data;

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor/utils/model';
 import { sentenceAt, applySentence } from '@/features/card-editor/utils/sentence-rewrite';
+import { toErrorMessage } from '@/lib/http/errors';
 
 export function SentenceRewrite({
   draft,
@@ -52,7 +53,7 @@ export function SentenceRewrite({
         }),
       });
       const v = await r.json();
-      if (!r.ok) throw new Error(v.error ?? '다시 쓰지 못했습니다.');
+      if (!r.ok) throw new Error(toErrorMessage(v, '다시 쓰지 못했습니다.'));
       setState({ kind: 'done', suggestion: v.suggestion });
     } catch (e) {
       setState({ kind: 'error', message: (e as Error).message });

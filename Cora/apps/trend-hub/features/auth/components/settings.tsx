@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { t, LANGS } from '@/features/auth/utils/i18n';
+import { toErrorMessage } from '@/lib/http/errors';
 type Pref = { kind: string; inapp: boolean; email: boolean };
 type Note = {
   id: string;
@@ -20,7 +21,7 @@ async function api(data?: Record<string, unknown>): Promise<View> {
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error);
+  if (!r.ok) throw new Error(toErrorMessage(v));
   return v;
 }
 /** Language, per-event notification channels, and the in-app notification center. */

@@ -1,4 +1,5 @@
 import type { Project } from '@/features/card-editor';
+import { toErrorMessage } from '@/lib/http/errors';
 export type Review = {
   client_id?: string | null;
   brand?: string;
@@ -61,9 +62,10 @@ export async function reviewRequest(
   if (!current()) return null;
   if (!r.ok)
     throw new Error(
-      typeof v?.error === 'string'
-        ? v.error
-        : '검토 결과를 확인하지 못했습니다. 자동으로 다시 요청하지 않습니다. 목록을 명시적으로 새로고침해 주세요.'
+      toErrorMessage(
+        v,
+        '검토 결과를 확인하지 못했습니다. 자동으로 다시 요청하지 않습니다. 목록을 명시적으로 새로고침해 주세요.'
+      )
     );
   const check = (review: Review) => {
     if (

@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import s from '@/components/ui/workbench.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 async function call<T>(url: string, data?: Record<string, unknown>): Promise<T> {
   const r = await fetch(url, {
     method: data ? 'POST' : 'GET',
@@ -8,7 +9,7 @@ async function call<T>(url: string, data?: Record<string, unknown>): Promise<T> 
     body: data ? JSON.stringify(data) : undefined,
   });
   const v = await r.json();
-  if (!r.ok) throw new Error(v.error || '요청 실패');
+  if (!r.ok) throw new Error(toErrorMessage(v, '요청 실패'));
   return v;
 }
 const toBase64 = async (f: File) => {

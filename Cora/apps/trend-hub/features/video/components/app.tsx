@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import s from './editor.module.css';
 import { NleEditor } from './nle/editor';
 import type { OpenDoc, AudioItem } from './nle/types';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type DocMeta = {
   id: string;
@@ -44,7 +45,7 @@ export async function api<T>(url: string, data?: unknown): Promise<T> {
   );
   const v = await r.json().catch(() => ({ error: '서버 응답을 읽지 못했습니다.' }));
   if (!r.ok)
-    throw Object.assign(new Error(v.error || '요청에 실패했습니다.'), { status: r.status });
+    throw Object.assign(new Error(toErrorMessage(v, '요청에 실패했습니다.')), { status: r.status });
   return v as T;
 }
 

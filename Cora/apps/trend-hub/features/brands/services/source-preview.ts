@@ -1,4 +1,5 @@
 import type { ImportedMaterial } from '@/features/planning/server';
+import { toErrorMessage } from '@/lib/http/errors';
 export type SourceScope = { actorId: string; clientId: string; version: number };
 export type PreviewOptions = {
   current: () => boolean;
@@ -149,11 +150,7 @@ export async function requestSourcePreview(
     );
   if (!result) return null;
   if (!result.r.ok)
-    throw new Error(
-      typeof result.v?.error === 'string'
-        ? result.v.error
-        : '자료를 읽지 못했습니다. 원문을 직접 입력해 주세요.'
-    );
+    throw new Error(toErrorMessage(result.v, '자료를 읽지 못했습니다. 원문을 직접 입력해 주세요.'));
   if (result.r.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
     throw new Error('자료 응답을 확인하지 못했습니다.');
   return materialOf(result.v, value);

@@ -7,6 +7,7 @@ import type {
   ClientRevision,
 } from '@/features/brands/services/clients';
 import s from '@/components/ui/workbench.module.css';
+import { toErrorMessage } from '@/lib/http/errors';
 const empty: ClientInput = {
   name: '',
   audience: '',
@@ -40,7 +41,7 @@ export function ClientDesk({
       void fetch('/api/cora/clients?' + new URLSearchParams({ id: editing.id }))
         .then(async r => {
           const v = await r.json();
-          if (!r.ok) throw new Error(v.error);
+          if (!r.ok) throw new Error(toErrorMessage(v));
           if (active) setHistory(v.history);
         })
         .catch(e => {
@@ -64,7 +65,7 @@ export function ClientDesk({
         }),
       });
       const v = await r.json();
-      if (!r.ok) throw new Error(v.error);
+      if (!r.ok) throw new Error(toErrorMessage(v));
       onSaved(v.client);
       setEditing(v.client);
       setForm({ ...v.client, changeNote: '' });

@@ -3,6 +3,7 @@ import type {
   ShortsHumanFields,
   ShortsHumanReview,
 } from '@/features/video/utils/shorts-human-review';
+import { toErrorMessage } from '@/lib/http/errors';
 export type { ShortsHumanFields, ShortsHumanReview };
 export type HumanReviewScope = {
   actorId: string;
@@ -166,7 +167,7 @@ export async function requestShortsHumanReview(
     if (!valid()) return null;
     const v = await r.json();
     if (!valid()) return null;
-    if (!r.ok) throw new Error(v.error || '현재 평가를 확인하지 못했습니다.');
+    if (!r.ok) throw new Error(toErrorMessage(v, '현재 평가를 확인하지 못했습니다.'));
     return v;
   }
   async function session() {

@@ -1,8 +1,13 @@
-import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
+import { ApiError, legacyErrors } from '@/lib/http/errors';
+import { defineRoute } from '@/lib/http/route';
 import { igOf } from '@/features/publishing/server';
-import { ClientAccounts, validateBindingVersion } from '@/features/brands/server';
+import {
+  ClientAccounts,
+  clientAccountsInput,
+  clientAccountsQuery,
+  validateBindingVersion,
+} from '@/features/brands/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function service() {
@@ -10,50 +15,35 @@ function service() {
     ig = igOf(s);
   return s.module('client-accounts', db => new ClientAccounts(db, s, ig));
 }
-function clientId(value: unknown) {
-  if (typeof value !== 'string' || !/^[\da-f-]{36}$/i.test(value))
-    throw new Error('고객사 ID를 확인해 주세요.');
-  return value;
-}
-function failure(e: unknown) {
-  const m = e instanceof Error ? e.message : '계정 연결 실패';
-  return json(
-    {
-      error:
-        m === 'NOT_FOUND'
-          ? '고객사나 계정을 찾을 수 없습니다.'
-          : m === 'CONFLICT'
-            ? '계정 연결이 변경되었습니다. 새로고침 후 다시 선택해 주세요.'
-            : m,
-    },
-    m === 'NOT_FOUND' ? 404 : m === 'CONFLICT' ? 409 : 400
-  );
-}
-export function GET(req: NextRequest) {
-  const u = user(req);
-  if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
-  try {
-    return json(service().view(u.id, clientId(req.nextUrl.searchParams.get('clientId'))));
-  } catch (e) {
-    return failure(e);
-  }
-}
-export async function POST(req: NextRequest) {
-  if (!sameOrigin(req)) return json({ error: '허용되지 않은 요청입니다.' }, 403);
-  const u = user(req);
-  if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
-  try {
-    const b = await body(req),
-      id = clientId(b.clientId),
+const uuid = /^[\da-f-]{36}$/i;
+const idOf = (v: string) => {
+  if (!uuid.test(v)) throw new ApiError('VALIDATION_FAILED', '고객사 ID를 확인해 주세요.', 400);
+  return v;
+};
+const mapError = legacyErrors({
+  NOT_FOUND: { status: 404, message: '고객사나 계정을 찾을 수 없습니다.' },
+  CONFLICT: { status: 409, message: '계정 연결이 변경되었습니다. 새로고침 후 다시 선택해 주세요.' },
+});
+export const GET = defineRoute({
+  auth: 'required',
+  input: clientAccountsQuery,
+  mapError,
+  handler: async ({ input, user }) => service().view(user.id, idOf(input.clientId)),
+});
+export const POST = defineRoute({
+  auth: 'required',
+  input: clientAccountsInput,
+  mapError,
+  handler: async ({ input: b, user }) => {
+    const id = idOf(b.clientId),
       s = service(),
       expected = validateBindingVersion(b.expectedBinding);
-    if (b.action === 'bind') s.bind(u.id, id, b.igUserId as string, expected);
-    else if (b.action === 'unbind') {
-      if (!expected) throw new Error('해제할 연결 ID와 버전이 필요합니다.');
-      s.unbind(u.id, id, expected);
-    } else throw new Error('지원하지 않는 계정 작업입니다.');
-    return json(s.view(u.id, id));
-  } catch (e) {
-    return failure(e);
-  }
-}
+    if (b.action === 'bind') s.bind(user.id, id, b.igUserId as string, expected);
+    else {
+      if (!expected)
+        throw new ApiError('VALIDATION_FAILED', '해제할 연결 ID와 버전이 필요합니다.', 400);
+      s.unbind(user.id, id, expected);
+    }
+    return s.view(user.id, id);
+  },
+});

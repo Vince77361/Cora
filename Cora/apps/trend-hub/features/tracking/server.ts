@@ -29,3 +29,4 @@ export {
   INSIGHT_METRICS,
 } from '@/features/tracking/insights/services/insights';
 export * from './utils/diagnosis-model';
+export * from './schemas/creator-connect';

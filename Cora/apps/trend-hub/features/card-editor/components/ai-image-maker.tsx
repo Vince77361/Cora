@@ -2,6 +2,7 @@
 // AI로 사진 만들기(카드·영상 장면 공용): 한 줄 설명 → 사진 1장 → 미리 보고 '이 사진 쓰기'. 무료 시험 사진인지·비용이 드는지 먼저 보여 준다.
 // 유료일 때는 비용 동의 체크 없이는 만들지 않는다. 글자가 보이는 사진은 경고한다.
 import React, { useEffect, useState } from 'react';
+import { toErrorMessage } from '@/lib/http/errors';
 
 type State = {
   enabled: boolean;
@@ -53,7 +54,7 @@ export function AiImageMaker({
       .then(r => r.json())
       .then(v => {
         if (!v.error) setSt(v);
-        else setError(v.error);
+        else setError(toErrorMessage(v));
       })
       .catch(() => setError('AI 사진 설정을 읽지 못했어요.'));
   }, [open, st]);
@@ -87,7 +88,7 @@ export function AiImageMaker({
         }),
       });
       const v = await r.json();
-      if (!r.ok) throw new Error(v.error ?? '사진을 만들지 못했어요.');
+      if (!r.ok) throw new Error(toErrorMessage(v, '사진을 만들지 못했어요.'));
       setResult(v);
       setSt(x => x && { ...x, used: v.used });
     } catch (e) {

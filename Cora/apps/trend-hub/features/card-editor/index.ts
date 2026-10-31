@@ -18,3 +18,4 @@ export * from './utils/model';
 export * from './services/artwork';
 export * from './services/browser-render-images';
 export * from './services/export';
+export * from './schemas/recovery';

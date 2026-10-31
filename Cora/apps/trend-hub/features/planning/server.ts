@@ -18,3 +18,4 @@ export * from './services/weekly-model';
 export * from './services/weekly';
 export * from './services/post-topic-notes';
 export * from './services/operations-status';
+export * from './schemas/feedback';
