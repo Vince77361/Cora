@@ -58,7 +58,7 @@ export function Drawer({kind,open,dirty,busy,onClose,act,post,fileUrl,onPickScen
     {findings&&(findings.length?<ul className={s.files}>{findings.map((f,i)=><li key={i}><div><b>{f.value}{f.expected?` → ${f.expected}`:''}</b><small>{f.message}</small></div><button type="button" className={s.btn} onClick={()=>onPickScene(f.scene)}>장면 {f.scene+1}</button></li>)}</ul>:<p className={s.ok}>다른 값을 찾지 못했습니다.</p>)}
    </>}
    {kind==='submit'&&open.meta.handoff&&<>
-    <p className={s.note}>이 영상은 제작 인계함 요청의 {open.meta.handoff.index+1}/{open.meta.handoff.count}번째 영상입니다. 제출하면 저장본의 장면·자막이 Cora 결과함에 편집 초안으로 들어갑니다. 렌더한 파일이나 게시 승인이 아닙니다.</p>
+    <p className={s.note}>이 영상은 제작 요청함 요청의 {open.meta.handoff.index+1}/{open.meta.handoff.count}번째 영상입니다. 제출하면 저장본의 장면·자막이 Cora 결과함에 편집 초안으로 들어갑니다. 렌더한 파일이나 게시 승인이 아닙니다.</p>
     {saveFirst}
     <button type="button" className={`${s.btn} ${s.primary}`} disabled={!!busy||dirty>0} onClick={()=>act('submit',async()=>{await post({action:'submit-request',confirm:true});await onChanged();onClose();})}>{busy==='submit'?'제출 중…':'결과함에 제출'}</button>
    </>}

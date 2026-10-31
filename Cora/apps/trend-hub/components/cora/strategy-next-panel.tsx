@@ -39,7 +39,7 @@ export function StrategyNextPanel({scope,tasks,inputKey,blocked,onOpen}:{scope:N
  return <section aria-label="다음으로 할 일"><h2>다음으로 할 일</h2>
   <Note><p>현재 저장 상태와 필요한 입력으로 정한 순서입니다. 성장 효과를 예측하거나 자동 실행하지 않습니다. 필수 작업은 보류할 수 없습니다.</p><p>조회만으로 추천을 변경하지 않습니다. 목록에서 사라진 추천을 완료로 판정하지 않습니다. 요청 뒤 화면을 닫아도 이미 저장된 결정은 유지됩니다.</p></Note>
   <div className="row"><button className={button} disabled={blocked||busy} onClick={()=>void run()}>{busy?'추천 확인 중…':'보류 상태 조회'}</button>{(view||notice||busy)&&<button className={button} onClick={clear}>보류 상태 닫기</button>}</div>
-  {blocked?<Note><p>미저장 답변·자료·시리즈 또는 복구 사본을 확인하고 저장한 뒤 보류 상태를 조회하세요. 다른 작업을 처리하는 동안에도 조회·변경할 수 없습니다.</p></Note>:!list&&<p className="muted">아래는 입력에 따른 추천입니다. 저장된 보류 여부는 ‘보류 상태 조회’에서 확인하세요.</p>}
+  {blocked?<Note><p>미저장 답변·자료·시리즈 또는 임시 보관본을 확인하고 저장한 뒤 보류 상태를 조회하세요. 다른 작업을 처리하는 동안에도 조회·변경할 수 없습니다.</p></Note>:!list&&<p className="muted">아래는 입력에 따른 추천입니다. 저장된 보류 여부는 ‘보류 상태 조회’에서 확인하세요.</p>}
   {notice?.key===key&&!blocked&&<p role="status" className="notice">{notice.text}</p>}
   {(list?list.active:tasks).map((task,index)=>renderTask(task,index))}
   {list&&<div aria-label="보류한 추천"><h3 className="mt-4">보류한 추천 · {list.held.length}개</h3>{list.held.length?list.held.map((task,index)=>renderTask(task,index,true)):<p className="muted">현재 근거에 대해 보류한 추천이 없습니다.</p>}</div>}

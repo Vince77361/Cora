@@ -57,7 +57,7 @@ export async function generateStrategyAd(s:CoraStore,actor:string,client:string,
  preparationModules(s);
  const feedback=s.withClientAccess(actor,client,owner=>memoryPrompt(s,owner,client));
  const ads=s.module('ad-creative',db=>new AdCreativeStore(db)).forClient(client);
- const run=s.withClientAccess(actor,client,owner=>{binding.assertCurrent();return s.reserveGeneration(owner,client,'확정 브리프 광고안 생성',{briefId:binding.snapshot.id,briefVersion:binding.snapshot.version,profileVersion:binding.snapshot.profileVersion,brandVersion:binding.snapshot.brandVersion});});
+ const run=s.withClientAccess(actor,client,owner=>{binding.assertCurrent();return s.reserveGeneration(owner,client,'확정 방향 광고안 생성',{briefId:binding.snapshot.id,briefVersion:binding.snapshot.version,profileVersion:binding.snapshot.profileVersion,brandVersion:binding.snapshot.brandVersion});});
  try{
   const result=await ads.generate(claim.owner,account,brief,async prompt=>{
    binding.assertCurrent();

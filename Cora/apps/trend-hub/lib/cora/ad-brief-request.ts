@@ -12,9 +12,9 @@ export const adBriefSnapshot=(b:StrategyBrief):AdStrategyBrief=>({...Object.from
 function parseState(v:Record<string,unknown>,clientId:string,id?:string):AdBriefView{
  if(!record(v.client)||v.client.id!==clientId||!positive(v.client.version)||!Array.isArray(v.briefs)||!record(v.profile)||!record(v.profile.draft)||!Array.isArray(v.profile.draft.knowledge))throw new Error('현재 고객사의 브리프 응답을 확인해 주세요.');
  const briefs=v.briefs as StrategyBrief[];
- if(briefs.some(b=>!record(b)||typeof b.id!=='string'||!positive(b.version)||!positive(b.profileVersion)||!positive(b.brandVersion)||!record(b.answers)||!Array.isArray(b.knowledge)||typeof b.createdAt!=='string')||new Set(briefs.map(b=>b.id)).size!==briefs.length)throw new Error('확정 브리프 버전을 확인해 주세요.');
+ if(briefs.some(b=>!record(b)||typeof b.id!=='string'||!positive(b.version)||!positive(b.profileVersion)||!positive(b.brandVersion)||!record(b.answers)||!Array.isArray(b.knowledge)||typeof b.createdAt!=='string')||new Set(briefs.map(b=>b.id)).size!==briefs.length)throw new Error('확정 방향 버전을 확인해 주세요.');
  const b=id?briefs.find(b=>b.id===id):null;
- if(id&&!b)throw new Error('선택한 확정 브리프를 찾을 수 없습니다.');
+ if(id&&!b)throw new Error('선택한 확정 방향을 찾을 수 없습니다.');
  const facts=v.profile.draft.knowledge as Knowledge[];
  const current=!!b&&briefs[0]?.id===b.id&&b.brandVersion===v.client.version&&b.knowledge.every(k=>k.enabled&&facts.some(f=>f.id===k.id&&f.enabled&&JSON.stringify(f)===JSON.stringify(k)));
  // Only selected source facts affect this snapshot. Unconfirmed answer edits do not replace the frozen brief.
@@ -38,7 +38,7 @@ export async function requestAdBrief(actorId:string,clientId:string,id:string|un
   if(!t.valid())return null;if(!actorId||!clientId)throw new Error('현재 계정과 고객사를 선택해 주세요.');
   if(!await t.session())return null;
   const r=await t.read('/api/cora/strategy?'+new URLSearchParams({actorId,clientId}));if(!r)return null;
-  if(!r.ok)throw new Error(typeof r.value.error==='string'?r.value.error:'확정 브리프를 읽지 못했습니다.');
+  if(!r.ok)throw new Error(typeof r.value.error==='string'?r.value.error:'확정 방향을 읽지 못했습니다.');
   const view=parseState(r.value,clientId,id);
   if(!await t.session()||!t.valid())return null;return view;
  }catch(e){if(!t.valid())return null;throw e;}
@@ -47,9 +47,9 @@ export async function requestBriefAd(actorId:string,clientId:string,selected:AdB
  const t=transport(actorId,options);
  try{
   if(!t.valid())return null;
-  if(!selected.current||!selected.brief)throw new Error('현재 확정 브리프를 직접 읽고 선택해 주세요.');
+  if(!selected.current||!selected.brief)throw new Error('현재 확정 방향을 직접 읽고 선택해 주세요.');
   const before=await requestAdBrief(actorId,clientId,selected.brief.id,options);if(!before)return null;
-  if(!before.current||before.source!==selected.source)throw new Error('확정 브리프나 브랜드·선택 자료가 바뀌었습니다. 현재 버전을 다시 읽어 주세요.');
+  if(!before.current||before.source!==selected.source)throw new Error('확정 방향나 브랜드·선택 자료가 바뀌었습니다. 현재 버전을 다시 읽어 주세요.');
   if(!await t.session())return null;
   let response:Awaited<ReturnType<typeof t.read>>=null,failure:unknown;
   try{response=await t.read('/api/cora/ad-creative?'+new URLSearchParams({clientId}),{action:'generate',clientId,actorId,briefId:selected.brief.id,briefVersion:selected.brief.version,account,brief});}catch(e){failure=e;}
@@ -60,7 +60,7 @@ export async function requestBriefAd(actorId:string,clientId:string,selected:AdB
   if(failure)throw failure;if(!response)return null;
   if(!response.ok)throw new Error(typeof response.value.error==='string'?response.value.error:'광고 생성 실패. 입력을 유지합니다.');
   const r=response.value.result;
-  if(!record(r)||r.clientId!==clientId||typeof r.id!=='string'||typeof r.createdAt!=='string'||!record(r.strategyBrief)||Object.keys(r.strategyBrief).length!==Object.keys(adBriefSnapshot(selected.brief)).length||JSON.stringify(r.strategyBrief)!==JSON.stringify(adBriefSnapshot(selected.brief))||!record(r.account)||!record(r.brief)||!Array.isArray(r.concepts)||r.concepts.length!==3)throw new Error('선택한 확정 브리프와 광고 결과가 다릅니다.');
+  if(!record(r)||r.clientId!==clientId||typeof r.id!=='string'||typeof r.createdAt!=='string'||!record(r.strategyBrief)||Object.keys(r.strategyBrief).length!==Object.keys(adBriefSnapshot(selected.brief)).length||JSON.stringify(r.strategyBrief)!==JSON.stringify(adBriefSnapshot(selected.brief))||!record(r.account)||!record(r.brief)||!Array.isArray(r.concepts)||r.concepts.length!==3)throw new Error('선택한 확정 방향과 광고 결과가 다릅니다.');
   for(const item of r.concepts){if(!record(item)||!record(item.concept)||!Array.isArray(item.checks))throw new Error('광고안 응답을 확인해 주세요.');const d=validateDraft(item.draft);if(d.clientId!==clientId||d.origin!=='llmgw'||d.workStatus!=='draft'||d.brandRules?.version!==selected.brief.brandVersion)throw new Error('현재 고객사의 광고 초안을 확인해 주세요.');}
   return t.valid()?r as AdResult:null;
  }catch(e){if(!t.valid())return null;throw e;}
@@ -76,7 +76,7 @@ export async function requestAdDraft(actorId:string,clientId:string,result:AdRes
   const before=b?await requestAdBrief(actorId,clientId,b.id,options):null;
   if(b&&!before)return null;
   const matches=(v:AdBriefView|null)=>!!v?.current&&!!v.brief&&JSON.stringify(adBriefSnapshot(v.brief))===JSON.stringify(b);
-  if(b&&!matches(before))throw new Error('현재 확정 브리프와 광고 결과가 다릅니다. 현재 버전으로 만든 광고안을 선택해 주세요.');
+  if(b&&!matches(before))throw new Error('현재 확정 방향과 광고 결과가 다릅니다. 현재 버전으로 만든 광고안을 선택해 주세요.');
   async function stored(){
    const r=await t.read('/api/cora/ad-creative?'+new URLSearchParams({clientId}));if(!r)return false;
    if(!r.ok||!Array.isArray(r.value.results)||!r.value.results.some(x=>record(x)&&x.id===result.id&&JSON.stringify(x)===JSON.stringify(result)))throw new Error('저장된 광고 결과가 바뀌었습니다. 목록을 다시 읽어 주세요.');

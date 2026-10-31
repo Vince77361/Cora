@@ -57,8 +57,8 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
   }
   useEffect(()=>{void run(async options=>{const v=await call(undefined,options);if(v&&options.current()){setProfiles(v.profiles);setPersonalProfiles(v.personalProfiles||[]);setResults(v.results);}});},[]);
   function reset(){changed();setAccount(initialAccount);setBrief(initialBrief);setBriefId('');setBaseline(JSON.stringify({account:initialAccount,brief:initialBrief}));}
-  async function readBrief(id?:string){await run(async options=>{const v=await requestAdBrief(actorId,clientId,id,options);if(!v||!options.current())return;setBriefs(v.briefs);setBinding(id?v:null);setNotice(id?(v.current?'현재 확정 브리프를 확인했습니다. 생성 버튼을 직접 눌러 사용하세요.':'이전 또는 자료가 바뀐 확정본입니다. 기록만 읽을 수 있습니다.'):'확정 브리프 목록을 읽었습니다. 사용할 버전을 직접 선택하세요.');});}
-  async function generateSelected(){if(!binding?.current||!binding.brief)return;await run(async options=>{const r=await requestBriefAd(actorId,clientId,binding,data(),brief,options);if(r&&options.current()){setSelected(r);setResults(old=>[r,...old]);setBinding(null);setNotice('선택한 확정 브리프로 광고안 3개를 만들었습니다. 사실과 문안을 검토한 뒤 직접 저장하세요.');}});}
+  async function readBrief(id?:string){await run(async options=>{const v=await requestAdBrief(actorId,clientId,id,options);if(!v||!options.current())return;setBriefs(v.briefs);setBinding(id?v:null);setNotice(id?(v.current?'현재 확정 방향을 확인했습니다. 생성 버튼을 직접 눌러 사용하세요.':'이전 또는 자료가 바뀐 확정본입니다. 기록만 읽을 수 있습니다.'):'확정 방향 목록을 읽었습니다. 사용할 버전을 직접 선택하세요.');});}
+  async function generateSelected(){if(!binding?.current||!binding.brief)return;await run(async options=>{const r=await requestBriefAd(actorId,clientId,binding,data(),brief,options);if(r&&options.current()){setSelected(r);setResults(old=>[r,...old]);setBinding(null);setNotice('선택한 확정 방향으로 광고안 3개를 만들었습니다. 사실과 문안을 검토한 뒤 직접 저장하세요.');}});}
   async function compareMessages(){if(!selected)return;await run(async options=>{const view=await requestAdMessages(actorId,clientId,selected,options);if(view&&options.current())setComparison({...view,inputKey:key});});}
   async function bringDraft(result:AdResult,index:number){await run(async options=>{const draft=await requestAdDraft(actorId,clientId,result,index,options);if(!draft||!options.current())return;onDirtyChange(false);onDraft(draft);});}
 
@@ -88,11 +88,11 @@ export function AdCreativeDesk({onDraft,actorId,clientId='',client,blocked,onDir
       <button className={s.primary} disabled={busy||blocked} onClick={()=>void run(async options=>{const v=await call({action:'generate',account:data(),brief},options);if(!v||!options.current())return;setSelected(v.result);setResults(r=>[v.result,...r]);setNotice((v.brandRulesChanged?'제작 중 공통 규칙이 바뀌었습니다. 사용한 버전으로 결과를 보관했으니 다시 확인하세요. ':'')+'광고안 3개를 만들었습니다. 각 안의 계정 적합성과 사실 관계를 확인해 주세요.');})}>{busy?'제작 중…':'계정 맞춤 광고안 3개 만들기'}</button>
     </section>
     {clientId&&<section className={s.panel} aria-label="광고 확정 운영 브리프"><h2>확정 운영 브리프와 함께 만들기</h2><p>브랜드 이해 화면에서 확정한 목표·편집 방향·선택 자료를 사용합니다. 목록 읽기와 버전 선택은 광고를 생성하지 않습니다. 광고 상품 입력은 그대로 유지됩니다.</p>
-      <button disabled={busy||blocked} onClick={()=>void readBrief()}>확정 브리프 목록 읽기</button>
-      <label>사용할 확정본<select aria-label="광고 확정 브리프" disabled={busy||blocked} value={briefId} onChange={e=>{changed();setBriefId(e.target.value);}}><option value="">직접 선택하세요</option>{briefs.map(b=><option key={b.id} value={b.id}>확정 v{b.version} · 브랜드 v{b.brandVersion} · {b.answers.goal}</option>)}</select></label>
-      <button disabled={busy||blocked||!briefId} onClick={()=>void readBrief(briefId)}>선택한 확정 브리프 읽기</button>
+      <button disabled={busy||blocked} onClick={()=>void readBrief()}>확정 방향 목록 읽기</button>
+      <label>사용할 확정본<select aria-label="광고 확정 방향" disabled={busy||blocked} value={briefId} onChange={e=>{changed();setBriefId(e.target.value);}}><option value="">직접 선택하세요</option>{briefs.map(b=><option key={b.id} value={b.id}>확정 v{b.version} · 브랜드 v{b.brandVersion} · {b.answers.goal}</option>)}</select></label>
+      <button disabled={busy||blocked||!briefId} onClick={()=>void readBrief(briefId)}>선택한 확정 방향 읽기</button>
       {binding?.brief&&<div><p>확정 v{binding.brief.version} · 브랜드 v{binding.brief.brandVersion} · {binding.current?'현재 사용 가능':'이전 또는 변경된 자료 · 생성 차단'}</p><p>목표: {binding.brief.answers.goal}</p><p>지킬 범위: {binding.brief.answers.boundaries}</p><p>선택 자료 {binding.brief.knowledge.length}개</p>{binding.brief.knowledge.map(k=><details key={k.id}><summary>{k.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{k.text}</p>{k.url&&<p>{k.url}</p>}</details>)}</div>}
-      <button className={s.primary} disabled={busy||blocked||!binding?.current} onClick={()=>void generateSelected()}>선택한 확정 브리프로 광고안 3개 만들기</button>
+      <button className={s.primary} disabled={busy||blocked||!binding?.current} onClick={()=>void generateSelected()}>선택한 확정 방향으로 광고안 3개 만들기</button>
     </section>}
     <button disabled={busy||blocked} onClick={reset}>광고 입력 비우기</button>
     {results.length>0&&<section className={s.panel}><h2>저장된 광고 기획</h2><label>결과 선택<select aria-label="광고 결과 선택" value={selected?.id??''} onChange={e=>{changed();setSelected(results.find(r=>r.id===e.target.value)??null);}}><option value="">결과 선택</option>{results.map(r=><option key={r.id} value={r.id}>@{r.account.handle} · {r.brief.product} · {new Date(r.createdAt).toLocaleString('ko-KR')}</option>)}</select></label></section>}

@@ -50,7 +50,7 @@ function packet(s:CoraStore,owner:string,client:string,id:string,v:number):Produ
   const current=campaignModule(s).get(owner,client,id);
   if(!current)throw new Error('NOT_FOUND');
   if(current.version!==v)throw new Error('CONFLICT');
-  if(current.stage!=='selected')throw new Error('선택한 기획만 제작 인계 요청으로 저장할 수 있습니다.');
+  if(current.stage!=='selected')throw new Error('선택한 기획만 제작 요청으로 저장할 수 있습니다.');
   const brief=currentCampaignBrief(s,owner,client,current.briefId),strategy=strategyModule(s);
   if(strategy.profile(owner,client).version!==brief.profileVersion||JSON.stringify(strategy.proposal(owner,client,brief.profileVersion))!==JSON.stringify(brief.proposal))throw new Error('STALE_CONTEXT');
   validateContentPlan(current.plan,brief);
@@ -67,9 +67,9 @@ function view(s:CoraStore,owner:string,client:string,r:ProductionRequest):Produc
   return {...requestConditions(s,owner,client,r),...result};
 }
 function requestConditions(s:CoraStore,owner:string,client:string,r:ProductionRequest):ProductionRequestView{
-  if(r.status==='cancelled')return {...r,current:false,reason:'소유자가 인계를 취소했습니다. 기존 기획과 결과는 보존됩니다.'};
+  if(r.status==='cancelled')return {...r,current:false,reason:'소유자가 요청을 취소했습니다. 기존 기획과 결과는 보존됩니다.'};
   try{packet(s,owner,client,r.packet.campaign.id,r.packet.campaign.version);return {...r,current:true,reason:'저장한 기획·브리프·브랜드 버전과 현재 조건이 일치합니다. 제작 모듈 연결을 기다립니다.'};}
-  catch{return {...r,current:false,reason:'기획·자료·운영 방향 또는 브랜드 규칙이 바뀌었습니다. 현재 기획을 다시 검토·선택하고 새 버전으로 인계하세요.'};}
+  catch{return {...r,current:false,reason:'기획·자료·운영 방향 또는 브랜드 규칙이 바뀌었습니다. 현재 기획을 다시 검토·선택하고 새 버전으로 요청하세요.'};}
 }
 /** Internal synchronous lookup; caller resolves ownership and holds its own client transaction. */
 export function scopedProductionRequest(s:CoraStore,owner:string,client:string,id:string){
@@ -89,10 +89,10 @@ export function productionRequestState(s:CoraStore,actor:string,client:string,id
 }
 export function productionRequestAction(s:CoraStore,actor:string,client:string,input:Record<string,unknown>,now=Date.now()){
   const c=s.accessibleClient(actor,client);if(!c)throw new Error('NOT_FOUND');
-  if(c.access!=='owner')throw new Error('고객사 소유자만 제작 인계 요청을 저장·취소할 수 있습니다.');
+  if(c.access!=='owner')throw new Error('고객사 소유자만 제작 요청을 저장·취소할 수 있습니다.');
   const m=productionRequestModule(s);
   if(input.action==='enqueue'){
-    if(input.confirm!==true)throw new Error('제작 인계 조건을 확인해 주세요.');
+    if(input.confirm!==true)throw new Error('제작 요청 조건을 확인해 주세요.');
     const id=identifier(input.campaignId),v=version(input.campaignVersion);
     campaignModule(s);
     // Verify before additive DDL. Recheck inside the atomic write before committing.
@@ -101,8 +101,8 @@ export function productionRequestAction(s:CoraStore,actor:string,client:string,i
     return s.withClientAccess(actor,client,owner=>m.create(owner,client,packet(s,owner,client,id,v),now));
   }
   if(input.action==='cancel'){
-    if(input.confirm!==true)throw new Error('제작 인계 취소를 확인해 주세요.');
+    if(input.confirm!==true)throw new Error('제작 요청 취소를 확인해 주세요.');
     return s.withClientAccess(actor,client,owner=>m.cancel(owner,client,identifier(input.id),version(input.version),now));
   }
-  throw new Error('지원하지 않는 제작 인계 작업입니다.');
+  throw new Error('지원하지 않는 제작 요청 작업입니다.');
 }

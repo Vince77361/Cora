@@ -5,8 +5,8 @@ import {productionRequestAction,productionRequestState} from '@/lib/cora/product
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 function fail(e:unknown){
-  const m=e instanceof Error?e.message:'제작 인계를 처리하지 못했습니다.';
-  const labels:Record<string,string>={NOT_FOUND:'고객사 또는 제작 요청을 찾을 수 없습니다.',CONFLICT:'기획 또는 인계 버전이 바뀌었습니다. 현재 입력은 유지하고 저장본을 새로고침해 주세요.',STALE_CONTEXT:'자료·운영 방향·브랜드 규칙이 바뀌었습니다. 브리프와 기획을 다시 검토·확정해 주세요.'};
+  const m=e instanceof Error?e.message:'제작 요청을 처리하지 못했습니다.';
+  const labels:Record<string,string>={NOT_FOUND:'고객사 또는 제작 요청을 찾을 수 없습니다.',CONFLICT:'기획 또는 요청 버전이 바뀌었습니다. 현재 입력은 유지하고 저장본을 새로고침해 주세요.',STALE_CONTEXT:'자료·운영 방향·브랜드 규칙이 바뀌었습니다. 브리프와 기획을 다시 검토·확정해 주세요.'};
   return json({error:labels[m]??m},m==='NOT_FOUND'?404:['CONFLICT','STALE_CONTEXT'].includes(m)?409:400);
 }
 export function GET(req:NextRequest){

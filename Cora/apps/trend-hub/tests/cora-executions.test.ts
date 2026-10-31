@@ -155,7 +155,7 @@ test('unknown guidance separates supplier uncertainty, existing result links and
  const state=strategyState(f.s,f.u.id,f.c.id);strategyAction(f.s,f.u.id,f.c.id,{action:'save',version:1,draft:{...state.profile.draft,answers:{...state.profile.draft.answers,promise:'다음 운영 방향'}}});
  strategyAction(f.s,f.u.id,f.c.id,{action:'confirm',version:2,brandVersion:1});
  const next=executionDetail(f.s,f.u.id,f.c.id,r.id,now).next;
- assert.ok(next.blockers.some(b=>b.code==='UNCONFIRMED'));assert.ok(next.blockers.some(b=>b.code==='PLAN_BRIEF_CHANGED'));assert.equal(next.changes.find(x=>x.label==='확정 브리프')?.changed,true);
+ assert.ok(next.blockers.some(b=>b.code==='UNCONFIRMED'));assert.ok(next.blockers.some(b=>b.code==='PLAN_BRIEF_CHANGED'));assert.equal(next.changes.find(x=>x.label==='확정 방향')?.changed,true);
  assert.doesNotMatch(JSON.stringify(next),/PRIVATE_PROVIDER_KEY/);assert.ok(next.links.some(l=>l.label==='기존 결과 확인'));assert.equal(f.p.runById(f.u.id,f.c.id,r.id)?.state,'unknown');
  }finally{f.s.close();}
 });

@@ -40,7 +40,7 @@ export class VideoEditorStore {
   db.exec(`CREATE TABLE IF NOT EXISTS cora_video_docs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,client_id TEXT,title TEXT NOT NULL,template_id TEXT NOT NULL,version INTEGER NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL,handoff TEXT);
    CREATE TABLE IF NOT EXISTS cora_video_doc_versions(doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,version INTEGER NOT NULL,doc TEXT NOT NULL,note TEXT NOT NULL,created TEXT NOT NULL,PRIMARY KEY(doc_id,version));
    CREATE TABLE IF NOT EXISTS cora_video_doc_renders(id TEXT PRIMARY KEY,doc_id TEXT NOT NULL REFERENCES cora_video_docs(id) ON DELETE CASCADE,user_id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,seconds REAL NOT NULL,dir TEXT NOT NULL,bytes INTEGER NOT NULL,created TEXT NOT NULL);`);
-  // 제작 인계 연결이 생기기 전에 만든 테이블에는 그 자리에서 열을 추가한다.
+  // 제작 요청 연결이 생기기 전에 만든 테이블에는 그 자리에서 열을 추가한다.
   if(!(db.prepare('PRAGMA table_info(cora_video_docs)').all() as {name:string}[]).some(c=>c.name==='handoff'))db.exec('ALTER TABLE cora_video_docs ADD COLUMN handoff TEXT');
   if(!(db.prepare('PRAGMA table_info(cora_video_doc_renders)').all() as {name:string}[]).some(c=>c.name==='export'))db.exec('ALTER TABLE cora_video_doc_renders ADD COLUMN export TEXT');
  }
@@ -76,7 +76,7 @@ export class VideoEditorStore {
   catch(e){this.db.exec('ROLLBACK');throw e;}
   return {version};
  }
- /** 한 인계 요청에 연결된 이 사용자의 문서를 요청 순서대로. */
+ /** 한 요청에 연결된 이 사용자의 문서를 요청 순서대로. */
  linked(user:string,requestId:string){return this.list(user).filter(m=>m.handoff?.requestId===requestId).sort((a,b)=>a.handoff!.index-b.handoff!.index);}
  setLease(user:string,id:string,leaseId:string,leaseVersion:number){const m=this.must(user,id);if(!m.handoff)throw new Error('제작 요청과 연결되지 않은 영상입니다.');this.db.prepare('UPDATE cora_video_docs SET handoff=? WHERE id=? AND user_id=?').run(JSON.stringify({...m.handoff,leaseId,leaseVersion}),id,user);}
  restore(user:string,id:string,target:number,expected:number){return this.save(user,id,expected,this.version(user,id,target),`v${target}로 되돌림`);}

@@ -20,7 +20,7 @@ export function executionNext(s:CoraStore,p:PreparationStore,owner:string,actor:
  compare('제작 설정',profileVersion===null?null:'v'+profileVersion,'v'+profile.version);
  const oldBrief=identifier(run.data.strategyBriefId??run.data.briefId);
  const previousBrief=oldBrief?briefs.find(b=>b.id===oldBrief):null;
- compare('확정 브리프',oldBrief?(previousBrief?'v'+previousBrief.version:'기록된 확정본 · 버전 확인 불가'):null,brief?'v'+brief.version:null,oldBrief===null?null:oldBrief!==brief?.id);
+ compare('확정 방향',oldBrief?(previousBrief?'v'+previousBrief.version:'기록된 확정본 · 버전 확인 불가'):null,brief?'v'+brief.version:null,oldBrief===null?null:oldBrief!==brief?.id);
  if(campaignId)compare('기획 버전',planVersion===null?null:'v'+planVersion,plan?'v'+plan.version:null);
  if(run.kind==='revision'){const v=version(run.data.projectVersion);compare('수정 대상 콘텐츠',v===null?null:'v'+v,currentProject?'v'+currentProject.version:null);}
  const links:{label:string;href:string;reason:string}[]=[];
@@ -42,7 +42,7 @@ export function executionNext(s:CoraStore,p:PreparationStore,owner:string,actor:
   if(!plan)add('PLAN_MISSING','이 고객사에서 원래 기획을 찾을 수 없습니다. 다른 고객사의 기획으로 대체하지 않습니다.');
   else{
    if(plan.stage!=='selected')add('PLAN_SELECTION','현재 기획은 선택 상태가 아닙니다. 구성과 선택 이유를 다시 검토하세요.');
-   if(plan.briefId!==brief?.id)add('PLAN_BRIEF_CHANGED','원래 기획의 브리프가 현재 확정 브리프와 다릅니다. 최신 방향으로 새 기획을 검토하세요.');
+   if(plan.briefId!==brief?.id)add('PLAN_BRIEF_CHANGED','원래 기획의 브리프가 현재 확정 방향과 다릅니다. 최신 방향으로 새 기획을 검토하세요.');
    if(plan.plan.format!=='carousel')add('VIDEO_PENDING','영상 기획은 저장·내보내기 경로를 사용하세요. 영상 제작 모듈 연결은 검증 대기입니다.');
    links.push({label:'현재 기획 검토',href:workspace('campaign',{planId:plan.id,planVersion:String(plan.version)}),reason:'확인 시점의 현재 기획 버전을 읽기 전용으로 엽니다. 선택 상태를 검토하고, 수정하려면 현재 저장본을 별도로 여세요. 이전 실행을 재전송하지 않습니다.'});
   }

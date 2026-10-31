@@ -24,9 +24,9 @@ export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocke
  function discardChoices(id:string){setChoices(current=>Object.fromEntries(Object.entries(current).filter(([k])=>k!==id)));}
  const pending=chat?.turns.some(t=>t.status==='running');
  return <section aria-label="컨셉 자유 대화"><h2>AI와 컨셉을 함께 정하기</h2><p>원하는 방향이나 고민을 자유롭게 말하세요. AI가 추가 질문과 운영 답변 변경안을 제시합니다. 선택한 항목만 초안에 반영하고, 브리프를 다시 확정해야 다음 제작에 적용됩니다.</p>
- {!owner?<p className="notice">컨셉 대화 원문은 소유자만 볼 수 있습니다. 공유 편집자는 확정 브리프를 확인하세요.</p>:<>
+ {!owner?<p className="notice">컨셉 대화 원문은 소유자만 볼 수 있습니다. 공유 편집자는 확정 방향을 확인하세요.</p>:<>
  {cacheError&&<p role="status" className="notice">이 탭의 미저장 대화를 보관하지 못했습니다. 입력과 수정안을 따로 복사해 주세요. 전송한 메시지는 서버 대화 기록에 남습니다.</p>}
- {blocked&&<p className="notice">현재 미저장 운영 입력·시리즈 수정·복구 사본을 먼저 확인하세요. 대화 요청과 변경안 반영에는 저장된 운영 입력을 사용합니다.</p>}
+ {blocked&&<p className="notice">현재 미저장 운영 입력·시리즈 수정·임시 보관본을 먼저 확인하세요. 대화 요청과 변경안 반영에는 저장된 운영 입력을 사용합니다.</p>}
  {note&&<p role="status" className="notice">{note}</p>}
  <div className="row"><button disabled={busy} onClick={()=>run(async()=>{await reload();setNote('대화 기록을 새로 불러왔습니다. 미전송 입력과 수정 중인 변경안은 유지됩니다.');})}>대화 기록 새로고침</button>{!!chat?.turns.length&&<a className="cta" download href={'/api/cora/strategy?'+new URLSearchParams({actorId,clientId,export:'conversation'})}>대화 기록 JSON 내보내기</a>}</div>
  {!chat?<p className="muted">대화 기록을 불러오는 중입니다.</p>:chat.turns.length===0?<div className="bubble"><p>“누구에게 어떤 도움을 주는 계정으로 만들고 싶은지, 아직 정하지 못한 부분은 무엇인지”부터 이야기해 주세요. 계정 연결이나 과거 게시물이 없어도 시작할 수 있습니다.</p><p className="muted">목표와 제작 여건에 관한 상담입니다. 성과 예측이나 사실 자료 검증을 대신하지 않습니다.</p></div>:chat.turns.map(t=><div key={t.id} className="my-5"><h3>내 이야기</h3><p className="bubble">{t.message}</p><p className="muted">운영 입력 v{t.profileVersion} · {new Date(t.createdAt).toLocaleString('ko-KR')}</p>

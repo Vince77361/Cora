@@ -44,7 +44,7 @@ export function validateContentPlan(value: unknown, brief: StrategyBrief): Conte
     if (typeof s !== 'string' || s.length > max || (required && !s.trim())) throw new Error(`${key} 입력을 확인해 주세요.`);
     return s.trim();
   };
-  if (!Array.isArray(v.sourceIds) || !v.sourceIds.length || v.sourceIds.length > 5 || new Set(v.sourceIds).size !== v.sourceIds.length || v.sourceIds.some(id=>typeof id!=='string'||!brief.knowledge.some(k=>k.id===id))) throw new Error('확정 브리프의 사실 자료를 선택해 주세요.');
+  if (!Array.isArray(v.sourceIds) || !v.sourceIds.length || v.sourceIds.length > 5 || new Set(v.sourceIds).size !== v.sourceIds.length || v.sourceIds.some(id=>typeof id!=='string'||!brief.knowledge.some(k=>k.id===id))) throw new Error('확정 방향의 사실 자료를 선택해 주세요.');
   if (!['carousel','short_video'].includes(String(v.format))) throw new Error('콘텐츠 형식을 확인해 주세요.');
   if (!Number.isSafeInteger(v.count) || Number(v.count)<1 || Number(v.count)>3 || !Number.isSafeInteger(v.slideCount) || Number(v.slideCount)<2 || Number(v.slideCount)>8) throw new Error('제작 수량은 1–3개, 카드 장수는 2–8장입니다.');
   const sourceQuotes=validatePlanSourceQuotes(v.sourceQuotes);

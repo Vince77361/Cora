@@ -1,11 +1,11 @@
-// 제작 인계 묶음과 영상 편집 문서를 서로 바꾸는 서버 전용 코드.
+// 제작 요청 묶음과 영상 편집 문서를 서로 바꾸는 서버 전용 코드.
 import type {ProductionPacket} from '@/lib/cora/production-request-model';
 import {validateVideoDoc,captionsFromText,type VideoDoc} from '@/features/video/utils/scene-doc';
 import {estimateNarrationSeconds} from '@/lib/cora/video/narration';
 import {VOICE_SCENE_ESTIMATE} from '@/features/video/utils/video-template';
 
 /**
- * 작업 3: Cora 인계함 뒤의 제작 모듈로서의 영상 편집기. 확정된 묶음은 요청한 영상마다
+ * 작업 3: Cora 요청함 뒤의 제작 모듈로서의 영상 편집기. 확정된 묶음은 요청한 영상마다
  * 내레이션 문서 하나(개요 단계마다 장면 하나)가 되고, 저장된 문서는 렌더 파일이 아니라
  * `cora-editor-scenes-v1` 편집 가능한 장면으로 돌려보낸다.
  */

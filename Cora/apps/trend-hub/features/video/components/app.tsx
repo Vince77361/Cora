@@ -37,7 +37,7 @@ export function VideoEditorApp(){
    <div className={s.row}><a className={s.btn} href={'/prepare'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>← 만들기로</a><a className={s.btn} href={'/studio'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>카드뉴스 만들기</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
   {error&&<p role="alert" className={s.error}>{error}</p>}
   {!state&&!error&&<p className={s.muted}>불러오는 중…</p>}
-  {state&&view==='list'&&state.inbox.length>0&&<section className={s.panel} aria-label="제작 인계함"><h2>제작 인계함에서 받기</h2>
+  {state&&view==='list'&&state.inbox.length>0&&<section className={s.panel} aria-label="제작 요청함"><h2>제작 요청함에서 받기</h2>
    <p className={s.muted}>Cora에서 고정한 짧은 영상 기획입니다. 받으면 기획대로 장면을 채운 초안이 만들어지고, 다 고친 뒤 결과로 제출합니다.</p>
    <div className={s.tableWrap}><table className={s.list}><thead><tr><th>브랜드</th><th>기획</th><th>영상·장면</th><th></th></tr></thead><tbody>{state.inbox.map(r=><tr key={r.requestId}><td>{r.clientName}</td><td>{r.title}</td><td>{r.count}개 · 장면 {r.slideCount}</td>
     <td><button className={`${s.btn} ${s.primary}`} disabled={busy} onClick={()=>run(async()=>{const v=await api<{docs:{id:string}[]}>('/api/cora/video-editor',{action:'claim-request',clientId:r.clientId,requestId:r.requestId,requestVersion:r.requestVersion});open(v.docs[0].id);})}>받아서 영상 만들기</button></td></tr>)}</tbody></table></div>

@@ -3,7 +3,7 @@ export type NextTask={id:string;title:string;reason:string;target:'concept'|'kno
 /** Operational prerequisites, not a growth prediction or an AI judgement. Never fetches or mutates. */
 export function strategyNext(input:{draft:StrategyDraft;profileVersion:number;brandVersion:number;proposal:Proposal|null;brief:StrategyBrief|undefined;unsaved:boolean;recovery:boolean}):NextTask[]{
  const out:NextTask[]=[];
- if(input.recovery)out.push({id:'recovery',title:'남은 입력 복구 사본 확인',reason:'이전에 입력한 내용이 남아 있습니다. 복구하거나 현재 저장본을 유지할지 먼저 결정하세요.',target:'recovery',required:true});
+ if(input.recovery)out.push({id:'recovery',title:'남은 입력 임시 보관본 확인',reason:'이전에 입력한 내용이 남아 있습니다. 복구하거나 현재 저장본을 유지할지 먼저 결정하세요.',target:'recovery',required:true});
  else if(input.unsaved)out.push({id:'unsaved',title:'수정 중인 입력 저장·검토',reason:'현재 화면의 변경이 저장본과 다릅니다. 저장하기 전에는 확정된 제작 방향에 적용되지 않습니다.',target:'recovery',required:true});
  const missing=questions.map((q,i)=>({q,i})).filter(({q})=>!input.draft.answers[q.key].trim());
  if(missing.length)out.push({id:'direction',title:`운영 방향 ${missing.length}개 작성`,reason:`다음 질문: ${missing[0].q.title}`,target:'concept',question:missing[0].i,required:true});

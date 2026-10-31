@@ -14,7 +14,7 @@ export function parseClassificationBackup(raw:string,actorId:string,clientId:str
  return p;
 }
 export class ClassificationCheckpointError extends Error {
- constructor(){super('복구용 사본을 보관하지 못했습니다. 입력을 JSON으로 내려받거나 복구 사본 없이 정식 저장을 선택해 주세요.');this.name='ClassificationCheckpointError';}
+ constructor(){super('복구용 사본을 보관하지 못했습니다. 입력을 JSON으로 내려받거나 임시 보관본 없이 정식 저장을 선택해 주세요.');this.name='ClassificationCheckpointError';}
 }
 /** Only the explicit fallback skips recovery. Permissions and candidate CAS are always checked by classify. */
 export async function saveClassification(checkpoint:()=>Promise<void>,classify:()=>Promise<void>,afterSave:()=>Promise<void>,withoutRecovery=false){

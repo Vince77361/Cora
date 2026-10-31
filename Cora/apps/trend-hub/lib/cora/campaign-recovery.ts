@@ -12,7 +12,7 @@ export class CampaignRecoveryStore {
  }
  put(owner:string,client:string,version:unknown,input:unknown){
  if(!Number.isSafeInteger(version)||Number(version)<0)throw new Error('기획 복구 저장 버전을 확인해 주세요.');
- const payload=validateCampaignDraft(input),body=JSON.stringify(payload);if(Buffer.byteLength(body)>64000)throw new Error('기획 복구 사본은 64KB 이내입니다.');
+ const payload=validateCampaignDraft(input),body=JSON.stringify(payload);if(Buffer.byteLength(body)>64000)throw new Error('기획 임시 보관본은 64KB 이내입니다.');
  const cutoff=new Date(Date.now()-30*86400000).toISOString();
  this.db.prepare("UPDATE campaign_recovery SET state='expired',body='{}' WHERE user_id=? AND state='active' AND updated<?").run(owner,cutoff);
  if(this.get(owner,client).version!==version)throw new Error('CONFLICT');

@@ -70,13 +70,13 @@ export function editorState(s:CoraStore,user:string,q:{id?:string;clientId?:stri
  const docs=m.list(user,q.clientId===undefined?undefined:q.clientId),inbox=videoInbox(s,user,m);
  // D115 이 브랜드 자료함의 사진 수: 이 브랜드 영상 문서에 올린 서로 다른 사진.
  const photoLibrary=brandPhotoCount(docs.map(d=>m.get(user,d.id)?.doc).filter((d):d is NonNullable<typeof d>=>!!d));
- // 템플릿으로 만들기는 없앴다(유비 10/27: 영상 유형으로). 템플릿 틀은 AI 숏폼·인계함 초안이 안에서 쓴다.
+ // 템플릿으로 만들기는 없앴다(유비 10/27: 영상 유형으로). 템플릿 틀은 AI 숏폼·요청함 초안이 안에서 쓴다.
  if(!q.id)return {docs,inbox,doc:null,photoLibrary};
  const got=m.get(user,q.id);if(!got)throw new Error('영상 문서를 찾을 수 없습니다.');
  return {docs,inbox,photoLibrary,doc:{...got,versions:m.versions(user,q.id),renders:m.renders(user,q.id).map(({dir:_dir,...r})=>r)}};
 }
 
-/** 사용자 고객의 숏폼 인계 요청 중 아직 어떤 편집 문서도 가져가지 않은 대기 건. */
+/** 사용자 고객의 숏폼 요청 중 아직 어떤 편집 문서도 가져가지 않은 대기 건. */
 function videoInbox(s:CoraStore,user:string,m:VideoEditorStore){
  const out:{clientId:string;clientName:string;requestId:string;requestVersion:number;title:string;count:number;slideCount:number}[]=[];
  for(const c of s.accessibleClients(user)){

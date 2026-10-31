@@ -24,7 +24,7 @@ export function CampaignResultLinks({actorId,clientId,planId,version,blocked}:{a
   {loading&&<p role="status">결과 기록 확인 중…</p>}{error&&<p role="alert">{error}</p>}
   {data&&<><p>이 기획 버전의 초안 실행 {data.runCount}개 · 최근 {data.runs.length}개 표시</p>
    {data.runs.map(r=><div key={r.id}><p>{r.createdAt} · {status[r.state]??'상태 확인 필요'}</p><ul>{r.projects.map((p,i)=>project(p,r.id+':'+i))}</ul>{!r.projects.length&&<p>저장 콘텐츠 영수증 없음 · 성공 여부를 새로 추정하지 않습니다.</p>}</div>)}
-   {data.handoff&&<div><p>제작 인계 · {data.handoff.status==='cancelled'?'취소 이력':'요청 대기 이력'} · {data.handoff.resultId?'콘텐츠 초안 제출 영수증 있음':'결과 제출 영수증 없음'}</p><ul>{data.handoff.projects.map((p,i)=>project(p,'handoff:'+i))}</ul></div>}
+   {data.handoff&&<div><p>제작 요청 · {data.handoff.status==='cancelled'?'취소 이력':'요청 대기 이력'} · {data.handoff.resultId?'콘텐츠 초안 제출 영수증 있음':'결과 제출 영수증 없음'}</p><ul>{data.handoff.projects.map((p,i)=>project(p,'handoff:'+i))}</ul></div>}
    {!data.runCount&&!data.handoff&&<p>이 기획 버전에는 제작 기록이 없습니다. 다른 버전의 결과를 대신 표시하거나 제작을 실행하지 않습니다.</p>}
    <Note><p>실행·제출 이력은 렌더 파일·영상·사실 확인·공개 게시 성공 증거가 아닙니다. 피드백 수는 현재 콘텐츠에 연결된 유효 기록이며 최초 버전의 피드백 수가 아닙니다.</p></Note>
   </>}
