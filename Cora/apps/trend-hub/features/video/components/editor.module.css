@@ -142,3 +142,5 @@ table.list{border-collapse:collapse;width:100%;font-size:13px}
 @media (max-width:640px){.field input,.field textarea,.field select{font-size:16px}}
 .live{display:grid;gap:4px}.live p{margin:0}
 .muted{overflow-wrap:anywhere}
+/* 칸마다 안내 줄 수가 달라도 입력칸 높이가 어긋나지 않게 위에 붙인다. */
+.grid{align-items:start}label.field{align-content:start}
