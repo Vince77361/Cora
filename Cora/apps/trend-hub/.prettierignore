@@ -1,0 +1,11 @@
+node_modules
+.next
+data
+public
+coverage
+mock
+*.json
+*.md
+package-lock.json
+next-env.d.ts
+tsconfig.tsbuildinfo
