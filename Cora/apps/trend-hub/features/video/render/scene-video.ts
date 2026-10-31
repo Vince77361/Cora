@@ -316,13 +316,14 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  } else await ff(['-f','concat','-safe','0','-i',vlist,'-c','copy',video],'장면을 이어 붙이지 못했습니다.');
  await ff(['-f','concat','-safe','0','-i',alist,'-c','copy',voice],'음성을 이어 붙이지 못했습니다.');
  const hasVoice=voiceParts.some(p=>p.length),out=path.join(o.dir,o.preview?'preview.mp4':'video.mp4');
- const args=['-i',video,'-i',voice],chains:string[]=[];
+ // 소리 입력: 0=이어 붙인 음성, 1=배경음악.
+ const ain=['-i',voice],chains:string[]=[];
  if(doc.bgm&&musicFile){
-  const b=doc.bgm;args.push('-ss',String(b.start),'-stream_loop','-1','-i',musicFile);
-  chains.push(`[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${total},asetpts=PTS-STARTPTS,volume=${b.volume}${b.fadeIn>0?`,afade=t=in:st=0:d=${b.fadeIn}`:''}${b.fadeOut>0?`,afade=t=out:st=${r2(Math.max(0,total-b.fadeOut))}:d=${b.fadeOut}`:''}[bgm]`);
-  if(b.duck&&hasVoice)chains.push('[1:a]asplit=2[v1][v2]','[bgm][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]','[v2][duck]amix=inputs=2:normalize=0:duration=first[mix]');
-  else chains.push('[1:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
- } else chains.push('[1:a]anull[mix]');
+  const b=doc.bgm;ain.push('-ss',String(b.start),'-stream_loop','-1','-i',musicFile);
+  chains.push(`[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${total},asetpts=PTS-STARTPTS,volume=${b.volume}${b.fadeIn>0?`,afade=t=in:st=0:d=${b.fadeIn}`:''}${b.fadeOut>0?`,afade=t=out:st=${r2(Math.max(0,total-b.fadeOut))}:d=${b.fadeOut}`:''}[bgm]`);
+  if(b.duck&&hasVoice)chains.push('[0:a]asplit=2[v1][v2]','[bgm][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]','[v2][duck]amix=inputs=2:normalize=0:duration=first[mix]');
+  else chains.push('[0:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
+ } else chains.push('[0:a]anull[mix]');
  // loudnorm은 완전한 디지털 무음을 NaN으로 만들므로, 무음 합성 음성만 있을 때는 소리 크기를 맞추지 않는다.
  // 배경음악만 있을 때(카드·글자 모션)도 맞추지 않는다: 맞추면 음악 볼륨(0~1) 설정이 모두 같은 소리 크기로 뭉개진다.
  const loud=(hasVoice&&o.tts.id!=='synthetic')||scenes.some(s=>s.sfx?.length);
@@ -332,10 +333,14 @@ export async function renderSceneVideo(input:VideoDoc,o:RenderOptions):Promise<R
  for(const s of scenes){for(const c of s.captions)srtRows.push(`${++n}\n${stamp(offset+c.start)} --> ${stamp(offset+c.end)}\n${c.text}\n`);offset+=s.seconds;}
  const srt=path.join(o.dir,'captions.srt');await writeFile(srt,srtRows.join('\n'));
  // 자막 트랙은 mov_text로 넣고 언어 태그를 단다(교수님 카드 영상과 같은 방식).
- const track=doc.subtitleTrack&&srtRows.length?doc.subtitleTrack:undefined,srtIdx=args.filter(x=>x==='-i').length;
- if(track)args.push('-i',srt);
+ const track=doc.subtitleTrack&&srtRows.length?doc.subtitleTrack:undefined;
  const silent=!!o.omitSilentAudio&&!doc.bgm&&!hasVoice&&!scenes.some(s=>s.sfx?.length);
- await ff([...args,...(silent?['-map','0:v']:['-filter_complex',chains.join(';'),'-map','0:v','-map','[aout]']),...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy',...(silent?[]:['-c:a','aac','-b:a','160k']),'-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
+ // 데모 서버 512MB(11/1): 소리(크기 맞추기·섞기·AAC)를 먼저 따로 만들고, 그림은 다시 인코딩하지 않고 붙인다. 한 번에 쓰는 메모리를 나눈다.
+ const audio=path.join(o.dir,'audio.m4a');
+ if(!silent)await ff([...ain,'-filter_complex',chains.join(';'),'-map','[aout]','-t',String(total),...LEAN,'-threads','1','-c:a','aac','-b:a','160k',audio],'영상 소리를 만들지 못했습니다.');
+ const args=['-i',video,...(silent?[]:['-i',audio])],srtIdx=args.filter(x=>x==='-i').length;
+ if(track)args.push('-i',srt);
+ await ff([...args,'-map','0:v',...(silent?[]:['-map','1:a']),...(track?['-map',`${srtIdx}:s:0`,'-c:s','mov_text','-metadata:s:s:0',`language=${track.lang}`]:[]),'-t',String(total),'-c:v','copy',...(silent?[]:['-c:a','copy']),'-movflags','+faststart',out],'최종 영상을 합치지 못했습니다.');
  const manifest=path.join(o.dir,'manifest.json'),p=await probe(out);
  await writeFile(manifest,JSON.stringify({ratio:doc.ratio,width:p.width,height:p.height,seconds:total,preview:!!o.preview,font:doc.font,voice:hasVoice?o.tts.id:null,glyphCheck:'passed',speechCheck:{checked:!!o.verify,issues:speechIssues},
   chapters:chapters({scenes}).list,
