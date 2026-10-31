@@ -1,5 +1,5 @@
 // 템플릿을 이름·비율·디자인·글꼴 낱말로 찾는다.
-import { CARD_FONTS } from '@/lib/cora/model';
+import { CARD_FONTS } from './model';
 
 export const TEMPLATE_LABELS = {
   reel: '사진 표지형',

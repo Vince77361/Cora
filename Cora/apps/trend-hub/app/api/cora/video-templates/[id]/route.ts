@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
-import { auth, fail, versionOf } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
-import { validateTemplateName, validateTemplateSettings } from '@/lib/cora/video/template';
+import { auth, fail, versionOf } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { validateTemplateName, validateTemplateSettings } from '@/features/video/server';
 export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: NextRequest, ctx: Ctx) {

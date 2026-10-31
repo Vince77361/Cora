@@ -6,7 +6,7 @@ import { BACKDROP_BLUR, BACKDROP_DIM } from '@/features/video/utils/playback';
 import type { CaptionPreset } from '@/features/video/utils/video-template';
 import { gradeSharp } from './grade';
 import { drawTemplateText, type TemplateBox } from './template-text';
-import { DEFAULT_STYLE } from '@/lib/cora/video/template';
+import { DEFAULT_STYLE } from '@/features/video/utils/render-template';
 import { FRAME_SIZES } from '@/features/video/utils/reframe';
 
 /** 번들 글꼴 윤곽선으로 그린 장면 정지 화면과 자막 덧그림(시스템 글꼴은 쓰지 않는다). */

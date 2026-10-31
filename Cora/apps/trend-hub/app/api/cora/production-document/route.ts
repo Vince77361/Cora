@@ -1,12 +1,12 @@
 import { NextRequest } from 'next/server';
 import { json, user, sameOrigin } from '@/lib/http/http';
-import { bigJson } from '@/lib/cora/video/http';
+import { bigJson } from '@/features/video/server';
 import { store } from '@/lib/db/store';
 import {
   savedDocumentInput,
   savedDocumentPackage,
   assertSavedDocumentCurrent,
-} from '@/lib/cora/production-document';
+} from '@/features/library/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {

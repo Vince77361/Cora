@@ -1,13 +1,13 @@
 // 영상 문서(장면·자막·내레이션) 타입과 검증(브라우저에서도 쓴다).
 import { validateVisual, type SceneVisual, type Ease } from './visual';
 import { MAX_PRONOUNCE, type PronounceEntry } from './speech-text';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from './narration';
 import type { SceneMotion, CaptionPreset } from './video-template';
 import type { FontId } from '@/features/video/render/text-outline';
 import { OPENAI_VOICES } from './voices';
 import { validateGrade, isNeutral, type ColorGrade } from '@/features/video/render/grade';
 import { validateSfx, type SceneSfx } from './sfx';
-import { validateStyle, type SubtitleStyle } from '@/lib/cora/video/template';
+import { validateStyle, type SubtitleStyle } from './render-template';
 
 /**
  * D93/D98 편집 가능한 영상 문서: 장면마다 사진 또는 브랜드색 카드, 화면 제목·본문,

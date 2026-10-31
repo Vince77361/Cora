@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
-import { auth, fail } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
-import { beginSource, CHUNK_MAX_BYTES } from '@/lib/cora/video/clips';
+import { auth, fail } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { beginSource, CHUNK_MAX_BYTES } from '@/features/video/server';
 export const runtime = 'nodejs';
 const brief = ({
   srt,

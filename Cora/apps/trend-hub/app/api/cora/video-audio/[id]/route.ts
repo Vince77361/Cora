@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { json } from '@/lib/http/http';
-import { auth } from '@/lib/cora/video/http';
-import { removeAudio } from '@/lib/cora/video/audio';
+import { auth } from '@/features/video/server';
+import { removeAudio } from '@/features/video/server';
 export const runtime = 'nodejs';
 export async function DELETE(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const a = auth(req, true);

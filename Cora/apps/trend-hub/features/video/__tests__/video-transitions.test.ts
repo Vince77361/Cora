@@ -18,7 +18,7 @@ import {
 import { framedPhoto } from '../render/scene-frame';
 import { renderSceneVideo } from '../render/scene-video';
 import { syntheticTts } from '../render/tts';
-import { probe, run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { probe, run, ffmpegBin } from '@/features/video/services/ffmpeg';
 
 const doc = (o: Partial<VideoDoc> = {}): VideoDoc => ({
   ratio: '9:16',

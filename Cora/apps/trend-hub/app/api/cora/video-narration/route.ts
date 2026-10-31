@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
-import { timeline } from '@/lib/cora/timeline';
-import { checkNarration } from '@/lib/cora/video/narration';
-import { auth, fail } from '@/lib/cora/video/http';
+import { timeline } from '@/features/video/server';
+import { checkNarration } from '@/features/video/server';
+import { auth, fail } from '@/features/video/server';
 export const runtime = 'nodejs';
 /** F051: POST {scenes:[{seconds,subtitle}], rate?} -> warnings and a suggested seconds array. Nothing is applied or saved. */
 export async function POST(req: NextRequest) {

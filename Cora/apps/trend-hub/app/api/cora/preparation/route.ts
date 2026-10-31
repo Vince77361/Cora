@@ -10,7 +10,7 @@ import {
   preparationState,
   prepareBatch,
   revisePrepared,
-} from '@/lib/cora/preparation-service';
+} from '@/features/planning/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 180;

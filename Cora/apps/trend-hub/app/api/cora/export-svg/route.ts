@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { json, user } from '@/lib/http/http';
-import { figmaZip } from '@/lib/cora/editor/figma-export';
+import { figmaZip } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** GET /api/cora/export-svg?projectId= returns a ZIP: cards/card-NN.svg, frames.svg (80px gaps), README.txt. Text stays <text>. */

@@ -1,14 +1,14 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { auth, fail } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
+import { auth, fail } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
 import {
   settingsFromRender,
   validateTemplateName,
   validateTemplateSettings,
-} from '@/lib/cora/video/template';
-import { LIMITS } from '@/lib/cora/video/clips';
+} from '@/features/video/server';
+import { LIMITS } from '@/features/video/server';
 export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const a = auth(req, false);

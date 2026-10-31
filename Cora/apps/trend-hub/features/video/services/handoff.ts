@@ -1,11 +1,11 @@
 // 제작 요청 묶음과 영상 편집 문서를 서로 바꾸는 서버 전용 코드.
-import type { ProductionPacket } from '@/lib/cora/production-request-model';
+import type { ProductionPacket } from '@/features/planning';
 import {
   validateVideoDoc,
   captionsFromText,
   type VideoDoc,
 } from '@/features/video/utils/scene-doc';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from '@/features/video/utils/narration';
 import { VOICE_SCENE_ESTIMATE } from '@/features/video/utils/video-template';
 
 /**

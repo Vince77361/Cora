@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { json } from '@/lib/http/http';
-import { BUNDLED_FONTS } from '@/features/video/fonts';
+import { BUNDLED_FONTS } from '@/features/video/server';
 
 /** D04: 브라우저 미리보기와 PNG 내보내기용 번들 한글 글꼴 두 가지. 공개·읽기 전용·캐시 가능. */
 export async function fontFileResponse(name: string) {

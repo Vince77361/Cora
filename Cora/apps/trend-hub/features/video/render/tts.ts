@@ -1,6 +1,6 @@
 // 내레이션 음성(합성 무음 또는 OpenAI TTS)을 만드는 서버 전용 코드.
 import { writeFile } from 'node:fs/promises';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from '@/features/video/utils/narration';
 
 /**
  * D98 내레이션 장면의 음성. 문장마다 WAV 길이가 장면과 자막 시각을 정한다.

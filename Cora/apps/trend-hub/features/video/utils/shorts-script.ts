@@ -2,7 +2,7 @@
 // 주제·보는 사람·참고 자료 → 위 고정 제목 + 장마다 내레이션(핵심어 *별표*) + 장면 그림 설명 + 사실 확인 표시.
 // 브라우저와 서버가 같이 쓰는 순수 함수만 둔다.
 import { ruleLines } from './success-rules';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from './narration';
 import {
   SHORT_MAX_SECONDS,
   splitSentences,

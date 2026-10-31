@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { json } from '@/lib/http/http';
-import { auth } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
-import { removeSource } from '@/lib/cora/video/clips';
+import { auth } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { removeSource } from '@/features/video/server';
 export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ id: string }> };
 /** Source details including the subtitle segments [{index,start,end,text}] the clip request selects from. */

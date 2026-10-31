@@ -1,10 +1,15 @@
 import { NextRequest } from 'next/server';
-import { blankBrief, ideasFor, validateDraft } from '@/lib/cora/model';
-import type { Brief } from '@/lib/cora/model';
+import { blankBrief, ideasFor, validateDraft } from '@/features/card-editor/server';
+import type { Brief } from '@/features/card-editor/server';
 import { json, sameOrigin, user } from '@/lib/http/http';
 import { Limiter } from '@/lib/http/apikeys';
-import { decodePdfBase64, draftFromText, extractPdfText } from '@/lib/cora/pdf-text';
-import { YouTubeAdapter, parseYouTubeId, youtubeMaterial, youtubeNote } from '@/lib/cora/youtube';
+import { decodePdfBase64, draftFromText, extractPdfText } from '@/features/brands/server';
+import {
+  YouTubeAdapter,
+  parseYouTubeId,
+  youtubeMaterial,
+  youtubeNote,
+} from '@/features/brands/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const limiter = new Limiter(10, 60_000);

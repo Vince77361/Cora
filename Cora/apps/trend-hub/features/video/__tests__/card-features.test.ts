@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { renderSceneVideo } from '../render/scene-video';
 import { sceneFramePng, captionPng } from '../render/scene-frame';
 import { syntheticTts } from '../render/tts';
-import { run, ffmpegBin, ffprobeBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin, ffprobeBin } from '@/features/video/services/ffmpeg';
 import { validateVideoDoc, type VideoDoc } from '../utils/scene-doc';
 
 const base = (): VideoDoc => ({

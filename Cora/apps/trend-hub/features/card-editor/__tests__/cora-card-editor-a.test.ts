@@ -12,8 +12,8 @@ import {
   CARD_TEXT_LIMITS,
   type Draft,
   type Layer,
-} from '../../../lib/cora/model';
-import { artwork } from '../../../lib/cora/artwork';
+} from '@/features/card-editor/utils/model';
+import { artwork } from '@/features/card-editor/services/artwork';
 import {
   groupLayers,
   ungroupLayers,
@@ -21,8 +21,8 @@ import {
   reorderLayer,
   addLayer,
   applyCardFont,
-} from '../../../lib/cora/editor/layers';
-import { generateCards } from '../../../lib/cora/content-generation';
+} from '@/features/card-editor/utils/layers';
+import { generateCards } from '@/features/card-editor/services/content-generation';
 import { templateMatches } from '../utils/template-search';
 
 const base = (): Draft =>
@@ -236,9 +236,13 @@ test('템플릿을 이름·비율·디자인·글꼴 낱말로 찾는다 (F021)'
 });
 
 test('브랜드 글꼴·바탕색·글자색이 새 카드 기본값이 되고, 목록 밖 글꼴은 서버가 거부한다 (D04)', async () => {
-  const { validateClient } = await import('../../../lib/cora/clients');
-  const { brandDesign, validateDraft: vd, fontFamily } = await import('../../../lib/cora/model');
-  const { artwork } = await import('../../../lib/cora/artwork');
+  const { validateClient } = await import('@/features/brands/services/clients');
+  const {
+    brandDesign,
+    validateDraft: vd,
+    fontFamily,
+  } = await import('@/features/card-editor/utils/model');
+  const { artwork } = await import('@/features/card-editor/services/artwork');
   const base = {
     name: '합성',
     audience: '',

@@ -20,7 +20,7 @@ import {
   DEFAULT_BOARD_BGS,
   type ShortsScript,
 } from '../utils/shorts-script';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from '@/features/video/utils/narration';
 
 export interface ShortsAiDeps {
   offline: boolean;

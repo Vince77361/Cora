@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
-import { validateBrand } from '@/lib/cora/model';
+import { validateBrand } from '@/features/card-editor/server';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

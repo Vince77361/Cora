@@ -2,7 +2,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { instagramReadiness } from '../lib/cora/instagram-readiness';
+import { instagramReadiness } from '@/features/publishing/services/instagram-readiness';
 
 export async function inspectInstagramSetup(
   file: string,

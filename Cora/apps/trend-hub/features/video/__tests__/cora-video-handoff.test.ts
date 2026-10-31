@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CoraStore } from '@/lib/db/store';
-import { strategyAction, strategyState } from '@/lib/cora/strategy';
-import { emptyStrategy, blankAnswers } from '@/lib/cora/strategy-model';
-import { campaignAction } from '@/lib/cora/campaign';
-import { planSeed } from '@/lib/cora/campaign-model';
-import { productionRequestAction } from '@/lib/cora/production-requests';
-import { productionResultState } from '@/lib/cora/production-result-service';
+import { strategyAction, strategyState } from '@/features/planning/services/strategy';
+import { emptyStrategy, blankAnswers } from '@/features/planning/services/strategy-model';
+import { campaignAction } from '@/features/planning/services/campaign';
+import { planSeed } from '@/features/planning/services/campaign-model';
+import { productionRequestAction } from '@/features/planning/services/production-requests';
+import { productionResultState } from '@/features/planning/services/production-result-service';
 import { editorAction, editorState } from '../services/editor-service';
 import { docsFromPacket, scenesResult } from '../services/handoff';
 import { syntheticTts } from '../render/tts';

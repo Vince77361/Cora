@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
 import { generateText } from '@/lib/ai/gateway';
-import { makeReferenceIdeas } from '@/lib/cora/platform/reference-ideas';
+import { makeReferenceIdeas } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** POST {url | text, brand?, audience?} -> five ideas saved as a material work item with source URL and fetched-at. */

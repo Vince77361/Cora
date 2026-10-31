@@ -3,20 +3,25 @@ import {
   checkedTemplateLayout,
   captureTemplateLayout,
   sameTemplateLayoutSource,
-} from '@/lib/cora/template-layout';
-import { adDraftReference, validateAdDraftReference } from '@/lib/cora/ad-draft-reference';
-import type { AdResult } from '@/lib/cora/ad-creative';
+} from '@/features/card-editor/server';
+import { adDraftReference, validateAdDraftReference } from '@/features/card-editor/server';
+import type { AdResult } from '@/features/planning/server';
 import { schemaStep } from './schema';
 import { moneyBudgetState, moneyBudgetRecords, reserveMoneyBudget } from '@/lib/ai/money-budget';
 import { DatabaseSync } from 'node:sqlite';
-import { PublicationQueue } from '@/lib/cora/publishing/queue';
-import { JobScheduler } from '@/lib/cora/scheduler';
-import { TeamStore } from '@/lib/cora/team';
-import { ClientStore, type AccessibleClient } from '@/lib/cora/clients';
+import { PublicationQueue } from '@/features/publishing/server';
+import { JobScheduler } from '@/features/publishing/server';
+import { TeamStore } from '@/features/brands/server';
+import { ClientStore, type AccessibleClient } from '@/features/brands/server';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { validateDraft, type Draft, type Project, type BrandProfile } from '@/lib/cora/model';
+import {
+  validateDraft,
+  type Draft,
+  type Project,
+  type BrandProfile,
+} from '@/features/card-editor/server';
 
 type ReviewRow = {
   id: string;

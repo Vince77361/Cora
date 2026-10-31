@@ -8,8 +8,8 @@ import sharp from 'sharp';
 import { CoraStore } from '@/lib/db/store';
 import { editorAction, videoThumbnail, videoLibrary } from '../services/editor-service';
 import { syntheticTts } from '../render/tts';
-import { cardThumbnail } from '@/lib/cora/card-thumbnail';
-import { validateDraft } from '@/lib/cora/model';
+import { cardThumbnail } from '@/features/card-editor/services/card-thumbnail';
+import { validateDraft } from '@/features/card-editor/utils/model';
 
 test('렌더 전 영상 그림은 480px JPEG, 다른 사용자는 볼 수 없고 요약에 MP4 없음', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'cora-thumb-'));

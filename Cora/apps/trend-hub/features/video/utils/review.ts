@@ -1,7 +1,7 @@
 // 영상 검수(회의 10/20 "AI 검수·자동 수정"): 숏폼은 첫 1~2초 훅, 롱폼은 완성도, 둘 다 어색한 이음·자막 시간·소리를 본다.
 // 규칙으로 찾고, 기계적으로 고칠 수 있는 것은 한 번에 고친다(실행 취소 가능). 글을 다시 써야 하는 것은 'AI로 수정'에 요청을 넘긴다.
 // AI·비용이 없고 브라우저와 서버가 같이 쓴다. 사진 밝기는 화면에서 재서 넘겨준다(없으면 이음 밝기 검사는 건너뛴다).
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from './narration';
 import { boundary } from './playback';
 import {
   SHORT_MAX_SECONDS,

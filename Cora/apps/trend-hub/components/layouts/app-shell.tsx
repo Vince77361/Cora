@@ -8,7 +8,7 @@ import {
   shellFor,
 } from '@/lib/navigation/navigation-model';
 import { CoraNavigationContext, type NavigationScope } from './navigation-context';
-import { ConsentBanner } from '@/components/cora/consent-banner';
+import { ConsentBanner } from '@/features/auth';
 import { CoraIcon } from '@/components/ui/cora-icon';
 import { requestLogout } from '@/lib/navigation/logout-event';
 export function LegacyShell({ children }: { children: React.ReactNode }) {

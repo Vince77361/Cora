@@ -1,10 +1,10 @@
-import { captureTemplateLayout, templateLayoutChanges } from '@/lib/cora/template-layout';
-import { clientScope } from '@/lib/cora/client-scope';
+import { captureTemplateLayout, templateLayoutChanges } from '@/features/card-editor/server';
+import { clientScope } from '@/features/brands/server';
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
-import { validateDraft } from '@/lib/cora/model';
-import { LibraryStore, BUILTIN_TEMPLATES, applyTemplate } from '@/lib/cora/library';
+import { validateDraft } from '@/features/card-editor/server';
+import { LibraryStore, BUILTIN_TEMPLATES, applyTemplate } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const lib = () => store().module('library', db => new LibraryStore(db));

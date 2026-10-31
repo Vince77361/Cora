@@ -1,5 +1,5 @@
 // 렌더된 MP4를 GIF로 바꾸는 서버 전용 코드.
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 import { GIF_MAX_SECONDS, GIF_WIDTH, GIF_FPS } from '@/features/video/utils/export-settings';
 
 /** 렌더된 MP4에서 반복되는 GIF(폭 480px 이하, 12fps, 이 영상용 256색 팔레트)를 만든다. */

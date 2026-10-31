@@ -1,6 +1,6 @@
 // AI로 사진 만들기(카드 한 장·영상 장면 하나): 사람이 적은 한 줄 설명을 그림 AI 지시문으로. 화면·서버가 같이 쓴다.
 import { NO_TEXT_RULE, accentWord } from './photo-plan';
-import { imageRuleLines } from '@/features/video/utils/success-rules';
+import { imageRuleLines } from '@/features/video';
 
 export type QuickTarget = 'card' | 'video';
 export const QUICK_IMAGE_MAX = 300;

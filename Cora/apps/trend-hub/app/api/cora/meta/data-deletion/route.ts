@@ -2,9 +2,9 @@
 // Meta 서버가 로그인 없이 form으로 signed_request를 보낸다: 앱 시크릿으로 서명을 확인한 뒤에만 지운다.
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/db/store';
-import { igConfig } from '@/lib/cora/instagram-connect';
-import { parseSignedRequest, handleMetaDeletion } from '@/lib/cora/meta-data-deletion';
-import { trackingOf } from '@/features/creator-tracking/server';
+import { igConfig } from '@/features/publishing/server';
+import { parseSignedRequest, handleMetaDeletion } from '@/features/publishing/server';
+import { trackingOf } from '@/features/tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 

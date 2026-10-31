@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { trackingState, trackingAction, refreshPost } from '@/features/creator-tracking/server';
+import { trackingState, trackingAction, refreshPost } from '@/features/tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;

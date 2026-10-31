@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { json, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { reviewVideo } from '@/lib/cora/review-video';
+import { reviewVideo } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

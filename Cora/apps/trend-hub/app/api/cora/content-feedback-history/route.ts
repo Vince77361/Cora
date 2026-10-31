@@ -1,10 +1,7 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import {
-  contentFeedbackHistory,
-  deactivateContentFeedback,
-} from '@/lib/cora/content-feedback-history';
+import { contentFeedbackHistory, deactivateContentFeedback } from '@/features/planning/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function fail(e: unknown) {

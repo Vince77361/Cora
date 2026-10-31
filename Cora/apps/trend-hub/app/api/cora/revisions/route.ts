@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
-import { listRevisions, restoreRevision } from '@/lib/cora/editor/revisions';
+import { listRevisions, restoreRevision } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NOT_FOUND = { error: '작업 또는 버전을 찾을 수 없습니다.' };

@@ -1,14 +1,14 @@
 import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
-import { preparationModules, memoryPrompt } from '@/lib/cora/preparation-service';
+import { preparationModules, memoryPrompt } from '@/features/planning/server';
 import { moneyBudgetFailure } from '@/lib/ai/money-budget';
 import { usageBoundCall, recordRunUsage, recordRunFailureUsage } from '@/lib/ai/usage-settlement';
-import { sentencePrompt, parseSentence } from '@/lib/cora/sentence-rewrite';
+import { sentencePrompt, parseSentence } from '@/features/card-editor/server';
 import { NextRequest } from 'next/server';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
 import { generateText } from '@/lib/ai/gateway';
-import { validateDraft } from '@/lib/cora/model';
-import { generateCards } from '@/lib/cora/content-generation';
+import { validateDraft } from '@/features/card-editor/server';
+import { generateCards } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const maxDuration = 180;
 export async function POST(req: NextRequest) {

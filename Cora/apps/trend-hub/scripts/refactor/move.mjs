@@ -70,7 +70,7 @@ for (const f of files) {
       return `${pre}${q}${ns}${q}`;
     });
   }
-  // 코드·시험 안에 글자로 적힌 옛 파일 경로('components/cora/studio.tsx' 같은 것)
+  // 코드·시험 안에 글자로 적힌 옛 파일 경로('features/card-editor/components/studio.tsx' 같은 것)
   if (/^(tests|scripts|features|lib|components)\//.test(f) || f.endsWith('.md')) {
     for (const op of oldPaths) {
       if (text.includes(op)) text = text.split(op).join(moves.get(op));

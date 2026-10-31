@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server';
 import { json, user, sameOrigin } from '@/lib/http/http';
-import { bigJson } from '@/lib/cora/video/http';
-import { BusyError } from '@/lib/cora/video/lock';
+import { bigJson } from '@/features/video/server';
+import { BusyError } from '@/features/video/server';
 import { store } from '@/lib/db/store';
-import { savedPdfInput, renderSavedPdf, assertSavedPdfCurrent } from '@/lib/cora/production-pdf';
+import { savedPdfInput, renderSavedPdf, assertSavedPdfCurrent } from '@/features/library/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {

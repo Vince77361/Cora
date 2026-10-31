@@ -5,8 +5,8 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { run, ffmpegBin, probe } from '@/lib/cora/video/ffmpeg';
-import { videoPath } from '@/lib/cora/video';
+import { run, ffmpegBin, probe } from '@/features/video/services/ffmpeg';
+import { videoPath } from '@/features/video/services/card-reel';
 import { renderCardVideo } from '../services/card-video';
 
 let tmp = '',

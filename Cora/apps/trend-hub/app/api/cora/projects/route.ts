@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { brandPhotos } from '@/lib/cora/brand-photos';
+import { brandPhotos } from '@/features/brands/server';
 import { store } from '@/lib/db/store';
-import { validateDraft } from '@/lib/cora/model';
+import { validateDraft } from '@/features/card-editor/server';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

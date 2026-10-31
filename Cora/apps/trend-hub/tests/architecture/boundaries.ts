@@ -1,7 +1,7 @@
 // 구조 경계 검사 도구(새 뼈대 11/1). 규칙:
 //  ① features/A → features/B 는 B의 index.ts·server.ts 로만
 //  ② app → features 는 공개 입구로만
-//  ③ lib → features·app 금지
+//  ③ lib → features·app 금지(단 lib/db → features/*/server.ts 는 조립 자리라 허용)
 //  ④ components/ui → features·app 금지
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,13 @@ export function checkBoundaries(files: FileImports[]): string[] {
       const toFeature = featureOf(to);
       if (toFeature && toFeature !== fromFeature && !PUBLIC_ENTRY.test(to))
         out.push(`${from} → ${to}: 다른 기능은 공개 입구(index.ts·server.ts)로만 부를 수 있어요`);
-      if (from.startsWith('lib/') && (to.startsWith('features/') || to.startsWith('app/')))
+      // lib/db는 테이블을 가진 기능 모듈을 조립하는 자리라 기능의 server.ts는 부를 수 있다(Task 11에서 마이그레이션으로 뒤집는다).
+      const assembly = from.startsWith('lib/db/') && /^features\/[^/]+\/server\.ts$/.test(to);
+      if (
+        from.startsWith('lib/') &&
+        !assembly &&
+        (to.startsWith('features/') || to.startsWith('app/'))
+      )
         out.push(`${from} → ${to}: lib은 기능·app을 부르면 안 돼요`);
       if (
         from.startsWith('components/ui/') &&

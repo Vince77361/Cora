@@ -2,12 +2,12 @@ import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
 import { renderCardVideo } from '@/features/video/server';
-import { auth, fail, versionOf } from '@/lib/cora/video/http';
-import { withUserLock } from '@/lib/cora/video/lock';
-import { videoStore, VersionConflict } from '@/lib/cora/video/db';
-import { cardMedia, enforceManifest, type MediaItem } from '@/lib/cora/video/manifest';
-import { validateBgm } from '@/lib/cora/video/template';
-import { audioPath } from '@/lib/cora/video/audio';
+import { auth, fail, versionOf } from '@/features/video/server';
+import { withUserLock } from '@/features/video/server';
+import { videoStore, VersionConflict } from '@/features/video/server';
+import { cardMedia, enforceManifest, type MediaItem } from '@/features/video/server';
+import { validateBgm } from '@/features/video/server';
+import { audioPath } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 150;
 /**

@@ -8,8 +8,8 @@ import {
   preparationAction,
   preparationState,
   preparationModules,
-} from '@/lib/cora/preparation-service';
-import { defaults } from '@/lib/cora/preparation-model';
+} from '@/features/planning/services/preparation-service';
+import { defaults } from '@/features/planning/services/preparation-model';
 import { usageSettlement } from '@/lib/ai/usage-settlement';
 import { moneyBudgetFailure } from '@/lib/ai/money-budget';
 import { releaseDenial } from '@/lib/http/release';

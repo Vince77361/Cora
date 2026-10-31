@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/db/store';
 import { user } from '@/lib/http/http';
-import { igOf } from '@/lib/cora/instagram-connect';
-import { instagramCallback } from '@/lib/cora/instagram-callback';
-import { instagramOAuthConfig } from '@/lib/cora/instagram-oauth-config';
-import { instagramReturnPath } from '@/lib/cora/instagram-return';
-import { isCreatorState, creatorFinish } from '@/features/creator-tracking/server';
+import { igOf } from '@/features/publishing/server';
+import { instagramCallback } from '@/features/publishing/server';
+import { instagramOAuthConfig } from '@/features/publishing/server';
+import { instagramReturnPath } from '@/features/publishing/server';
+import { isCreatorState, creatorFinish } from '@/features/tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** Tokens, codes, state, and provider messages never appear on the return page. */

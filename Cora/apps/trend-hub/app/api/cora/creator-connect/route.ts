@@ -3,7 +3,7 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { inviteView, creatorStart, creatorDisconnect } from '@/features/creator-tracking/server';
+import { inviteView, creatorStart, creatorDisconnect } from '@/features/tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const invite = (v: unknown) => (typeof v === 'string' ? v.slice(0, 80) : '');

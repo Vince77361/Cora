@@ -1,14 +1,14 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { auth, fail } from '@/lib/cora/video/http';
-import { withUserLock } from '@/lib/cora/video/lock';
-import { videoStore } from '@/lib/cora/video/db';
-import { parseMotion } from '@/lib/cora/video/motion';
+import { auth, fail } from '@/features/video/server';
+import { withUserLock } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { parseMotion } from '@/features/video/server';
 import { renderMotionVideo } from '@/features/video/server';
-import { enforceManifest, type MediaItem } from '@/lib/cora/video/manifest';
-import { validateBgm } from '@/lib/cora/video/template';
-import { audioPath } from '@/lib/cora/video/audio';
+import { enforceManifest, type MediaItem } from '@/features/video/server';
+import { validateBgm } from '@/features/video/server';
+import { audioPath } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 150;
 /** F047: POST {title, lines[<=6], seconds 5-30, ratio, background?, color?, accent?, bgm?, strict?}. Result is a normal video item (download via /api/cora/video/:id). */

@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { consentModule } from '@/lib/cora/consent';
+import { consentModule } from '@/features/auth/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

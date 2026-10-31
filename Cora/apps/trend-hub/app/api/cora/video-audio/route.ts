@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server';
 import { json } from '@/lib/http/http';
-import { auth, bigJson, fail } from '@/lib/cora/video/http';
-import { saveAudio } from '@/lib/cora/video/audio';
-import { videoStore } from '@/lib/cora/video/db';
-import { LIMITS } from '@/lib/cora/video/clips';
+import { auth, bigJson, fail } from '@/features/video/server';
+import { saveAudio } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { LIMITS } from '@/features/video/server';
 export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const a = auth(req, false);

@@ -1,7 +1,7 @@
 // 사진 계획 규칙(화풍·장면 검사·지시문)과 그림 속 글자 검사를 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { BrandRules } from '@/lib/cora/brand-rules';
+import type { BrandRules } from '@/lib/brand/brand-rules';
 import {
   PHOTO_STYLES,
   planPrompt,

@@ -2,8 +2,8 @@ import { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { json, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { auth, fail } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
+import { auth, fail } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
 import {
   editorAction,
   editorFile,

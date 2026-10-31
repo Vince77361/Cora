@@ -25,7 +25,7 @@ import type { Transcriber } from './transcribe';
 import { phraseCaptions } from '@/features/video/utils/phrases';
 import { mkdir, writeFile, access, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { run, ffmpegBin, probe } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin, probe } from '@/features/video/services/ffmpeg';
 import {
   validateVideoDoc,
   docLimits,

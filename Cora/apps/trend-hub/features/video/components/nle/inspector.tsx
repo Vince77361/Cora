@@ -8,7 +8,7 @@ import { ReviewPanel, type AiReviewed } from './review-panel';
 import type { AiReviewResult } from '@/features/video/services/ai-review';
 import { useTextAi, textAiOff } from '@/hooks/use-text-ai';
 import { VOICE_TAKE_LICENSE, MAX_LEAD, MAX_HOLD, docLimits } from '../../utils/scene-doc';
-import { AiImageMaker } from '@/components/cora/ai-image-maker';
+import { AiImageMaker } from '@/features/card-editor';
 import { useEffect, useRef, useState } from 'react';
 import s from './nle.module.css';
 import type { VideoDoc, VideoScene, TextLayer, ImageLayer } from '@/features/video/utils/scene-doc';

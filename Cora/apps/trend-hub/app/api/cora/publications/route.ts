@@ -2,9 +2,9 @@ import { releaseDenial, productMode } from '@/lib/http/release';
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
-import { createScheduledPlan } from '@/lib/cora/ops/composer';
-import { republish, republishHistory } from '@/lib/cora/ops/republish';
-import { asOpsError } from '@/lib/cora/ops/errors';
+import { createScheduledPlan } from '@/features/publishing/server';
+import { republish, republishHistory } from '@/features/publishing/server';
+import { asOpsError } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

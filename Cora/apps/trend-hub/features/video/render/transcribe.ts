@@ -1,7 +1,7 @@
 // 발음 검사용 받아 적기(교수님 숏츠 engine.transcribe: Whisper). 서버 전용.
 // 우리 음성이 OpenAI라 같은 키로 OpenAI 받아 적기를 쓴다. 16kHz 모노 mp3로 줄여 보낸다.
 import { readFile, rm } from 'node:fs/promises';
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 
 export type Transcriber = (wav: string) => Promise<string>;
 export const OPENAI_TRANSCRIBE_MODEL = 'gpt-4o-mini-transcribe';

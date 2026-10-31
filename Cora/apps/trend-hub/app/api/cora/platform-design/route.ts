@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
 import { generateText } from '@/lib/ai/gateway';
-import { assistDesign } from '@/lib/cora/platform/design-assist';
+import { assistDesign } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** POST {draft, instruction} -> {draft, applied, rejected}. Never saves; the client saves through the normal project routes. */

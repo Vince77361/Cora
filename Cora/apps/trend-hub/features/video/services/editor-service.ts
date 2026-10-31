@@ -1,20 +1,20 @@
 // 영상 편집기의 서버 서비스(상태 조회·동작 처리·파일 제공).
 import { validateReference } from '../utils/reference';
 import { videoDocFromSource } from '../utils/source-edit';
-import { importFileAsSource } from '@/lib/cora/video/clips';
+import { importFileAsSource } from './clips';
 import { transcriberFromEnv, type Transcriber } from '../render/transcribe';
 import { speakable } from '@/features/video/utils/speech-text';
 import { shortsScript, shortsDoc, validateShortsScript } from './shorts-ai';
 import { titleLines } from '../utils/shorts-script';
 import { reframeDoc, RATIO_LABELS } from '../utils/reframe';
 import { renderThumbnail, composedThumbnail, clipThumbnail } from './thumbnail';
-import type { VideoSummary } from '@/lib/cora/library-items';
+import type { VideoSummary } from '@/features/card-editor/server';
 import { setRenderProgress, clearRenderProgress } from './render-progress';
 import path from 'node:path';
 import { stat, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import type { CoraStore } from '@/lib/db/store';
-import { strategyModule } from '@/lib/cora/strategy';
+import { strategyModule } from '@/features/planning/server';
 import { STARTER_TEMPLATES } from '@/features/video/utils/starter-templates';
 import { templateSummary } from '@/features/video/utils/video-template';
 import { VideoEditorStore, docFromTemplate } from './editor-store';
@@ -34,15 +34,15 @@ import { recordRunUsage, recordRunFailureUsage } from '@/lib/ai/usage-settlement
 import { renderSceneVideo } from '@/features/video/render/scene-video';
 import { validateExport } from '@/features/video/utils/export-settings';
 import { gifFromMp4 } from '@/features/video/render/export-gif';
-import { dataRoot, safeId, userVideoDir } from '@/lib/cora/video/paths';
-import { videoStore } from '@/lib/cora/video/db';
-import { sourcePath } from '@/lib/cora/video/clips';
-import { withUserLock } from '@/lib/cora/video/lock';
+import { dataRoot, safeId, userVideoDir } from './paths';
+import { videoStore } from './db';
+import { sourcePath } from './clips';
+import { withUserLock } from './lock';
 import type { TtsProvider } from '@/features/video/render/tts';
 import { docsFromPacket, scenesResult } from './handoff';
-import { productionClaimAction } from '@/lib/cora/production-claims';
-import { scopedProductionRequest, productionRequestState } from '@/lib/cora/production-requests';
-import { submitProductionScenes } from '@/lib/cora/production-result-service';
+import { productionClaimAction } from '@/features/planning/server';
+import { scopedProductionRequest, productionRequestState } from '@/features/planning/server';
+import { submitProductionScenes } from '@/features/planning/server';
 
 /** 영상 편집 페이지의 서버 쪽: 템플릿, 버전 문서, 사실 확인, 렌더. */
 export const editorModule = (s: CoraStore) =>
@@ -171,7 +171,7 @@ function videoInbox(s: CoraStore, user: string, m: VideoEditorStore) {
       status: string;
       current: boolean;
       result?: unknown;
-      packet: import('@/lib/cora/production-request-model').ProductionPacket;
+      packet: import('@/features/planning/server').ProductionPacket;
     }[] = [];
     try {
       requests = (productionRequestState(s, user, c.id) as { requests: typeof requests }).requests;
@@ -634,7 +634,7 @@ export async function editorAction(
         confirm: true,
       }) as {
         lease: { id: string; version: number };
-        packet: import('@/lib/cora/production-request-model').ProductionPacket;
+        packet: import('@/features/planning/server').ProductionPacket;
       };
       if (claimed.packet.campaign.plan.format !== 'short_video')
         throw new Error(

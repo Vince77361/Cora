@@ -1,5 +1,5 @@
 // 카드 사진 계획의 순수 규칙: 화풍 목록, AI 지시문, 장면 검사, 그림 지시문(브라우저에서도 쓴다).
-import type { BrandRules } from '@/lib/cora/brand-rules';
+import type { BrandRules } from '@/lib/brand/brand-rules';
 
 /** Rita 화풍 목록 중 상업 콘텐츠용 8개. 그림 AI(FLUX)는 한국어를 잘 못 읽어서, 그림 지시문에는 영어 prompt 를 쓴다. 설명은 화면용. */
 export const PHOTO_STYLES = [

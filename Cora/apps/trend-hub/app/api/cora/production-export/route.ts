@@ -8,10 +8,10 @@ import {
   productionPngSource,
   productionVideoSource,
   productionVideoPackage,
-} from '@/lib/cora/production-export';
-import { productionImageAssets, brandImageAssets } from '@/lib/cora/production-image-assets';
-import { savedMaterialAssets, savedMaterialText } from '@/lib/cora/saved-material-assets';
-import { productionDocumentSource } from '@/lib/cora/production-document';
+} from '@/features/library/server';
+import { productionImageAssets, brandImageAssets } from '@/features/library/server';
+import { savedMaterialAssets, savedMaterialText } from '@/features/brands/server';
+import { productionDocumentSource } from '@/features/library/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

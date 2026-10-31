@@ -1,7 +1,7 @@
 // 장면 효과음 WAV 파일을 만드는 서버 전용 코드.
 import path from 'node:path';
 import { access } from 'node:fs/promises';
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 import { SFX_SOURCES } from '@/features/video/utils/sfx';
 
 /** 효과음용 WAV 파일. 기본 효과음은 렌더 폴더마다 한 번 만들고, 직접 올린 소리는 음악 폴더에서 가져온다. */

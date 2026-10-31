@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
-import { auth, fail } from '@/lib/cora/video/http';
-import { withUserLock } from '@/lib/cora/video/lock';
-import { videoStore } from '@/lib/cora/video/db';
-import { cutClip, parseClipRequest } from '@/lib/cora/video/clips';
+import { auth, fail } from '@/features/video/server';
+import { withUserLock } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { cutClip, parseClipRequest } from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 320;
 export async function GET(req: NextRequest) {

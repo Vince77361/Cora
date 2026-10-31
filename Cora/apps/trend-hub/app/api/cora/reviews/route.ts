@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { json, user, sameOrigin, body } from '@/lib/http/http';
-import { notifyUser } from '@/lib/cora/notifier';
-import { autopostAfterApproval } from '@/features/autopost/server';
+import { notifyUser } from '@/features/auth/server';
+import { autopostAfterApproval } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

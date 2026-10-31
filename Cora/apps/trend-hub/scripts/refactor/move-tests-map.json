@@ -1,0 +1,11 @@
+{
+ "moves": {
+  "features/publishing/__tests__/provider.test.ts": "features/publishing/__tests__/provider.test.ts",
+  "features/publishing/__tests__/autopost.test.ts": "features/publishing/__tests__/autopost.test.ts",
+  "features/tracking/__tests__/model.test.ts": "features/tracking/__tests__/model.test.ts",
+  "features/tracking/__tests__/invite.test.ts": "features/tracking/__tests__/invite.test.ts",
+  "features/tracking/__tests__/tracking.test.ts": "features/tracking/__tests__/tracking.test.ts",
+  "features/tracking/__tests__/discover.test.ts": "features/tracking/__tests__/discover.test.ts",
+  "features/brands/__tests__/brand-channels.test.ts": "features/brands/__tests__/brand-channels.test.ts"
+ }
+}

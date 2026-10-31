@@ -1,14 +1,14 @@
 import { NextRequest } from 'next/server';
 import { createHash } from 'node:crypto';
 import { json, user, sameOrigin } from '@/lib/http/http';
-import { bigJson } from '@/lib/cora/video/http';
-import { BusyError } from '@/lib/cora/video/lock';
+import { bigJson } from '@/features/video/server';
+import { BusyError } from '@/features/video/server';
 import { store } from '@/lib/db/store';
 import {
   savedVideoInput,
   renderSavedVideo,
   assertSavedVideoCurrent,
-} from '@/lib/cora/production-video';
+} from '@/features/video/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {

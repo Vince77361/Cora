@@ -2,18 +2,18 @@
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { timeline, subtitles, type SceneTiming } from '@/lib/cora/timeline';
-import { videoPath, type RenderOptions } from '@/lib/cora/video';
+import { timeline, subtitles, type SceneTiming } from '@/features/video/utils/card-timeline';
+import { videoPath, type RenderOptions } from './card-reel';
 import {
   ratioGeometry,
   parseLang,
   BRAND_COLOR,
   type Lang,
   type Ratio,
-} from '@/lib/cora/video/geometry';
-import { validateStyle, type SubtitleStyle } from '@/lib/cora/video/template';
-import { checkNarration } from '@/lib/cora/video/narration';
-import type { MediaItem } from '@/lib/cora/video/manifest';
+} from '@/features/video/utils/geometry';
+import { validateStyle, type SubtitleStyle } from '@/features/video/utils/render-template';
+import { checkNarration } from '@/features/video/utils/narration';
+import type { MediaItem } from '@/features/video/utils/manifest';
 import { renderSceneVideo } from '@/features/video/render/scene-video';
 import { syntheticTts } from '@/features/video/render/tts';
 import type { VideoDoc } from '@/features/video/utils/scene-doc';

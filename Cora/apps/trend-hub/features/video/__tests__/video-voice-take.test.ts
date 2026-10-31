@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { CoraStore } from '@/lib/db/store';
 import { editorAction } from '../services/editor-service';
 import { syntheticTts } from '../render/tts';
-import { saveAudio } from '@/lib/cora/video/audio';
+import { saveAudio } from '@/features/video/services/audio';
 import { validateVideoDoc, VOICE_TAKE_LICENSE } from '../utils/scene-doc';
 
 test('녹음 검사: 파일 이름·길이', () => {

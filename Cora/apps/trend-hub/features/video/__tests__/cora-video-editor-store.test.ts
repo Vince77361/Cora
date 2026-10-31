@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { VideoEditorStore, docFromTemplate } from '../services/editor-store';
-import { VersionConflict } from '@/lib/cora/video/db';
+import { VersionConflict } from '@/features/video/services/db';
 import { STARTER_TEMPLATES } from '../utils/starter-templates';
 import { validateVideoDoc } from '../utils/scene-doc';
 

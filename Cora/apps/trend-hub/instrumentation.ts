@@ -3,7 +3,7 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     if (process.env.CORA_SCHEDULER === '1' && process.env.CORA_PRODUCT_MODE === 'labs') {
-      const m = await import('./lib/cora/scheduler-runner');
+      const m = await import('@/features/publishing/server');
       m.startScheduler();
     }
     // 작업 9: 하루 한 번 자동 백업(CORA_AUTO_BACKUP=0이면 끔)과 처리되지 않은 오류 알림(CORA_ALERT_WEBHOOK이 있을 때만).

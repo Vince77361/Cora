@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { renderSceneVideo } from '../render/scene-video';
 import { wavSeconds, type TtsProvider } from '../render/tts';
-import { probe, run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { probe, run, ffmpegBin } from '@/features/video/services/ffmpeg';
 import type { VideoDoc } from '../utils/scene-doc';
 
 test('실제 음성이 있는 렌더: 소리 파일을 먼저 만들고, 최종 MP4에 그림·소리·자막 트랙이 모두 들어간다', async () => {

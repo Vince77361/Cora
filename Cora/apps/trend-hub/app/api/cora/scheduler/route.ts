@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
-import { runOnce, schedulerEnabled } from '@/lib/cora/scheduler-runner';
-import type { JobKind } from '@/lib/cora/scheduler';
+import { runOnce, schedulerEnabled } from '@/features/publishing/server';
+import type { JobKind } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 180;

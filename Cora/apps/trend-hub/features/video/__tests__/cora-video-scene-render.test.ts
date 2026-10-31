@@ -7,7 +7,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { renderSceneVideo, timeNarration, MOTION_FADE_SECONDS } from '../render/scene-video';
 import { syntheticTts, silentWav } from '../render/tts';
-import { probe, run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { probe, run, ffmpegBin } from '@/features/video/services/ffmpeg';
 import type { VideoDoc } from '../utils/scene-doc';
 
 const base = (): VideoDoc => ({

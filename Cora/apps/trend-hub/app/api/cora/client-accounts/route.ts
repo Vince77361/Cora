@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { igOf } from '@/lib/cora/instagram-connect';
-import { ClientAccounts, validateBindingVersion } from '@/lib/cora/client-accounts';
+import { igOf } from '@/features/publishing/server';
+import { ClientAccounts, validateBindingVersion } from '@/features/brands/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function service() {

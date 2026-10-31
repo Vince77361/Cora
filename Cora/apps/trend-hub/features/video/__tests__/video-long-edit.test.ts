@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { CoraStore } from '@/lib/db/store';
 import { releaseDenial } from '@/lib/http/release';
-import { importFileAsSource } from '@/lib/cora/video/clips';
+import { importFileAsSource } from '@/features/video/services/clips';
 import { validateVideoDoc, docLimits, type VideoDoc } from '../utils/scene-doc';
 import { cutAtPlayhead, splitScene } from '../utils/editing';
 import { removeScene, resizeScene } from '../utils/timeline';

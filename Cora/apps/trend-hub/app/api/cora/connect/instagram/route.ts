@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/db/store';
 import { json, user, sameOrigin } from '@/lib/http/http';
-import { igOf } from '@/lib/cora/instagram-connect';
-import { requireInstagramRequest } from '@/lib/cora/instagram-oauth-config';
-import { instagramReadiness } from '@/lib/cora/instagram-readiness';
+import { igOf } from '@/features/publishing/server';
+import { requireInstagramRequest } from '@/features/publishing/server';
+import { instagramReadiness } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** GET → redirect to Instagram's consent page (?json=1 returns {url, status} instead). Needs CORA_IG_APP_ID, CORA_IG_APP_SECRET, CORA_IG_REDIRECT_URI, CORA_SECRET_KEY. */

@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
-import { autopostState, autopostAction } from '@/features/autopost/server';
+import { autopostState, autopostAction } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const fail = (e: unknown) => {

@@ -1,8 +1,19 @@
 'use client';
 // 카드 편집 화면 부품: 글꼴·글자수·카드 수 선택기와 드래그로 요소를 옮기는 미리보기.
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { CARD_FONTS, type CardFont, type Draft, type Layer, type Slide } from '@/lib/cora/model';
-import { applyCardFont, moveLayerBy, updateLayer, orderedLayers } from '@/lib/cora/editor/layers';
+import {
+  CARD_FONTS,
+  type CardFont,
+  type Draft,
+  type Layer,
+  type Slide,
+} from '@/features/card-editor/utils/model';
+import {
+  applyCardFont,
+  moveLayerBy,
+  updateLayer,
+  orderedLayers,
+} from '@/features/card-editor/utils/layers';
 import { fontFaceCss } from '@/features/card-editor/utils/card-fonts-browser';
 
 /** 미리보기가 PNG와 같은 글꼴로 보이도록 번들 글꼴 @font-face를 페이지에 넣는다 (D04). */

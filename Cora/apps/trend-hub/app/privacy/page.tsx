@@ -1,5 +1,5 @@
-import { LegalPage } from '@/components/cora/legal-page';
-import { PRIVACY } from '@/lib/cora/legal-text';
+import { LegalPage } from '@/features/auth';
+import { PRIVACY } from '@/features/auth';
 export const metadata = {
   title: 'Cora · 개인정보처리방침',
   description: 'Cora 개인정보처리방침(초안)',

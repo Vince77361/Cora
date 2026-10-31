@@ -1,12 +1,12 @@
 import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
-import { shortsHumanReviews } from '@/lib/cora/video/shorts-human-review';
+import { shortsHumanReviews } from '@/features/video/server';
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
 import { store } from '@/lib/db/store';
 import { generateText } from '@/lib/ai/gateway';
-import { auth, fail } from '@/lib/cora/video/http';
-import { assertShortsCandidates } from '@/lib/cora/shorts-plan-request';
-import { withUserLock } from '@/lib/cora/video/lock';
+import { auth, fail } from '@/features/video/server';
+import { assertShortsCandidates } from '@/features/video/server';
+import { withUserLock } from '@/features/video/server';
 import {
   THEMES,
   currentShortsPlan,
@@ -19,7 +19,7 @@ import {
   validateShortOptions,
   whisperConfigured,
   type ShortRender,
-} from '@/lib/cora/video/shorts';
+} from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 900;
 /** GET ?sourceId= : saved plans, theme presets and whether local transcription is available. */

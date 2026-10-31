@@ -48,7 +48,12 @@ test('lib과 components/ui는 기능·app을 거꾸로 부르지 않는다', () 
   assert.deepEqual(checkBoundaries([f('lib/ai/gateway.ts', 'lib/db/open.ts')]), []);
 });
 
-// Task 4(파일 이동)가 끝나면 skip을 뺀다.
-test('실제 저장소는 위반이 0이다', { skip: 'Task 4에서 켠다' }, () => {
+test('lib/db는 기능의 서버 입구를 부를 수 있지만 그 밖의 lib은 안 된다', () => {
+  assert.deepEqual(checkBoundaries([f('lib/db/store.ts', 'features/brands/server.ts')]), []);
+  assert.equal(checkBoundaries([f('lib/db/store.ts', 'features/brands/index.ts')]).length, 1);
+  assert.equal(checkBoundaries([f('lib/ai/gateway.ts', 'features/brands/server.ts')]).length, 1);
+});
+
+test('실제 저장소는 위반이 0이다', () => {
   assert.deepEqual(checkBoundaries(readRepoImports('.')), []);
 });

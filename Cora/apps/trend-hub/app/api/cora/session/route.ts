@@ -1,4 +1,4 @@
-import { consentModule, LEGAL_VERSION } from '@/lib/cora/consent';
+import { consentModule, LEGAL_VERSION } from '@/features/auth/server';
 import { textAiState } from '@/lib/ai/gateway';
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';

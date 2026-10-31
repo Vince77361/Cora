@@ -1,6 +1,6 @@
 // 데이터 삭제 안내(11/1, Meta 앱 심사 필수): 지우는 방법과, Instagram에서 보낸 삭제 요청의 처리 상태.
 import { store } from '@/lib/db/store';
-import { metaDeletionOf } from '@/lib/cora/meta-data-deletion';
+import { metaDeletionOf } from '@/features/publishing/server';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Cora · 데이터 삭제',

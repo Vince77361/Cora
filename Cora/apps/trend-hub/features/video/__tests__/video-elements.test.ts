@@ -29,7 +29,7 @@ import { magazineOverlayPng, magazineOverlaySvg } from '../render/magazine';
 import { sceneFramePng } from '../render/scene-frame';
 import { renderSceneVideo } from '../render/scene-video';
 import { syntheticTts } from '../render/tts';
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 
 const text = (o: Partial<TextLayer> = {}): TextLayer => ({
   id: 't1',

@@ -197,7 +197,7 @@ test('새 영상은 가장 최근에 올린 음악을 음성 아래로 낮춰 �
       doc: { doc: { bgm?: unknown } };
     };
     assert.equal(none.doc.doc.bgm, undefined, 'no music uploaded yet');
-    const { videoStore } = await import('@/lib/cora/video/db');
+    const { videoStore } = await import('@/features/video/services/db');
     videoStore().addAudio(f.u.id, {
       name: 'Old Loop',
       ext: 'wav',

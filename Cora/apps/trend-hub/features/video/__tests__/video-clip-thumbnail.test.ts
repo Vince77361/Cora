@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 import { clipThumbnail } from '../services/thumbnail';
 
 test('영상 장면 그림은 그 영상의 한 장면을 비율에 맞춰 480px JPEG로', async () => {

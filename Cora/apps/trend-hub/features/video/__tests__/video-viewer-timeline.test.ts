@@ -348,7 +348,7 @@ test('장면 층 요청: 고른 장면만, 글꼴에 없는 글자는 그 장면
 });
 
 test('뷰어 재생 파일의 Range 요청: 한 구간만, 틀리면 416', async () => {
-  const { parseRange } = await import('@/lib/cora/video/media-file');
+  const { parseRange } = await import('@/features/video/services/media-file');
   assert.equal(parseRange(null, 100), null);
   assert.deepEqual(parseRange('bytes=0-', 100), { start: 0, end: 99 });
   assert.deepEqual(parseRange('bytes=10-19', 100), { start: 10, end: 19 });

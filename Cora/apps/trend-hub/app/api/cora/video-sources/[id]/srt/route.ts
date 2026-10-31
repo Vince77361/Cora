@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { json } from '@/lib/http/http';
-import { auth, fail, readBytes } from '@/lib/cora/video/http';
-import { attachSrt, SRT_MAX_BYTES } from '@/lib/cora/video/clips';
+import { auth, fail, readBytes } from '@/features/video/server';
+import { attachSrt, SRT_MAX_BYTES } from '@/features/video/server';
 export const runtime = 'nodejs';
 /** POST the SRT file as the raw body (text/plain, UTF-8, <=1MB). Returns the parsed segments. */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {

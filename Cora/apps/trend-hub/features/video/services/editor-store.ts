@@ -2,7 +2,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { ExportSettings } from '@/features/video/utils/export-settings';
 import { randomUUID } from 'node:crypto';
-import { VersionConflict } from '@/lib/cora/video/db';
+import { VersionConflict } from './db';
 import {
   fillVideoTemplate,
   VOICE_SCENE_ESTIMATE,
@@ -14,7 +14,7 @@ import {
   type VideoDoc,
   type VideoScene,
 } from '@/features/video/utils/scene-doc';
-import { estimateNarrationSeconds } from '@/lib/cora/video/narration';
+import { estimateNarrationSeconds } from '@/features/video/utils/narration';
 
 /** 템플릿별 표지 작은 라벨(에트매거진의 "AI TIPS | GENERAL" 같은 자리). */
 const TEMPLATE_TAGS: Record<string, string> = {

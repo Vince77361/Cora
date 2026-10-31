@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
-import { scriptToDraft } from '@/lib/cora/platform/script-import';
+import { scriptToDraft } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** POST {script, brand, audience?, goal?, title?} -> {draft, scenes}. Pure text split, no AI, nothing saved. */

@@ -14,7 +14,7 @@ import { validateExport, DEFAULT_EXPORT } from '../utils/export-settings';
 import { gifFromMp4 } from '../render/export-gif';
 import { renderSceneVideo } from '../render/scene-video';
 import { syntheticTts } from '../render/tts';
-import { probe, run, ffmpegBin, ffprobeBin } from '@/lib/cora/video/ffmpeg';
+import { probe, run, ffmpegBin, ffprobeBin } from '@/features/video/services/ffmpeg';
 
 const base = (): VideoDoc => ({
   ratio: '9:16',

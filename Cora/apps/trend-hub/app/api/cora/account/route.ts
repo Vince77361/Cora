@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { body, json, sameOrigin, user, COOKIE } from '@/lib/http/http';
-import { AccountService } from '@/lib/cora/account';
+import { AccountService } from '@/features/auth/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const service = () => store().module('account', db => new AccountService(db));

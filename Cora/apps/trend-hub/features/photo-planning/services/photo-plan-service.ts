@@ -1,8 +1,8 @@
 // 카드 사진 계획 AI 호출. 교수님 store 의 호출 예약(하루 10회·월 원화 예약)을 먼저 잡고 결과·실패를 정산 기록한다.
 import type { CoraStore } from '@/lib/db/store';
-import type { Project } from '@/lib/cora/model';
-import type { BrandRules } from '@/lib/cora/brand-rules';
-import { preparationModules, type PrepGenerator } from '@/lib/cora/preparation-service';
+import type { Project } from '@/features/card-editor/server';
+import type { BrandRules } from '@/lib/brand/brand-rules';
+import { preparationModules, type PrepGenerator } from '@/features/planning/server';
 import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 import {
   planPrompt,

@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { json, body } from '@/lib/http/http';
-import { auth, fail } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
-import { applyTemplate } from '@/lib/cora/video/template';
+import { auth, fail } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { applyTemplate } from '@/features/video/server';
 export const runtime = 'nodejs';
 /** POST {sceneCount} -> render settings (ratio, seconds per scene, subtitle style, bgm) to merge into the render request. Reads only; templateVersion lets the caller detect later edits. */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {

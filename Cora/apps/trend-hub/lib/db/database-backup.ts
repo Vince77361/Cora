@@ -1,5 +1,5 @@
-import { brandReviewModule } from '@/lib/cora/brand-review';
-import { strategyChatModule } from '@/lib/cora/strategy-chat';
+import { brandReviewModule } from '@/features/brands/server';
+import { strategyChatModule } from '@/features/planning/server';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import {
@@ -20,15 +20,15 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { CoraStore } from './store';
-import { InstagramConnections } from '@/lib/cora/instagram-connect';
-import { ClientAccounts } from '@/lib/cora/client-accounts';
-import { LibraryStore } from '@/lib/cora/library';
-import { AdCreativeStore } from '@/lib/cora/ad-creative';
-import { PreparationStore } from '@/lib/cora/preparation';
-import { WeeklyStore } from '@/lib/cora/weekly';
-import { strategyRecoveryModule } from '@/lib/cora/strategy-recovery';
-import { StrategyStore } from '@/lib/cora/strategy';
-import { DraftRecovery } from '@/lib/cora/recovery';
+import { InstagramConnections } from '@/features/publishing/server';
+import { ClientAccounts } from '@/features/brands/server';
+import { LibraryStore } from '@/features/card-editor/server';
+import { AdCreativeStore } from '@/features/planning/server';
+import { PreparationStore } from '@/features/planning/server';
+import { WeeklyStore } from '@/features/planning/server';
+import { strategyRecoveryModule } from '@/features/planning/server';
+import { StrategyStore } from '@/features/planning/server';
+import { DraftRecovery } from '@/features/card-editor/server';
 
 // Runtime readOnly option is supported by the declared Node minimum; pinned Node typings predate it.
 const readonlyOptions = { readOnly: true } as ConstructorParameters<typeof DatabaseSync>[1];

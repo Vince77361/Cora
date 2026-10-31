@@ -1,9 +1,9 @@
 // 교수님 글자 모션 입력(제목 + 줄 + 등장 시각)을 내 장면 렌더러로 그리는 서버 전용 어댑터.
 import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { videoPath } from '@/lib/cora/video';
-import { ratioGeometry } from '@/lib/cora/video/geometry';
-import { motionSchedule, type MotionInput } from '@/lib/cora/video/motion';
+import { videoPath } from './card-reel';
+import { ratioGeometry } from '@/features/video/utils/geometry';
+import { motionSchedule, type MotionInput } from '@/features/video/utils/render-motion';
 import { renderSceneVideo } from '@/features/video/render/scene-video';
 import { syntheticTts } from '@/features/video/render/tts';
 import type { VideoDoc } from '@/features/video/utils/scene-doc';

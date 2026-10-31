@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
-import { PublicMedia } from '@/lib/cora/publishing/public-media';
+import { PublicMedia } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** 자동 게시용 공개 JPEG. 토큰이 곧 비밀이고 48시간 뒤에는 404. 로그인·쿠키를 보지 않는다. */

@@ -9,7 +9,7 @@ import { renderSceneVideo } from '../render/scene-video';
 import { syntheticTts } from '../render/tts';
 import { magazineLayout, magazineOverlayPng } from '../render/magazine';
 import { validateVideoDoc, type VideoDoc, type VideoScene } from '../utils/scene-doc';
-import { run, ffmpegBin } from '@/lib/cora/video/ffmpeg';
+import { run, ffmpegBin } from '@/features/video/services/ffmpeg';
 
 const scene = (o: Partial<VideoScene>): VideoScene => ({
   id: 's',

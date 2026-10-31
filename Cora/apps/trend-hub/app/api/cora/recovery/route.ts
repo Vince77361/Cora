@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
-import { DraftRecovery } from '@/lib/cora/recovery';
+import { DraftRecovery } from '@/features/card-editor/server';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

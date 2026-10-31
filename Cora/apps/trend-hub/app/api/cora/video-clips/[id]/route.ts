@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { json } from '@/lib/http/http';
-import { auth } from '@/lib/cora/video/http';
-import { videoStore } from '@/lib/cora/video/db';
-import { clipPath, removeClip } from '@/lib/cora/video/clips';
+import { auth } from '@/features/video/server';
+import { videoStore } from '@/features/video/server';
+import { clipPath, removeClip } from '@/features/video/server';
 export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: NextRequest, ctx: Ctx) {

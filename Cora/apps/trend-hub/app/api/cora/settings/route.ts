@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { store } from '@/lib/db/store';
 import { body, json, sameOrigin, user } from '@/lib/http/http';
-import { WorkspaceSettings } from '@/lib/cora/workspace-settings';
+import { WorkspaceSettings } from '@/features/auth/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const ws = () => store().module('workspace-settings', db => new WorkspaceSettings(db));
