@@ -37,10 +37,17 @@ import { CoraStore } from '../lib/cora/store';
 import { schedulerHandlers } from '../lib/cora/scheduler-handlers';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 
-test('release defaults fail closed, opt-in labs preserves modules and cannot be selected with a URL', () => {
-  for (const value of ['', undefined, 'Labs', 'quality', 'focused'])
-    assert.equal(productMode(value), 'focused');
-  assert.equal(productMode('labs'), 'labs');
+test('제품 모드는 늘 focused이고 환경변수로 labs를 열 수 없다(labs는 지웠다)', () => {
+  const before = process.env.CORA_PRODUCT_MODE;
+  try {
+    for (const value of ['', 'labs', 'Labs', 'quality', 'focused']) {
+      process.env.CORA_PRODUCT_MODE = value;
+      assert.equal(productMode(), 'focused');
+    }
+  } finally {
+    if (before === undefined) delete process.env.CORA_PRODUCT_MODE;
+    else process.env.CORA_PRODUCT_MODE = before;
+  }
   for (const p of [
     '/api/cora/video',
     '/api/cora/loop',

@@ -1,8 +1,10 @@
 /** First-release surface. Only server configuration can open preserved lab modules. */
 import { isCoraGuidePath } from './legacy-access';
 export type ProductMode = 'focused' | 'labs';
-export function productMode(value = process.env.CORA_PRODUCT_MODE): ProductMode {
-  return value === 'labs' ? 'labs' : 'focused';
+// 예전 트렌드 작업실(labs)은 이 저장소에서 지웠다(11/1). 환경변수와 상관없이 늘 focused다.
+// 'labs' 쪽 가지는 그 기능을 쓰던 예약·기획 코드와 함께 지운다(Task 2).
+export function productMode(): ProductMode {
+  return 'focused';
 }
 const methods: Record<string, string[]> = {
   // Meta 데이터 삭제 요청 콜백(11/1): Meta 서버가 로그인 없이 signed_request로 부른다. 라우트가 서명을 검증한다.

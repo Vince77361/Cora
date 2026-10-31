@@ -11,13 +11,7 @@ import { CoraNavigationContext, type NavigationScope } from './navigation-contex
 import { ConsentBanner } from './consent-banner';
 import { CoraIcon } from './cora-icon';
 import { requestLogout } from '@/lib/cora/logout-event';
-export function LegacyShell({
-  children,
-  legacy,
-}: {
-  children: React.ReactNode;
-  legacy: React.ReactNode;
-}) {
+export function LegacyShell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
     [scope, setScope] = useState<NavigationScope | null>(null),
     [query, setQuery] = useState('');
@@ -53,7 +47,6 @@ export function LegacyShell({
     }
   }
   const shell = shellFor(path ?? '');
-  if (shell === 'legacy') return <>{legacy}</>;
   if (shell === 'bare') return <div className="cora-app">{children}</div>;
   const section = scope?.section ?? coraSectionFor(path, query);
   const link = (id: (typeof coraSections)[number]['id']) =>

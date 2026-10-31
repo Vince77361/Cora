@@ -21,8 +21,6 @@ services:
     envVars:
       - key: CORA_DATA_DIR
         value: /var/data/cora
-      - key: CORA_PRODUCT_MODE
-        value: focused
       # 서버의 실제 HTTPS 주소. 서비스가 만들어진 뒤 받은 주소로 바꾼다(예: https://cora-demo.onrender.com).
       - key: CORA_ORIGIN
         sync: false

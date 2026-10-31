@@ -6,7 +6,6 @@ import {
 } from '@/lib/cora/skill-card-generation';
 import { preparationModules, memoryPrompt } from '@/lib/cora/preparation-service';
 import { moneyBudgetFailure } from '@/lib/cora/money-budget';
-import { productMode } from '@/lib/cora/release';
 import { usageBoundCall, recordRunUsage, recordRunFailureUsage } from '@/lib/cora/usage-settlement';
 import { sentencePrompt, parseSentence } from '@/lib/cora/sentence-rewrite';
 import { NextRequest } from 'next/server';
@@ -14,7 +13,6 @@ import { json, user, sameOrigin, body } from '@/lib/cora/http';
 import { store } from '@/lib/cora/store';
 import { generateText } from '@/lib/cora/gateway';
 import { validateDraft } from '@/lib/cora/model';
-import { knowledgeContext } from '@/lib/cora/platform/knowledge';
 import { generateCards } from '@/lib/cora/content-generation';
 export const runtime = 'nodejs';
 export const maxDuration = 180;
@@ -104,9 +102,7 @@ export async function POST(req: NextRequest) {
             base.clientId,
             owner => '브랜드 전체 피드백(현재 규칙 우선):' + memoryPrompt(s, owner, base.clientId!)
           )
-        : productMode() === 'labs' && !rules
-          ? knowledgeContext(u.id, base.brief.brand, 3000)
-          : '',
+        : '',
       async prompt => {
         generation = await usageBoundCall(s, u.id, run.id, generateText)(u.id, prompt, 'json');
         return generation.text;

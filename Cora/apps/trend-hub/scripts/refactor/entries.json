@@ -1,7 +1,6 @@
 {
   "note": "남길 화면·API 진입점. Task 1에서 app/page.tsx·workspace 등은 새 화면으로 바뀐 뒤 추가한다.",
   "entries": [
-    "app/layout.tsx",
     "app/studio/page.tsx",
     "app/video/page.tsx",
     "app/results/autopost/page.tsx",
@@ -52,6 +51,10 @@
     "app/api/cora/video-shorts/route.ts",
     "app/api/cora/video-sources/route.ts",
     "app/api/cora/video-templates/route.ts",
-    "app/api/cora/budget/route.ts"
+    "app/api/cora/budget/route.ts",
+    "app/layout.tsx",
+    "app/page.tsx",
+    "app/workspace/page.tsx",
+    "app/prepare/page.tsx"
   ]
 }
