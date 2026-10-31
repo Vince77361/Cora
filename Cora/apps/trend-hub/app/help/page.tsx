@@ -40,7 +40,7 @@ const STEPS: { title: string; body: string; href: string; link: string }[] = [
   {
     title: '고치고 승인받기',
     body: '문장·사진을 고쳐 저장한 뒤 검토를 요청해요. 승인한 판만 게시할 수 있어요.',
-    href: '/studio?view=library',
+    href: '/library',
     link: '결과에서 만든 콘텐츠 보기',
   },
   {

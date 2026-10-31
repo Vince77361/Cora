@@ -1,8 +1,8 @@
 export const coraSections = [
   { id: 'content', label: '만들기', path: '/prepare', params: {} },
-  { id: 'results', label: '결과', path: '/studio', params: { view: 'library' } },
+  { id: 'results', label: '결과', path: '/library', params: {} },
   { id: 'brand', label: '브랜드·계정', path: '/studio', params: { view: 'clients' } },
-  { id: 'settings', label: '설정', path: '/studio', params: { view: 'settings' } },
+  { id: 'settings', label: '설정', path: '/settings', params: {} },
   { id: 'help', label: '도움말', path: '/help', params: {} },
 ] as const;
 export type CoraSection = (typeof coraSections)[number]['id'];
@@ -28,7 +28,8 @@ export function coraSectionFor(path: string, query: string): CoraSection {
   const view = new URLSearchParams(query).get('view') ?? '';
   if (path === '/help') return 'help';
   if (path === '/prepare' || path.startsWith('/video')) return 'content';
-  if (path.startsWith('/results/')) return 'results';
+  if (path === '/library' || path.startsWith('/results/')) return 'results';
+  if (path === '/settings') return 'settings';
   if (path.startsWith('/studio')) {
     if (['library', 'publications'].includes(view)) return 'results';
     if (view === 'settings') return 'settings';

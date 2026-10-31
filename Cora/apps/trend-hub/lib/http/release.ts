@@ -128,6 +128,8 @@ export function releaseDenial(
     path === '/' ||
     path === '/studio' ||
     path === '/prepare' ||
+    path === '/library' ||
+    path === '/settings' ||
     path === '/video' ||
     path === '/results/autopost' ||
     path === '/results/tracking' ||

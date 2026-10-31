@@ -54,11 +54,11 @@ export function studioLink({
   else if (view && entryViews.includes(view as EntryView)) q.set('view', view);
   return '/studio' + (q.size ? '?' + q.toString() : '');
 }
-export function studioEntry(query: string) {
+export function studioEntry(query: string, fallbackView: EntryView = 'clients') {
   const q = new URLSearchParams(query),
     clientId = q.get('clientId') ?? '',
     projectId = q.get('projectId') ?? '',
-    view = q.get('view') ?? 'clients';
+    view = q.get('view') ?? fallbackView;
   if ((clientId && !uuid(clientId)) || (projectId && !uuid(projectId)))
     throw new Error('작업 링크의 고객사·콘텐츠 ID를 확인해 주세요.');
   if (q.has('view') && !entryViews.includes(view as EntryView))

@@ -2,7 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isCoraPublicPath, legacyAccess } from '@/lib/http/legacy-access';
 test('Cora public routes require exact boundaries; all legacy paths default to protected', () => {
-  for (const p of ['/', '/studio', '/api/cora/session', '/_next/static/a.js'])
+  for (const p of [
+    '/',
+    '/studio',
+    '/library',
+    '/settings',
+    '/api/cora/session',
+    '/_next/static/a.js',
+  ])
     assert.ok(isCoraPublicPath(p));
   for (const p of [
     '/_next/data/build/settings.json',
@@ -11,7 +18,8 @@ test('Cora public routes require exact boundaries; all legacy paths default to p
     '/api/discover',
     '/api/cron/track',
     '/candidates/secret',
-    '/settings',
+    '/settings/secret',
+    '/librarys',
   ])
     assert.equal(isCoraPublicPath(p), false);
 });

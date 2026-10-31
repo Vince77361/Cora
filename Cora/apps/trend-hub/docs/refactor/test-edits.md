@@ -38,3 +38,4 @@
 - tests/cora-shorts-human-review-request.test.ts: studio.tsx 글자 검사에서 지운 상태 이름(adDirty 등)을 뺌.
 - tests/cora-source-preview.test.ts·cora-text-ai-state.test.ts: 지운 화면 파일(source-import, strategy-workspace, loop) 검사를 뺌.
 - 지운 라우트(production-claims·requests·results, campaign, strategy, discover, campaign-content-feedback)에 대한 releaseDenial 단언을 해당 라이브러리 시험에서 뺌(라이브러리와 그 시험은 남김).
+- cora-legacy-access: /settings를 보호 경로 예시에서 공개 경로로 옮김(새 /library·/settings 화면)

@@ -163,7 +163,7 @@ function Arrow() {
   return <span aria-hidden="true">↗</span>;
 }
 
-export function Studio() {
+export function Studio({ initialView }: { initialView?: 'library' | 'settings' } = {}) {
   const aiOff = textAiOff(useTextAi());
   const templatePending = useRef(false),
     templateAbort = useRef<AbortController | null>(null);
@@ -238,7 +238,7 @@ export function Studio() {
   const [user, setUser] = useState<Account | null>(null),
     [loaded, setLoaded] = useState(false),
     [mode, setMode] = useState<'signup' | 'login'>('signup');
-  const [view, setView] = useState<View>('clients'),
+  const [view, setView] = useState<View>(initialView ?? 'clients'),
     [brief, setBrief] = useState<Brief>({ ...blankBrief }),
     [draft, setDraft] = useState<Draft | null>(null),
     [project, setProject] = useState<
@@ -374,7 +374,7 @@ export function Studio() {
     if (!user || !clientsLoaded) return;
     let entry;
     try {
-      entry = studioEntry(window.location.search);
+      entry = studioEntry(window.location.search, initialView);
     } catch (e) {
       setError((e as Error).message);
       return;

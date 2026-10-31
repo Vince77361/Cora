@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { body, user, sameOrigin } from '@/lib/http/http';
 import { needsReleaseBody, releaseDenial } from '@/lib/http/release';
+import { legacyRedirect } from '@/lib/http/redirects';
 import { isCoraPublicPath, legacyAccess } from '@/lib/http/legacy-access';
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
+  const moved = legacyRedirect(path, req.nextUrl.search);
+  // 요청받은 주소의 출처를 그대로 쓴다(개발 서버만 127.0.0.1을 localhost로 바꿔 보낸다).
+  if (moved) return NextResponse.redirect(new URL(moved, req.url), 307);
   let scopeError = releaseDenial(path, req.method);
   if (!scopeError && needsReleaseBody(path, req.method)) {
     // 영상 문서 저장은 사진을 여러 장 담아 12MB까지 받는다(라우트와 같은 상한).
