@@ -4,6 +4,7 @@ import s from '@/components/ui/workbench.module.css';
 import { t, LANGS } from '@/features/auth/utils/i18n';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
+import { notify } from '@/lib/notify';
 import { useSettings, useSettingsMutation } from '../hooks/use-settings';
 /** Language, per-event notification channels, and the in-app notification center. */
 export function SettingsDesk({
@@ -15,8 +16,7 @@ export function SettingsDesk({
     mutation = useSettingsMutation(userId),
     data = settings.data ?? null;
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [notice, setNotice] = useState('');
+    [error, setError] = useState('');
   const lang = data?.language ?? 'ko';
   // 서버 설정을 읽거나 저장하면 화면 언어도 같이 맞춘다.
   useEffect(() => {
@@ -29,10 +29,9 @@ export function SettingsDesk({
     if (busy) return;
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const v = await mutation.mutateAsync(d);
-      setNotice(t(v.language, 'settings.saved'));
+      notify.success(t(v.language, 'settings.saved'));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -43,7 +42,6 @@ export function SettingsDesk({
     <div className={s.root}>
       <h1>{t(lang, 'settings.title')}</h1>
       {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
       {/* 레이아웃 리뉴얼(10/31): 왼쪽은 알림(설정 표·알림 센터), 오른쪽은 계정(언어·자료·탈퇴) */}
       <div className={s.grid}>
         <div>

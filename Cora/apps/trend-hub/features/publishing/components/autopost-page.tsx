@@ -5,6 +5,11 @@ import { useCoraNavigationScope } from '@/components/layouts/navigation-context'
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './autopost.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { notify } from '@/lib/notify';
+import { autopostSettingsSchema, type AutopostSettingsValues } from '../schemas/autopost';
 import { useSession } from '@/hooks/use-session';
 import { useClients } from '@/features/brands';
 import {
@@ -39,10 +44,8 @@ export function AutopostPage() {
       window.location.pathname + withClient(window.location.search, id)
     );
   };
-  const [draft, setDraft] = useState<State['settings'] | null>(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
   useCoraNavigationScope({
     clientId: clientId || null,
     name: clients?.find(c => c.id === clientId)?.name ?? '',
@@ -55,10 +58,15 @@ export function AutopostPage() {
   const autopost = useAutopost(userId, clientId),
     st: State | null = autopost.data ?? null,
     mutation = useAutopostMutation(userId, clientId);
-  // 서버에서 새로 읽을 때마다 설정 입력칸을 서버 값으로 맞춘다.
-  useEffect(() => {
-    if (autopost.data) setDraft(autopost.data.settings);
-  }, [autopost.data]);
+  // 설정 입력칸은 서버 값을 기준으로 한다(서버 값이 바뀔 때만 입력칸이 새로 맞춰진다).
+  const form = useForm<AutopostSettingsValues>({
+    resolver: zodResolver(autopostSettingsSchema),
+    values: autopost.data?.settings,
+  });
+  const watched = form.watch();
+  // 입력칸이 서버 값으로 채워지기 전 한 번은 서버 값을 그대로 보여 준다.
+  const draft: AutopostSettingsValues | undefined =
+    watched.time !== undefined ? watched : autopost.data?.settings;
   useEffect(() => {
     const failure = clientsQuery.error ?? autopost.error;
     if (failure) setError(toErrorMessage(failure, '요청을 처리하지 못했습니다.'));
@@ -68,11 +76,9 @@ export function AutopostPage() {
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true);
     setError('');
-    setNote('');
     try {
-      const d = await mutation.mutateAsync(body);
-      setDraft(d.settings);
-      setNote(done);
+      await mutation.mutateAsync(body);
+      notify.success(done);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -120,11 +126,6 @@ export function AutopostPage() {
             {error}
           </p>
         )}
-        {note && (
-          <p className={s.ok} role="status">
-            {note}
-          </p>
-        )}
         {st && draft && (
           <>
             <section className={s.panel} aria-label="지금 상태">
@@ -164,82 +165,125 @@ export function AutopostPage() {
                 </p>
               ) : (
                 <>
-                  <label className={s.check}>
-                    <input
-                      type="checkbox"
-                      checked={draft.enabled}
-                      disabled={busy}
-                      onChange={e =>
-                        setDraft({
-                          ...draft,
-                          enabled: e.target.checked,
-                          igUserId: draft.igUserId ?? st.accounts[0].igUserId,
-                        })
-                      }
-                    />
-                    승인되면 자동으로 예약하기
-                  </label>
-                  <div className={s.row}>
-                    <label className={s.field}>
-                      게시할 계정
-                      <select
-                        value={draft.igUserId ?? ''}
-                        disabled={busy}
-                        onChange={e => setDraft({ ...draft, igUserId: e.target.value || null })}
-                      >
-                        <option value="">고르기</option>
-                        {st.accounts.map(a => (
-                          <option key={a.igUserId} value={a.igUserId}>
-                            @{a.username}
-                            {a.active ? '' : ' · 연결 만료'}
-                            {a.canPublish ? '' : ' · 게시 권한 없음'}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className={s.field}>
-                      게시 시각
-                      <input
-                        type="time"
-                        value={draft.time}
-                        disabled={busy}
-                        onChange={e => setDraft({ ...draft, time: e.target.value })}
-                      />
-                    </label>
-                  </div>
-                  <p className={s.muted}>
-                    게시 날짜는 주간 계획에서 그 콘텐츠를 놓은 날이에요. 주간 계획에 없으면 승인한
-                    다음 날이에요.
-                  </p>
-                  <label className={s.check}>
-                    <input
-                      type="checkbox"
-                      checked={draft.allowLive}
-                      disabled={busy}
-                      onChange={e => setDraft({ ...draft, allowLive: e.target.checked })}
-                    />
-                    <span>
-                      실제로 Instagram에 올리기 허용{' '}
-                      <span className={s.muted}>
-                        — 끄면 시험 모드로만 돌아요.
-                        {chosen && !chosen.canPublish
-                          ? ' 이 계정은 게시 권한 없이 연결돼 있어요.'
-                          : ''}
-                      </span>
-                    </span>
-                  </label>
-                  <div>
-                    <button
-                      type="button"
-                      className={`${s.btn} ${s.primary}`}
-                      disabled={busy}
-                      onClick={() =>
-                        void act({ action: 'save-settings', settings: draft }, '설정을 저장했어요.')
-                      }
+                  <Form {...form}>
+                    <form
+                      noValidate
+                      onSubmit={form.handleSubmit(
+                        v =>
+                          void act({ action: 'save-settings', settings: v }, '설정을 저장했어요.')
+                      )}
                     >
-                      설정 저장
-                    </button>
-                  </div>
+                      <FormField
+                        control={form.control}
+                        name="enabled"
+                        render={({ field }) => (
+                          <FormItem className="contents">
+                            <label className={s.check}>
+                              <FormControl>
+                                <input
+                                  type="checkbox"
+                                  checked={field.value}
+                                  disabled={busy}
+                                  ref={field.ref}
+                                  onBlur={field.onBlur}
+                                  onChange={e => {
+                                    field.onChange(e.target.checked);
+                                    if (e.target.checked && !form.getValues('igUserId'))
+                                      form.setValue('igUserId', st.accounts[0].igUserId);
+                                  }}
+                                />
+                              </FormControl>
+                              승인되면 자동으로 예약하기
+                            </label>
+                          </FormItem>
+                        )}
+                      />
+                      <div className={s.row}>
+                        <FormField
+                          control={form.control}
+                          name="igUserId"
+                          render={({ field }) => (
+                            <FormItem className="contents">
+                              <label className={s.field}>
+                                게시할 계정
+                                <FormControl>
+                                  <select
+                                    value={field.value ?? ''}
+                                    disabled={busy}
+                                    onChange={e => field.onChange(e.target.value || null)}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                  >
+                                    <option value="">고르기</option>
+                                    {st.accounts.map(a => (
+                                      <option key={a.igUserId} value={a.igUserId}>
+                                        @{a.username}
+                                        {a.active ? '' : ' · 연결 만료'}
+                                        {a.canPublish ? '' : ' · 게시 권한 없음'}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </FormControl>
+                              </label>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="time"
+                          render={({ field }) => (
+                            <FormItem className="contents">
+                              <label className={s.field}>
+                                게시 시각
+                                <FormControl>
+                                  <input {...field} type="time" disabled={busy} />
+                                </FormControl>
+                              </label>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <p className={s.muted}>
+                        게시 날짜는 주간 계획에서 그 콘텐츠를 놓은 날이에요. 주간 계획에 없으면
+                        승인한 다음 날이에요.
+                      </p>
+                      <FormField
+                        control={form.control}
+                        name="allowLive"
+                        render={({ field }) => (
+                          <FormItem className="contents">
+                            <label className={s.check}>
+                              <FormControl>
+                                <input
+                                  type="checkbox"
+                                  checked={field.value}
+                                  disabled={busy}
+                                  ref={field.ref}
+                                  onBlur={field.onBlur}
+                                  onChange={e => field.onChange(e.target.checked)}
+                                />
+                              </FormControl>
+                              <span>
+                                실제로 Instagram에 올리기 허용{' '}
+                                <span className={s.muted}>
+                                  — 끄면 시험 모드로만 돌아요.
+                                  {chosen && !chosen.canPublish
+                                    ? ' 이 계정은 게시 권한 없이 연결돼 있어요.'
+                                    : ''}
+                                </span>
+                              </span>
+                            </label>
+                          </FormItem>
+                        )}
+                      />
+                      <div>
+                        <button type="submit" className={`${s.btn} ${s.primary}`} disabled={busy}>
+                          설정 저장
+                        </button>
+                      </div>
+                    </form>
+                  </Form>
                 </>
               )}
             </section>

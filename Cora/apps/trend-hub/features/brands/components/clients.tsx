@@ -10,6 +10,11 @@ import s from '@/components/ui/workbench.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
 import { useClientHistory, useClientSave } from '../hooks/use-clients';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { clientSchema, type ClientValues } from '@/lib/schemas/brand';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { notify } from '@/lib/notify';
 const empty: ClientInput = {
   name: '',
   audience: '',
@@ -20,6 +25,22 @@ const empty: ClientInput = {
   avoid: '',
   accent: '#205b4a',
 };
+/** 서버가 준 브랜드를 입력 칸 값으로 바꾼다(수정 메모는 늘 비운 채로 시작). */
+const formOf = (c: ClientInput): ClientValues => ({
+  name: c.name,
+  audience: c.audience,
+  goal: c.goal,
+  voice: c.voice,
+  visualRules: c.visualRules,
+  pillars: c.pillars,
+  avoid: c.avoid,
+  accent: c.accent,
+  ruleEvidence: c.ruleEvidence ?? '',
+  changeNote: '',
+  font: c.font ?? '',
+  background: c.background ?? '',
+  textColor: c.textColor ?? '',
+});
 export function ClientDesk({
   clients,
   onSaved,
@@ -32,29 +53,32 @@ export function ClientDesk({
   const userId = useSession().data?.user?.id,
     saveMutation = useClientSave(userId);
   const [editing, setEditing] = useState<Client | null>(null),
-    [form, setForm] = useState<ClientInput>({ ...empty }),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
+  const form = useForm<ClientValues>({
+    resolver: zodResolver(clientSchema),
+    defaultValues: formOf(empty),
+  });
   const historyQuery = useClientHistory(userId, editing?.id, editing?.version),
     history: ClientRevision[] = (editing && historyQuery.data) || [];
   const readOnly = !!editing && clients.find(c => c.id === editing.id)?.access === 'editor';
   useEffect(() => {
     if (historyQuery.error) setError(toErrorMessage(historyQuery.error));
   }, [historyQuery.error]);
-  async function save() {
+  async function save(values: ClientValues) {
     setBusy(true);
     setError('');
     setNotice('');
     try {
       const v = await saveMutation.mutateAsync({
-        ...form,
+        ...values,
         ...(editing ? { id: editing.id, version: editing.version } : {}),
       });
       onSaved(v.client);
       setEditing(v.client);
-      setForm({ ...v.client, changeNote: '' });
-      setNotice('브랜드 맥락을 저장했습니다.');
+      form.reset(formOf(v.client));
+      notify.success('브랜드 맥락을 저장했습니다.');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -75,7 +99,7 @@ export function ClientDesk({
           <button
             onClick={() => {
               setEditing(null);
-              setForm({ ...empty });
+              form.reset(formOf(empty));
               setNotice('');
             }}
           >
@@ -93,7 +117,7 @@ export function ClientDesk({
                   <button
                     onClick={() => {
                       setEditing(c);
-                      setForm({ ...c, changeNote: '' });
+                      form.reset(formOf(c));
                     }}
                   >
                     규칙 이력 보기
@@ -103,7 +127,7 @@ export function ClientDesk({
                 <button
                   onClick={() => {
                     setEditing(c);
-                    setForm({ ...c, changeNote: '' });
+                    form.reset(formOf(c));
                     setNotice('');
                   }}
                 >
@@ -117,89 +141,118 @@ export function ClientDesk({
         </section>
         <section className={s.panel}>
           <h2>{editing ? '브랜드 맥락 수정' : '브랜드 등록'}</h2>
-          <fieldset disabled={busy || readOnly}>
-            <label>
-              브랜드 이름
-              <textarea
-                aria-label="브랜드 이름"
-                rows={1}
-                maxLength={80}
-                value={form.name}
-                onChange={e => setForm({ ...form, name: e.target.value })}
-              />
-            </label>
-            <details open={readOnly}>
-              <summary>독자·말투·시각 규칙 상세 설정</summary>
-              {(
-                [
-                  ['audience', '주요 고객', 160],
-                  ['goal', '콘텐츠 목표', 200],
-                  ['voice', '말투와 문장 예시', 2000],
-                  ['visualRules', '시각 규칙', 2000],
-                  ['pillars', '반복할 주제', 2000],
-                  ['avoid', '피할 표현', 2000],
-                  ['ruleEvidence', '규칙의 근거·참고 자료', 1000],
-                  ['changeNote', '이번 수정 이유·다음 제작에 반영할 메모', 500],
-                ] as const
-              ).map(([key, label, max]) => (
-                <label key={key}>
-                  {label}
-                  <textarea
-                    aria-label={label}
-                    rows={2}
-                    maxLength={max}
-                    value={form[key] ?? ''}
-                    onChange={e => setForm({ ...form, [key]: e.target.value })}
-                  />
-                </label>
-              ))}
-              <fieldset className="brand-visual">
-                <legend>브랜드 글꼴과 색 3가지 · 새 카드의 기본값이 돼요</legend>
-                <label>
-                  브랜드 글꼴
-                  <select
-                    aria-label="브랜드 글꼴"
-                    value={form.font ?? ''}
-                    onChange={e => setForm({ ...form, font: e.target.value || undefined })}
-                  >
-                    <option value="">템플릿 기본</option>
-                    <option value="pretendard">프리텐다드</option>
-                    <option value="noto-sans-kr">Noto Sans KR</option>
-                  </select>
-                </label>
-                <label>
-                  바탕색
-                  <input
-                    aria-label="브랜드 바탕색"
-                    type="color"
-                    value={form.background ?? '#f7f5ef'}
-                    onChange={e => setForm({ ...form, background: e.target.value })}
-                  />
-                </label>
-                <label>
-                  글자색
-                  <input
-                    aria-label="브랜드 글자색"
-                    type="color"
-                    value={form.textColor ?? '#193b32'}
-                    onChange={e => setForm({ ...form, textColor: e.target.value })}
-                  />
-                </label>
-                <label>
-                  강조색
-                  <input
-                    aria-label="브랜드 색상"
-                    type="color"
-                    value={form.accent}
-                    onChange={e => setForm({ ...form, accent: e.target.value })}
-                  />
-                </label>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(save)} noValidate>
+              <fieldset disabled={busy || readOnly}>
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="contents">
+                      <label>
+                        브랜드 이름
+                        <FormControl>
+                          <textarea {...field} aria-label="브랜드 이름" rows={1} maxLength={80} />
+                        </FormControl>
+                      </label>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <details open={readOnly}>
+                  <summary>독자·말투·시각 규칙 상세 설정</summary>
+                  {(
+                    [
+                      ['audience', '주요 고객', 160],
+                      ['goal', '콘텐츠 목표', 200],
+                      ['voice', '말투와 문장 예시', 2000],
+                      ['visualRules', '시각 규칙', 2000],
+                      ['pillars', '반복할 주제', 2000],
+                      ['avoid', '피할 표현', 2000],
+                      ['ruleEvidence', '규칙의 근거·참고 자료', 1000],
+                      ['changeNote', '이번 수정 이유·다음 제작에 반영할 메모', 500],
+                    ] as const
+                  ).map(([key, label, max]) => (
+                    <FormField
+                      key={key}
+                      control={form.control}
+                      name={key}
+                      render={({ field }) => (
+                        <FormItem className="contents">
+                          <label>
+                            {label}
+                            <FormControl>
+                              <textarea
+                                {...field}
+                                value={field.value ?? ''}
+                                aria-label={label}
+                                rows={2}
+                                maxLength={max}
+                              />
+                            </FormControl>
+                          </label>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                  <fieldset className="brand-visual">
+                    <legend>브랜드 글꼴과 색 3가지 · 새 카드의 기본값이 돼요</legend>
+                    <FormField
+                      control={form.control}
+                      name="font"
+                      render={({ field }) => (
+                        <FormItem className="contents">
+                          <label>
+                            브랜드 글꼴
+                            <FormControl>
+                              <select {...field} value={field.value ?? ''} aria-label="브랜드 글꼴">
+                                <option value="">템플릿 기본</option>
+                                <option value="pretendard">프리텐다드</option>
+                                <option value="noto-sans-kr">Noto Sans KR</option>
+                              </select>
+                            </FormControl>
+                          </label>
+                        </FormItem>
+                      )}
+                    />
+                    {(
+                      [
+                        ['background', '바탕색', '브랜드 바탕색', '#f7f5ef'],
+                        ['textColor', '글자색', '브랜드 글자색', '#193b32'],
+                        ['accent', '강조색', '브랜드 색상', '#205b4a'],
+                      ] as const
+                    ).map(([key, label, aria, fallback]) => (
+                      <FormField
+                        key={key}
+                        control={form.control}
+                        name={key}
+                        render={({ field }) => (
+                          <FormItem className="contents">
+                            <label>
+                              {label}
+                              <FormControl>
+                                <input
+                                  {...field}
+                                  value={field.value || fallback}
+                                  aria-label={aria}
+                                  type="color"
+                                />
+                              </FormControl>
+                            </label>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    ))}
+                  </fieldset>
+                </details>
+                <button className={s.primary} type="submit" disabled={!form.watch('name')?.trim()}>
+                  {busy ? '저장 중…' : editing ? '브랜드 규칙 저장' : '브랜드 등록'}
+                </button>
               </fieldset>
-            </details>
-            <button className={s.primary} disabled={!form.name.trim()} onClick={() => void save()}>
-              {busy ? '저장 중…' : editing ? '브랜드 규칙 저장' : '브랜드 등록'}
-            </button>
-          </fieldset>
+            </form>
+          </Form>
           <details>
             <summary>이 규칙이 제작에 쓰이는 방식</summary>
             <p>
@@ -238,8 +291,8 @@ export function ClientDesk({
                     <button
                       disabled={busy}
                       onClick={() => {
-                        setForm({
-                          ...r.client,
+                        form.reset({
+                          ...formOf(r.client),
                           changeNote: `v${r.version} 규칙을 검토하여 다시 적용`,
                         });
                         setNotice(

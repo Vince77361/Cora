@@ -8,6 +8,16 @@ import s from './tracking.module.css';
 import { compact, type Metrics } from '@/features/tracking/utils/model';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { notify } from '@/lib/notify';
+import {
+  trackingGroupSchema,
+  trackingPostSchema,
+  type TrackingGroupValues,
+  type TrackingPostValues,
+} from '../schemas/tracking';
 import { useClients } from '@/features/brands';
 import {
   useTracking,
@@ -83,11 +93,16 @@ export function TrackingPage() {
       window.location.pathname + withClient(window.location.search, id)
     );
   };
-  const [name, setName] = useState(''),
-    [url, setUrl] = useState(''),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  const groupForm = useForm<TrackingGroupValues>({
+    resolver: zodResolver(trackingGroupSchema),
+    defaultValues: { name: '' },
+  });
+  const postForm = useForm<TrackingPostValues>({
+    resolver: zodResolver(trackingPostSchema),
+    defaultValues: { url: '' },
+  });
   useCoraNavigationScope({
     clientId: clientId || null,
     name: clients?.find(c => c.id === clientId)?.name ?? '',
@@ -113,10 +128,9 @@ export function TrackingPage() {
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true);
     setError('');
-    setNote('');
     try {
       const d = await mutation.mutateAsync(body);
-      setNote(done);
+      notify.success(done);
       return d;
     } catch (e) {
       setError((e as Error).message);
@@ -178,11 +192,6 @@ export function TrackingPage() {
             {error}
           </p>
         )}
-        {note && (
-          <p className={s.ok} role="status">
-            {note}
-          </p>
-        )}
         {st && (
           <>
             <p className={s.muted}>
@@ -197,38 +206,52 @@ export function TrackingPage() {
 
             <section className={s.panel} aria-label="추적 묶음 만들기">
               <h2>{st.groups.length ? '새 추적 묶음' : '첫 추적 묶음 만들기'}</h2>
-              <form
-                className={s.row}
-                onSubmit={e => {
-                  e.preventDefault();
-                  void act({ action: 'create-group', name }, '추적 묶음을 만들었어요.').then(d => {
+              <Form {...groupForm}>
+                <form
+                  className={s.row}
+                  noValidate
+                  onSubmit={groupForm.handleSubmit(async v => {
+                    const d = await act(
+                      { action: 'create-group', name: v.name },
+                      '추적 묶음을 만들었어요.'
+                    );
                     if (d) {
-                      setName('');
+                      groupForm.reset({ name: '' });
                       setGroupId(d.groups[0]?.id ?? '');
                     }
-                  });
-                }}
-              >
-                <label className={s.field} style={{ flex: 1, minWidth: 220 }}>
-                  이름
-                  <input
-                    type="text"
-                    value={name}
-                    maxLength={40}
-                    placeholder="예: 10월 시계 협찬"
-                    onChange={e => setName(e.target.value)}
-                    disabled={busy}
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className={s.btn}
-                  disabled={busy || !name.trim()}
-                  style={{ alignSelf: 'flex-end' }}
+                  })}
                 >
-                  만들기
-                </button>
-              </form>
+                  <FormField
+                    control={groupForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem className="contents">
+                        <label className={s.field} style={{ flex: 1, minWidth: 220 }}>
+                          이름
+                          <FormControl>
+                            <input
+                              {...field}
+                              type="text"
+                              maxLength={40}
+                              placeholder="예: 10월 시계 협찬"
+                              disabled={busy}
+                            />
+                          </FormControl>
+                        </label>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <button
+                    type="submit"
+                    className={s.btn}
+                    disabled={busy || !groupForm.watch('name')?.trim()}
+                    style={{ alignSelf: 'flex-end' }}
+                  >
+                    만들기
+                  </button>
+                </form>
+              </Form>
             </section>
 
             {group && (
@@ -259,37 +282,48 @@ export function TrackingPage() {
 
                 <section className={s.panel} aria-label="게시물 추가">
                   <h2>게시물 추가</h2>
-                  <form
-                    className={s.row}
-                    onSubmit={e => {
-                      e.preventDefault();
-                      void act(
-                        { action: 'add-post', groupId: group.id, url },
-                        '추가했어요. 곧 첫 숫자를 가져와요.'
-                      ).then(d => {
-                        if (d) setUrl('');
-                      });
-                    }}
-                  >
-                    <label className={s.field} style={{ flex: 1, minWidth: 260 }}>
-                      Instagram 게시물·릴스 링크
-                      <input
-                        type="url"
-                        value={url}
-                        placeholder="https://www.instagram.com/reel/…"
-                        onChange={e => setUrl(e.target.value)}
-                        disabled={busy}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className={`${s.btn} ${s.primary}`}
-                      disabled={busy || !url.trim()}
-                      style={{ alignSelf: 'flex-end' }}
+                  <Form {...postForm}>
+                    <form
+                      className={s.row}
+                      noValidate
+                      onSubmit={postForm.handleSubmit(async v => {
+                        const d = await act(
+                          { action: 'add-post', groupId: group.id, url: v.url },
+                          '추가했어요. 곧 첫 숫자를 가져와요.'
+                        );
+                        if (d) postForm.reset({ url: '' });
+                      })}
                     >
-                      추적 시작
-                    </button>
-                  </form>
+                      <FormField
+                        control={postForm.control}
+                        name="url"
+                        render={({ field }) => (
+                          <FormItem className="contents">
+                            <label className={s.field} style={{ flex: 1, minWidth: 260 }}>
+                              Instagram 게시물·릴스 링크
+                              <FormControl>
+                                <input
+                                  {...field}
+                                  type="url"
+                                  placeholder="https://www.instagram.com/reel/…"
+                                  disabled={busy}
+                                />
+                              </FormControl>
+                            </label>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <button
+                        type="submit"
+                        className={`${s.btn} ${s.primary}`}
+                        disabled={busy || !postForm.watch('url')?.trim()}
+                        style={{ alignSelf: 'flex-end' }}
+                      >
+                        추적 시작
+                      </button>
+                    </form>
+                  </Form>
                 </section>
 
                 <section className={s.panel} aria-label="게시물">
@@ -436,8 +470,8 @@ export function TrackingPage() {
                         className={s.btn}
                         onClick={() => {
                           void navigator.clipboard?.writeText(origin + i.path).then(
-                            () => setNote('링크를 복사했어요.'),
-                            () => setNote('링크를 길게 눌러 직접 복사해 주세요.')
+                            () => notify.success('링크를 복사했어요.'),
+                            () => notify.error('링크를 길게 눌러 직접 복사해 주세요.')
                           );
                         }}
                       >

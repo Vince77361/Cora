@@ -4,6 +4,7 @@ import './globals.css';
 import './cora-theme.css';
 import { LegacyShell } from '@/components/layouts/app-shell';
 import { QueryProvider } from '@/lib/api/query-provider';
+import { Toaster } from '@/components/ui/toaster';
 
 // 화면 글꼴: Noto Sans KR. next/font가 빌드할 때 받아 앱이 직접 제공한다(실행 중 Google 요청 없음).
 const notoSans = Noto_Sans_KR({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <QueryProvider>
           <LegacyShell>{children}</LegacyShell>
+          <Toaster />
         </QueryProvider>
       </body>
     </html>

@@ -2,10 +2,19 @@
 import { artwork } from '@/features/card-editor/services/artwork';
 import styles from '@/features/card-editor/components/studio.module.css';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema, signupSchema, type SignupValues } from '@/lib/schemas/auth';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Mark, Arrow } from '@/features/card-editor/components/studio/shared';
 
 export function AuthScreen() {
   const { mode, setMode, busy, error, setError, sample, auth } = useStudio();
+  // 가입과 로그인은 입력 검사가 다르므로(약관 칸) 모드에 맞는 스키마를 쓴다.
+  const form = useForm<SignupValues>({
+    resolver: zodResolver(mode === 'signup' ? signupSchema : loginSchema),
+    defaultValues: { email: '', password: '', consent: false },
+  });
   return (
     <div className={styles.authPage}>
       <div className={styles.authStory}>
@@ -44,53 +53,87 @@ export function AuthScreen() {
         <div className={styles.pill}>CORA · EARLY ACCESS</div>
         <h2>{mode === 'signup' ? '첫 콘텐츠를 시작해 볼까요?' : '작업을 이어가세요.'}</h2>
         <p>계정을 만들면 작업을 저장하고 다시 열 수 있어요.</p>
-        <form onSubmit={auth}>
-          <fieldset disabled={busy}>
-            <label>
-              이메일
-              <input
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(auth)} noValidate>
+            <fieldset disabled={busy}>
+              <FormField
+                control={form.control}
                 name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="you@example.com"
+                render={({ field }) => (
+                  <FormItem className="contents">
+                    <label>
+                      이메일
+                      <FormControl>
+                        <input
+                          {...field}
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@example.com"
+                        />
+                      </FormControl>
+                    </label>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </label>
-            <label>
-              비밀번호
-              <input
+              <FormField
+                control={form.control}
                 name="password"
-                type="password"
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                required
-                minLength={10}
-                maxLength={128}
-                placeholder="10자 이상 · 영문·숫자·기호를 섞으면 더 안전해요"
+                render={({ field }) => (
+                  <FormItem className="contents">
+                    <label>
+                      비밀번호
+                      <FormControl>
+                        <input
+                          {...field}
+                          type="password"
+                          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                          maxLength={128}
+                          placeholder="10자 이상 · 영문·숫자·기호를 섞으면 더 안전해요"
+                        />
+                      </FormControl>
+                    </label>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </label>
-            {mode === 'signup' && (
-              <label className="signup-consent">
-                <input
+              {mode === 'signup' && (
+                <FormField
+                  control={form.control}
                   name="consent"
-                  type="checkbox"
-                  aria-label="이용약관과 개인정보처리방침에 동의"
-                />{' '}
-                [필수]{' '}
-                <a href="/terms" target="_blank" rel="noreferrer">
-                  이용약관
-                </a>
-                과{' '}
-                <a href="/privacy" target="_blank" rel="noreferrer">
-                  개인정보처리방침
-                </a>
-                에 동의합니다
-              </label>
-            )}
-            <button className={styles.primary} type="submit">
-              {busy ? '처리 중…' : mode === 'signup' ? 'Cora 시작하기' : '로그인'} <Arrow />
-            </button>
-          </fieldset>
-        </form>
+                  render={({ field }) => (
+                    <FormItem className="contents">
+                      <label className="signup-consent">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            aria-label="이용약관과 개인정보처리방침에 동의"
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                          />
+                        </FormControl>{' '}
+                        [필수]{' '}
+                        <a href="/terms" target="_blank" rel="noreferrer">
+                          이용약관
+                        </a>
+                        과{' '}
+                        <a href="/privacy" target="_blank" rel="noreferrer">
+                          개인정보처리방침
+                        </a>
+                        에 동의합니다
+                      </label>
+                    </FormItem>
+                  )}
+                />
+              )}
+              <button className={styles.primary} type="submit">
+                {busy ? '처리 중…' : mode === 'signup' ? 'Cora 시작하기' : '로그인'} <Arrow />
+              </button>
+            </fieldset>
+          </form>
+        </Form>
         {error && (
           <p role="alert" className={styles.error}>
             {error}

@@ -1,20 +1,9 @@
 import { z } from 'zod';
+import { loginSchema } from '@/lib/schemas/auth';
 
-const credentialsMessage = '이메일과 10~128자 비밀번호를 입력해 주세요.';
-
-/** 가입·로그인 요청. */
-export const sessionInput = z.object({
-  mode: z.enum(['signup', 'login'], { error: credentialsMessage }),
-  email: z
-    .string({ error: credentialsMessage })
-    .trim()
-    .toLowerCase()
-    .max(254, credentialsMessage)
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, credentialsMessage),
-  password: z
-    .string({ error: credentialsMessage })
-    .min(10, credentialsMessage)
-    .max(128, credentialsMessage),
+/** 가입·로그인 요청: 화면과 같은 이메일·비밀번호 검사에 mode와 약관 판을 더한다. */
+export const sessionInput = loginSchema.extend({
+  mode: z.enum(['signup', 'login'], { error: '가입 또는 로그인 중 하나를 골라 주세요.' }),
   /** 가입하면서 체크한 약관 판. 없거나 틀려도 가입은 막지 않는다. */
   consent: z.string().optional().catch(undefined),
 });

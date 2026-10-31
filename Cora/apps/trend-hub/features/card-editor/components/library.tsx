@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { useSession } from '@/hooks/use-session';
+import { notify } from '@/lib/notify';
 import { libraryKeys, useLibrary } from '../hooks/use-library';
 import { useProjects } from '../hooks/use-projects';
 import s from '@/components/ui/workbench.module.css';
@@ -84,8 +85,7 @@ export function LibraryDesk({
     [ctaBrand, setCtaBrand] = useState(''),
     [filter, setFilter] = useState(''),
     [localBusy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [notice, setNotice] = useState('');
+    [error, setError] = useState('');
   const busy = localBusy || blocked;
   useEffect(() => {
     if (libraryQuery.error) setError(toErrorMessage(libraryQuery.error));
@@ -98,11 +98,10 @@ export function LibraryDesk({
     if (busy) return;
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const v = await f();
       if (v) setData(v);
-      setNotice(msg);
+      notify.success(msg);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -132,7 +131,6 @@ export function LibraryDesk({
             : '브랜드 미지정 기존 개인 자료입니다. 브랜드 자료는 브랜드를 선택한 뒤 저장하세요.'}
         </p>
         {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
         {clientId && data?.personal && (
           <details className={s.panel}>
             <summary>기존 개인 자산을 이 브랜드에 복사</summary>

@@ -1,5 +1,4 @@
 import { studioDraft as draftOnly } from '@/features/card-editor/utils/studio-draft';
-import { type FormEvent } from 'react';
 import {
   blankBrief,
   validateDraft,
@@ -9,6 +8,7 @@ import {
 } from '@/features/card-editor/utils/model';
 import type { Client } from '@/features/brands/server';
 import { projectKeys } from '@/features/card-editor/hooks/use-projects';
+import type { SignupValues } from '@/lib/schemas/auth';
 import { LEGAL_VERSION } from '@/features/auth';
 import { studioLink } from '@/lib/navigation/workspace-links';
 import { api } from '@/features/card-editor/components/studio/shared';
@@ -119,16 +119,14 @@ export function useStudioWorkActions(c: StudioState & StudioEditActions) {
       setNotice('');
     });
   }
-  async function auth(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
+  async function auth(values: SignupValues) {
     await run(async () => {
       await loginMutation.mutateAsync({
         mode,
         ref: new URLSearchParams(window.location.search).get('ref') ?? undefined,
-        email: String(data.get('email') ?? ''),
-        password: String(data.get('password') ?? ''),
-        ...(mode === 'signup' && data.get('consent') ? { consent: LEGAL_VERSION } : {}),
+        email: values.email,
+        password: values.password,
+        ...(mode === 'signup' && values.consent ? { consent: LEGAL_VERSION } : {}),
       });
     });
   }
