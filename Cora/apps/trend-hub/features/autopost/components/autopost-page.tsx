@@ -1,6 +1,8 @@
 'use client';
 // 자동 게시 화면(유비 10/30): 자동 준비가 만든 초안 → 사람 승인 → 정한 시각에 Instagram(또는 시험 모드)으로 게시.
 import React,{useCallback,useEffect,useState} from 'react';
+import {useCoraNavigationScope} from '@/components/cora/navigation-context';
+import {initialClient,withClient} from '@/lib/cora/client-choice';
 import s from './autopost.module.css';
 
 type Account={igUserId:string;username:string;active:boolean;canPublish:boolean};
@@ -16,8 +18,11 @@ const post=(body:unknown)=>call<State>('/api/cora/autopost',{method:'POST',heade
 
 export function AutopostPage(){
  const [clients,setClients]=useState<Client[]|null>(null),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null);
+ // 브랜드 문맥 하나로(10/31): 주소의 ?clientId로 시작하고, 바꾸면 주소와 위 브랜드 표시도 같이 바뀐다.
+ const chooseClient=(id:string)=>{setClientId(id);window.history.replaceState(window.history.state,'',window.location.pathname+withClient(window.location.search,id));};
  const [draft,setDraft]=useState<State['settings']|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
- useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||d.clients[0]?.id||'');}).catch(e=>setError(e.message));},[]);
+ useCoraNavigationScope({clientId:clientId||null,name:clients?.find(c=>c.id===clientId)?.name??'',section:'results',blocked:busy});
+ useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||initialClient(d.clients,window.location.search));}).catch(e=>setError(e.message));},[]);
  const load=useCallback(()=>{if(!clientId)return;call<State>(`/api/cora/autopost?clientId=${encodeURIComponent(clientId)}`).then(d=>{setSt(d);setDraft(d.settings);setError('');}).catch(e=>{setSt(null);setError(e.message);});},[clientId]);
  useEffect(load,[load]);
  // 화면을 열어 두면 예약 상태를 30초마다 다시 읽는다.
@@ -33,7 +38,7 @@ export function AutopostPage(){
    <div className={s.steps} aria-label="자동 게시 순서"><span>① 자동 준비가 초안을 만듦</span>→<span>② 검토에서 승인</span>→<span>③ 여기서 예약</span>→<span>④ 정한 시각에 게시</span></div>
   </header>
   {clients&&clients.length===0&&<section className={`${s.panel} ${s.empty}`}><h2>먼저 브랜드를 등록해 주세요</h2><p className={s.muted}>브랜드를 등록하고 콘텐츠를 승인하면, 여기서 자동 게시를 설정할 수 있어요.</p><a href="/workspace">브랜드 등록하기</a></section>}
-  {!!clients?.length&&<label className={s.field} style={{maxWidth:360}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>
+  {!!clients?.length&&<label className={s.field} style={{maxWidth:360}}>브랜드<select value={clientId} onChange={e=>chooseClient(e.target.value)} disabled={busy}>
    {(clients??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
   {error&&<p className={s.notice} role="alert">{error}</p>}
   {note&&<p className={s.ok} role="status">{note}</p>}

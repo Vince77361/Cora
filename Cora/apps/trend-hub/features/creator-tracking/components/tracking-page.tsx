@@ -2,6 +2,8 @@
 // 인플루언서 성과 추적 대시보드(유비 10/30): 협업 게시물 링크를 넣으면 성과를 평소 대비로 계속 모아 보여 준다.
 // 화면을 열어 두면 60초마다 저장된 값을 다시 읽는다(외부 호출은 서버 갱신 주기와 '지금 새로고침'만).
 import React,{useCallback,useEffect,useState} from 'react';
+import {useCoraNavigationScope} from '@/components/cora/navigation-context';
+import {initialClient,withClient} from '@/lib/cora/client-choice';
 import s from './tracking.module.css';
 import {compact,type Metrics} from '../utils/model';
 
@@ -29,8 +31,11 @@ function Spark({series}:{series:Post['series']}){
 
 export function TrackingPage(){
  const [clients,setClients]=useState<Client[]|null>(null),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null),[groupId,setGroupId]=useState('');
+ // 브랜드 문맥 하나로(10/31): 주소의 ?clientId로 시작하고, 바꾸면 주소와 위 브랜드 표시도 같이 바뀐다.
+ const chooseClient=(id:string)=>{setClientId(id);window.history.replaceState(window.history.state,'',window.location.pathname+withClient(window.location.search,id));};
  const [name,setName]=useState(''),[url,setUrl]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
- useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||d.clients[0]?.id||'');}).catch(e=>setError(e.message));},[]);
+ useCoraNavigationScope({clientId:clientId||null,name:clients?.find(c=>c.id===clientId)?.name??'',section:'results',blocked:busy});
+ useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||initialClient(d.clients,window.location.search));}).catch(e=>setError(e.message));},[]);
  const load=useCallback(()=>{if(!clientId)return;call<State>(`/api/cora/tracking?clientId=${encodeURIComponent(clientId)}`).then(d=>{setSt(d);setError('');setGroupId(g=>d.groups.some(x=>x.id===g)?g:d.groups[0]?.id??'');}).catch(e=>{setSt(null);setError(e.message);});},[clientId]);
  useEffect(load,[load]);
  useEffect(()=>{if(!clientId)return;const t=setInterval(load,60_000);return()=>clearInterval(t);},[clientId,load]);
@@ -45,7 +50,7 @@ export function TrackingPage(){
    <p className={s.muted}>협업 크리에이터 게시물의 성과를 그 사람 평소 대비로 봐요. 게시 후 48시간은 1시간마다, 7일까지 6시간마다, 30일까지 하루 한 번 새로 가져와요.</p></header>
   {clients&&clients.length===0&&<section className={`${s.panel} ${s.empty}`}><h2>먼저 브랜드를 등록해 주세요</h2><p className={s.muted}>브랜드를 등록하면 협업 크리에이터 게시물을 묶어 성과를 추적할 수 있어요.</p><a href="/workspace">브랜드 등록하기</a></section>}
   <div className={s.row}>
-   {!!clients?.length&&<label className={s.field} style={{minWidth:240}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+   {!!clients?.length&&<label className={s.field} style={{minWidth:240}}>브랜드<select value={clientId} onChange={e=>chooseClient(e.target.value)} disabled={busy}>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
    {st&&st.groups.length>0&&<label className={s.field} style={{minWidth:240}}>추적 묶음<select value={groupId} onChange={e=>setGroupId(e.target.value)} disabled={busy}>{st.groups.map(g=><option key={g.id} value={g.id}>{g.name} · {g.posts.length}개</option>)}</select></label>}
   </div>
   {error&&<p className={s.notice} role="alert">{error}</p>}
