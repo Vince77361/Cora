@@ -310,11 +310,6 @@ test('only selected plans may enqueue; queue reads after creation do not change 
     const before = f.tables().rows();
     productionRequestState(f.s, f.owner.id, f.c.id);
     assert.equal(f.tables().rows(), before);
-    assert.equal(
-      releaseDenial('/api/cora/production-requests', 'POST', { action: 'enqueue' }),
-      null
-    );
-    assert.ok(releaseDenial('/api/cora/production-requests', 'POST', { action: 'publish' }));
   } finally {
     f.s.close();
   }
@@ -349,7 +344,6 @@ test('held and excluded plans block fresh handoff and invalidate earlier handoff
       assert.deepEqual(view.packet.policy, { automaticGeneration: false, publishing: false });
       assert.deepEqual(f.s.reviews(f.owner.id), []);
       assert.deepEqual(f.s.publications(f.owner.id), []);
-      assert.ok(releaseDenial('/api/cora/production-requests', 'POST', { action: 'publish' }));
     } finally {
       f.s.close();
     }

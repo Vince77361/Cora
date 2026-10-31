@@ -432,12 +432,6 @@ test('video plans remain explicit unsupported and cannot claim a video render or
     assert.throws(() => submitProductionCards(f.s, f.owner.id, f.c.id, a.input, NOW), /영상/);
     assert.equal(productionResultsModule(f.s).exists(), false);
     assert.equal(f.s.list(f.owner.id).length, 0);
-    assert.equal(
-      releaseDenial('/api/cora/production-results', 'POST', { action: 'submit-card' }, 'focused'),
-      null
-    );
-    for (const action of ['generate', 'publish', 'retry', 'submit-video', 'complete'])
-      assert.ok(releaseDenial('/api/cora/production-results', 'POST', { action }, 'focused'));
   } finally {
     f.s.close();
   }

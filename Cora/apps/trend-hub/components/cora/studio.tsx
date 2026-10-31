@@ -55,19 +55,13 @@ import {
 import { artwork, png } from '@/lib/cora/artwork';
 import { exportPack, exportJson, exportSubtitles } from '@/lib/cora/export';
 import styles from './studio.module.css';
-import type { ProductMode } from '@/lib/cora/release';
 import type { Client, AccessibleClient } from '@/lib/cora/clients';
 import { BrandReference } from './brand-reference';
-import { WeeklyDesk } from './weekly';
 import { ClientDesk } from './clients';
 import { InstagramConnection } from './instagram-connection';
 import { PublicationDesk } from './publications';
 import { ReviewInbox } from './reviews';
-import { TeamDesk } from './team';
 import { LibraryDesk } from './library';
-import { ClientSkillDesk } from './client-skills';
-import { IdeasBoard } from './ideas-board';
-import { BillingDesk } from './billing';
 import { SettingsDesk } from './settings';
 import { AccountPanel } from './account';
 import { canvasColor } from '@/lib/cora/editor/layer-text-color';
@@ -81,7 +75,6 @@ import { PostMockup, captionCount, CAPTION_FOLD } from './post-mockup';
 import { SentenceRewrite } from './sentence-rewrite';
 import { saveStatus } from '@/lib/cora/save-status';
 import { CHAT_DRAFT_KEY, chatSentenceDraft } from '@/lib/cora/chat-drafts';
-import { firstDownloadKey } from '@/lib/cora/first-use';
 import { LEGAL_VERSION } from '@/lib/cora/consent';
 import { GenerationProgress } from './generation-progress';
 import { ChecklistView } from './checklist-view';
@@ -96,9 +89,6 @@ import {
 } from '@/lib/cora/library-items';
 import { contentChoices } from '@/lib/cora/navigation-model';
 import { GatedButton, firstGate } from './gated-button';
-import { KnowledgePanel } from './platform-knowledge';
-import { StylePanel } from './platform-style';
-import { ReferralPanel } from './platform-referral';
 import { DesignAssist, ReferenceIdeas, ScriptImport } from './platform-assist';
 import {
   VideoOptions,
@@ -110,16 +100,13 @@ import {
   type VideoOptionsValue,
 } from './video-features';
 import { ShortsStudio } from './shorts';
-import { ContentLoopStudio } from './loop';
-import { ImportDesk, LinkPageEditor, ApiKeysPanel } from './inputs';
-import { Workbench } from './workbench';
+import { ImportDesk } from './inputs';
 import { useDraftRecovery, RecoveryPanel } from './draft-recovery';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { EDITOR_SIDE_TABS, editorSideTab, type EditorSideTab } from '@/lib/cora/editor-sidebar';
 import { clientLink } from '@/lib/cora/client-choice';
 import { onLogout, type LogoutRequest } from '@/lib/cora/logout-event';
 import type { RecoveryPayload } from '@/lib/cora/recovery-model';
-import { AdCreativeDesk } from './ad-creative';
 import { studioEntry, studioLink } from '@/lib/cora/workspace-links';
 
 type Account = { id: string; email: string };
@@ -136,26 +123,18 @@ type Summary = {
   updatedAt: string;
 };
 type View =
-  | 'weekly'
   | 'clients'
-  | 'performance'
   | 'brief'
   | 'ideas'
   | 'edit'
   | 'library'
   | 'connections'
-  | 'workbench'
   | 'reviews'
   | 'publications'
-  | 'team'
   | 'assets'
-  | 'billing'
   | 'settings'
   | 'import'
-  | 'publicpage'
-  | 'shorts'
-  | 'loop'
-  | 'ads';
+  | 'shorts';
 
 async function api(url: string, method = 'GET', data?: unknown) {
   const res = await fetch(`/api/cora${url}`, {
@@ -180,9 +159,8 @@ function Arrow() {
   return <span aria-hidden="true">↗</span>;
 }
 
-export function Studio({ productMode = 'focused' }: { productMode?: ProductMode }) {
+export function Studio() {
   const aiOff = textAiOff(useTextAi());
-  const focused = productMode === 'focused';
   const templatePending = useRef(false),
     templateAbort = useRef<AbortController | null>(null);
   const [templateApplying, setTemplateApplying] = useState(false);
@@ -200,28 +178,8 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     setError('숏츠 사람 평가를 먼저 저장하거나 입력 버리고 평가 닫기를 눌러 주세요.');
     return false;
   }
-  const [weeklyDirty, setWeeklyDirty] = useState(false),
-    [skillsDirty, setSkillsDirty] = useState(false),
-    [adDirty, setAdDirty] = useState(false);
-  function leaveAds() {
-    if (!adDirty) return true;
-    setError('광고 입력을 먼저 확인하거나 광고 입력 비우기를 눌러 주세요.');
-    return false;
-  }
-  function leaveSkills() {
-    if (!skillsDirty) return true;
-    setError('스킬 입력을 먼저 저장하거나 입력 비우고 새 스킬을 눌러 주세요.');
-    return false;
-  }
   function navigate(v: View) {
-    if (!leaveTemplates() || !leaveShorts() || !leaveAds() || (v !== 'assets' && !leaveSkills()))
-      return;
-    if (
-      weeklyDirty &&
-      v !== 'weekly' &&
-      !window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 이동할까요?')
-    )
-      return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     setView(v);
   }
   const [clientsLoaded, setClientsLoaded] = useState(false);
@@ -232,9 +190,9 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     return { ...blankBrief, brand: c.name, audience: c.audience, goal: c.goal, accent: c.accent };
   }
   async function startClient(c: Client) {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     if (
-      (dirty || briefDirty || weeklyDirty) &&
+      (dirty || briefDirty) &&
       !window.confirm('저장하지 않은 변경이 있습니다. 브랜드 새 작업을 시작할까요?')
     )
       return;
@@ -251,12 +209,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     });
   }
   function assignClient(id: string) {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
-    if (
-      weeklyDirty &&
-      !window.confirm('주간 화면에 저장하지 않은 입력이 있습니다. 브랜드를 바꿀까요?')
-    )
-      return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     setClientId(id);
     if (view === 'library') setClientFilter(id || 'unassigned');
     if (draft)
@@ -281,7 +234,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   const [user, setUser] = useState<Account | null>(null),
     [loaded, setLoaded] = useState(false),
     [mode, setMode] = useState<'signup' | 'login'>('signup');
-  const [view, setView] = useState<View>(focused ? 'clients' : 'brief'),
+  const [view, setView] = useState<View>('clients'),
     [brief, setBrief] = useState<Brief>({ ...blankBrief }),
     [draft, setDraft] = useState<Draft | null>(null),
     [project, setProject] = useState<
@@ -289,10 +242,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     >(null);
   const sharedFrom = project?.access === 'editor' ? project.ownerEmail || '다른 소유자' : '';
   const [videoOptions, setVideoOptions] = useState<VideoOptionsValue>(defaultVideoOptions);
-  useEffect(() => {
-    if (!focused && new URLSearchParams(window.location.search).get('view') === 'loop')
-      setView('loop');
-  }, []);
   // 결과 한 목록: 영상 요약을 같이 읽는다.
   useEffect(() => {
     if (view !== 'library' || !user) return;
@@ -361,10 +310,8 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     [selected, setSelected] = useState(0),
     [projects, setProjects] = useState<Summary[]>([]),
     [saved, setSaved] = useState(''),
-    [workBusy, setBusy] = useState(false),
-    [skillGenerating, setSkillGenerating] = useState(false),
-    [adBusy, setAdBusy] = useState(false);
-  const busy = workBusy || skillGenerating || adBusy || templateApplying;
+    [workBusy, setBusy] = useState(false);
+  const busy = workBusy || templateApplying;
   const [error, setError] = useState(''),
     [notice, setNotice] = useState('');
   const [brands, setBrands] = useState<BrandProfile[]>([]),
@@ -372,18 +319,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     [brandFilter, setBrandFilter] = useState(''),
     [statusFilter, setStatusFilter] = useState('');
   const [reviewEmail, setReviewEmail] = useState('');
-  useEffect(() => {
-    if (!skillsDirty)
-      setError(old =>
-        old === '스킬 입력을 먼저 저장하거나 입력 비우고 새 스킬을 눌러 주세요.' ? '' : old
-      );
-  }, [skillsDirty]);
-  useEffect(() => {
-    if (!adDirty)
-      setError(old =>
-        old === '광고 입력을 먼저 확인하거나 광고 입력 비우기를 눌러 주세요.' ? '' : old
-      );
-  }, [adDirty]);
   useEffect(() => {
     if (!shortsGuard)
       setError(old =>
@@ -428,15 +363,11 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   );
   const entryAttempt = useRef(''),
     entryActor = useRef(user?.id),
-    entryDirty = useRef(
-      dirty || briefDirty || skillsDirty || adDirty || shortsGuard || templateApplying
-    );
+    entryDirty = useRef(dirty || briefDirty || shortsGuard || templateApplying);
   entryActor.current = user?.id;
-  entryDirty.current =
-    dirty || briefDirty || skillsDirty || adDirty || shortsGuard || templateApplying;
+  entryDirty.current = dirty || briefDirty || shortsGuard || templateApplying;
   useEffect(() => {
     if (!user || !clientsLoaded) return;
-    if (!focused && new URLSearchParams(window.location.search).get('view') === 'loop') return;
     let entry;
     try {
       entry = studioEntry(window.location.search);
@@ -509,14 +440,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   const templateCurrent = useRef({ key: templateContext, blocked: false });
   templateCurrent.current = {
     key: templateContext,
-    blocked:
-      workBusy ||
-      skillGenerating ||
-      adBusy ||
-      audioReading ||
-      skillsDirty ||
-      adDirty ||
-      shortsGuard,
+    blocked: workBusy || audioReading || shortsGuard,
   };
   useEffect(() => {
     templateAbort.current?.abort();
@@ -527,8 +451,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
       !user ||
       !draft ||
       templateCurrent.current.blocked ||
-      !leaveSkills() ||
-      !leaveAds() ||
       !leaveShorts()
     )
       return;
@@ -604,14 +526,14 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   useCoraNavigationScope({
     clientId: user ? navigationClientId : null,
     name: user ? navigationName : '',
-    section: ['library', 'performance', 'publications'].includes(view)
+    section: ['library', 'publications'].includes(view)
       ? 'results'
-      : ['settings', 'team', 'billing'].includes(view)
+      : ['settings'].includes(view)
         ? 'settings'
         : ['clients', 'connections', 'assets'].includes(view)
           ? 'brand'
           : 'content',
-    blocked: busy || adDirty || shortsGuard,
+    blocked: busy || shortsGuard,
   });
   // Undo history: consecutive edits within 600 ms (typing) are grouped; opening another project resets it.
   const history = useRef<{
@@ -735,14 +657,14 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   }, [user]);
   useEffect(() => {
     const f = (e: BeforeUnloadEvent) => {
-      if (dirty || briefDirty || skillsDirty || adDirty || shortsGuard || templateApplying) {
+      if (dirty || briefDirty || shortsGuard || templateApplying) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', f);
     return () => window.removeEventListener('beforeunload', f);
-  }, [dirty, briefDirty, skillsDirty, adDirty, shortsGuard, templateApplying]);
+  }, [dirty, briefDirty, shortsGuard, templateApplying]);
   const ideas = useMemo(() => ideasFor(brief), [brief]);
   const preview =
     draft && draft.slides[selected] ? artwork(draft.slides[selected], draft, selected) : null;
@@ -759,9 +681,9 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     }
   }
   async function newWork() {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     if (
-      (dirty || briefDirty || weeklyDirty) &&
+      (dirty || briefDirty) &&
       !window.confirm('저장하지 않은 변경이 있습니다. 새 작업을 시작할까요?')
     )
       return;
@@ -863,14 +785,10 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     );
   }
   async function recoverDraft(id: string, asNew: boolean) {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     if (
-      (dirty || briefDirty || weeklyDirty) &&
-      !window.confirm(
-        weeklyDirty
-          ? '주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 저장한 뒤 초안을 여세요. 그대로 열까요?'
-          : '현재 변경은 복구함에 보관하고 선택한 초안을 열까요?'
-      )
+      (dirty || briefDirty) &&
+      !window.confirm('현재 변경은 복구함에 보관하고 선택한 초안을 열까요?')
     )
       return;
     await run(async () => {
@@ -921,17 +839,13 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   // 위 메뉴의 로그아웃(10/31): 미저장 변경을 확인하고 복구함에 보관한 뒤에만 나간다.
   const logoutGuard = useRef<(r: LogoutRequest) => void>(() => {});
   logoutGuard.current = r => {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) {
+    if (!leaveTemplates() || !leaveShorts()) {
       r.cancel();
       return;
     }
     if (
-      (dirty || briefDirty || weeklyDirty) &&
-      !window.confirm(
-        weeklyDirty
-          ? '주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 계획·자료를 저장한 뒤 로그아웃하세요. 그대로 로그아웃할까요?'
-          : '미저장 변경을 복구함에 보관하고 로그아웃할까요?'
-      )
+      (dirty || briefDirty) &&
+      !window.confirm('미저장 변경을 복구함에 보관하고 로그아웃할까요?')
     ) {
       r.cancel();
       return;
@@ -940,15 +854,8 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
   };
   useEffect(() => onLogout(r => logoutGuard.current(r)), []);
   async function logout() {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
-    if (
-      (dirty || briefDirty || weeklyDirty) &&
-      !window.confirm(
-        weeklyDirty
-          ? '주간 화면의 미저장 입력은 복구함에 저장되지 않습니다. 계획·자료를 저장한 뒤 로그아웃하세요. 그대로 로그아웃할까요?'
-          : '미저장 변경을 복구함에 보관하고 로그아웃할까요?'
-      )
-    )
+    if (!leaveTemplates() || !leaveShorts()) return;
+    if ((dirty || briefDirty) && !window.confirm('미저장 변경을 복구함에 보관하고 로그아웃할까요?'))
       return;
     await run(async () => {
       await recovery.checkpoint();
@@ -960,7 +867,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
       setProjects([]);
       setBrief({ ...blankBrief });
       currentBriefBaseline.current = { ...blankBrief };
-      setView(focused ? 'clients' : 'brief');
+      setView('clients');
       setSelected(0);
       setBrandNotes('');
       setBrandFilter('');
@@ -969,9 +876,9 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     });
   }
   async function open(id: string) {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     if (
-      (dirty || briefDirty || weeklyDirty) &&
+      (dirty || briefDirty) &&
       !window.confirm('저장하지 않은 변경이 있습니다. 저장된 작업을 열까요?')
     )
       return;
@@ -989,12 +896,9 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
     });
   }
   async function restore(file?: File) {
-    if (!leaveSkills() || !leaveAds() || !leaveTemplates() || !leaveShorts()) return;
+    if (!leaveTemplates() || !leaveShorts()) return;
     if (!file) return;
-    if (
-      (dirty || briefDirty || weeklyDirty) &&
-      !window.confirm('저장하지 않은 변경이 있습니다. 백업을 열까요?')
-    )
+    if ((dirty || briefDirty) && !window.confirm('저장하지 않은 변경이 있습니다. 백업을 열까요?'))
       return;
     await run(async () => {
       await recovery.checkpoint();
@@ -1260,149 +1164,12 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
       </div>
     );
   return (
-    <div className={[styles.app, focused ? styles.focused : ''].join(' ')}>
+    <div className={[styles.app, styles.focused].join(' ')}>
       <CardFontFaces />
-      {focused ? null : (
-        <aside className={styles.sidebar}>
-          <a
-            href="/studio"
-            className={styles.wordmark}
-            onClick={e => {
-              e.preventDefault();
-              newWork();
-            }}
-          >
-            <Mark />
-            <b>Cora</b>
-            <span className={styles.beta}>BETA</span>
-          </a>
-          <div className={styles.workspace}>
-            <span className={styles.workspaceIcon}>C</span>
-            <div>
-              <b>내 콘텐츠 워크스페이스</b>
-              <small>나의 브랜드, 나의 이야기</small>
-            </div>
-          </div>
-          <p className={styles.navLabel}>WORKSPACE</p>
-          <button className={styles.secondary} onClick={() => navigate('workbench')}>
-            소재 · 글 · 영상 대본 · 운영
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('reviews')}>
-            검토함
-          </button>
-          <button
-            className={styles.secondary}
-            disabled={busy}
-            onClick={() => navigate('publications')}
-          >
-            게시 준비함
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('team')}>
-            팀 관리
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('assets')}>
-            자산 라이브러리
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('ideas')}>
-            아이디어 보드
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('billing')}>
-            사용량과 결제
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('settings')}>
-            알림과 언어 설정
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('import')}>
-            PDF·YouTube 가져오기
-          </button>
-          <button
-            className={styles.secondary}
-            disabled={busy}
-            onClick={() => navigate('publicpage')}
-          >
-            링크 페이지와 API
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('ads')}>
-            계정 맞춤 광고 제작
-          </button>
-          <button className={styles.secondary} disabled={busy} onClick={() => navigate('shorts')}>
-            긴 영상 → 숏츠
-          </button>
-          <a className={styles.secondary} href="/help" target="_blank" rel="noreferrer">
-            도움말·문의
-          </a>
-          <nav aria-label="Cora 메뉴">
-            <button
-              className={['brief', 'ideas', 'edit'].includes(view) ? styles.navActive : ''}
-              onClick={() => navigate(draft ? 'edit' : 'brief')}
-              disabled={busy}
-            >
-              <span>◫</span> 콘텐츠 제작실
-            </button>
-            <button
-              className={view === 'loop' ? styles.navActive : ''}
-              onClick={() => navigate('loop')}
-              disabled={busy}
-            >
-              <span>↻</span> 콘텐츠 순환
-            </button>
-            <button
-              className={view === 'library' ? styles.navActive : ''}
-              onClick={() => navigate('library')}
-              disabled={busy}
-            >
-              <span>▤</span> 콘텐츠 보관함 <small>{projects.length}</small>
-            </button>
-            <a href="/explore">
-              <span>⌕</span> 트렌드 허브 <Arrow />
-            </a>
-            <button
-              className={view === 'connections' ? styles.navActive : ''}
-              onClick={() => navigate('connections')}
-              disabled={busy}
-            >
-              <span>⇄</span> 계정 연결
-            </button>
-          </nav>
-          <div className={styles.sidebarNote}>
-            <span className={styles.liveDot} /> 한 단계씩, 끝까지.
-            <p>
-              입력한 자료를 카드로 구성하고
-              <br />
-              편집·저장·내보내기까지.
-            </p>
-            <small>AI 글·카드 생성 · MP4 내보내기</small>
-          </div>
-          <div className={styles.account}>
-            <span className={styles.avatar}>{user.email[0].toUpperCase()}</span>
-            <div>
-              <b title={user.email}>{user.email}</b>
-              <button disabled={busy} onClick={() => void logout()}>
-                로그아웃
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
+
       <main className={styles.main}>
-        {!focused && (
-          <header className={styles.topbar}>
-            <span>
-              워크스페이스 <i>/</i>{' '}
-              {view === 'library'
-                ? '콘텐츠 보관함'
-                : view === 'connections'
-                  ? '계정 연결'
-                  : '콘텐츠 제작실'}
-            </span>
-            <span className={styles.topRight}>
-              <span className={styles.liveDot} /> 로컬 작업실{' '}
-              <span className={styles.avatar}>{user.email[0].toUpperCase()}</span>
-            </span>
-          </header>
-        )}
         <div className={styles.content} data-view={view}>
-          {focused && !['library', 'settings', 'team', 'billing'].includes(view) && (
+          {!['library', 'settings'].includes(view) && (
             <div className={styles.studioBar}>
               <nav aria-label="콘텐츠 작업실 도구" className={styles.segment}>
                 {(
@@ -1435,133 +1202,107 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
               onRestore={(id, asNew) => void recoverDraft(id, asNew)}
             />
           </details>
-          {focused && (
-            <>
-              {!['library', 'clients', 'settings', 'team', 'billing'].includes(view) && (
-                <section className={[styles.panel, styles.clientBar].join(' ')}>
-                  <label>
-                    작업 브랜드
-                    <select
-                      aria-label="작업 브랜드"
-                      disabled={busy || !!sharedFrom}
-                      value={activeClientId}
-                      onChange={e => assignClient(e.target.value)}
-                    >
-                      <option value="">브랜드 미지정 · 기존 작업</option>
-                      {clients
-                        .filter(c => !project || !!sharedFrom || c.access === 'owner')
-                        .map(c => (
-                          <option key={c.id} value={c.id}>
-                            {c.access === 'editor' ? '팀 · ' : ''}
-                            {c.name}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  {draft && (
-                    <p className={styles.hint}>
-                      브랜드 지정 변경은 저장한 뒤 반영됩니다. 내용은 그대로 유지하며 다시 검토해
-                      주세요.
-                    </p>
-                  )}
-                  {draft?.adBriefReference && (
-                    <p className={styles.hint}>
-                      광고안 {draft.adBriefReference.conceptIndex + 1} · 확정 방향 v
-                      {draft.adBriefReference.briefVersion}에서 가져온 초안입니다. 이후 편집 내용은
-                      직접 검토해 주세요.
-                    </p>
-                  )}
-                </section>
-              )}
-              {['weekly', 'brief', 'edit', 'ideas', 'workbench', 'ads', 'assets'].includes(
-                view
-              ) && (
-                <div className={styles.subnav}>
-                  <button
-                    aria-current={['edit', 'brief'].includes(view) ? 'page' : undefined}
-                    onClick={() => navigate(draft ? 'edit' : 'brief')}
+
+          <>
+            {!['library', 'clients', 'settings'].includes(view) && (
+              <section className={[styles.panel, styles.clientBar].join(' ')}>
+                <label>
+                  작업 브랜드
+                  <select
+                    aria-label="작업 브랜드"
+                    disabled={busy || !!sharedFrom}
+                    value={activeClientId}
+                    onChange={e => assignClient(e.target.value)}
                   >
-                    카드·캡션 제작
-                  </button>
-                  <button
-                    aria-current={view === 'weekly' ? 'page' : undefined}
-                    onClick={() => navigate('weekly')}
-                  >
-                    주간 콘텐츠 묶음
-                  </button>
-                  <button
-                    aria-current={view === 'workbench' ? 'page' : undefined}
-                    onClick={() => navigate('workbench')}
-                  >
-                    소재 찾기
-                  </button>
-                  <button
-                    aria-current={view === 'ads' ? 'page' : undefined}
-                    onClick={() => navigate('ads')}
-                  >
-                    계정 맞춤 광고
-                  </button>
-                  <button
-                    aria-current={view === 'assets' ? 'page' : undefined}
-                    onClick={() => navigate('assets')}
-                  >
-                    템플릿·로고
-                  </button>
-                  <button
-                    aria-current={view === 'library' ? 'page' : undefined}
-                    onClick={() => navigate('library')}
-                  >
-                    저장한 콘텐츠
-                  </button>
-                </div>
-              )}
-              {['publications', 'connections', 'performance'].includes(view) && (
+                    <option value="">브랜드 미지정 · 기존 작업</option>
+                    {clients
+                      .filter(c => !project || !!sharedFrom || c.access === 'owner')
+                      .map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.access === 'editor' ? '팀 · ' : ''}
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                {draft && (
+                  <p className={styles.hint}>
+                    브랜드 지정 변경은 저장한 뒤 반영됩니다. 내용은 그대로 유지하며 다시 검토해
+                    주세요.
+                  </p>
+                )}
+                {draft?.adBriefReference && (
+                  <p className={styles.hint}>
+                    광고안 {draft.adBriefReference.conceptIndex + 1} · 확정 방향 v
+                    {draft.adBriefReference.briefVersion}에서 가져온 초안입니다. 이후 편집 내용은
+                    직접 검토해 주세요.
+                  </p>
+                )}
+              </section>
+            )}
+            {['brief', 'edit', 'ideas', 'assets'].includes(view) && (
+              <div className={styles.subnav}>
+                <button
+                  aria-current={['edit', 'brief'].includes(view) ? 'page' : undefined}
+                  onClick={() => navigate(draft ? 'edit' : 'brief')}
+                >
+                  카드·캡션 제작
+                </button>
+                <button
+                  aria-current={view === 'assets' ? 'page' : undefined}
+                  onClick={() => navigate('assets')}
+                >
+                  템플릿·로고
+                </button>
+                <button
+                  aria-current={view === 'library' ? 'page' : undefined}
+                  onClick={() => navigate('library')}
+                >
+                  저장한 콘텐츠
+                </button>
+              </div>
+            )}
+            {['publications', 'connections'].includes(view) && (
+              <div className={styles.actions}>
+                <button onClick={() => navigate('publications')}>승인본 게시 준비</button>
+                <button onClick={() => navigate('connections')}>Instagram 연결</button>
+              </div>
+            )}
+            {view === 'clients' && (
+              <>
+                <ClientDesk
+                  clients={clients}
+                  onSaved={c =>
+                    setClients(old => [
+                      { ...c, access: 'owner' },
+                      ...old.filter(x => x.id !== c.id),
+                    ])
+                  }
+                  onCreate={startClient}
+                />
                 <div className={styles.actions}>
-                  <button onClick={() => navigate('publications')}>승인본 게시 준비</button>
-                  <button onClick={() => navigate('connections')}>Instagram 연결</button>
-                  <button onClick={() => navigate('performance')}>성과에서 다음 소재</button>
-                </div>
-              )}
-              {view === 'clients' && (
-                <>
-                  <ClientDesk
-                    clients={clients}
-                    onSaved={c =>
-                      setClients(old => [
-                        { ...c, access: 'owner' },
-                        ...old.filter(x => x.id !== c.id),
-                      ])
-                    }
-                    onCreate={startClient}
-                  />
-                  <div className={styles.actions}>
-                    {!clients.length && (
-                      <button
-                        onClick={() => {
-                          if (dirty && !window.confirm('저장하지 않은 변경을 두고 예시를 열까요?'))
-                            return;
-                          setClientId('');
-                          setDraft(null);
-                          setProject(null);
-                          setSaved('');
-                          setBrief({ ...sampleBrief });
-                          setView('brief');
-                        }}
-                      >
-                        ✦ 예시 자료로 먼저 해보기
-                      </button>
-                    )}
-                    <button className={styles.secondary} onClick={() => navigate('team')}>
-                      팀 권한 관리
+                  {!clients.length && (
+                    <button
+                      onClick={() => {
+                        if (dirty && !window.confirm('저장하지 않은 변경을 두고 예시를 열까요?'))
+                          return;
+                        setClientId('');
+                        setDraft(null);
+                        setProject(null);
+                        setSaved('');
+                        setBrief({ ...sampleBrief });
+                        setView('brief');
+                      }}
+                    >
+                      ✦ 예시 자료로 먼저 해보기
                     </button>
-                  </div>
-                </>
-              )}
-              {view === 'connections' && (
-                <InstagramConnection clientId={activeClientId} focused={focused} />
-              )}
-            </>
-          )}
+                  )}
+                </div>
+              </>
+            )}
+            {view === 'connections' && <InstagramConnection clientId={activeClientId} focused />}
+          </>
+
           {error && (
             <div role="alert" className={styles.error}>
               {error}
@@ -1572,77 +1313,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
               {notice}
             </div>
           )}
-          {focused && view === 'ads' && (
-            <p>
-              광고안은 선택한 브랜드에 저장됩니다. 실제 계정의 예시 캡션을 넣고 말투·시각 규칙을
-              검토해 주세요.
-            </p>
-          )}
-          {view === 'weekly' && (
-            <WeeklyDesk
-              key={`weekly:${user.id}:${activeClientId}`}
-              clientId={activeClientId}
-              onDirtyChange={setWeeklyDirty}
-              onOpenProject={id => void open(id)}
-            />
-          )}
-          {view === 'ads' && (
-            <AdCreativeDesk
-              key={`ads:${user?.id}:${activeClientId}`}
-              actorId={user.id}
-              clientId={activeClientId}
-              client={currentClient}
-              blocked={workBusy || audioReading || dirty || briefDirty || weeklyDirty}
-              onDirtyChange={setAdDirty}
-              onBusyChange={setAdBusy}
-              onDraft={d => {
-                if (
-                  workBusy ||
-                  dirty ||
-                  briefDirty ||
-                  weeklyDirty ||
-                  (d.clientId ?? '') !== activeClientId
-                )
-                  return;
-                setAdDirty(false);
-                setError('');
-                setClientId(d.clientId ?? '');
-                setProject(null);
-                setDraft(d);
-                setBrief(d.brief);
-                setSaved('');
-                setSelected(0);
-                setView('edit');
-                setNotice('광고안을 편집기로 가져왔습니다. 검토 후 저장해 주세요.');
-              }}
-            />
-          )}
-          {(view === 'workbench' || view === 'performance') && (
-            <Workbench
-              key={`${view}:${user?.id}:${activeClientId}`}
-              clientId={activeClientId}
-              focused={focused}
-              initialTab={view === 'performance' ? 'analysis' : 'material'}
-              onBack={() => setView(draft ? 'edit' : 'brief')}
-              onUseMaterial={(text, url) => {
-                if (text.length > 20000) {
-                  setError(
-                    '카드 제작 자료는 20,000자 이내입니다. 소재 본문을 편집해 줄인 뒤 다시 가져와 주세요.'
-                  );
-                  return;
-                }
-                if (dirty && !window.confirm('저장하지 않은 변경을 두고 새 자료로 시작할까요?'))
-                  return;
-                setClientId(activeClientId);
-                setDraft(null);
-                setProject(null);
-                setSaved('');
-                setBrief({ ...brief, material: text, sourceUrl: url });
-                setView('brief');
-                setNotice('자료를 카드 제작으로 가져왔습니다. 원문과 분량을 검토해 주세요.');
-              }}
-            />
-          )}
+
           {view === 'brief' && (
             <>
               <div className={styles.hero}>
@@ -1697,65 +1368,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                 </div>
                 <span>먼저, 브랜드와 자료를 알려 주세요.</span>
               </div>
-              {!focused && (
-                <section className={styles.panel}>
-                  <h3>반복 입력 없이 다음 콘텐츠로</h3>
-                  <label>
-                    저장한 브랜드
-                    <select
-                      aria-label="저장한 브랜드"
-                      value=""
-                      onChange={e => {
-                        const b = brands.find(x => x.id === e.target.value);
-                        if (b) {
-                          setBrief({
-                            ...brief,
-                            brand: b.name,
-                            audience: b.audience,
-                            goal: b.goal,
-                            accent: b.accent,
-                          });
-                          setBrandNotes(b.notes);
-                          setNotice(
-                            '브랜드 설정을 적용했습니다. 이번 콘텐츠 자료는 아래에 입력해 주세요.'
-                          );
-                        }
-                      }}
-                    >
-                      <option value="">브랜드 설정 선택</option>
-                      {brands.map(b => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    브랜드 작업 메모
-                    <textarea
-                      aria-label="브랜드 작업 메모"
-                      rows={2}
-                      maxLength={2000}
-                      value={brandNotes}
-                      onChange={e => setBrandNotes(e.target.value)}
-                      placeholder="예: 존댓말 사용, 가격은 최신 자료로 확인"
-                    />
-                  </label>
-                  <p className={styles.hint}>
-                    저장한 설정을 선택하면 브랜드 메모도 불러옵니다. AI 카드 생성에 적용합니다.
-                  </p>
-                  <GatedButton
-                    className={styles.secondary}
-                    busy={busy}
-                    gate={firstGate([
-                      [!brief.brand.trim(), { reason: '브랜드 이름을 먼저 적어 주세요.' }],
-                    ])}
-                    onClick={() => void saveBrand()}
-                  >
-                    현재 브랜드 설정 저장
-                  </GatedButton>
-                </section>
-              )}
+
               <form
                 onSubmit={e => {
                   e.preventDefault();
@@ -2191,11 +1804,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                     onClick={() =>
                       void run(async () => {
                         await exportPack(draft);
-                        try {
-                          localStorage.setItem(firstDownloadKey(user!.id), '1');
-                        } catch {
-                          /* 안내 표시용 */
-                        }
                         setNotice('PNG 카드·캡션·프로젝트 파일을 ZIP으로 내려받았습니다.');
                       })
                     }
@@ -2610,7 +2218,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                           수정한 문구와 사진이 미리보기와 PNG에 그대로 반영됩니다. 저장 버튼을 눌러
                           변경을 보관하세요.
                         </div>
-                        <details open={!focused}>
+                        <details>
                           <summary>사진·로고·텍스트 요소 편집</summary>
                           <LayerPanel
                             renderSlide={sl => artwork(sl, draft, selected).svg}
@@ -2638,19 +2246,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                             blocked={busy || audioReading}
                           />
                         </details>
-                        {!focused && !templateStrict && (
-                          <>
-                            <DesignAssist
-                              draft={draft}
-                              onApply={d => {
-                                setDraft(d);
-                                setNotice(
-                                  'AI 제안 디자인을 적용했습니다. 문구는 바뀌지 않았고, 저장해야 반영됩니다.'
-                                );
-                              }}
-                            />
-                          </>
-                        )}
                       </section>
                     </fieldset>
                   </TabsContent>
@@ -2777,133 +2372,22 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                     </section>
                   </TabsContent>
                   <TabsContent value="video" forceMount className={styles.sidePane}>
-                    {focused && (
-                      <>
-                        <SavedAudioEditor
-                          key={`${user!.id}:${project?.id ?? draft.slides[0]?.id}:${activeClientId}`}
-                          draft={draft}
-                          scopeKey={`${user!.id}:${project?.id ?? draft.slides[0]?.id}:${activeClientId}`}
-                          disabled={busy}
-                          onReading={setAudioReading}
-                          onChange={setDraft}
-                        />
-                        <SavedSceneTiming
-                          draft={draft}
-                          selected={selected}
-                          disabled={busy}
-                          onPatch={patchSlide}
-                        />
-                      </>
-                    )}
-                    {!focused && (
-                      <section className={styles.panel}>
-                        <h3>카드뉴스를 세로 영상으로</h3>
-                        <label>
-                          선택한 장면 길이 (초)
-                          <input
-                            aria-label="선택한 장면 길이 (초)"
-                            type="number"
-                            min={1}
-                            max={10}
-                            value={draft.slides[selected].seconds ?? 3}
-                            onChange={e => patchSlide({ seconds: Number(e.target.value) })}
-                          />
-                        </label>
-                        <label>
-                          선택한 장면 자막
-                          <textarea
-                            aria-label="선택한 장면 자막"
-                            maxLength={200}
-                            value={draft.slides[selected].subtitle ?? ''}
-                            onChange={e => patchSlide({ subtitle: e.target.value })}
-                          />
-                        </label>
-                        <p>
-                          총 영상 길이: {draft.slides.reduce((n, s) => n + (s.seconds ?? 3), 0)}초 ·
-                          카드 순서가 영상 순서입니다.
-                        </p>
-                        <p className={styles.hint}>
-                          장면별 1~10초를 지정할 수 있습니다. 자막은 MP4의 선택형 자막 트랙에
-                          들어갑니다. 재생기에서 자막을 켜야 하며 SNS 업로드 시 유지되지 않을 수
-                          있습니다. 음성·배경음악은 없습니다.
-                        </p>
-                        <VideoOptions value={videoOptions} onChange={setVideoOptions} />
-                        <button
-                          disabled={busy}
-                          className={styles.secondary}
-                          onClick={() =>
-                            void run(async () => {
-                              const frames: string[] = [];
-                              for (const [i, slide] of draft.slides.entries()) {
-                                const a = artwork(slide, draft, i);
-                                if (a.overflow) throw new Error(`${i + 1}번 카드 문구가 넘칩니다.`);
-                                const bytes = await png(a.svg);
-                                let binary = '';
-                                for (const byte of bytes) binary += String.fromCharCode(byte);
-                                frames.push('data:image/png;base64,' + btoa(binary));
-                              }
-                              const r = await api('/video', 'POST', {
-                                frames,
-                                seconds: 3,
-                                ...renderFields(videoOptions),
-                                scenes: draft.slides.map(s => ({
-                                  seconds: s.seconds ?? 3,
-                                  subtitle: s.subtitle ?? '',
-                                  ...(s.keyword ? { keyword: s.keyword } : {}),
-                                })),
-                              });
-                              const link = document.createElement('a');
-                              link.href = r.url;
-                              link.download = 'cora-reel.mp4';
-                              link.click();
-                              setNotice(`MP4 ${r.seconds}초 렌더 완료. 다운로드를 시작했습니다.`);
-                            })
-                          }
-                        >
-                          MP4 영상 만들기
-                        </button>
-                        <VideoTemplates
-                          sceneCount={draft.slides.length}
-                          onApply={settings => {
-                            const secs = (settings as { seconds?: number[] }).seconds;
-                            if (Array.isArray(secs))
-                              setDraft({
-                                ...draft,
-                                slides: draft.slides.map((sl, i) => ({
-                                  ...sl,
-                                  seconds: secs[i] ?? sl.seconds,
-                                })),
-                              });
-                            setNotice(
-                              '영상 템플릿의 장면 길이를 적용했습니다. 저장해야 반영됩니다.'
-                            );
-                          }}
-                        />
-                        <MotionMaker
-                          options={videoOptions}
-                          onDone={url => {
-                            const l = document.createElement('a');
-                            l.href = url;
-                            l.download = 'cora-motion.mp4';
-                            l.click();
-                          }}
-                        />
-                        <button
-                          disabled={busy}
-                          className={styles.secondary}
-                          onClick={() =>
-                            void run(async () => {
-                              exportSubtitles(draft);
-                              setNotice(
-                                '현재 편집 내용으로 SRT 자막을 내려받았습니다. 저장된 영상과 다를 수 있습니다.'
-                              );
-                            })
-                          }
-                        >
-                          편집 중인 SRT 자막 다운로드
-                        </button>
-                      </section>
-                    )}
+                    <>
+                      <SavedAudioEditor
+                        key={`${user!.id}:${project?.id ?? draft.slides[0]?.id}:${activeClientId}`}
+                        draft={draft}
+                        scopeKey={`${user!.id}:${project?.id ?? draft.slides[0]?.id}:${activeClientId}`}
+                        disabled={busy}
+                        onReading={setAudioReading}
+                        onChange={setDraft}
+                      />
+                      <SavedSceneTiming
+                        draft={draft}
+                        selected={selected}
+                        disabled={busy}
+                        onPatch={patchSlide}
+                      />
+                    </>
                   </TabsContent>
                   <TabsContent value="publish" forceMount className={styles.sidePane}>
                     <section className={styles.panel}>
@@ -2977,7 +2461,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                         SNS 연결 준비 상태 보기 →
                       </button>
                     </section>
-                    {focused && project && draft.clientId && (
+                    {project && draft.clientId && (
                       <section className={styles.panel}>
                         <h3>현재 저장본 파일</h3>
                         <SavedContentExport
@@ -3119,7 +2603,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                     )}
                     {project && !sharedFrom && (
                       <section className={styles.panel}>
-                        <h3>{focused ? '버전 이력' : '버전 이력과 Figma 내보내기'}</h3>
+                        <h3>버전 이력</h3>
                         <HistoryPanel
                           projectId={project.id}
                           currentVersion={project.version}
@@ -3154,23 +2638,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                             </button>
                           </div>
                         )}
-                        {!focused && (
-                          <>
-                            <div className={styles.actions}>
-                              <a
-                                className={styles.secondary}
-                                href={`/api/cora/export-svg?projectId=${project.id}`}
-                                download
-                              >
-                                Figma용 SVG 내보내기(ZIP)
-                              </a>
-                            </div>
-                            <p className={styles.hint}>
-                              Figma에서 파일을 끌어다 놓으면 카드마다 편집 가능한 프레임으로
-                              열립니다. 저장한 버전 기준으로 내보냅니다.
-                            </p>
-                          </>
-                        )}
                       </section>
                     )}
                   </TabsContent>
@@ -3181,34 +2648,19 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
           {view === 'publications' && (
             <PublicationDesk
               key={'publications:' + user.id + ':' + activeClientId}
-              focused={focused}
+              focused
               userId={user.id}
-              clientId={focused ? activeClientId : ''}
+              clientId={activeClientId}
             />
           )}
           {view === 'reviews' && (
             <ReviewInbox
               key={'reviews:' + user.id + ':' + activeClientId}
               userId={user.id}
-              clientId={focused ? activeClientId : ''}
+              clientId={activeClientId}
             />
           )}
-          {view === 'team' && (
-            <>
-              <TeamDesk
-                focused={focused}
-                onChanged={() => {
-                  void Promise.all([api('/clients'), api('/projects')])
-                    .then(([c, p]) => {
-                      setClients(c.clients);
-                      setProjects(p.projects);
-                    })
-                    .catch(e => setError(e.message));
-                }}
-                onOpen={id => void open(id)}
-              />
-            </>
-          )}
+
           {view === 'assets' && (
             <>
               <LibraryDesk
@@ -3217,61 +2669,12 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                 blocked={busy || audioReading}
                 onApply={draft ? choice => void applySavedTemplate(choice) : undefined}
               />
-              {activeClientId ? (
-                <ClientSkillDesk
-                  key={'skills:' + user.id + ':' + activeClientId}
-                  actorId={user.id}
-                  clientId={activeClientId}
-                  isOwner={currentClient?.access === 'owner'}
-                  projectId={
-                    project?.clientId === activeClientId && draft?.clientId === activeClientId
-                      ? project.id
-                      : undefined
-                  }
-                  projectVersion={
-                    project?.clientId === activeClientId && draft?.clientId === activeClientId
-                      ? project.version
-                      : undefined
-                  }
-                  projectDirty={dirty}
-                  blocked={workBusy || audioReading || templateApplying}
-                  onDirtyChange={setSkillsDirty}
-                  draft={draft}
-                  instructions={brandNotes}
-                  onBusyChange={setSkillGenerating}
-                  onGenerated={r => {
-                    setDraft(r.draft);
-                    setSelected(0);
-                    setView('edit');
-                    setNotice(
-                      `${r.brandRulesChanged ? '제작 중 공통 규칙이 변경되었습니다. 사용한 버전을 확인하세요. ' : ''}선택한 호출 사본으로 AI 초안을 만들었습니다 · ${r.model}. 검토한 뒤 직접 저장해 주세요.`
-                    );
-                  }}
-                />
-              ) : (
-                <section className={styles.panel}>
-                  <h2>브랜드 작업 스킬</h2>
-                  <p>작업 브랜드를 먼저 선택해 주세요.</p>
-                </section>
-              )}
             </>
           )}
-          {!focused && view === 'ideas' && <IdeasBoard />}
-          {view === 'billing' && <BillingDesk />}
+
           {view === 'settings' && (
             <>
               <SettingsDesk account={<AccountPanel />} />
-              {!focused && (
-                <>
-                  <KnowledgePanel
-                    key={JSON.stringify([user.id, brief.brand])}
-                    actorId={user.id}
-                    brand={brief.brand}
-                  />
-                  <StylePanel brand={brief.brand} />
-                  <ReferralPanel />
-                </>
-              )}
             </>
           )}
           {view === 'import' && (
@@ -3309,19 +2712,13 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
               }}
             />
           )}
-          {view === 'publicpage' && (
-            <>
-              <LinkPageEditor />
-              <ApiKeysPanel />
-            </>
-          )}
-          {view === 'loop' && <ContentLoopStudio brief={brief} onOpen={id => void open(id)} />}
+
           {view === 'shorts' && (
             <>
               <ShortsStudio
                 key={user.id}
                 actorId={user.id}
-                blocked={busy || dirty || briefDirty || weeklyDirty}
+                blocked={busy || dirty || briefDirty}
                 onGuardChange={setShortsGuard}
               />
               <fieldset
@@ -3375,40 +2772,22 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                 </div>
               </div>
               <section className={[styles.panel, styles.filterBar].join(' ')}>
-                {focused ? (
-                  <label>
-                    브랜드 필터
-                    <select
-                      aria-label="브랜드 필터"
-                      value={clientFilter}
-                      onChange={e => setClientFilter(e.target.value)}
-                    >
-                      <option value="">모든 브랜드</option>
-                      <option value="unassigned">브랜드 미지정</option>
-                      {clients.map(c => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <label>
-                    브랜드 필터
-                    <select
-                      aria-label="브랜드 필터"
-                      value={brandFilter}
-                      onChange={e => setBrandFilter(e.target.value)}
-                    >
-                      <option value="">전체 브랜드</option>
-                      {Array.from(new Set(projects.map(p => p.brand))).map(b => (
-                        <option key={b} value={b}>
-                          {b}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                <label>
+                  브랜드 필터
+                  <select
+                    aria-label="브랜드 필터"
+                    value={clientFilter}
+                    onChange={e => setClientFilter(e.target.value)}
+                  >
+                    <option value="">모든 브랜드</option>
+                    <option value="unassigned">브랜드 미지정</option>
+                    {clients.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label>
                   상태 필터
                   <select
@@ -3445,8 +2824,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                   </p>
                 </details>
               </section>
-              {focused &&
-                user &&
+              {user &&
                 (clientFilter && clientFilter !== 'unassigned' ? (
                   <details className={styles.fold}>
                     <summary>보관 파일·사진·자료</summary>
@@ -3454,7 +2832,7 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                       owner={clients.find(c => c.id === clientFilter)?.access === 'owner'}
                       key={`brand-files:${user.id}:${clientFilter}`}
                       scope={{ actorId: user.id, clientId: clientFilter }}
-                      blocked={busy || dirty || briefDirty || weeklyDirty}
+                      blocked={busy || dirty || briefDirty}
                       titles={Object.fromEntries(
                         projects.filter(p => p.clientId === clientFilter).map(p => [p.id, p.title])
                       )}
@@ -3462,12 +2840,12 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                     <BrandSavedImages
                       key={`brand-images:${user.id}:${clientFilter}`}
                       scope={{ actorId: user.id, clientId: clientFilter }}
-                      blocked={busy || dirty || briefDirty || weeklyDirty}
+                      blocked={busy || dirty || briefDirty}
                     />
                     <BrandSavedMaterials
                       key={`brand-materials:${user.id}:${clientFilter}`}
                       scope={{ actorId: user.id, clientId: clientFilter }}
-                      blocked={busy || dirty || briefDirty || weeklyDirty}
+                      blocked={busy || dirty || briefDirty}
                     />
                   </details>
                 ) : (
@@ -3511,19 +2889,16 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                   {libraryItems(
                     projects.filter(
                       p =>
-                        (focused
-                          ? !clientFilter ||
-                            (clientFilter === 'unassigned'
-                              ? !p.clientId
-                              : p.clientId === clientFilter)
-                          : !brandFilter || p.brand === brandFilter) &&
+                        (!clientFilter ||
+                          (clientFilter === 'unassigned'
+                            ? !p.clientId
+                            : p.clientId === clientFilter)) &&
                         (!statusFilter || (p.workStatus ?? 'draft') === statusFilter)
                     ),
                     statusFilter
                       ? []
                       : libraryVideos.filter(
                           v =>
-                            !focused ||
                             !clientFilter ||
                             (clientFilter === 'unassigned'
                               ? !v.clientId
@@ -3599,55 +2974,6 @@ export function Studio({ productMode = 'focused' }: { productMode?: ProductMode 
                 </div>
               )}
             </>
-          )}
-          {!focused && view === 'connections' && (
-            <>
-              <div className={styles.pageHeading}>
-                <span className={styles.eyebrow}>CONNECTED WORKFLOW</span>
-                <h1>
-                  만든 콘텐츠가
-                  <br />내 계정에 도착하도록.
-                </h1>
-                <p>제작 다음 단계도 Cora에서 이어갈 수 있도록 준비하고 있어요.</p>
-              </div>
-              <div className={styles.connectionGrid}>
-                {[
-                  {
-                    name: 'Instagram · SNS 게시',
-                    tag: '연결 준비 중',
-                    body: '계정 선택 → 승인한 콘텐츠 확인 → 즉시 또는 예약 게시 → 게시물 URL 기록',
-                    foot: '현재 실제 계정 연결·게시 기능은 없습니다.',
-                  },
-                  {
-                    name: '카드뉴스 제작 에이전트',
-                    tag: '통합 준비 중',
-                    body: '기존 카드뉴스 앱의 템플릿·이미지 생성·편집을 Cora의 작업과 연결합니다.',
-                    foot: '지금 제작실은 독립적인 카드 편집·내보내기를 제공합니다.',
-                  },
-                  {
-                    name: '내 계정 성과 분석',
-                    tag: '데이터 연동 전',
-                    body: '게시 결과를 바탕으로 다음 소재를 고를 수 있도록 분석 흐름을 준비합니다.',
-                    foot: '조회수·성장률을 가상의 수치로 표시하지 않습니다.',
-                  },
-                ].map(x => (
-                  <section className={styles.panel} key={x.name}>
-                    <span className={styles.smallBadge}>{x.tag}</span>
-                    <h2>{x.name}</h2>
-                    <p>{x.body}</p>
-                    <small>{x.foot}</small>
-                  </section>
-                ))}
-              </div>
-            </>
-          )}
-          {!focused && (
-            <footer className={styles.footer}>
-              <span>
-                Cora <span>·</span> Content Operations Run by Agents
-              </span>
-              <span>좋은 콘텐츠를, 함께.</span>
-            </footer>
           )}
         </div>
       </main>

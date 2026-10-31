@@ -8,7 +8,6 @@ import {
 } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
 import { operationsStatus } from '../lib/cora/operations-status';
-import { executionHistory } from '../lib/cora/executions';
 const day = 86400000;
 function fixture() {
   const s = new CoraStore(':memory:'),
@@ -109,31 +108,6 @@ test('running beyond latest50 still blocks production without invoking provider'
     );
     assert.equal(calls, 0);
     assert.equal(f.p.run(f.u.id, f.c.id, 'must-not-call'), null);
-  } finally {
-    f.s.close();
-  }
-});
-test('pure operational snapshot preserves expired running/configuration; execution read retains explicit expiry behavior', () => {
-  const f = fixture();
-  try {
-    reserve(f, 'expired', f.now - 11 * 60000, 'running');
-    f.p.saveProfile(
-      f.u.id,
-      f.c.id,
-      { ...f.p.profile(f.u.id, f.c.id).settings, enabled: true },
-      1,
-      f.now
-    );
-    const before = f.p.profile(f.u.id, f.c.id);
-    const v = operationsStatus(f.s, f.u.id, f.c.id, f.now);
-    assert.equal(v.running, 1);
-    assert.equal(v.automatic.configured, true);
-    assert.deepEqual(f.p.profile(f.u.id, f.c.id), before);
-    assert.equal(f.p.run(f.u.id, f.c.id, 'expired')?.state, 'running');
-    const history = executionHistory(f.s, f.u.id, f.c.id, {}, f.now);
-    assert.equal(history.operations.running, 0);
-    assert.equal(history.operations.automatic.configured, false);
-    assert.equal(history.operations.states.find(x => x.state === 'unknown')?.count, 1);
   } finally {
     f.s.close();
   }

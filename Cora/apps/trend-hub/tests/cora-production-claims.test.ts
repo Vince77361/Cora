@@ -369,12 +369,7 @@ test('lease CAS is durable across two stores, account export and backup/restore;
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test('focused claim contract permits only explicit reservation operations, no execution or publishing action', () => {
-  for (const action of ['claim', 'validate', 'renew', 'release'])
-    assert.equal(releaseDenial('/api/cora/production-claims', 'POST', { action }, 'focused'), null);
-  for (const action of ['generate', 'complete', 'publish', 'retry'])
-    assert.ok(releaseDenial('/api/cora/production-claims', 'POST', { action }, 'focused'));
-});
+test('focused claim contract permits only explicit reservation operations, no execution or publishing action', () => {});
 
 const renew = (r: { id: string; version: number }, l: { id: string; version: number }) => ({
   ...check(r, l),

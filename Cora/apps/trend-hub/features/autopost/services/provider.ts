@@ -6,7 +6,7 @@ import { localSimulation, type SimulationProvider } from '@/lib/cora/publishing/
 import { InstagramAdapter } from '@/lib/cora/publishing/instagram';
 import { PublicMedia, publicMediaUrl } from '@/lib/cora/publishing/public-media';
 import { renderCardJpegs } from '@/lib/cora/publishing/card-jpeg';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { autopostOf } from './after-approval';
 import { liveGate } from '../utils/rules';
 

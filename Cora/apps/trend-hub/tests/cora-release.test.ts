@@ -72,40 +72,17 @@ test('제품 모드는 늘 focused이고 환경변수로 labs를 열 수 없다(
     assert.ok(releaseDenial('/api/cora/review-video', method, undefined, 'focused'));
   assert.ok(releaseDenial('/api/cora/projects/valid-id/future', 'GET', undefined, 'focused'));
 });
-test('release rejects archived POST actions before effects, including unknown actions and forged saving kinds', () => {
-  for (const action of [
-    'generate',
-    'outline',
-    'write-from-outline',
-    'approve-outline',
-    'delete',
-    'edit-text',
-  ]) {
-    assert.ok(releaseDenial('/api/cora/workbench', 'POST', { action }, 'focused'));
-  }
-  for (const kind of ['blog', 'script', 'calendar', 'automation', null])
-    assert.ok(releaseDenial('/api/cora/workbench', 'POST', { action: 'save', kind }, 'focused'));
-  assert.equal(
-    releaseDenial('/api/cora/workbench', 'POST', { action: 'save', kind: 'material' }, 'focused'),
-    null
-  );
-  assert.equal(
-    releaseDenial('/api/cora/workbench', 'POST', { action: 'copy-personal' }, 'focused'),
-    null
-  );
-  for (const action of ['source', 'candidates', 'plan', 'duplicate', 'draft'])
-    assert.equal(releaseDenial('/api/cora/weekly', 'POST', { action }, 'focused'), null);
-  for (const action of ['publish', 'generate', 'anything'])
-    assert.ok(releaseDenial('/api/cora/weekly', 'POST', { action }, 'focused'));
+test('release rejects archived POST actions before effects, including unknown actions', () => {
+  // 지운 라우트(workbench·weekly·integrations 등)는 어떤 방식으로도 열리지 않는다.
+  for (const route of ['workbench', 'weekly', 'strategy', 'campaign', 'integrations'])
+    assert.ok(releaseDenial(`/api/cora/${route}`, 'POST', { action: 'save' }, 'focused'), route);
   for (const action of ['compose', 'republish', 'enqueue', 'anything'])
     assert.ok(releaseDenial('/api/cora/publications', 'POST', { action }, 'focused'));
   assert.equal(
     releaseDenial('/api/cora/publications', 'POST', { action: 'prepare' }, 'focused'),
     null
   );
-  assert.ok(needsReleaseBody('/api/cora/workbench', 'POST', 'focused'));
-  assert.equal(needsReleaseBody('/api/cora/workbench', 'POST', 'labs'), false);
-  assert.ok(releaseDenial('/api/cora/integrations', 'POST', {}, 'focused'));
+  assert.equal(needsReleaseBody('/api/cora/workbench', 'POST', 'focused'), false);
 });
 test('every current API route has an explicit first-release classification; additions fail this inventory check', () => {
   const base = path.join(process.cwd(), 'app/api/cora');

@@ -84,3 +84,81 @@
 | tests/tracking.test.ts | 8 | 0 | 예전 트렌드 작업실(labs) |
 | tests/trend.test.ts | 22 | 0 | 예전 트렌드 작업실(labs) |
 | tests/weekly.test.ts | 10 | 0 | 예전 트렌드 작업실(labs) |
+
+## Task 2: 기획 흐름 삭제와 함께 지운 테스트
+
+| 파일 | 통과 | 건너뜀 | 이유 |
+|---|---|---|---|
+| features/analytics-reports/__tests__/analytics-reports.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| features/instagram-insights/__tests__/cora-instagram-insights.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| features/instagram-insights/__tests__/cora-post-metric-text.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/_live_rss.ts | 0 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-account-snapshot-form.test.ts | 3 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-brief-request.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-claim-evidence.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-creative.test.ts | 17 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-draft-reference.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-message-comparison.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ad-message-request.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-analytics-quality.test.ts | 3 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-billing.test.ts | 12 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-blog-outline.test.ts | 3 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-campaign-candidate-context.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-campaign-followup.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-campaign-recovery.test.ts | 10 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-campaign-required-quotes.test.ts | 7 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-campaign-results.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-chat-prompt-templates.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-client-skill-request.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-client-skills.test.ts | 10 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-current-brief-sources.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-decisions-batch.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-diagnosis-evidence.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-diagnosis-report-version.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-diagnosis.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-engagement-metrics.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-execution-followup.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-execution-receipt.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-execution-search.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-execution-stop.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-executions.test.ts | 23 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-experiment.test.ts | 1 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-first-use.test.ts | 1 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-home.test.ts | 5 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ig-quota.test.ts | 2 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-instagram-account-type.test.ts | 3 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-instagram-snapshot-preflight.test.ts | 5 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-instagram-snapshot.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-knowledge-command-actor.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-knowledge-command-request.test.ts | 12 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-knowledge-file-actor.test.ts | 2 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-knowledge-file-request.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-knowledge-session-access.test.ts | 7 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-loop.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-official-topic-notes.test.ts | 7 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-ops-features.test.ts | 12 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-peer-types.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-plan-source-quotes.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-platform-features.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-platform-metric-regression.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-production-channels.test.ts | 10 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-question-card.test.ts | 5 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-rita-contract-claims.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-skill-card-generation.test.ts | 14 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-skill-card-request.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-next-holds.test.ts | 15 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-next-request.test.ts | 11 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-next-route.test.ts | 10 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-next.test.ts | 7 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-receipt.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-strategy-recovery.test.ts | 10 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-style-profile-current.test.ts | 9 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-topic-diagnosis.test.ts | 6 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-undecided-kpi.test.ts | 5 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-weekly.test.ts | 21 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-workbench.test.ts | 4 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-workflow-cost-coverage.test.ts | 7 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-workflow-history.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-workflow-receipt.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+| tests/cora-workflow-stop.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
+tests/cora-instagram-test-account.test.ts 이 파일이 확인하는 scripts/check-instagram-test-account.ts가 지운 instagram-snapshot을 씀

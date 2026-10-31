@@ -1,9 +1,4 @@
 import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
-import {
-  generateSkillCards,
-  CardSkillStaleError,
-  CardSkillLimitError,
-} from '@/lib/cora/skill-card-generation';
 import { preparationModules, memoryPrompt } from '@/lib/cora/preparation-service';
 import { moneyBudgetFailure } from '@/lib/cora/money-budget';
 import { usageBoundCall, recordRunUsage, recordRunFailureUsage } from '@/lib/cora/usage-settlement';
@@ -59,26 +54,6 @@ export async function POST(req: NextRequest) {
       recordRunUsage(s, u.id, run, out);
       return json({ suggestion: parseSentence(out.text, sentence), model: out.model });
     }
-    if (b.skillUseId !== undefined) {
-      const result = await generateSkillCards(
-        s,
-        u.id,
-        base,
-        b.instructions,
-        b.skillUseId,
-        generateText,
-        () => user(req)?.id === u.id
-      );
-      result.assertCurrent();
-      return json({
-        draft: result.draft,
-        provider: result.generation.provider,
-        model: result.generation.model,
-        cost: result.generation.cost,
-        brandRulesChanged: result.brandRulesChanged,
-        skillUse: result.reference,
-      });
-    }
     if (base.clientId) preparationModules(s);
     const rules = s.withClientAccess(u.id, base.clientId ?? null, owner =>
       base.clientId ? s.clients.rules(owner, base.clientId) : undefined
@@ -120,8 +95,6 @@ export async function POST(req: NextRequest) {
       })
     );
   } catch (e) {
-    if (e instanceof CardSkillLimitError) return json({ error: e.message }, 429);
-    if (e instanceof CardSkillStaleError) return json({ error: e.message }, 409);
     const budget = moneyBudgetFailure(e);
     if (budget) return json({ error: budget.error }, budget.status);
     const m = e instanceof Error ? e.message : 'AI 생성 실패';

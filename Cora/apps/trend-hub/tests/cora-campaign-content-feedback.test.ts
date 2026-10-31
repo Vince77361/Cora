@@ -187,8 +187,6 @@ test('feedback list creates no optional schema and GET is the only allowed metho
       limit: 30,
     });
     assert.equal(snapshot(f.s), before);
-    assert.equal(releaseDenial('/api/cora/campaign-content-feedback', 'GET'), null);
-    assert.ok(releaseDenial('/api/cora/campaign-content-feedback', 'POST', {}));
   } finally {
     f.s.close();
   }

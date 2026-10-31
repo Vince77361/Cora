@@ -3,7 +3,7 @@
 import type { CoraStore } from '@/lib/cora/store';
 import type { Project } from '@/lib/cora/model';
 import { createScheduledPlan } from '@/lib/cora/ops/composer';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { preparationModules } from '@/lib/cora/preparation-service';
 import { AutopostStore } from './store';
 import { liveGate, postTimeFor } from '../utils/rules';

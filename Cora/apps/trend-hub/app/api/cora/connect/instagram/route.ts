@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/cora/store';
 import { json, user, sameOrigin } from '@/lib/cora/http';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { requireInstagramRequest } from '@/lib/cora/instagram-oauth-config';
 import { instagramReadiness } from '@/lib/cora/instagram-readiness';
 export const runtime = 'nodejs';

@@ -6,8 +6,6 @@ import { CoraStore } from '../lib/cora/store';
 import { LibraryStore, applyTemplate } from '../lib/cora/library';
 import { AdCreativeStore } from '../lib/cora/ad-creative';
 import { AccountService } from '../lib/cora/account';
-import { analyzeCSV } from '../lib/cora/analytics';
-import { reportBlocks, renderMarkdown } from '../lib/cora/ops/report';
 import { backupDatabase, restoreDatabase, migrateDatabase } from '../lib/cora/database-backup';
 import { clientScope } from '../lib/cora/client-scope';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
@@ -183,49 +181,6 @@ test('transaction rollback covers asset create and access revocation in same tra
     f.s.close();
   }
 });
-test('analytics: scoped CSV, report and experiment metadata cannot cross client IDs; scoped list filters before limit', () => {
-  const f = setup();
-  try {
-    grant(f);
-    const result = analyzeCSV(csv),
-      a = f.s.withClientAccess(f.ed.id, f.a.id, owner =>
-        f.s.addScopedItem(owner, f.a.id, 'analysis', 'A analysis', result)
-      ),
-      b = f.s.addScopedItem(f.owner.id, f.b.id, 'analysis', 'B analysis', result);
-    for (let i = 0; i < 505; i++)
-      f.s.addItem(f.owner.id, 'material', 'personal', { text: 'private' });
-    assert.equal(f.s.scopedItems(f.owner.id, f.a.id)[0].id, a.id);
-    assert.equal(f.s.scopedItem(f.owner.id, a.id, null), null);
-    assert.equal(f.s.scopedItem(f.owner.id, b.id, f.a.id), null);
-    f.s.addScopedItem(f.owner.id, f.b.id, 'material', 'B interpretation', {
-      format: 'insight',
-      analysisId: a.id,
-      text: 'B private leak',
-    });
-    f.s.addItem(f.owner.id, 'material', 'legacy interpretation', {
-      format: 'insight',
-      analysisId: a.id,
-      text: 'personal private leak',
-    });
-    f.s.addScopedItem(f.owner.id, f.a.id, 'material', 'A interpretation', {
-      format: 'insight',
-      analysisId: a.id,
-      text: 'A public to editor',
-    });
-    const report = f.s.withClientAccess(f.ed.id, f.a.id, owner =>
-      renderMarkdown(reportBlocks(f.s, owner, a.id, undefined, f.a.id))
-    );
-    assert.match(report, /A public to editor/);
-    assert.doesNotMatch(report, /private leak/);
-    assert.throws(() => reportBlocks(f.s, f.owner.id, b.id, undefined, f.a.id), /진단 자료/);
-    assert.throws(
-      () => f.s.addScopedItem(f.owner.id, f.foreign.id, 'analysis', 'forged', result),
-      /NOT_FOUND/
-    );
-  } finally {
-    f.s.close();
-  }
-});
 test('ads: same handle can have independent profiles; editable drafts and results keep stable client identity', async () => {
   const f = setup();
   try {
@@ -330,83 +285,6 @@ test('account export/deletion: shared resources remain owned by agency; removing
     assert.ok(f.s.clients.get(f.other.id, f.foreign.id));
   } finally {
     f.s.close();
-  }
-});
-test('database-only restore preserves old personal assets and new client bindings across repeated migration', async () => {
-  const dir = mkdtempSync('/tmp/cora-content-backup-'),
-    file = dir + '/studio.sqlite',
-    f = setup(file);
-  try {
-    const t = f.lib.saveFromBuiltin(f.owner.id, 'minimal', 'old private'),
-      a = f.lib.forClient(f.a.id),
-      cta = a.addCta(f.owner.id, 'A scoped');
-    f.ads.forClient(f.a.id).saveProfile(f.owner.id, account);
-    const item = f.s.addScopedItem(f.owner.id, f.a.id, 'analysis', 'A', analyzeCSV(csv));
-    backupDatabase(file, dir + '/backup');
-    restoreDatabase(dir + '/backup', dir + '/restored');
-    migrateDatabase(dir + '/restored/studio.sqlite');
-    const restored = new CoraStore(dir + '/restored/studio.sqlite');
-    try {
-      const lib = restored.module('library', db => new LibraryStore(db));
-      assert.equal(lib.template(f.owner.id, t.id)?.name, 'old private');
-      assert.equal(lib.forClient(f.a.id).template(f.owner.id, t.id), null);
-      assert.equal(lib.forClient(f.a.id).ctas(f.owner.id)[0].id, cta.id);
-      assert.equal(restored.scopedItem(f.owner.id, item.id, f.a.id)?.id, item.id);
-      assert.equal(
-        restored
-          .module('ads', db => new AdCreativeStore(db))
-          .forClient(f.a.id)
-          .profiles(f.owner.id).length,
-        1
-      );
-      restored.module('check', db => {
-        assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
-        return true;
-      });
-    } finally {
-      restored.close();
-    }
-  } finally {
-    f.s.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-test('existing unscoped library/ad/work-item rows migrate additively without assigning same-name client', () => {
-  const dir = mkdtempSync('/tmp/cora-content-old-'),
-    file = dir + '/studio.sqlite';
-  let f = setup(file);
-  const t = f.lib.saveFromBuiltin(f.owner.id, 'minimal'),
-    p = f.ads.saveProfile(f.owner.id, account),
-    old = f.s.addItem(f.owner.id, 'analysis', 'legacy', analyzeCSV(csv)),
-    owner = f.owner.id,
-    client = f.a.id;
-  f.s.close();
-  // Recreate the historical schema by dropping just newly added columns/tables in this synthetic file.
-  const db = new DatabaseSync(file);
-  for (const table of [
-    'library_templates',
-    'library_logos',
-    'library_ctas',
-    'work_items',
-    'ad_creatives',
-  ]) {
-    db.exec(`DROP INDEX IF EXISTS ${table}_client;ALTER TABLE ${table} DROP COLUMN client_id`);
-  }
-  db.exec('DROP TABLE ad_client_profiles');
-  db.close();
-  const s = new CoraStore(file);
-  try {
-    const lib = s.module('lib', db => new LibraryStore(db)),
-      ads = s.module('ads', db => new AdCreativeStore(db));
-    assert.equal(lib.template(owner, t.id)?.id, t.id);
-    assert.equal(lib.forClient(client).templates(owner).length, 0);
-    assert.equal(ads.profiles(owner)[0].handle, p.handle);
-    assert.equal(ads.forClient(client).profiles(owner).length, 0);
-    assert.equal(s.scopedItem(owner, old.id, null)?.id, old.id);
-    assert.equal(s.scopedItem(owner, old.id, client), null);
-  } finally {
-    s.close();
-    rmSync(dir, { recursive: true, force: true });
   }
 });
 test('invalid client scope never silently falls back to personal workspace', () => {

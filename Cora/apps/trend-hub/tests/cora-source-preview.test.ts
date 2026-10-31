@@ -69,8 +69,6 @@ test('PPTX and old source kinds have distinct labels; screen accepts both office
     ['url', 'text_file', 'pdf', 'docx', 'pptx'].map(x => sourceOriginLabel(x as 'url')),
     ['URL 추출', '텍스트 파일 추출', 'PDF 추출', 'DOCX 추출', 'PPTX 추출']
   );
-  const source = readFileSync('components/cora/source-import.tsx', 'utf8');
-  assert.match(source, /accept="\.txt,\.md,\.pdf,\.docx,\.pptx"/);
   assert.match(
     readFileSync('components/cora/brand-saved-materials.tsx', 'utf8'),
     /sourceOriginLabel\(item.origin.kind\)/

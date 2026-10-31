@@ -9,7 +9,7 @@ import {
   handleMetaDeletion,
 } from '../lib/cora/meta-data-deletion';
 import { IG_SCOPES, seal } from '../lib/cora/instagram-connect';
-import { igOf } from '../lib/cora/loop-service';
+import { igOf } from '../lib/cora/instagram-connect';
 import { trackingOf } from '../features/creator-tracking/server';
 import { releaseDenial } from '../lib/cora/release';
 import { isCoraPublicPath } from '../lib/cora/legacy-access';

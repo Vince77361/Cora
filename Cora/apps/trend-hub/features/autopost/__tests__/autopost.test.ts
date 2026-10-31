@@ -111,7 +111,7 @@ test('설정 저장소: 고객사별 한 줄, 다른 사용자와 섞이지 않�
 });
 
 import { outline, ideasFor, sampleBrief } from '@/lib/cora/model';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { seal } from '@/lib/cora/instagram-connect';
 import { preparationModules } from '@/lib/cora/preparation-service';
 import { autopostAfterApproval } from '../services/after-approval';

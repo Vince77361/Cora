@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import type { CoraStore } from '@/lib/cora/store';
 import { igConfig, seal, IG_READ_SCOPES } from '@/lib/cora/instagram-connect';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { trackingOf } from './store';
 
 type Env = Record<string, string | undefined>;

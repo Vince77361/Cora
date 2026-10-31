@@ -15,7 +15,6 @@ import {
   revisePrepared,
 } from '../lib/cora/preparation-service';
 import { validateSelectedCopy, selectedCopyContract } from '../lib/cora/selected-copy-contract';
-import { stopExecution } from '../lib/cora/execution-stop';
 function setup(file = ':memory:', count = 1) {
   const s = new CoraStore(file),
     u = s.signup('owner@copy.test', 'synthetic-password'),
@@ -198,44 +197,6 @@ test('valid selected batch preserves provider text and lets humans edit longer c
     assert.equal(ordinary.run?.data.copyContract, undefined);
   } finally {
     f.s.close();
-  }
-});
-test('late valid selected response remains blocked after stop or brand change; foreign actor never calls', async () => {
-  for (const mode of ['stop', 'brand']) {
-    const f = setup();
-    try {
-      let release!: (v: ReturnType<typeof response>) => void;
-      const pending = run(f, 'pending', () => new Promise(r => (release = r)));
-      const r = f.p.runs(f.u.id, f.c.id)[0];
-      if (mode === 'stop')
-        stopExecution(f.s, f.u.id, { action: 'stop', clientId: f.c.id, id: r.id, confirm: true });
-      else f.s.clients.save(f.u.id, { ...f.c, voice: '변경' }, f.c.id, 1);
-      release(response([f.candidate]));
-      await assert.rejects(pending, /RUN_STOPPED|STALE_CONTEXT/);
-      assert.equal(f.s.list(f.u.id).length, 0);
-      assert.equal(f.p.runById(f.u.id, f.c.id, r.id)?.data.cost, 0);
-      let called = false;
-      await assert.rejects(
-        prepareBatch(
-          f.s,
-          f.other.id,
-          f.c.id,
-          'foreign',
-          {
-            generate: async () => {
-              called = true;
-              return response([f.candidate]);
-            },
-          },
-          false,
-          { id: f.selected.id, version: 2 }
-        ),
-        /NOT_FOUND/
-      );
-      assert.equal(called, false);
-    } finally {
-      f.s.close();
-    }
   }
 });
 test('successful contract and result survive reopen; same key only reads old receipt without applying again', async () => {

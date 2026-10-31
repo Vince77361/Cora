@@ -3,7 +3,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { CoraStore } from '@/lib/cora/store';
 import { outline, ideasFor, sampleBrief } from '@/lib/cora/model';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { seal } from '@/lib/cora/instagram-connect';
 import { InstagramAdapter } from '@/lib/cora/publishing/instagram';
 import { PublicMedia } from '@/lib/cora/publishing/public-media';

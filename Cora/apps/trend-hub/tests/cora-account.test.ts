@@ -6,8 +6,7 @@ import path from 'node:path';
 import { CoraStore } from '../lib/cora/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { AccountService } from '../lib/cora/account';
-import { BillingStore } from '../lib/cora/billing/credits';
-test('Account: export omits secrets; deletion removes owned data, keeps billing records and reviews done for others, and blocks login', async () => {
+test('Account: export omits secrets; deletion removes owned data, keeps reviews done for others, and blocks login', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'cora-account-'));
   const prev = process.env.CORA_DATA_DIR;
   process.env.CORA_DATA_DIR = dir;
@@ -28,8 +27,6 @@ test('Account: export omits secrets; deletion removes owned data, keeps billing 
     const pubB = s.preparePublication(b.id, rb.id, 'brand', '');
     s.team.respond(b.id, s.team.invite(a.id, b.email, 'editor').id, true);
     s.createSession(a.id);
-    const bill = s.module('billing', db => new BillingStore(db));
-    bill.account(a.id);
     mkdirSync(path.join(dir, 'videos', a.id, 'v1'), { recursive: true });
     writeFileSync(path.join(dir, 'videos', a.id, 'v1', 'video.mp4'), 'x');
     const acct = s.module('account', db => new AccountService(db));
@@ -49,7 +46,6 @@ test('Account: export omits secrets; deletion removes owned data, keeps billing 
     assert.equal(s.publications(b.id)[0].id, pubB.id);
     assert.equal(s.list(b.id).length, 1);
     assert.equal(s.team.overview(b.id).memberships.length, 0);
-    assert.ok(bill.history(a.id).length >= 1, 'billing ledger retained');
     const fk = (s as unknown as { module: typeof s.module }).module('fkcheck', db =>
       db.prepare('PRAGMA foreign_key_check').all()
     );

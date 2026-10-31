@@ -447,9 +447,6 @@ test('dialogue and human before/after audit survive backup and repeated offline 
     } finally {
       s.close();
     }
-    for (const action of ['chat', 'chat-apply', 'chat-dismiss'])
-      assert.equal(releaseDenial('/api/cora/strategy', 'POST', { action }), null);
-    assert.ok(releaseDenial('/api/cora/strategy', 'POST', { action: 'chat-publish' }));
   } finally {
     f.s.close();
     rmSync(dir, { recursive: true, force: true });

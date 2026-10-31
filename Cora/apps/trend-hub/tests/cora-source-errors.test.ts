@@ -9,7 +9,6 @@ import { createPublicSourceReader } from '../lib/cora/source';
 import { CoraStore } from '../lib/cora/store';
 import { strategyModule, strategyState } from '../lib/cora/strategy';
 import { previewStrategySource } from '../lib/cora/strategy-source';
-import { weeklyAction, weeklyState } from '../lib/cora/weekly-service';
 
 type Step = {
   status?: number;
@@ -267,58 +266,6 @@ function snapshot(s: CoraStore) {
     ),
   }));
 }
-test('S132 strategy preview and weekly URL failure preserve all initialized synthetic rows/schema, saved facts and prior source', async () => {
-  const s = new CoraStore(':memory:');
-  try {
-    const u = s.signup('owner@s132.test', 'synthetic-password'),
-      c = s.clients.save(u.id, {
-        name: '합성 원문',
-        audience: '독자',
-        goal: '근거 확인',
-        voice: '차분',
-        visualRules: '여백',
-        pillars: '자료',
-        avoid: '과장',
-        accent: '#205b4a',
-      });
-    strategyModule(s);
-    strategyState(s, u.id, c.id);
-    weeklyState(s, u.id, c.id);
-    await weeklyAction(s, u.id, {
-      action: 'source',
-      clientId: c.id,
-      source: {
-        title: '기존 자료',
-        text: '기존 원문을 보존하는 합성 자료입니다.',
-        url: 'https://example.test/old',
-        publishedOn: '',
-      },
-    });
-    const before = snapshot(s),
-      f = fixture([{ ...normal, status: 403 }]);
-    await assert.rejects(
-      previewStrategySource(s, u.id, c.id, { version: 0, url: 'https://example.test/' }, f.reader),
-      /접근.*제한/
-    );
-    assert.deepEqual(snapshot(s), before);
-    assert.equal(f.state().requests, 1);
-    const second = fixture([{ ...normal, status: 429 }]);
-    await assert.rejects(
-      weeklyAction(
-        s,
-        u.id,
-        { action: 'source', clientId: c.id, url: 'https://example.test/' },
-        second.reader
-      ),
-      /요청.*제한/
-    );
-    assert.deepEqual(snapshot(s), before);
-    assert.equal(second.state().requests, 1);
-    assert.equal(s.generationCount(u.id), 0);
-  } finally {
-    s.close();
-  }
-});
 
 test('S132 aborted response fails without retry or partial source fallback', async () => {
   const f = fixture([{ ...normal, aborted: true }]);

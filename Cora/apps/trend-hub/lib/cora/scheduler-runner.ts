@@ -4,7 +4,6 @@ import { store } from './store';
 import { schedulerHandlers } from './scheduler-handlers';
 import { generateText } from './gateway';
 import { notifyUser } from './notifier';
-import { loopDailyTick } from './loop-service';
 import { autopostProviderFor } from '@/features/autopost/server';
 import { trackingTick } from '@/features/creator-tracking/server';
 
@@ -83,11 +82,6 @@ export async function runOnce(user?: string) {
           body: r.kind === 'recipe_run' ? '레시피 반복 실행' : '모의 게시 자동 진행',
           link: '/studio',
         });
-    }
-    try {
-      await loopDailyTick(store());
-    } catch {
-      /* daily loop review must never stop the job loop */
     }
     if (!user) await trackingStep();
     return results;

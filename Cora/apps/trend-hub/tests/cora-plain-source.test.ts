@@ -9,7 +9,6 @@ import { CoraStore } from '../lib/cora/store';
 import { previewStrategySource } from '../lib/cora/strategy-source';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { blankAnswers, emptyStrategy } from '../lib/cora/strategy-model';
-import { weeklyAction, weeklyState } from '../lib/cora/weekly-service';
 
 type Step = { type?: string; body?: string; location?: string };
 function transport(steps: Step[]) {
@@ -126,108 +125,4 @@ test('RF017 text/html retains the existing title, main selection, entity decodin
     truncated: false,
   });
   assert.equal(f.state().requests, 1);
-});
-test('RF017 plain URL preview is read-only; explicit fact and weekly saving retain the same literal source and old rows', async () => {
-  const s = new CoraStore(':memory:');
-  try {
-    const owner = s.signup('plain@synthetic.test', 'synthetic-password'),
-      client = s.clients.save(owner.id, {
-        name: '원문 대조',
-        audience: '독자',
-        goal: '원문 확인',
-        accent: '#205b4a',
-      });
-    strategyState(s, owner.id, client.id);
-    weeklyState(s, owner.id, client.id);
-    await weeklyAction(s, owner.id, {
-      clientId: client.id,
-      action: 'source',
-      source: {
-        title: '옛 원문',
-        text: '과거 저장 자료의 원문은 그대로 보존합니다.',
-        url: 'https://example.test/old',
-      },
-    });
-    const db = s.module('plain-source-inspection', d => d);
-    const snapshot = (omit: string[] = []) =>
-      JSON.stringify({
-        schema: db
-          .prepare('SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name')
-          .all(),
-        tables: (
-          db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all() as {
-            name: string;
-          }[]
-        )
-          .filter(x => !omit.includes(x.name))
-          .map(x => ({
-            name: x.name,
-            rows: db.prepare('SELECT * FROM "' + x.name + '" ORDER BY rowid').all(),
-          })),
-      });
-    const old = weeklyState(s, owner.id, client.id).sources[0],
-      before = snapshot();
-    const previewTransport = transport([{ body: literal }]);
-    const preview = await previewStrategySource(
-      s,
-      owner.id,
-      client.id,
-      { version: 0, url: 'https://example.test/plain' },
-      previewTransport.reader
-    );
-    assert.equal(preview.text, literal);
-    assert.equal(preview.title, 'example.test');
-    assert.equal(preview.origin.kind, 'url');
-    assert.equal(snapshot(), before);
-    const draft = {
-      ...emptyStrategy(),
-      answers: Object.fromEntries(
-        Object.keys(blankAnswers).map(k => [k, '사람 방향 ' + k])
-      ) as typeof blankAnswers,
-      knowledge: [
-        {
-          id: 'plain',
-          title: preview.title,
-          text: preview.text,
-          url: preview.url,
-          origin: preview.origin,
-          enabled: true,
-        },
-      ],
-    };
-    const unchanged = snapshot(['strategy_profiles', 'strategy_briefs', 'weekly_sources']);
-    strategyAction(s, owner.id, client.id, { action: 'save', version: 0, draft });
-    strategyAction(s, owner.id, client.id, {
-      action: 'confirm',
-      version: 1,
-      brandVersion: client.version,
-    });
-    const weeklyTransport = transport([{ body: literal }]);
-    const out = await weeklyAction(
-      s,
-      owner.id,
-      { clientId: client.id, action: 'source', url: preview.url },
-      weeklyTransport.reader
-    );
-    assert.ok('source' in out);
-    assert.equal(out.source.text, literal);
-    assert.equal(out.source.url, preview.url);
-    const state = strategyState(s, owner.id, client.id);
-    assert.equal(state.profile.draft.knowledge[0].text, literal);
-    assert.equal(state.briefs[0].knowledge[0].text, literal);
-    assert.deepEqual(
-      weeklyState(s, owner.id, client.id).sources.find(x => x.id === old.id),
-      old
-    );
-    assert.equal(snapshot(['strategy_profiles', 'strategy_briefs', 'weekly_sources']), unchanged);
-    assert.equal(previewTransport.state().requests, 1);
-    assert.equal(weeklyTransport.state().requests, 1);
-    assert.equal(s.generationCount(owner.id), 0);
-    const final = snapshot();
-    strategyState(s, owner.id, client.id);
-    weeklyState(s, owner.id, client.id);
-    assert.equal(snapshot(), final);
-  } finally {
-    s.close();
-  }
 });

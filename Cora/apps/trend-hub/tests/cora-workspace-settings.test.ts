@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CoraStore } from '../lib/cora/store';
 import { WorkspaceSettings } from '../lib/cora/workspace-settings';
-import { filterContent, contentStatus, type ContentItem } from '../lib/cora/blog-filter';
 import { sendResendEmail } from '../lib/cora/notify/resend';
 import { t } from '../lib/cora/i18n';
 
@@ -70,109 +69,6 @@ test('Ideas: isolation between users and cascade delete', () => {
   } finally {
     s.close();
   }
-});
-
-const mk = (
-  id: string,
-  createdAt: string,
-  o: Partial<ContentItem> & { data?: Record<string, unknown> } = {}
-): ContentItem => ({
-  id,
-  kind: 'blog',
-  title: `글 ${id}`,
-  createdAt,
-  ...o,
-  data: { text: `본문 ${id}`, ...(o.data ?? {}) },
-});
-
-test('Blog filter: derived status, brand, keyword, kind', () => {
-  const items = [
-    mk('a', '2026-03-01T00:00:00Z'),
-    mk('b', '2026-03-02T00:00:00Z', { data: { humanEdited: true, brand: '모퉁이 책방' } }),
-    mk('c', '2026-03-03T00:00:00Z', {
-      kind: 'script',
-      data: { humanEdited: true, approvedAt: '2026-03-03T01:00:00Z', brand: '골목 카페' },
-    }),
-    mk('d', '2026-03-04T00:00:00Z', { kind: 'material' }),
-  ];
-  assert.deepEqual(
-    ['a', 'b', 'c'].map(id => contentStatus(items.find(i => i.id === id)!)),
-    ['초안', '수정됨', '승인됨']
-  );
-  assert.deepEqual(
-    filterContent(items).items.map(i => i.id),
-    ['c', 'b', 'a']
-  );
-  assert.deepEqual(
-    filterContent(items, { status: '수정됨' }).items.map(i => i.id),
-    ['b']
-  );
-  assert.deepEqual(
-    filterContent(items, { brand: '카페' }).items.map(i => i.id),
-    ['c']
-  );
-  assert.deepEqual(
-    filterContent(items, { keyword: '본문 A' }).items.map(i => i.id),
-    ['a']
-  );
-  assert.deepEqual(
-    filterContent(items, { kind: 'script' }).items.map(i => i.id),
-    ['c']
-  );
-  assert.throws(() => filterContent(items, { status: '없음' }), /진행 상태/);
-  assert.throws(() => filterContent(items, { kind: 'material' }), /종류/);
-});
-
-test('Blog filter: date range uses Asia/Seoul day boundaries (inclusive from, inclusive to-day)', () => {
-  const items = [
-    mk('before', '2026-03-01T14:59:59.999Z'),
-    mk('start', '2026-03-01T15:00:00.000Z'),
-    mk('end', '2026-03-02T14:59:59.999Z'),
-    mk('after', '2026-03-02T15:00:00.000Z'),
-  ];
-  // KST 3/2 = 2026-03-01T15:00Z .. 2026-03-02T14:59:59.999Z
-  assert.deepEqual(
-    filterContent(items, { from: '2026-03-02', to: '2026-03-02' }).items.map(i => i.id),
-    ['end', 'start']
-  );
-  assert.deepEqual(
-    filterContent(items, { from: '2026-03-03' }).items.map(i => i.id),
-    ['after']
-  );
-  assert.deepEqual(
-    filterContent(items, { to: '2026-03-01' }).items.map(i => i.id),
-    ['before']
-  );
-  assert.throws(() => filterContent(items, { from: '2026-03-05', to: '2026-03-01' }), /늦습니다/);
-  assert.throws(() => filterContent(items, { from: '2026-02-30' }), /존재하지/);
-  assert.throws(() => filterContent(items, { from: '3/1' }), /YYYY-MM-DD/);
-});
-
-test('Blog filter: limit clamps to 50 and cursor pages are stable under inserts, no dup/skip', () => {
-  const items = Array.from({ length: 120 }, (_, n) =>
-    mk(
-      `i${String(n).padStart(3, '0')}`,
-      new Date(Date.UTC(2026, 0, 1) + Math.floor(n / 2) * 60000).toISOString()
-    )
-  ); // pairs share a timestamp
-  assert.equal(filterContent(items, { limit: 999 }).items.length, 50);
-  assert.equal(filterContent(items, { limit: 'x' }).items.length, 20);
-  assert.equal(filterContent(items, { limit: 0 }).items.length, 20);
-  const seen: string[] = [];
-  let cur: string | undefined,
-    pages = 0;
-  for (;;) {
-    const r = filterContent(items, { limit: 7, cursor: cur });
-    seen.push(...r.items.map(i => i.id));
-    pages++;
-    if (pages === 2) items.push(mk('new', '2027-01-01T00:00:00Z')); // newest insert mid-pagination must not shift later pages
-    if (!r.nextCursor) break;
-    cur = r.nextCursor;
-  }
-  assert.equal(seen.length, 120);
-  assert.equal(new Set(seen).size, 120);
-  assert.ok(!seen.includes('new'));
-  assert.throws(() => filterContent(items, { cursor: '%%' }), /커서/);
 });
 
 test('Notify: respects prefs (in-app default on, email default off), unread ordering, mark read, isolation', async () => {

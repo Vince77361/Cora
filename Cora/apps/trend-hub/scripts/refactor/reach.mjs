@@ -64,5 +64,7 @@ const entries = JSON.parse(readFileSync(entriesFile, 'utf8')).entries.filter(e =
 const reached = reach(entries);
 const code = files.filter(f => /^(lib|components|features)\//.test(f));
 const dead = code.filter(f => !reached.has(f));
-console.log(`진입점 ${entries.length}개, 닿는 파일 ${reached.size}개, 안 닿는 파일 ${dead.length}개 (lib·components·features ${code.length}개 중)`);
+console.log(
+  `진입점 ${entries.length}개, 닿는 파일 ${reached.size}개, 안 닿는 파일 ${dead.length}개 (lib·components·features ${code.length}개 중)`
+);
 if (args.includes('--list')) console.log(dead.sort().join('\n'));

@@ -2,17 +2,12 @@
 const uuid = (s: string) => /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(s);
 export const entryViews = [
   'clients',
-  'ads',
-  'performance',
   'connections',
   'reviews',
   'publications',
   'library',
   'settings',
-  'weekly',
-  'workbench',
   'assets',
-  'team',
 ] as const;
 export type EntryView = (typeof entryViews)[number];
 /** Resolve both restored sessions and fresh logins from the same authorized list.

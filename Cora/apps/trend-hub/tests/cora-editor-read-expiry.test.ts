@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CoraStore } from '../lib/cora/store';
 import { preparationModules, preparationState } from '../lib/cora/preparation-service';
-import { executionHistory } from '../lib/cora/executions';
 import { campaignModule } from '../lib/cora/campaign';
 // RF058 evidence (Claude E): a shared editor opening a recommended /prepare or execution view runs the existing
 // timed-out-call safety (p.expire). This pins that the editor's read changes only what the owner's read would:
@@ -70,11 +69,6 @@ for (const role of ['owner', 'editor'] as const)
       (f: ReturnType<typeof fixture>, now: number) =>
         preparationState(f.s, f[role].id, f.c.id, now),
     ],
-    [
-      'execution history',
-      (f: ReturnType<typeof fixture>, now: number) =>
-        executionHistory(f.s, f[role].id, f.c.id, {}, now),
-    ],
   ] as const)
     test(`${role} read of the ${name}: only the stale run and the owner automation flag/version change`, () => {
       const f = fixture();
@@ -128,53 +122,3 @@ for (const role of ['owner', 'editor'] as const)
         f.s.close();
       }
     });
-test('first execution-history read only initializes the existing empty campaign module (no rows) and records one schema step', () => {
-  const f = fixture(false);
-  try {
-    const before = f.dump();
-    executionHistory(f.s, f.editor.id, f.c.id);
-    const after = f.dump();
-    assert.deepEqual(
-      Object.keys(after)
-        .filter(t => after[t] !== before[t])
-        .sort(),
-      ['campaign_plan_history', 'campaign_plans', 'cora_schema_steps'].sort()
-    );
-    assert.equal(after.campaign_plans, '[]');
-    assert.equal(after.campaign_plan_history, '[]');
-    assert.equal(
-      JSON.parse(after.cora_schema_steps).length,
-      JSON.parse(before.cora_schema_steps).length + 1
-    );
-  } finally {
-    f.s.close();
-  }
-});
-test('editor and owner reads without stale runs write nothing; outsiders are refused before expiry', () => {
-  const f = fixture();
-  try {
-    const now = Date.now();
-    const profile = f.p.profile(f.owner.id, f.c.id);
-    f.p.saveProfile(
-      f.owner.id,
-      f.c.id,
-      { ...profile.settings, enabled: true },
-      profile.version,
-      now
-    );
-    f.p.reserve(f.owner.id, f.c.id, 'fresh', 'batch', {}, now - 60000);
-    const before = f.dump();
-    preparationState(f.s, f.editor.id, f.c.id, now);
-    executionHistory(f.s, f.editor.id, f.c.id, {}, now);
-    preparationState(f.s, f.owner.id, f.c.id, now);
-    assert.deepEqual(f.dump(), before);
-    const old = f.p.reserve(f.owner.id, f.c.id, 'old', 'batch', {}, now - 11 * 60000),
-      guarded = f.dump();
-    assert.throws(() => preparationState(f.s, f.other.id, f.c.id, now));
-    assert.throws(() => executionHistory(f.s, f.other.id, f.c.id, {}, now));
-    assert.deepEqual(f.dump(), guarded);
-    assert.equal(f.p.runById(f.owner.id, f.c.id, old.id)!.state, 'running');
-  } finally {
-    f.s.close();
-  }
-});

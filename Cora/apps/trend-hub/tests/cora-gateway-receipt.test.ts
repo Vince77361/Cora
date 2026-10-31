@@ -4,8 +4,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CoraStore } from '../lib/cora/store';
-import { executionHistory, executionStatus } from '../lib/cora/executions';
-import { stopExecution } from '../lib/cora/execution-stop';
 import {
   preparationModules,
   prepareBatch,
@@ -209,46 +207,6 @@ test('legacy or incomplete metadata errors stay ordinary errors with charge unkn
     null
   );
 });
-test('real gateway rejection records failed batch receipt, no output and no duplicate invocation', async () => {
-  const f = fixture();
-  try {
-    await withBridge(
-      {
-        errorCode: 'AI_OUTPUT_FORMAT',
-        provider: 'fixture',
-        model: 'fixture',
-        cost: null,
-        private: 'PRIVATE_GATEWAY_RESPONSE',
-      },
-      async calls => {
-        const generate: PrepGenerator = (u, prompt) => generateText(u, prompt, 'json');
-        await assert.rejects(
-          prepareBatch(f.s, f.u.id, f.c.id, 'gateway-bad', { generate }, false, {
-            id: f.selected.id,
-            version: 2,
-          }),
-          /AI_OUTPUT_FORMAT/
-        );
-        const r = f.p.runs(f.u.id, f.c.id)[0],
-          v = executionHistory(f.s, f.u.id, f.c.id, { id: r.id }).runs[0];
-        assert.equal(r.state, 'failed');
-        assert.equal(v.provider, 'fixture');
-        assert.equal(v.cost, null);
-        assert.ok(v.responseReceiptAt);
-        assert.equal(f.p.items(f.u.id, f.c.id).length, 0);
-        assert.doesNotMatch(JSON.stringify(r), /PRIVATE_GATEWAY_RESPONSE/);
-        const again = await prepareBatch(f.s, f.u.id, f.c.id, 'gateway-bad', { generate }, false, {
-          id: f.selected.id,
-          version: 2,
-        });
-        assert.equal(again.reused, true);
-        assert.equal(calls(), 1);
-      }
-    );
-  } finally {
-    f.s.close();
-  }
-});
 test('gateway response failure for planning retains metadata without saving new plans', async () => {
   const f = fixture();
   try {
@@ -313,38 +271,6 @@ test('gateway response failure for partial edit preserves existing content and m
     assert.ok(r.data.responseReceiptAt);
     assert.deepEqual(f.s.get(f.u.id, item.projectId!), before);
     assert.deepEqual(f.p.memory(f.u.id, f.c.id), memory);
-  } finally {
-    f.s.close();
-  }
-});
-test('stopped request keeps unknown state and late rejected gateway metadata without applying output', async () => {
-  const f = fixture();
-  try {
-    await withBridge(
-      { errorCode: 'AI_OUTPUT_FORMAT', provider: 'fixture', model: 'fixture', cost: null },
-      async calls => {
-        const pending = prepareBatch(
-            f.s,
-            f.u.id,
-            f.c.id,
-            'stop-gateway',
-            { generate: (u, prompt) => generateText(u, prompt, 'json') },
-            false,
-            { id: f.selected.id, version: 2 }
-          ),
-          failure = assert.rejects(pending, /RUN_STOPPED/),
-          run = f.p.runs(f.u.id, f.c.id)[0];
-        stopExecution(f.s, f.u.id, { action: 'stop', clientId: f.c.id, id: run.id, confirm: true });
-        await failure;
-        const after = f.p.runById(f.u.id, f.c.id, run.id)!;
-        assert.equal(after.state, 'unknown');
-        assert.equal(after.error, 'USER_STOPPED');
-        assert.ok(after.data.stoppedReceiptAt);
-        assert.ok(after.data.responseReceiptAt);
-        assert.equal(f.p.items(f.u.id, f.c.id).length, 0);
-        assert.equal(calls(), 1);
-      }
-    );
   } finally {
     f.s.close();
   }

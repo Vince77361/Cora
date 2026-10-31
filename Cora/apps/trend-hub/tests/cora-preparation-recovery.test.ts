@@ -253,7 +253,8 @@ test('studio links encode canonical IDs and reject malformed identities or hidde
     view: 'clients',
     hasEntry: true,
   });
-  assert.equal(studioEntry('?clientId=' + clientId + '&view=ads').view, 'ads');
+  assert.equal(studioEntry('?clientId=' + clientId + '&view=library').view, 'library');
+  assert.throws(() => studioEntry('?clientId=' + clientId + '&view=ads'));
   assert.throws(() => studioEntry('?clientId=another-client'));
   assert.throws(() => studioEntry('?view=loop'));
   assert.equal(studioLink({ clientId: 'bad', view: 'loop' }), '/studio');

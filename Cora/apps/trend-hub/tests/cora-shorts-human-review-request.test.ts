@@ -285,9 +285,9 @@ test('screen connects only original candidates and protects review edits across 
     const m = studio.match(new RegExp('(async )?function ' + f + '\\([^\\n]+'));
     assert.ok(m?.[0].includes('leaveShorts()'), f);
   }
-  assert.match(studio, /blocked:busy\|\|adDirty\|\|shortsGuard/);
+  assert.match(studio, /blocked:busy\|\|shortsGuard/);
   assert.match(studio, /beforeunload/);
-  assert.match(studio, /dirty\|\|briefDirty\|\|skillsDirty\|\|adDirty\|\|shortsGuard/);
+  assert.match(studio, /dirty\|\|briefDirty\|\|shortsGuard/);
 });
 
 test('guard message clears when evaluation is saved/discarded and edited candidate closes clean assessment', () => {

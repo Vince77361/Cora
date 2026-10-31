@@ -346,8 +346,6 @@ test('plan history and production snapshot survive whole database backup/restore
     } finally {
       restored.close();
     }
-    assert.equal(releaseDenial('/api/cora/campaign', 'POST', { action: 'create' }), null);
-    assert.ok(releaseDenial('/api/cora/campaign', 'POST', { action: 'publish' }));
   } finally {
     f.s.close();
     rmSync(dir, { recursive: true, force: true });

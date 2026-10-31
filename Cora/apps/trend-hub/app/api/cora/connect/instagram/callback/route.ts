@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { store } from '@/lib/cora/store';
 import { user } from '@/lib/cora/http';
-import { igOf } from '@/lib/cora/loop-service';
+import { igOf } from '@/lib/cora/instagram-connect';
 import { instagramCallback } from '@/lib/cora/instagram-callback';
 import { instagramOAuthConfig } from '@/lib/cora/instagram-oauth-config';
 import { instagramReturnPath } from '@/lib/cora/instagram-return';

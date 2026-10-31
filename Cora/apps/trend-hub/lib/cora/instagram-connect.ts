@@ -1,6 +1,7 @@
 import { instagramOAuthConfig, IG_OAUTH_ENV } from './instagram-oauth-config';
 import { schemaStep } from './schema';
 import type { DatabaseSync } from 'node:sqlite';
+import type { CoraStore } from './store';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { IG_API_VERSION } from './publishing/instagram';
 
@@ -394,3 +395,7 @@ export class InstagramConnections {
     ).map(r => r.user_id);
   }
 }
+
+/** 사용자별 Instagram 연결 저장소. */
+export const igOf = (s: CoraStore) =>
+  s.module('instagram-connect', db => new InstagramConnections(db));

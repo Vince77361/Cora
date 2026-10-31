@@ -337,9 +337,6 @@ test('strategy data survives database backup/restore; focused surface denies unr
     } finally {
       s.close();
     }
-    assert.equal(releaseDenial('/workspace', 'GET'), null);
-    assert.equal(releaseDenial('/api/cora/strategy', 'POST', { action: 'save' }), null);
-    assert.ok(releaseDenial('/api/cora/strategy', 'POST', { action: 'publish' }));
   } finally {
     f.s.close();
     rmSync(dir, { recursive: true, force: true });

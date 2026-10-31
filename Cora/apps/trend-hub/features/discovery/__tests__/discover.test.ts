@@ -382,8 +382,6 @@ test('광고 라이브러리 링크와 출시 범위', () => {
   assert.equal(u.searchParams.get('q'), '성수 카페');
   assert.equal(u.searchParams.get('country'), 'KR');
   assert.match(branded.how, /브랜디드 콘텐츠/);
-  assert.equal(releaseDenial('/api/cora/discover', 'GET', undefined, 'focused'), null);
-  assert.equal(releaseDenial('/api/cora/discover', 'POST', { action: 'collect' }, 'focused'), null);
   assert.notEqual(
     releaseDenial('/api/cora/discover', 'POST', { action: 'delete' }, 'focused'),
     null

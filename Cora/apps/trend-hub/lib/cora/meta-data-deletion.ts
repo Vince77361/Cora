@@ -3,7 +3,7 @@
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { CoraStore } from './store';
-import { igOf } from './loop-service';
+import { igOf } from './instagram-connect';
 
 export interface SignedRequest {
   algorithm: string;

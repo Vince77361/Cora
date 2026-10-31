@@ -290,12 +290,6 @@ test('format/action cannot cross a card plan or authorize the preserved video ro
     const a = ready(f);
     assert.throws(() => submitProductionScenes(f.s, f.owner.id, f.c.id, a.input, NOW), /영상/);
     assert.equal(productionResultsModule(f.s).exists(), false);
-    assert.equal(
-      releaseDenial('/api/cora/production-results', 'POST', { action: 'submit-scenes' }, 'focused'),
-      null
-    );
-    for (const action of ['submit-video', 'render', 'publish', 'retry'])
-      assert.ok(releaseDenial('/api/cora/production-results', 'POST', { action }, 'focused'));
     assert.ok(releaseDenial('/api/cora/video', 'POST', {}, 'focused'));
     assert.ok(releaseDenial('/api/cora/video/x', 'GET', {}, 'focused'));
   } finally {
