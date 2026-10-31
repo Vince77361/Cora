@@ -36,7 +36,13 @@ const 링크있음 = {
     authors: 3,
     platforms: ['tiktok', 'x'],
     links: [
-      { platform: 'tiktok', url: 'https://www.tiktok.com/@a/video/1', author: '가', text: '본문', views: 1200 },
+      {
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@a/video/1',
+        author: '가',
+        text: '본문',
+        views: 1200,
+      },
       { platform: 'x', url: 'https://x.com/b/status/2', author: '나', text: '', views: 0 },
     ],
   },
@@ -50,9 +56,12 @@ test('레이더: 내린 것과 구간 미정은 후보로 올리지 않는다', 
       { name: '구간없음', kind: '사건', stage: null },
       { name: '   ', kind: '사건', stage: 'down' },
     ]),
-    ctx,
+    ctx
   );
-  assert.deepEqual(out.map((c) => c.subject), ['태산']);
+  assert.deepEqual(
+    out.map(c => c.subject),
+    ['태산']
+  );
 });
 
 test('레이더: 유형이 산출 단위를 가른다 — 모습만 subject', () => {
@@ -62,9 +71,12 @@ test('레이더: 유형이 산출 단위를 가른다 — 모습만 subject', ()
       { ...링크있음, name: '사건것', kind: '사건' },
       { ...링크있음, name: '미분류것', kind: '미분류' },
     ]),
-    ctx,
+    ctx
   );
-  assert.deepEqual(out.map((c) => c.unit), ['subject', 'topic', 'topic']);
+  assert.deepEqual(
+    out.map(c => c.unit),
+    ['subject', 'topic', 'topic']
+  );
 });
 
 test('레이더: 게시물 수를 계정 수로 쓰지 않는다', () => {
@@ -128,7 +140,7 @@ test('레이더: 권리 판정을 안 돌린 모습 후보는 형상 제작이 �
 test('레이더: 근거가 얇으면 grounded 를 세우지 않는다', () => {
   const [thin] = radarDiscovery.normalize(
     raw([{ ...링크있음, spread: { ...링크있음.spread, authors: 1 } }]),
-    ctx,
+    ctx
   );
   assert.equal(thin.grounded, false);
 
@@ -142,7 +154,6 @@ test('레이더: 회차는 파일에서 온다 — 후보 id 는 이름으로 �
   assert.equal(out[0].origin.discoveryId, 'radar');
   assert.equal(out[0].id, 'radar:태산');
 });
-
 
 /*
  * 뉴스 근거. 확산 검증은 건당 과금이라 회차마다 돌지 않지만 뉴스는 공짜라 늘 돈다 —
@@ -195,10 +206,10 @@ test("레이더: '왜 지금'은 뉴스에서 온다", () => {
 test('레이더: 한 종류 매체만 다룬 것은 교차 확인으로 치지 않는다', () => {
   const [c] = radarDiscovery.normalize(
     raw([{ ...뉴스만, news: { ...뉴스만.news, one_kind: true } }]),
-    ctx,
+    ctx
   );
-  assert.equal(c.evidence.length, 2);      // 근거는 근거다 — 게이트는 열린다
-  assert.equal(c.grounded, false);         // 다만 '여럿이 말한다'로는 안 친다
+  assert.equal(c.evidence.length, 2); // 근거는 근거다 — 게이트는 열린다
+  assert.equal(c.grounded, false); // 다만 '여럿이 말한다'로는 안 친다
 });
 
 test('레이더: 구간 키를 이 앱의 말로 옮긴다', () => {
@@ -207,15 +218,19 @@ test('레이더: 구간 키를 이 앱의 말로 옮긴다', () => {
   assert.equal(c.momentum.extra?.['구간'], '한창');
 });
 
-
 test('레이더: 기사 본문이 근거에 실려 생성기까지 간다', () => {
   const withBody = {
     ...뉴스만,
     news: {
       ...뉴스만.news,
       links: [
-        { source: '연합뉴스', title: '발언 논란', summary: '(서울=연합뉴스) 김승원 후보자의 배우자가…',
-          url: 'https://ex.com/1', posted_at: 1_800_000_000 },
+        {
+          source: '연합뉴스',
+          title: '발언 논란',
+          summary: '(서울=연합뉴스) 김승원 후보자의 배우자가…',
+          url: 'https://ex.com/1',
+          posted_at: 1_800_000_000,
+        },
       ],
     },
   };
@@ -229,7 +244,18 @@ test('레이더: 기사 본문이 근거에 실려 생성기까지 간다', () =
 test('레이더: 제목과 본문이 같으면 두 번 싣지 않는다', () => {
   const same = {
     ...뉴스만,
-    news: { ...뉴스만.news, links: [{ source: '연합뉴스', title: '발언 논란', summary: '', url: 'https://ex.com/1', posted_at: 0 }] },
+    news: {
+      ...뉴스만.news,
+      links: [
+        {
+          source: '연합뉴스',
+          title: '발언 논란',
+          summary: '',
+          url: 'https://ex.com/1',
+          posted_at: 0,
+        },
+      ],
+    },
   };
   const [c] = radarDiscovery.normalize(raw([same]), ctx);
   assert.equal(c.evidence[0].excerpt, undefined);
@@ -239,7 +265,7 @@ test('레이더: 벤치마킹이 쓸 검색어를 넘긴다', () => {
   // 뉴스 주제는 이름이 긴 제목이라 그대로 유튜브에 넣으면 엉뚱한 게 걸린다.
   const [c] = radarDiscovery.normalize(
     raw([{ ...뉴스만, name: '김승원 인사청문회 의혹', search_keyword: '김승원' }]),
-    ctx,
+    ctx
   );
   assert.equal(c.momentum.extra?.['검색어'], '김승원');
 
@@ -251,11 +277,10 @@ test('레이더: 벤치마킹이 쓸 검색어를 넘긴다', () => {
 test('레이더: 벤치마킹이 그 검색어를 실제로 집어 간다', () => {
   const [c] = radarDiscovery.normalize(
     raw([{ ...뉴스만, name: '김승원 인사청문회 의혹', search_keyword: '김승원' }]),
-    ctx,
+    ctx
   );
   assert.equal(benchmarkNativeDiscovery.inputsFrom!(c).keyword, '김승원');
 });
-
 
 /*
  * 형상 프롬프트. 레이더가 '모습' 카드에만 권리 귀속까지 판정해 넘긴다.
@@ -303,12 +328,19 @@ test('레이더: 판정하지 않은 회차는 여전히 막는다', () => {
 
 test('레이더: 기업 것이면 레퍼런스를 강제로 물린다', () => {
   const [c] = radarDiscovery.normalize(
-    raw([{
-      ...모습후보,
-      ownership: 'corporate',
-      profile: { ...모습후보.profile, prompt_basis: 'reference_required', image_prompt: '', basis_why: '권리 귀속이 기업' },
-    }]),
-    ctx,
+    raw([
+      {
+        ...모습후보,
+        ownership: 'corporate',
+        profile: {
+          ...모습후보.profile,
+          prompt_basis: 'reference_required',
+          image_prompt: '',
+          basis_why: '권리 귀속이 기업',
+        },
+      },
+    ]),
+    ctx
   );
   assert.equal(c.rights.basis, 'reference_required');
   assert.equal(c.hint.imagePrompt, undefined);
@@ -328,7 +360,13 @@ test('근거 링크가 없으면 후보로 세우지 않는다', () => {
   const raw = {
     trends: [
       // 레이더가 준 게 해시태그 순위 한 줄뿐인 것. 댈 근거가 없다.
-      { name: 'l을가져가', stage: 'now', kind: '미분류', publish_count: 699, direction_source: '급상승 7일 곡선' },
+      {
+        name: 'l을가져가',
+        stage: 'now',
+        kind: '미분류',
+        publish_count: 699,
+        direction_source: '급상승 7일 곡선',
+      },
       // 라벨은 멀쩡한데 근거가 없는 것. 라벨 필터로는 안 걸린다.
       { name: 'hypic', stage: 'now', kind: '모습', publish_count: 400 },
       { name: '코드컵에서 나온 세계 1위의 레전드 플레이', stage: 'now', kind: '사건' },
@@ -337,12 +375,22 @@ test('근거 링크가 없으면 후보로 세우지 않는다', () => {
         name: '치이카와',
         stage: 'now',
         kind: '모습',
-        spread: { authors: 3, links: [{ platform: 'tiktok', url: 'https://t.test/1', text: '본문' }] },
+        spread: {
+          authors: 3,
+          links: [{ platform: 'tiktok', url: 'https://t.test/1', text: '본문' }],
+        },
       },
     ],
   };
-  const out = radarDiscovery.normalize(raw, { runId: 'r', runAt: '2026-09-17T00:00:00.000Z', mock: false });
-  assert.deepEqual(out.map((c) => c.subject), ['치이카와']);
+  const out = radarDiscovery.normalize(raw, {
+    runId: 'r',
+    runAt: '2026-09-17T00:00:00.000Z',
+    mock: false,
+  });
+  assert.deepEqual(
+    out.map(c => c.subject),
+    ['치이카와']
+  );
 });
 
 test('라벨이 미분류여도 근거가 있으면 남는다 — 거르는 기준은 근거다', () => {
@@ -356,7 +404,11 @@ test('라벨이 미분류여도 근거가 있으면 남는다 — 거르는 기�
       },
     ],
   };
-  const out = radarDiscovery.normalize(raw, { runId: 'r', runAt: '2026-09-17T00:00:00.000Z', mock: false });
+  const out = radarDiscovery.normalize(raw, {
+    runId: 'r',
+    runAt: '2026-09-17T00:00:00.000Z',
+    mock: false,
+  });
   assert.equal(out.length, 1);
   assert.equal(out[0].subject, '지우');
 });
@@ -370,7 +422,10 @@ test('레이더: 같은 회차를 여러 번 읽었으면 마지막 것이 완�
    * 실제로 그랬다 — `MONSTA X 'MAGIC' Dance Practice` 가 01:12 에 올라왔다가
    * 01:14 에 "유튜브 인기 영상의 제목입니다"로 내려갔는데 표에는 남아 있었다.
    */
-  assert.equal(radarDiscovery.snapshotKey!({ runId: 'run-20260915T094710', trends: [] }), 'run-20260915T094710');
+  assert.equal(
+    radarDiscovery.snapshotKey!({ runId: 'run-20260915T094710', trends: [] }),
+    'run-20260915T094710'
+  );
   // 열쇠를 못 내면 null 이다. 그런 스냅샷은 각자 별개로 둔다 — 뭉뚱그리면 안 된다.
   assert.equal(radarDiscovery.snapshotKey!({ trends: [] }), null);
   assert.equal(radarDiscovery.snapshotKey!(null), null);

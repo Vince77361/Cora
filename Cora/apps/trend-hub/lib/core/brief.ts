@@ -242,7 +242,7 @@ function usable(v: unknown): string | null {
  * 썸네일이 없는 레코드는 **항목을 만들지 않는다.** url:"" 을 넣으면 상대가 깨진 이미지를 그린다.
  */
 export function toTopic(c: Candidate, posts: PostRecord[] = []): BriefTopic {
-  const sources: BriefSource[] = (c.evidence ?? []).map((e) => ({
+  const sources: BriefSource[] = (c.evidence ?? []).map(e => ({
     source: e.source,
     title: e.title,
     url: e.url,
@@ -259,10 +259,10 @@ export function toTopic(c: Candidate, posts: PostRecord[] = []): BriefTopic {
    * 여기서 한 번 더 거른다. 두 번 거르는 비용보다 조용히 새는 비용이 크다.
    * 큰 그림이 먼저 오게 최신 게시물부터. 한 후보에 6장까지만 — 카드에 다 못 쓴다.
    */
-  const mine = posts.filter((p) => p.candidateId === c.id);
+  const mine = posts.filter(p => p.candidateId === c.id);
 
   const images: BriefImage[] = mine
-    .filter((p) => p.thumbnailUrl)
+    .filter(p => p.thumbnailUrl)
     /*
      * **캐릭터가 크게 보이는 장부터 넘긴다** (charShot, 2026-09-19).
      * 상대는 앞쪽 몇 장을 카드에 쓴다 — 사람 얼굴이 1번으로 가면 그게 카드 표지가 된다.
@@ -270,7 +270,7 @@ export function toTopic(c: Candidate, posts: PostRecord[] = []): BriefTopic {
      */
     .sort((a, b) => (b.charShot ?? 1) - (a.charShot ?? 1))
     .slice(0, 6)
-    .map((p) => ({
+    .map(p => ({
       role: 'evidence' as const,
       type: 'thumbnail' as const,
       url: p.thumbnailUrl!,
@@ -289,7 +289,7 @@ export function toTopic(c: Candidate, posts: PostRecord[] = []): BriefTopic {
    * 레코드가 없는 후보(뉴스 등)는 빈 배열이다. 0 으로 채운 점을 만들지 않는다.
    */
   const series = postingSeries(mine, firstObservedAt(mine, c.origin.runAt));
-  const trend: TrendPoint[] = series.months.map((m) => ({
+  const trend: TrendPoint[] = series.months.map(m => ({
     at: `${m.month}-01`,
     value: m.count,
     estimated: !m.observed,
@@ -357,22 +357,22 @@ export interface BriefOptions {
 export function toBrief(
   all: Candidate[],
   posts: PostRecord[] = [],
-  opts: BriefOptions = {},
+  opts: BriefOptions = {}
 ): TrendBrief {
   const limit = opts.limit ?? 3;
   const wanted = opts.scope;
 
   const usable = all
-    .filter((c) => (c.evidence?.length ?? 0) > 0)
-    .filter((c) => !c.origin?.mock)
+    .filter(c => (c.evidence?.length ?? 0) > 0)
+    .filter(c => !c.origin?.mock)
     /*
      * 안전 판정에서 막힌 후보는 **넘기지 않는다.** 상대는 이걸로 카드를 만든다 —
      * 사람이 죽은 폭력 유행을 넘기면 그 유행에 올라타는 카드가 만들어진다.
      * `flagged`(애매)는 넘긴다. 막는 게 아니라 사람이 한 번 보라는 표시라서다.
      */
-    .filter((c) => c.safety?.level !== 'blocked')
-    .filter((c) => c.review !== 'rejected')
-    .filter((c) => !wanted || wanted.includes(scopeOf(c)));
+    .filter(c => c.safety?.level !== 'blocked')
+    .filter(c => c.review !== 'rejected')
+    .filter(c => !wanted || wanted.includes(scopeOf(c)));
 
   // 근거가 많은 것부터. 조회수는 축이 판정기마다 달라 1차 정렬에 쓰지 않는다.
   // 후보별로 레코드를 미리 모아 둔다. 후보마다 전체를 훑으면 O(후보×게시물) 이 된다.
@@ -389,52 +389,52 @@ export function toBrief(
   const picked = [...usable]
     .sort((a, b) => (b.evidence?.length ?? 0) - (a.evidence?.length ?? 0))
     .slice(0, limit)
-    .map((c) => toTopic(c, byCandidate.get(c.id) ?? []));
+    .map(c => toTopic(c, byCandidate.get(c.id) ?? []));
 
   const notes: string[] = [];
   if (picked.length < limit) {
     notes.push(
       `근거 있는 후보가 ${usable.length}건이라 ${picked.length}건만 냅니다. ` +
-        `억지로 ${limit}안을 채우지 않았습니다.`,
+        `억지로 ${limit}안을 채우지 않았습니다.`
     );
   }
   const shots = picked.reduce((n, t) => n + t.images.length, 0);
   if (!shots) {
     notes.push(
       'images 가 비어 있습니다. 썸네일 칸은 붙었지만(P2) 이 회차들은 그 칸이 생기기 전에 ' +
-        '수집된 것이라 비어 있습니다. 다음 수집부터 채워집니다.',
+        '수집된 것이라 비어 있습니다. 다음 수집부터 채워집니다.'
     );
   }
   notes.push(
     '생성 이미지(role=material)는 키를 넣기 전까지 만들지 않습니다(P4-3). ' +
-      '키가 들어오면 images 에 항목이 추가될 뿐 다른 칸은 바뀌지 않습니다.',
+      '키가 들어오면 images 에 항목이 추가될 뿐 다른 칸은 바뀌지 않습니다.'
   );
-  const flagged = picked.filter((t) => t.safety_note).length;
+  const flagged = picked.filter(t => t.safety_note).length;
   if (flagged) {
     notes.push(
       `safety_note 가 붙은 주제가 ${flagged}건 있습니다. 판정이 애매해 사람이 한 번 보라는 ` +
-        '표시이고 금지가 아닙니다. 명확히 위험한 것은 아예 넘기지 않습니다.',
+        '표시이고 금지가 아닙니다. 명확히 위험한 것은 아예 넘기지 않습니다.'
     );
   }
 
-  const noSummary = picked.filter((t) => !t.summary).length;
+  const noSummary = picked.filter(t => !t.summary).length;
   if (noSummary) {
     notes.push(
       `summary 가 없는 주제가 ${noSummary}건 있습니다. 게시물 본문에 적을 내용이 없었거나, ` +
         '본문 요약 경로(2026-09-18)가 생기기 전에 수집된 회차입니다. 빈 문자열이나 판정 메모로 ' +
-        '채우지 않으므로 그 주제에는 칸 자체가 없습니다.',
+        '채우지 않으므로 그 주제에는 칸 자체가 없습니다.'
     );
   }
   notes.push(
     'why_now 는 근거가 얇은 후보에서 빠집니다. 판정기가 "독립 출처가 부족함" 같은 메모를 ' +
       '쓴 자리인데 그건 까닭이 아니라 메모라 내보내지 않습니다. 빠진 것은 "아직 안 온 것"이 ' +
-      '아니라 "댈 말이 없는 것"입니다.',
+      '아니라 "댈 말이 없는 것"입니다.'
   );
   notes.push(
     'metrics 에서 scale·direction 을 뺐습니다. 이 판정기들이 만들지 않는 칸이라 늘 ' +
-      'null 이었습니다. 규모·방향 대신 rights 와 sources 수를 보세요.',
+      'null 이었습니다. 규모·방향 대신 rights 와 sources 수를 보세요.'
   );
-  const withTrend = picked.filter((t) => t.metrics.trend.length).length;
+  const withTrend = picked.filter(t => t.metrics.trend.length).length;
   if (withTrend) {
     notes.push(
       'metrics.trend 는 월별 게시 편수입니다. 한 점이 한 달이고 at 은 그 달의 첫날, ' +
@@ -442,18 +442,18 @@ export function toBrief(
         '보기 전 구간이라 검색이 건져 준 표본이고 그 달의 실제 게시량이 아닙니다 — ' +
         '그래프로 그리실 때 점선으로 두세요. 점선과 실선이 갈리는 날짜는 ' +
         'metrics.observed_from 에 있습니다 — 경계가 달 한가운데 떨어질 수 있어 ' +
-        '월별 점만으로는 그 자리를 찍을 수 없습니다.',
+        '월별 점만으로는 그 자리를 찍을 수 없습니다.'
     );
   }
   if (withTrend < picked.length) {
     notes.push(
       `metrics.trend 가 빈 주제가 ${picked.length - withTrend}건 있습니다. 게시물 레코드가 ` +
-        '없는 갈래(뉴스 등)입니다. 0 으로 채운 점을 만들지 않았습니다.',
+        '없는 갈래(뉴스 등)입니다. 0 으로 채운 점을 만들지 않았습니다.'
     );
   }
 
   return {
-    scope: [...new Set(picked.map((t) => t.scope))],
+    scope: [...new Set(picked.map(t => t.scope))],
     query: { field: opts.field ?? '', sources: opts.sources ?? [] },
     generatedAt: new Date().toISOString(),
     topics: picked,

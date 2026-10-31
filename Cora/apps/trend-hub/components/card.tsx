@@ -44,7 +44,8 @@ const STATE: Record<string, { label: string; title: string; tone: 'muted' | 'up'
 const SOURCE: Record<string, { label: string; title: string }> = {
   radar: {
     label: '레이더',
-    title: '검색어 없이 플랫폼 급상승 목록에서 온 후보입니다. 우리가 검색어를 던져 찾은 것이 아닙니다.',
+    title:
+      '검색어 없이 플랫폼 급상승 목록에서 온 후보입니다. 우리가 검색어를 던져 찾은 것이 아닙니다.',
   },
 };
 
@@ -71,7 +72,7 @@ export function CandidateCard({
     c.momentum.accounts != null
       ? `계정 ${c.momentum.accounts}`
       : `매체 ${(c.momentum.mediaCount ?? c.evidence.length) || 0}곳`;
-  const sources = [...new Set(c.evidence.map((e) => e.source))];
+  const sources = [...new Set(c.evidence.map(e => e.source))];
   const visuals = c.origin.discoveryId === 'news' ? newsImages(c) : images;
   // 캐릭터는 한 장만 그린다. 나머지는 그 장이 죽었을 때 들어설 대비책이다.
   const shown = c.origin.discoveryId === 'meme-native' ? 3 : 1;
@@ -79,7 +80,11 @@ export function CandidateCard({
   return (
     <article
       className="group block overflow-hidden rounded-xl transition-shadow hover:shadow-[0_1px_3px_rgba(0,0,0,0.08),0_6px_16px_-6px_rgba(0,0,0,0.12)]"
-      style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+      style={{
+        position: 'relative',
+        background: 'var(--surface)',
+        border: '1px solid var(--hairline)',
+      }}
     >
       {/*
         담기. 여기 있던 별표(ArchiveButton)는 **서버에 수집 대상을 등록하는** 버튼이었다.
@@ -92,150 +97,162 @@ export function CandidateCard({
       {/* 캐릭터 카드와 같은 상단 전체 폭 126px 구조. 이미지가 없으면 이 층만 사라진다. */}
       <LinkedImageGrid images={visuals} max={shown} />
 
-      <Link href={`/candidates/${encodeURIComponent(c.id)}`} className="block p-4 focus-visible:outline-none">
+      <Link
+        href={`/candidates/${encodeURIComponent(c.id)}`}
+        className="block p-4 focus-visible:outline-none"
+      >
         {/* 아이콘 자리를 비워 둔다. 안 비우면 긴 제목이 체크 밑으로 들어간다. */}
         <div className="flex items-start justify-between gap-3 pr-7">
-        <h3 className="text-[15px] font-semibold leading-snug">
-          {/* 종류를 제목에 붙인다. 채택 목록처럼 주제와 캐릭터가 한 칸에 섞이는 자리가 있어서다. */}
-          <span
-            className="mr-1.5 align-[1.5px] rounded px-1.5 py-0.5 text-[10.5px] font-medium"
-            style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}
-          >
-            {UNIT[c.unit]}
-          </span>
-          {c.subject}
-        </h3>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {(() => {
-            // 내려간 것이 먼저다. 되살아난 것은 지금 표에 있으므로 둘이 겹치지 않는다.
-            const state = c.lifecycle === 'retired' ? STATE.retired : c.revivedAt ? STATE.revived : null;
-            if (!state) return null;
-            return (
+          <h3 className="text-[15px] font-semibold leading-snug">
+            {/* 종류를 제목에 붙인다. 채택 목록처럼 주제와 캐릭터가 한 칸에 섞이는 자리가 있어서다. */}
+            <span
+              className="mr-1.5 align-[1.5px] rounded px-1.5 py-0.5 text-[10.5px] font-medium"
+              style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}
+            >
+              {UNIT[c.unit]}
+            </span>
+            {c.subject}
+          </h3>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {(() => {
+              // 내려간 것이 먼저다. 되살아난 것은 지금 표에 있으므로 둘이 겹치지 않는다.
+              const state =
+                c.lifecycle === 'retired' ? STATE.retired : c.revivedAt ? STATE.revived : null;
+              if (!state) return null;
+              return (
+                <span
+                  className="rounded px-1.5 py-0.5 text-[11px] font-medium"
+                  style={
+                    state.tone === 'up'
+                      ? { background: 'var(--up-bg, #dcfce7)', color: 'var(--up, #166534)' }
+                      : { background: 'var(--track)', color: 'var(--ink-muted)' }
+                  }
+                  title={state.title}
+                >
+                  {state.label}
+                </span>
+              );
+            })()}
+            {SOURCE[c.origin.discoveryId] && (
               <span
                 className="rounded px-1.5 py-0.5 text-[11px] font-medium"
-                style={state.tone === 'up'
-                  ? { background: 'var(--up-bg, #dcfce7)', color: 'var(--up, #166534)' }
-                  : { background: 'var(--track)', color: 'var(--ink-muted)' }}
-                title={state.title}
+                style={{ background: 'var(--track)', color: 'var(--ink-2)' }}
+                title={SOURCE[c.origin.discoveryId].title}
               >
-                {state.label}
+                {SOURCE[c.origin.discoveryId].label}
               </span>
-            );
-          })()}
-          {SOURCE[c.origin.discoveryId] && (
-            <span
-              className="rounded px-1.5 py-0.5 text-[11px] font-medium"
-              style={{ background: 'var(--track)', color: 'var(--ink-2)' }}
-              title={SOURCE[c.origin.discoveryId].title}
-            >
-              {SOURCE[c.origin.discoveryId].label}
-            </span>
-          )}
-          {c.origin.mock && (
-            <span
-              className="rounded px-1.5 py-0.5 text-[11px] font-medium"
-              style={{ background: '#fef3c7', color: '#78350f' }}
-              title="가짜 데이터입니다. 판단 근거로 쓰지 마세요."
-            >
-              목 데이터
-            </span>
-          )}
+            )}
+            {c.origin.mock && (
+              <span
+                className="rounded px-1.5 py-0.5 text-[11px] font-medium"
+                style={{ background: '#fef3c7', color: '#78350f' }}
+                title="가짜 데이터입니다. 판단 근거로 쓰지 마세요."
+              >
+                목 데이터
+              </span>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/*
+        {/*
         출신. 작품 이름이 있으면 같이 보인다. **`지식` 이면 "추정"을 붙인다** —
         자료에 없고 모델이 아는 것이라는 뜻이라, 표시가 없으면 사람이 검증할 길이 없다.
         흐리게 처리하지 않는다. 그러면 못 보고 지나간다(2026-09-19 사용자 결정).
       */}
-      {c.lineage && c.lineage.kind !== '모름' && (
-        <p className="mt-1.5 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-          {c.lineage.kind}
-          {c.lineage.work && ` · ${c.lineage.work}`}
-          {c.lineage.basis === '지식' && (
-            <span
-              className="ml-1.5 rounded px-1 py-0.5 text-[11px]"
-              style={{ background: 'var(--track)', color: 'var(--ink-2)' }}
-              title="자료에 없고 모델이 아는 것입니다. 확인해 주세요."
-            >
-              추정
-            </span>
-          )}
-        </p>
-      )}
+        {c.lineage && c.lineage.kind !== '모름' && (
+          <p className="mt-1.5 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+            {c.lineage.kind}
+            {c.lineage.work && ` · ${c.lineage.work}`}
+            {c.lineage.basis === '지식' && (
+              <span
+                className="ml-1.5 rounded px-1 py-0.5 text-[11px]"
+                style={{ background: 'var(--track)', color: 'var(--ink-2)' }}
+                title="자료에 없고 모델이 아는 것입니다. 확인해 주세요."
+              >
+                추정
+              </span>
+            )}
+          </p>
+        )}
 
-      {/*
+        {/*
         `flagged` 만 표시한다. `blocked` 는 목록에 오지 않는다 — 카드가 뜨면
         요약이 같이 읽히고, 그러면 막은 뜻이 없어진다(2026-09-19).
         여기서 blocked 를 그리지 않는 것이 마지막 방어선이다.
       */}
-      {c.safety?.level === 'flagged' && (
-        <p
-          className="mt-1.5 rounded px-2 py-1 text-[12px] leading-relaxed"
-          style={{ background: '#fef3c7', color: '#78350f' }}
-          title={c.safety.evidence}
-        >
-          ⚠ 확인 필요 — {c.safety.reason}
-        </p>
-      )}
+        {c.safety?.level === 'flagged' && (
+          <p
+            className="mt-1.5 rounded px-2 py-1 text-[12px] leading-relaxed"
+            style={{ background: '#fef3c7', color: '#78350f' }}
+            title={c.safety.evidence}
+          >
+            ⚠ 확인 필요 — {c.safety.reason}
+          </p>
+        )}
 
-      {/*
+        {/*
         목록에서는 '왜 지금인가'가 먼저다. 그게 없는 후보(판정기가 메모만 남겨 걸러진 경우)는
         빈칸으로 두지 않고 본문 요약을 대신 보인다 — 무엇에 대한 후보인지는 보여야 고를 수 있다.
       */}
-      {(c.why || c.summary) && (
-        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-          {c.why || c.summary}
-        </p>
-      )}
+        {(c.why || c.summary) && (
+          <p
+            className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            {c.why || c.summary}
+          </p>
+        )}
 
-      {/*
+        {/*
         등급이 먼저다. 급등은 잰 후보에만 붙는다(캐릭터는 그 축으로 안 본다) — 그래서
         이 자리가 통째로 비던 것이 T2 가 고치려는 빈칸이다. 등급은 어느 후보에나 있다.
       */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        {grade && <GradeBadge grade={grade} />}
-        {/* 교차 확인은 캐릭터 축에만. 주제는 수집 단계에서 매체 2곳을 이미 요구한다. */}
-        {c.unit === 'subject' && <CrossCheckBadge cross={crossCheckOf(c)} />}
-        <SurgeMeter surge={c.momentum.surge} />
-      </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {grade && <GradeBadge grade={grade} />}
+          {/* 교차 확인은 캐릭터 축에만. 주제는 수집 단계에서 매체 2곳을 이미 요구한다. */}
+          {c.unit === 'subject' && <CrossCheckBadge cross={crossCheckOf(c)} />}
+          <SurgeMeter surge={c.momentum.surge} />
+        </div>
 
-      {/*
+        {/*
         관측일이 이틀 이상이고 **재는 축이 성립할 때만.** 캐릭터는 회차마다 표본이 바뀌어
         조회수 합 비교가 안 된다 — 리락쿠마 카드에 "0.25× 지난 회차 대비 내림"이 찍히고
         있었는데 식은 게 아니라 다른 글을 잡은 것이었다. 까닭은 comparableAcrossRuns 에.
       */}
-      {runs > 1 && comparableAcrossRuns(c.unit) && (
-        <div className="mt-1.5">
-          <GrowthDelta growth={growth ?? null} runs={runs} />
-        </div>
-      )}
+        {runs > 1 && comparableAcrossRuns(c.unit) && (
+          <div className="mt-1.5">
+            <GrowthDelta growth={growth ?? null} runs={runs} />
+          </div>
+        )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-        <span className="num">{scale}</span>
-        {sources.length > 0 && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="truncate">{sources.slice(0, 3).join(' · ')}</span>
-          </>
-        )}
-        {c.review !== 'pending' && (
-          <>
-            <span aria-hidden>·</span>
-            <span style={{ color: 'var(--ink-2)' }}>
-              {c.review === 'adopted' ? '채택함' : c.review === 'rejected' ? '기각함' : '보류'}
-            </span>
-          </>
-        )}
-        {/* 채택은 '만들겠다'는 뜻이다. 만들었는지까지 여기서 보여야 그 판단이 끝난다. */}
-        {c.review === 'adopted' && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="num" style={{ color: products ? 'var(--ink-2)' : 'var(--down)' }}>
-              {products ? `만든 것 ${products}` : '아직 안 만듦'}
-            </span>
-          </>
-        )}
+        <div
+          className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]"
+          style={{ color: 'var(--ink-muted)' }}
+        >
+          <span className="num">{scale}</span>
+          {sources.length > 0 && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="truncate">{sources.slice(0, 3).join(' · ')}</span>
+            </>
+          )}
+          {c.review !== 'pending' && (
+            <>
+              <span aria-hidden>·</span>
+              <span style={{ color: 'var(--ink-2)' }}>
+                {c.review === 'adopted' ? '채택함' : c.review === 'rejected' ? '기각함' : '보류'}
+              </span>
+            </>
+          )}
+          {/* 채택은 '만들겠다'는 뜻이다. 만들었는지까지 여기서 보여야 그 판단이 끝난다. */}
+          {c.review === 'adopted' && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="num" style={{ color: products ? 'var(--ink-2)' : 'var(--down)' }}>
+                {products ? `만든 것 ${products}` : '아직 안 만듦'}
+              </span>
+            </>
+          )}
         </div>
       </Link>
     </article>

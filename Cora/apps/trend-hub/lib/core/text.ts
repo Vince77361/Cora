@@ -11,10 +11,7 @@
 
 /** 짝 없는 서로게이트를 지운다. 쌍은 그대로 둔다. */
 export function stripLoneSurrogates(s: string): string {
-  return s.replace(
-    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
-    '',
-  );
+  return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
 }
 
 /**

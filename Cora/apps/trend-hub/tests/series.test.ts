@@ -28,9 +28,18 @@ function rec(postedAt: string | null): PostRecord {
 
 test('시리즈: 빈 달을 0 으로 메운다', () => {
   // 3월과 7월만 있는데 두 점을 붙여 그리면 넉 달 공백이 사라진다.
-  const s = postingSeries([rec('2026-03-10T00:00:00Z'), rec('2026-07-10T00:00:00Z')], '2026-09-17T00:00:00Z');
-  assert.deepEqual(s.months.map((m) => m.month), ['2026-03', '2026-04', '2026-05', '2026-06', '2026-07']);
-  assert.deepEqual(s.months.map((m) => m.count), [1, 0, 0, 0, 1]);
+  const s = postingSeries(
+    [rec('2026-03-10T00:00:00Z'), rec('2026-07-10T00:00:00Z')],
+    '2026-09-17T00:00:00Z'
+  );
+  assert.deepEqual(
+    s.months.map(m => m.month),
+    ['2026-03', '2026-04', '2026-05', '2026-06', '2026-07']
+  );
+  assert.deepEqual(
+    s.months.map(m => m.count),
+    [1, 0, 0, 0, 1]
+  );
 });
 
 test('시리즈: 첫 관측일로 역산과 관측을 가른다', () => {
@@ -60,7 +69,10 @@ test('시리즈: 레코드가 없으면 빈 채로 돌려준다', () => {
 test('시리즈: 달을 한국 날짜로 센다', () => {
   // 2026-09-30T15:30Z 는 한국에서 10-01 00:30 이다. UTC 로 세면 9월로 들어간다.
   const s = postingSeries([rec('2026-09-30T15:30:00Z')], '2026-09-01T00:00:00Z');
-  assert.deepEqual(s.months.map((m) => m.month), ['2026-10']);
+  assert.deepEqual(
+    s.months.map(m => m.month),
+    ['2026-10']
+  );
 });
 
 /*
@@ -70,7 +82,7 @@ test('시리즈: 달을 한국 날짜로 센다', () => {
  * 비중은 한 건만 달라도 크게 튀는데, 그 값을 화면에 내면 "신선하지 않음"으로 읽힌다.
  */
 function days(...list: string[]): PostRecord[] {
-  return list.map((d) => rec(`${d}T00:00:00Z`));
+  return list.map(d => rec(`${d}T00:00:00Z`));
 }
 
 /** 같은 날 n 건. 분모를 10 건 위로 올리는 데 쓴다. */

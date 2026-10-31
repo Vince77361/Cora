@@ -99,7 +99,7 @@ const SYSTEM = `너는 소셜 게시물에서 **남들이 따라 하는 포맷�
 /** 한 행 = 한 게시물. 캡션과 자막을 갈라서 보여 준다. */
 function table(posts: Post[], ocr: Map<string, string>): string {
   return posts
-    .map((p) => {
+    .map(p => {
       const cap = cut((p.text || '').replace(/\s+/g, ' '), 200);
       const sub = cut((ocr.get(p.sourceId) || '').replace(/\s+/g, ' '), 120);
       return `${p.sourceId}\t${p.platform}\t계정:${p.authorId || '-'}\t조회:${p.views}\t캡션:${cap || '-'}\t자막:${sub || '-'}`;
@@ -108,7 +108,10 @@ function table(posts: Post[], ocr: Map<string, string>): string {
 }
 
 const compact = (s: string): string =>
-  s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
  * 원문 대조. LLM 이 댄 이름이 실제 캡션·자막에 있는 행만 남긴다.
@@ -117,16 +120,16 @@ const compact = (s: string): string =>
 export function verifyFormats(
   posts: Post[],
   ocr: Map<string, string>,
-  drafts: FormatDraft[],
+  drafts: FormatDraft[]
 ): { draft: FormatDraft; posts: Post[] }[] {
   const corpus = new Map(
-    posts.map((p) => [p.sourceId, compact(`${p.text || ''} ${ocr.get(p.sourceId) || ''}`)]),
+    posts.map(p => [p.sourceId, compact(`${p.text || ''} ${ocr.get(p.sourceId) || ''}`)])
   );
   const out: { draft: FormatDraft; posts: Post[] }[] = [];
   for (const d of drafts) {
     const k = compact(d.name);
     if (k.length < 2) continue;
-    const hit = posts.filter((p) => (corpus.get(p.sourceId) ?? '').includes(k));
+    const hit = posts.filter(p => (corpus.get(p.sourceId) ?? '').includes(k));
     if (!hit.length) continue; // 원문에 없는 이름은 버린다
     out.push({ draft: d, posts: hit });
   }
@@ -135,7 +138,7 @@ export function verifyFormats(
 
 export async function proposeFormats(
   posts: Post[],
-  ocr: Map<string, string>,
+  ocr: Map<string, string>
 ): Promise<{ drafts: FormatDraft[]; usage: { input: number; output: number } }> {
   const client = new Anthropic();
   const res = await client.messages.create({
@@ -156,7 +159,7 @@ export async function proposeFormats(
     } catch {
       throw new Error(`포맷 추출 응답을 읽지 못했습니다: ${b.text.slice(0, 200)}`);
     }
-    const drafts = (raw.items ?? []).map((t) => ({
+    const drafts = (raw.items ?? []).map(t => ({
       name: String(t.name ?? '').trim(),
       kind: (t.kind as FormatKind) ?? 'ambiguous',
       evidence: String(t.evidence ?? ''),
@@ -164,7 +167,7 @@ export async function proposeFormats(
       confidence: Number(t.confidence ?? 0),
       why: String(t.why ?? ''),
     }));
-    return { drafts: drafts.filter((d) => d.name), usage };
+    return { drafts: drafts.filter(d => d.name), usage };
   }
   return { drafts: [], usage };
 }

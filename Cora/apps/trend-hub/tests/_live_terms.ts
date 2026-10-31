@@ -9,7 +9,7 @@ async function main() {
   console.log('매체수  성격  언급  트렌드  낱말');
   for (const h of hits) {
     console.log(
-      `  ${String(h.sources.length).padStart(2)}    ${h.kinds.length}    ${String(h.mentions).padStart(3)}    ${h.onTrends ? '●' : ' '}    ${h.term}   ${h.sources.slice(0, 4).join('·')}`,
+      `  ${String(h.sources.length).padStart(2)}    ${h.kinds.length}    ${String(h.mentions).padStart(3)}    ${h.onTrends ? '●' : ' '}    ${h.term}   ${h.sources.slice(0, 4).join('·')}`
     );
   }
 }

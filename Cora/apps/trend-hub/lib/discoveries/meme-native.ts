@@ -1,7 +1,12 @@
 import type { Candidate, Evidence } from '../core/candidate';
 import type { Discovery } from '../core/adapters';
 import { collect, hasTikHub, searchTikTok, type Platform, type Post } from '../collect/tikhub';
-import { proposeFormats, verifyFormats, type FormatDraft, type FormatKind } from '../collect/formats';
+import {
+  proposeFormats,
+  verifyFormats,
+  type FormatDraft,
+  type FormatKind,
+} from '../collect/formats';
 import { summarizePosts, type PostSummary } from '../collect/summaries';
 import { judgeMemeSafety, type SafetyVerdict } from '../collect/meme-safety';
 import { countPhrases, type PhraseReport } from '../collect/phrases';
@@ -95,17 +100,20 @@ interface MemeRaw {
 }
 
 const compact = (s: string): string =>
-  s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /** 저장된 원본 → 문턱을 넘은 밈. 순수 함수라 스냅샷에 몇 번이든 다시 돌린다. */
 export function memesFrom(raw: unknown, runAt: string): SearchHit[] {
   const r = (raw ?? {}) as Partial<MemeRaw>;
   return (r.searches ?? [])
-    .map((s) => ({ ...s, posts: dropAdult(withinWindow(s.posts ?? [], runAt)).kept }))
-    .filter((s) => new Set(s.posts.map((p) => p.authorId || p.authorName)).size >= MIN_MEME_AUTHORS)
+    .map(s => ({ ...s, posts: dropAdult(withinWindow(s.posts ?? [], runAt)).kept }))
+    .filter(s => new Set(s.posts.map(p => p.authorId || p.authorName)).size >= MIN_MEME_AUTHORS)
     .sort((a, b) => {
-      const ac = new Set(a.posts.map((p) => p.authorId)).size;
-      const bc = new Set(b.posts.map((p) => p.authorId)).size;
+      const ac = new Set(a.posts.map(p => p.authorId)).size;
+      const bc = new Set(b.posts.map(p => p.authorId)).size;
       return bc - ac;
     });
 }
@@ -113,7 +121,7 @@ export function memesFrom(raw: unknown, runAt: string): SearchHit[] {
 /** 보조 축 — 같은 원본에 n-gram 을 돌린다. 후보를 만들지 않는다. */
 export function phrasesFrom(raw: unknown, runAt: string): PhraseReport {
   const r = (raw ?? {}) as Partial<MemeRaw>;
-  const posts = dropAdult(withinWindow(r.posts ?? [], runAt)).kept.map((p) => {
+  const posts = dropAdult(withinWindow(r.posts ?? [], runAt)).kept.map(p => {
     const t = r.ocr?.[p.sourceId];
     return t ? { ...p, text: `${p.text} ${t}` } : p;
   });
@@ -141,12 +149,22 @@ export const memeNativeDiscovery: Discovery = {
   async run(input, ctx): Promise<MemeRaw> {
     const seed = (input.seed ?? '').trim();
     const queries = (seed ? [seed, ...MEME_QUERIES] : MEME_QUERIES).slice(0, 5);
-    const empty: MemeRaw = { posts: [], ocr: {}, drafts: [], searches: [], queries, ok: [], failed: [], calls: 0 };
+    const empty: MemeRaw = {
+      posts: [],
+      ocr: {},
+      drafts: [],
+      searches: [],
+      queries,
+      ok: [],
+      failed: [],
+      calls: 0,
+    };
     if (ctx.mock || !hasTikHub()) return empty;
 
     // 1단계 — 씨앗 수집
     const report = await collect(queries, PLATFORMS, 20);
-    if (!report.posts.length) return { ...empty, ok: report.ok, failed: report.failed, calls: report.calls };
+    if (!report.posts.length)
+      return { ...empty, ok: report.ok, failed: report.failed, calls: report.calls };
     const safe = dropAdult(report.posts);
     const fresh = withinWindow(safe.kept, ctx.runAt);
 
@@ -167,21 +185,21 @@ export const memeNativeDiscovery: Discovery = {
      * `BAD 챌린지` 와 `배드 챌린지` 는 서로 다른 회차가 냈다. 회차 안만 보면 안 묶인다.
      */
     const settled = (await listCandidates())
-      .filter((c) => c.origin.discoveryId === 'meme-native' && c.lifecycle !== 'archived')
-      .map((c) => c.subject);
-    const freshNames = new Set(verified.map((v) => v.draft.name));
+      .filter(c => c.origin.discoveryId === 'meme-native' && c.lifecycle !== 'archived')
+      .map(c => c.subject);
+    const freshNames = new Set(verified.map(v => v.draft.name));
     const groups = await groupNames([
-      ...verified.map((v) => ({ name: v.draft.name, hint: v.draft.why })),
-      ...settled.filter((s) => !freshNames.has(s)).map((s) => ({ name: s, existing: true })),
+      ...verified.map(v => ({ name: v.draft.name, hint: v.draft.why })),
+      ...settled.filter(s => !freshNames.has(s)).map(s => ({ name: s, existing: true })),
     ]);
-    const byName = new Map(verified.map((v) => [v.draft.name, v]));
+    const byName = new Map(verified.map(v => [v.draft.name, v]));
     /*
      * 이번 회차가 낸 이름이 하나도 없는 그룹은 건너뛴다 — 표에만 있던 것이라 다시 살 이유가
      * 없다. 대표가 표에 있던 이름이면 그 이름으로 재검색해서 **기존 줄에 붙게** 한다.
      */
     const targets = groups.groups
-      .map((g) => {
-        const own = [g.canonical, ...g.aliases].find((n) => byName.has(n));
+      .map(g => {
+        const own = [g.canonical, ...g.aliases].find(n => byName.has(n));
         return own ? { group: g, v: byName.get(own)! } : null;
       })
       .filter((t): t is { group: NameGroup; v: (typeof verified)[number] } => t !== null)
@@ -229,26 +247,26 @@ export const memeNativeDiscovery: Discovery = {
        * 대조는 **별칭까지 본다.** 대표 이름으로 검색해도 캡션에는 다른 표기가 적혀 있다 —
        * `배드 챌린지` 로 찍은 영상의 캡션에 `BAD` 만 있으면 대표 이름만 보던 때는 버려졌다.
        */
-      const keys = [group.canonical, ...group.aliases].map(compact).filter((k) => k.length >= 2);
+      const keys = [group.canonical, ...group.aliases].map(compact).filter(k => k.length >= 2);
       searches.push({
         name: group.canonical,
         kind: v.draft.kind,
         ...(group.aliases.length ? { aliases: group.aliases } : {}),
         ...(group.related.length ? { related: group.related } : {}),
         searched: found.length,
-        posts: found.filter((p) => {
+        posts: found.filter(p => {
           const text = compact(p.text);
-          return keys.some((k) => text.includes(k));
+          return keys.some(k => text.includes(k));
         }),
       });
     }
 
     // 본문 요약 — 재검색으로 받은 캡션을 묶어 "무슨 내용인가"를 만든다.
     const picked = searches.filter(
-      (s) => new Set(s.posts.map((p) => p.authorId || p.authorName)).size >= MIN_MEME_AUTHORS,
+      s => new Set(s.posts.map(p => p.authorId || p.authorName)).size >= MIN_MEME_AUTHORS
     );
     const summed = picked.length
-      ? await summarizePosts(picked.map((s) => ({ name: s.name, posts: s.posts })))
+      ? await summarizePosts(picked.map(s => ({ name: s.name, posts: s.posts })))
       : { summaries: [], usage: { input: 0, output: 0 } };
 
     /*
@@ -256,7 +274,7 @@ export const memeNativeDiscovery: Discovery = {
      * 같이 올라온다. 첫 회차 1위가 사람이 죽은 폭력 유행(`야차룰`)이었다.
      */
     const judged = picked.length
-      ? await judgeMemeSafety(picked.map((s) => ({ name: s.name, posts: s.posts })))
+      ? await judgeMemeSafety(picked.map(s => ({ name: s.name, posts: s.posts })))
       : { verdicts: [], usage: { input: 0, output: 0 } };
 
     return {
@@ -272,24 +290,25 @@ export const memeNativeDiscovery: Discovery = {
       calls,
       usage: {
         input: groups.usage.input + named.usage.input + summed.usage.input + judged.usage.input,
-        output: groups.usage.output + named.usage.output + summed.usage.output + judged.usage.output,
+        output:
+          groups.usage.output + named.usage.output + summed.usage.output + judged.usage.output,
       },
     };
   },
 
   normalize(raw, ctx): Candidate[] {
     const r = (raw ?? {}) as Partial<MemeRaw>;
-    const sumByName = new Map((r.summaries ?? []).map((s) => [key(s.name), s.summary.trim()]));
-    const safeByName = new Map((r.safety ?? []).map((s) => [key(s.name), s]));
+    const sumByName = new Map((r.summaries ?? []).map(s => [key(s.name), s.summary.trim()]));
+    const safeByName = new Map((r.safety ?? []).map(s => [key(s.name), s]));
 
     return memesFrom(raw, ctx.runAt)
       .slice(0, MAX_MEMES)
       .map((m): Candidate => {
-        const accounts = [...new Set(m.posts.map((p) => p.authorId || p.authorName))];
+        const accounts = [...new Set(m.posts.map(p => p.authorId || p.authorName))];
         const evidence: Evidence[] = m.posts
-          .filter((p) => p.url)
+          .filter(p => p.url)
           .slice(0, 8)
-          .map((p) => {
+          .map(p => {
             const body = p.text.replace(/\s+/g, ' ').trim();
             const title = cut(body, 80) || `${p.authorName} 게시물`;
             return {
@@ -321,7 +340,7 @@ export const memeNativeDiscovery: Discovery = {
           grounded: accounts.length >= MIN_MEME_AUTHORS,
           momentum: {
             accounts: accounts.length,
-            platforms: [...new Set(m.posts.map((p) => p.platform))],
+            platforms: [...new Set(m.posts.map(p => p.platform))],
             views: m.posts.reduce((s, p) => s + (p.views || 0), 0),
             extra: {
               유형: m.kind,
@@ -346,7 +365,7 @@ export const memeNativeDiscovery: Discovery = {
 
   /** 게시물 레코드 — 재검색으로 받은 영상들. 계약의 images(썸네일)와 시간축이 여기서 나온다. */
   records(raw, ctx, candidates): PostRecord[] {
-    const idOf = new Map(candidates.map((c) => [key(c.subject), c.id]));
+    const idOf = new Map(candidates.map(c => [key(c.subject), c.id]));
     const out: PostRecord[] = [];
     for (const m of memesFrom(raw, ctx.runAt)) {
       const candidateId = idOf.get(key(m.name));

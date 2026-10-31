@@ -26,10 +26,10 @@ export default async function RunsPage() {
   // 판정기별로 남아 있는 원본 수. 이게 다시 판정할 수 있는 밑천이다.
   const stock = new Map<string, number>();
   for (const s of snapshots) stock.set(s.discoveryId, (stock.get(s.discoveryId) ?? 0) + 1);
-  const hasRadar = runs.some((run) => run.discoveryId === 'radar');
+  const hasRadar = runs.some(run => run.discoveryId === 'radar');
 
   // 지금 후보 표에 살아 있는 이름만 링크를 건다. 옛 회차에만 있던 건 글씨로만 둔다.
-  const live = new Map(candidates.map((c) => [c.subject, c.id]));
+  const live = new Map(candidates.map(c => [c.subject, c.id]));
 
   if (!runs.length) {
     return (
@@ -49,39 +49,57 @@ export default async function RunsPage() {
         {/* 상단바의 낱말과 같다 (`docs/WORDS.md` §13-1). 본문은 운영자 화면이라 §16 이 그대로 두라고 했다. */}
         <h1 className="text-xl font-semibold tracking-tight">지난 기록</h1>
         <p className="mt-1 max-w-2xl text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-          찾기를 돌린 기록 {runs.length}번. 회차마다 남겨 둔 원본을 다시 읽어 그때 뜬 것을 되살렸습니다.
-          같은 이름이 다시 나오면 후보 표에서는 덮어써지지만, 여기서는 회차별로 남습니다.
+          찾기를 돌린 기록 {runs.length}번. 회차마다 남겨 둔 원본을 다시 읽어 그때 뜬 것을
+          되살렸습니다. 같은 이름이 다시 나오면 후보 표에서는 덮어써지지만, 여기서는 회차별로
+          남습니다.
         </p>
       </div>
 
       {hasRadar && (
-        <section className="rounded-xl px-4 py-3.5" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
+        <section
+          className="rounded-xl px-4 py-3.5"
+          style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+        >
           <h2 className="text-[13px] font-semibold">트렌드 레이더는 무엇을 하나요?</h2>
           <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-            별도 레이더가 여러 플랫폼의 급상승 목록을 넓게 포착하고, 이 앱은 그 결과 파일을 읽어 소재 후보로 정리합니다.
-            뉴스·캐릭터·유행 포맷처럼 여기서 새로 수집하는 기능이 아니라, 외부에서 들어오는 소재 출처입니다.
+            별도 레이더가 여러 플랫폼의 급상승 목록을 넓게 포착하고, 이 앱은 그 결과 파일을 읽어
+            소재 후보로 정리합니다. 뉴스·캐릭터·유행 포맷처럼 여기서 새로 수집하는 기능이 아니라,
+            외부에서 들어오는 소재 출처입니다.
           </p>
         </section>
       )}
 
       {stock.size > 0 && (
-        <section className="space-y-3 rounded-xl p-4" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
+        <section
+          className="space-y-3 rounded-xl p-4"
+          style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+        >
           <div>
             <h2 className="text-[13px] font-semibold">저장된 원본으로 다시 판정</h2>
-            <p className="mt-0.5 max-w-2xl text-[12px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-              판정 규칙을 고쳤을 때 씁니다. 새 수집이나 LLM 호출 없이 저장된 원본만 다시 읽어 몇 초 안에 정리합니다.
-              후보 표가 지금 규칙으로 새로 세워지고, 채택·기각 같은 사람의 판단은 그대로 물려받습니다.
+            <p
+              className="mt-0.5 max-w-2xl text-[12px] leading-relaxed"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              판정 규칙을 고쳤을 때 씁니다. 새 수집이나 LLM 호출 없이 저장된 원본만 다시 읽어 몇 초
+              안에 정리합니다. 후보 표가 지금 규칙으로 새로 세워지고, 채택·기각 같은 사람의 판단은
+              그대로 물려받습니다.
             </p>
           </div>
           <ul className="space-y-2">
             {[...stock].map(([id, n]) => {
               const d = getDiscovery(id);
               return (
-                <li key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <li
+                  key={id}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+                >
                   <span className="text-[13px]">
                     {d?.name ?? id}
                     {id === 'radar' && (
-                      <span className="ml-2 rounded px-1.5 py-0.5 text-[10.5px]" style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}>
+                      <span
+                        className="ml-2 rounded px-1.5 py-0.5 text-[10.5px]"
+                        style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}
+                      >
                         외부 레이더 결과
                       </span>
                     )}
@@ -106,12 +124,19 @@ export default async function RunsPage() {
       )}
 
       {digests.length === 0 && (
-        <p className="rounded-lg px-3 py-3 text-[13px]" style={{ background: 'var(--surface)', border: '1px dashed var(--hairline)', color: 'var(--ink-muted)' }}>
+        <p
+          className="rounded-lg px-3 py-3 text-[13px]"
+          style={{
+            background: 'var(--surface)',
+            border: '1px dashed var(--hairline)',
+            color: 'var(--ink-muted)',
+          }}
+        >
           회차 기록은 있는데 원본이 남아 있지 않습니다. 원본 없이 돌린 회차는 되살릴 수 없습니다.
         </p>
       )}
 
-      {digests.map((d) => {
+      {digests.map(d => {
         const name = getDiscovery(d.discoveryId)?.name ?? d.discoveryId;
         return (
           <section key={d.runId} className="space-y-3">
@@ -119,7 +144,10 @@ export default async function RunsPage() {
               <h2 className="text-[13px] font-semibold">
                 {name}
                 {d.discoveryId === 'radar' && (
-                  <span className="ml-2 rounded px-1.5 py-0.5 text-[10.5px] font-normal" style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}>
+                  <span
+                    className="ml-2 rounded px-1.5 py-0.5 text-[10.5px] font-normal"
+                    style={{ background: 'var(--flat)', color: 'var(--ink-2)' }}
+                  >
                     외부 레이더 포착
                   </span>
                 )}
@@ -137,8 +165,11 @@ export default async function RunsPage() {
               </span>
             </div>
 
-            <ul className="overflow-hidden rounded-xl" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
-              {d.items.map((it) => {
+            <ul
+              className="overflow-hidden rounded-xl"
+              style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+            >
+              {d.items.map(it => {
                 const id = live.get(it.subject);
                 const inner = (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5">
@@ -166,7 +197,11 @@ export default async function RunsPage() {
                   </div>
                 );
                 return (
-                  <li key={it.subject} style={{ borderTop: '1px solid var(--hairline)' }} className="first:border-t-0">
+                  <li
+                    key={it.subject}
+                    style={{ borderTop: '1px solid var(--hairline)' }}
+                    className="first:border-t-0"
+                  >
                     {id ? (
                       <Link
                         href={`/candidates/${encodeURIComponent(id)}`}

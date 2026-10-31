@@ -104,5 +104,5 @@ const SPEC: Omit<KeyStatus, 'set'>[] = [
 ];
 
 export function keyStatuses(): KeyStatus[] {
-  return SPEC.map((s) => ({ ...s, set: Boolean(process.env[s.env]?.trim()) }));
+  return SPEC.map(s => ({ ...s, set: Boolean(process.env[s.env]?.trim()) }));
 }

@@ -86,16 +86,16 @@ export function GrammarBoard({
    *   있어요    거르지 않는다
    *   없어요    물건이 필요한 방식을 카드에서 내린다. 칩에는 남는다
    */
-  const inForm = form ? grammars.filter((g) => g.kind === form) : grammars;
-  const able = item === 'no' ? inForm.filter((g) => !g.need.item) : inForm;
-  const cards = able.filter((g) => g.evidence.length >= MIN_SOURCES).slice(0, CARDS);
-  const shown = new Set(cards.map((g) => g.id));
-  const rest = grammars.filter((g) => !shown.has(g.id));
+  const inForm = form ? grammars.filter(g => g.kind === form) : grammars;
+  const able = item === 'no' ? inForm.filter(g => !g.need.item) : inForm;
+  const cards = able.filter(g => g.evidence.length >= MIN_SOURCES).slice(0, CARDS);
+  const shown = new Set(cards.map(g => g.id));
+  const rest = grammars.filter(g => !shown.has(g.id));
 
   /** 이 종류 안에서 물건이 필요한 방식. 질문 2 를 낼지와 「N개가 걸립니다」의 N 이다. */
   const gated = form ? opensWithItem(grammars, form) : [];
   /** 「없어요」 안내 박스에서 이름을 부를 방식. 데이터에서 뽑는다 — 하드코딩하지 않는다. */
-  const opens = gated.map((g) => g.name).join(' · ');
+  const opens = gated.map(g => g.name).join(' · ');
 
   return (
     <>
@@ -106,7 +106,7 @@ export function GrammarBoard({
           ask="뭘로 만들 거예요?"
           hint={form ? null : '고르지 않으면 전부 보여드립니다'}
         >
-          {FORMS.map((k) => (
+          {FORMS.map(k => (
             <Opt
               key={k}
               on={form === k}
@@ -133,7 +133,7 @@ export function GrammarBoard({
             ask="소개할 물건이나 가게가 있나요?"
             hint={item ? null : `${gated.length}개 방식이 여기에 걸립니다`}
           >
-            {ITEMS.map((o) => (
+            {ITEMS.map(o => (
               <Opt
                 key={o.value}
                 on={item === o.value}
@@ -148,7 +148,8 @@ export function GrammarBoard({
         {form && item === 'no' && gated.length > 0 && (
           <div className="rounded-[10px] px-[18px] py-4" style={{ background: '#26264C' }}>
             <p className="text-[15px] font-semibold text-white">
-              물건 없이 할 수 있는 {KIND_ASK[form]} 방식 <span className="num">{able.length}</span>개를 골랐습니다
+              물건 없이 할 수 있는 {KIND_ASK[form]} 방식 <span className="num">{able.length}</span>
+              개를 골랐습니다
             </p>
             {/* 두 번째 줄에 훈계를 덧붙이지 않는다 (`docs/WORDS.md` §4). */}
             <p className="mt-1.5 text-[13px] leading-[1.5]" style={{ color: SUB }}>
@@ -165,11 +166,12 @@ export function GrammarBoard({
             {boardTitle(form)}
           </b>
           <span className="text-[14px]" style={{ color: MUTED }}>
-            <span className="num">{able.length}</span>개 중 <span className="num">{cards.length}</span>개
+            <span className="num">{able.length}</span>개 중{' '}
+            <span className="num">{cards.length}</span>개
           </span>
         </div>
         <div className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
-          {cards.map((g) => (
+          {cards.map(g => (
             <Card key={g.id} g={g} />
           ))}
         </div>
@@ -180,7 +182,7 @@ export function GrammarBoard({
           다른 방식 <span className="num">{rest.length}</span>개
         </div>
         <div className="flex flex-wrap gap-[9px]">
-          {rest.map((g) => {
+          {rest.map(g => {
             /*
              * 왜 지금 못 하나. 고른 종류와 다르면 그 방식의 종류 이름을, 종류는 맞는데
              * 물건이 없다고 답했으면 「물건 필요」를 붙인다. 종류가 먼저다 — 물건을
@@ -199,8 +201,18 @@ export function GrammarBoard({
                 className="rounded-[9px] px-4 py-2.5 text-[15px] transition-shadow hover:shadow-sm"
                 style={
                   why
-                    ? { background: OFF_BG, border: `1px solid ${OFF_LINE}`, color: OFF_INK, fontWeight: 500 }
-                    : { background: '#fff', border: `1px solid ${CHIP_LINE}`, color: CHIP_INK, fontWeight: 600 }
+                    ? {
+                        background: OFF_BG,
+                        border: `1px solid ${OFF_LINE}`,
+                        color: OFF_INK,
+                        fontWeight: 500,
+                      }
+                    : {
+                        background: '#fff',
+                        border: `1px solid ${CHIP_LINE}`,
+                        color: CHIP_INK,
+                        fontWeight: 600,
+                      }
                 }
               >
                 {g.name}
@@ -257,7 +269,9 @@ function Question({
     <div className="flex flex-wrap items-center gap-[11px]">
       <span
         className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-        style={done ? { background: ACCENT, color: '#fff' } : { background: OFF_BG, color: OFF_INK }}
+        style={
+          done ? { background: ACCENT, color: '#fff' } : { background: OFF_BG, color: OFF_INK }
+        }
       >
         {n}
       </span>
@@ -326,7 +340,10 @@ function Card({ g }: { g: GrammarView }) {
       <div className="mt-2 text-[12px]" style={{ color: MUTED }}>
         {KIND_LABEL[g.kind]} · 근거 <span className="num">{g.evidence.length}</span>건
         {g.freshness !== null && (
-          <> · 최근 한 달 <span className="num">{g.freshness}</span>%</>
+          <>
+            {' '}
+            · 최근 한 달 <span className="num">{g.freshness}</span>%
+          </>
         )}
         {/* 물건이 필요한 방식은 카드에서도 말한다. 답을 안 했어도 미리 알아야 고를 수 있다. */}
         {g.need.item && <> · 물건 필요</>}

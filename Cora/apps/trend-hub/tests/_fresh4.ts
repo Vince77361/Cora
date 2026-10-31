@@ -38,7 +38,9 @@ for (const asOf of [lastRun, new Date().toISOString()]) {
 
 // 10 건 미만은 null 이다. 0 이 아니다.
 const all = (db.candidates ?? []) as { id: string }[];
-const nulls = all.filter((c) => freshness(byCand.get(c.id) ?? [], lastRun) === null).length;
-console.log(`\n후보 ${all.length}건 중 게시물 10건 미만 → null ${nulls}건 · 값이 나오는 것 ${all.length - nulls}건`);
+const nulls = all.filter(c => freshness(byCand.get(c.id) ?? [], lastRun) === null).length;
+console.log(
+  `\n후보 ${all.length}건 중 게시물 10건 미만 → null ${nulls}건 · 값이 나오는 것 ${all.length - nulls}건`
+);
 console.log(bad ? `\n✘ 검증값 ${bad}개 불일치` : '\n✔ 검증값 네 개 모두 일치');
 process.exit(bad ? 1 : 0);

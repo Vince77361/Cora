@@ -33,7 +33,15 @@ import {
  */
 
 function pt(over: Partial<Point>): Point {
-  return { runId: 'r', at: '2026-09-05T00:00:00.000Z', surge: null, mediaCount: null, accounts: null, views: null, ...over };
+  return {
+    runId: 'r',
+    at: '2026-09-05T00:00:00.000Z',
+    surge: null,
+    mediaCount: null,
+    accounts: null,
+    views: null,
+    ...over,
+  };
 }
 
 test('배수: 없는 값과 0 나누기에서 NaN 이 새지 않는다', () => {
@@ -75,13 +83,15 @@ test('증가율: 재는 축이 없으면 다음 축으로 넘어간다', () => {
  */
 
 test('세워 둔 것은 목록에서 내려간다', () => {
-  for (const d of availableDiscoveries()) assert.equal(d.held, undefined, `${d.id} 가 목록에 남아 있다`);
-  for (const p of availableProducers()) assert.equal(p.held, undefined, `${p.id} 가 목록에 남아 있다`);
+  for (const d of availableDiscoveries())
+    assert.equal(d.held, undefined, `${d.id} 가 목록에 남아 있다`);
+  for (const p of availableProducers())
+    assert.equal(p.held, undefined, `${p.id} 가 목록에 남아 있다`);
 });
 
 test('세워 둔 것은 키 없음과 섞이지 않는다', () => {
   // 둘을 섞으면 고쳐야 열리는 것을 두고 사람이 키를 찾으러 간다.
-  const heldIds = new Set([...heldDiscoveries(), ...heldProducers()].map((x) => x.id));
+  const heldIds = new Set([...heldDiscoveries(), ...heldProducers()].map(x => x.id));
   for (const x of [...hiddenDiscoveries(), ...hiddenProducers()]) {
     assert.equal(heldIds.has(x.id), false, `${x.id} 가 양쪽에 다 있다`);
   }
@@ -95,11 +105,7 @@ test('세워 둔 것에는 이유가 적혀 있다', () => {
 
 test('어느 칸에도 안 들어가는 어댑터가 없다', () => {
   const bucketed = (
-    [
-      ...availableDiscoveries(),
-      ...hiddenDiscoveries(),
-      ...heldDiscoveries(),
-    ] as { id: string }[]
+    [...availableDiscoveries(), ...hiddenDiscoveries(), ...heldDiscoveries()] as { id: string }[]
   ).length;
   assert.equal(bucketed, DISCOVERIES.length);
 
@@ -157,7 +163,11 @@ test('방향: 재는 축이 회차마다 달라도 있는 축을 고른다', () 
   assert.equal(byViews.direction, 'up');
   const bySurge = directionOf([pt({ surge: 1 }), pt({ surge: 3 }), pt({ surge: 9 })]);
   assert.equal(bySurge.direction, 'up');
-  assert.equal(directionOf([pt({}), pt({}), pt({})]).direction, null, '축이 없으면 지어내지 않는다');
+  assert.equal(
+    directionOf([pt({}), pt({}), pt({})]).direction,
+    null,
+    '축이 없으면 지어내지 않는다'
+  );
 });
 
 test('빈 추이에는 방향이 없다', () => {
@@ -195,7 +205,7 @@ test('등급: 관측일이 쌓이는 만큼만 오른다', () => {
 test('등급: 확정 문턱은 방향이 열리는 문턱과 같다', () => {
   // 단위가 어긋나면 "확정"인데 방향이 안 열리는 후보가 생긴다. 화면에서 둘이 따로 논다.
   const days = Array.from({ length: RUNS_FOR_VERDICT }, (_, i) =>
-    pt({ at: `2026-09-1${i}T10:00:00.000Z`, accounts: (i + 1) * 10 }),
+    pt({ at: `2026-09-1${i}T10:00:00.000Z`, accounts: (i + 1) * 10 })
   );
   assert.equal(gradeOf(days).level, 'confirmed');
   assert.notEqual(directionOf(days).direction, null, '확정인데 방향이 null 이면 어긋난 것이다');

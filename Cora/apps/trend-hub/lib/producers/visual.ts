@@ -15,7 +15,8 @@ function lockedPrompt(c: Candidate, base: string | undefined): string {
 export const imageProducer: Producer = {
   id: 'image',
   name: '이미지 · 포스터 · 썸네일',
-  description: '후보의 이미지 프롬프트로 정지 이미지를 만듭니다. 권리 판정에 따라 프롬프트가 잠깁니다.',
+  description:
+    '후보의 이미지 프롬프트로 정지 이미지를 만듭니다. 권리 판정에 따라 프롬프트가 잠깁니다.',
   accepts: ['subject'],
   keyEnv: 'DIFY_KEY_IMAGE',
   // 2026-09-15 세워 둔 것을 내린다. 사유가 사실과 달라졌다 —
@@ -26,7 +27,10 @@ export const imageProducer: Producer = {
     const g = visualGate(c);
     if (!g.ok) return g;
     if (!c.hint.imagePrompt && c.rights.basis !== 'reference_required') {
-      return { ok: false, reason: '이미지 프롬프트가 비어 있습니다. 시각 근거가 확인된 후보가 아닙니다.' };
+      return {
+        ok: false,
+        reason: '이미지 프롬프트가 비어 있습니다. 시각 근거가 확인된 후보가 아닙니다.',
+      };
     }
     return { ok: true };
   },
@@ -41,7 +45,13 @@ export const imageProducer: Producer = {
   },
 
   extraInputs: [
-    { name: 'ratio', label: '비율', type: 'select', default: '9:16', options: ['9:16', '1:1', '16:9', '4:5'] },
+    {
+      name: 'ratio',
+      label: '비율',
+      type: 'select',
+      default: '9:16',
+      options: ['9:16', '1:1', '16:9', '4:5'],
+    },
     { name: 'count', label: '장수', type: 'select', default: '1', options: ['1', '2', '4'] },
   ],
 
@@ -78,7 +88,10 @@ export const reelsProducer: Producer = {
     const g = visualGate(c);
     if (!g.ok) return g;
     if (!c.hint.motionPrompt && c.rights.basis !== 'reference_required') {
-      return { ok: false, reason: '모션 프롬프트가 비어 있습니다. 시각 근거가 확인된 후보가 아닙니다.' };
+      return {
+        ok: false,
+        reason: '모션 프롬프트가 비어 있습니다. 시각 근거가 확인된 후보가 아닙니다.',
+      };
     }
     return { ok: true };
   },

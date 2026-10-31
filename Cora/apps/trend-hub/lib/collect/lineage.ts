@@ -99,17 +99,19 @@ export interface LineageInput {
 }
 
 export async function classifyLineage(
-  items: LineageInput[],
+  items: LineageInput[]
 ): Promise<{ verdicts: LineageVerdict[]; usage: { input: number; output: number } }> {
   if (!items.length) return { verdicts: [], usage: { input: 0, output: 0 } };
 
   const table = items
     .map(
-      (i) =>
-        `${i.name}\t권리:${i.ownership}\t요약:${cut(i.summary.replace(/\s+/g, ' '), 260) || '-'}\t근거:${i.evidence
-          .slice(0, 2)
-          .map((e) => cut(e.replace(/\s+/g, ' '), 70))
-          .join(' / ') || '-'}`,
+      i =>
+        `${i.name}\t권리:${i.ownership}\t요약:${cut(i.summary.replace(/\s+/g, ' '), 260) || '-'}\t근거:${
+          i.evidence
+            .slice(0, 2)
+            .map(e => cut(e.replace(/\s+/g, ' '), 70))
+            .join(' / ') || '-'
+        }`
     )
     .join('\n');
 
@@ -143,13 +145,17 @@ export async function classifyLineage(
  */
 export function pick(
   items: { name: string }[],
-  rows: Array<Record<string, unknown>>,
+  rows: Array<Record<string, unknown>>
 ): LineageVerdict[] {
-  const want = new Map(items.map((i) => [i.name.normalize('NFKC').trim(), i.name]));
+  const want = new Map(items.map(i => [i.name.normalize('NFKC').trim(), i.name]));
   const seen = new Set<string>();
   const out: LineageVerdict[] = [];
   for (const r of rows) {
-    const name = want.get(String(r.name ?? '').normalize('NFKC').trim());
+    const name = want.get(
+      String(r.name ?? '')
+        .normalize('NFKC')
+        .trim()
+    );
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const k = String(r.kind ?? '') as LineageKind;

@@ -20,7 +20,10 @@ import { ACCENT, CARD_LINE, INK, LINKC, MUTED } from './grammar-style';
  */
 export function EvidenceCard({ e }: { e: Card }) {
   return (
-    <article className="rounded-[13px] px-5 py-4" style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}>
+    <article
+      className="rounded-[13px] px-5 py-4"
+      style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}
+    >
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="flex-grow text-[15px] font-bold" style={{ color: INK }}>
           {e.subject}
@@ -34,7 +37,13 @@ export function EvidenceCard({ e }: { e: Card }) {
           )}
           계정 <span className="num">{e.accounts}</span>곳
         </span>
-        <a href={e.url} target="_blank" rel="noreferrer" className="text-[13px] underline" style={{ color: LINKC }}>
+        <a
+          href={e.url}
+          target="_blank"
+          rel="noreferrer"
+          className="text-[13px] underline"
+          style={{ color: LINKC }}
+        >
           원문
         </a>
       </div>
@@ -42,7 +51,7 @@ export function EvidenceCard({ e }: { e: Card }) {
       {/* 영상 첫 화면이라 한 장만 봐도 무엇인지 안다. 0 장이면 이 줄이 아예 없다. */}
       {e.thumbs.length > 0 && (
         <div className="mt-3 flex gap-2">
-          {e.thumbs.map((src) => (
+          {e.thumbs.map(src => (
             <img
               key={src}
               src={src}

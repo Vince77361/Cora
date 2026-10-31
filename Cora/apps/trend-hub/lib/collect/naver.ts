@@ -63,7 +63,7 @@ function ratio(recent: number | null, base: number | null): number | null {
 async function callDatalab(
   body: unknown,
   cred: { id: string; secret: string },
-  timeoutMs: number,
+  timeoutMs: number
 ): Promise<DatalabPoint[]> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -104,7 +104,7 @@ export async function trendFor(keyword: string, timeoutMs = 15_000): Promise<Tre
   const thisYear = await callDatalab(
     { ...common, startDate: ymd(daysAgo(63)), endDate: ymd(daysAgo(0)) },
     cred,
-    timeoutMs,
+    timeoutMs
   );
 
   const recentPts = thisYear.slice(-7);
@@ -118,10 +118,10 @@ export async function trendFor(keyword: string, timeoutMs = 15_000): Promise<Tre
     const spanning = await callDatalab(
       { ...common, startDate: ymd(daysAgo(372)), endDate: ymd(daysAgo(0)) },
       cred,
-      timeoutMs,
+      timeoutMs
     );
     if (spanning.length) {
-      const lastYear = spanning.filter((p) => {
+      const lastYear = spanning.filter(p => {
         const t = Date.parse(p.period);
         return t >= daysAgo(372).getTime() && t <= daysAgo(365).getTime();
       });
@@ -139,7 +139,10 @@ export async function trendFor(keyword: string, timeoutMs = 15_000): Promise<Tre
 }
 
 /** 여러 검색어. 네이버 쿼터를 아끼려고 순차로 돌리고, 하나 실패해도 나머지는 살린다. */
-export async function trendsFor(keywords: string[], timeoutMs = 15_000): Promise<Map<string, Trend>> {
+export async function trendsFor(
+  keywords: string[],
+  timeoutMs = 15_000
+): Promise<Map<string, Trend>> {
   const out = new Map<string, Trend>();
   for (const k of keywords) {
     try {

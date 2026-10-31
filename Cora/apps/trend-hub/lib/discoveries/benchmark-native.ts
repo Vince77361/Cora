@@ -23,8 +23,8 @@ function bandOf(subs: number | undefined): string | null {
   return '100만~';
 }
 
-const HIT = 1.0;    // 구독자 수만큼 조회가 나왔으면 잘 된 것
-const MISS = 0.15;  // 구독자의 15% 도 안 봤으면 안 된 것
+const HIT = 1.0; // 구독자 수만큼 조회가 나왔으면 잘 된 것
+const MISS = 0.15; // 구독자의 15% 도 안 봤으면 안 된 것
 
 export interface BenchRaw {
   keyword: string;
@@ -62,7 +62,7 @@ export const benchmarkNativeDiscovery: AttachingDiscovery = {
   },
 
   normalize(): Candidate[] {
-    return [];   // 부착기는 후보를 낳지 않는다.
+    return []; // 부착기는 후보를 낳지 않는다.
   },
 
   /**
@@ -94,7 +94,7 @@ export const benchmarkNativeDiscovery: AttachingDiscovery = {
           views: v.views,
         },
         c.id,
-        { runId: ctx.runId, runAt: ctx.runAt, discoveryId: 'benchmark-native' },
+        { runId: ctx.runId, runAt: ctx.runAt, discoveryId: 'benchmark-native' }
       );
       if (rec) out.push(rec);
     }
@@ -103,7 +103,7 @@ export const benchmarkNativeDiscovery: AttachingDiscovery = {
 
   attach(_candidate, raw) {
     const r = (raw ?? {}) as Partial<BenchRaw>;
-    const videos = (r.videos ?? []).filter((v) => v.subRatio != null && bandOf(v.subs));
+    const videos = (r.videos ?? []).filter(v => v.subRatio != null && bandOf(v.subs));
 
     // 규모대별로 모아 그 안에서만 잘된 것/안 된 것을 고른다.
     const byBand = new Map<string, Video[]>();

@@ -4,7 +4,7 @@ import { allTrends, gradeOf, trendKey } from '../lib/core/trend';
 
 async function main() {
   const trends = await allTrends();
-  const cs = (await listCandidates()).filter((c) => c.origin.discoveryId === 'character-native');
+  const cs = (await listCandidates()).filter(c => c.origin.discoveryId === 'character-native');
   const by = new Map<string, string[]>();
   for (const c of cs) {
     const g = gradeOf(trends.get(trendKey(c))?.points ?? [], c.origin.runAt);

@@ -22,10 +22,13 @@ export async function POST(req: Request) {
       // 게시물 레코드도 같이 다시 세운다 (지시서 P2). 구현 안 한 판정기면 undefined 다.
       d.records ? (raw, ctx, cands) => d.records!(raw, ctx, cands) : undefined,
       // 같은 회차를 여러 번 읽었으면 마지막 것만 쓴다 (레이더). 구현 안 한 판정기면 undefined.
-      d.snapshotKey ? (raw) => d.snapshotKey!(raw) : undefined,
+      d.snapshotKey ? raw => d.snapshotKey!(raw) : undefined
     );
     return NextResponse.json({ ok: true, name: d.name, ...r });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : String(e) },
+      { status: 500 }
+    );
   }
 }

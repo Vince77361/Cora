@@ -56,8 +56,6 @@ export const GROWTH_MIN = 0.3;
  */
 export const RUNS_FOR_VERDICT = 3;
 
-
-
 export type GradeLevel = 'fresh' | 'tentative' | 'confirmed';
 
 export interface Grade {
@@ -91,7 +89,7 @@ const GRADE_LABEL: Record<GradeLevel, string> = {
  * (후보의 `origin.runAt`) 을 쓴다. 빈칸을 없애는 게 이 함수의 목적이라 여기서 비우면 안 된다.
  */
 export function gradeOf(points: Point[], fallbackAt?: string): Grade {
-  const days = [...new Set(points.map((p) => observedDay(p.at)))].sort();
+  const days = [...new Set(points.map(p => observedDay(p.at)))].sort();
   if (!days.length) {
     const day = fallbackAt ? observedDay(fallbackAt) : null;
     return { level: 'fresh', label: GRADE_LABEL.fresh, days: day ? 1 : 0, lastSeen: day };
@@ -108,7 +106,9 @@ export const EMPTY_TREND: Trend = { points: [], growth: null, slope: null, direc
  * v13.2 의 slope() 를 그대로 옮겼다.
  */
 export function logSlope(values: (number | null)[]): number | null {
-  const ys = values.filter((v): v is number => v != null && Number.isFinite(v)).map((v) => Math.log1p(Math.max(0, v)));
+  const ys = values
+    .filter((v): v is number => v != null && Number.isFinite(v))
+    .map(v => Math.log1p(Math.max(0, v)));
   const n = ys.length;
   if (n < 2) return null;
   const mx = (n - 1) / 2;
@@ -125,14 +125,22 @@ export function logSlope(values: (number | null)[]): number | null {
 
 /** 재는 축은 회차마다 다를 수 있다. 있는 축을 순서대로 고른다. */
 function axis(points: Point[]): (number | null)[] {
-  for (const pick of [(p: Point) => p.views, (p: Point) => p.accounts, (p: Point) => p.surge, (p: Point) => p.mediaCount]) {
+  for (const pick of [
+    (p: Point) => p.views,
+    (p: Point) => p.accounts,
+    (p: Point) => p.surge,
+    (p: Point) => p.mediaCount,
+  ]) {
     const vals = points.map(pick);
-    if (vals.filter((v) => v != null).length >= 2) return vals;
+    if (vals.filter(v => v != null).length >= 2) return vals;
   }
   return [];
 }
 
-export function directionOf(points: Point[]): { slope: number | null; direction: Trend['direction'] } {
+export function directionOf(points: Point[]): {
+  slope: number | null;
+  direction: Trend['direction'];
+} {
   const slope = logSlope(axis(points));
   if (slope == null || points.length < RUNS_FOR_VERDICT) return { slope, direction: null };
   if (slope >= GROWTH_MIN) return { slope, direction: 'up' };
@@ -141,7 +149,10 @@ export function directionOf(points: Point[]): { slope: number | null; direction:
 }
 
 /** a/b. 0 나누기와 없는 값에서 조용히 NaN 이 새지 않게 한 곳에 모은다. */
-export function ratio(now: number | null | undefined, before: number | null | undefined): number | null {
+export function ratio(
+  now: number | null | undefined,
+  before: number | null | undefined
+): number | null {
   if (now == null || before == null) return null;
   if (!Number.isFinite(now) || !Number.isFinite(before) || before === 0) return null;
   return Math.round((now / before) * 100) / 100;
@@ -257,13 +268,13 @@ export async function allTrends(): Promise<Map<string, Trend>> {
      * 남기는 건 그날 마지막 회차다. 같은 날이면 나중 값이 그날의 값이다.
      * 회차 화면(`runDigests`)은 접지 않는다 — 거기서는 회차 하나하나가 읽는 대상이다.
      */
-    const points = [...new Map(raw.map((p) => [observedDay(p.at), p])).values()];
+    const points = [...new Map(raw.map(p => [observedDay(p.at), p])).values()];
     // 못 재는 축이면 점만 남기고 판단은 비운다. 모른다는 뜻이 null 이다.
     out.set(
       k,
       comparableAcrossRuns(unit)
         ? { points, growth: growthOf(points), ...directionOf(points) }
-        : { points, growth: null, slope: null, direction: null },
+        : { points, growth: null, slope: null, direction: null }
     );
   }
   return out;
@@ -316,7 +327,7 @@ export async function runDigests(): Promise<RunDigest[]> {
       discoveryId: r.discoveryId,
       at: r.at,
       items,
-      freshCount: items.filter((i) => i.fresh).length,
+      freshCount: items.filter(i => i.fresh).length,
     });
   }
   return digests.reverse();

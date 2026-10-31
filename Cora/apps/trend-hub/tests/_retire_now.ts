@@ -16,10 +16,10 @@ async function main() {
   const [cands, schedule] = await Promise.all([listCandidates(), collectionSchedule()]);
   const now = new Date();
   const hits = cands
-    .map((c) => ({ c, why: retireReason(c, now, schedule.retire) }))
+    .map(c => ({ c, why: retireReason(c, now, schedule.retire) }))
     .filter((x): x is { c: (typeof cands)[number]; why: string } => Boolean(x.why));
 
-  const live = cands.filter((c) => c.lifecycle === 'active').length;
+  const live = cands.filter(c => c.lifecycle === 'active').length;
   console.log(`후보 ${cands.length}건 (표에 있는 것 ${live}) · 내릴 것 ${hits.length}건`);
 
   const by = new Map<string, typeof hits>();
@@ -29,16 +29,17 @@ async function main() {
   }
   for (const [disc, list] of [...by].sort((a, b) => b[1].length - a[1].length)) {
     console.log(`\n■ ${disc} ${list.length}건`);
-    for (const h of list.slice(0, 5)) console.log(`   ${h.c.subject.slice(0, 22).padEnd(24)} ${h.why}`);
+    for (const h of list.slice(0, 5))
+      console.log(`   ${h.c.subject.slice(0, 22).padEnd(24)} ${h.why}`);
     if (list.length > 5) console.log(`   … 외 ${list.length - 5}건`);
   }
 
-  const kept = cands.filter((c) => c.lifecycle === 'archived').length;
+  const kept = cands.filter(c => c.lifecycle === 'archived').length;
   console.log(`\n보관 중이라 안 내리는 것 ${kept}건`);
   if (!GO) return console.log('\n견적만 냈습니다. 실제로 내리려면 --go');
 
   for (const h of hits) await patchCandidate(h.c.id, { lifecycle: 'retired' });
-  const after = (await listCandidates()).filter((c) => c.lifecycle === 'active').length;
+  const after = (await listCandidates()).filter(c => c.lifecycle === 'active').length;
   console.log(`\n내렸습니다 — 표에 있는 것 ${live} → ${after}건`);
 }
 main();

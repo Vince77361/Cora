@@ -8,7 +8,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Inner markup of a card SVG, with clip/filter ids made unique per card so a combined file has no id collisions. */
 function inner(svg: string, n: number) {
   const body = svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
-  return body.replace(/\bid="([^"]+)"/g, `id="c${n}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#c${n}-$1)`);
+  return body
+    .replace(/\bid="([^"]+)"/g, `id="c${n}-$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#c${n}-$1)`);
 }
 export const FIGMA_README = `Cora Figma 내보내기 안내
 
@@ -19,14 +21,35 @@ export const FIGMA_README = `Cora Figma 내보내기 안내
 5. 사진과 로고는 SVG 안에 데이터로 포함되어 있어 별도 파일이 필요 없습니다.
 6. 이 파일은 사용자의 브라우저 밖으로 나가지 않는 로컬 변환 결과이며 Figma 계정과 연결되지 않습니다.
 `;
-export interface SvgExport { cards: { name: string; svg: string; overflow: boolean }[]; frames: string; readme: string; width: number; height: number }
+export interface SvgExport {
+  cards: { name: string; svg: string; overflow: boolean }[];
+  frames: string;
+  readme: string;
+  width: number;
+  height: number;
+}
 export function figmaExport(d: Draft): SvgExport {
   const arts = d.slides.map((s, i) => artwork(s, d, i));
   const height = Number(/height="(\d+)"/.exec(arts[0].svg)![1]);
   const width = d.slides.length * 1080 + (d.slides.length - 1) * GAP;
-  const groups = arts.map((a, i) => `<g id="card-${pad(i + 1)}" transform="translate(${i * (1080 + GAP)} 0)">${inner(a.svg, i + 1)}</g>`).join('');
+  const groups = arts
+    .map(
+      (a, i) =>
+        `<g id="card-${pad(i + 1)}" transform="translate(${i * (1080 + GAP)} 0)">${inner(a.svg, i + 1)}</g>`
+    )
+    .join('');
   const frames = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${groups}</svg>`;
-  return { cards: arts.map((a, i) => ({ name: `card-${pad(i + 1)}.svg`, svg: a.svg, overflow: a.overflow })), frames, readme: FIGMA_README, width, height };
+  return {
+    cards: arts.map((a, i) => ({
+      name: `card-${pad(i + 1)}.svg`,
+      svg: a.svg,
+      overflow: a.overflow,
+    })),
+    frames,
+    readme: FIGMA_README,
+    width,
+    height,
+  };
 }
 export function figmaZip(d: Draft): Uint8Array {
   const e = figmaExport(d);

@@ -9,13 +9,17 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { listSnapshots, patchSnapshotRaw, renormalize, key } from '../lib/core/store';
-import { characterNativeDiscovery as d, verifiedFrom, pickForTable } from '../lib/discoveries/character-native';
+import {
+  characterNativeDiscovery as d,
+  verifiedFrom,
+  pickForTable,
+} from '../lib/discoveries/character-native';
 import { judgeRights, type RightsVerdict } from '../lib/collect/rights';
 
 const GO = process.argv.includes('--go');
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
   let called = 0;
 
   /*
@@ -35,16 +39,18 @@ async function main() {
 
   for (const s of snaps) {
     const raw = s.raw as { verdicts?: RightsVerdict[] } | null;
-    const had = new Set((raw?.verdicts ?? []).map((v) => key(v.name)));
+    const had = new Set((raw?.verdicts ?? []).map(v => key(v.name)));
     const names = pickForTable(verifiedFrom(s.raw, s.at));
-    const missing = names.filter((n) => !had.has(key(n.name)) && lastSeen.get(key(n.name)) === s.runId);
+    const missing = names.filter(
+      n => !had.has(key(n.name)) && lastSeen.get(key(n.name)) === s.runId
+    );
     const head = `${s.runId}  후보 ${names.length}건 · 판정 있음 ${had.size} · 빠진 것 ${missing.length}`;
 
     if (!missing.length) {
       console.log(`${head}  → 건너뜀`);
       continue;
     }
-    console.log(`${head}  → ${missing.map((n) => n.name).join(', ')}`);
+    console.log(`${head}  → ${missing.map(n => n.name).join(', ')}`);
     if (!GO) continue;
 
     // 빠진 것만 물어본다. 이미 판정된 것을 다시 사지 않는다.
@@ -54,9 +60,10 @@ async function main() {
     called += 1;
     console.log(
       `    → 판정 ${r.verdicts.length}건 · 토큰 입력 ${r.usage.input.toLocaleString('ko-KR')} 출력 ${r.usage.output.toLocaleString('ko-KR')}` +
-        (ok ? '' : ' · ⚠ 스냅샷에 못 썼습니다'),
+        (ok ? '' : ' · ⚠ 스냅샷에 못 썼습니다')
     );
-    for (const v of r.verdicts) console.log(`       ${v.name}: ${v.ownership} (확신 ${v.confidence})`);
+    for (const v of r.verdicts)
+      console.log(`       ${v.name}: ${v.ownership} (확신 ${v.confidence})`);
   }
 
   if (!GO) {
@@ -68,7 +75,7 @@ async function main() {
   const rn = await renormalize(
     d.id,
     (raw, ctx) => d.normalize(raw, ctx),
-    (raw, ctx, cands) => d.records!(raw, ctx, cands),
+    (raw, ctx, cands) => d.records!(raw, ctx, cands)
   );
   console.log(`\n다시 세움 — 후보 ${rn.before} → ${rn.after} · 레코드 ${rn.posts}건`);
 }

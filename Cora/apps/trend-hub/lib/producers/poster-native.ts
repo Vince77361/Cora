@@ -50,9 +50,11 @@ export function 별표(headline: string, 강조: string): string {
 }
 
 export const STYLES: Record<string, string> = {
-  '그래픽 추상': 'bold flat graphic poster art, geometric shapes, large areas of solid color, screen-print feel',
+  '그래픽 추상':
+    'bold flat graphic poster art, geometric shapes, large areas of solid color, screen-print feel',
   일러스트: 'editorial illustration, clean linework, limited palette, printed magazine feel',
-  '사진 질감': 'photographic still life of objects and places, natural light, shallow depth of field',
+  '사진 질감':
+    'photographic still life of objects and places, natural light, shallow depth of field',
   미니멀: 'minimal composition, vast negative space, one simple subject, muted palette',
 };
 
@@ -83,7 +85,7 @@ const LIKENESS = [
 
 export function likenessHits(prompt: string): string[] {
   const p = prompt.toLowerCase();
-  return LIKENESS.filter((w) => p.includes(w));
+  return LIKENESS.filter(w => p.includes(w));
 }
 
 export function assertNoLikeness(prompt: string): void {
@@ -91,7 +93,7 @@ export function assertNoLikeness(prompt: string): void {
   if (hits.length) {
     throw new Error(
       `실존 인물의 얼굴을 그리려는 프롬프트라 막았습니다 (${hits.join(', ')}). ` +
-        '주제 포스터는 인물 초상 없이 만듭니다. 다시 실행하면 다른 프롬프트가 나옵니다.',
+        '주제 포스터는 인물 초상 없이 만듭니다. 다시 실행하면 다른 프롬프트가 나옵니다.'
     );
   }
 }
@@ -111,9 +113,9 @@ export function buildVisualPrompt(visual: string, style: string): string {
 /** 모델이 적은 출처가 후보 근거에 실제로 있는지 본다. 없으면 버린다. */
 export function pickSource(
   url: string,
-  evidence: Candidate['evidence'],
+  evidence: Candidate['evidence']
 ): { sourceUrl?: string; sourceName?: string } {
-  const hit = evidence.find((e) => e.url === url.trim());
+  const hit = evidence.find(e => e.url === url.trim());
   return hit ? { sourceUrl: hit.url, sourceName: hit.source } : {};
 }
 
@@ -137,7 +139,10 @@ const SCHEMA = {
         '배경 키비주얼을 그릴 영어 프롬프트. 사물·장소·질감·색으로만 쓴다. ' +
         '사람의 얼굴이나 특정 인물을 절대 넣지 않는다. 글자도 넣지 않는다.',
     },
-    source_url: { type: 'string', description: '헤드라인 근거가 된 기사 링크. 근거 목록에 있는 것만.' },
+    source_url: {
+      type: 'string',
+      description: '헤드라인 근거가 된 기사 링크. 근거 목록에 있는 것만.',
+    },
   },
 } as const;
 
@@ -170,7 +175,10 @@ export const posterNativeProducer: Producer = {
 
   gate(c) {
     if (!c.evidence.length) {
-      return { ok: false, reason: '근거 링크가 없습니다. 출처를 댈 수 있는 포스터를 만들 수 없습니다.' };
+      return {
+        ok: false,
+        reason: '근거 링크가 없습니다. 출처를 댈 수 있는 포스터를 만들 수 없습니다.',
+      };
     }
     return { ok: true };
   },
@@ -181,13 +189,43 @@ export const posterNativeProducer: Producer = {
 
   extraInputs: [
     { name: 'ratio', label: '비율', type: 'select', default: '4:5', options: RATIO_NAMES },
-    { name: 'style', label: '결', type: 'select', default: '그래픽 추상', options: Object.keys(STYLES) },
+    {
+      name: 'style',
+      label: '결',
+      type: 'select',
+      default: '그래픽 추상',
+      options: Object.keys(STYLES),
+    },
     { name: 'account', label: '계정·브랜드 이름 (아래에 들어감)', type: 'text' },
     // 아래 넷은 렌더 서버가 굽는 방식. 브라우저 시안에는 안 쓰이고 서버 표지에만 걸린다.
-    { name: '자리', label: '글자 자리 (서버)', type: 'select', default: '아래', options: [...자리들] },
-    { name: '글자크기', label: '글자 크기 (서버)', type: 'select', default: '크게', options: [...글자크기들] },
-    { name: '사진어둡게', label: '사진 어둡게 (서버)', type: 'select', default: '아래쪽만', options: [...어둡게들] },
-    { name: '강조색', label: '강조색 (서버)', type: 'select', default: '없음', options: [...강조색들] },
+    {
+      name: '자리',
+      label: '글자 자리 (서버)',
+      type: 'select',
+      default: '아래',
+      options: [...자리들],
+    },
+    {
+      name: '글자크기',
+      label: '글자 크기 (서버)',
+      type: 'select',
+      default: '크게',
+      options: [...글자크기들],
+    },
+    {
+      name: '사진어둡게',
+      label: '사진 어둡게 (서버)',
+      type: 'select',
+      default: '아래쪽만',
+      options: [...어둡게들],
+    },
+    {
+      name: '강조색',
+      label: '강조색 (서버)',
+      type: 'select',
+      default: '없음',
+      options: [...강조색들],
+    },
   ],
 
   async run(inputs, c, ctx) {
@@ -207,7 +245,11 @@ export const posterNativeProducer: Producer = {
         visualPrompt: buildVisualPrompt('(목 모드 — fal 을 부르지 않았습니다)', style),
         ...pickSource(c.evidence[0]?.url ?? '', c.evidence),
       };
-      return { title: `포스터 — ${c.subject}`, output: { poster }, preview: { kind: 'json' as const, value: poster.headline } };
+      return {
+        title: `포스터 — ${c.subject}`,
+        output: { poster },
+        preview: { kind: 'json' as const, value: poster.headline },
+      };
     }
 
     if (!process.env.ANTHROPIC_API_KEY?.trim()) {
@@ -257,7 +299,10 @@ export const posterNativeProducer: Producer = {
     /* 2. 키비주얼 — fal FLUX */
     const fal = await textToImage({ prompt, imageSize: RATIOS[ratio].fal });
     const first = fal.images.findIndex((_, i) => !fal.nsfw[i]);
-    if (first < 0) throw new Error('안전 필터에 걸려 쓸 수 있는 이미지가 없습니다. 프롬프트를 바꿔 다시 실행하세요.');
+    if (first < 0)
+      throw new Error(
+        '안전 필터에 걸려 쓸 수 있는 이미지가 없습니다. 프롬프트를 바꿔 다시 실행하세요.'
+      );
 
     /* 3. fal 링크는 만료된다. 바이트를 받아 public/gen 에 둔다. */
     const bytes = await fetchBytes(fal.images[first].url);
@@ -274,7 +319,7 @@ export const posterNativeProducer: Producer = {
         제목: 별표(String(parsed.headline ?? ''), String(parsed.emphasis ?? '')),
         부제: String(parsed.subhead ?? '').trim(),
       },
-      inputs,
+      inputs
     );
 
     const poster: Poster = {
@@ -310,7 +355,7 @@ async function bakeOnServer(
   bytes: Uint8Array,
   name: string,
   글: { 제목: string; 부제: string },
-  inputs: Record<string, string>,
+  inputs: Record<string, string>
 ): Promise<{ 조각?: string; 주소?: string; 제목?: string; 오류?: string } | undefined> {
   if (!hasRender()) return undefined;
   try {

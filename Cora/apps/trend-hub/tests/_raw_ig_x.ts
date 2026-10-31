@@ -12,7 +12,12 @@ const OUT = 'C:/Users/mooja/AppData/Local/Temp';
 function walk(node: unknown, path: string, hits: string[], depth = 0): void {
   if (node == null || hits.length > 40 || depth > 8) return;
   if (typeof node === 'string') {
-    if (/^https?:\/\//i.test(node) && /\.(jpe?g|png|webp|heic|avif)|\/img\/|thumbnail|image|cover|display|media|profile_pic/i.test(node)) {
+    if (
+      /^https?:\/\//i.test(node) &&
+      /\.(jpe?g|png|webp|heic|avif)|\/img\/|thumbnail|image|cover|display|media|profile_pic/i.test(
+        node
+      )
+    ) {
       hits.push(`${path}\n        ${node.slice(0, 100)}`);
     }
     return;
@@ -37,13 +42,16 @@ async function probe(label: string, url: string, pick: (raw: any) => any, file: 
   const raw = JSON.parse(text);
   await fs.writeFile(`${OUT}/${file}`, JSON.stringify(raw, null, 2), 'utf8').catch(() => {});
   const first = pick(raw);
-  if (!first) return console.log('  첫 건을 못 꺼냈습니다. data 키: ' + Object.keys(raw?.data ?? {}).join(' · '));
+  if (!first)
+    return console.log(
+      '  첫 건을 못 꺼냈습니다. data 키: ' + Object.keys(raw?.data ?? {}).join(' · ')
+    );
 
   console.log('  최상위 키: ' + Object.keys(first).slice(0, 24).join(' · '));
   const hits: string[] = [];
   walk(first, '', hits);
   console.log('  ── 이미지성 URL ──');
-  console.log(hits.length ? hits.map((h) => '    ' + h).join('\n') : '    없음');
+  console.log(hits.length ? hits.map(h => '    ' + h).join('\n') : '    없음');
 }
 
 async function main() {
@@ -53,23 +61,25 @@ async function main() {
   await probe(
     '인스타그램 search_reels',
     `${BASE}/instagram/v2/search_reels?${new URLSearchParams({ keyword: '치이카와', count: '5' })}`,
-    (raw) => {
+    raw => {
       const l = raw?.data?.data?.items ?? raw?.data?.items ?? raw?.data?.reels ?? [];
       const it = l?.[0];
       return it?.media ?? it?.node ?? it;
     },
-    'ig-raw.json',
+    'ig-raw.json'
   );
 
   // tikhub.ts:150
   await probe(
     'X search_timeline',
     `${BASE}/twitter/web/fetch_search_timeline?${new URLSearchParams({ keyword: '치이카와', search_type: 'Top' })}`,
-    (raw) => {
+    raw => {
       const l = raw?.data?.timeline ?? raw?.data?.tweets ?? raw?.data ?? [];
-      return (Array.isArray(l) ? l : []).find((t: any) => t?.type !== 'user' && (t?.tweet_id || t?.text));
+      return (Array.isArray(l) ? l : []).find(
+        (t: any) => t?.type !== 'user' && (t?.tweet_id || t?.text)
+      );
     },
-    'x-raw.json',
+    'x-raw.json'
   );
 }
 main();

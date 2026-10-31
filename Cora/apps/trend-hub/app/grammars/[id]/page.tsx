@@ -35,7 +35,7 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
 
   const [candidates, posts, runs] = await Promise.all([listCandidates(), listPosts(), listRuns()]);
   const asOf = runs[0]?.at ?? new Date().toISOString();
-  const g = grammarsWithEvidence(candidates, posts, asOf).find((x) => x.id === id)!;
+  const g = grammarsWithEvidence(candidates, posts, asOf).find(x => x.id === id)!;
   const recipe = RECIPES[frameOf(g)];
   const steps = stepsOf(g.id);
   /*
@@ -45,7 +45,7 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
    */
   const at = new Map(g.evidence.map((e, i) => [e.subject, i + 1]));
   const refs = (names: string[]): number[] =>
-    names.map((n) => at.get(n)).filter((v): v is number => typeof v === 'number');
+    names.map(n => at.get(n)).filter((v): v is number => typeof v === 'number');
 
   return (
     <div className="flex flex-col gap-5">
@@ -56,7 +56,10 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
 
       <header>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[30px] font-bold tracking-[-1px] sm:text-[38px]" style={{ color: INK }}>
+          <h1
+            className="text-[30px] font-bold tracking-[-1px] sm:text-[38px]"
+            style={{ color: INK }}
+          >
             {g.name}
           </h1>
           <span
@@ -67,7 +70,12 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
           </span>
           <span className="text-[13px]" style={{ color: MUTED }}>
             근거 <span className="num">{g.evidence.length}</span>건
-            {g.freshness !== null && <> · 최근 한 달 <span className="num">{g.freshness}</span>%</>}
+            {g.freshness !== null && (
+              <>
+                {' '}
+                · 최근 한 달 <span className="num">{g.freshness}</span>%
+              </>
+            )}
           </span>
         </div>
         <p className="mt-2.5 max-w-[860px] text-[16px] leading-[1.65]" style={{ color: BODY }}>
@@ -95,7 +103,10 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
       </header>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-[13px] p-6" style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}>
+        <section
+          className="rounded-[13px] p-6"
+          style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}
+        >
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="text-[17px] font-bold" style={{ color: INK }}>
               만드는 순서
@@ -123,7 +134,10 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
                       <p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>
                         {st.cite}
                         {refs(st.from).length > 0 && (
-                          <> — 근거 <span className="num">{refs(st.from).join('·')}</span></>
+                          <>
+                            {' '}
+                            — 근거 <span className="num">{refs(st.from).join('·')}</span>
+                          </>
                         )}
                       </p>
                     </div>
@@ -138,7 +152,8 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
                   {steps.avoid.text}
                   {refs(steps.avoid.from).length > 0 && (
                     <span style={{ color: MUTED }}>
-                      {' '}— 근거 <span className="num">{refs(steps.avoid.from).join('·')}</span>
+                      {' '}
+                      — 근거 <span className="num">{refs(steps.avoid.from).join('·')}</span>
                     </span>
                   )}
                 </p>
@@ -157,14 +172,17 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
             지금 이걸 하고 있는 것
           </h2>
           <div className="flex flex-col gap-3.5">
-            {g.evidence.map((e) => (
+            {g.evidence.map(e => (
               <EvidenceCard key={e.candidateId} e={e} />
             ))}
           </div>
         </section>
       </div>
 
-      <section className="rounded-[13px] px-6 py-5" style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}>
+      <section
+        className="rounded-[13px] px-6 py-5"
+        style={{ background: '#fff', border: `1px solid ${CARD_LINE}` }}
+      >
         <div className="mb-3.5 flex flex-wrap items-baseline gap-3">
           <h2 className="text-[17px] font-bold" style={{ color: INK }}>
             어디까지 써도 되나
@@ -175,7 +193,7 @@ export default async function GrammarDetail({ params }: { params: Promise<{ id: 
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {SCOPE.map((row) => (
+          {SCOPE.map(row => (
             <div
               key={row.where}
               className="pl-3.5"

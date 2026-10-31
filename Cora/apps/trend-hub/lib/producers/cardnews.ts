@@ -21,7 +21,10 @@ export const cardnewsProducer: Producer = {
 
   gate(c) {
     if (!c.evidence.length && !c.hint.angle) {
-      return { ok: false, reason: '근거 링크도 콘텐츠 각도도 없어 넘길 원고가 만들어지지 않습니다.' };
+      return {
+        ok: false,
+        reason: '근거 링크도 콘텐츠 각도도 없어 넘길 원고가 만들어지지 않습니다.',
+      };
     }
     return { ok: true };
   },
@@ -36,8 +39,19 @@ export const cardnewsProducer: Producer = {
 
   // 후보가 알 수 없는 것만 묻는다.
   extraInputs: [
-    { name: 'style_id', label: '어느 계정의 디자인으로 만들까요', type: 'text', help: '겉모습 뜨기로 등록한 이름' },
-    { name: 'slides', label: '카드 장수', type: 'select', default: '6', options: ['4', '5', '6', '7', '8'] },
+    {
+      name: 'style_id',
+      label: '어느 계정의 디자인으로 만들까요',
+      type: 'text',
+      help: '겉모습 뜨기로 등록한 이름',
+    },
+    {
+      name: 'slides',
+      label: '카드 장수',
+      type: 'select',
+      default: '6',
+      options: ['4', '5', '6', '7', '8'],
+    },
     { name: 'reader', label: '누가 읽나요 (사례형일 때)', type: 'text' },
   ],
 

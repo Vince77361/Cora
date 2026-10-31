@@ -42,9 +42,7 @@ export function GradeBadge({ grade, showDetail = false }: { grade: Grade; showDe
           {grade.lastSeen.slice(5)}
         </span>
       )}
-      {showDetail && (
-        <span style={{ color: 'var(--ink-muted)' }}>{detail(grade)}</span>
-      )}
+      {showDetail && <span style={{ color: 'var(--ink-muted)' }}>{detail(grade)}</span>}
     </span>
   );
 }

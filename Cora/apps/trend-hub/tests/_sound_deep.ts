@@ -16,9 +16,10 @@ const GO = process.argv.includes('--go');
 const TOP = Number(process.argv[2]) || 10;
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === 'character-native');
-  const posts = ((snaps[snaps.length - 1].raw as { posts?: Post[] }).posts ?? [])
-    .filter((p) => p.platform === 'tiktok' && p.sound?.id);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === 'character-native');
+  const posts = ((snaps[snaps.length - 1].raw as { posts?: Post[] }).posts ?? []).filter(
+    p => p.platform === 'tiktok' && p.sound?.id
+  );
 
   const by = new Map<string, { title: string; uc: number; seed: string }>();
   for (const p of posts) {
@@ -29,9 +30,14 @@ async function main() {
   }
   const top = [...by].sort((a, b) => b[1].uc - a[1].uc).slice(0, TOP);
 
-  console.log(`본인 오디오 ${by.size}개 중 상위 ${top.length}개 · 호출 ${top.length}회 (약 $${(top.length * 0.03).toFixed(2)})\n`);
+  console.log(
+    `본인 오디오 ${by.size}개 중 상위 ${top.length}개 · 호출 ${top.length}회 (약 $${(top.length * 0.03).toFixed(2)})\n`
+  );
   if (!GO) {
-    for (const [id, v] of top) console.log(`   ${v.uc.toLocaleString('ko-KR').padStart(9)}  ${v.title.slice(0, 30)}  id=${id}`);
+    for (const [id, v] of top)
+      console.log(
+        `   ${v.uc.toLocaleString('ko-KR').padStart(9)}  ${v.title.slice(0, 30)}  id=${id}`
+      );
     console.log('\n견적만 냈습니다. 실제로 부르려면 --go');
     return;
   }
@@ -51,18 +57,26 @@ async function main() {
       console.log('   영상 0건 — 이 사운드로는 목록이 안 나온다');
       continue;
     }
-    const accts = new Set(vids.map((x) => x.authorId || x.authorName));
-    const kr = vids.filter((x) => /[가-힣]/.test(x.text + x.authorName)).length;
+    const accts = new Set(vids.map(x => x.authorId || x.authorName));
+    const kr = vids.filter(x => /[가-힣]/.test(x.text + x.authorName)).length;
     // 공통 해시태그 — 이게 후보 이름의 재료다.
     const tagCount = new Map<string, number>();
-    for (const x of vids) for (const t of new Set(x.tags)) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
-    const common = [...tagCount].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    for (const x of vids)
+      for (const t of new Set(x.tags)) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+    const common = [...tagCount]
+      .filter(([, n]) => n >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
 
     console.log(`   영상 ${vids.length}건 · 계정 ${accts.size}곳 · 한글 ${kr}건`);
-    console.log(`   여러 영상이 함께 쓴 태그: ${common.length ? common.map(([t, n]) => `${t}(${n})`).join(' · ') : '없음'}`);
+    console.log(
+      `   여러 영상이 함께 쓴 태그: ${common.length ? common.map(([t, n]) => `${t}(${n})`).join(' · ') : '없음'}`
+    );
     console.log('   캡션 5개 (원문 그대로):');
     for (const x of vids.slice(0, 5)) {
-      console.log(`     @${(x.authorId || '?').slice(0, 16).padEnd(17)} ${x.text.replace(/\s+/g, ' ').slice(0, 68) || '(캡션 없음)'}`);
+      console.log(
+        `     @${(x.authorId || '?').slice(0, 16).padEnd(17)} ${x.text.replace(/\s+/g, ' ').slice(0, 68) || '(캡션 없음)'}`
+      );
     }
   }
 }

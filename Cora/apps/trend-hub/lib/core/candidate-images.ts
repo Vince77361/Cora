@@ -24,7 +24,7 @@ function unique(images: CandidateImage[], limit: number): CandidateImage[] {
 /** 뉴스는 근거 순서를 존중해 처음 사진 한 장을 대표로 쓴다. */
 export function newsImages(c: Candidate): CandidateImage[] {
   if (c.origin.discoveryId !== 'news') return [];
-  const evidence = c.evidence.find((item) => item.thumbnailUrl);
+  const evidence = c.evidence.find(item => item.thumbnailUrl);
   return evidence?.thumbnailUrl
     ? [{ src: evidence.thumbnailUrl, href: evidence.url, alt: `${c.subject} 기사 대표 사진` }]
     : [];
@@ -39,11 +39,10 @@ export function newsImages(c: Candidate): CandidateImage[] {
 export function bestShotFirst(posts: PostRecord[]): PostRecord[] {
   const rank = (value?: number) => (value === undefined ? 1 : value);
   return [...posts]
-    .filter((post) => post.thumbnailUrl)
+    .filter(post => post.thumbnailUrl)
     .sort(
       (a, b) =>
-        rank(b.charShot) - rank(a.charShot) ||
-        (b.postedAt ?? '').localeCompare(a.postedAt ?? ''),
+        rank(b.charShot) - rank(a.charShot) || (b.postedAt ?? '').localeCompare(a.postedAt ?? '')
     );
 }
 
@@ -58,7 +57,7 @@ export function bestShotFirst(posts: PostRecord[]): PostRecord[] {
  * 2026-09-24 기준 캐릭터 후보 73건 중 2건이 그 상태였다.
  */
 export function characterImages(posts: PostRecord[], subject: string): CandidateImage[] {
-  const sorted = bestShotFirst(posts).map((post) => ({
+  const sorted = bestShotFirst(posts).map(post => ({
     src: post.thumbnailUrl!,
     href: post.url,
     alt: `${subject} 게시물 대표 이미지`,
@@ -103,11 +102,11 @@ export function formatImages(posts: PostRecord[], subject: string): CandidateIma
   }
 
   return unique(
-    picked.map((post) => ({
+    picked.map(post => ({
       src: post.thumbnailUrl!,
       href: post.url,
       alt: `${subject} 포맷 예시`,
     })),
-    3,
+    3
   );
 }

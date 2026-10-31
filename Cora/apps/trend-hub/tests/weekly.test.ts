@@ -68,7 +68,12 @@ const RUNS = ['2026-09-22T01:00:00Z', '2026-09-24T01:00:00Z', '2026-09-24T09:00:
 test('브리프: 근거가 가장 많은 방식을 고른다', () => {
   const gs = [
     gram({ id: 'a', name: '적은 쪽', evidence: [ev({ subject: 'x' })], freshness: 99 }),
-    gram({ id: 'b', name: '많은 쪽', evidence: [ev({ subject: 'y' }), ev({ subject: 'z' })], freshness: 1 }),
+    gram({
+      id: 'b',
+      name: '많은 쪽',
+      evidence: [ev({ subject: 'y' }), ev({ subject: 'z' })],
+      freshness: 1,
+    }),
   ];
   const w = weekly(gs, [post('y', 1), post('z', 1)], ASOF, RUNS)!;
   // 신선도가 낮아도 근거가 많은 쪽이 먼저다.

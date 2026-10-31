@@ -35,12 +35,15 @@ export function scrapeReferences(report: string): Reference[] {
     const m = lines[i].match(/https?:\/\/\S*(?:youtube\.com|youtu\.be)\/\S*/);
     if (!m) continue;
     const url = m[0].replace(/[),.]+$/, '');
-    if (out.some((r) => r.url === url)) continue;
+    if (out.some(r => r.url === url)) continue;
 
     // 링크 줄 위쪽에서 가장 가까운, 링크가 아닌 글줄이 제목 줄이다. 배수도 그 줄에 있다.
     let titleLine = '';
     for (let j = i; j >= Math.max(0, i - 3); j -= 1) {
-      const t = lines[j].replace(/https?:\/\/\S+/g, '').replace(/^[\s·+\-*[\]]+/, '').trim();
+      const t = lines[j]
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/^[\s·+\-*[\]]+/, '')
+        .trim();
       if (t.length >= 4) {
         titleLine = t;
         break;
@@ -125,8 +128,8 @@ export const benchmarkDiscovery: AttachingDiscovery = {
     if (structured.length) {
       return {
         references: structured
-          .filter((r) => r.링크)
-          .map((r) => ({
+          .filter(r => r.링크)
+          .map(r => ({
             title: str(r.제목),
             channel: str(r.채널) || undefined,
             url: str(r.링크),

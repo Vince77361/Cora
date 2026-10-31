@@ -19,13 +19,13 @@ const KINDS: RecipeFrame[] = ['video', 'copy', 'info', 'compare'];
 test('부제: 네 갈래가 다 있고 12개 방식이 전부 하나를 가진다', () => {
   assert.deepEqual(Object.keys(RECIPES).sort(), [...KINDS].sort());
   for (const g of GRAMMARS) assert.ok(RECIPES[frameOf(g)], `${g.name} 의 갈래가 없다`);
-  assert.equal(new Set(KINDS.map((k) => RECIPES[k].frame)).size, 4);
+  assert.equal(new Set(KINDS.map(k => RECIPES[k].frame)).size, 4);
 });
 
 test('부제: photo 안에서도 갈래가 갈린다', () => {
   // 입고 정보는 채울 항목, 비교·투표는 비교축이다. 둘 다 photo 지만 순서가 다르다.
-  const restock = GRAMMARS.find((g) => g.id === 'restock')!;
-  const compare = GRAMMARS.find((g) => g.id === 'compare')!;
+  const restock = GRAMMARS.find(g => g.id === 'restock')!;
+  const compare = GRAMMARS.find(g => g.id === 'compare')!;
   assert.equal(restock.kind, 'photo');
   assert.equal(compare.kind, 'photo');
   assert.notEqual(frameOf(restock), frameOf(compare));
@@ -35,7 +35,7 @@ test('만드는 순서: 방식 12개가 저마다 제 단계를 갖는다', () =
   // frame 이 넷인데 방식이 열둘이므로, frame 별 한 벌이면 여덟 개가 남의 단계를 단다.
   assert.equal(Object.keys(STEPS).length, 12);
   for (const g of GRAMMARS) assert.ok(stepsOf(g.id), `${g.name} 의 단계가 없다`);
-  const all = GRAMMARS.flatMap((g) => stepsOf(g.id)!.steps.map((s) => s.do));
+  const all = GRAMMARS.flatMap(g => stepsOf(g.id)!.steps.map(s => s.do));
   assert.equal(new Set(all).size, all.length, '두 방식이 같은 지시를 달고 있다');
 });
 
@@ -61,25 +61,39 @@ test('만드는 순서: 인용이 캡션·숫자·해시태그 중 하나를 담
   }
 });
 
-test('만드는 순서: 근거 이름이 그 방식의 실제 근거에 있는 이름이다', { skip: existsSync('data/db.json') ? false : '원본 관측 DB가 필요합니다. Cora의 독립 단위 시험과 구분합니다.' }, async () => {
-  // 번호가 아니라 이름으로 적는다. 이름이 틀리면 화면에서 번호가 조용히 사라진다.
-  const fs = await import('node:fs');
-  const { grammarsWithEvidence } = await import('../lib/core/grammar');
-  const db = JSON.parse(fs.readFileSync('data/db.json', 'utf8'));
-  const gs = grammarsWithEvidence(db.candidates ?? [], db.posts ?? [], '2026-09-24T00:00:00Z');
-  for (const g of gs) {
-    const have = new Set(g.evidence.map((e) => e.subject));
-    const s = stepsOf(g.id)!;
-    for (const name of [...s.steps.flatMap((x) => x.from), ...s.avoid.from]) {
-      assert.ok(have.has(name), `${g.name}: 「${name}」 이 근거 목록에 없다`);
+test(
+  '만드는 순서: 근거 이름이 그 방식의 실제 근거에 있는 이름이다',
+  {
+    skip: existsSync('data/db.json')
+      ? false
+      : '원본 관측 DB가 필요합니다. Cora의 독립 단위 시험과 구분합니다.',
+  },
+  async () => {
+    // 번호가 아니라 이름으로 적는다. 이름이 틀리면 화면에서 번호가 조용히 사라진다.
+    const fs = await import('node:fs');
+    const { grammarsWithEvidence } = await import('../lib/core/grammar');
+    const db = JSON.parse(fs.readFileSync('data/db.json', 'utf8'));
+    const gs = grammarsWithEvidence(db.candidates ?? [], db.posts ?? [], '2026-09-24T00:00:00Z');
+    for (const g of gs) {
+      const have = new Set(g.evidence.map(e => e.subject));
+      const s = stepsOf(g.id)!;
+      for (const name of [...s.steps.flatMap(x => x.from), ...s.avoid.from]) {
+        assert.ok(have.has(name), `${g.name}: 「${name}」 이 근거 목록에 없다`);
+      }
     }
   }
-});
+);
 
 test('사용 범위: 3단이고 걸림 없는 칸은 과제·발표뿐이다', () => {
   assert.equal(SCOPE.length, 3);
-  assert.deepEqual(SCOPE.map((r) => r.where), ['과제·발표', '개인 공개 계정', '브랜드·상업']);
-  assert.deepEqual(SCOPE.map((r) => r.clear), [true, false, false]);
+  assert.deepEqual(
+    SCOPE.map(r => r.where),
+    ['과제·발표', '개인 공개 계정', '브랜드·상업']
+  );
+  assert.deepEqual(
+    SCOPE.map(r => r.clear),
+    [true, false, false]
+  );
 });
 
 test('사용 범위: "안전"이라고 쓰지 않는다', () => {
@@ -91,9 +105,9 @@ test('사용 범위: "안전"이라고 쓰지 않는다', () => {
 });
 
 test('만드는 순서: 판정기 메모 낱말이 섞이지 않는다', () => {
-  const all = GRAMMARS.flatMap((g) => {
+  const all = GRAMMARS.flatMap(g => {
     const s = stepsOf(g.id)!;
-    return [...s.steps.map((x) => `${x.do} ${x.cite}`), s.avoid.text];
+    return [...s.steps.map(x => `${x.do} ${x.cite}`), s.avoid.text];
   }).join(' ');
   assert.doesNotMatch(all, /공식 레퍼런스|제작 보류|독립 출처|귀속|프롬프트/);
 });

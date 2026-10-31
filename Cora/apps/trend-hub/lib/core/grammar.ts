@@ -172,7 +172,7 @@ export const GRAMMARS: Grammar[] = [
   },
 ];
 
-const BY_ID = new Map(GRAMMARS.map((g) => [g.id, g]));
+const BY_ID = new Map(GRAMMARS.map(g => [g.id, g]));
 export const grammarById = (id: string): Grammar | undefined => BY_ID.get(id);
 
 /* ── 판정 메모 걸러내기 ────────────────────────────────────────────── */
@@ -209,7 +209,7 @@ const DANGLING = /[,·]?\s*(으?로|와|과|에|만)?\s*$/;
 function sentences(s: string): string[] {
   return s
     .split(/(?<=[.。])\s+|(?<=다)\s+(?=[A-Z가-힣“"])/)
-    .map((x) => x.trim())
+    .map(x => x.trim())
     .filter(Boolean);
 }
 
@@ -235,8 +235,8 @@ export function evidenceLine(c: Candidate): { line: string; quote: boolean } | n
   const q = quoteOf(angle);
   if (q) return { line: q, quote: true };
   const kept = sentences(angle)
-    .map((s) => s.replace(MEMO_TAIL, '').replace(DANGLING, '').trim())
-    .filter((s) => s.length >= 6 && !MEMO.test(s));
+    .map(s => s.replace(MEMO_TAIL, '').replace(DANGLING, '').trim())
+    .filter(s => s.length >= 6 && !MEMO.test(s));
   const line = kept.join(' ').trim();
   return line.length >= 6 ? { line, quote: false } : null;
 }
@@ -265,7 +265,7 @@ export interface GrammarWithEvidence extends Grammar {
 
 /** 한 후보의 대표 링크. `evidence[0]` 이 없으면 근거로 쓸 수 없다. */
 function urlOf(c: Candidate): string | null {
-  const e = c.evidence?.find((x) => x.url);
+  const e = c.evidence?.find(x => x.url);
   return e?.url ?? null;
 }
 
@@ -300,8 +300,8 @@ const NOT_A_GRAMMAR = /이름 (잘못|오답)|표기 (차이|흔들림)/;
  * 그래서 넓은 것을 마지막에 본다. 남은 것을 받는 자리다.
  */
 const CLASSIFY_ORDER = [
-  ...GRAMMARS.filter((g) => g.id !== 'unboxing'),
-  ...GRAMMARS.filter((g) => g.id === 'unboxing'),
+  ...GRAMMARS.filter(g => g.id !== 'unboxing'),
+  ...GRAMMARS.filter(g => g.id === 'unboxing'),
 ];
 
 /** 이 후보가 어느 방식인가. 먼저 맞은 것이 가져간다 — 두 번 세지 않게. */
@@ -318,7 +318,7 @@ export function classify(c: Candidate): Grammar | null {
   }
   // 정규식이 못 잡은 밈 후보는 raw.kind 로 떨어뜨린다. subject 가 방식을 안 말하는 것들이다.
   if (memeKind) {
-    const g = GRAMMARS.find((x) => x.memeKind === memeKind);
+    const g = GRAMMARS.find(x => x.memeKind === memeKind);
     if (g) return g;
     // kind 가 'format'·'ambiguous' 인 것은 질문·선택으로 남는다 (docs/grammars.md 분류).
     return BY_ID.get('pick') ?? null;
@@ -338,7 +338,7 @@ export function classify(c: Candidate): Grammar | null {
 export function grammarsWithEvidence(
   candidates: Candidate[],
   posts: PostRecord[],
-  asOf: string,
+  asOf: string
 ): GrammarWithEvidence[] {
   const postsBy = new Map<string, PostRecord[]>();
   for (const p of posts) {
@@ -347,8 +347,8 @@ export function grammarsWithEvidence(
     else postsBy.set(p.candidateId, [p]);
   }
 
-  const buckets = new Map<string, GrammarEvidence[]>(GRAMMARS.map((g) => [g.id, []]));
-  const seen = new Map<string, Set<string>>(GRAMMARS.map((g) => [g.id, new Set()]));
+  const buckets = new Map<string, GrammarEvidence[]>(GRAMMARS.map(g => [g.id, []]));
+  const seen = new Map<string, Set<string>>(GRAMMARS.map(g => [g.id, new Set()]));
 
   for (const c of candidates) {
     // `retired` 만 뺀다. `archived` 는 사람이 일부러 보관해 둔 것이라 근거로 더 세다.
@@ -384,15 +384,13 @@ export function grammarsWithEvidence(
     });
   }
 
-  return GRAMMARS.map((g) => {
+  return GRAMMARS.map(g => {
     const evidence = buckets.get(g.id)!;
     evidence.sort((a, b) => (b.freshness ?? -1) - (a.freshness ?? -1));
     return {
       ...g,
       evidence,
-      freshness: upperMedian(
-        evidence.map((e) => e.freshness).filter((v): v is number => v !== null),
-      ),
+      freshness: upperMedian(evidence.map(e => e.freshness).filter((v): v is number => v !== null)),
     };
   });
 }
@@ -436,7 +434,7 @@ export function missingLabel(g: { need: GrammarNeed }, have: GrammarNeed): strin
 /** 물건이 생기면 열리는 방식들. 안내 박스가 이름을 데이터에서 뽑는다 — 하드코딩 금지. */
 export function opensWithItem<T extends { need: GrammarNeed; kind: GrammarKind; name: string }>(
   grammars: T[],
-  kind?: GrammarKind,
+  kind?: GrammarKind
 ): T[] {
-  return grammars.filter((g) => g.need.item && (!kind || g.kind === kind));
+  return grammars.filter(g => g.need.item && (!kind || g.kind === kind));
 }

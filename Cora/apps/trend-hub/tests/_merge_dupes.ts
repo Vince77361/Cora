@@ -14,25 +14,38 @@
  * **키를 직접 물려야 한다.**
  *   npx tsx --env-file=.env.local tests/_merge_dupes.ts --go
  */
-import { listSnapshots, listCandidates, patchSnapshotRaw, renormalize, key } from '../lib/core/store';
+import {
+  listSnapshots,
+  listCandidates,
+  patchSnapshotRaw,
+  renormalize,
+  key,
+} from '../lib/core/store';
 import { memeNativeDiscovery as d } from '../lib/discoveries/meme-native';
 import { groupNames } from '../lib/collect/grouping';
 import type { Post } from '../lib/collect/tikhub';
 
 const GO = process.argv.includes('--go');
 
-interface Hit { name: string; kind: string; posts: Post[]; searched: number; aliases?: string[]; related?: string[] }
+interface Hit {
+  name: string;
+  kind: string;
+  posts: Post[];
+  searched: number;
+  aliases?: string[];
+  related?: string[];
+}
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
-  const cands = (await listCandidates()).filter((c) => c.origin.discoveryId === d.id);
-  const names = [...new Set(cands.map((c) => c.subject))];
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
+  const cands = (await listCandidates()).filter(c => c.origin.discoveryId === d.id);
+  const names = [...new Set(cands.map(c => c.subject))];
   console.log(`밈 후보 ${cands.length}건 · 이름 ${names.length}개 · 스냅샷 ${snaps.length}개`);
   if (!GO) return console.log('견적만 냈습니다. 실제로 부르려면 --go');
 
-  const hintOf = new Map(cands.map((c) => [c.subject, (c.summary ?? c.verdict ?? '').slice(0, 120)]));
-  const r = await groupNames(names.map((n) => ({ name: n, hint: hintOf.get(n), existing: true })));
-  const merged = r.groups.filter((g) => g.aliases.length);
+  const hintOf = new Map(cands.map(c => [c.subject, (c.summary ?? c.verdict ?? '').slice(0, 120)]));
+  const r = await groupNames(names.map(n => ({ name: n, hint: hintOf.get(n), existing: true })));
+  const merged = r.groups.filter(g => g.aliases.length);
   if (!merged.length) return console.log('합칠 것이 없습니다.');
 
   // 별칭 → 대표
@@ -63,13 +76,13 @@ async function main() {
       }
       // 같은 회차에 둘이 있었다. 게시물을 합친다 — 덮어쓰면 근거가 반쯤 사라진다.
       changed = true;
-      const seen = new Set(prev.posts.map((p) => p.sourceId));
-      prev.posts = [...prev.posts, ...h.posts.filter((p) => !seen.has(p.sourceId))];
+      const seen = new Set(prev.posts.map(p => p.sourceId));
+      prev.posts = [...prev.posts, ...h.posts.filter(p => !seen.has(p.sourceId))];
       prev.searched = Math.max(prev.searched, h.searched);
     }
     if (!changed) continue;
 
-    const next = [...byName.values()].map((h) => {
+    const next = [...byName.values()].map(h => {
       const alias = aliasOf.get(h.name);
       return alias ? { ...h, aliases: [...new Set([...(h.aliases ?? []), ...alias])] } : h;
     });
@@ -79,7 +92,11 @@ async function main() {
   }
 
   console.log(`\n스냅샷 ${touched}개 고침`);
-  const rn = await renormalize(d.id, (raw, ctx) => d.normalize(raw, ctx), (raw, ctx, c) => d.records!(raw, ctx, c));
+  const rn = await renormalize(
+    d.id,
+    (raw, ctx) => d.normalize(raw, ctx),
+    (raw, ctx, c) => d.records!(raw, ctx, c)
+  );
   console.log(`다시 세움 — 후보 ${rn.before} → ${rn.after} · 레코드 ${rn.posts}건`);
 }
 main();

@@ -86,7 +86,14 @@ interface RadarSpread {
   authors?: number;
   platforms?: string[];
   views?: number;
-  links?: { platform: string; url: string; author: string; text: string; body?: string; views: number }[];
+  links?: {
+    platform: string;
+    url: string;
+    author: string;
+    text: string;
+    body?: string;
+    views: number;
+  }[];
   week_counts?: number[];
   intra_slope?: number | null;
 }
@@ -141,10 +148,14 @@ async function fetchRun(base: string, runId: string): Promise<RadarRaw> {
       `레이더 서버에 닿지 못했습니다: ${url}\n` +
         `레이더 쪽에서 \`python3 -c "import web.serve; web.serve.serve()"\` 로 띄우거나 RADAR_BASE 를 고치세요. (${
           e instanceof Error ? e.message : String(e)
-        })`,
+        })`
     );
   }
-  const body = (await res.json().catch(() => null)) as { run?: string; trends?: RadarTrend[]; error?: string } | null;
+  const body = (await res.json().catch(() => null)) as {
+    run?: string;
+    trends?: RadarTrend[];
+    error?: string;
+  } | null;
   if (!res.ok || !body) {
     throw new Error(`레이더가 회차를 주지 않았습니다 (${res.status}): ${body?.error ?? url}`);
   }
@@ -228,9 +239,10 @@ export const radarDiscovery: Discovery = {
    */
   // RADAR_BASE 가 있으면 폴더가 없어도 된다 — 레이더가 따로 떠 있다는 뜻이다.
   // 닿는지는 눌러 봐야 알지만, 주소를 준 사람에게 '없다'고 말하는 것이 더 틀리다.
-  held: radarBase() || hasRuns()
-    ? undefined
-    : 'RADAR_RUNS_DIR 도 RADAR_BASE 도 없습니다. 레이더는 로컬 앱이 남긴 회차를 읽는 판정기라 이 환경에서는 새 회차를 돌릴 수 없습니다. 쌓인 회차는 그대로 보입니다.',
+  held:
+    radarBase() || hasRuns()
+      ? undefined
+      : 'RADAR_RUNS_DIR 도 RADAR_BASE 도 없습니다. 레이더는 로컬 앱이 남긴 회차를 읽는 판정기라 이 환경에서는 새 회차를 돌릴 수 없습니다. 쌓인 회차는 그대로 보입니다.',
   inputs: [
     {
       name: 'runId',
@@ -252,14 +264,14 @@ export const radarDiscovery: Discovery = {
       let entries: string[];
       try {
         entries = (await fs.readdir(dir, { withFileTypes: true }))
-          .filter((e) => e.isDirectory())
-          .map((e) => e.name)
+          .filter(e => e.isDirectory())
+          .map(e => e.name)
           .sort()
           .reverse();
       } catch {
         throw new Error(
           `레이더 회차 폴더를 못 찾았습니다: ${dir}\n` +
-            'RADAR_RUNS_DIR 을 .env.local 에 넣거나 레이더를 먼저 한 회차 돌리세요.',
+            'RADAR_RUNS_DIR 을 .env.local 에 넣거나 레이더를 먼저 한 회차 돌리세요.'
         );
       }
       // 판정까지 끝난 회차만 고른다. 수집만 하다 만 폴더가 섞여 있다.
@@ -300,123 +312,132 @@ export const radarDiscovery: Discovery = {
     const r = raw as RadarRaw;
     const trends = Array.isArray(r?.trends) ? r.trends : [];
 
-    return trends
-      .filter((t) => (t.name || '').trim())
-      // 상시어로 내린 것은 후보가 아니다. 레이더 화면에서도 카드에서 내려간다.
-      .filter((t) => !t.held)
-      // 구간을 못 낸 것(기울기 미측정)은 판정이 안 끝난 것이다. 보드에 올리면 253개가 덮는다.
-      .filter((t) => Boolean(t.stage))
-      .map((t): Candidate => {
-        const spread = t.spread ?? null;
-        const links = spread?.links ?? [];
+    return (
+      trends
+        .filter(t => (t.name || '').trim())
+        // 상시어로 내린 것은 후보가 아니다. 레이더 화면에서도 카드에서 내려간다.
+        .filter(t => !t.held)
+        // 구간을 못 낸 것(기울기 미측정)은 판정이 안 끝난 것이다. 보드에 올리면 253개가 덮는다.
+        .filter(t => Boolean(t.stage))
+        .map((t): Candidate => {
+          const spread = t.spread ?? null;
+          const links = spread?.links ?? [];
 
-        // 근거는 링크가 있는 것만이다. 확산 검증 게시물과 뉴스 기사 둘 다 받는다 —
-        // 둘 다 없으면 비어 있고 생성기 게이트가 막는다. 그게 맞는 동작이라 채워 넣지 않는다.
-        const news = t.news ?? null;
-        const evidence: Evidence[] = [
-          ...links.map((l) => ({
-            source: PLATFORM_LABEL[l.platform] || l.platform,
-            title: cut((l.text || '').trim(), 80) || `${l.author || '계정 미상'} 게시물`,
-            // 제목은 본문의 앞부분을 자른 것이라, 본문이 더 길 때만 따로 싣는다.
-            excerpt: bodyOf(l.body || l.text, l.text),
-            url: l.url,
-            note: l.author ? `계정 ${l.author}` : undefined,
-            metric: l.views ? `조회 ${l.views.toLocaleString('ko-KR')}` : undefined,
-          })),
-          ...(news?.links ?? []).map((a) => ({
-            source: a.source,
-            title: cut((a.title || '').trim(), 80) || '(제목 없음)',
-            excerpt: (a.summary || '').trim() || undefined,
-            url: a.url,
-            note: a.posted_at ? new Date(a.posted_at * 1000).toISOString().slice(0, 10) : undefined,
-          })),
-        ].filter((e) => e.url);
+          // 근거는 링크가 있는 것만이다. 확산 검증 게시물과 뉴스 기사 둘 다 받는다 —
+          // 둘 다 없으면 비어 있고 생성기 게이트가 막는다. 그게 맞는 동작이라 채워 넣지 않는다.
+          const news = t.news ?? null;
+          const evidence: Evidence[] = [
+            ...links.map(l => ({
+              source: PLATFORM_LABEL[l.platform] || l.platform,
+              title: cut((l.text || '').trim(), 80) || `${l.author || '계정 미상'} 게시물`,
+              // 제목은 본문의 앞부분을 자른 것이라, 본문이 더 길 때만 따로 싣는다.
+              excerpt: bodyOf(l.body || l.text, l.text),
+              url: l.url,
+              note: l.author ? `계정 ${l.author}` : undefined,
+              metric: l.views ? `조회 ${l.views.toLocaleString('ko-KR')}` : undefined,
+            })),
+            ...(news?.links ?? []).map(a => ({
+              source: a.source,
+              title: cut((a.title || '').trim(), 80) || '(제목 없음)',
+              excerpt: (a.summary || '').trim() || undefined,
+              url: a.url,
+              note: a.posted_at
+                ? new Date(a.posted_at * 1000).toISOString().slice(0, 10)
+                : undefined,
+            })),
+          ].filter(e => e.url);
 
-        const unit = unitOf(t.kind);
-        const profile = t.profile ?? null;
-        const rights: Rights = rightsFor(unit, t, profile);
+          const unit = unitOf(t.kind);
+          const profile = t.profile ?? null;
+          const rights: Rights = rightsFor(unit, t, profile);
 
-        return {
-          id: `radar:${key(t.name!)}`,
-          unit,
-          subject: t.name!.trim(),
-          verdict: verdictFor(t),
-          // '왜 지금'은 뉴스에서만 온다. 없으면 분류 근거로 대신한다 — 지어내지 않는다.
-          why: (news?.why || t.evidence || t.stage_why || '').trim(),
-          // 링크가 있고 기울기 출처가 있어야 근거가 섰다고 본다. 다만 '여럿이 말한다'를
-          // 확인하는 길이 둘이다 — 확산 검증 계정 2곳 이상, 또는 성격이 다른 매체 3곳 이상.
-          // 한 종류 매체만 다룬 것(one_kind)은 교차 확인으로 치지 않는다.
-          grounded:
-            evidence.length > 0 &&
-            Boolean(t.direction_source) &&
-            ((spread?.authors ?? 0) >= 2 ||
-              ((news?.sources?.length ?? 0) >= 3 && !news?.one_kind)),
-          momentum: {
-            views: t.views ?? null,
-            growth: t.growth ?? null,
-            // 서로 다른 계정 수는 3단계를 돌아야 안다. 없으면 없다고 둔다 —
-            // 게시물 수(publish_count)를 계정 수로 채우지 않는다. 그게 레이더에 있던 실수다.
-            accounts: spread?.authors ?? null,
-            platforms: (spread?.platforms ?? []).map((p) => PLATFORM_LABEL[p] || p),
-            extra: {
-              구간: t.stage ? ZONE_LABEL[t.stage] || t.stage : null,
-              규모: t.scale ?? null,
-              기울기: t.direction_value ?? null,
-              기울기출처: t.direction_source ?? null,
-              게시물수: t.publish_count ?? null,
-              급상승출처: SOURCE_LABEL[t.source || ''] || t.source || null,
-              유형: t.kind ?? null,
-              확산검증: spread ? `계정 ${spread.authors ?? 0} · 게시물 ${spread.posts ?? 0}` : null,
-              뉴스: news ? `매체 ${news.sources?.length ?? 0}곳 · 기사 ${news.articles ?? 0}건` : null,
-              // 벤치마킹(본보기 찾기)이 이 칸을 읽는다. 없으면 후보 이름으로 검색하는데,
-              // 뉴스 주제는 이름이 긴 제목이라 유튜브가 엉뚱한 걸 물어온다.
-              검색어: (t.search_keyword || '').trim() || t.name!.trim(),
+          return {
+            id: `radar:${key(t.name!)}`,
+            unit,
+            subject: t.name!.trim(),
+            verdict: verdictFor(t),
+            // '왜 지금'은 뉴스에서만 온다. 없으면 분류 근거로 대신한다 — 지어내지 않는다.
+            why: (news?.why || t.evidence || t.stage_why || '').trim(),
+            // 링크가 있고 기울기 출처가 있어야 근거가 섰다고 본다. 다만 '여럿이 말한다'를
+            // 확인하는 길이 둘이다 — 확산 검증 계정 2곳 이상, 또는 성격이 다른 매체 3곳 이상.
+            // 한 종류 매체만 다룬 것(one_kind)은 교차 확인으로 치지 않는다.
+            grounded:
+              evidence.length > 0 &&
+              Boolean(t.direction_source) &&
+              ((spread?.authors ?? 0) >= 2 ||
+                ((news?.sources?.length ?? 0) >= 3 && !news?.one_kind)),
+            momentum: {
+              views: t.views ?? null,
+              growth: t.growth ?? null,
+              // 서로 다른 계정 수는 3단계를 돌아야 안다. 없으면 없다고 둔다 —
+              // 게시물 수(publish_count)를 계정 수로 채우지 않는다. 그게 레이더에 있던 실수다.
+              accounts: spread?.authors ?? null,
+              platforms: (spread?.platforms ?? []).map(p => PLATFORM_LABEL[p] || p),
+              extra: {
+                구간: t.stage ? ZONE_LABEL[t.stage] || t.stage : null,
+                규모: t.scale ?? null,
+                기울기: t.direction_value ?? null,
+                기울기출처: t.direction_source ?? null,
+                게시물수: t.publish_count ?? null,
+                급상승출처: SOURCE_LABEL[t.source || ''] || t.source || null,
+                유형: t.kind ?? null,
+                확산검증: spread
+                  ? `계정 ${spread.authors ?? 0} · 게시물 ${spread.posts ?? 0}`
+                  : null,
+                뉴스: news
+                  ? `매체 ${news.sources?.length ?? 0}곳 · 기사 ${news.articles ?? 0}건`
+                  : null,
+                // 벤치마킹(본보기 찾기)이 이 칸을 읽는다. 없으면 후보 이름으로 검색하는데,
+                // 뉴스 주제는 이름이 긴 제목이라 유튜브가 엉뚱한 걸 물어온다.
+                검색어: (t.search_keyword || '').trim() || t.name!.trim(),
+              },
             },
-          },
-          evidence,
-          rights,
-          // 레이더가 판정한 것을 그대로 넘긴다. 이 칸이 비어 있어서 이미지 생성기가
-          // '채우는 경로가 없다'는 사유로 세워져 있었다 — 경로가 여기다.
-          hint: {
-            angle: profile?.content_angle || undefined,
-            tone: profile?.tone || undefined,
-            features: profile?.features || undefined,
-            imagePrompt: profile?.image_prompt || undefined,
-            motionPrompt: profile?.motion_prompt || undefined,
-            negativePrompt: profile?.negative_prompt || undefined,
-          },
-          review: 'pending',
-          lifecycle: 'active',
-          origin: { discoveryId: 'radar', runId: r.runId || ctx.runId, runAt: ctx.runAt },
-          raw: {
-            stage: t.stage,
-            news: news ? { sources: news.sources, articles: news.articles, oneKind: news.one_kind } : null,
-            stageWhy: t.stage_why,
-            trendWhy: t.trend_why,
-            caveat: t.caveat,
-            curve: t.curve,
-            weekCounts: spread?.week_counts,
-          },
-        };
-      })
-      /*
-       * 근거 레코드가 0건인 것은 후보로 세우지 않는다 (지시서 P3-1, 2026-09-17).
-       *
-       * 이 9건이 카드뉴스·포스터 게이트를 막고 있던 전부였다. 게이트는 제대로 동작한
-       * 것이라 해제하지 않고, 후보로 올라오는 것 자체를 막는다. 채울 링크가 애초에 없다 —
-       * 레이더가 준 건 틱톡 해시태그 순위 한 줄(게시물수 699)뿐이고 게시물도 기사도 없다.
-       *
-       * **라벨(`kind: 미분류`)로 거르지 않는다.** 미분류는 증상이고 원인은 근거 부재다.
-       * 실측: 미분류로 걸면 4건, 근거 0건으로 걸면 9건이고 미분류는 그 안에 전부 포함된다.
-       * 라벨에만 기대면 `hypic`·`캡컷`(둘 다 앱 이름인데 `kind: 모습`) 과
-       * `코드컵에서 나온 세계 1위의 레전드 플레이`(영상 제목인데 `kind: 사건`)가 새어 나간다.
-       *
-       * 지우는 것이 아니라 규칙이다. 원본은 스냅샷에 그대로 있고 이 줄만 빼면 되돌아온다.
-       */
-      .filter((c) => c.evidence.length > 0);
+            evidence,
+            rights,
+            // 레이더가 판정한 것을 그대로 넘긴다. 이 칸이 비어 있어서 이미지 생성기가
+            // '채우는 경로가 없다'는 사유로 세워져 있었다 — 경로가 여기다.
+            hint: {
+              angle: profile?.content_angle || undefined,
+              tone: profile?.tone || undefined,
+              features: profile?.features || undefined,
+              imagePrompt: profile?.image_prompt || undefined,
+              motionPrompt: profile?.motion_prompt || undefined,
+              negativePrompt: profile?.negative_prompt || undefined,
+            },
+            review: 'pending',
+            lifecycle: 'active',
+            origin: { discoveryId: 'radar', runId: r.runId || ctx.runId, runAt: ctx.runAt },
+            raw: {
+              stage: t.stage,
+              news: news
+                ? { sources: news.sources, articles: news.articles, oneKind: news.one_kind }
+                : null,
+              stageWhy: t.stage_why,
+              trendWhy: t.trend_why,
+              caveat: t.caveat,
+              curve: t.curve,
+              weekCounts: spread?.week_counts,
+            },
+          };
+        })
+        /*
+         * 근거 레코드가 0건인 것은 후보로 세우지 않는다 (지시서 P3-1, 2026-09-17).
+         *
+         * 이 9건이 카드뉴스·포스터 게이트를 막고 있던 전부였다. 게이트는 제대로 동작한
+         * 것이라 해제하지 않고, 후보로 올라오는 것 자체를 막는다. 채울 링크가 애초에 없다 —
+         * 레이더가 준 건 틱톡 해시태그 순위 한 줄(게시물수 699)뿐이고 게시물도 기사도 없다.
+         *
+         * **라벨(`kind: 미분류`)로 거르지 않는다.** 미분류는 증상이고 원인은 근거 부재다.
+         * 실측: 미분류로 걸면 4건, 근거 0건으로 걸면 9건이고 미분류는 그 안에 전부 포함된다.
+         * 라벨에만 기대면 `hypic`·`캡컷`(둘 다 앱 이름인데 `kind: 모습`) 과
+         * `코드컵에서 나온 세계 1위의 레전드 플레이`(영상 제목인데 `kind: 사건`)가 새어 나간다.
+         *
+         * 지우는 것이 아니라 규칙이다. 원본은 스냅샷에 그대로 있고 이 줄만 빼면 되돌아온다.
+         */
+        .filter(c => c.evidence.length > 0)
+    );
   },
 };
-
 
 /** 제목이 이미 본문의 앞부분이면 같은 말을 두 번 싣지 않는다. */
 function bodyOf(body: string | undefined, title: string | undefined): string | undefined {

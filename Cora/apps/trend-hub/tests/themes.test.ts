@@ -9,7 +9,7 @@ import { THEMES, checkTheme, contrast, MIN_BODY, type Theme } from '../lib/cardn
 
 test('모든 테마가 대비 문턱을 넘는다', () => {
   const bad = THEMES.filter((t: Theme) => !checkTheme(t).ok).map(
-    (t: Theme) => `${t.name}: ${checkTheme(t).problems.join(', ')}`,
+    (t: Theme) => `${t.name}: ${checkTheme(t).problems.join(', ')}`
   );
   assert.deepEqual(bad, [], `읽기 어려운 테마\n${bad.join('\n')}`);
 });

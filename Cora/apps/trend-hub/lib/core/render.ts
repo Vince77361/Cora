@@ -25,7 +25,7 @@ export interface RenderHealth {
 export class RenderError extends Error {
   constructor(
     message: string,
-    readonly status?: number,
+    readonly status?: number
   ) {
     super(message);
     this.name = 'RenderError';
@@ -102,7 +102,7 @@ export async function uploadPiece(
   bytes: Uint8Array,
   name: string,
   type = 'image/jpeg',
-  timeoutMs = 180_000,
+  timeoutMs = 180_000
 ): Promise<Piece> {
   const base = renderBase();
   if (!base) throw new RenderError('RENDER_BASE 가 없습니다.');
@@ -111,9 +111,10 @@ export async function uploadPiece(
   const j = await post<{ 조각번호?: string; 파일경로?: string }>(
     `${base}/실험/유경/조각/올리기`,
     { 올릴파일: { name, type, data } },
-    timeoutMs,
+    timeoutMs
   );
-  if (!j.조각번호 || !j.파일경로) throw new RenderError('조각을 올렸는데 번호나 경로를 받지 못했습니다.');
+  if (!j.조각번호 || !j.파일경로)
+    throw new RenderError('조각을 올렸는데 번호나 경로를 받지 못했습니다.');
   return { 번호: j.조각번호, 경로: j.파일경로 };
 }
 
@@ -133,7 +134,7 @@ export interface TitleOptions {
  */
 export async function renderTitle(
   input: { 사진경로: string; 제목: string; 부제?: string } & TitleOptions,
-  timeoutMs = 180_000,
+  timeoutMs = 180_000
 ): Promise<{ 번호: string; 쓴것: Record<string, unknown> }> {
   const base = renderBase();
   if (!base) throw new RenderError('RENDER_BASE 가 없습니다.');
@@ -141,7 +142,7 @@ export async function renderTitle(
   const j = await post<{ 조각번호?: string; 쓴것?: Record<string, unknown> }>(
     `${base}/image/타이틀`,
     { 사진: 사진경로, ...rest },
-    timeoutMs,
+    timeoutMs
   );
   if (!j.조각번호) throw new RenderError('구웠는데 조각 번호를 받지 못했습니다.');
   return { 번호: j.조각번호, 쓴것: j.쓴것 ?? {} };
@@ -197,7 +198,7 @@ async function post<T>(url: string, body: unknown, timeoutMs: number): Promise<T
  */
 export async function renderDeck(
   payload: unknown,
-  timeoutMs = 300_000,
+  timeoutMs = 300_000
 ): Promise<Record<string, unknown>> {
   const base = renderBase();
   if (!base) throw new RenderError('RENDER_BASE 가 없습니다.');
@@ -205,13 +206,16 @@ export async function renderDeck(
 }
 
 /** 등록된 겉모습 한 벌을 읽는다. 워크플로우의 '등록된 디자인 읽기' 노드와 같다. */
-export async function readDesign(sid: string, timeoutMs = 90_000): Promise<Record<string, unknown>> {
+export async function readDesign(
+  sid: string,
+  timeoutMs = 90_000
+): Promise<Record<string, unknown>> {
   const base = renderBase();
   if (!base) throw new RenderError('RENDER_BASE 가 없습니다.');
   return post<Record<string, unknown>>(
     `${base}/실험/유경/디자인/읽기`,
     { 동작: '디자인읽기', sid },
-    timeoutMs,
+    timeoutMs
   );
 }
 

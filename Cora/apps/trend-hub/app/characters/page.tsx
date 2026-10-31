@@ -41,7 +41,7 @@ export default async function CharactersPage({
 }) {
   const q = await searchParams;
   // 필터·페이지를 주소에 둔다. 클라이언트 상태로 두면 새로 고치면 풀리고 공유도 안 된다.
-  const kind = LINEAGE_KINDS.find((k) => k === q.lineage);
+  const kind = LINEAGE_KINDS.find(k => k === q.lineage);
   const onlyIndividual = q.rights === 'individual';
   const limit = Math.max(PAGE, Number(q.n) || PAGE);
   const topLimit = Math.max(PAGE, Number(q.tn) || PAGE);
@@ -53,18 +53,18 @@ export default async function CharactersPage({
     listRuns(),
   ]);
   const specs = availableDiscoveries()
-    .filter((d) => d.role === 'produces' && d.unit === 'subject')
-    .map((d) => ({ id: d.id, name: d.name, inputs: d.inputs }));
+    .filter(d => d.role === 'produces' && d.unit === 'subject')
+    .map(d => ({ id: d.id, name: d.name, inputs: d.inputs }));
   // 판정기마다 따로 센다. 상한이 나뉘었으므로 버튼마다 남은 횟수가 다르다.
   const quotas = new Map(
-    await Promise.all(specs.map(async (s) => [s.id, await runQuota(s.id)] as const)),
+    await Promise.all(specs.map(async s => [s.id, await runQuota(s.id)] as const))
   );
 
   const open = visibleOnly(
     all
       // 내려간 것(retired)도 뺀다. 목록은 '지금 표에 있는 것'만 보여 준다.
-      .filter((c) => c.unit === 'subject' && c.lifecycle === 'active')
-      .filter((c) => c.review !== 'rejected'),
+      .filter(c => c.unit === 'subject' && c.lifecycle === 'active')
+      .filter(c => c.review !== 'rejected')
   ).shown;
 
   /*
@@ -126,8 +126,8 @@ export default async function CharactersPage({
     (b.momentum.views ?? -1) - (a.momentum.views ?? -1);
 
   const filtered = open
-    .filter((c) => !kind || (c.lineage?.kind ?? '모름') === kind)
-    .filter((c) => !onlyIndividual || c.rights.ownership === 'individual')
+    .filter(c => !kind || (c.lineage?.kind ?? '모름') === kind)
+    .filter(c => !onlyIndividual || c.rights.ownership === 'individual')
     .sort(byWeight);
 
   /*
@@ -143,7 +143,7 @@ export default async function CharactersPage({
    */
   const daysOf = (c: Candidate): string[] => {
     const pts = trends.get(trendKey(c))?.points ?? [];
-    const ds = [...new Set(pts.map((p) => observedDay(p.at)))].sort();
+    const ds = [...new Set(pts.map(p => observedDay(p.at)))].sort();
     // 점이 없어도 후보가 있다는 건 최소 한 번 봤다는 뜻이다 (gradeOf 와 같은 규칙).
     return ds.length ? ds : [observedDay(c.origin.runAt)];
   };
@@ -169,13 +169,13 @@ export default async function CharactersPage({
    * 소식도 같은 필터를 탄다. 출신 칩을 눌러 '게임'만 보는 사람에게 위쪽만 전체를
    * 보여주면 두 구획의 잣대가 달라져 건수가 안 맞는다.
    */
-  const freshList = filtered.map((c) => [c, freshOf(c)] as const).filter((x) => x[1]);
+  const freshList = filtered.map(c => [c, freshOf(c)] as const).filter(x => x[1]);
   const topPage = freshList.slice(0, topLimit);
   const topMore = freshList.length - topPage.length;
 
   const page = filtered.slice(0, limit);
   const more = filtered.length - page.length;
-  const individuals = open.filter((c) => c.rights.ownership === 'individual').length;
+  const individuals = open.filter(c => c.rights.ownership === 'individual').length;
 
   /*
    * **캐릭터 회차만 센다.** `listRuns()[0]` 은 밈·이슈까지 섞인 전체 최신이라,
@@ -183,8 +183,7 @@ export default async function CharactersPage({
    * 거짓말이다(2026-09-19 실측: 캐릭터 02:20, 밈 04:22). 이 줄이 하는 일은 화면에
    * 뜬 68건이 언제 값인지 알려주는 것이므로, 그 68건을 낳은 회차만 봐야 한다.
    */
-  const lastCharRun =
-    runs.find((r) => getDiscovery(r.discoveryId)?.unit === 'subject')?.at ?? null;
+  const lastCharRun = runs.find(r => getDiscovery(r.discoveryId)?.unit === 'subject')?.at ?? null;
 
   const href = (next: { lineage?: string; rights?: string; n?: number; tn?: number }) => {
     const p = new URLSearchParams();
@@ -213,9 +212,13 @@ export default async function CharactersPage({
       <div>
         <h1 className="text-xl font-semibold tracking-tight">캐릭터·굿즈</h1>
         <p className="mt-1 max-w-2xl text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-          소셜에서 캐릭터를 찾아 <strong>어디서 왔는지</strong>와 <strong>만들어도 되는 권리인지</strong>를
-          가립니다. <strong>여러 계정이 말한 순서</strong>입니다 — 조회수가 아닙니다. 검색추이(급등)는 재지 않습니다 —
-          그건 <Link href="/issues" className="underline">뉴스·사건</Link> 쪽 잣대입니다.
+          소셜에서 캐릭터를 찾아 <strong>어디서 왔는지</strong>와{' '}
+          <strong>만들어도 되는 권리인지</strong>를 가립니다. <strong>여러 계정이 말한 순서</strong>
+          입니다 — 조회수가 아닙니다. 검색추이(급등)는 재지 않습니다 — 그건{' '}
+          <Link href="/issues" className="underline">
+            뉴스·사건
+          </Link>{' '}
+          쪽 잣대입니다.
         </p>
       </div>
 
@@ -225,7 +228,7 @@ export default async function CharactersPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <RunStatus lastAt={lastCharRun} count={open.length} />
         <div className="flex flex-wrap items-start gap-3">
-          {specs.map((s) => (
+          {specs.map(s => (
             <FindButton key={s.id} spec={s} quota={quotas.get(s.id)} />
           ))}
         </div>
@@ -259,7 +262,11 @@ export default async function CharactersPage({
             <Link
               href={href({ tn: topLimit + PAGE * 3 })}
               className="num mt-3 inline-block rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors"
-              style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+              style={{
+                background: 'var(--surface)',
+                border: '1px solid var(--line)',
+                color: 'var(--ink-2)',
+              }}
             >
               {topMore}건 더
             </Link>
@@ -280,8 +287,14 @@ export default async function CharactersPage({
         {/* 출신 칩. 선택된 것만 파랑 배경에 흰 글씨 — 어느 갈래를 보고 있는지가 한눈에 읽혀야 한다. */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Chip href={href({ lineage: '' })} on={!kind} label="전체" count={open.length} />
-          {LINEAGE_KINDS.filter((k) => counts.get(k)).map((k) => (
-            <Chip key={k} href={href({ lineage: k })} on={kind === k} label={k} count={counts.get(k) ?? 0} />
+          {LINEAGE_KINDS.filter(k => counts.get(k)).map(k => (
+            <Chip
+              key={k}
+              href={href({ lineage: k })}
+              on={kind === k}
+              label={k}
+              count={counts.get(k) ?? 0}
+            />
           ))}
           {individuals > 0 && (
             <>
@@ -312,7 +325,7 @@ export default async function CharactersPage({
           </p>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {page.map((c) => {
+            {page.map(c => {
               const t = shots.get(c.id) ?? [];
               return (
                 <ThumbCard
@@ -335,7 +348,11 @@ export default async function CharactersPage({
           <Link
             href={href({ n: limit + PAGE * 3 })}
             className="num rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors"
-            style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink-2)',
+            }}
           >
             {more}건 더
           </Link>
@@ -347,9 +364,9 @@ export default async function CharactersPage({
       </div>
 
       <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-        수집 단계에서 19금 게시물은 버립니다. 글자만 보고 거르는 것이라 완벽하지 않습니다 —
-        이상한 것이 보이면 기각해 주세요. 출신에 <strong>추정</strong>이 붙은 것은 자료에 없고
-        모델이 아는 것이라 확인이 필요합니다.
+        수집 단계에서 19금 게시물은 버립니다. 글자만 보고 거르는 것이라 완벽하지 않습니다 — 이상한
+        것이 보이면 기각해 주세요. 출신에 <strong>추정</strong>이 붙은 것은 자료에 없고 모델이 아는
+        것이라 확인이 필요합니다.
       </p>
     </div>
   );
@@ -399,7 +416,11 @@ function Chip({
     <Link
       href={href}
       className="rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors"
-      style={on ? active : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+      style={
+        on
+          ? active
+          : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }
+      }
     >
       {label} <span className="num opacity-70">{count}</span>
     </Link>

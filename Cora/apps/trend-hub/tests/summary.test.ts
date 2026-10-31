@@ -19,31 +19,58 @@ import type { PostRecord } from '../lib/core/post-record';
 
 const group = (name: string): SummaryInput => ({
   name,
-  posts: [{ sourceId: 'tt:1', platform: 'tiktok', authorName: 'a', authorId: 'a', tags: [], title: '', text: '본문', views: 0, reactions: 0, followers: 0, url: 'https://x.test/1', postedAt: null }] as SummaryInput['posts'],
+  posts: [
+    {
+      sourceId: 'tt:1',
+      platform: 'tiktok',
+      authorName: 'a',
+      authorId: 'a',
+      tags: [],
+      title: '',
+      text: '본문',
+      views: 0,
+      reactions: 0,
+      followers: 0,
+      url: 'https://x.test/1',
+      postedAt: null,
+    },
+  ] as SummaryInput['posts'],
 });
 
 test('요약: 입력에 없던 이름은 버린다', () => {
-  const out = pick([group('치이카와')], [
-    { id: '치이카와', summary: '편의점 신상 굿즈가 나왔다는 게시물이 많다.' },
-    { id: '없는캐릭터', summary: '지어낸 요약' },
-  ]);
+  const out = pick(
+    [group('치이카와')],
+    [
+      { id: '치이카와', summary: '편의점 신상 굿즈가 나왔다는 게시물이 많다.' },
+      { id: '없는캐릭터', summary: '지어낸 요약' },
+    ]
+  );
   assert.equal(out.length, 1);
   assert.equal(out[0].name, '치이카와');
 });
 
 test('요약: 빈 문자열은 칸을 만들지 않는다', () => {
-  const out = pick([group('로빈'), group('치이카와')], [
-    { id: '로빈', summary: '   ' },
-    { id: '치이카와', summary: '굿즈 이야기' },
-  ]);
-  assert.deepEqual(out.map((x) => x.name), ['치이카와']);
+  const out = pick(
+    [group('로빈'), group('치이카와')],
+    [
+      { id: '로빈', summary: '   ' },
+      { id: '치이카와', summary: '굿즈 이야기' },
+    ]
+  );
+  assert.deepEqual(
+    out.map(x => x.name),
+    ['치이카와']
+  );
 });
 
 test('요약: 같은 이름이 두 번 와도 하나만 쓴다', () => {
-  const out = pick([group('로빈')], [
-    { id: '로빈', summary: '먼저 온 것' },
-    { id: '로빈', summary: '나중에 온 것' },
-  ]);
+  const out = pick(
+    [group('로빈')],
+    [
+      { id: '로빈', summary: '먼저 온 것' },
+      { id: '로빈', summary: '나중에 온 것' },
+    ]
+  );
   assert.equal(out.length, 1);
   assert.equal(out[0].summary, '먼저 온 것');
 });
@@ -130,7 +157,10 @@ const raw = {
 const CTX = { runId: 'r1', runAt: '2026-09-18T00:00:00.000Z', mock: false };
 
 test('정규화: 저장된 요약이 이름으로 후보에 붙는다', () => {
-  const cands = d.normalize({ ...raw, summaries: [{ name: '햄보기', summary: '키링 신상 게시물' }] }, CTX);
+  const cands = d.normalize(
+    { ...raw, summaries: [{ name: '햄보기', summary: '키링 신상 게시물' }] },
+    CTX
+  );
   assert.equal(cands.length, 1);
   assert.equal(cands[0].summary, '키링 신상 게시물');
 });
@@ -143,7 +173,10 @@ test('정규화: 요약이 없는 옛 회차도 그대로 돈다', () => {
 });
 
 test('정규화: why 자리에 요약을 넣지 않는다', () => {
-  const cands = d.normalize({ ...raw, summaries: [{ name: '햄보기', summary: '키링 신상 게시물' }] }, CTX);
+  const cands = d.normalize(
+    { ...raw, summaries: [{ name: '햄보기', summary: '키링 신상 게시물' }] },
+    CTX
+  );
   assert.equal(cands[0].why, '');
 });
 
@@ -191,7 +224,9 @@ test('계정명일치: 이름이 계정명 머리에 오면 본인 계정으로 
 test('계정명일치: 가게가 나열한 캐릭터는 본인 계정이 아니다', async () => {
   const { verifyNames } = await import('../lib/collect/names');
   // 실제 계정이다. 이걸 '예'로 치면 파는 캐릭터가 전부 그 가게의 것이 된다.
-  const posts = [acct('💛리무네상점💛 산리오•지브리•모루카•짱구•치이카와', 'rimustore__', '치이카와 입고')];
+  const posts = [
+    acct('💛리무네상점💛 산리오•지브리•모루카•짱구•치이카와', 'rimustore__', '치이카와 입고'),
+  ];
   const [n] = verifyNames(posts, [draft('치이카와', ['x:rimustore__'])], 1);
   assert.equal(n.selfNamed, false);
 });
@@ -214,28 +249,45 @@ test('계정명일치: 글자 그대로 같은 계정은 그대로 인정한다'
 
 test('시간축: 월별 편수로 나가고 빈 달도 0 으로 채운다', () => {
   const mk = (id: string, at: string, runAt: string): PostRecord =>
-    ({ id, platform: 'youtube', url: `https://y.test/${id}`, postedAt: at, account: 'a',
-       views: null, candidateId: 'character:로빈', discoveryId: 'character-native',
-       runId: 'r', runAt } as PostRecord);
+    ({
+      id,
+      platform: 'youtube',
+      url: `https://y.test/${id}`,
+      postedAt: at,
+      account: 'a',
+      views: null,
+      candidateId: 'character:로빈',
+      discoveryId: 'character-native',
+      runId: 'r',
+      runAt,
+    }) as PostRecord;
   const t = toTopic(candidate(), [
     mk('y1', '2026-06-10T00:00:00.000Z', '2026-09-14T00:00:00.000Z'),
     mk('y2', '2026-08-02T00:00:00.000Z', '2026-09-18T00:00:00.000Z'),
     mk('y3', '2026-08-20T00:00:00.000Z', '2026-09-18T00:00:00.000Z'),
   ]);
   assert.deepEqual(
-    t.metrics.trend.map((p) => `${p.at}:${p.value}`),
+    t.metrics.trend.map(p => `${p.at}:${p.value}`),
     ['2026-06-01:1', '2026-07-01:0', '2026-08-01:2'],
-    '빈 달을 건너뛰면 간격이 거짓말을 한다',
+    '빈 달을 건너뛰면 간격이 거짓말을 한다'
   );
 });
 
 test('시간축: 첫 관측일은 origin.runAt 이 아니라 가장 이른 때다', () => {
   // 후보 행은 회차마다 덮어써져 origin.runAt 이 매일 앞으로 밀린다. 그러면 관측 구간이
   // 영영 안 열린다. 레코드에 09-14 가 남아 있으면 그게 첫 관측일이다.
-  const post = { id: 'y1', platform: 'youtube', url: 'https://y.test/1',
-    postedAt: '2026-08-10T00:00:00.000Z', account: 'a', views: null,
-    candidateId: 'character:로빈', discoveryId: 'character-native', runId: 'r',
-    runAt: '2026-09-14T00:00:00.000Z' } as PostRecord;
+  const post = {
+    id: 'y1',
+    platform: 'youtube',
+    url: 'https://y.test/1',
+    postedAt: '2026-08-10T00:00:00.000Z',
+    account: 'a',
+    views: null,
+    candidateId: 'character:로빈',
+    discoveryId: 'character-native',
+    runId: 'r',
+    runAt: '2026-09-14T00:00:00.000Z',
+  } as PostRecord;
   const t = toTopic(candidate(), [post]);
   assert.equal(t.metrics.observed_from, '2026-09-14');
 });
@@ -262,16 +314,26 @@ test('예약: 상한 밖의 개인 창작자를 끌어올린다', async () => {
   const list = [...Array(6)].map((_, i) => nm(`기업${i}`)).concat([nm('창작자', true)]);
   const out = pickForTable(list, 6, 4);
   assert.equal(out.length, 6, '자리 수는 그대로다');
-  assert.ok(out.some((n) => n.name === '창작자'), '예약 자리로 들어와야 한다');
-  assert.ok(!out.some((n) => n.name === '기업5'), '순위가 가장 낮은 비예약 항목이 밀린다');
+  assert.ok(
+    out.some(n => n.name === '창작자'),
+    '예약 자리로 들어와야 한다'
+  );
+  assert.ok(!out.some(n => n.name === '기업5'), '순위가 가장 낮은 비예약 항목이 밀린다');
   assert.equal(out[0].name, '기업0', '위쪽 순위는 건드리지 않는다');
 });
 
 test('예약: 이미 들어 있으면 아무것도 안 한다', async () => {
   const { pickForTable } = await import('../lib/discoveries/character-native');
-  const list = [nm('창작자', true), ...[...Array(5)].map((_, i) => nm(`기업${i}`)), nm('뒤창작자', true)];
+  const list = [
+    nm('창작자', true),
+    ...[...Array(5)].map((_, i) => nm(`기업${i}`)),
+    nm('뒤창작자', true),
+  ];
   const out = pickForTable(list, 6, 1);
-  assert.deepEqual(out.map((n) => n.name), ['창작자', '기업0', '기업1', '기업2', '기업3', '기업4']);
+  assert.deepEqual(
+    out.map(n => n.name),
+    ['창작자', '기업0', '기업1', '기업2', '기업3', '기업4']
+  );
 });
 
 test('예약: 채울 개인 창작자가 없으면 자리를 비우지 않는다', async () => {
@@ -279,11 +341,14 @@ test('예약: 채울 개인 창작자가 없으면 자리를 비우지 않는다
   const list = [...Array(8)].map((_, i) => nm(`기업${i}`));
   const out = pickForTable(list, 6, 4);
   assert.equal(out.length, 6);
-  assert.ok(out.every((n) => !n.selfNamed));
+  assert.ok(out.every(n => !n.selfNamed));
 });
 
 test('예약: 상한에 못 미치면 밀어낼 이유가 없다', async () => {
   const { pickForTable } = await import('../lib/discoveries/character-native');
   const list = [nm('기업0'), nm('창작자', true)];
-  assert.deepEqual(pickForTable(list, 6, 4).map((n) => n.name), ['기업0', '창작자']);
+  assert.deepEqual(
+    pickForTable(list, 6, 4).map(n => n.name),
+    ['기업0', '창작자']
+  );
 });

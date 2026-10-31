@@ -19,13 +19,14 @@ const GO = process.argv.includes('--go');
 type NewsRawish = { articles?: Article[]; drafts?: TopicDraft[]; categories?: CategoryVerdict[] };
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
 
   // 주제 → 마지막 회차.
   const last = new Map<string, string>();
   for (const s of snaps) {
     const raw = (s.raw ?? {}) as NewsRawish;
-    for (const t of verifyTopics(raw.articles ?? [], raw.drafts ?? [])) last.set(key(t.topic), s.runId);
+    for (const t of verifyTopics(raw.articles ?? [], raw.drafts ?? []))
+      last.set(key(t.topic), s.runId);
   }
 
   let total = { input: 0, output: 0 };
@@ -33,9 +34,9 @@ async function main() {
 
   for (const s of snaps) {
     const raw = (s.raw ?? {}) as NewsRawish;
-    const had = new Set((raw.categories ?? []).map((c) => key(c.topic)));
+    const had = new Set((raw.categories ?? []).map(c => key(c.topic)));
     const mine = verifyTopics(raw.articles ?? [], raw.drafts ?? []).filter(
-      (t) => last.get(key(t.topic)) === s.runId && !had.has(key(t.topic)),
+      t => last.get(key(t.topic)) === s.runId && !had.has(key(t.topic))
     );
     if (!mine.length) continue;
 
@@ -43,11 +44,11 @@ async function main() {
     if (!GO) continue;
 
     const r = await classifyNews(
-      mine.map((t) => ({
+      mine.map(t => ({
         topic: t.topic,
         why: t.why,
-        evidence: t.articles.slice(0, 3).map((a) => `[${a.sourceName}] ${a.title}`),
-      })),
+        evidence: t.articles.slice(0, 3).map(a => `[${a.sourceName}] ${a.title}`),
+      }))
     );
     await patchSnapshotRaw(s.runId, { categories: [...(raw.categories ?? []), ...r.verdicts] });
     total.input += r.usage.input;
@@ -60,14 +61,16 @@ async function main() {
 
   console.log(
     `\n토큰 입력 ${total.input.toLocaleString('ko-KR')} 출력 ${total.output.toLocaleString('ko-KR')}` +
-      ` ≈ $${((total.input * 1) / 1e6 + (total.output * 5) / 1e6).toFixed(3)}`,
+      ` ≈ $${((total.input * 1) / 1e6 + (total.output * 5) / 1e6).toFixed(3)}`
   );
 
   const by = new Map<string, string[]>();
   for (const v of all) by.set(v.category, [...(by.get(v.category) ?? []), v.topic]);
   console.log('\n■ 갈래별');
   for (const [cat, list] of [...by].sort((a, b) => b[1].length - a[1].length)) {
-    console.log(`   ${cat.padEnd(12)} ${String(list.length).padStart(2)}건  ${list.slice(0, 5).join(' · ')}${list.length > 5 ? ' …' : ''}`);
+    console.log(
+      `   ${cat.padEnd(12)} ${String(list.length).padStart(2)}건  ${list.slice(0, 5).join(' · ')}${list.length > 5 ? ' …' : ''}`
+    );
   }
 
   const rn = await renormalize(d.id, (raw, ctx) => d.normalize(raw, ctx));

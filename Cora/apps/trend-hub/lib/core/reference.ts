@@ -40,10 +40,10 @@ export const MAX_REFERENCES = 4;
 export function referencesFor(
   c: Candidate,
   posts: PostRecord[],
-  limit = MAX_REFERENCES,
+  limit = MAX_REFERENCES
 ): ReferenceImage[] {
   const mine = posts
-    .filter((p) => p.candidateId === c.id && p.thumbnailUrl)
+    .filter(p => p.candidateId === c.id && p.thumbnailUrl)
     /*
      * **캐릭터가 크게 보이는 장을 먼저** (charShot 0·1·2, 2026-09-19).
      * 최신순으로만 고르면 언박싱 첫 프레임의 사람 얼굴이 대표가 된다 — 참조 이미지는
@@ -52,8 +52,7 @@ export function referencesFor(
      */
     .sort(
       (a, b) =>
-        (b.charShot ?? 1) - (a.charShot ?? 1) ||
-        (b.postedAt ?? '').localeCompare(a.postedAt ?? ''),
+        (b.charShot ?? 1) - (a.charShot ?? 1) || (b.postedAt ?? '').localeCompare(a.postedAt ?? '')
     );
 
   // 플랫폼별 줄을 세워 두고 한 바퀴씩 돌아가며 뽑는다.
@@ -66,7 +65,7 @@ export function referencesFor(
 
   const out: ReferenceImage[] = [];
   const queues = [...lanes.values()];
-  while (out.length < limit && queues.some((q) => q.length)) {
+  while (out.length < limit && queues.some(q => q.length)) {
     for (const q of queues) {
       if (out.length >= limit) break;
       const p = q.shift();

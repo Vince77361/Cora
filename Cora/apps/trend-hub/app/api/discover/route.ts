@@ -11,7 +11,10 @@ export async function POST(req: Request) {
   const d = getDiscovery(body.discoveryId ?? '');
   if (!d) return NextResponse.json({ error: '판정기를 찾을 수 없습니다.' }, { status: 404 });
   if (d.role !== 'produces') {
-    return NextResponse.json({ error: '이 판정기는 후보를 낳지 않습니다. 후보 상세에서 붙이세요.' }, { status: 400 });
+    return NextResponse.json(
+      { error: '이 판정기는 후보를 낳지 않습니다. 후보 상세에서 붙이세요.' },
+      { status: 400 }
+    );
   }
 
   const trigger = req.headers.get('x-trend-hub-trigger') === 'automatic' ? 'automatic' : 'manual';
@@ -37,7 +40,7 @@ export async function POST(req: Request) {
     // 목 여부는 어댑터가 아니라 여기서 한 번에 박는다. 어댑터가 깜빡할 자리를 없앤다.
     const candidates = d
       .normalize(raw, ctx)
-      .map((c) => ({ ...c, origin: { ...c.origin, mock: ctx.mock } }));
+      .map(c => ({ ...c, origin: { ...c.origin, mock: ctx.mock } }));
     // 게시물 레코드는 후보로 요약되기 전의 낱개다 (지시서 P2). 구현한 판정기만 낸다.
     const records = d.records?.(raw, ctx, candidates) ?? [];
     const { added, updated } = await upsertCandidates(
@@ -50,7 +53,7 @@ export async function POST(req: Request) {
         trigger,
       },
       raw,
-      records,
+      records
     );
     return NextResponse.json({
       runId: ctx.runId,
@@ -62,6 +65,9 @@ export async function POST(req: Request) {
       quota: await runQuota(d.id),
     });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 });
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : String(e) },
+      { status: 502 }
+    );
   }
 }

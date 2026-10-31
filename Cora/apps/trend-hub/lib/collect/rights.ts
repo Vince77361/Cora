@@ -45,8 +45,14 @@ const SCHEMA = {
         type: 'object',
         additionalProperties: false,
         required: [
-          'name', 'ownership', 'confidence', 'evidence', 'why_trending', 'trend_grounded',
-          'visual_grounded', 'prompt_basis',
+          'name',
+          'ownership',
+          'confidence',
+          'evidence',
+          'why_trending',
+          'trend_grounded',
+          'visual_grounded',
+          'prompt_basis',
         ],
         properties: {
           name: { type: 'string' },
@@ -101,19 +107,19 @@ false 이면 why_trending 은 "최근 확산 원인을 단정할 독립 출처�
 features 와 tone 은 확인된 것만 쓴다. 자료가 부족하면 "자료 부족" 이라고 쓴다.`;
 
 export async function judgeRights(
-  names: VerifiedName[],
+  names: VerifiedName[]
 ): Promise<{ verdicts: RightsVerdict[]; usage: { input: number; output: number } }> {
   if (!names.length) return { verdicts: [], usage: { input: 0, output: 0 } };
 
   const brief = names
-    .map((n) => {
+    .map(n => {
       const lines = [
         `### ${n.name}${n.aliases.length ? ` (다른 표기: ${n.aliases.join(', ')})` : ''}`,
         `확인된 자리: ${n.hits.join('·')} · 계정 ${n.authors.length} · 플랫폼 ${n.platforms.join(',')} · 계정명일치 ${n.selfNamed ? '예' : '아니오'}`,
       ];
       for (const p of n.posts.slice(0, 5)) {
         lines.push(
-          `- [${p.platform}] 계정명 "${p.authorName}" @${p.authorId} · 태그 ${p.tags.join(',') || '-'} · 조회 ${p.views}`,
+          `- [${p.platform}] 계정명 "${p.authorName}" @${p.authorId} · 태그 ${p.tags.join(',') || '-'} · 조회 ${p.views}`
         );
         lines.push(`  본문: ${cut(p.text.replace(/\s+/g, ' '), 180)}`);
       }
@@ -140,7 +146,7 @@ export async function judgeRights(
     } catch {
       throw new Error(`권리 판정 응답을 읽지 못했습니다: ${b.text.slice(0, 200)}`);
     }
-    verdicts = (raw.items ?? []).map((t) => ({
+    verdicts = (raw.items ?? []).map(t => ({
       name: String(t.name ?? '').trim(),
       ownership: (t.ownership as RightsVerdict['ownership']) ?? 'unknown',
       confidence: Number(t.confidence ?? 0),
@@ -187,7 +193,10 @@ export function tighten(v: RightsVerdict, n: VerifiedName): RightsVerdict {
   // 계정 하나짜리는 확산이라 부를 수 없다.
   if (n.authors.length <= 1) out.trendGrounded = false;
   // 시각 근거가 없는데 source_grounded 라고 하면 외형을 지어낸 것이다.
-  if (out.promptBasis === 'source_grounded' && (!out.visualGrounded || out.ownership !== 'individual')) {
+  if (
+    out.promptBasis === 'source_grounded' &&
+    (!out.visualGrounded || out.ownership !== 'individual')
+  ) {
     out.promptBasis = 'none';
     out.imagePrompt = '';
     out.motionPrompt = '';

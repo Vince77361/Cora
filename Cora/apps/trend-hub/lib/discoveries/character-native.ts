@@ -42,7 +42,7 @@ const TRACKS: Record<string, string[]> = {
 
 /** 세트별 검색어 수. 테스트가 세트가 다시 줄어드는 걸 막는다. */
 export const TRACKS_SIZE: Record<string, number> = Object.fromEntries(
-  Object.entries(TRACKS).map(([k, v]) => [k, v.length]),
+  Object.entries(TRACKS).map(([k, v]) => [k, v.length])
 );
 
 /** 최근 며칠까지 볼 것인가. v13.2 의 since30 과 같다. */
@@ -107,18 +107,26 @@ export const SELF_NAMED_SLOTS = 4;
 export function pickForTable<T extends { name: string; selfNamed: boolean }>(
   verified: T[],
   cap = MAX_CANDIDATES,
-  slots = SELF_NAMED_SLOTS,
+  slots = SELF_NAMED_SLOTS
 ): T[] {
   const head = verified.slice(0, cap);
   if (head.length < cap) return head; // 자리가 남으면 밀어낼 이유가 없다
-  const want = slots - head.filter((n) => n.selfNamed).length;
+  const want = slots - head.filter(n => n.selfNamed).length;
   if (want <= 0) return head;
 
-  const extras = verified.slice(cap).filter((n) => n.selfNamed).slice(0, want);
+  const extras = verified
+    .slice(cap)
+    .filter(n => n.selfNamed)
+    .slice(0, want);
   if (!extras.length) return head;
 
-  const drop = new Set(head.filter((n) => !n.selfNamed).slice(-extras.length).map((n) => n.name));
-  return [...head.filter((n) => !drop.has(n.name)), ...extras];
+  const drop = new Set(
+    head
+      .filter(n => !n.selfNamed)
+      .slice(-extras.length)
+      .map(n => n.name)
+  );
+  return [...head.filter(n => !drop.has(n.name)), ...extras];
 }
 
 interface CharRaw {
@@ -162,7 +170,7 @@ export function verifiedFrom(raw: unknown, runAt: string): ReturnType<typeof ver
   const r = (raw ?? {}) as Partial<CharRaw>;
   const fresh = withinWindow(r.posts ?? [], runAt);
   const safe = dropAdult(fresh).kept;
-  return verifyNames(safe, r.drafts ?? [], MIN_AUTHORS).filter((n) => !isAdultName(n.name));
+  return verifyNames(safe, r.drafts ?? [], MIN_AUTHORS).filter(n => !isAdultName(n.name));
 }
 
 export const characterNativeDiscovery: Discovery = {
@@ -196,7 +204,15 @@ export const characterNativeDiscovery: Discovery = {
     const set = TRACKS[input.track] ?? TRACKS.전체;
     // 검색어는 5개까지. 시드를 주면 맨 앞에 오고 마지막 하나가 밀려난다.
     const queries = (seed ? [seed, ...set] : set).slice(0, 5);
-    const empty: CharRaw = { posts: [], drafts: [], verdicts: [], queries, ok: [], failed: [], calls: 0 };
+    const empty: CharRaw = {
+      posts: [],
+      drafts: [],
+      verdicts: [],
+      queries,
+      ok: [],
+      failed: [],
+      calls: 0,
+    };
 
     if (ctx.mock || !hasTikHub()) return empty;
 
@@ -247,11 +263,11 @@ export const characterNativeDiscovery: Discovery = {
      * 원본에는 거르기 전의 게시물을 그대로 남긴다 — 규칙을 고쳐 다시 세울 여지를 남긴다.
      */
     const picked = pickForTable(
-      verifiedFrom({ posts: safe.kept, drafts: named.drafts }, ctx.runAt),
+      verifiedFrom({ posts: safe.kept, drafts: named.drafts }, ctx.runAt)
     );
     const judged = await judgeRights(picked);
     // 세 번째 LLM 호출. 대조를 통과한 후보만 묶어 한 번에 묻는다 — 후보 수만큼 부르지 않는다.
-    const summed = await summarizePosts(picked.map((n) => ({ name: n.name, posts: n.posts })));
+    const summed = await summarizePosts(picked.map(n => ({ name: n.name, posts: n.posts })));
 
     /*
      * 네 번째 LLM 호출 — 대표 사진 고르기 (charShot).
@@ -265,7 +281,9 @@ export const characterNativeDiscovery: Discovery = {
      * 돈을 쓴다. 같은 게시물이 여러 이름에 걸릴 수 있어 sourceId 로 한 번 접는다.
      * Haiku 에 8장씩 묶어 묻는다 — 회차당 몇 콜이고 값은 회차 전체에 비하면 잔돈이다.
      */
-    const shotTargets = [...new Map(picked.flatMap((n) => n.posts).map((p) => [p.sourceId, p])).values()];
+    const shotTargets = [
+      ...new Map(picked.flatMap(n => n.posts).map(p => [p.sourceId, p])).values(),
+    ];
     const shots = await scoreThumbs(shotTargets);
 
     return {
@@ -292,20 +310,20 @@ export const characterNativeDiscovery: Discovery = {
     // records·소급 요약이 보는 것과 어긋나지 않는다.
     // 30일 창을 안 걸면 몇 년 전 게시물이 '지금 뜨는 캐릭터'로 들어온다. v13.2 의 since30 이다.
     const verified = verifiedFrom(raw, ctx.runAt);
-    const byName = new Map((r.verdicts ?? []).map((v) => [key(v.name), v]));
+    const byName = new Map((r.verdicts ?? []).map(v => [key(v.name), v]));
     // 요약도 이름으로 잇는다. 후보 id 는 아래에서 만들어지므로 여기서 쓰면 규칙이 두 군데가 된다.
-    const sumByName = new Map((r.summaries ?? []).map((s) => [key(s.name), s.summary.trim()]));
-    const linByName = new Map((r.lineages ?? []).map((l) => [key(l.name), l]));
-    const trendByName = new Map((r.trends ?? []).map((t) => [key(t.name), t]));
+    const sumByName = new Map((r.summaries ?? []).map(s => [key(s.name), s.summary.trim()]));
+    const linByName = new Map((r.lineages ?? []).map(l => [key(l.name), l]));
+    const trendByName = new Map((r.trends ?? []).map(t => [key(t.name), t]));
 
     return pickForTable(verified).map((n): Candidate => {
       const rawV = byName.get(key(n.name));
       const v = rawV ? tighten(rawV, n) : undefined;
 
       const evidence: Evidence[] = n.posts
-        .filter((p) => p.url)
+        .filter(p => p.url)
         .slice(0, 8)
-        .map((p) => {
+        .map(p => {
           const body = p.text.replace(/\s+/g, ' ').trim();
           const title = cut(body, 80) || `${p.authorName} 게시물`;
           return {
@@ -392,7 +410,7 @@ export const characterNativeDiscovery: Discovery = {
   records(raw, ctx, candidates): PostRecord[] {
     const scores = ((raw ?? {}) as Partial<CharRaw>).shotScores ?? {};
     const verified = verifiedFrom(raw, ctx.runAt);
-    const idOf = new Map(candidates.map((c) => [key(c.subject), c.id]));
+    const idOf = new Map(candidates.map(c => [key(c.subject), c.id]));
 
     const out: PostRecord[] = [];
     for (const n of verified) {
@@ -414,11 +432,16 @@ export const characterNativeDiscovery: Discovery = {
   },
 };
 
-function verdictFor(v: RightsVerdict | undefined, n: ReturnType<typeof verifyNames>[number]): string {
+function verdictFor(
+  v: RightsVerdict | undefined,
+  n: ReturnType<typeof verifyNames>[number]
+): string {
   if (!v) return '판정 전';
   switch (v.ownership) {
     case 'individual':
-      return v.promptBasis === 'source_grounded' ? '개인 창작 — 제작 가능(허락 확인 후)' : '개인 창작 — 근거 보강 필요';
+      return v.promptBasis === 'source_grounded'
+        ? '개인 창작 — 제작 가능(허락 확인 후)'
+        : '개인 창작 — 근거 보강 필요';
     case 'corporate':
       return '기업 IP — 라이선스 필요';
     case 'disputed':
@@ -428,10 +451,14 @@ function verdictFor(v: RightsVerdict | undefined, n: ReturnType<typeof verifyNam
   }
 }
 
-function noteFor(v: RightsVerdict | undefined, n: ReturnType<typeof verifyNames>[number]): string | undefined {
+function noteFor(
+  v: RightsVerdict | undefined,
+  n: ReturnType<typeof verifyNames>[number]
+): string | undefined {
   const bits: string[] = [];
   if (v?.handle) bits.push(`원작자 추정 ${v.handle}. 실제 권리와 허락 범위를 확인하세요.`);
-  if (v?.ownership === 'corporate') bits.push('기업 권리자와 정식 라이선스·사용 범위 확인이 필요합니다.');
+  if (v?.ownership === 'corporate')
+    bits.push('기업 권리자와 정식 라이선스·사용 범위 확인이 필요합니다.');
   if (n.authors.length <= 1) bits.push('언급 계정이 하나뿐이라 확산으로 보기 어렵습니다.');
   if (v && !v.visualGrounded) bits.push('시각 근거가 자료에 없어 외형을 지어내지 않았습니다.');
   return bits.length ? bits.join(' ') : undefined;
@@ -444,11 +471,14 @@ function noteFor(v: RightsVerdict | undefined, n: ReturnType<typeof verifyNames>
  * 날짜를 못 읽은 게시물(postedAt: null)은 버리지 않는다 — 플랫폼마다 날짜가 안 오는
  * 경우가 있어서, 버리면 그 플랫폼이 통째로 사라진다.
  */
-export function withinWindow<T extends { postedAt: string | null }>(posts: T[], runAt: string): T[] {
+export function withinWindow<T extends { postedAt: string | null }>(
+  posts: T[],
+  runAt: string
+): T[] {
   const end = Date.parse(runAt);
   if (!Number.isFinite(end)) return posts;
   const start = end - WINDOW_DAYS * 24 * 60 * 60 * 1000;
-  return posts.filter((p) => {
+  return posts.filter(p => {
     if (!p.postedAt) return true;
     const t = Date.parse(p.postedAt);
     return !Number.isFinite(t) || t >= start;

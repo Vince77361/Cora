@@ -1,2 +1,2 @@
-export function reviewKeyFile():string;
-export function readReviewKey(file?:string):string;
+export function reviewKeyFile(): string;
+export function readReviewKey(file?: string): string;

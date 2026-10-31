@@ -66,7 +66,7 @@ export interface GeneratedImage {
 export async function generateImage(
   prompt: string,
   referenceUrls: string[],
-  opts: { requireReference?: boolean } = {},
+  opts: { requireReference?: boolean } = {}
 ): Promise<GeneratedImage | null> {
   if (opts.requireReference && !referenceUrls.length) return null;
 
@@ -83,7 +83,10 @@ export async function generateImage(
   for (const p of res?.candidates?.[0]?.content?.parts ?? []) {
     const d = p?.inline_data ?? p?.inlineData;
     if (d?.data) {
-      return { bytes: Buffer.from(d.data, 'base64'), mimeType: String(d.mime_type ?? d.mimeType ?? 'image/png') };
+      return {
+        bytes: Buffer.from(d.data, 'base64'),
+        mimeType: String(d.mime_type ?? d.mimeType ?? 'image/png'),
+      };
     }
   }
   return null;
@@ -95,7 +98,10 @@ async function fetchImage(url: string): Promise<{ base64: string; mimeType: stri
     const res = await fetch(url);
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
-    return { base64: buf.toString('base64'), mimeType: res.headers.get('content-type') || 'image/jpeg' };
+    return {
+      base64: buf.toString('base64'),
+      mimeType: res.headers.get('content-type') || 'image/jpeg',
+    };
   } catch {
     return null;
   }

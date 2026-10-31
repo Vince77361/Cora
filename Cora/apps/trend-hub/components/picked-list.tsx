@@ -47,25 +47,31 @@ export function PickedList({
   if (!ready) return null;
 
   const picked = new Set(ids);
-  const gs = grammars.filter((g) => picked.has(g.id));
-  const ts = topics.filter((t) => picked.has(t.id));
+  const gs = grammars.filter(g => picked.has(g.id));
+  const ts = topics.filter(t => picked.has(t.id));
 
   return (
     <div className="space-y-7">
       {gs.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-[15px] font-semibold">
-            방식 <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>{gs.length}</span>
+            방식{' '}
+            <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>
+              {gs.length}
+            </span>
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
-            {gs.map((g) => (
+            {gs.map(g => (
               <article
                 key={g.id}
                 className="rounded-xl p-4"
                 style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
               >
                 <div className="flex items-start gap-2">
-                  <Link href={`/grammars/${g.id}`} className="text-[18px] font-bold hover:underline">
+                  <Link
+                    href={`/grammars/${g.id}`}
+                    className="text-[18px] font-bold hover:underline"
+                  >
                     {g.name}
                   </Link>
                   <Remove onClick={() => remove(g.id)} name={g.name} />
@@ -75,7 +81,10 @@ export function PickedList({
                   {g.freshness === null ? (
                     <> · 아직 값이 없습니다</>
                   ) : (
-                    <> · 최근 한 달 <span className="num">{g.freshness}</span>%</>
+                    <>
+                      {' '}
+                      · 최근 한 달 <span className="num">{g.freshness}</span>%
+                    </>
                   )}
                 </p>
                 <p className="mt-2 text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
@@ -90,10 +99,13 @@ export function PickedList({
       {ts.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-[15px] font-semibold">
-            소재 <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>{ts.length}</span>
+            소재{' '}
+            <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>
+              {ts.length}
+            </span>
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
-            {ts.map((t) => (
+            {ts.map(t => (
               <article
                 key={t.id}
                 className="rounded-xl p-4"

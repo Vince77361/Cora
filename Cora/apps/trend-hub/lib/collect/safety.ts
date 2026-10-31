@@ -98,7 +98,7 @@ export function isAdult(post: Pick<Post, 'text' | 'title' | 'tags'>): boolean {
  * 조용히 사라지면 수집이 적게 된 건지 걸러진 건지 구분이 안 된다.
  */
 export function dropAdult<T extends Pick<Post, 'text' | 'title' | 'tags'>>(
-  posts: T[],
+  posts: T[]
 ): { kept: T[]; dropped: number; reasons: string[] } {
   const kept: T[] = [];
   const reasons = new Set<string>();
@@ -119,5 +119,5 @@ export function dropAdult<T extends Pick<Post, 'text' | 'title' | 'tags'>>(
 export function isAdultName(name: string): boolean {
   const k = name.trim().toLowerCase();
   if (ADULT_TAGS.has(k.replace(/\s+/g, ''))) return true;
-  return ADULT_TEXT.some((re) => re.test(name));
+  return ADULT_TEXT.some(re => re.test(name));
 }

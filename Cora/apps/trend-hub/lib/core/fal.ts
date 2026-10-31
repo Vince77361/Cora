@@ -27,7 +27,7 @@ export class FalError extends Error {
   constructor(
     message: string,
     readonly status?: number,
-    readonly body?: string,
+    readonly body?: string
   ) {
     super(message);
     this.name = 'FalError';
@@ -63,7 +63,7 @@ export interface TextToImageInput {
 
 export async function textToImage(
   input: TextToImageInput,
-  opts: { model?: string; timeoutMs?: number } = {},
+  opts: { model?: string; timeoutMs?: number } = {}
 ): Promise<FalResult> {
   const key = falKey();
   if (!key) {
@@ -103,8 +103,8 @@ export async function textToImage(
       has_nsfw_concepts?: boolean[];
     };
     const images = (json.images ?? [])
-      .filter((i) => i.url)
-      .map((i) => ({
+      .filter(i => i.url)
+      .map(i => ({
         url: i.url as string,
         width: i.width,
         height: i.height,

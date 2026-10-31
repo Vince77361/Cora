@@ -12,10 +12,19 @@ import { withinWindow } from '../lib/discoveries/character-native';
 import type { Post } from '../lib/collect/tikhub';
 import type { NameDraft } from '../lib/collect/names';
 
-const CHAR_QUERIES = ['캐릭터 굿즈', '캐릭터 인형', '요즘 캐릭터', '캐릭터 언박싱', '캐릭터 유행', '캐릭터', '굿즈', '인형'];
+const CHAR_QUERIES = [
+  '캐릭터 굿즈',
+  '캐릭터 인형',
+  '요즘 캐릭터',
+  '캐릭터 언박싱',
+  '캐릭터 유행',
+  '캐릭터',
+  '굿즈',
+  '인형',
+];
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === 'character-native');
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === 'character-native');
   const posts: Post[] = [];
   const names: string[] = [];
   const seen = new Set<string>();
@@ -28,20 +37,29 @@ async function main() {
     }
     for (const d of raw.drafts ?? []) names.push(d.name);
   }
-  const accounts = new Set(posts.map((p) => p.authorId || p.authorName));
-  console.log(`게시물 ${posts.length}건 · 계정 ${accounts.size}곳 · 이름 ${new Set(names).size}개\n`);
+  const accounts = new Set(posts.map(p => p.authorId || p.authorName));
+  console.log(
+    `게시물 ${posts.length}건 · 계정 ${accounts.size}곳 · 이름 ${new Set(names).size}개\n`
+  );
 
   const r = countPhrases(posts, { queries: CHAR_QUERIES, names: [...new Set(names)] });
   const by = new Map<string, number>();
   for (const d of r.dropped) by.set(d.why, (by.get(d.why) ?? 0) + 1);
 
-  console.log(`전체 문구 ${r.total.toLocaleString('ko-KR')}개 → 계정 ${MIN_ACCOUNTS}곳 이상 ${r.dropped.length + r.kept.length}개`);
-  for (const [why, n] of [...by].sort((a, b) => b[1] - a[1])) console.log(`   거름 ${why.padEnd(8)} ${n}`);
-  console.log(`   남음            ${r.kept.length} (그중 마케팅 상투어 ${r.kept.filter((k) => k.boilerplate).length})`);
+  console.log(
+    `전체 문구 ${r.total.toLocaleString('ko-KR')}개 → 계정 ${MIN_ACCOUNTS}곳 이상 ${r.dropped.length + r.kept.length}개`
+  );
+  for (const [why, n] of [...by].sort((a, b) => b[1] - a[1]))
+    console.log(`   거름 ${why.padEnd(8)} ${n}`);
+  console.log(
+    `   남음            ${r.kept.length} (그중 마케팅 상투어 ${r.kept.filter(k => k.boilerplate).length})`
+  );
 
   console.log('\n남은 것 상위 15');
   for (const p of r.kept.slice(0, 15)) {
-    console.log(`   계정 ${String(p.accounts.length).padStart(2)} · ${p.platforms.join(',').padEnd(18)} ${p.boilerplate ? '[상투어] ' : ''}${p.text}`);
+    console.log(
+      `   계정 ${String(p.accounts.length).padStart(2)} · ${p.platforms.join(',').padEnd(18)} ${p.boilerplate ? '[상투어] ' : ''}${p.text}`
+    );
   }
 }
 main();

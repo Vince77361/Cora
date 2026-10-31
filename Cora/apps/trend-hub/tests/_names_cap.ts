@@ -21,23 +21,26 @@ const GO = process.argv.includes('--go');
 const CAP = Number(process.argv[process.argv.indexOf('--go') + 1]) || 50;
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === 'character-native');
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === 'character-native');
   const snap = snaps[snaps.length - 1];
   const raw = snap.raw as { posts?: Post[]; drafts?: NameDraft[] };
   const posts = dropAdult(withinWindow(raw.posts ?? [], snap.at)).kept;
 
   const before = raw.drafts ?? [];
-  const beforeChar = before.filter((d) => d.entityType === 'character_candidate');
-  const beforeVerified = verifyNames(posts, before, 1).filter((n) => !isAdultName(n.name));
+  const beforeChar = before.filter(d => d.entityType === 'character_candidate');
+  const beforeVerified = verifyNames(posts, before, 1).filter(n => !isAdultName(n.name));
 
   console.log(`스냅샷 ${snap.runId} · 게시물 ${posts.length}건`);
   console.log(
-    `지금(한도 ${MAX_NAMES}): 제안 ${before.length} → 캐릭터 후보 ${beforeChar.length} → 대조 통과 ${beforeVerified.length} → 표에 오름 ${Math.min(beforeVerified.length, MAX_CANDIDATES)}\n`,
+    `지금(한도 ${MAX_NAMES}): 제안 ${before.length} → 캐릭터 후보 ${beforeChar.length} → 대조 통과 ${beforeVerified.length} → 표에 오름 ${Math.min(beforeVerified.length, MAX_CANDIDATES)}\n`
   );
 
   if (!GO) {
     const table = posts
-      .map((p) => `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut((p.text || '').replace(/\s+/g, ' '), 160)}`)
+      .map(
+        p =>
+          `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut((p.text || '').replace(/\s+/g, ' '), 160)}`
+      )
       .join('\n');
     const r = await new Anthropic().messages.countTokens({
       model: 'claude-opus-5',
@@ -47,7 +50,7 @@ async function main() {
     const out = 10227;
     console.log(
       `견적: 입력 ${r.input_tokens.toLocaleString('ko-KR')} 토큰 · 출력 약 ${out.toLocaleString('ko-KR')} → ` +
-        `약 $${((r.input_tokens * 5) / 1e6 + (out * 25) / 1e6).toFixed(2)} (한도를 올리면 출력이 더 는다)`,
+        `약 $${((r.input_tokens * 5) / 1e6 + (out * 25) / 1e6).toFixed(2)} (한도를 올리면 출력이 더 는다)`
     );
     console.log('실제로 돌리려면: --go 50');
     return;
@@ -56,26 +59,29 @@ async function main() {
   console.log(`한도 ${CAP} 으로 다시 제안받는다…`);
   const r = await proposeNames(posts, { max: CAP });
   const after = r.drafts;
-  const afterChar = after.filter((d) => d.entityType === 'character_candidate');
-  const afterVerified = verifyNames(posts, after, 1).filter((n) => !isAdultName(n.name));
+  const afterChar = after.filter(d => d.entityType === 'character_candidate');
+  const afterVerified = verifyNames(posts, after, 1).filter(n => !isAdultName(n.name));
 
   console.log(
-    `\n한도 ${CAP}: 제안 ${after.length} → 캐릭터 후보 ${afterChar.length} → 대조 통과 ${afterVerified.length} → 표에 오름 ${Math.min(afterVerified.length, MAX_CANDIDATES)}`,
+    `\n한도 ${CAP}: 제안 ${after.length} → 캐릭터 후보 ${afterChar.length} → 대조 통과 ${afterVerified.length} → 표에 오름 ${Math.min(afterVerified.length, MAX_CANDIDATES)}`
   );
-  console.log(`토큰 입력 ${r.usage.input.toLocaleString('ko-KR')} 출력 ${r.usage.output.toLocaleString('ko-KR')} · 약 $${((r.usage.input * 5) / 1e6 + (r.usage.output * 25) / 1e6).toFixed(2)}\n`);
+  console.log(
+    `토큰 입력 ${r.usage.input.toLocaleString('ko-KR')} 출력 ${r.usage.output.toLocaleString('ko-KR')} · 약 $${((r.usage.input * 5) / 1e6 + (r.usage.output * 25) / 1e6).toFixed(2)}\n`
+  );
 
-  const had = new Set(beforeVerified.map((n) => n.name));
-  const fresh = afterVerified.filter((n) => !had.has(n.name));
-  const lost = beforeVerified.filter((n) => !afterVerified.some((m) => m.name === n.name));
+  const had = new Set(beforeVerified.map(n => n.name));
+  const fresh = afterVerified.filter(n => !had.has(n.name));
+  const lost = beforeVerified.filter(n => !afterVerified.some(m => m.name === n.name));
 
   console.log(`■ 새로 나온 이름 ${fresh.length}건 — 쓸 만한가`);
   console.log('   이름              계정 플랫폼     조회   확인된자리');
   for (const n of fresh) {
     console.log(
-      `   ${n.name.padEnd(17)} ${String(n.authors.length).padStart(3)} ${n.platforms.join(',').padEnd(10)} ${String(n.views).padStart(7)}  ${n.hits.join('·')}`,
+      `   ${n.name.padEnd(17)} ${String(n.authors.length).padStart(3)} ${n.platforms.join(',').padEnd(10)} ${String(n.views).padStart(7)}  ${n.hits.join('·')}`
     );
   }
-  if (lost.length) console.log(`\n■ 이번엔 안 나온 이름 ${lost.length}건: ${lost.map((n) => n.name).join(', ')}`);
+  if (lost.length)
+    console.log(`\n■ 이번엔 안 나온 이름 ${lost.length}건: ${lost.map(n => n.name).join(', ')}`);
   console.log('\n※ 스냅샷에 저장하지 않았습니다. 실험입니다.');
 }
 main();

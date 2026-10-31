@@ -31,7 +31,8 @@ export function RunStatus({
         aria-hidden
       />
       <span className="text-[12.5px]" style={{ color: 'var(--ink-2)' }}>
-        자동 실행 꺼짐 — 지금은 <strong className="font-semibold">캐릭터 찾기</strong>를 눌러야 돕니다
+        자동 실행 꺼짐 — 지금은 <strong className="font-semibold">캐릭터 찾기</strong>를 눌러야
+        돕니다
       </span>
       <span className="num ml-auto text-[12px]" style={{ color: 'var(--mute)' }}>
         {lastAt ? `마지막 회차 ${when(lastAt)}` : '아직 돌린 회차가 없습니다'}
@@ -67,7 +68,7 @@ function when(at: string): string {
       hour12: false,
     })
       .formatToParts(t)
-      .map((x) => [x.type, x.value]),
+      .map(x => [x.type, x.value])
   );
   return `${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }

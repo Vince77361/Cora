@@ -55,8 +55,7 @@ export function PickCheck({
           color: on ? '#fff' : 'var(--ink-2)',
         }}
       >
-        <Box on={on} onDark={on} />
-        이 소재 담기
+        <Box on={on} onDark={on} />이 소재 담기
       </button>
     );
   }
@@ -67,7 +66,7 @@ export function PickCheck({
       aria-pressed={on}
       aria-label={on ? `${name} 담기 취소` : `${name} 담기`}
       title={on ? '담은 것 — 누르면 뺍니다' : '담기'}
-      onClick={(e) => {
+      onClick={e => {
         /* 카드 전체가 <Link> 다. 둘 다 있어야 페이지가 안 넘어간다. */
         e.preventDefault();
         e.stopPropagation();

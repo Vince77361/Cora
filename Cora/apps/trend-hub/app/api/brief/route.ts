@@ -19,8 +19,8 @@ export async function GET(req: Request) {
 
   const scope = q
     .getAll('scope')
-    .flatMap((s) => s.split(','))
-    .map((s) => s.trim())
+    .flatMap(s => s.split(','))
+    .map(s => s.trim())
     .filter((s): s is BriefScope => SCOPES.includes(s as BriefScope));
 
   const rawLimit = Number(q.get('limit'));
@@ -29,7 +29,10 @@ export async function GET(req: Request) {
   const [cands, posts] = await Promise.all([listCandidates(), listPosts()]);
   const brief = toBrief(cands, posts, {
     field: q.get('field') ?? '',
-    sources: q.getAll('source').flatMap((s) => s.split(',')).filter(Boolean),
+    sources: q
+      .getAll('source')
+      .flatMap(s => s.split(','))
+      .filter(Boolean),
     limit,
     ...(scope.length ? { scope } : {}),
   });

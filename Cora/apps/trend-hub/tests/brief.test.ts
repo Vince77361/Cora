@@ -74,7 +74,11 @@ test('레코드: 조회수를 안 쟀으면 0 이 아니라 null 이다', () => 
 test('계약: 썸네일이 있는 레코드만 images 가 된다', () => {
   const records: PostRecord[] = [
     toRecord(post, 'character:치이카와', RUN)!,
-    toRecord({ ...post, sourceId: 'tt:2', url: 'https://t.test/2', thumbnail: '' }, 'character:치이카와', RUN)!,
+    toRecord(
+      { ...post, sourceId: 'tt:2', url: 'https://t.test/2', thumbnail: '' },
+      'character:치이카와',
+      RUN
+    )!,
   ];
   const t = toTopic(candidate(), records);
   assert.equal(t.images.length, 1, '썸네일 없는 레코드는 항목을 만들지 않는다');
@@ -86,9 +90,15 @@ test('계약: 썸네일이 있는 레코드만 images 가 된다', () => {
 
 test('계약: 생성 이미지는 키를 넣기 전까지 나오지 않는다', () => {
   const t = toTopic(candidate(), [toRecord(post, 'character:치이카와', RUN)!]);
-  assert.equal(t.images.some((i) => i.role === 'material'), false);
+  assert.equal(
+    t.images.some(i => i.role === 'material'),
+    false
+  );
   // 그리고 빈 url 로 자리를 잡아 두지도 않는다.
-  assert.equal(t.images.every((i) => Boolean(i.url)), true);
+  assert.equal(
+    t.images.every(i => Boolean(i.url)),
+    true
+  );
 });
 
 test('계약: 근거 없는 후보는 내보내지 않는다', () => {
@@ -132,7 +142,7 @@ test('참조: 플랫폼을 흩어 담는다 — 같은 계정 4장은 한 장과
     toRecord(
       { ...post, sourceId: id, platform, url: `https://t.test/${id}`, postedAt: at },
       'character:치이카와',
-      RUN,
+      RUN
     )!;
   const refs = referencesFor(candidate(), [
     mk('a1', 'youtube', '2026-09-17T00:00:00.000Z'),
@@ -216,8 +226,12 @@ test('계약: caveat 은 rights.note 하나로만 나간다', () => {
   const t = toTopic(
     candidate({
       grounded: false,
-      rights: { basis: 'reference_required', ownership: 'corporate', note: '라이선스 확인이 필요합니다.' },
-    }),
+      rights: {
+        basis: 'reference_required',
+        ownership: 'corporate',
+        note: '라이선스 확인이 필요합니다.',
+      },
+    })
   );
   assert.equal('caveat' in t, false, '같은 문장을 두 칸에 싣지 않는다');
   assert.ok(t.rights.note, '경고 자체는 rights.note 에 남아 있어야 한다');

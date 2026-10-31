@@ -37,13 +37,18 @@ export function AttachButton({
       <button
         onClick={run}
         disabled={busy}
-        className="rounded-lg px-3 py-1.5 text-[12px] disabled:opacity-50" style={{ border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
+        className="rounded-lg px-3 py-1.5 text-[12px] disabled:opacity-50"
+        style={{ border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
         title="후보에서 입력을 채워 돌립니다. 주제를 다시 타이핑하지 않습니다."
       >
         {busy ? '…' : `${name} 붙이기`}
         {mock && <span className="ml-1 opacity-60">목</span>}
       </button>
-      {msg && <span className="text-[12px]" style={{ color: 'var(--down)' }}>{msg}</span>}
+      {msg && (
+        <span className="text-[12px]" style={{ color: 'var(--down)' }}>
+          {msg}
+        </span>
+      )}
     </span>
   );
 }

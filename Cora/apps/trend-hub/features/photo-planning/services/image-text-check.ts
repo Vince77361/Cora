@@ -12,7 +12,9 @@ const run = promisify(execFile);
 
 /** macOS Vision OCR 실행 파일(수동 제작 실험 도구). 서버(리눅스)에는 없으므로 null → unchecked. */
 export function defaultOcrRunner(): OcrRunner | null {
-  const bin = process.env.CORA_OCR_BIN || path.join(process.cwd(), '../../research/manual-production/bin/ocr');
+  const bin =
+    process.env.CORA_OCR_BIN ||
+    path.join(process.cwd(), '../../research/manual-production/bin/ocr');
   if (!existsSync(bin)) return null;
   return async file => {
     const { stdout } = await run(bin, [file], { timeout: 60000, maxBuffer: 16 << 20 });
@@ -21,10 +23,17 @@ export function defaultOcrRunner(): OcrRunner | null {
   };
 }
 
-const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
 
 /** 생성 이미지에 읽히는 글자·숫자가 2자 이상이면 text. OCR 을 못 쓰면 unchecked(사람 확인 필요). */
-export async function checkImageText(dataUrl: string, runner: OcrRunner | null = defaultOcrRunner()): Promise<TextCheck> {
+export async function checkImageText(
+  dataUrl: string,
+  runner: OcrRunner | null = defaultOcrRunner()
+): Promise<TextCheck> {
   if (!runner) return { status: 'unchecked' };
   const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl);
   if (!m || !EXT[m[1]]) return { status: 'unchecked' };

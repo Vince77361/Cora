@@ -89,14 +89,14 @@ test('캐릭터 발굴 기본 트랙은 전체를 본다', () => {
    * 교차 확인이라는 판정축이 같이 사라졌다.
    * 남의 IP 도 일단 담는다 — 거르는 건 수집이 아니라 권리 판정의 일이다.
    */
-  const track = characterNativeDiscovery.inputs.find((f) => f.name === 'track')!;
+  const track = characterNativeDiscovery.inputs.find(f => f.name === 'track')!;
   assert.equal(track.default, '전체');
   assert.ok((track.options ?? []).includes('팬아트'));
 });
 
 test('검색어 세트는 5개씩이다', () => {
   // 플랫폼당 노드가 5개였다. 3개로 줄인 것이 세트를 반토막 냈다.
-  for (const t of characterNativeDiscovery.inputs.find((f) => f.name === 'track')!.options ?? []) {
+  for (const t of characterNativeDiscovery.inputs.find(f => f.name === 'track')!.options ?? []) {
     assert.equal(TRACKS_SIZE[t], 5, `${t} 세트가 5개가 아니다`);
   }
 });

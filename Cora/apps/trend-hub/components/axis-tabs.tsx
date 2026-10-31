@@ -22,7 +22,7 @@ const TABS: { key: AxisTab; href: string; label: string }[] = [
 export function AxisTabs({ current }: { current: AxisTab }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="tablist">
-      {TABS.map((t) => {
+      {TABS.map(t => {
         const on = t.key === current;
         return (
           <Link
@@ -34,7 +34,11 @@ export function AxisTabs({ current }: { current: AxisTab }) {
             style={
               on
                 ? { background: 'var(--rita-ink)', color: '#fff' }
-                : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }
+                : {
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    color: 'var(--ink-2)',
+                  }
             }
           >
             {t.label}

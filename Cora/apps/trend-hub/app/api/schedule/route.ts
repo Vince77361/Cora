@@ -11,13 +11,14 @@ export async function POST(req: Request) {
   const body = (await req.json()) as Partial<Awaited<ReturnType<typeof collectionSchedule>>>;
   const current = await collectionSchedule();
   const newsDays = Array.isArray(body.newsDays)
-    ? body.newsDays.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+    ? body.newsDays.map(Number).filter(day => Number.isInteger(day) && day >= 0 && day <= 6)
     : current.newsDays;
-  const days = (value: unknown, fallback: number[]) => Array.isArray(value)
-    ? value.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
-    : fallback;
+  const days = (value: unknown, fallback: number[]) =>
+    Array.isArray(value)
+      ? value.map(Number).filter(day => Number.isInteger(day) && day >= 0 && day <= 6)
+      : fallback;
   const socialDays = Array.isArray(body.socialDays)
-    ? body.socialDays.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+    ? body.socialDays.map(Number).filter(day => Number.isInteger(day) && day >= 0 && day <= 6)
     : current.socialDays;
   const validTime = (value: unknown, fallback: string) =>
     typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : fallback;
@@ -55,16 +56,17 @@ export async function POST(req: Request) {
     memeTime: validTime(body.memeTime, current.memeTime),
     limits,
     /* 소재 기한. 0 은 '기한을 안 본다'는 뜻이라 살려 둔다 (lib/core/retire.ts). */
-    retire: body.retire && typeof body.retire === 'object'
-      ? {
-          maxAgeDays: Object.fromEntries(
-            Object.entries(body.retire.maxAgeDays ?? {})
-              .map(([id, v]) => [id, count(v, undefined)])
-              .filter((e): e is [string, number] => typeof e[1] === 'number'),
-          ),
-          maxMissDays: count(body.retire.maxMissDays, undefined),
-        }
-      : current.retire,
+    retire:
+      body.retire && typeof body.retire === 'object'
+        ? {
+            maxAgeDays: Object.fromEntries(
+              Object.entries(body.retire.maxAgeDays ?? {})
+                .map(([id, v]) => [id, count(v, undefined)])
+                .filter((e): e is [string, number] => typeof e[1] === 'number')
+            ),
+            maxMissDays: count(body.retire.maxMissDays, undefined),
+          }
+        : current.retire,
     /*
      * null 이 '지운다'다. undefined 는 JSON 에서 칸째 빠지므로 '안 보냈다'와 구분이 안 된다 —
      * 화면에서 칸을 비워도 저장값이 그대로 남아 다음에 열면 숫자가 되살아난다.

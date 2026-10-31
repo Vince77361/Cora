@@ -25,7 +25,7 @@ export interface LibraryItem {
 
 export function LibraryList({ items }: { items: LibraryItem[] }) {
   const [axis, setAxis] = useState<LibraryItem['axis'] | 'all'>('all');
-  const visible = axis === 'all' ? items : items.filter((item) => item.axis === axis);
+  const visible = axis === 'all' ? items : items.filter(item => item.axis === axis);
   const counts = new Map<LibraryItem['axis'], number>();
   for (const item of items) counts.set(item.axis, (counts.get(item.axis) ?? 0) + 1);
 
@@ -36,8 +36,12 @@ export function LibraryList({ items }: { items: LibraryItem[] }) {
         style={{ background: 'var(--surface)', border: '1px dashed var(--line)', borderRadius: 14 }}
       >
         <p className="text-[14px] font-medium">아직 추적 중인 소재가 없습니다</p>
-        <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-          탐색 카드의 별표를 누르면 보관과 추적이 함께 시작됩니다. 카드를 누르면 상세 내용을 볼 수 있습니다.
+        <p
+          className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed"
+          style={{ color: 'var(--ink-muted)' }}
+        >
+          탐색 카드의 별표를 누르면 보관과 추적이 함께 시작됩니다. 카드를 누르면 상세 내용을 볼 수
+          있습니다.
         </p>
         <Link
           href="/"
@@ -62,7 +66,7 @@ export function LibraryList({ items }: { items: LibraryItem[] }) {
         <FilterTab active={axis === 'all'} count={items.length} onClick={() => setAxis('all')}>
           전체
         </FilterTab>
-        {(['뉴스·사건', '캐릭터·굿즈', '유행 포맷'] as const).map((name) => (
+        {(['뉴스·사건', '캐릭터·굿즈', '유행 포맷'] as const).map(name => (
           <FilterTab
             key={name}
             active={axis === name}
@@ -75,7 +79,14 @@ export function LibraryList({ items }: { items: LibraryItem[] }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-xl px-4 py-10 text-center text-[13px]" style={{ background: 'var(--surface)', border: '1px dashed var(--line)', color: 'var(--ink-muted)' }}>
+        <p
+          className="rounded-xl px-4 py-10 text-center text-[13px]"
+          style={{
+            background: 'var(--surface)',
+            border: '1px dashed var(--line)',
+            color: 'var(--ink-muted)',
+          }}
+        >
           이 분류에는 보관한 소재가 없습니다.
         </p>
       ) : (
@@ -107,7 +118,11 @@ function FilterTab({
       aria-selected={active}
       onClick={onClick}
       className="rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors"
-      style={active ? { background: 'var(--rita-ink)', color: '#fff' } : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+      style={
+        active
+          ? { background: 'var(--rita-ink)', color: '#fff' }
+          : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }
+      }
     >
       {children} <span className="num ml-1 opacity-70">{count}</span>
     </button>
@@ -129,11 +144,24 @@ function LibraryRow({ item: x, index: i }: { item: LibraryItem; index: number })
           src={x.thumb}
           alt=""
           loading="lazy"
-          style={{ width: 52, height: 52, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: 'var(--line2)' }}
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 8,
+            objectFit: 'cover',
+            flexShrink: 0,
+            background: 'var(--line2)',
+          }}
         />
       ) : (
         <span
-          style={{ width: 52, height: 52, borderRadius: 8, flexShrink: 0, background: 'var(--line2)' }}
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 8,
+            flexShrink: 0,
+            background: 'var(--line2)',
+          }}
           aria-hidden
         />
       )}
@@ -160,7 +188,13 @@ function LibraryRow({ item: x, index: i }: { item: LibraryItem; index: number })
         <p className="mt-0.5 truncate text-[12.5px]" style={{ color: 'var(--ink-muted)' }}>
           {x.blurb || '요약이 아직 없습니다'}
         </p>
-        <TrackingControls id={x.id} name={x.subject} enabled={x.tracking.enabled} queries={x.tracking.queries} lastCheckedAt={x.tracking.lastCheckedAt} />
+        <TrackingControls
+          id={x.id}
+          name={x.subject}
+          enabled={x.tracking.enabled}
+          queries={x.tracking.queries}
+          lastCheckedAt={x.tracking.lastCheckedAt}
+        />
       </div>
       <ArchiveButton id={x.id} name={x.subject} archived />
     </li>

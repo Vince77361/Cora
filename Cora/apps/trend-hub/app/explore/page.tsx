@@ -40,12 +40,12 @@ export default async function Explore({
    * 수집은 축 화면에 있어야 한다고 두었더니 홈에서 무엇을 돌릴 수 있는지가 안 보였다.
    */
   const specs = availableDiscoveries()
-    .filter((d) => d.role === 'produces')
-    .filter((d) => selectedAxis === 'all' || axisOfDiscovery(d) === selectedAxis)
-    .map((d) => ({ id: d.id, name: d.name, inputs: d.inputs }));
+    .filter(d => d.role === 'produces')
+    .filter(d => selectedAxis === 'all' || axisOfDiscovery(d) === selectedAxis)
+    .map(d => ({ id: d.id, name: d.name, inputs: d.inputs }));
   // 판정기마다 따로 센다. 상한이 나뉘었으므로 버튼마다 남은 횟수가 다르다.
   const quotas = new Map(
-    await Promise.all(specs.map(async (s) => [s.id, await runQuota(s.id)] as const)),
+    await Promise.all(specs.map(async s => [s.id, await runQuota(s.id)] as const))
   );
 
   const [all, posts, products, trends] = await Promise.all([
@@ -55,7 +55,7 @@ export default async function Explore({
     allTrends(),
   ]);
 
-  const visible = visibleOnly(all.filter((candidate) => candidate.review !== 'rejected')).shown;
+  const visible = visibleOnly(all.filter(candidate => candidate.review !== 'rejected')).shown;
   /*
    * **검색에는 추적 중인 것도 넣는다.** 빼 두면 이미 담아 둔 이름을 검색했을 때
    * 옆 후보만 나오고 정작 그것이 안 나온다 — '마이멜로디'를 추적하면서 검색하면
@@ -65,18 +65,22 @@ export default async function Explore({
    * 추천에는 지금 표에 있는 것만 올린다. 검색에는 내려간 것도 남긴다 — 이름을 아는
    * 사람이 찾을 때 "없다"고 말하면 거짓이다. 내려간 것에는 카드가 '지나감'을 단다.
    */
-  const untracked = visible.filter((candidate) => candidate.lifecycle === 'active');
+  const untracked = visible.filter(candidate => candidate.lifecycle === 'active');
   const pool = query ? visible : untracked;
-  const inAxis = selectedAxis === 'all'
-    ? pool
-    : pool.filter((candidate) => axisOf(candidate) === selectedAxis);
-  const scoped = selectedFacet ? inAxis.filter((candidate) => facetOf(candidate) === selectedFacet) : inAxis;
+  const inAxis =
+    selectedAxis === 'all' ? pool : pool.filter(candidate => axisOf(candidate) === selectedAxis);
+  const scoped = selectedFacet
+    ? inAxis.filter(candidate => facetOf(candidate) === selectedFacet)
+    : inAxis;
   const found = query ? search(scoped, query).slice(0, 24) : recommend(scoped, 12);
 
   const postsByCandidate = new Map<string, typeof posts>();
   for (const post of posts) {
     if (!post.thumbnailUrl) continue;
-    postsByCandidate.set(post.candidateId, [...(postsByCandidate.get(post.candidateId) ?? []), post]);
+    postsByCandidate.set(post.candidateId, [
+      ...(postsByCandidate.get(post.candidateId) ?? []),
+      post,
+    ]);
   }
 
   /*
@@ -95,9 +99,7 @@ export default async function Explore({
    * 세부 칩의 수는 **세부를 고르기 전** 줄에서 센다. 고른 칸으로 걸러 놓고 세면
    * 나머지 칩이 전부 0 이 되어 돌아갈 곳이 안 보인다.
    */
-  const facetPool = selectedAxis === 'all'
-    ? []
-    : (query ? search(inAxis, query) : inAxis);
+  const facetPool = selectedAxis === 'all' ? [] : query ? search(inAxis, query) : inAxis;
   const facetCounts = new Map<string, number>();
   for (const candidate of facetPool) {
     const facet = facetOf(candidate);
@@ -115,19 +117,28 @@ export default async function Explore({
           화면이라 무엇을 보는 곳인지만 적는다 (`docs/WORDS.md` §13).
         */}
         <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">소재 전체 보기</h1>
-        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.76)' }}>
+        <p
+          className="mt-2 max-w-2xl text-[13px] leading-relaxed"
+          style={{ color: 'rgba(255,255,255,0.76)' }}
+        >
           수집된 소재를 분야별로 찾아봅니다. 검색하거나 새로 수집할 수 있습니다.
         </p>
         <form action="/explore" className="mt-5 flex max-w-2xl gap-2">
           {selectedAxis !== 'all' && <input type="hidden" name="axis" value={selectedAxis} />}
-          <label htmlFor="explore-search" className="sr-only">소재 검색</label>
+          <label htmlFor="explore-search" className="sr-only">
+            소재 검색
+          </label>
           <input
             id="explore-search"
             name="q"
             defaultValue={query}
             placeholder="예: 아시안게임, 치이카와, 챌린지"
             className="min-w-0 flex-1 rounded-xl px-4 py-3 text-[14px] outline-none focus:ring-2"
-            style={{ background: '#fff', color: '#15163a', boxShadow: '0 8px 24px rgba(0,0,0,0.16)' }}
+            style={{
+              background: '#fff',
+              color: '#15163a',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.16)',
+            }}
           />
           <button
             type="submit"
@@ -141,22 +152,30 @@ export default async function Explore({
 
       <section>
         <div className="flex flex-wrap items-center gap-1.5" aria-label="탐색 분야">
-          {AXES.map((axis) => {
+          {AXES.map(axis => {
             const activeAxis = selectedAxis === axis.id;
             // 축을 바꾸면 세부는 떨군다. '정치'는 캐릭터 축에서 뜻이 없다.
             const href = query
               ? `/explore?q=${encodeURIComponent(query)}${axis.id === 'all' ? '' : `&axis=${axis.id}`}`
-              : axis.id === 'all' ? '/explore' : `/explore?axis=${axis.id}`;
-            const count = axis.id === 'all' ? counted.length : counts.get(axis.id) ?? 0;
+              : axis.id === 'all'
+                ? '/explore'
+                : `/explore?axis=${axis.id}`;
+            const count = axis.id === 'all' ? counted.length : (counts.get(axis.id) ?? 0);
             return (
               <Link
                 key={axis.id}
                 href={href}
                 aria-current={activeAxis ? 'page' : undefined}
                 className="rounded-full px-3 py-1.5 text-[12.5px] font-medium"
-                style={activeAxis
-                  ? { background: 'var(--rita-ink)', color: '#fff' }
-                  : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+                style={
+                  activeAxis
+                    ? { background: 'var(--rita-ink)', color: '#fff' }
+                    : {
+                        background: 'var(--surface)',
+                        border: '1px solid var(--line)',
+                        color: 'var(--ink-2)',
+                      }
+                }
               >
                 {axis.label} <span className="num ml-1 opacity-70">{count}</span>
               </Link>
@@ -165,14 +184,22 @@ export default async function Explore({
         </div>
 
         {selectedAxis !== 'all' && facetPool.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={`${FACET_NAME[selectedAxis]} 고르기`}>
+          <div
+            className="mt-2 flex flex-wrap items-center gap-1.5"
+            aria-label={`${FACET_NAME[selectedAxis]} 고르기`}
+          >
             <span className="mr-0.5 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
               {FACET_NAME[selectedAxis]}
             </span>
-            <SubChip href={facetHref(query, selectedAxis, null)} on={!selectedFacet} label="전체" count={facetPool.length} />
+            <SubChip
+              href={facetHref(query, selectedAxis, null)}
+              on={!selectedFacet}
+              label="전체"
+              count={facetPool.length}
+            />
             {FACETS[selectedAxis]
-              .filter((facet) => facetCounts.get(facet))
-              .map((facet) => (
+              .filter(facet => facetCounts.get(facet))
+              .map(facet => (
                 <SubChip
                   key={facet}
                   href={facetHref(query, selectedAxis, facet)}
@@ -188,7 +215,7 @@ export default async function Explore({
           <p className="mb-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
             {selectedAxis === 'all'
               ? '새로 찾기 — 분야를 고르면 그 분야만 돌릴 수 있습니다'
-              : `새로 찾기 — ${AXES.find((a) => a.id === selectedAxis)?.label}`}
+              : `새로 찾기 — ${AXES.find(a => a.id === selectedAxis)?.label}`}
           </p>
           <FindRow
             specs={specs}
@@ -209,7 +236,9 @@ export default async function Explore({
           <div>
             <h2 className="text-[15px] font-semibold">
               {query ? `“${query}” 검색 결과` : '자동 추천'}
-              <span className="num ml-2 font-normal" style={{ color: 'var(--ink-muted)' }}>{found.length}</span>
+              <span className="num ml-2 font-normal" style={{ color: 'var(--ink-muted)' }}>
+                {found.length}
+              </span>
             </h2>
             <p className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
               {query
@@ -219,27 +248,35 @@ export default async function Explore({
           </div>
           {!query && (
             <div className="flex gap-3 text-[12px]">
-              <Link href="/issues" className="underline" style={{ color: 'var(--ink-2)' }}>오늘의 소재 보기</Link>
-              <Link href="/library" className="underline" style={{ color: 'var(--ink-2)' }}>추적 중 보기</Link>
+              <Link href="/issues" className="underline" style={{ color: 'var(--ink-2)' }}>
+                오늘의 소재 보기
+              </Link>
+              <Link href="/library" className="underline" style={{ color: 'var(--ink-2)' }}>
+                추적 중 보기
+              </Link>
             </div>
           )}
         </div>
 
         {found.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {found.map((candidate) => {
+            {found.map(candidate => {
               const mine = postsByCandidate.get(candidate.id) ?? [];
-              const images = axisOf(candidate) === 'character'
-                ? characterImages(mine, candidate.subject)
-                : axisOf(candidate) === 'meme'
-                  ? formatImages(mine, candidate.subject)
-                  : [];
+              const images =
+                axisOf(candidate) === 'character'
+                  ? characterImages(mine, candidate.subject)
+                  : axisOf(candidate) === 'meme'
+                    ? formatImages(mine, candidate.subject)
+                    : [];
               return (
                 <CandidateCard
                   key={candidate.id}
                   c={candidate}
                   images={images}
-                  grade={gradeOf(trends.get(trendKey(candidate))?.points ?? [], candidate.origin.runAt)}
+                  grade={gradeOf(
+                    trends.get(trendKey(candidate))?.points ?? [],
+                    candidate.origin.runAt
+                  )}
                   products={products.get(candidate.id) ?? 0}
                 />
               );
@@ -265,7 +302,7 @@ export default async function Explore({
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        {AXES.filter((axis) => axis.id !== 'all').map((axis) => (
+        {AXES.filter(axis => axis.id !== 'all').map(axis => (
           <Link
             key={axis.id}
             href={axis.href}
@@ -291,15 +328,31 @@ function facetHref(query: string, axis: Axis, facet: string | null): string {
   return `/explore?${p.toString()}`;
 }
 
-function SubChip({ href, on, label, count }: { href: string; on: boolean; label: string; count: number }) {
+function SubChip({
+  href,
+  on,
+  label,
+  count,
+}: {
+  href: string;
+  on: boolean;
+  label: string;
+  count: number;
+}) {
   return (
     <Link
       href={href}
       aria-current={on ? 'page' : undefined}
       className="rounded-full px-2.5 py-1 text-[12px] font-medium"
-      style={on
-        ? { background: 'var(--rita-blue)', color: '#fff' }
-        : { background: 'var(--plane)', border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
+      style={
+        on
+          ? { background: 'var(--rita-blue)', color: '#fff' }
+          : {
+              background: 'var(--plane)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--ink-2)',
+            }
+      }
     >
       {label} <span className="num ml-0.5 opacity-70">{count}</span>
     </Link>
@@ -313,8 +366,8 @@ function isAxis(value?: string): value is Axis | 'all' {
 /** 세 분야가 한쪽에 묻히지 않도록 최신 후보를 한 장씩 돌아가며 추천한다. */
 function recommend(candidates: Candidate[], limit: number): Candidate[] {
   const sorted = [...candidates].sort((a, b) => b.origin.runAt.localeCompare(a.origin.runAt));
-  const lanes = (['issue', 'character', 'meme'] as const).map((axis) =>
-    sorted.filter((candidate) => axisOf(candidate) === axis),
+  const lanes = (['issue', 'character', 'meme'] as const).map(axis =>
+    sorted.filter(candidate => axisOf(candidate) === axis)
   );
   const out: Candidate[] = [];
   let row = 0;

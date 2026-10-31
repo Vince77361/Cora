@@ -38,33 +38,46 @@ function kindOf(c: Candidate): FormatKind {
   const raw = c.raw;
   if (raw && typeof raw === 'object' && 'kind' in raw) {
     const kind = (raw as { kind?: string }).kind;
-    if (kind === 'challenge' || kind === 'format' || kind === 'catchphrase' || kind === 'ambiguous') return kind;
+    if (kind === 'challenge' || kind === 'format' || kind === 'catchphrase' || kind === 'ambiguous')
+      return kind;
   }
   return 'ambiguous';
 }
 
-export default async function MemesPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+export default async function MemesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string }>;
+}) {
   const q = await searchParams;
   const selectedKind = q.kind && q.kind in KIND_LABEL ? (q.kind as FormatKind | 'all') : 'all';
-  const [all, products, trends, posts] = await Promise.all([listCandidates(), productCounts(), allTrends(), listPosts()]);
+  const [all, products, trends, posts] = await Promise.all([
+    listCandidates(),
+    productCounts(),
+    allTrends(),
+    listPosts(),
+  ]);
   const specs = availableDiscoveries()
-    .filter((d) => d.id === 'meme-native')
-    .map((d) => ({ id: d.id, name: d.name, inputs: d.inputs }));
+    .filter(d => d.id === 'meme-native')
+    .map(d => ({ id: d.id, name: d.name, inputs: d.inputs }));
   // 판정기마다 따로 센다. 상한이 나뉘었으므로 버튼마다 남은 횟수가 다르다.
   const quotas = new Map(
-    await Promise.all(specs.map(async (s) => [s.id, await runQuota(s.id)] as const)),
+    await Promise.all(specs.map(async s => [s.id, await runQuota(s.id)] as const))
   );
 
-  const memes = all.filter((c) => axisOf(c) === 'meme');
-  const notRejected = memes.filter((c) => c.review !== 'rejected' && c.lifecycle === 'active');
+  const memes = all.filter(c => axisOf(c) === 'meme');
+  const notRejected = memes.filter(c => c.review !== 'rejected' && c.lifecycle === 'active');
   const rejected = memes.length - notRejected.length;
   // 막힌 것은 여기서 통째로 빠진다. 카드도 요약도 만들지 않는다.
   const { shown: visible, hidden } = visibleOnly(notRejected);
-  const open = selectedKind === 'all' ? visible : visible.filter((c) => kindOf(c) === selectedKind);
+  const open = selectedKind === 'all' ? visible : visible.filter(c => kindOf(c) === selectedKind);
   const postsByCandidate = new Map<string, PostRecord[]>();
   for (const post of posts) {
     if (!post.thumbnailUrl) continue;
-    postsByCandidate.set(post.candidateId, [...(postsByCandidate.get(post.candidateId) ?? []), post]);
+    postsByCandidate.set(post.candidateId, [
+      ...(postsByCandidate.get(post.candidateId) ?? []),
+      post,
+    ]);
   }
 
   // 따라 한 계정 수로 줄 세운다. 이 축의 유일한 잣대다.
@@ -93,31 +106,45 @@ export default async function MemesPage({ searchParams }: { searchParams: Promis
       <div className="space-y-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">유행 포맷</h1>
-          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-            캡션과 <strong>영상 첫 화면 자막</strong>에서 따라 하는 포맷의 이름을 뽑고,
-            그 이름으로 다시 검색해 <strong>서로 다른 계정 {MIN_MEME_AUTHORS}곳 이상</strong>이
-            실제로 하는 것만 세웁니다. 검색 급등은 재지 않습니다 —
-            그건 <Link href="/issues" className="underline">뉴스·사건</Link> 쪽 잣대입니다.
+          <p
+            className="mt-1 max-w-2xl text-[13px] leading-relaxed"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            캡션과 <strong>영상 첫 화면 자막</strong>에서 따라 하는 포맷의 이름을 뽑고, 그 이름으로
+            다시 검색해 <strong>서로 다른 계정 {MIN_MEME_AUTHORS}곳 이상</strong>이 실제로 하는 것만
+            세웁니다. 검색 급등은 재지 않습니다 — 그건{' '}
+            <Link href="/issues" className="underline">
+              뉴스·사건
+            </Link>{' '}
+            쪽 잣대입니다.
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3">
-          {specs.map((s) => (
+          {specs.map(s => (
             <FindButton key={s.id} spec={s} quota={quotas.get(s.id)} />
           ))}
         </div>
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="유행 포맷 유형">
-          {(Object.keys(KIND_LABEL) as (FormatKind | 'all')[]).map((kind) => (
+          {(Object.keys(KIND_LABEL) as (FormatKind | 'all')[]).map(kind => (
             <Link
               key={kind}
               href={kind === 'all' ? '/memes' : `/memes?kind=${kind}`}
               role="tab"
               aria-selected={selectedKind === kind}
               className="rounded-full px-3 py-1.5 text-[12.5px] font-medium"
-              style={selectedKind === kind ? { background: 'var(--rita-ink)', color: '#fff' } : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+              style={
+                selectedKind === kind
+                  ? { background: 'var(--rita-ink)', color: '#fff' }
+                  : {
+                      background: 'var(--surface)',
+                      border: '1px solid var(--line)',
+                      color: 'var(--ink-2)',
+                    }
+              }
             >
               {KIND_LABEL[kind]}
               <span className="num ml-1 opacity-70">
-                {kind === 'all' ? visible.length : visible.filter((c) => kindOf(c) === kind).length}
+                {kind === 'all' ? visible.length : visible.filter(c => kindOf(c) === kind).length}
               </span>
             </Link>
           ))}
@@ -127,7 +154,11 @@ export default async function MemesPage({ searchParams }: { searchParams: Promis
       {open.length === 0 ? (
         <p
           className="rounded-lg px-3 py-6 text-center text-[13px]"
-          style={{ background: 'var(--surface)', border: '1px dashed var(--hairline)', color: 'var(--ink-muted)' }}
+          style={{
+            background: 'var(--surface)',
+            border: '1px dashed var(--hairline)',
+            color: 'var(--ink-muted)',
+          }}
         >
           아직 찾은 밈이 없습니다.
           {specs.length === 0 && ' 설정에서 TikHub 키를 넣어 주세요.'}
@@ -143,13 +174,17 @@ export default async function MemesPage({ searchParams }: { searchParams: Promis
       )}
 
       <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-        계정 수는 <strong>이름이 캡션에 실제로 있는</strong> 것만 셉니다. 검색이 준 건수와 다릅니다 —
-        카드의 &lsquo;이름대조&rsquo;가 그 차이입니다.
+        계정 수는 <strong>이름이 캡션에 실제로 있는</strong> 것만 셉니다. 검색이 준 건수와 다릅니다
+        — 카드의 &lsquo;이름대조&rsquo;가 그 차이입니다.
         {rejected > 0 && ` 기각한 ${rejected}건은 목록에서 내렸습니다.`}
         {hidden > 0 && (
           <>
-            {' '}안전 사유로 제외 <span className="num">{hidden}</span>건 —{' '}
-            <Link href="/settings" className="underline">설정</Link>에서 확인합니다.
+            {' '}
+            안전 사유로 제외 <span className="num">{hidden}</span>건 —{' '}
+            <Link href="/settings" className="underline">
+              설정
+            </Link>
+            에서 확인합니다.
           </>
         )}
       </p>
@@ -181,8 +216,14 @@ function Section({
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {items.map((x) => (
-          <CandidateCard key={x.c.id} c={x.c} images={x.images} grade={x.grade} products={x.products} />
+        {items.map(x => (
+          <CandidateCard
+            key={x.c.id}
+            c={x.c}
+            images={x.images}
+            grade={x.grade}
+            products={x.products}
+          />
         ))}
       </div>
     </section>

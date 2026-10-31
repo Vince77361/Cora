@@ -95,7 +95,7 @@ export interface SummaryInput {
 
 function table(group: SummaryInput): string {
   const rows = group.posts
-    .map((p) => {
+    .map(p => {
       const body = cut(p.text.replace(/\s+/g, ' ').trim(), BODY_CHARS);
       const title = p.title ? ` 제목:${cut(p.title.replace(/\s+/g, ' '), 80)}` : '';
       const when = p.postedAt ? ` ${p.postedAt.slice(0, 10)}` : '';
@@ -107,7 +107,7 @@ function table(group: SummaryInput): string {
 }
 
 async function askOnce(
-  groups: SummaryInput[],
+  groups: SummaryInput[]
 ): Promise<{ items: PostSummary[]; usage: { input: number; output: number } }> {
   const client = new Anthropic();
   const res = await client.messages.create({
@@ -138,7 +138,7 @@ async function askOnce(
  * LLM 이 이름을 지어내면 후보에 안 붙는 게 아니라 **엉뚱한 후보에 붙는다.**
  */
 export function pick(groups: SummaryInput[], items: Array<Record<string, unknown>>): PostSummary[] {
-  const want = new Map(groups.map((g) => [norm(g.name), g.name]));
+  const want = new Map(groups.map(g => [norm(g.name), g.name]));
   const out: PostSummary[] = [];
   const seen = new Set<string>();
   for (const t of items) {
@@ -160,9 +160,9 @@ const norm = (s: string): string => s.normalize('NFKC').trim().toLowerCase();
  * 게시물이 하나도 없는 후보는 묻지 않는다 — 물어 봐야 빈 문자열이 온다.
  */
 export async function summarizePosts(
-  groups: SummaryInput[],
+  groups: SummaryInput[]
 ): Promise<{ summaries: PostSummary[]; usage: { input: number; output: number } }> {
-  const usable = groups.filter((g) => g.name && g.posts.some((p) => (p.text || p.title || '').trim()));
+  const usable = groups.filter(g => g.name && g.posts.some(p => (p.text || p.title || '').trim()));
   if (!usable.length) return { summaries: [], usage: { input: 0, output: 0 } };
 
   const summaries: PostSummary[] = [];

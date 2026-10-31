@@ -53,7 +53,7 @@ test('상한: 한 축을 다 써도 다른 축은 열려 있다고 말한다', (
 test('상한: 전체 천장에 닿으면 다른 축도 못 돌린다', () => {
   const blocked = quotaBlock(
     quota({ used: 3, left: 0, totalUsed: 10, totalMax: 10, totalLeft: 0 }),
-    'manual',
+    'manual'
   );
   assert.ok(blocked);
   assert.doesNotMatch(blocked, /다른 축/);
@@ -63,7 +63,7 @@ test('상한: 전체 천장에 닿으면 다른 축도 못 돌린다', () => {
 test('상한: 판정기는 남았는데 전체가 찼으면 전체를 이유로 든다', () => {
   const blocked = quotaBlock(
     quota({ used: 1, left: 2, totalUsed: 10, totalMax: 10, totalLeft: 0 }),
-    'manual',
+    'manual'
   );
   assert.ok(blocked);
   assert.match(blocked, /전체 실행 한도 10회/);
@@ -78,7 +78,14 @@ test('상한: 자동 몫만 떨어지면 사람이 누를 자리는 남는다', 
 });
 
 test('상한: 판정기를 안 주고 물으면 전체 기준으로만 막는다', () => {
-  const all = quota({ discoveryId: undefined, used: 10, max: 10, left: 0, totalUsed: 10, totalLeft: 0 });
+  const all = quota({
+    discoveryId: undefined,
+    used: 10,
+    max: 10,
+    left: 0,
+    totalUsed: 10,
+    totalLeft: 0,
+  });
   const blocked = quotaBlock(all, 'manual');
   assert.ok(blocked);
   assert.match(blocked, /전체 실행 한도/);

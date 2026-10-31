@@ -29,7 +29,7 @@ async function alive(url: string): Promise<boolean> {
 
 async function main() {
   const posts = await listPosts();
-  const dead = posts.filter((p) => p.thumbnailUrl?.endsWith('fhddefault.jpg'));
+  const dead = posts.filter(p => p.thumbnailUrl?.endsWith('fhddefault.jpg'));
   console.log(`fhddefault 썸네일 ${dead.length}장`);
   if (!GO) return console.log('확인만 했습니다. 실제로 고치려면 --go');
   if (!dead.length) return;
@@ -38,13 +38,13 @@ async function main() {
   let gone = 0;
   for (let i = 0; i < dead.length; i += 8) {
     const part = await Promise.all(
-      dead.slice(i, i + 8).map(async (p) => {
+      dead.slice(i, i + 8).map(async p => {
         const base = p.thumbnailUrl!.replace(/fhddefault\.jpg$/, '');
         for (const v of VARIANTS) {
           if (await alive(base + v)) return { ...p, thumbnailUrl: base + v };
         }
         return null;
-      }),
+      })
     );
     for (const p of part) {
       if (p) fixed.push(p);

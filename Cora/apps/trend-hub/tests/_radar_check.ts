@@ -4,12 +4,21 @@ import { cardnewsNativeProducer } from '../lib/producers/cardnews-native';
 import { posterNativeProducer } from '../lib/producers/poster-native';
 
 async function main() {
-  const raw = await radarDiscovery.run({ runId: '' }, { runId: 'check', runAt: new Date().toISOString(), mock: false });
-  const cands = radarDiscovery.normalize(raw, { runId: 'check', runAt: new Date().toISOString(), mock: false });
+  const raw = await radarDiscovery.run(
+    { runId: '' },
+    { runId: 'check', runAt: new Date().toISOString(), mock: false }
+  );
+  const cands = radarDiscovery.normalize(raw, {
+    runId: 'check',
+    runAt: new Date().toISOString(),
+    mock: false,
+  });
   console.log(`회차 ${(raw as any).runId} · 후보 ${cands.length}개\n`);
   for (const c of cands) {
     const card = cardnewsNativeProducer.gate(c);
-    const poster = posterNativeProducer.accepts.includes(c.unit) ? posterNativeProducer.gate(c) : { ok: false, reason: '단위 안 맞음' };
+    const poster = posterNativeProducer.accepts.includes(c.unit)
+      ? posterNativeProducer.gate(c)
+      : { ok: false, reason: '단위 안 맞음' };
     console.log(`  ${c.subject}`);
     console.log(`    ${c.verdict} · 근거 ${c.evidence.length}건 · grounded ${c.grounded}`);
     console.log(`    왜: ${c.why.slice(0, 70)}`);

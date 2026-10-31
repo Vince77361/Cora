@@ -16,7 +16,7 @@ export class DifyError extends Error {
   constructor(
     message: string,
     readonly status?: number,
-    readonly body?: string,
+    readonly body?: string
   ) {
     super(message);
     this.name = 'DifyError';
@@ -35,10 +35,11 @@ export function apiKeyFor(env?: string): string | undefined {
 export async function runWorkflow(
   keyEnv: string,
   inputs: Record<string, unknown>,
-  opts: { user?: string; timeoutMs?: number } = {},
+  opts: { user?: string; timeoutMs?: number } = {}
 ): Promise<DifyRunResult> {
   const key = apiKeyFor(keyEnv);
-  if (!key) throw new DifyError(`API 키가 없습니다 (${keyEnv}). .env.local 에 넣거나 목 모드로 도세요.`);
+  if (!key)
+    throw new DifyError(`API 키가 없습니다 (${keyEnv}). .env.local 에 넣거나 목 모드로 도세요.`);
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 300_000);

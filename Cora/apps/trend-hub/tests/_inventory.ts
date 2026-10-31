@@ -30,14 +30,19 @@ function rowFor(kind: Row['kind'], x: any): Row {
     state,
     keyEnv: x.keyEnv,
     blocked: x.held ? String(x.held) : hasKey ? '' : `${x.keyEnv} 를 넣으면 열린다`,
-    note: [x.role ? `역할 ${x.role}` : '', x.unit ? `단위 ${x.unit}` : '',
-           x.accepts ? `받는 단위 ${x.accepts.join('·')}` : ''].filter(Boolean).join(' · '),
+    note: [
+      x.role ? `역할 ${x.role}` : '',
+      x.unit ? `단위 ${x.unit}` : '',
+      x.accepts ? `받는 단위 ${x.accepts.join('·')}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
   };
 }
 
 const rows: Row[] = [
-  ...DISCOVERIES.map((d) => rowFor('판정기', d)),
-  ...PRODUCERS.map((p) => rowFor('생성기', p)),
+  ...DISCOVERIES.map(d => rowFor('판정기', d)),
+  ...PRODUCERS.map(p => rowFor('생성기', p)),
 ];
 
 const ICON = { ok: '●', hidden: '○', held: '✕' } as const;
@@ -48,7 +53,7 @@ const WHY = {
 } as const;
 
 for (const state of ['ok', 'hidden', 'held'] as const) {
-  const part = rows.filter((r) => r.state === state);
+  const part = rows.filter(r => r.state === state);
   console.log(`\n── ${ICON[state]} ${WHY[state]} (${part.length}) ──`);
   for (const r of part) {
     console.log(`  [${r.kind}] ${r.name}  (${r.id})`);
@@ -57,6 +62,8 @@ for (const state of ['ok', 'hidden', 'held'] as const) {
   }
 }
 
-console.log(`\n합계 ${rows.length} — 쓸 수 있음 ${rows.filter((r) => r.state === 'ok').length} · ` +
-  `키 없음 ${rows.filter((r) => r.state === 'hidden').length} · ` +
-  `보류 ${rows.filter((r) => r.state === 'held').length}`);
+console.log(
+  `\n합계 ${rows.length} — 쓸 수 있음 ${rows.filter(r => r.state === 'ok').length} · ` +
+    `키 없음 ${rows.filter(r => r.state === 'hidden').length} · ` +
+    `보류 ${rows.filter(r => r.state === 'held').length}`
+);

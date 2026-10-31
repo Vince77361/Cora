@@ -65,7 +65,11 @@ export function hasYouTube(): boolean {
 
 class YouTubeError extends Error {}
 
-async function call(path: string, params: Record<string, string>, timeoutMs = 15_000): Promise<any> {
+async function call(
+  path: string,
+  params: Record<string, string>,
+  timeoutMs = 15_000
+): Promise<any> {
   const key = process.env.YOUTUBE_KEY?.trim();
   if (!key) throw new YouTubeError('YOUTUBE_KEY 가 없습니다.');
 
@@ -78,7 +82,11 @@ async function call(path: string, params: Record<string, string>, timeoutMs = 15
     if (!res.ok) {
       const msg = json?.error?.message ?? `HTTP ${res.status}`;
       // 쿼터 초과는 흔하고 원인이 분명하므로 따로 말해 준다.
-      throw new YouTubeError(/quota/i.test(msg) ? 'YouTube 하루 쿼터를 다 썼습니다. 내일 다시 되거나 할당량을 늘려야 합니다.' : msg);
+      throw new YouTubeError(
+        /quota/i.test(msg)
+          ? 'YouTube 하루 쿼터를 다 썼습니다. 내일 다시 되거나 할당량을 늘려야 합니다.'
+          : msg
+      );
     }
     return json;
   } finally {
@@ -116,7 +124,7 @@ const int = (v: unknown): number => {
  */
 export async function searchVideos(
   query: string,
-  opts: { max?: number; withinDays?: number } = {},
+  opts: { max?: number; withinDays?: number } = {}
 ): Promise<Video[]> {
   const max = Math.min(50, opts.max ?? 25);
   const params: Record<string, string> = {
@@ -158,11 +166,14 @@ export async function searchVideos(
   }));
 
   // 채널 구독자. 이게 있어야 '채널 규모 대비'를 말할 수 있다.
-  const channelIds = [...new Set(videos.map((v) => v.channelId).filter(Boolean))];
+  const channelIds = [...new Set(videos.map(v => v.channelId).filter(Boolean))];
   if (channelIds.length) {
-    const chans = await call('channels', { part: 'statistics', id: channelIds.slice(0, 50).join(',') });
+    const chans = await call('channels', {
+      part: 'statistics',
+      id: channelIds.slice(0, 50).join(','),
+    });
     const subsById = new Map<string, number>(
-      (chans.items ?? []).map((c: any) => [c.id as string, int(c.statistics?.subscriberCount)]),
+      (chans.items ?? []).map((c: any) => [c.id as string, int(c.statistics?.subscriberCount)])
     );
     for (const v of videos) {
       const s = subsById.get(v.channelId);

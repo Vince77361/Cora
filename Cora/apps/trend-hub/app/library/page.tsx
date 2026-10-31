@@ -37,7 +37,7 @@ export default async function LibraryPage() {
   const [cands, posts, runs] = await Promise.all([listCandidates(), listPosts(), listRuns()]);
   const asOf = runs[0]?.at ?? new Date().toISOString();
 
-  const grammars: PickedGrammar[] = grammarsWithEvidence(cands, posts, asOf).map((g) => ({
+  const grammars: PickedGrammar[] = grammarsWithEvidence(cands, posts, asOf).map(g => ({
     id: g.id,
     name: g.name,
     kind: KIND_LABEL[g.kind],
@@ -50,7 +50,7 @@ export default async function LibraryPage() {
    * 내려간 소재(`retired`)도 넣는다. 담아 둔 것이 목록에서 내려갔다고 담은 것에서
    * 사라지면, 사람은 자기가 담은 것을 잃은 것으로 읽는다.
    */
-  const topics: PickedTopic[] = cands.map((c) => ({
+  const topics: PickedTopic[] = cands.map(c => ({
     id: c.id,
     subject: c.subject,
     axis: AXIS[axisOf(c)] ?? '뉴스·사건',

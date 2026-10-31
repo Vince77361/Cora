@@ -14,7 +14,10 @@ const OUT = process.argv[3] ?? 'C:/Users/mooja/AppData/Local/Temp/tikhub-raw.jso
 function walk(node: unknown, path: string, hits: string[]): void {
   if (node == null || hits.length > 60) return;
   if (typeof node === 'string') {
-    if (/^https?:\/\//i.test(node) && /\.(jpe?g|png|webp|heic|avif)|\/img\/|image|cover|avatar/i.test(node)) {
+    if (
+      /^https?:\/\//i.test(node) &&
+      /\.(jpe?g|png|webp|heic|avif)|\/img\/|image|cover|avatar/i.test(node)
+    ) {
       hits.push(`${path}\n      ${node.slice(0, 110)}`);
     }
     return;
@@ -40,7 +43,9 @@ async function main() {
     headers: { Authorization: `Bearer ${key}` },
   });
   const text = await res.text();
-  console.log(`HTTP ${res.status} · 본문 ${text.length.toLocaleString('ko-KR')}자 · 검색어 "${keyword}"`);
+  console.log(
+    `HTTP ${res.status} · 본문 ${text.length.toLocaleString('ko-KR')}자 · 검색어 "${keyword}"`
+  );
   if (!res.ok) {
     console.log(text.slice(0, 300));
     return;
@@ -49,11 +54,16 @@ async function main() {
   const raw = JSON.parse(text);
 
   // 수집기와 같은 자리에서 첫 건을 꺼낸다
-  const items =
-    raw?.data?.search_item_list ?? raw?.data?.aweme_list ?? raw?.data?.item_list ?? [];
-  console.log(`목록 ${Array.isArray(items) ? items.length : 0}건 (경로: ${
-    raw?.data?.search_item_list ? 'data.search_item_list' : raw?.data?.aweme_list ? 'data.aweme_list' : 'data.item_list'
-  })`);
+  const items = raw?.data?.search_item_list ?? raw?.data?.aweme_list ?? raw?.data?.item_list ?? [];
+  console.log(
+    `목록 ${Array.isArray(items) ? items.length : 0}건 (경로: ${
+      raw?.data?.search_item_list
+        ? 'data.search_item_list'
+        : raw?.data?.aweme_list
+          ? 'data.aweme_list'
+          : 'data.item_list'
+    })`
+  );
   const first = items?.[0]?.aweme_info ?? items?.[0]?.item ?? items?.[0];
   if (!first) {
     console.log('첫 건을 못 꺼냈습니다.');
@@ -65,7 +75,7 @@ async function main() {
   console.log('\n── 첫 건에서 찾은 이미지성 URL ──');
   const hits: string[] = [];
   walk(first, 'aweme', hits);
-  console.log(hits.length ? hits.map((h) => '  ' + h).join('\n') : '  없음');
+  console.log(hits.length ? hits.map(h => '  ' + h).join('\n') : '  없음');
 
   // 저장은 마지막에. 실패해도 위 결과는 이미 찍혔으니 호출을 다시 쓸 일이 없다.
   try {

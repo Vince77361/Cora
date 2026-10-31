@@ -61,13 +61,14 @@ function daysBetween(fromIso: string, to: Date): number {
  * 사유를 말로 내는 이유는 화면과 기록에 그대로 쓰기 위해서다 — 왜 사라졌는지 물으면 답이 있어야 한다.
  */
 export function retireReason(c: Candidate, now: Date, rule?: RetireRule): string | null {
-  if (c.lifecycle === 'archived') return null;   // 사람이 보관한 것은 건드리지 않는다
-  if (c.lifecycle === 'retired') return null;    // 이미 내려가 있다
+  if (c.lifecycle === 'archived') return null; // 사람이 보관한 것은 건드리지 않는다
+  if (c.lifecycle === 'retired') return null; // 이미 내려가 있다
 
   const maxAge = maxAgeOf(c.origin.discoveryId, rule);
   if (maxAge > 0) {
     const age = daysBetween(c.origin.runAt, now);
-    if (age > maxAge) return `${maxAge}일 넘게 다시 안 잡힘 (마지막 ${observedDay(c.origin.runAt)})`;
+    if (age > maxAge)
+      return `${maxAge}일 넘게 다시 안 잡힘 (마지막 ${observedDay(c.origin.runAt)})`;
   }
 
   const maxMiss = rule?.maxMissDays ?? MAX_MISS_DAYS;
@@ -86,7 +87,7 @@ export function retireReason(c: Candidate, now: Date, rule?: RetireRule): string
  */
 export function sweep(
   candidates: Candidate[],
-  input: { discoveryId: string; seen: Set<string>; at: string; rule?: RetireRule },
+  input: { discoveryId: string; seen: Set<string>; at: string; rule?: RetireRule }
 ): { changed: Candidate[]; retired: { id: string; subject: string; why: string }[] } {
   const now = new Date(input.at);
   const day = observedDay(input.at);

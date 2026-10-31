@@ -19,7 +19,14 @@ const DIR = path.join(process.cwd(), 'data');
 interface Db {
   candidates: Candidate[];
   products: Product[];
-  runs: { id: string; discoveryId: string; at: string; input: Record<string, string>; count: number; trigger?: 'manual' | 'automatic' }[];
+  runs: {
+    id: string;
+    discoveryId: string;
+    at: string;
+    input: Record<string, string>;
+    count: number;
+    trigger?: 'manual' | 'automatic';
+  }[];
   schedule?: CollectionSchedule;
   /** 정규화 규칙을 고친 뒤 다시 돌리려고 원본을 남긴다. */
   snapshots: { runId: string; discoveryId: string; at: string; raw: unknown }[];
@@ -65,7 +72,9 @@ export const DEFAULT_COLLECTION_SCHEDULE: CollectionSchedule = {
 };
 
 let cache: { mtimeMs: number; size: number; db: Db } | null = null;
-export function dropCache(): void { cache = null; }
+export function dropCache(): void {
+  cache = null;
+}
 
 /** 데이터가 바뀌었는지 가리는 표. 파일이 그대로면 값도 그대로다. */
 export async function version(): Promise<string> {
@@ -87,7 +96,7 @@ async function read(): Promise<Db> {
     const db = {
       ...EMPTY,
       ...parsed,
-      candidates: (parsed.candidates ?? []).map((candidate) => ({
+      candidates: (parsed.candidates ?? []).map(candidate => ({
         ...candidate,
         lifecycle: candidate.lifecycle ?? 'active',
       })),
@@ -146,15 +155,17 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
-export async function listCandidates(options?: { lifecycle?: CandidateLifecycle }): Promise<Candidate[]> {
+export async function listCandidates(options?: {
+  lifecycle?: CandidateLifecycle;
+}): Promise<Candidate[]> {
   const db = await read();
   return [...db.candidates]
-    .filter((candidate) => !options?.lifecycle || candidate.lifecycle === options.lifecycle)
+    .filter(candidate => !options?.lifecycle || candidate.lifecycle === options.lifecycle)
     .sort((a, b) => b.origin.runAt.localeCompare(a.origin.runAt));
 }
 
 export async function getCandidate(id: string): Promise<Candidate | undefined> {
-  return (await read()).candidates.find((c) => c.id === id);
+  return (await read()).candidates.find(c => c.id === id);
 }
 
 /**
@@ -163,9 +174,15 @@ export async function getCandidate(id: string): Promise<Candidate | undefined> {
  */
 export async function upsertCandidates(
   cands: Candidate[],
-  run: { id: string; discoveryId: string; at: string; input: Record<string, string>; trigger?: 'manual' | 'automatic' },
+  run: {
+    id: string;
+    discoveryId: string;
+    at: string;
+    input: Record<string, string>;
+    trigger?: 'manual' | 'automatic';
+  },
   raw?: unknown,
-  records?: PostRecord[],
+  records?: PostRecord[]
 ): Promise<{ added: number; updated: number }> {
   return serial(async () => {
     const db = await read();
@@ -173,7 +190,7 @@ export async function upsertCandidates(
     let updated = 0;
     for (const c of cands) {
       const i = db.candidates.findIndex(
-        (x) => x.origin.discoveryId === c.origin.discoveryId && key(x.subject) === key(c.subject),
+        x => x.origin.discoveryId === c.origin.discoveryId && key(x.subject) === key(c.subject)
       );
       if (i >= 0) {
         // 사람이 내린 판단은 새 회차가 덮어쓰지 않는다.
@@ -191,10 +208,14 @@ export async function upsertCandidates(
           id: prev.id,
           review: prev.review,
           reviewNote: prev.reviewNote,
-          lifecycle: revived ? 'active' : prev.lifecycle ?? 'active',
+          lifecycle: revived ? 'active' : (prev.lifecycle ?? 'active'),
           tracking: prev.tracking ?? c.tracking,
           misses: 0,
-          ...(revived ? { revivedAt: run.at } : prev.revivedAt ? { revivedAt: prev.revivedAt } : {}),
+          ...(revived
+            ? { revivedAt: run.at }
+            : prev.revivedAt
+              ? { revivedAt: prev.revivedAt }
+              : {}),
         };
         updated += 1;
       } else {
@@ -211,7 +232,7 @@ export async function upsertCandidates(
      */
     const swept = sweep(db.candidates, {
       discoveryId: run.discoveryId,
-      seen: new Set(cands.map((c) => c.id)),
+      seen: new Set(cands.map(c => c.id)),
       at: run.at,
       rule: db.schedule?.retire,
     });
@@ -264,15 +285,15 @@ export async function renormalize(
   records?: (
     raw: unknown,
     ctx: { runId: string; runAt: string; mock: boolean },
-    candidates: Candidate[],
+    candidates: Candidate[]
   ) => PostRecord[],
   /** 같은 회차를 여러 번 읽은 스냅샷을 가려낸다. 같은 값이면 마지막 것만 쓴다. */
-  snapshotKey?: (raw: unknown) => string | null,
+  snapshotKey?: (raw: unknown) => string | null
 ): Promise<{ before: number; after: number; orphanedProducts: number; posts: number }> {
   return serial(async () => {
     const db = await read();
     let snaps = db.snapshots
-      .filter((s) => s.discoveryId === discoveryId)
+      .filter(s => s.discoveryId === discoveryId)
       .sort((a, b) => a.at.localeCompare(b.at));
 
     if (snapshotKey) {
@@ -288,8 +309,8 @@ export async function renormalize(
       snaps = [...keyless, ...last.values()].sort((a, b) => a.at.localeCompare(b.at));
     }
 
-    const mine = db.candidates.filter((c) => c.origin.discoveryId === discoveryId);
-    const judged = new Map(mine.map((c) => [key(c.subject), c]));
+    const mine = db.candidates.filter(c => c.origin.discoveryId === discoveryId);
+    const judged = new Map(mine.map(c => [key(c.subject), c]));
 
     // 회차 순서대로 덮어써서 원래 upsert 와 같은 결과가 나오게 한다.
     const rebuilt = new Map<string, Candidate>();
@@ -312,29 +333,32 @@ export async function renormalize(
       }
       for (const c of fresh) {
         const prev = judged.get(key(c.subject));
-        rebuilt.set(key(c.subject), prev
-          ? {
-              ...c,
-              id: prev.id,
-              review: prev.review,
-              reviewNote: prev.reviewNote,
-              lifecycle: prev.lifecycle ?? 'active',
-              tracking: prev.tracking ?? c.tracking,
-              // 수집 근거는 새로 세운 것을 쓰고, 추적이 모아 온 것만 되붙인다.
-              evidence: keepTracked(c.evidence, prev.evidence),
-            }
-          : c);
+        rebuilt.set(
+          key(c.subject),
+          prev
+            ? {
+                ...c,
+                id: prev.id,
+                review: prev.review,
+                reviewNote: prev.reviewNote,
+                lifecycle: prev.lifecycle ?? 'active',
+                tracking: prev.tracking ?? c.tracking,
+                // 수집 근거는 새로 세운 것을 쓰고, 추적이 모아 온 것만 되붙인다.
+                evidence: keepTracked(c.evidence, prev.evidence),
+              }
+            : c
+        );
       }
     }
 
     const kept = [...rebuilt.values()];
-    const keptIds = new Set(kept.map((c) => c.id));
+    const keptIds = new Set(kept.map(c => c.id));
     // 사라진 후보에 붙어 있던 제작물은 갈 곳이 없어진다. 지우지는 않고 몇 개인지 알린다.
     const orphanedProducts = db.products.filter(
-      (p) => mine.some((c) => c.id === p.candidateId) && !keptIds.has(p.candidateId),
+      p => mine.some(c => c.id === p.candidateId) && !keptIds.has(p.candidateId)
     ).length;
 
-    db.candidates = [...db.candidates.filter((c) => c.origin.discoveryId !== discoveryId), ...kept];
+    db.candidates = [...db.candidates.filter(c => c.origin.discoveryId !== discoveryId), ...kept];
 
     let posts = 0;
     if (records) {
@@ -345,10 +369,12 @@ export async function renormalize(
        *
        * 후보가 사라진 레코드는 갈 곳이 없으므로 함께 내린다. 남의 판정기 것이어도 그렇다.
        */
-      const alive = new Set(db.candidates.map((c) => c.id));
+      const alive = new Set(db.candidates.map(c => c.id));
       const fresh = [...rebuiltPosts.values()];
-      const others = db.posts.filter((p) => p.discoveryId !== discoveryId && alive.has(p.candidateId));
-      db.posts = [...others, ...fresh.filter((p) => alive.has(p.candidateId))];
+      const others = db.posts.filter(
+        p => p.discoveryId !== discoveryId && alive.has(p.candidateId)
+      );
+      db.posts = [...others, ...fresh.filter(p => alive.has(p.candidateId))];
       posts = db.posts.length - others.length;
     }
 
@@ -360,7 +386,7 @@ export async function renormalize(
 export async function setReview(id: string, review: ReviewState, note?: string): Promise<void> {
   await serial(async () => {
     const db = await read();
-    const c = db.candidates.find((x) => x.id === id);
+    const c = db.candidates.find(x => x.id === id);
     if (!c) return;
     c.review = review;
     if (note !== undefined) c.reviewNote = note;
@@ -369,17 +395,22 @@ export async function setReview(id: string, review: ReviewState, note?: string):
 }
 
 /** 검토 결과는 유지한 채 현재 후보 목록에서 보관하거나 다시 활성화한다. */
-export async function setCandidateLifecycle(id: string, lifecycle: CandidateLifecycle): Promise<void> {
+export async function setCandidateLifecycle(
+  id: string,
+  lifecycle: CandidateLifecycle
+): Promise<void> {
   await serial(async () => {
     const db = await read();
-    const candidate = db.candidates.find((x) => x.id === id);
+    const candidate = db.candidates.find(x => x.id === id);
     if (!candidate) return;
     candidate.lifecycle = lifecycle;
     if (lifecycle === 'archived') {
       candidate.tracking = {
         ...candidate.tracking,
         enabled: true,
-        queries: candidate.tracking?.queries?.length ? candidate.tracking.queries : [candidate.subject],
+        queries: candidate.tracking?.queries?.length
+          ? candidate.tracking.queries
+          : [candidate.subject],
       };
     } else if (candidate.tracking) {
       /*
@@ -409,8 +440,10 @@ export async function collectionSchedule(): Promise<CollectionSchedule> {
     ...schedule,
     newsDays: schedule?.newsDays ?? DEFAULT_COLLECTION_SCHEDULE.newsDays,
     socialDays: schedule?.socialDays ?? DEFAULT_COLLECTION_SCHEDULE.socialDays,
-    characterDays: schedule?.characterDays ?? schedule?.socialDays ?? DEFAULT_COLLECTION_SCHEDULE.characterDays,
-    characterTime: schedule?.characterTime ?? schedule?.socialTime ?? DEFAULT_COLLECTION_SCHEDULE.characterTime,
+    characterDays:
+      schedule?.characterDays ?? schedule?.socialDays ?? DEFAULT_COLLECTION_SCHEDULE.characterDays,
+    characterTime:
+      schedule?.characterTime ?? schedule?.socialTime ?? DEFAULT_COLLECTION_SCHEDULE.characterTime,
     memeDays: schedule?.memeDays ?? schedule?.socialDays ?? DEFAULT_COLLECTION_SCHEDULE.memeDays,
     memeTime: schedule?.memeTime ?? schedule?.socialTime ?? DEFAULT_COLLECTION_SCHEDULE.memeTime,
   };
@@ -427,7 +460,7 @@ export async function setCollectionSchedule(schedule: CollectionSchedule): Promi
 export async function setCandidateTracking(id: string, tracking: CandidateTracking): Promise<void> {
   await serial(async () => {
     const db = await read();
-    const candidate = db.candidates.find((x) => x.id === id);
+    const candidate = db.candidates.find(x => x.id === id);
     if (!candidate) return;
     candidate.tracking = tracking;
     await write(db);
@@ -437,7 +470,7 @@ export async function setCandidateTracking(id: string, tracking: CandidateTracki
 export async function patchCandidate(id: string, patch: Partial<Candidate>): Promise<void> {
   await serial(async () => {
     const db = await read();
-    const i = db.candidates.findIndex((x) => x.id === id);
+    const i = db.candidates.findIndex(x => x.id === id);
     if (i < 0) return;
     db.candidates[i] = { ...db.candidates[i], ...patch, id };
     await write(db);
@@ -453,7 +486,7 @@ export async function addProduct(p: Product): Promise<void> {
 }
 
 export async function productsFor(candidateId: string): Promise<Product[]> {
-  return (await read()).products.filter((p) => p.candidateId === candidateId);
+  return (await read()).products.filter(p => p.candidateId === candidateId);
 }
 
 /** 후보별 제작물 수. 목록 화면에서 '채택했는데 아직 안 만든 것'을 가려내는 데 쓴다. */
@@ -486,11 +519,11 @@ export async function listSnapshots() {
  */
 export async function patchSnapshotRaw(
   runId: string,
-  patch: Record<string, unknown>,
+  patch: Record<string, unknown>
 ): Promise<boolean> {
   return serial(async () => {
     const db = await read();
-    const i = db.snapshots.findIndex((s) => s.runId === runId);
+    const i = db.snapshots.findIndex(s => s.runId === runId);
     if (i < 0) return false;
     const raw = db.snapshots[i].raw;
     if (!raw || typeof raw !== 'object') return false;
@@ -541,6 +574,6 @@ export async function listPosts(): Promise<PostRecord[]> {
 export async function postsFor(candidateId: string): Promise<PostRecord[]> {
   const all = await listPosts();
   return all
-    .filter((p) => p.candidateId === candidateId)
+    .filter(p => p.candidateId === candidateId)
     .sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
 }

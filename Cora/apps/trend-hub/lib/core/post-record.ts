@@ -79,7 +79,7 @@ export interface PostLike {
 export function toRecord(
   p: PostLike,
   candidateId: string,
-  run: { runId: string; runAt: string; discoveryId: string },
+  run: { runId: string; runAt: string; discoveryId: string }
 ): PostRecord | null {
   const url = opt(p.url);
   const id = opt(p.sourceId);

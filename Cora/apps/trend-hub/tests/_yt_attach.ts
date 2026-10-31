@@ -12,8 +12,8 @@ async function main() {
   let posts = await listPosts();
 
   const targets = only.length
-    ? cands.filter((c) => only.includes(c.subject))
-    : cands.filter((c) => needsReference(c) && referencesFor(c, posts).length === 0);
+    ? cands.filter(c => only.includes(c.subject))
+    : cands.filter(c => needsReference(c) && referencesFor(c, posts).length === 0);
 
   console.log(`대상 ${targets.length}건 · YouTube 호출 ${targets.length}회 (무료 할당량)\n`);
 
@@ -23,11 +23,16 @@ async function main() {
       const raw = (await d.run(d.inputsFrom(c), ctx)) as any;
       const recs = d.records!(raw, ctx, [c]);
       await upsertPosts(recs);
-      const dates = recs.map((r) => r.postedAt).filter(Boolean).sort() as string[];
+      const dates = recs
+        .map(r => r.postedAt)
+        .filter(Boolean)
+        .sort() as string[];
       console.log(
         `  ${c.subject.padEnd(12)} 검색어 "${raw.keyword}" → 영상 ${raw.videos?.length ?? 0}편 · 레코드 ${recs.length}건` +
-          (dates.length ? ` · ${dates[0].slice(0, 10)}~${dates[dates.length - 1].slice(0, 10)}` : '') +
-          (raw.error ? ` · ${raw.error}` : ''),
+          (dates.length
+            ? ` · ${dates[0].slice(0, 10)}~${dates[dates.length - 1].slice(0, 10)}`
+            : '') +
+          (raw.error ? ` · ${raw.error}` : '')
       );
     } catch (e) {
       console.log(`  ${c.subject.padEnd(12)} 실패: ${e instanceof Error ? e.message : e}`);
@@ -36,7 +41,7 @@ async function main() {
 
   posts = await listPosts();
   const need = cands.filter(needsReference);
-  const ok = need.filter((c) => referencesFor(c, posts).length > 0).length;
+  const ok = need.filter(c => referencesFor(c, posts).length > 0).length;
   console.log(`\n레코드 ${posts.length}건 · 참조를 물릴 수 있는 후보 ${ok}/${need.length}`);
 }
 main();

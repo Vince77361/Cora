@@ -14,4 +14,5 @@ export class PlatformDb {
     `);
   }
 }
-export const platformDb = (s: CoraStore = store()) => s.module('platform', db => new PlatformDb(db)).db;
+export const platformDb = (s: CoraStore = store()) =>
+  s.module('platform', db => new PlatformDb(db)).db;

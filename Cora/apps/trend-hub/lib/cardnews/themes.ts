@@ -14,23 +14,23 @@
 export interface Theme {
   name: string;
   bg: string;
-  fg: string;      // 제목
-  sub: string;     // 본문·보조
-  accent: string;  // 강조 (번호·계정명)
+  fg: string; // 제목
+  sub: string; // 본문·보조
+  accent: string; // 강조 (번호·계정명)
   dark: boolean;
 }
 
 export const THEMES: Theme[] = [
-  { name: '먹지',     bg: '#111111', fg: '#ffffff', sub: '#b4b4b4', accent: '#ffffff', dark: true },
+  { name: '먹지', bg: '#111111', fg: '#ffffff', sub: '#b4b4b4', accent: '#ffffff', dark: true },
   { name: '미드나잇', bg: '#0f2a44', fg: '#ffffff', sub: '#a8c8e4', accent: '#8ecbff', dark: true },
-  { name: '숲',       bg: '#12291f', fg: '#ffffff', sub: '#a9c9b8', accent: '#7fdcaa', dark: true },
-  { name: '자두',     bg: '#2b1230', fg: '#ffffff', sub: '#cbadd0', accent: '#e79bf0', dark: true },
-  { name: '벽돌',     bg: '#331512', fg: '#ffffff', sub: '#d5aca6', accent: '#ffa892', dark: true },
-  { name: '종이',     bg: '#faf8f3', fg: '#1a1a1a', sub: '#5c5c5c', accent: '#1a1a1a', dark: false },
-  { name: '크림',     bg: '#fff6e5', fg: '#2b2113', sub: '#5f5138', accent: '#8a5a12', dark: false },
-  { name: '살구',     bg: '#fff1e8', fg: '#2b1a12', sub: '#6b4a3b', accent: '#a83a12', dark: false },
-  { name: '하늘',     bg: '#eef6fd', fg: '#0d2233', sub: '#3f5a70', accent: '#0a5c9e', dark: false },
-  { name: '잿빛',     bg: '#eeeeec', fg: '#1c1c1a', sub: '#54544f', accent: '#1c1c1a', dark: false },
+  { name: '숲', bg: '#12291f', fg: '#ffffff', sub: '#a9c9b8', accent: '#7fdcaa', dark: true },
+  { name: '자두', bg: '#2b1230', fg: '#ffffff', sub: '#cbadd0', accent: '#e79bf0', dark: true },
+  { name: '벽돌', bg: '#331512', fg: '#ffffff', sub: '#d5aca6', accent: '#ffa892', dark: true },
+  { name: '종이', bg: '#faf8f3', fg: '#1a1a1a', sub: '#5c5c5c', accent: '#1a1a1a', dark: false },
+  { name: '크림', bg: '#fff6e5', fg: '#2b2113', sub: '#5f5138', accent: '#8a5a12', dark: false },
+  { name: '살구', bg: '#fff1e8', fg: '#2b1a12', sub: '#6b4a3b', accent: '#a83a12', dark: false },
+  { name: '하늘', bg: '#eef6fd', fg: '#0d2233', sub: '#3f5a70', accent: '#0a5c9e', dark: false },
+  { name: '잿빛', bg: '#eeeeec', fg: '#1c1c1a', sub: '#54544f', accent: '#1c1c1a', dark: false },
 ];
 
 export type LayoutName = '기본' | '큰글씨' | '번호강조' | '인용';
@@ -45,7 +45,13 @@ function srgbToLinear(c: number): number {
 
 export function luminance(hex: string): number {
   const h = hex.replace('#', '');
-  const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n =
+    h.length === 3
+      ? h
+          .split('')
+          .map(c => c + c)
+          .join('')
+      : h;
   return (
     0.2126 * srgbToLinear(parseInt(n.slice(0, 2), 16)) +
     0.7152 * srgbToLinear(parseInt(n.slice(2, 4), 16)) +

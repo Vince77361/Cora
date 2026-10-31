@@ -37,7 +37,7 @@ export function FindRow({
   }
   return (
     <div className="flex flex-wrap items-start gap-3">
-      {specs.map((s) => (
+      {specs.map(s => (
         <FindButton key={s.id} spec={s} big={big} quota={quotas.get(s.id)} />
       ))}
     </div>

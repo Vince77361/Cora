@@ -14,7 +14,7 @@ interface Snap {
 }
 
 const db = JSON.parse(readFileSync('data/db.json', 'utf8')) as { snapshots: Snap[] };
-const snap = db.snapshots.filter((s) => s.discoveryId === 'character-native').at(-1);
+const snap = db.snapshots.filter(s => s.discoveryId === 'character-native').at(-1);
 if (!snap) {
   console.log('캐릭터 회차 원본이 없습니다.');
   process.exit(0);
@@ -27,7 +27,7 @@ console.log(`회차 ${snap.at} · 수집 게시물 ${posts.length}건 · 이름 
 
 for (const min of [1, 2, 3]) {
   const kept = verifyNames(posts, drafts, min);
-  const names = kept.map((n) => `${n.name}(${n.authors.length})`);
+  const names = kept.map(n => `${n.name}(${n.authors.length})`);
   console.log(`계정 ${min}개 이상 요구 → ${kept.length}건`);
   if (names.length) console.log('   ', names.join(' · '));
 }

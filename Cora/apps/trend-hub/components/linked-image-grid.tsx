@@ -41,29 +41,37 @@ interface PanelProps {
  */
 export function LinkedImageGrid({ images, max = 3, className = '', eyebrow, countLabel }: Props) {
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
-  const visible = images.filter((image) => !failed.has(image.src));
+  const visible = images.filter(image => !failed.has(image.src));
 
   if (!visible.length) return null;
 
   const fail = (src: string) => {
-    setFailed((current) => {
+    setFailed(current => {
       const next = new Set(current);
       next.add(src);
       return next;
     });
   };
 
-  return <Grid visible={visible.slice(0, max)} className={className} eyebrow={eyebrow} countLabel={countLabel} onError={fail} />;
+  return (
+    <Grid
+      visible={visible.slice(0, max)}
+      className={className}
+      eyebrow={eyebrow}
+      countLabel={countLabel}
+      onError={fail}
+    />
+  );
 }
 
 /** 상세 화면용. 이미지가 전부 실패하면 제목과 설명까지 함께 사라진다. */
 export function LinkedImagePanel({ images, title, caption }: PanelProps) {
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
-  const visible = images.filter((image) => !failed.has(image.src));
+  const visible = images.filter(image => !failed.has(image.src));
   if (!visible.length) return null;
 
   const fail = (src: string) => {
-    setFailed((current) => {
+    setFailed(current => {
       const next = new Set(current);
       next.add(src);
       return next;
@@ -100,7 +108,8 @@ function Grid({
       style={{
         aspectRatio: RATIO,
         gap: 2,
-        gridTemplateColumns: visible.length === 1 ? '1fr' : visible.length === 2 ? '1fr 1fr' : '2fr 1fr',
+        gridTemplateColumns:
+          visible.length === 1 ? '1fr' : visible.length === 2 ? '1fr 1fr' : '2fr 1fr',
         background: 'var(--line)',
       }}
     >

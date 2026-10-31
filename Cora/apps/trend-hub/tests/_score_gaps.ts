@@ -22,7 +22,7 @@ const GO = process.argv.includes('--go');
 const PER = 6;
 
 async function main() {
-  const cands = (await listCandidates()).filter((c) => c.origin.discoveryId === 'character-native');
+  const cands = (await listCandidates()).filter(c => c.origin.discoveryId === 'character-native');
   const posts = await listPosts();
   const byCandidate = new Map<string, typeof posts>();
   for (const p of posts) {
@@ -37,33 +37,37 @@ async function main() {
     // 대표로 뽑히는 장에 점수가 있으면 건드리지 않는다. 이미 제 몫을 하고 있다.
     if (!ordered.length || ordered[0].charShot !== undefined) continue;
     risky += 1;
-    pick.push(...ordered.slice(0, PER).filter((p) => p.charShot === undefined));
+    pick.push(...ordered.slice(0, PER).filter(p => p.charShot === undefined));
   }
 
   const cost = (pick.length * 588) / 1e6 + (pick.length * 45 * 5) / 1e6;
   console.log(
     `캐릭터 후보 ${cands.length} · 대표가 미채점인 후보 ${risky} · 물어볼 썸네일 ${pick.length}장` +
-      ` · ${SCORE_MODEL} · 예상 $${cost.toFixed(3)}`,
+      ` · ${SCORE_MODEL} · 예상 $${cost.toFixed(3)}`
   );
   if (!GO) return console.log('견적만 냈습니다. 실제로 부르려면 --go');
   if (!pick.length) return;
 
   const r = await scoreThumbs(
-    pick.map((p) => ({ sourceId: p.id, thumbnail: p.thumbnailUrl }) as unknown as Post),
+    pick.map(p => ({ sourceId: p.id, thumbnail: p.thumbnailUrl }) as unknown as Post)
   );
   const updated = pick
-    .filter((p) => r.scores.has(p.id))
-    .map((p) => ({ ...p, charShot: r.scores.get(p.id)! }));
+    .filter(p => r.scores.has(p.id))
+    .map(p => ({ ...p, charShot: r.scores.get(p.id)! }));
   await upsertPosts(updated);
 
   const by = new Map<number, number>();
   for (const v of r.scores.values()) by.set(v, (by.get(v) ?? 0) + 1);
   console.log(
-    `${updated.length}/${pick.length}장 판정 · 분포 ${[...by].sort().map(([k, v]) => `${k}:${v}`).join(' · ')}` +
+    `${updated.length}/${pick.length}장 판정 · 분포 ${[...by]
+      .sort()
+      .map(([k, v]) => `${k}:${v}`)
+      .join(' · ')}` +
       ` · 토큰 입력 ${r.usage.input.toLocaleString('ko-KR')} 출력 ${r.usage.output.toLocaleString('ko-KR')}` +
-      ` ≈ $${((r.usage.input * 1) / 1e6 + (r.usage.output * 5) / 1e6).toFixed(3)}`,
+      ` ≈ $${((r.usage.input * 1) / 1e6 + (r.usage.output * 5) / 1e6).toFixed(3)}`
   );
   const missed = pick.length - updated.length;
-  if (missed) console.log(`${missed}장은 받지 못했다 — 만료된 CDN 주소(틱톡 서명 URL)일 가능성이 높다.`);
+  if (missed)
+    console.log(`${missed}장은 받지 못했다 — 만료된 CDN 주소(틱톡 서명 URL)일 가능성이 높다.`);
 }
 main();

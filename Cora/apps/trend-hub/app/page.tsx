@@ -1,5 +1,5 @@
-import {redirect} from 'next/navigation';
-import {productMode} from '@/lib/cora/release';
+import { redirect } from 'next/navigation';
+import { productMode } from '@/lib/cora/release';
 import Link from 'next/link';
 import { grammarsWithEvidence } from '@/lib/core/grammar';
 import { weekly } from '@/lib/core/weekly';
@@ -33,12 +33,17 @@ export const dynamic = 'force-dynamic';
  * 닿아서 그보다 오래된 주가 무조건 낮게 나오고, 그리면 무엇이든 전부 상승으로 보인다.
  */
 export default async function Home() {
-  if(productMode()==='focused')redirect('/workspace');
+  if (productMode() === 'focused') redirect('/workspace');
   const [candidates, posts, runs] = await Promise.all([listCandidates(), listPosts(), listRuns()]);
   /* 신선도의 기준일은 마지막으로 본 날이다. 오늘로 재면 수집이 멈춘 동안 값이 내려간다. */
   const asOf = runs[0]?.at ?? new Date().toISOString();
   const grammars = grammarsWithEvidence(candidates, posts, asOf);
-  const w = weekly(grammars, posts, asOf, runs.map((r) => r.at));
+  const w = weekly(
+    grammars,
+    posts,
+    asOf,
+    runs.map(r => r.at)
+  );
 
   if (!w) {
     /* `docs/WORDS.md` §12. 억지로 채우거나 얇은 방식을 끌어올리지 않는다. */
@@ -64,18 +69,25 @@ export default async function Home() {
         <h1 className="mt-2.5 text-[24px] font-bold leading-[1.4] tracking-[-0.4px] text-white sm:text-[31px]">
           뜨는 캐릭터는 빌릴 수 없습니다.
           <br />
-          뜨는 <em className="not-italic" style={{ color: '#A79BF5' }}>방식</em>은 빌릴 수 있습니다.
+          뜨는{' '}
+          <em className="not-italic" style={{ color: '#A79BF5' }}>
+            방식
+          </em>
+          은 빌릴 수 있습니다.
         </h1>
-        <p className="mt-3 max-w-[800px] text-[14px] leading-[1.65] sm:text-[15px]" style={{ color: SUB }}>
-          캐릭터를 쓰려면 라이선스가 필요하지만, 그 캐릭터가 소비되는 <b>방식</b>은 누구나 그대로 씁니다.
-          지금 작동하는 방식에 이름을 붙여 근거와 함께 드립니다.
+        <p
+          className="mt-3 max-w-[800px] text-[14px] leading-[1.65] sm:text-[15px]"
+          style={{ color: SUB }}
+        >
+          캐릭터를 쓰려면 라이선스가 필요하지만, 그 캐릭터가 소비되는 <b>방식</b>은 누구나 그대로
+          씁니다. 지금 작동하는 방식에 이름을 붙여 근거와 함께 드립니다.
         </p>
       </section>
 
       {/* 1 기준 줄 — 하단 한 줄과 같은 값을 맨 위에도 놓는다 (`docs/WORDS.md` §11). */}
       <p className="text-[13px]" style={{ color: MUTED }}>
-        <span className="num">{w.asOfDay}</span> 기준 · 관측 <span className="num">{w.days}</span>일 ·
-        근거 <span className="num">{w.sources}</span>건
+        <span className="num">{w.asOfDay}</span> 기준 · 관측 <span className="num">{w.days}</span>일
+        · 근거 <span className="num">{w.sources}</span>건
       </p>
 
       <section
@@ -123,7 +135,8 @@ export default async function Home() {
           */}
           {w.p25 !== null && (
             <p className="text-[15px] leading-[1.6]" style={{ color: INK }}>
-              넷 중 하나는 <span className="num font-semibold">{w.p25.toLocaleString('ko-KR')}</span>
+              넷 중 하나는{' '}
+              <span className="num font-semibold">{w.p25.toLocaleString('ko-KR')}</span>
               회를 넘지 못했습니다
             </p>
           )}

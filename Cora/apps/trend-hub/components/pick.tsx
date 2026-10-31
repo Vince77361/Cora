@@ -81,14 +81,14 @@ export function PickProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggle = useCallback((id: string) => {
-    setIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
   }, []);
-  const remove = useCallback((id: string) => setIds((prev) => prev.filter((x) => x !== id)), []);
+  const remove = useCallback((id: string) => setIds(prev => prev.filter(x => x !== id)), []);
   const clear = useCallback(() => setIds([]), []);
 
   const value = useMemo<PickCtx>(
-    () => ({ ids, has: (id) => ids.includes(id), toggle, remove, clear, ready }),
-    [ids, toggle, remove, clear, ready],
+    () => ({ ids, has: id => ids.includes(id), toggle, remove, clear, ready }),
+    [ids, toggle, remove, clear, ready]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

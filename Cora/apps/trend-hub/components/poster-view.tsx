@@ -49,7 +49,7 @@ export function PosterView({
         <span className="mr-1 w-7 shrink-0 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
           색
         </span>
-        {TINTS.map((t) => (
+        {TINTS.map(t => (
           <button
             key={t.name}
             onClick={() => setTint(t)}
@@ -93,7 +93,13 @@ export function PosterView({
           <img
             src={poster.imageUrl}
             alt=""
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
           />
         ) : (
           <div
@@ -194,13 +200,19 @@ export function PosterView({
       </div>
 
       {!poster.sourceUrl && (
-        <p className="rounded-md px-2 py-1.5 text-[12px]" style={{ background: 'var(--flat)', color: 'var(--down)' }}>
+        <p
+          className="rounded-md px-2 py-1.5 text-[12px]"
+          style={{ background: 'var(--flat)', color: 'var(--down)' }}
+        >
           ⚠ 헤드라인이 후보 근거 링크를 대지 못했습니다. 그대로 올리지 마세요.
         </p>
       )}
 
       {서버 && (
-        <p className="text-[12px]" style={{ color: 서버.오류 ? 'var(--down)' : 'var(--ink-muted)' }}>
+        <p
+          className="text-[12px]"
+          style={{ color: 서버.오류 ? 'var(--down)' : 'var(--ink-muted)' }}
+        >
           {서버.오류 ? (
             <>렌더 서버에 굽지 못했습니다: {서버.오류}</>
           ) : (
@@ -219,7 +231,10 @@ export function PosterView({
         <summary className="cursor-pointer" style={{ color: 'var(--ink-muted)' }}>
           키비주얼 프롬프트 보기
         </summary>
-        <p className="mt-2 whitespace-pre-wrap rounded p-2 text-[12px] leading-relaxed" style={{ background: 'var(--plane)' }}>
+        <p
+          className="mt-2 whitespace-pre-wrap rounded p-2 text-[12px] leading-relaxed"
+          style={{ background: 'var(--plane)' }}
+        >
           {poster.visualPrompt}
         </p>
       </details>

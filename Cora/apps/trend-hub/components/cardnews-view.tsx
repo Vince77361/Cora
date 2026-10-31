@@ -41,13 +41,17 @@ export function CardnewsView({
       for (const [i, node] of nodes.entries()) {
         setBusy(`${i + 1}/${nodes.length}`);
         // 4배 = 1080×1348. 인스타 권장 크기에 맞는다.
-        const url = await toPng(node, { pixelRatio: 4, cacheBust: true, backgroundColor: theme.bg });
+        const url = await toPng(node, {
+          pixelRatio: 4,
+          cacheBust: true,
+          backgroundColor: theme.bg,
+        });
         const a = document.createElement('a');
         a.href = url;
         a.download = `card-${String(i + 1).padStart(2, '0')}.png`;
         a.click();
         // 브라우저가 연속 저장을 막는 경우가 있어 간격을 둔다.
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise(r => setTimeout(r, 250));
       }
     } finally {
       setBusy(null);
@@ -58,7 +62,7 @@ export function CardnewsView({
     <div className="space-y-3">
       {/* 색 */}
       <Row label="색">
-        {THEMES.map((t) => (
+        {THEMES.map(t => (
           <button
             key={t.name}
             onClick={() => setTheme(t)}
@@ -82,7 +86,7 @@ export function CardnewsView({
 
       {/* 짜임 */}
       <Row label="짜임">
-        {LAYOUTS.map((l) => (
+        {LAYOUTS.map(l => (
           <button
             key={l}
             onClick={() => setLayout(l)}
@@ -107,8 +111,15 @@ export function CardnewsView({
       </Row>
 
       <div ref={sheet} className="flex gap-3 overflow-x-auto pb-2">
-        {cards.map((c) => (
-          <CardFace key={c.no} card={c} total={cards.length} theme={theme} layout={layout} account={account} />
+        {cards.map(c => (
+          <CardFace
+            key={c.no}
+            card={c}
+            total={cards.length}
+            theme={theme}
+            layout={layout}
+            account={account}
+          />
         ))}
       </div>
 
@@ -116,9 +127,12 @@ export function CardnewsView({
         서버가 구운 카드. 시안과 나란히 둔다 —
         시안은 문구를 고치며 판단하는 자리고, 이쪽이 실제로 올릴 그림이다.
       */}
-      {서버 && (
-        서버.오류 ? (
-          <p className="rounded-md px-2 py-1.5 text-[12px]" style={{ background: 'var(--flat)', color: 'var(--down)' }}>
+      {서버 &&
+        (서버.오류 ? (
+          <p
+            className="rounded-md px-2 py-1.5 text-[12px]"
+            style={{ background: 'var(--flat)', color: 'var(--down)' }}
+          >
             렌더 서버에 굽지 못했습니다: {서버.오류}
           </p>
         ) : 서버.slides?.length ? (
@@ -130,7 +144,7 @@ export function CardnewsView({
               </span>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-2">
-              {서버.slides.map((s) => (
+              {서버.slides.map(s => (
                 <a key={s.index} href={s.url} target="_blank" rel="noreferrer" className="shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -142,12 +156,16 @@ export function CardnewsView({
               ))}
             </div>
           </div>
-        ) : null
-      )}
+        ) : null)}
 
       {caption && (
-        <div className="rounded-lg p-3" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
-          <div className="mb-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>캡션</div>
+        <div
+          className="rounded-lg p-3"
+          style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+        >
+          <div className="mb-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            캡션
+          </div>
           <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{caption}</p>
         </div>
       )}
@@ -182,7 +200,17 @@ function CardFace({
   const cover = card.kind === '표지';
   // 짜임마다 제목 크기와 정렬이 다르다. 글자가 넘치지 않게 표지만 키운다.
   const size =
-    layout === '큰글씨' ? (cover ? 34 : 27) : layout === '인용' ? (cover ? 26 : 22) : cover ? 25 : 20;
+    layout === '큰글씨'
+      ? cover
+        ? 34
+        : 27
+      : layout === '인용'
+        ? cover
+          ? 26
+          : 22
+        : cover
+          ? 25
+          : 20;
 
   const base: React.CSSProperties = {
     width: W,
@@ -215,15 +243,27 @@ function CardFace({
   );
 
   const body = card.body ? (
-    <p style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.62, color: theme.sub, wordBreak: 'keep-all' }}>
+    <p
+      style={{
+        marginTop: 10,
+        fontSize: 12.5,
+        lineHeight: 1.62,
+        color: theme.sub,
+        wordBreak: 'keep-all',
+      }}
+    >
       {card.body}
     </p>
   ) : null;
 
   const footer = (
-    <div style={{ fontSize: 9.5, color: theme.sub, display: 'flex', justifyContent: 'space-between' }}>
+    <div
+      style={{ fontSize: 9.5, color: theme.sub, display: 'flex', justifyContent: 'space-between' }}
+    >
       {/* 출처는 카드에 남긴다. 원고에서 대조한 걸 시안에서 잃지 않게. */}
-      <span>{card.sourceName ? `출처 ${card.sourceName}` : card.kind === '본문' ? '출처 없음' : ''}</span>
+      <span>
+        {card.sourceName ? `출처 ${card.sourceName}` : card.kind === '본문' ? '출처 없음' : ''}
+      </span>
       {account && <span style={{ color: theme.accent }}>{account}</span>}
     </div>
   );
@@ -232,10 +272,20 @@ function CardFace({
     return (
       <figure className="shrink-0">
         <div data-card style={base}>
-          <div style={{ fontSize: 54, fontWeight: 800, lineHeight: 1, color: theme.accent, opacity: 0.9 }}>
+          <div
+            style={{
+              fontSize: 54,
+              fontWeight: 800,
+              lineHeight: 1,
+              color: theme.accent,
+              opacity: 0.9,
+            }}
+          >
             {String(card.no).padStart(2, '0')}
           </div>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div
+            style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+          >
             {headline}
             {body}
           </div>
@@ -248,9 +298,18 @@ function CardFace({
   return (
     <figure className="shrink-0">
       <div data-card style={base}>
-        <div style={{ fontSize: 10, color: theme.sub, display: 'flex', justifyContent: 'space-between' }}>
+        <div
+          style={{
+            fontSize: 10,
+            color: theme.sub,
+            display: 'flex',
+            justifyContent: 'space-between',
+          }}
+        >
           <span>{card.kind}</span>
-          <span>{card.no}/{total}</span>
+          <span>
+            {card.no}/{total}
+          </span>
         </div>
         <div
           style={{

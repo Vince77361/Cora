@@ -92,16 +92,19 @@ export interface GroupInput {
 }
 
 export async function groupNames(
-  items: GroupInput[],
+  items: GroupInput[]
 ): Promise<{ groups: NameGroup[]; usage: { input: number; output: number } }> {
   const usage = { input: 0, output: 0 };
   // 하나뿐이면 물어볼 것이 없다. 빈 목록도 마찬가지다.
   if (items.length < 2) {
-    return { groups: items.map((i) => ({ canonical: i.name, aliases: [], related: [] })), usage };
+    return { groups: items.map(i => ({ canonical: i.name, aliases: [], related: [] })), usage };
   }
 
   const table = items
-    .map((i) => `${i.name}\t${i.existing ? '표에있음' : '이번회차'}\t${cut((i.hint ?? '').replace(/\s+/g, ' '), 120) || '-'}`)
+    .map(
+      i =>
+        `${i.name}\t${i.existing ? '표에있음' : '이번회차'}\t${cut((i.hint ?? '').replace(/\s+/g, ' '), 120) || '-'}`
+    )
     .join('\n');
 
   const client = new Anthropic();
@@ -125,7 +128,7 @@ export async function groupNames(
     }
     return { groups: pick(items, parsed.groups ?? []), usage };
   }
-  return { groups: items.map((i) => ({ canonical: i.name, aliases: [], related: [] })), usage };
+  return { groups: items.map(i => ({ canonical: i.name, aliases: [], related: [] })), usage };
 }
 
 /**
@@ -135,11 +138,11 @@ export async function groupNames(
  * 아니므로, 어느 그룹에도 안 들어간 이름은 제 이름짜리 그룹으로 돌려놓는다.
  */
 export function pick(items: GroupInput[], raw: Array<Record<string, unknown>>): NameGroup[] {
-  const asked = new Map(items.map((i) => [i.name.trim(), i.name]));
+  const asked = new Map(items.map(i => [i.name.trim(), i.name]));
   const used = new Set<string>();
   const groups: NameGroup[] = [];
 
-  const isExisting = new Set(items.filter((i) => i.existing).map((i) => i.name));
+  const isExisting = new Set(items.filter(i => i.existing).map(i => i.name));
   for (const g of raw) {
     let canonical = asked.get(String(g.canonical ?? '').trim());
     /*
@@ -147,12 +150,12 @@ export function pick(items: GroupInput[], raw: Array<Record<string, unknown>>): 
      * 모델이 규칙을 놓쳐도 사람이 보던 줄의 이름이 바뀌지는 않게 한다.
      */
     if (canonical && !isExisting.has(canonical)) {
-      const others = Array.isArray(g.aliases) ? g.aliases.map((a) => String(a ?? '').trim()) : [];
+      const others = Array.isArray(g.aliases) ? g.aliases.map(a => String(a ?? '').trim()) : [];
       const settled = others
-        .map((a) => asked.get(a))
+        .map(a => asked.get(a))
         .find((n): n is string => n !== undefined && isExisting.has(n) && !used.has(n));
       if (settled) {
-        g.aliases = [canonical, ...others.filter((a) => a !== settled)];
+        g.aliases = [canonical, ...others.filter(a => a !== settled)];
         canonical = settled;
       }
     }
@@ -170,8 +173,8 @@ export function pick(items: GroupInput[], raw: Array<Record<string, unknown>>): 
       canonical,
       aliases,
       related: (Array.isArray(g.related) ? g.related : [])
-        .map((r) => String(r ?? '').trim())
-        .filter((r) => asked.has(r) && r !== canonical),
+        .map(r => String(r ?? '').trim())
+        .filter(r => asked.has(r) && r !== canonical),
     });
   }
 

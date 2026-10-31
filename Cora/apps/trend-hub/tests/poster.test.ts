@@ -80,7 +80,7 @@ test('비율: 네 가지가 모두 fal 크기로 옮겨진다', () => {
 });
 
 test('비율 선택지가 실제 표와 어긋나지 않는다', () => {
-  const field = posterNativeProducer.extraInputs.find((f) => f.name === 'ratio')!;
+  const field = posterNativeProducer.extraInputs.find(f => f.name === 'ratio')!;
   for (const o of field.options ?? []) {
     assert.ok(o in RATIOS, `화면에는 있는데 표에 없는 비율: ${o}`);
   }
@@ -141,14 +141,15 @@ test('키 없이도 목 모드로 한 장이 나온다', async () => {
   const out = await posterNativeProducer.run(
     { ...posterNativeProducer.mapInputs(c), ratio: '9:16', style: '미니멀', account: '@테스트' },
     c,
-    { ...ctx, mock: true },
+    { ...ctx, mock: true }
   );
-  const poster = (out.output as { poster: { ratio: string; imageUrl: string; sourceName?: string } }).poster;
+  const poster = (
+    out.output as { poster: { ratio: string; imageUrl: string; sourceName?: string } }
+  ).poster;
   assert.equal(poster.ratio, '9:16');
   assert.equal(poster.imageUrl, '', '목 모드는 fal 을 부르지 않는다');
   assert.equal(poster.sourceName, '연합뉴스');
 });
-
 
 /*
  * 렌더 서버로 넘길 때.
@@ -174,13 +175,13 @@ test('강조: 같은 말이 여러 번 나와도 한 번만 감싼다', () => {
 
 test('강조색은 서버가 아는 것만 고르게 한다', () => {
   // 서버는 임의 색을 안 받는다. 화면에서 아무 색이나 고르면 굽는 순간 거절당한다.
-  const f = posterNativeProducer.extraInputs.find((x) => x.name === '강조색')!;
+  const f = posterNativeProducer.extraInputs.find(x => x.name === '강조색')!;
   assert.deepEqual(f.options, [...강조색들]);
   assert.equal(f.default, '없음');
 });
 
 test('서버 굽는 옵션이 화면에 다 나와 있다', () => {
-  const names = posterNativeProducer.extraInputs.map((f) => f.name);
+  const names = posterNativeProducer.extraInputs.map(f => f.name);
   for (const n of ['자리', '글자크기', '사진어둡게', '강조색']) {
     assert.ok(names.includes(n), `${n} 칸이 없다`);
   }

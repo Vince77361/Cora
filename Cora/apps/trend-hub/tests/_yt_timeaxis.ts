@@ -16,7 +16,7 @@ async function main() {
   }
   console.log(`"${q}" · 8주 창 · 받은 영상 ${vids.length}건 (상한 50)`);
   console.log(`  주별(오래된→최근): ${buckets.join(' · ')}`);
-  const dates = vids.map((v) => v.publishedAt.slice(0, 10)).sort();
+  const dates = vids.map(v => v.publishedAt.slice(0, 10)).sort();
   console.log(`  가장 이른 ${dates[0]} · 가장 늦은 ${dates[dates.length - 1]}`);
   console.log(`  조회수 합 ${vids.reduce((s, v) => s + v.views, 0).toLocaleString('ko-KR')}`);
 }

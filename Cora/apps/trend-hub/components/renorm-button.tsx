@@ -42,7 +42,8 @@ export function RenormButton({
         return;
       }
       const bits = [`${json.before}건 → ${json.after}건`];
-      if (json.orphanedProducts) bits.push(`제작물 ${json.orphanedProducts}개가 붙을 후보를 잃었습니다`);
+      if (json.orphanedProducts)
+        bits.push(`제작물 ${json.orphanedProducts}개가 붙을 후보를 잃었습니다`);
       setMsg(bits.join(' · '));
       router.refresh();
     } catch (e) {

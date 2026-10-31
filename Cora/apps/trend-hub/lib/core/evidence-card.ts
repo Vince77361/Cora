@@ -44,13 +44,13 @@ export function manCount(views: number): string {
 function pickCaption(
   subject: string,
   evidence: { title?: string; url?: string }[],
-  viewsByUrl: Map<string, number>,
+  viewsByUrl: Map<string, number>
 ): string | null {
   const needle = subject.replace(/\s+/g, '').toLowerCase();
   if (!needle) return null;
   const hits = evidence
-    .map((e) => ({ title: String(e.title ?? '').trim(), url: String(e.url ?? '') }))
-    .filter((e) => e.title && e.title.replace(/\s+/g, '').toLowerCase().includes(needle))
+    .map(e => ({ title: String(e.title ?? '').trim(), url: String(e.url ?? '') }))
+    .filter(e => e.title && e.title.replace(/\s+/g, '').toLowerCase().includes(needle))
     .sort((a, b) => (viewsByUrl.get(b.url) ?? 0) - (viewsByUrl.get(a.url) ?? 0));
   return hits[0]?.title ?? null;
 }
@@ -63,7 +63,7 @@ function pickCaption(
  */
 export function evidenceCard(c: Candidate, posts: PostRecord[], url: string): EvidenceCard {
   const byViews = [...posts].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
-  const top = byViews.find((p) => typeof p.views === 'number' && p.views > 0)?.views ?? null;
+  const top = byViews.find(p => typeof p.views === 'number' && p.views > 0)?.views ?? null;
 
   const viewsByUrl = new Map<string, number>();
   for (const p of posts) if (typeof p.views === 'number') viewsByUrl.set(p.url, p.views);
@@ -77,9 +77,9 @@ export function evidenceCard(c: Candidate, posts: PostRecord[], url: string): Ev
      * 저장된 고유 계정을 센다. `raw.accounts` 는 검증 전 값이라 쓰지 않는다
      * (`docs/PROMPT.md` §11) — 권루트챌린지는 raw 16 인데 실제로 저장된 계정이 31 이다.
      */
-    accounts: new Set(posts.map((p) => p.accountId || p.account).filter(Boolean)).size,
+    accounts: new Set(posts.map(p => p.accountId || p.account).filter(Boolean)).size,
     thumbs: byViews
-      .map((p) => p.thumbnailUrl)
+      .map(p => p.thumbnailUrl)
       .filter((u): u is string => Boolean(u))
       .slice(0, 3),
     caption: pickCaption(c.subject, c.evidence ?? [], viewsByUrl),

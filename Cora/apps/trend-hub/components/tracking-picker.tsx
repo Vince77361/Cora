@@ -40,12 +40,12 @@ export function TrackingPicker({ rows }: { rows: TrackRow[] }) {
   const [q, setQ] = useState('');
   const [all, setAll] = useState(false);
 
-  const tracked = useMemo(() => rows.filter((r) => r.archived), [rows]);
+  const tracked = useMemo(() => rows.filter(r => r.archived), [rows]);
   const rest = useMemo(() => {
     const needle = fold(q.trim());
-    const pool = rows.filter((r) => !r.archived);
+    const pool = rows.filter(r => !r.archived);
     if (!needle) return pool;
-    return pool.filter((r) => fold(r.subject).includes(needle));
+    return pool.filter(r => fold(r.subject).includes(needle));
   }, [rows, q]);
 
   const shown = all ? rest : rest.slice(0, PAGE);
@@ -54,11 +54,14 @@ export function TrackingPicker({ rows }: { rows: TrackRow[] }) {
     <div className="space-y-7">
       <section className="space-y-3">
         <h2 className="text-[15px] font-semibold tracking-tight">
-          추적 중 <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>{tracked.length}</span>
+          추적 중{' '}
+          <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>
+            {tracked.length}
+          </span>
         </h2>
         {tracked.length ? (
           <ul className="space-y-2">
-            {tracked.map((r) => (
+            {tracked.map(r => (
               <li
                 key={r.id}
                 className="rounded-xl p-3"
@@ -86,7 +89,11 @@ export function TrackingPicker({ rows }: { rows: TrackRow[] }) {
         ) : (
           <p
             className="rounded-xl px-4 py-6 text-center text-[13px]"
-            style={{ background: 'var(--surface)', border: '1px dashed var(--line)', color: 'var(--ink-muted)' }}
+            style={{
+              background: 'var(--surface)',
+              border: '1px dashed var(--line)',
+              color: 'var(--ink-muted)',
+            }}
           >
             추적 중인 소재가 없습니다. 아래에서 별표를 눌러 등록하세요.
             {/* 재배포하면 이 목록이 비워진다. 무료 플랜은 디스크를 못 붙인다. */}
@@ -99,21 +106,28 @@ export function TrackingPicker({ rows }: { rows: TrackRow[] }) {
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-3">
           <h2 className="text-[15px] font-semibold tracking-tight">
-            추적 걸기 <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>{rest.length}</span>
+            추적 걸기{' '}
+            <span className="num font-normal" style={{ color: 'var(--ink-muted)' }}>
+              {rest.length}
+            </span>
           </h2>
           <label className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
             <span className="sr-only">소재 이름으로 걸러내기</span>
             <input
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={e => setQ(e.target.value)}
               placeholder="이름으로 걸러내기"
               className="rounded-lg px-2.5 py-1.5 text-[12.5px] outline-none"
-              style={{ background: 'var(--plane)', border: '1px solid var(--line)', color: 'var(--ink)' }}
+              style={{
+                background: 'var(--plane)',
+                border: '1px solid var(--line)',
+                color: 'var(--ink)',
+              }}
             />
           </label>
         </div>
         <ul className="space-y-1.5">
-          {shown.map((r) => (
+          {shown.map(r => (
             <li
               key={r.id}
               className="flex flex-wrap items-center gap-2 rounded-lg px-3 py-2"

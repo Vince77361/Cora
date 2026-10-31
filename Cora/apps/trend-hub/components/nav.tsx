@@ -20,7 +20,11 @@ const TABS: { href: string; label: string; match: string[] }[] = [
   { href: '/studio', label: 'Cora 제작실', match: ['/studio'] },
   { href: '/', label: '브리프', match: ['/'] },
   // 축별 화면은 탐색 아래다. 주소는 그대로 살아 있다 — 나간 링크와 북마크가 그 낱말을 쓴다.
-  { href: '/explore', label: '탐색', match: ['/explore', '/issues', '/characters', '/memes', '/candidates'] },
+  {
+    href: '/explore',
+    label: '탐색',
+    match: ['/explore', '/issues', '/characters', '/memes', '/candidates'],
+  },
   { href: '/grammars', label: '방식', match: ['/grammars'] },
   { href: '/library', label: '담은 것', match: ['/library'] },
   { href: '/runs', label: '지난 기록', match: ['/runs'] },
@@ -35,24 +39,24 @@ export function Nav() {
   return (
     <nav className="min-w-0 flex-1 overflow-x-auto" aria-label="주요 메뉴">
       <div className="flex w-max items-center gap-0.5">
-      {TABS.map((t) => {
-        const on = t.match.some((m) => path === m || path.startsWith(`${m}/`));
-        return (
-          <Link
-            key={t.href}
-            href={t.href}
-            aria-current={on ? 'page' : undefined}
-            className="rounded-md px-2.5 py-1.5 text-sm transition-colors hover:bg-white/10"
-            style={{
-              color: on ? '#fff' : 'rgba(255,255,255,0.78)',
-              fontWeight: on ? 600 : 400,
-              background: on ? 'rgba(255,255,255,0.12)' : undefined,
-            }}
-          >
-            {t.label}
-          </Link>
-        );
-      })}
+        {TABS.map(t => {
+          const on = t.match.some(m => path === m || path.startsWith(`${m}/`));
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={on ? 'page' : undefined}
+              className="rounded-md px-2.5 py-1.5 text-sm transition-colors hover:bg-white/10"
+              style={{
+                color: on ? '#fff' : 'rgba(255,255,255,0.78)',
+                fontWeight: on ? 600 : 400,
+                background: on ? 'rgba(255,255,255,0.12)' : undefined,
+              }}
+            >
+              {t.label}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

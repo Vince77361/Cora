@@ -78,9 +78,11 @@ export function deckFromCards(cards: Card[], opts: DeckOptions): Deck {
   const kicker = opts.kicker ?? '안 씀';
   let 본문번호 = 0;
 
-  const slides: Slide[] = cards.map((c) => {
+  const slides: Slide[] = cards.map(c => {
     const role = ROLE_OF[c.kind] ?? 'body';
-    const 글 = [c.body?.trim(), c.sourceName ? `출처 ${c.sourceName}` : ''].filter(Boolean).join('\n');
+    const 글 = [c.body?.trim(), c.sourceName ? `출처 ${c.sourceName}` : '']
+      .filter(Boolean)
+      .join('\n');
 
     const s: Slide = { role, headline: c.headline.trim(), text: 글, kicker: '' };
 
@@ -118,7 +120,7 @@ export function deckFromCards(cards: Card[], opts: DeckOptions): Deck {
  */
 export function deckFromPoster(
   poster: Poster,
-  opts: Omit<DeckOptions, 'template'> & { template?: string },
+  opts: Omit<DeckOptions, 'template'> & { template?: string }
 ): Deck {
   const account = (poster.account || opts.account || '').trim();
   const s: Slide = {
@@ -147,7 +149,7 @@ export function deckFromPoster(
  */
 export function checkDeck(
   deck: Deck,
-  known: { templates: string[]; styles: string[] },
+  known: { templates: string[]; styles: string[] }
 ): { ok: true } | { ok: false; reason: string } {
   const slides = deck.deck.slides;
   if (!slides.length) return { ok: false, reason: 'deck.slides 가 비어 있습니다.' };
@@ -157,7 +159,7 @@ export function checkDeck(
   if (known.styles.length && !known.styles.includes(deck.style)) {
     return { ok: false, reason: `서버가 모르는 겉모습입니다: ${deck.style}` };
   }
-  const 빈장 = slides.findIndex((s) => !s.headline && !s.rows);
+  const 빈장 = slides.findIndex(s => !s.headline && !s.rows);
   if (빈장 >= 0) return { ok: false, reason: `${빈장 + 1}번째 장에 제목도 표도 없습니다.` };
   return { ok: true };
 }

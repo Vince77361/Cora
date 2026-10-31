@@ -49,7 +49,7 @@ export function maxRunsPerDay(): number {
 export function maxAutomaticRunsPerDay(): number {
   return limitFrom(
     process.env.TREND_HUB_MAX_AUTOMATIC_RUNS_PER_DAY,
-    DEFAULT_MAX_AUTOMATIC_RUNS_PER_DAY,
+    DEFAULT_MAX_AUTOMATIC_RUNS_PER_DAY
   );
 }
 
@@ -72,8 +72,8 @@ export interface RunQuota {
 export async function runQuota(discoveryId?: string, now: Date = new Date()): Promise<RunQuota> {
   const today = observedDay(now.toISOString());
   const [runs, schedule] = await Promise.all([listRuns(), collectionSchedule()]);
-  const todays = runs.filter((run) => observedDay(run.at) === today);
-  const mine = discoveryId ? todays.filter((run) => run.discoveryId === discoveryId) : todays;
+  const todays = runs.filter(run => observedDay(run.at) === today);
+  const mine = discoveryId ? todays.filter(run => run.discoveryId === discoveryId) : todays;
 
   /*
    * 화면에서 정한 값이 env 를 이긴다. env 는 배포할 때 박아 두는 바닥값이고, 화면 값은
@@ -91,7 +91,7 @@ export async function runQuota(discoveryId?: string, now: Date = new Date()): Pr
     totalUsed: todays.length,
     totalMax,
     totalLeft: Math.max(0, totalMax - todays.length),
-    automaticUsed: todays.filter((run) => run.trigger === 'automatic').length,
+    automaticUsed: todays.filter(run => run.trigger === 'automatic').length,
     automaticMax: maxAutomaticRunsPerDay(),
   };
 }

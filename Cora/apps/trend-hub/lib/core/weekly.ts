@@ -59,30 +59,30 @@ export function weekly(
   grammars: GrammarWithEvidence[],
   posts: PostRecord[],
   asOf: string,
-  runAts: string[],
+  runAts: string[]
 ): Weekly | null {
-  const withEvidence = grammars.filter((g) => g.evidence.length > 0);
+  const withEvidence = grammars.filter(g => g.evidence.length > 0);
   if (!withEvidence.length) return null;
 
   /* 근거가 가장 많은 것. 동점이면 신선도 높은 쪽. 신선도를 모르는 것은 뒤로. */
   const top = [...withEvidence].sort(
-    (a, b) => b.evidence.length - a.evidence.length || (b.freshness ?? -1) - (a.freshness ?? -1),
+    (a, b) => b.evidence.length - a.evidence.length || (b.freshness ?? -1) - (a.freshness ?? -1)
   )[0];
 
   const lead = [...top.evidence].sort((a, b) => (b.topViews ?? 0) - (a.topViews ?? 0))[0];
 
-  const ids = new Set(top.evidence.map((e) => e.candidateId));
-  const mine = posts.filter((p) => ids.has(p.candidateId));
+  const ids = new Set(top.evidence.map(e => e.candidateId));
+  const mine = posts.filter(p => ids.has(p.candidateId));
 
   return {
     asOfDay: observedDay(asOf),
     days: new Set(runAts.map(observedDay)).size,
-    sources: new Set(grammars.flatMap((g) => g.evidence.map((e) => e.url))).size,
+    sources: new Set(grammars.flatMap(g => g.evidence.map(e => e.url))).size,
     top,
     lead,
-    accounts: new Set(mine.map((p) => p.accountId || p.account).filter(Boolean)).size,
+    accounts: new Set(mine.map(p => p.accountId || p.account).filter(Boolean)).size,
     p25: quartile(
-      mine.map((p) => p.views).filter((v): v is number => typeof v === 'number' && v > 0),
+      mine.map(p => p.views).filter((v): v is number => typeof v === 'number' && v > 0)
     ),
   };
 }

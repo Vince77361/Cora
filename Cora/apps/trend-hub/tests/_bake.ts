@@ -12,7 +12,9 @@ async function main() {
   const db = JSON.parse(readFileSync('data/db.json', 'utf8')) as {
     products: { producerId: string; title: string; output: { cards?: Card[]; account?: string } }[];
   };
-  const p = db.products.filter((x) => x.producerId === 'cardnews-native' && x.output.cards?.length).at(-1);
+  const p = db.products
+    .filter(x => x.producerId === 'cardnews-native' && x.output.cards?.length)
+    .at(-1);
   if (!p) return console.log('구울 원고가 없습니다.');
 
   console.log('원고:', p.title, '·', p.output.cards!.length, '장');
@@ -34,7 +36,7 @@ async function main() {
   console.log(JSON.stringify(r, null, 1).slice(0, 1200));
 }
 
-main().catch((e) => {
+main().catch(e => {
   console.log('실패:', e instanceof Error ? e.message : e);
   process.exitCode = 1;
 });

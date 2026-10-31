@@ -10,9 +10,43 @@ import type { Article } from './rss';
 
 /** 조사. 붙어 있으면 '카카오가'와 '카카오를'이 다른 낱말이 된다. 긴 것부터 떼야 한다. */
 const PARTICLES = [
-  '이라는', '라는', '이라고', '라고', '에서는', '에게서', '으로서', '으로써', '이라며', '라며',
-  '에서', '에게', '한테', '부터', '까지', '보다', '처럼', '으로', '만큼', '조차', '마저',
-  '이나', '이란', '란', '와', '과', '은', '는', '이', '가', '을', '를', '의', '에', '도', '로', '만',
+  '이라는',
+  '라는',
+  '이라고',
+  '라고',
+  '에서는',
+  '에게서',
+  '으로서',
+  '으로써',
+  '이라며',
+  '라며',
+  '에서',
+  '에게',
+  '한테',
+  '부터',
+  '까지',
+  '보다',
+  '처럼',
+  '으로',
+  '만큼',
+  '조차',
+  '마저',
+  '이나',
+  '이란',
+  '란',
+  '와',
+  '과',
+  '은',
+  '는',
+  '이',
+  '가',
+  '을',
+  '를',
+  '의',
+  '에',
+  '도',
+  '로',
+  '만',
 ];
 
 /** 뉴스 제목에 늘 끼는 말. 이런 게 상위에 오면 표가 쓸모없어진다. */
@@ -23,7 +57,7 @@ const STOP = new Set(
    기업 회사 브랜드 서비스 사업 시장 고객 소비자 이용자 콘텐츠 마케팅 캠페인 광고 영상 사진 기사 뉴스
    출시 선보여 선정 확대 강화 추진 지원 운영 도입 협약 체결 investing news the and for with from that this`
     .split(/\s+/)
-    .filter(Boolean),
+    .filter(Boolean)
 );
 
 function stripParticle(t: string): string {
@@ -36,7 +70,7 @@ function stripParticle(t: string): string {
 
 function clean(title: string): string {
   return title
-    .replace(/\[[^\]]*\]/g, ' ')   // [알림] [단독] 따위
+    .replace(/\[[^\]]*\]/g, ' ') // [알림] [단독] 따위
     .replace(/<[^>]*>/g, ' ')
     .replace(/[“”"'‘’`]/g, ' ')
     .replace(/…|\.{2,}/g, ' ');
@@ -74,18 +108,21 @@ export interface ExtractOptions {
 
 export function extractTerms(articles: Article[], opts: ExtractOptions = {}): TermHit[] {
   const minSources = opts.minSources ?? 2;
-  const map = new Map<string, { srcs: Set<string>; kinds: Set<string>; arts: Article[]; hits: number }>();
+  const map = new Map<
+    string,
+    { srcs: Set<string>; kinds: Set<string>; arts: Article[]; hits: number }
+  >();
 
   // 구글 트렌드 항목은 제목 자체가 검색어다. 쪼개지 않고 통째로 쓴다.
   const trendTerms = new Set(
-    articles.filter((a) => a.sourceId === 'gtrends').map((a) => a.title.trim()),
+    articles.filter(a => a.sourceId === 'gtrends').map(a => a.title.trim())
   );
 
   for (const a of articles) {
     const seen = new Set<string>();
     const list = a.sourceId === 'gtrends' ? [a.title.trim()] : tokens(a.title);
     for (const t of list) {
-      if (seen.has(t)) continue;   // 한 기사가 같은 말을 두 번 써도 1회로 센다
+      if (seen.has(t)) continue; // 한 기사가 같은 말을 두 번 써도 1회로 센다
       seen.add(t);
       let e = map.get(t);
       if (!e) {
@@ -119,7 +156,7 @@ export function extractTerms(articles: Article[], opts: ExtractOptions = {}): Te
       b.sources.length - a.sources.length ||
       b.kinds.length - a.kinds.length ||
       b.mentions - a.mentions ||
-      a.term.localeCompare(b.term),
+      a.term.localeCompare(b.term)
   );
   return hits.slice(0, opts.limit ?? 40);
 }

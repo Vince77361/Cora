@@ -11,13 +11,17 @@
  *   npx tsx --env-file=.env.local tests/_summarize.ts --go     # 실제 호출
  */
 import { listSnapshots, patchSnapshotRaw, renormalize, key } from '../lib/core/store';
-import { characterNativeDiscovery as d, verifiedFrom, pickForTable } from '../lib/discoveries/character-native';
+import {
+  characterNativeDiscovery as d,
+  verifiedFrom,
+  pickForTable,
+} from '../lib/discoveries/character-native';
 import { summarizePosts, BODY_CHARS, type PostSummary } from '../lib/collect/summaries';
 
 const GO = process.argv.includes('--go');
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
   if (!snaps.length) {
     console.log('character-native 스냅샷이 없습니다.');
     return;
@@ -28,18 +32,18 @@ async function main() {
   let called = 0;
   for (const s of snaps) {
     const raw = s.raw as { summaries?: PostSummary[] } | null;
-    const had = new Set((raw?.summaries ?? []).map((x) => key(x.name)));
+    const had = new Set((raw?.summaries ?? []).map(x => key(x.name)));
     // 대조를 통과한 후보만 묻는다. normalize 와 같은 상한(MAX_CANDIDATES)을 쓴다 —
     // 여기만 넓으면 표에 안 오를 후보의 요약을 사 놓고 버리게 된다.
     //
     // **빠진 이름만 묻는다.** 스냅샷에 요약이 하나라도 있으면 통째로 건너뛰던 때가 있었는데,
     // 상한을 12 → 16 으로 올리자 새로 후보가 된 5건(확정 등급인 토랩이 포함)이 빈 채로 남았다.
     const groups = pickForTable(verifiedFrom(s.raw, s.at))
-      .filter((n) => !had.has(key(n.name)))
-      .map((n) => ({ name: n.name, posts: n.posts }));
+      .filter(n => !had.has(key(n.name)))
+      .map(n => ({ name: n.name, posts: n.posts }));
     const chars = groups.reduce(
       (t, g) => t + g.posts.reduce((u, p) => u + Math.min((p.text ?? '').length, BODY_CHARS), 0),
-      0,
+      0
     );
     const head = `${s.runId}  빠진 요약 ${groups.length}건 (이미 ${had.size}건) · 본문 약 ${chars.toLocaleString('ko-KR')}자`;
 
@@ -61,7 +65,7 @@ async function main() {
     console.log(
       `${head}  → 요약 ${r.summaries.length}/${groups.length}건` +
         ` · 토큰 입력 ${r.usage.input.toLocaleString('ko-KR')} 출력 ${r.usage.output.toLocaleString('ko-KR')}` +
-        (ok ? '' : ' · ⚠ 스냅샷에 못 썼습니다'),
+        (ok ? '' : ' · ⚠ 스냅샷에 못 썼습니다')
     );
     for (const x of r.summaries.slice(0, 3)) {
       console.log(`    ${x.name}: ${x.summary.slice(0, 70)}…`);
@@ -81,13 +85,13 @@ async function main() {
   const rn = await renormalize(
     d.id,
     (raw, ctx) => d.normalize(raw, ctx),
-    (raw, ctx, cands) => d.records!(raw, ctx, cands),
+    (raw, ctx, cands) => d.records!(raw, ctx, cands)
   );
   console.log(`\n다시 세움 — 후보 ${rn.before} → ${rn.after} · 레코드 ${rn.posts}건`);
 
   const { listCandidates } = await import('../lib/core/store');
-  const mine = (await listCandidates()).filter((c) => c.origin.discoveryId === d.id);
-  const withSum = mine.filter((c) => c.summary?.trim());
+  const mine = (await listCandidates()).filter(c => c.origin.discoveryId === d.id);
+  const withSum = mine.filter(c => c.summary?.trim());
   console.log(`요약이 붙은 후보 ${withSum.length}/${mine.length}`);
   for (const c of withSum.slice(0, 5)) {
     console.log(`  ${key(c.subject)}  ${c.summary!.slice(0, 60)}…`);

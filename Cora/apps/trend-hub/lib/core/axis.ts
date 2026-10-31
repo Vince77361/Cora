@@ -79,12 +79,12 @@ export function isFlagged(c: Candidate): boolean {
  * "안전 사유로 제외 N건" 숫자가 목록과 어긋나지 않는다.
  */
 export function visibleOnly<T extends Candidate>(
-  list: T[],
+  list: T[]
 ): { shown: T[]; blocked: number; flagged: number; hidden: number } {
   const blocked = list.filter(isBlocked).length;
   const flagged = list.filter(isFlagged).length;
   return {
-    shown: list.filter((c) => !isBlocked(c) && !isFlagged(c)),
+    shown: list.filter(c => !isBlocked(c) && !isFlagged(c)),
     blocked,
     flagged,
     hidden: blocked + flagged,

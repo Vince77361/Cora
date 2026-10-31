@@ -22,7 +22,7 @@ const MEME_QUERIES = ['챌린지', '요즘유행', '밈', '이거뭐야', '따�
 async function ocrMap(d: string): Promise<Map<string, string>> {
   try {
     const rows = JSON.parse(await fs.readFile(OCR(d), 'utf8')) as { id: string; text: string }[];
-    return new Map(rows.map((r) => [r.id, r.text]));
+    return new Map(rows.map(r => [r.id, r.text]));
   } catch {
     return new Map();
   }
@@ -32,15 +32,21 @@ function report(label: string, posts: Post[], queries: string[], names: string[]
   const r = countPhrases(posts, { queries, names });
   const by = new Map<string, typeof r.dropped>();
   for (const d of r.dropped) by.set(d.why, [...(by.get(d.why) ?? []), d]);
-  const accounts = new Set(posts.map((p) => p.authorId || p.authorName));
+  const accounts = new Set(posts.map(p => p.authorId || p.authorName));
   console.log(`\n${'═'.repeat(88)}\n${label}`);
-  console.log(`게시물 ${posts.length}건 · 계정 ${accounts.size}곳 · 문구 ${r.total.toLocaleString('ko-KR')}개 → 3계정 이상 ${r.dropped.length + r.kept.length}개`);
-  console.log(`   남음 ${r.kept.length} · 거름 ${[...by].map(([k, v]) => `${k} ${v.length}`).join(' · ') || '없음'}`);
+  console.log(
+    `게시물 ${posts.length}건 · 계정 ${accounts.size}곳 · 문구 ${r.total.toLocaleString('ko-KR')}개 → 3계정 이상 ${r.dropped.length + r.kept.length}개`
+  );
+  console.log(
+    `   남음 ${r.kept.length} · 거름 ${[...by].map(([k, v]) => `${k} ${v.length}`).join(' · ') || '없음'}`
+  );
 
   console.log(`\n■ 남은 문구 (계정 많은 순)`);
   if (!r.kept.length) console.log('   없음');
   for (const p of r.kept.slice(0, 20)) {
-    console.log(`   ${String(p.accounts.length).padStart(2)}계정 ${p.boilerplate ? '[상투어]' : '        '} ${p.text}`);
+    console.log(
+      `   ${String(p.accounts.length).padStart(2)}계정 ${p.boilerplate ? '[상투어]' : '        '} ${p.text}`
+    );
   }
 
   for (const [why, list] of by) {
@@ -55,11 +61,11 @@ async function main() {
   const ocr = await ocrMap('character-native');
   const snaps = await listSnapshots();
 
-  const cn = snaps.filter((s) => s.discoveryId === 'character-native');
+  const cn = snaps.filter(s => s.discoveryId === 'character-native');
   const last = cn[cn.length - 1];
   const raw = last.raw as { posts?: Post[]; drafts?: NameDraft[] };
-  const names = [...new Set((raw.drafts ?? []).map((d) => d.name))];
-  const posts = dropAdult(withinWindow(raw.posts ?? [], last.at)).kept.map((p) => {
+  const names = [...new Set((raw.drafts ?? []).map(d => d.name))];
+  const posts = dropAdult(withinWindow(raw.posts ?? [], last.at)).kept.map(p => {
     const t = ocr.get(p.sourceId);
     // 자막을 본문 뒤에 잇는다. 같은 게시물의 두 자리를 한 문서로 본다.
     return t ? { ...p, text: `${p.text} ${t}` } : p;
@@ -68,14 +74,19 @@ async function main() {
   report(`${last.runId} — 캐릭터 회차 (캡션 + 썸네일 자막)`, posts, CHAR_QUERIES, names);
 
   const mocr = await ocrMap('meme-native');
-  for (const m of snaps.filter((s) => s.discoveryId === 'meme-native')) {
+  for (const m of snaps.filter(s => s.discoveryId === 'meme-native')) {
     const mraw = m.raw as { posts?: Post[]; drafts?: NameDraft[] };
-    const mnames = [...new Set((mraw.drafts ?? []).map((d) => d.name))];
-    const mposts = dropAdult(withinWindow(mraw.posts ?? [], m.at)).kept.map((p) => {
+    const mnames = [...new Set((mraw.drafts ?? []).map(d => d.name))];
+    const mposts = dropAdult(withinWindow(mraw.posts ?? [], m.at)).kept.map(p => {
       const t = mocr.get(p.sourceId);
       return t ? { ...p, text: `${p.text} ${t}` } : p;
     });
-    report(`${m.runId} — 밈 회차 (캡션 + 자막 ${[...mocr.keys()].length}건)`, mposts, MEME_QUERIES, mnames);
+    report(
+      `${m.runId} — 밈 회차 (캡션 + 자막 ${[...mocr.keys()].length}건)`,
+      mposts,
+      MEME_QUERIES,
+      mnames
+    );
   }
 }
 main();

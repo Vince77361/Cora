@@ -15,4 +15,7 @@ async function main() {
   console.log(`후보 ${cands.length}건:`);
   for (const c of cands.slice(0, 8)) console.log(`   ${c.subject}  ·  ${c.verdict}`);
 }
-main().catch((e) => { console.error('실패:', e.message); process.exit(1); });
+main().catch(e => {
+  console.error('실패:', e.message);
+  process.exit(1);
+});

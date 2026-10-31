@@ -95,9 +95,7 @@ export interface AttachingDiscovery extends Discovery {
 /* ────────────────────────────── 생성기 ────────────────────────────── */
 
 /** 생성기가 이 후보를 받을 수 있는가. 못 받으면 이유를 말해야 한다. */
-export type Acceptance =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type Acceptance = { ok: true } | { ok: false; reason: string };
 
 export interface Product {
   id: string;
@@ -145,6 +143,6 @@ export interface Producer {
   run(
     inputs: Record<string, string>,
     candidate: Candidate,
-    ctx: RunContext,
+    ctx: RunContext
   ): Promise<Omit<Product, 'id' | 'producerId' | 'candidateId' | 'createdAt'>>;
 }

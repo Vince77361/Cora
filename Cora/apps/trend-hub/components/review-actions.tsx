@@ -15,7 +15,15 @@ const OPTIONS: { value: ReviewState; label: string }[] = [
  * 사람 검토. Dify 워크플로우에는 없던 것이고, 있어야 다음 회차가 좋아진다.
  * 새 회차가 같은 후보를 다시 낳아도 이 판단은 덮어쓰지 않는다(store.upsertCandidates).
  */
-export function ReviewActions({ id, current, note }: { id: string; current: ReviewState; note: string }) {
+export function ReviewActions({
+  id,
+  current,
+  note,
+}: {
+  id: string;
+  current: ReviewState;
+  note: string;
+}) {
   const [value, setValue] = useState(note);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -32,17 +40,25 @@ export function ReviewActions({ id, current, note }: { id: string; current: Revi
   }
 
   return (
-    <section className="space-y-2.5 rounded-xl p-4" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
+    <section
+      className="space-y-2.5 rounded-xl p-4"
+      style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
+    >
       <h2 className="text-[13px] font-semibold">이 후보를 어떻게 할까요</h2>
       <textarea
         rows={2}
         placeholder="판단 메모 (선택)"
-        className="w-full rounded-md px-3 py-2 text-sm" style={{ background: 'var(--plane)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}
+        className="w-full rounded-md px-3 py-2 text-sm"
+        style={{
+          background: 'var(--plane)',
+          border: '1px solid var(--hairline)',
+          color: 'var(--ink)',
+        }}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={e => setValue(e.target.value)}
       />
       <div className="flex flex-wrap gap-2">
-        {OPTIONS.map((o) => (
+        {OPTIONS.map(o => (
           <button
             key={o.value}
             onClick={() => save(o.value)}

@@ -63,14 +63,14 @@ async function grab(url: string): Promise<string | null> {
  * 자막이 없던 장은 아예 넣지 않는다 — 빈 문자열을 넣으면 세는 쪽에서 헷갈린다.
  */
 export async function readThumbText(posts: Post[]): Promise<Map<string, string>> {
-  const targets = posts.filter((p) => p.thumbnail);
+  const targets = posts.filter(p => p.thumbnail);
   const out = new Map<string, string>();
   if (!targets.length) return out;
 
   const imgs: { post: Post; b64: string }[] = [];
   for (let i = 0; i < targets.length; i += 10) {
     const part = await Promise.all(
-      targets.slice(i, i + 10).map(async (p) => ({ post: p, b64: await grab(p.thumbnail!) })),
+      targets.slice(i, i + 10).map(async p => ({ post: p, b64: await grab(p.thumbnail!) }))
     );
     for (const x of part) if (x.b64) imgs.push({ post: x.post, b64: x.b64 });
   }
@@ -82,7 +82,10 @@ export async function readThumbText(posts: Post[]): Promise<Map<string, string>>
     const content: Anthropic.MessageParam['content'] = [];
     part.forEach((x, k) => {
       content.push({ type: 'text', text: `### ${b + k}` });
-      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 } });
+      content.push({
+        type: 'image',
+        source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 },
+      });
     });
     let res: Anthropic.Message;
     try {
@@ -161,17 +164,17 @@ const SCORE_SCHEMA = {
 /** `sourceId → 0|1|2`. 못 받은 장은 넣지 않는다 — 0 과 "안 물어봄"은 다르다. */
 export async function scoreThumbs(
   posts: Post[],
-  model: string = SCORE_MODEL,
+  model: string = SCORE_MODEL
 ): Promise<{ scores: Map<string, number>; usage: { input: number; output: number } }> {
   const out = new Map<string, number>();
   const usage = { input: 0, output: 0 };
-  const targets = posts.filter((p) => p.thumbnail);
+  const targets = posts.filter(p => p.thumbnail);
   if (!targets.length) return { scores: out, usage };
 
   const imgs: { post: Post; b64: string }[] = [];
   for (let i = 0; i < targets.length; i += 10) {
     const part = await Promise.all(
-      targets.slice(i, i + 10).map(async (p) => ({ post: p, b64: await grab(p.thumbnail!) })),
+      targets.slice(i, i + 10).map(async p => ({ post: p, b64: await grab(p.thumbnail!) }))
     );
     for (const x of part) if (x.b64) imgs.push({ post: x.post, b64: x.b64 });
   }
@@ -182,7 +185,10 @@ export async function scoreThumbs(
     const content: Anthropic.MessageParam['content'] = [];
     part.forEach((x, k) => {
       content.push({ type: 'text', text: `### ${b + k}` });
-      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 } });
+      content.push({
+        type: 'image',
+        source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 },
+      });
     });
     let res: Anthropic.Message;
     try {

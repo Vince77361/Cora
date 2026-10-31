@@ -6,11 +6,18 @@
  * 후보 수가 같이 움직인다. 그래서 고치기 전후로 이 표를 비교한다.
  */
 import { listSnapshots } from '../lib/core/store';
-import { characterNativeDiscovery as d, verifiedFrom, pickForTable } from '../lib/discoveries/character-native';
+import {
+  characterNativeDiscovery as d,
+  verifiedFrom,
+  pickForTable,
+} from '../lib/discoveries/character-native';
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
-  const rows = new Map<string, { self: boolean; hits: string; authors: number; accounts: string[] }>();
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
+  const rows = new Map<
+    string,
+    { self: boolean; hits: string; authors: number; accounts: string[] }
+  >();
 
   for (const s of snaps) {
     for (const n of pickForTable(verifiedFrom(s.raw, s.at))) {
@@ -18,7 +25,7 @@ async function main() {
         self: n.selfNamed,
         hits: n.hits.join('·'),
         authors: n.authors.length,
-        accounts: [...new Set(n.posts.map((p) => `${p.authorName}(@${p.authorId})`))].slice(0, 2),
+        accounts: [...new Set(n.posts.map(p => `${p.authorName}(@${p.authorId})`))].slice(0, 2),
       });
     }
   }
@@ -26,7 +33,9 @@ async function main() {
   const yes = [...rows].filter(([, v]) => v.self);
   console.log(`후보 ${rows.size}건 · 계정명일치 ${yes.length}건\n`);
   for (const [name, v] of [...rows].sort((a, b) => Number(b[1].self) - Number(a[1].self))) {
-    console.log(`${v.self ? '예  ' : '아니오'} ${name.padEnd(14)} 자리:${(v.hits || '-').padEnd(10)} 계정${v.authors}  ${v.accounts.join(' , ')}`);
+    console.log(
+      `${v.self ? '예  ' : '아니오'} ${name.padEnd(14)} 자리:${(v.hits || '-').padEnd(10)} 계정${v.authors}  ${v.accounts.join(' , ')}`
+    );
   }
 }
 main();

@@ -17,9 +17,9 @@ export const dynamic = 'force-dynamic';
  */
 export default async function TrackingPage() {
   /* 내려간 소재(retired)는 빼고 낸다. 회차가 안 물어오는 것에 추적을 거는 건 헛일이다. */
-  const cands = (await listCandidates()).filter((c) => c.lifecycle !== 'retired');
+  const cands = (await listCandidates()).filter(c => c.lifecycle !== 'retired');
 
-  const rows: TrackRow[] = cands.map((c) => ({
+  const rows: TrackRow[] = cands.map(c => ({
     id: c.id,
     subject: c.subject,
     axis: AXIS[axisOf(c)] ?? '뉴스·사건',
@@ -32,14 +32,21 @@ export default async function TrackingPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/settings" className="inline-block text-[12px] hover:underline" style={{ color: 'var(--ink-muted)' }}>
+        <Link
+          href="/settings"
+          className="inline-block text-[12px] hover:underline"
+          style={{ color: 'var(--ink-muted)' }}
+        >
           ← 설정
         </Link>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">추적</h1>
         <p className="mt-1 max-w-2xl text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-          수집이 매일 새 기사를 붙일 대상입니다. 서버에 저장되므로 이 앱을 여는 모든 사람에게
-          같은 목록이 보입니다. 사용자가 개인적으로 담아 두는 것은{' '}
-          <Link href="/library" className="underline">담은 것</Link> 이고 그쪽은 브라우저에만 남습니다.
+          수집이 매일 새 기사를 붙일 대상입니다. 서버에 저장되므로 이 앱을 여는 모든 사람에게 같은
+          목록이 보입니다. 사용자가 개인적으로 담아 두는 것은{' '}
+          <Link href="/library" className="underline">
+            담은 것
+          </Link>{' '}
+          이고 그쪽은 브라우저에만 남습니다.
         </p>
       </div>
       <TrackingPicker rows={rows} />

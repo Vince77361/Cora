@@ -96,7 +96,7 @@ export interface ProposeResult {
 /** LLM 제안. 여기서만 API 를 부른다. */
 export async function proposeTopics(
   articles: Article[],
-  opts: { max?: number } = {},
+  opts: { max?: number } = {}
 ): Promise<ProposeResult> {
   const list = articles.slice(0, opts.max ?? 300);
   const lines = list
@@ -123,7 +123,7 @@ export async function proposeTopics(
       // 스키마를 걸었으므로 여기 오면 안 되지만, 와도 조용히 빈손이 되게 두지 않는다.
       throw new Error(`주제 추출 응답을 읽지 못했습니다: ${block.text.slice(0, 200)}`);
     }
-    drafts = (raw.topics ?? []).map((t) => ({
+    drafts = (raw.topics ?? []).map(t => ({
       topic: String(t.topic ?? ''),
       why: String(t.why ?? ''),
       searchKeyword: String(t.search_keyword ?? '').trim(),
@@ -154,11 +154,11 @@ export function verifyTopics(articles: Article[], drafts: TopicDraft[]): Topic[]
     for (const i of d.articleIndexes) {
       const a = articles[i];
       if (a) arts.push(a);
-      else dropped.push(i);   // 지어낸 번호. 세지 않는다.
+      else dropped.push(i); // 지어낸 번호. 세지 않는다.
     }
     if (!arts.length) continue;
 
-    const sources = [...new Set(arts.map((a) => a.sourceName))];
+    const sources = [...new Set(arts.map(a => a.sourceName))];
     // 매체 둘 미만이면 '여러 곳이 다뤘다'가 성립하지 않는다. LLM 이 뭐라 했든 버린다.
     if (sources.length < 2) continue;
 
@@ -167,12 +167,14 @@ export function verifyTopics(articles: Article[], drafts: TopicDraft[]): Topic[]
       why: d.why.trim(),
       searchKeyword: d.searchKeyword || d.topic.trim(),
       sources,
-      kinds: [...new Set(arts.map((a) => a.kind))],
+      kinds: [...new Set(arts.map(a => a.kind))],
       articles: arts,
       droppedIndexes: dropped,
     });
   }
 
-  topics.sort((a, b) => b.sources.length - a.sources.length || b.articles.length - a.articles.length);
+  topics.sort(
+    (a, b) => b.sources.length - a.sources.length || b.articles.length - a.articles.length
+  );
   return topics;
 }

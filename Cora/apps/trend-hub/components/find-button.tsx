@@ -101,7 +101,12 @@ export function FindButton({
 
   const typical = TYPICAL[spec.id] ?? { sec: 60, steps: '수집 → 판정 → 정리' };
 
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    []
+  );
 
   async function run() {
     setBusy(true);
@@ -173,14 +178,28 @@ export function FindButton({
       </div>
 
       {!busy && left !== null && quota && (
-        <p className="mt-1.5 text-[12px]" style={{ color: spent ? 'var(--down)' : 'var(--ink-muted)' }}>
+        <p
+          className="mt-1.5 text-[12px]"
+          style={{ color: spent ? 'var(--down)' : 'var(--ink-muted)' }}
+        >
           {allSpent ? (
-            <>오늘 전체 한도 <span className="num">{quota.totalMax}</span>회를 다 썼습니다 — 한국시간 자정에 다시 열립니다.</>
+            <>
+              오늘 전체 한도 <span className="num">{quota.totalMax}</span>회를 다 썼습니다 —
+              한국시간 자정에 다시 열립니다.
+            </>
           ) : mineSpent ? (
             /* 이 축만 막힌 것이다. 다른 축은 열려 있다는 말을 빼면 '오늘은 끝'으로 읽힌다. */
-            <>{spec.name}{topicParticle(spec.name)} 오늘 <span className="num">{quota.max}</span>회를 다 썼습니다 — 다른 축은 아직 <span className="num">{totalLeft}</span>회 돌릴 수 있습니다.</>
+            <>
+              {spec.name}
+              {topicParticle(spec.name)} 오늘 <span className="num">{quota.max}</span>회를 다
+              썼습니다 — 다른 축은 아직 <span className="num">{totalLeft}</span>회 돌릴 수 있습니다.
+            </>
           ) : (
-            <>{spec.name} 오늘 <span className="num">{left}</span>회 남았습니다 (판정기당 <span className="num">{quota.max}</span>회 · 오늘 전체 <span className="num">{totalLeft}</span>회).</>
+            <>
+              {spec.name} 오늘 <span className="num">{left}</span>회 남았습니다 (판정기당{' '}
+              <span className="num">{quota.max}</span>회 · 오늘 전체{' '}
+              <span className="num">{totalLeft}</span>회).
+            </>
           )}
         </p>
       )}
@@ -189,7 +208,10 @@ export function FindButton({
         <div className="mt-2">
           {/* 예상 대비로 채운다. 무한히 흐르는 막대는 '돌고 있다'만 말하고 '얼마나 남았나'를
               못 말한다 — 7분짜리 회차에서는 그 차이가 크다. 예상을 넘으면 더 안 채우고 멈춘다. */}
-          <div className="h-1 w-full overflow-hidden rounded-full" style={{ background: 'var(--track)' }}>
+          <div
+            className="h-1 w-full overflow-hidden rounded-full"
+            style={{ background: 'var(--track)' }}
+          >
             <div
               className="h-full rounded-full transition-[width] duration-1000"
               style={{
@@ -211,21 +233,29 @@ export function FindButton({
           className="absolute right-0 top-full z-20 mt-2 w-64 rounded-xl p-3 shadow-lg"
           style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
         >
-          {spec.inputs.map((f) => (
+          {spec.inputs.map(f => (
             <label key={f.name} className="mb-3 block last:mb-0">
               <span className="text-[12px] font-medium">{f.label}</span>
               <select
                 className="mt-1 w-full rounded-md px-2 py-1.5 text-sm"
-                style={{ background: 'var(--plane)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}
+                style={{
+                  background: 'var(--plane)',
+                  border: '1px solid var(--hairline)',
+                  color: 'var(--ink)',
+                }}
                 value={opts[f.name] ?? f.default ?? ''}
-                onChange={(e) => setOpts({ ...opts, [f.name]: e.target.value })}
+                onChange={e => setOpts({ ...opts, [f.name]: e.target.value })}
               >
-                {(f.options ?? []).map((o) => (
-                  <option key={o} value={o}>{o}</option>
+                {(f.options ?? []).map(o => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
               </select>
               {f.help && (
-                <span className="mt-1 block text-[11px]" style={{ color: 'var(--ink-muted)' }}>{f.help}</span>
+                <span className="mt-1 block text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                  {f.help}
+                </span>
               )}
             </label>
           ))}
@@ -245,7 +275,12 @@ function Spinner() {
   return (
     <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 16 16" fill="none" aria-hidden>
       <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
-      <path d="M14.5 8A6.5 6.5 0 0 0 8 1.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M14.5 8A6.5 6.5 0 0 0 8 1.5"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

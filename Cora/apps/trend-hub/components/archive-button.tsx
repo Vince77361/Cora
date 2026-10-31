@@ -3,7 +3,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function ArchiveButton({ id, name, archived }: { id: string; name: string; archived: boolean }) {
+export function ArchiveButton({
+  id,
+  name,
+  archived,
+}: {
+  id: string;
+  name: string;
+  archived: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -30,7 +38,7 @@ export function ArchiveButton({ id, name, archived }: { id: string; name: string
         type="button"
         aria-label={archived ? `${name} 추적 중지` : `${name} 보관하고 추적하기`}
         title={archived ? '추적 중지' : '보관하고 추적'}
-        onClick={(event) => {
+        onClick={event => {
           event.preventDefault();
           event.stopPropagation();
           if (archived) setOpen(true);
@@ -39,7 +47,9 @@ export function ArchiveButton({ id, name, archived }: { id: string; name: string
         className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
         style={{ color: archived ? 'var(--rita-blue)' : 'var(--ink-muted)' }}
       >
-        <span className="text-[22px] leading-none" aria-hidden>{archived ? '★' : '☆'}</span>
+        <span className="text-[22px] leading-none" aria-hidden>
+          {archived ? '★' : '☆'}
+        </span>
       </button>
 
       {open && (
@@ -54,9 +64,11 @@ export function ArchiveButton({ id, name, archived }: { id: string; name: string
             aria-labelledby={`archive-title-${id}`}
             className="w-full max-w-sm rounded-xl p-5 shadow-xl"
             style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
-            onClick={(event) => event.stopPropagation()}
+            onClick={event => event.stopPropagation()}
           >
-            <h2 id={`archive-title-${id}`} className="text-[15px] font-semibold">추적을 중지할까요?</h2>
+            <h2 id={`archive-title-${id}`} className="text-[15px] font-semibold">
+              추적을 중지할까요?
+            </h2>
             <p className="mt-2 text-[13px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
               <strong>{name}</strong>을(를) 추적 목록에서 빼고 탐색 후보로 돌려놓습니다.
             </p>

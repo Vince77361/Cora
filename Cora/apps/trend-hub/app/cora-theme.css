@@ -16,13 +16,13 @@
   /* 이 앱은 밝은 화면으로 고정이라 포커스 색도 밝은 화면용으로 고정한다(시스템 다크 모드여도 흰 바탕). */
   --focus-ring: #205b4a;
   --tint-press: #174536;
-  --tint-fill: rgba(32, 91, 74, .10);
+  --tint-fill: rgba(32, 91, 74, 0.1);
   --label: #1d1d1f;
-  --label-2: rgba(60, 60, 67, .72);
-  --label-3: rgba(60, 60, 67, .45);
-  --fill: rgba(118, 118, 128, .12);
-  --fill-2: rgba(118, 118, 128, .08);
-  --separator: rgba(60, 60, 67, .14);
+  --label-2: rgba(60, 60, 67, 0.72);
+  --label-3: rgba(60, 60, 67, 0.45);
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-2: rgba(118, 118, 128, 0.08);
+  --separator: rgba(60, 60, 67, 0.14);
   --bg: #f2f3f5;
   --surface: #ffffff;
   --grouped: #f5f6f7;
@@ -47,11 +47,11 @@
   z-index: 40;
   padding: 12px 32px 10px;
   color: var(--label);
-  background: rgba(255, 255, 255, .78);
+  background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   /* 딱딱한 1px 선 대신 아주 옅은 가장자리: 아래 내용이 비쳐 지나가며 층이 구분된다 */
-  box-shadow: 0 .5px 0 rgba(0, 0, 0, .06);
+  box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.06);
 }
 .cora-app .cora-navigation .identity {
   display: flex;
@@ -108,20 +108,22 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--label-2);
-  transition: background .15s, color .15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 .cora-app .cora-navigation nav > a:hover,
 .cora-app .cora-navigation summary:hover {
   color: var(--label);
   background: var(--fill-2);
 }
-.cora-app .cora-navigation nav > a[aria-current=page] {
+.cora-app .cora-navigation nav > a[aria-current='page'] {
   color: var(--tint);
   background: var(--tint-fill);
   font-weight: 600;
 }
-.cora-app .cora-navigation a[aria-disabled=true] {
-  opacity: .5;
+.cora-app .cora-navigation a[aria-disabled='true'] {
+  opacity: 0.5;
   cursor: wait;
 }
 .cora-app .cora-navigation summary {
@@ -153,11 +155,11 @@
   min-width: 240px;
   padding: 6px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, 0.92);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  border: .5px solid var(--separator);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+  border: 0.5px solid var(--separator);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 }
 .cora-app .cora-navigation .support a {
   display: block;
@@ -170,7 +172,7 @@
   display: block;
   margin-top: 6px;
   padding: 10px 12px 2px;
-  border-top: .5px solid var(--separator);
+  border-top: 0.5px solid var(--separator);
   color: var(--label-2);
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -188,12 +190,14 @@
   cursor: pointer;
 }
 @media (hover: hover) {
-  .cora-app .cora-navigation .support .account-logout:hover { background: var(--fill-2); }
+  .cora-app .cora-navigation .support .account-logout:hover {
+    background: var(--fill-2);
+  }
 }
 .cora-app .cora-navigation .support a:hover {
   background: var(--fill-2);
 }
-.cora-app .cora-navigation .support a[aria-current=page] {
+.cora-app .cora-navigation .support a[aria-current='page'] {
   color: var(--tint);
   font-weight: 600;
 }
@@ -217,7 +221,7 @@
 .cora-app .prep > header p:first-child {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: .02em;
+  letter-spacing: 0.02em;
   color: var(--tint);
 }
 .cora-app .prep h1,
@@ -298,17 +302,19 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   box-shadow: none;
-  transition: background .15s, transform .2s ease-out;
+  transition:
+    background 0.15s,
+    transform 0.2s ease-out;
 }
 .cora-app .prep button:not(:disabled):hover,
 .cora-app .cora-ws button:not(:disabled):hover,
 .cora-app .cora-ws .cta:hover {
-  background: rgba(118, 118, 128, .2);
+  background: rgba(118, 118, 128, 0.2);
 }
 .cora-app .prep button:not(:disabled):active,
 .cora-app .cora-ws button:not(:disabled):active,
 .cora-app .cora-navigation nav > a:active {
-  transform: scale(.96);
+  transform: scale(0.96);
   transition: transform 150ms ease-out;
 }
 .cora-app .prep button.primary,
@@ -323,7 +329,7 @@
 }
 .cora-app .prep button:disabled,
 .cora-app .cora-ws button:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .cora-app button:focus-visible,
@@ -334,19 +340,25 @@
 }
 
 /* ── 입력칸 ── */
-.cora-app .prep input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app
+  .prep
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']),
 .cora-app .prep textarea,
 .cora-app .prep select,
-.cora-app .cora-ws input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app
+  .cora-ws
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']),
 .cora-app .cora-ws textarea,
 .cora-app .cora-ws select {
-  border: .5px solid rgba(60, 60, 67, .22);
+  border: 0.5px solid rgba(60, 60, 67, 0.22);
   border-radius: var(--r-control);
   padding: 9px 12px;
   background: var(--surface);
   color: var(--label);
   font-size: 15px;
-  transition: border-color .15s, box-shadow .15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .cora-app .prep input:focus,
 .cora-app .prep textarea:focus,
@@ -356,10 +368,10 @@
 .cora-app .cora-ws select:focus {
   outline: none;
   border-color: var(--tint);
-  box-shadow: 0 0 0 3px rgba(32, 91, 74, .2);
+  box-shadow: 0 0 0 3px rgba(32, 91, 74, 0.2);
 }
-.cora-app input[type=checkbox],
-.cora-app input[type=radio] {
+.cora-app input[type='checkbox'],
+.cora-app input[type='radio'] {
   accent-color: var(--tint);
 }
 .cora-app .prep label,
@@ -394,7 +406,7 @@
   border-right: 2px solid var(--label-3);
   border-bottom: 2px solid var(--label-3);
   transform: rotate(-45deg);
-  transition: transform .2s;
+  transition: transform 0.2s;
 }
 .cora-app .prep details[open] > summary::after,
 .cora-app .cora-ws details[open] > summary::after {
@@ -448,7 +460,7 @@
   gap: 8px;
   margin: 8px 0 12px;
   padding-top: 16px;
-  border-top: .5px solid var(--separator);
+  border-top: 0.5px solid var(--separator);
   font-size: 17px;
   font-weight: 600;
 }
@@ -464,13 +476,13 @@
 .cora-app .prep .results-grid > article:only-child {
   display: flow-root;
 }
-.cora-app .prep .results-grid > article:only-child > [role=group] {
+.cora-app .prep .results-grid > article:only-child > [role='group'] {
   float: left;
   width: min(360px, 100%);
   margin: 0 24px 12px 0;
 }
 @media (max-width: 700px) {
-  .cora-app .prep .results-grid > article:only-child > [role=group] {
+  .cora-app .prep .results-grid > article:only-child > [role='group'] {
     float: none;
     width: 100%;
     margin-right: 0;
@@ -484,7 +496,6 @@
   background: var(--tint-fill);
   box-shadow: inset 0 0 0 2px var(--tint);
 }
-
 
 /* ── 메뉴(내려받기·상태·더보기): 버튼 하나로 접고, 열면 위에 뜨는 반투명 목록 ── */
 .cora-app .cora-menu {
@@ -507,7 +518,7 @@
 }
 .cora-app .cora-menu > summary:hover {
   color: var(--label);
-  background: rgba(118, 118, 128, .2);
+  background: rgba(118, 118, 128, 0.2);
 }
 .cora-app .cora-menu > summary::after {
   margin-left: 0;
@@ -530,12 +541,14 @@
   max-width: min(320px, calc(100vw - 32px));
   padding: 6px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, .94);
+  background: rgba(255, 255, 255, 0.94);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 12px 32px rgba(0, 0, 0, .14);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.14);
   transform-origin: top left;
-  animation: cora-menu-in .16s ease-out;
+  animation: cora-menu-in 0.16s ease-out;
 }
 .cora-app .cora-menu-end .cora-menu-list {
   left: auto;
@@ -543,8 +556,14 @@
   transform-origin: top right;
 }
 @keyframes cora-menu-in {
-  from { opacity: 0; transform: scale(.96); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .cora-app .cora-menu-list > button,
 .cora-app .cora-menu-list > a,
@@ -576,7 +595,7 @@
 .cora-app .cora-menu-help {
   margin-top: 4px;
   padding: 6px 10px 2px;
-  border-top: .5px solid var(--separator);
+  border-top: 0.5px solid var(--separator);
 }
 .cora-app .cora-menu-help > summary {
   font-size: 13px;
@@ -704,11 +723,13 @@
   font-size: 13px;
   color: var(--label-2);
 }
-.cora-app .prep .result-status-seg > button[aria-pressed=true] {
+.cora-app .prep .result-status-seg > button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--tint);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .04);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 /* 내려받기 메뉴는 버튼 줄에 끼우고, 받은 뒤 안내·자료함은 줄 아래 전체 폭으로 */
 .cora-app .prep .result-actions .saved-export {
@@ -737,7 +758,6 @@
 .cora-app .prep section > div > p {
   line-height: 1.6;
 }
-
 
 /* ── 접어 둔 안내문(Note): 작은 회색 펼침 ── */
 .cora-app .cora-note {
@@ -840,7 +860,6 @@
   margin: 20px 0;
 }
 
-
 /* ── 만들기 화면: 계정 비용·복구·다른 도구 행은 맨 아래 '도구·기록'으로 (복구가 필요해 열린 것은 제자리) ── */
 .cora-app .prep {
   display: flex;
@@ -856,7 +875,6 @@
 .cora-app .prep > .prep-utility:not([open]) {
   margin-bottom: 4px;
 }
-
 
 /* ── 홈 갤러리: 만든 카드가 주인공 ── */
 .cora-app .cora-ws .home-gallery .cta.primary {
@@ -889,16 +907,22 @@
   height: auto;
   border-radius: 14px;
   background: var(--grouped);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
-  transition: transform .25s ease-out, box-shadow .25s ease-out;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.25s ease-out;
 }
 .cora-app .cora-ws .gallery a:hover img {
   transform: translateY(-3px);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 16px 36px rgba(0, 0, 0, .14);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 16px 36px rgba(0, 0, 0, 0.14);
 }
 .cora-app .cora-ws .gallery a:active img {
-  transform: scale(.98);
-  transition-duration: .1s;
+  transform: scale(0.98);
+  transition-duration: 0.1s;
 }
 .cora-app .cora-ws .gallery b {
   font-size: 15px;
@@ -941,9 +965,10 @@
   margin: 0;
 }
 .cora-app .preview-card img {
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.08);
 }
-
 
 /* ════ 공용 부품(components/cora/ui.tsx) ════ */
 .cora-app .ui-panel {
@@ -1026,9 +1051,15 @@
   font-variant-numeric: tabular-nums;
   color: var(--label);
 }
-.cora-app .ui-stat.ui-tone-danger dd { color: #c4342d; }
-.cora-app .ui-stat.ui-tone-warn dd { color: #b26b00; }
-.cora-app .ui-stat.ui-tone-info dd { color: var(--tint); }
+.cora-app .ui-stat.ui-tone-danger dd {
+  color: #c4342d;
+}
+.cora-app .ui-stat.ui-tone-warn dd {
+  color: #b26b00;
+}
+.cora-app .ui-stat.ui-tone-info dd {
+  color: var(--tint);
+}
 .cora-app .ui-badge {
   display: inline-flex;
   align-items: center;
@@ -1040,10 +1071,22 @@
   background: var(--fill-2);
   color: var(--label-2);
 }
-.cora-app .ui-badge.ui-tone-success { background: var(--tint-fill); color: var(--tint); }
-.cora-app .ui-badge.ui-tone-info { background: rgba(10, 132, 255, .1); color: #0a63c2; }
-.cora-app .ui-badge.ui-tone-warn { background: rgba(255, 159, 10, .14); color: #a35f00; }
-.cora-app .ui-badge.ui-tone-danger { background: rgba(255, 59, 48, .1); color: #c4342d; }
+.cora-app .ui-badge.ui-tone-success {
+  background: var(--tint-fill);
+  color: var(--tint);
+}
+.cora-app .ui-badge.ui-tone-info {
+  background: rgba(10, 132, 255, 0.1);
+  color: #0a63c2;
+}
+.cora-app .ui-badge.ui-tone-warn {
+  background: rgba(255, 159, 10, 0.14);
+  color: #a35f00;
+}
+.cora-app .ui-badge.ui-tone-danger {
+  background: rgba(255, 59, 48, 0.1);
+  color: #c4342d;
+}
 .cora-app .ui-list {
   display: grid;
   border-radius: var(--r-group);
@@ -1062,7 +1105,7 @@
   background: transparent;
 }
 .cora-app .ui-row + .ui-row {
-  box-shadow: inset 0 .5px 0 var(--separator);
+  box-shadow: inset 0 0.5px 0 var(--separator);
 }
 .cora-app .ui-row-main {
   min-width: 0;
@@ -1187,7 +1230,7 @@
   font-size: 13px;
 }
 .cora-app .ui-kv > div + div {
-  box-shadow: inset 0 .5px 0 var(--separator);
+  box-shadow: inset 0 0.5px 0 var(--separator);
 }
 .cora-app .ui-kv dt {
   color: var(--label-2);
@@ -1219,7 +1262,6 @@
   }
 }
 
-
 /* ════ 브랜드·기획 화면(.cora-ws) 공통 부품: ui.tsx 와 같은 모양 ════ */
 .cora-app .cora-ws .bubble {
   margin: 12px 0;
@@ -1245,7 +1287,7 @@
   padding: 14px 16px;
   border: 0;
   border-radius: var(--r-group);
-  background: rgba(255, 159, 10, .1);
+  background: rgba(255, 159, 10, 0.1);
   color: var(--label);
   font-size: 14px;
 }
@@ -1319,7 +1361,6 @@
   color: var(--label-2);
 }
 
-
 /* ════ 2026-10-19 피드백: 간격·탭 상자·링크 행·볼드 ════ */
 /* 만들기 화면: 세로로 쌓이는 덩어리 사이를 고르게 띄운다(붙어 보이지 않게) */
 .cora-app .prep {
@@ -1334,15 +1375,15 @@
   margin: 0;
 }
 /* 작업 순서 상자는 내용 폭만큼만(늘어나지 않게) */
-.cora-app nav[aria-label="콘텐츠 작업 순서"] {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] {
   align-self: flex-start;
   width: auto;
   margin-bottom: 20px;
 }
-.cora-app .prep > nav[aria-label="콘텐츠 작업 순서"] {
+.cora-app .prep > nav[aria-label='콘텐츠 작업 순서'] {
   margin-bottom: 0;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li {
   font-weight: 600;
 }
 /* 카드 안 세로 리듬: 형제 요소 사이 12px */
@@ -1378,9 +1419,15 @@
   padding-bottom: 16px;
 }
 /* 볼드: 제목·이름표·펼침·버튼을 한 단계 굵게 */
-.cora-app h1 { font-weight: 800; }
-.cora-app h2 { font-weight: 800 !important; }
-.cora-app h3 { font-weight: 700 !important; }
+.cora-app h1 {
+  font-weight: 800;
+}
+.cora-app h2 {
+  font-weight: 800 !important;
+}
+.cora-app h3 {
+  font-weight: 700 !important;
+}
 .cora-app .prep summary,
 .cora-app .cora-ws summary,
 .cora-app .ui-disclosure > summary {
@@ -1399,7 +1446,7 @@
 .cora-app .cora-navigation nav > a {
   font-weight: 600;
 }
-.cora-app .cora-navigation nav > a[aria-current=page] {
+.cora-app .cora-navigation nav > a[aria-current='page'] {
   font-weight: 700;
 }
 .cora-app .ui-row-title h3,
@@ -1411,11 +1458,14 @@
   font-weight: 800;
 }
 
-
 /* ════ 디자이너 검토(2026-10-19) 반영 ════ */
 /* ⑥ 대비: 보조 글을 조금 진하게(바탕 위 4.5:1 이상), 흐린 색은 글자에 쓰지 않는다 */
-.cora-app { --label-2: rgba(60, 60, 67, .8); }
-.cora-app .prep .result-sub { color: var(--label-2); }
+.cora-app {
+  --label-2: rgba(60, 60, 67, 0.8);
+}
+.cora-app .prep .result-sub {
+  color: var(--label-2);
+}
 /* ⑤ 비활성: 흐린 초록 대신 회색(다른 색 버튼처럼 읽히지 않게) */
 .cora-app .prep button:disabled,
 .cora-app .cora-ws button:disabled,
@@ -1440,7 +1490,7 @@
 .cora-app .prep a,
 .cora-app .cora-ws a {
   text-decoration: underline;
-  text-decoration-color: rgba(32, 91, 74, .35);
+  text-decoration-color: rgba(32, 91, 74, 0.35);
   text-underline-offset: 3px;
   font-weight: 600;
 }
@@ -1472,15 +1522,15 @@
   line-height: 1.5;
   color: var(--label-2);
 }
-.cora-app .cora-ws h1 ~ nav[aria-label="콘텐츠 작업 순서"],
-.cora-app .cora-ws h1 + p + nav[aria-label="콘텐츠 작업 순서"] {
+.cora-app .cora-ws h1 ~ nav[aria-label='콘텐츠 작업 순서'],
+.cora-app .cora-ws h1 + p + nav[aria-label='콘텐츠 작업 순서'] {
   margin-top: 20px;
 }
 .cora-app .prep > header {
   margin-bottom: 0;
 }
 .cora-app .prep > header + p:empty,
-.cora-app .prep > p[role=status]:empty {
+.cora-app .prep > p[role='status']:empty {
   display: none;
 }
 /* ⑨ 펼침: 페이지 바탕 위에 뜬 행도 흰 묶음 44px */
@@ -1490,10 +1540,17 @@
   background: var(--surface);
   border-radius: var(--r-group);
 }
-.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) > summary {
+.cora-app
+  .cora-ws
+  article
+  > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure)
+  > summary {
   min-height: 48px;
 }
-.cora-app .cora-ws article > details[open]:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) {
+.cora-app
+  .cora-ws
+  article
+  > details[open]:not(.cora-note):not(.action-disclosure):not(.ui-disclosure) {
   padding-bottom: 16px;
 }
 /* ⑪ 홈 갤러리: 타일이 늘어나지 않게 180~220px */
@@ -1515,7 +1572,6 @@
     min-height: 44px;
   }
 }
-
 
 /* ════ 디자이너 검토 2차: 왼쪽 시작선·빈 상태·모바일 사이드바 ════ */
 /* ② 모든 화면이 같은 틀(최대 1200px, 좌우 32px)을 쓰고, 상단 막대 안쪽도 같은 선에 맞춘다 */
@@ -1575,7 +1631,7 @@
   color: var(--tint);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(32, 91, 74, .35);
+  text-decoration-color: rgba(32, 91, 74, 0.35);
   text-underline-offset: 3px;
 }
 .cora-app button.text-link:hover {
@@ -1604,7 +1660,7 @@
   .cora-app .cora-ws aside {
     padding: 16px var(--page-pad) 8px;
     border-right: 0;
-    border-bottom: .5px solid var(--separator);
+    border-bottom: 0.5px solid var(--separator);
   }
   .cora-app .cora-ws aside > h2,
   .cora-app .cora-ws aside .aside-extra,
@@ -1642,7 +1698,6 @@
 }
 
 /* ── 링크: 위쪽 '디자이너 검토' 블록(⑧)이 정한다. 예전 '밑줄 없음' 규칙은 지웠다 ── */
-
 
 /* ════ 디자이너 재검토(6.5점) 반영 ════ */
 /* 워크스페이스 설명 17px(.muted 13px 규칙보다 강하게) */
@@ -1696,7 +1751,7 @@
 }
 
 /* ── 2단계: 작업 순서(세그먼트) ── */
-.cora-app nav[aria-label="콘텐츠 작업 순서"] {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] {
   display: inline-block;
   max-width: 100%;
   padding: 3px;
@@ -1704,12 +1759,12 @@
   border-radius: 12px;
   background: var(--fill);
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] ol {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] ol {
   counter-reset: cora-step;
   gap: 2px;
   align-items: center;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li {
   counter-increment: cora-step;
   display: inline-flex;
   align-items: center;
@@ -1720,29 +1775,31 @@
   font-size: 13px;
   font-weight: 500;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li > span[aria-hidden] {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li > span[aria-hidden] {
   display: none;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li::before {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li::before {
   content: counter(cora-step);
   font-variant-numeric: tabular-nums;
   color: var(--label-3);
   font-weight: 600;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step] {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li[aria-current='step'] {
   color: var(--tint);
   background: var(--surface);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .04);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step]::before {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li[aria-current='step']::before {
   color: var(--tint);
 }
 
 /* ── 작업실 왼쪽 목록 ── */
 .cora-app .cora-ws aside {
   background: transparent;
-  border-right: .5px solid var(--separator);
+  border-right: 0.5px solid var(--separator);
 }
 .cora-app .cora-ws aside button {
   border: 0;
@@ -1765,20 +1822,30 @@
 }
 
 /* ── 자주 쓰는 Tailwind 색을 같은 체계로 ── */
-.cora-app .bg-emerald-50 { background-color: var(--tint-fill); }
+.cora-app .bg-emerald-50 {
+  background-color: var(--tint-fill);
+}
 .cora-app .border-emerald-100,
-.cora-app .border-emerald-300 { border-color: transparent; }
+.cora-app .border-emerald-300 {
+  border-color: transparent;
+}
 .cora-app .text-emerald-700,
 .cora-app .text-emerald-800,
-.cora-app .text-emerald-900 { color: var(--tint); }
-.cora-app .text-slate-600 { color: var(--label-2); }
-.cora-app .text-slate-900 { color: var(--label); }
+.cora-app .text-emerald-900 {
+  color: var(--tint);
+}
+.cora-app .text-slate-600 {
+  color: var(--label-2);
+}
+.cora-app .text-slate-900 {
+  color: var(--label);
+}
 .cora-app .rounded-lg.border.bg-white,
 .cora-app .rounded-xl.border.bg-white {
   border: 0;
   border-radius: var(--r-group);
 }
-.cora-app [role=status]:not(:empty) {
+.cora-app [role='status']:not(:empty) {
   color: var(--tint);
   font-weight: 500;
 }
@@ -1824,7 +1891,7 @@
     padding: 18px;
     border-radius: 16px;
   }
-  .cora-app nav[aria-label="콘텐츠 작업 순서"] {
+  .cora-app nav[aria-label='콘텐츠 작업 순서'] {
     display: block;
   }
   .cora-app .prep .prep-toolbar > span:first-child {
@@ -1856,13 +1923,18 @@
 /* 대비 높이기: 테두리와 보조 글을 진하게 */
 @media (prefers-contrast: more) {
   .cora-app {
-    --label-2: rgba(60, 60, 67, .92);
-    --label-3: rgba(60, 60, 67, .7);
-    --separator: rgba(60, 60, 67, .4);
+    --label-2: rgba(60, 60, 67, 0.92);
+    --label-3: rgba(60, 60, 67, 0.7);
+    --separator: rgba(60, 60, 67, 0.4);
   }
-  .cora-app .cora-navigation { background: #fff; box-shadow: 0 1px 0 var(--separator); }
+  .cora-app .cora-navigation {
+    background: #fff;
+    box-shadow: 0 1px 0 var(--separator);
+  }
   .cora-app .prep section,
-  .cora-app .cora-ws section { box-shadow: inset 0 0 0 1px var(--separator); }
+  .cora-app .cora-ws section {
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
 }
 
 /* ════ 디자이너 3차 검토(7.5점) 반영 — 파일 맨 끝에 두어 앞의 규칙보다 우선 ════ */
@@ -1896,12 +1968,24 @@
     display: flex;
     flex-direction: column;
   }
-  .cora-app .prep .results-grid > article > .result-meta { order: 0; }
-  .cora-app .prep .results-grid > article > .result-title { order: 1; }
-  .cora-app .prep .results-grid > article > .result-reason { order: 2; }
-  .cora-app .prep .results-grid > article > .result-sub { order: 3; }
-  .cora-app .prep .results-grid > article > [role=group] { order: 4; }
-  .cora-app .prep .results-grid > article > .result-actions { order: 5; }
+  .cora-app .prep .results-grid > article > .result-meta {
+    order: 0;
+  }
+  .cora-app .prep .results-grid > article > .result-title {
+    order: 1;
+  }
+  .cora-app .prep .results-grid > article > .result-reason {
+    order: 2;
+  }
+  .cora-app .prep .results-grid > article > .result-sub {
+    order: 3;
+  }
+  .cora-app .prep .results-grid > article > [role='group'] {
+    order: 4;
+  }
+  .cora-app .prep .results-grid > article > .result-actions {
+    order: 5;
+  }
   /* 모바일 사이드바의 로그아웃은 칩 줄 오른쪽 작은 글자 버튼(전체 줄을 차지하지 않게) */
   .cora-app .cora-ws aside > button {
     margin: 0;
@@ -1910,16 +1994,16 @@
   }
 }
 /* 3. 주황 안내 상자는 실제 경고에만: 일반 안내(.notice)는 회색 묶음 */
-.cora-app .cora-ws .notice:not([role=alert]):not([role=status]) {
+.cora-app .cora-ws .notice:not([role='alert']):not([role='status']) {
   background: var(--grouped);
   color: var(--label);
 }
-.cora-app .cora-ws .notice[role=status] {
+.cora-app .cora-ws .notice[role='status'] {
   background: var(--tint-fill);
 }
 /* 4차 검토: 터치 44px 나머지(입력칸·펼침 행·메뉴 항목·체크박스 줄) */
 @media (pointer: coarse) {
-  .cora-app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]),
+  .cora-app input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']),
   .cora-app select,
   .cora-app .cora-ws summary,
   .cora-app .prep summary,
@@ -1933,15 +2017,14 @@
     display: flex;
     align-items: center;
   }
-  .cora-app label:has(> input[type=checkbox]),
-  .cora-app label:has(> input[type=radio]) {
+  .cora-app label:has(> input[type='checkbox']),
+  .cora-app label:has(> input[type='radio']) {
     min-height: 44px;
     display: flex;
     align-items: center;
     gap: 8px;
   }
 }
-
 
 /* ════════ 토스(toss.im) 디자인 관행 — 색은 Cora 초록 유지 ════════
    토스: 남회색 글자(#191f28·#333d4b·#4e5968·#8b95a1), 바탕 #f2f4f6, 보조 버튼은 남색 5% 채움,
@@ -1950,8 +2033,8 @@
   --label: #191f28;
   --label-2: #4e5968;
   --label-3: #8b95a1;
-  --fill: rgba(2, 32, 71, .05);
-  --fill-2: rgba(2, 32, 71, .03);
+  --fill: rgba(2, 32, 71, 0.05);
+  --fill-2: rgba(2, 32, 71, 0.03);
   --separator: #e5e8eb;
   --bg: #f2f4f6;
   --grouped: #f9fafb;
@@ -1965,10 +2048,13 @@
 }
 /* 상단: 흰 막대, 메뉴 16/500 #333d4b */
 .cora-app .cora-navigation {
-  background: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 1px 0 var(--separator);
 }
-.cora-app .cora-navigation .wordmark { font-size: 24px; font-weight: 800; }
+.cora-app .cora-navigation .wordmark {
+  font-size: 24px;
+  font-weight: 800;
+}
 .cora-app .cora-navigation nav > a,
 .cora-app .cora-navigation summary {
   font-size: 16px;
@@ -1977,7 +2063,7 @@
   border-radius: 12px;
   padding: 8px 14px;
 }
-.cora-app .cora-navigation nav > a[aria-current=page] {
+.cora-app .cora-navigation nav > a[aria-current='page'] {
   font-weight: 700;
 }
 /* 제목: 크고 굵게 */
@@ -1997,7 +2083,9 @@
   font-weight: 700 !important;
   letter-spacing: -0.025em;
 }
-.cora-app h3 { color: var(--label); }
+.cora-app h3 {
+  color: var(--label);
+}
 .cora-app .cora-ws article > h1 + p,
 .cora-app .cora-ws article > h1 + p.muted,
 .cora-app .prep > header p:last-child {
@@ -2032,7 +2120,7 @@
 .cora-app .prep button:not(:disabled):hover,
 .cora-app .cora-ws button:not(:disabled):hover,
 .cora-app .cora-menu > summary:hover {
-  background: rgba(2, 32, 71, .08);
+  background: rgba(2, 32, 71, 0.08);
 }
 .cora-app .prep button.primary,
 .cora-app .cora-ws .primary,
@@ -2054,9 +2142,13 @@
   color: #b0b8c1;
 }
 /* 입력칸: 흰 바탕·연한 테두리·모서리 12, 높이 48 */
-.cora-app .prep input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app
+  .prep
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']),
 .cora-app .prep select,
-.cora-app .cora-ws input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+.cora-app
+  .cora-ws
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']),
 .cora-app .cora-ws select {
   min-height: 48px;
   border: 1px solid var(--separator);
@@ -2078,7 +2170,9 @@
 .cora-app .ui-row {
   padding: 18px 20px;
 }
-.cora-app .ui-row-title h3 { font-size: 16px; }
+.cora-app .ui-row-title h3 {
+  font-size: 16px;
+}
 .cora-app .ui-stat dd,
 .cora-app .cora-ws .tile-number {
   font-size: 30px;
@@ -2092,12 +2186,12 @@
   padding: 3px 8px;
 }
 /* 작업 순서: 세그먼트 대신 토스식 알약 탭 */
-.cora-app nav[aria-label="콘텐츠 작업 순서"] {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] {
   background: var(--fill);
   border-radius: 14px;
   padding: 4px;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li {
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li {
   border-radius: 10px;
   font-size: 14px;
 }
@@ -2113,11 +2207,31 @@
 
 /* ════════ 토스 5차 검토 반영 — 이 블록이 마지막(앞 규칙보다 우선) ════════ */
 /* 4. 자간: 큰 글자만 좁게, 작은 글자는 0 (px로 물려 내려가지 않게 루트는 0) */
-.cora-app { letter-spacing: 0; }
-.cora-app h1 { letter-spacing: -0.03em; }
-.cora-app h2, .cora-app h3 { letter-spacing: -0.02em; }
-.cora-app p, .cora-app li, .cora-app label, .cora-app summary, .cora-app button { letter-spacing: -0.01em; }
-.cora-app small, .cora-app .muted, .cora-app .tile-sub, .cora-app .ui-badge, .cora-app .ui-caption, .cora-app .result-meta { letter-spacing: 0; }
+.cora-app {
+  letter-spacing: 0;
+}
+.cora-app h1 {
+  letter-spacing: -0.03em;
+}
+.cora-app h2,
+.cora-app h3 {
+  letter-spacing: -0.02em;
+}
+.cora-app p,
+.cora-app li,
+.cora-app label,
+.cora-app summary,
+.cora-app button {
+  letter-spacing: -0.01em;
+}
+.cora-app small,
+.cora-app .muted,
+.cora-app .tile-sub,
+.cora-app .ui-badge,
+.cora-app .ui-caption,
+.cora-app .result-meta {
+  letter-spacing: 0;
+}
 
 /* 9. 제목 단계(작업 도구용): h1 32(모바일 26)/700, h2 22/700, h3 17/700 */
 .cora-app h1,
@@ -2127,10 +2241,18 @@
   font-weight: 700 !important;
   line-height: 1.3;
 }
-.cora-app h2 { font-size: 22px; font-weight: 700 !important; }
-.cora-app h3 { font-size: 17px; font-weight: 700 !important; }
+.cora-app h2 {
+  font-size: 22px;
+  font-weight: 700 !important;
+}
+.cora-app h3 {
+  font-size: 17px;
+  font-weight: 700 !important;
+}
 .cora-app .ui-row-title h3,
-.cora-app .result-title { font-size: 17px; }
+.cora-app .result-title {
+  font-size: 17px;
+}
 
 /* 3. 본문 16, 보조 14(#6b7684), 13은 캡션·글자 수에만 */
 .cora-app .prep p,
@@ -2159,7 +2281,9 @@
 }
 .cora-app .prep .text-xs,
 .cora-app .ui-caption,
-.cora-app .result-meta { font-size: 13px; }
+.cora-app .result-meta {
+  font-size: 13px;
+}
 
 /* 5. 버튼은 두 크기: 큰 48(기본), 작은 36(툴바·행 안·세그먼트). 한 줄 안은 같은 높이 */
 .cora-app .prep button,
@@ -2194,27 +2318,50 @@
   padding: 7px 14px;
   font-size: 14px;
 }
-.cora-app .result-actions button.primary { min-height: 36px; padding: 7px 16px; font-size: 14px; }
-.cora-app .prep .result-status-seg > button { min-height: 30px; padding: 4px 12px; font-size: 14px; }
+.cora-app .result-actions button.primary {
+  min-height: 36px;
+  padding: 7px 16px;
+  font-size: 14px;
+}
+.cora-app .prep .result-status-seg > button {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
 .cora-app .cora-menu-list > button,
-.cora-app .cora-menu-list > a { min-height: 44px; padding: 10px 12px; font-size: 15px; }
-.cora-app button.text-link { min-height: 0; padding: 0; }
+.cora-app .cora-menu-list > a {
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.cora-app button.text-link {
+  min-height: 0;
+  padding: 0;
+}
 
 /* 10. 선택 상태는 회색 채움 + 굵은 검정. 초록은 행동(주 버튼)·링크·체크에만 */
-.cora-app .cora-navigation nav > a[aria-current=page] {
+.cora-app .cora-navigation nav > a[aria-current='page'] {
   background: var(--fill);
   color: var(--label);
   font-weight: 700;
 }
-.cora-app .cora-navigation .support a[aria-current=page] { color: var(--label); font-weight: 700; background: var(--fill); }
+.cora-app .cora-navigation .support a[aria-current='page'] {
+  color: var(--label);
+  font-weight: 700;
+  background: var(--fill);
+}
 .cora-app .cora-ws aside button.active,
 .cora-app .cora-ws aside button.active:not(:disabled):hover {
   background: var(--fill);
   color: var(--label);
   font-weight: 700;
 }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step] { color: var(--label); }
-.cora-app nav[aria-label="콘텐츠 작업 순서"] li[aria-current=step]::before { color: var(--label); }
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li[aria-current='step'] {
+  color: var(--label);
+}
+.cora-app nav[aria-label='콘텐츠 작업 순서'] li[aria-current='step']::before {
+  color: var(--label);
+}
 /* 배지: 기본 회색, 긍정 상태만 초록 */
 .cora-app .result-status,
 .cora-app .gallery-status,
@@ -2225,23 +2372,44 @@
   font-size: 12px;
   font-weight: 600;
 }
-.cora-app .ui-badge.ui-tone-success { border-radius: 8px; }
+.cora-app .ui-badge.ui-tone-success {
+  border-radius: 8px;
+}
 
 /* 8. 리스트: 흰 컨테이너 안 행, 테두리 없이 구분선 #f2f4f6, 제목 16/600·메타 14 */
-.cora-app .ui-list { background: var(--surface); box-shadow: inset 0 0 0 1px #f2f4f6; }
+.cora-app .ui-list {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px #f2f4f6;
+}
 .cora-app .ui-row,
-.cora-app .cora-ws .ui-list > .ui-row { padding: 16px 24px; min-height: 64px; }
-.cora-app .ui-row + .ui-row { box-shadow: inset 0 1px 0 #f2f4f6; }
-.cora-app section .ui-list { background: var(--surface); }
+.cora-app .cora-ws .ui-list > .ui-row {
+  padding: 16px 24px;
+  min-height: 64px;
+}
+.cora-app .ui-row + .ui-row {
+  box-shadow: inset 0 1px 0 #f2f4f6;
+}
+.cora-app section .ui-list {
+  background: var(--surface);
+}
 
 /* 6. 모바일: 카드 여백 20·모서리 20, 안쪽 묶음은 여백만 */
 @media (max-width: 600px) {
   .cora-app .prep section,
   .cora-app .cora-ws section,
-  .cora-app .ui-panel { padding: 20px; border-radius: 20px; }
+  .cora-app .ui-panel {
+    padding: 20px;
+    border-radius: 20px;
+  }
   .cora-app .prep section section,
-  .cora-app .cora-ws section section { padding: 16px; }
-  .cora-app h1, .cora-app .prep h1, .cora-app .cora-ws h1 { font-size: 26px !important; }
+  .cora-app .cora-ws section section {
+    padding: 16px;
+  }
+  .cora-app h1,
+  .cora-app .prep h1,
+  .cora-app .cora-ws h1 {
+    font-size: 26px !important;
+  }
 }
 
 /* 7. 터치 기기 44px — 파일 맨 끝 */
@@ -2259,7 +2427,7 @@
   .cora-app .prep .prep-toolbar button,
   .cora-app .prep .result-status-seg > button,
   .cora-app .cora-menu > summary,
-  .cora-app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]),
+  .cora-app input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']),
   .cora-app select,
   .cora-app summary {
     min-height: 44px;
@@ -2282,7 +2450,7 @@
 .cora-app .ui-disclosure p,
 .cora-app .ui-disclosure .ui-caption,
 .cora-app .prep .text-xs,
-.cora-app .prep [aria-label="다음 묶음 준비 상태"] p,
+.cora-app .prep [aria-label='다음 묶음 준비 상태'] p,
 .cora-app .results-help p,
 .cora-app .tile-sub {
   color: var(--label-2);
@@ -2300,7 +2468,9 @@
 /* 남은 15px → 16(행·펼침), 보조 버튼은 36 높이에서 14 유지 */
 .cora-app .cora-ws aside button,
 .cora-app .prep summary,
-.cora-app .cora-ws summary { font-size: 16px; }
+.cora-app .cora-ws summary {
+  font-size: 16px;
+}
 /* 4. 같은 줄 주 버튼 높이 48 고정(테두리 때문에 50 되던 것) */
 .cora-app .prep button.primary,
 .cora-app .cora-ws .primary {
@@ -2318,8 +2488,8 @@
   .cora-app .results-head-actions .cora-menu > summary {
     min-height: 44px;
   }
-  .cora-app input[type=checkbox],
-  .cora-app input[type=radio] {
+  .cora-app input[type='checkbox'],
+  .cora-app input[type='radio'] {
     width: 20px;
     height: 20px;
   }
@@ -2345,290 +2515,1504 @@
   font-size: 17px;
   font-weight: 700 !important;
 }
-.cora-app .cora-ws li { font-size: 16px; }
+.cora-app .cora-ws li {
+  font-size: 16px;
+}
 .cora-app .cora-ws article > .row button,
 .cora-app .cora-ws section > .row button,
-.cora-app .prep section > div > button:not(.primary) { font-size: 16px; }
-.cora-app .cora-ws .tile .cta { font-size: 16px; }
+.cora-app .prep section > div > button:not(.primary) {
+  font-size: 16px;
+}
+.cora-app .cora-ws .tile .cta {
+  font-size: 16px;
+}
 /* 5. 작은 글자: 타일 보조 14, 소수점 크기는 px로 고정, 12는 배지·칩·필름스트립만 */
-.cora-app .cora-ws .tile-sub { font-size: 14px; color: #4e5968; }
-.cora-app .cora-ws .tile h3 { font-size: 14px; font-weight: 600 !important; }
+.cora-app .cora-ws .tile-sub {
+  font-size: 14px;
+  color: #4e5968;
+}
+.cora-app .cora-ws .tile h3 {
+  font-size: 14px;
+  font-weight: 600 !important;
+}
 .cora-app .prep small,
 .cora-app .cora-ws small,
-.cora-app .ui-caption { font-size: 13px; }
+.cora-app .ui-caption {
+  font-size: 13px;
+}
 
 /* ════ D26·D27 질문 카드 ════ */
-.cora-app .question-card { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: #f9fafb; border: 1px solid #e5e8eb; }
-.cora-app .question-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; color: #191f28; }
-.cora-app .question-card-page { font-size: 13px; font-weight: 700; color: #4e5968; background: #fff; border-radius: 10px; padding: 2px 10px; }
-.cora-app .question-card-options { display: grid; gap: 8px; }
-.cora-app .question-card-options > button { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 48px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #e5e8eb; background: #fff; color: #191f28; font-weight: 600; }
-.cora-app .question-card-options > button[aria-checked=true] { border-color: #205b4a; background: #f1f7f4; }
-.cora-app .question-card-options small { font-size: 13px; font-weight: 500; color: #4e5968; }
-.cora-app .question-card-options .question-card-unverified { color: #b35c00; }
-.cora-app .question-card-rec { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 700; color: #205b4a; background: #e3f0ea; border-radius: 8px; padding: 1px 8px; }
-.cora-app .question-card-free { display: grid; gap: 6px; font-size: 14px; color: #4e5968; }
+.cora-app .question-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+}
+.cora-app .question-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  color: #191f28;
+}
+.cora-app .question-card-page {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4e5968;
+  background: #fff;
+  border-radius: 10px;
+  padding: 2px 10px;
+}
+.cora-app .question-card-options {
+  display: grid;
+  gap: 8px;
+}
+.cora-app .question-card-options > button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #e5e8eb;
+  background: #fff;
+  color: #191f28;
+  font-weight: 600;
+}
+.cora-app .question-card-options > button[aria-checked='true'] {
+  border-color: #205b4a;
+  background: #f1f7f4;
+}
+.cora-app .question-card-options small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4e5968;
+}
+.cora-app .question-card-options .question-card-unverified {
+  color: #b35c00;
+}
+.cora-app .question-card-rec {
+  margin-left: 8px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: #205b4a;
+  background: #e3f0ea;
+  border-radius: 8px;
+  padding: 1px 8px;
+}
+.cora-app .question-card-free {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: #4e5968;
+}
 
 /* ════ D57 판 이동·이전 판과 비교 ════ */
-.cora-app .version-nav { display: grid; gap: 8px; margin-top: 6px; }
-.cora-app .version-nav-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #4e5968; }
-.cora-app .version-nav-bar > button { min-height: 32px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(2,32,71,.05); font-weight: 700; font-size: 14px; color: #191f28; }
-.cora-app .version-nav-bar > button[aria-pressed=true] { background: #191f28; color: #fff; }
-.cora-app .version-compare { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: #f9fafb; max-height: 420px; overflow: auto; }
-.cora-app .version-compare-head, .cora-app .version-compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cora-app .version-compare-row > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 14px; }
-.cora-app .version-compare-row[data-changed] > div:last-child { outline: 2px solid #ffd84d; }
-.cora-app .version-compare-row small { color: #8b95a1; font-size: 12px; }
-.cora-app .version-compare-row p { margin: 0; color: #4e5968; white-space: pre-wrap; }
+.cora-app .version-nav {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.cora-app .version-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4e5968;
+}
+.cora-app .version-nav-bar > button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0;
+  background: rgba(2, 32, 71, 0.05);
+  font-weight: 700;
+  font-size: 14px;
+  color: #191f28;
+}
+.cora-app .version-nav-bar > button[aria-pressed='true'] {
+  background: #191f28;
+  color: #fff;
+}
+.cora-app .version-compare {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f9fafb;
+  max-height: 420px;
+  overflow: auto;
+}
+.cora-app .version-compare-head,
+.cora-app .version-compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cora-app .version-compare-row > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+}
+.cora-app .version-compare-row[data-changed] > div:last-child {
+  outline: 2px solid #ffd84d;
+}
+.cora-app .version-compare-row small {
+  color: #8b95a1;
+  font-size: 12px;
+}
+.cora-app .version-compare-row p {
+  margin: 0;
+  color: #4e5968;
+  white-space: pre-wrap;
+}
 
 /* ════ 작업 14 성과 보고서 ════ */
-.cora-app .rp-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(2,32,71,.05); width: max-content; margin: 8px 0 12px; }
-.cora-app .rp-tabs button { min-height: 34px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-weight: 700; color: #4e5968; }
-.cora-app .rp-tabs button[aria-selected=true] { background: #fff; color: #191f28; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.cora-app .rp-table { overflow-x: auto; }
-.cora-app .rp-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.cora-app .rp-table th { text-align: left; font-size: 13px; color: #4e5968; font-weight: 700; padding: 10px 12px; border-bottom: 1px solid #e5e8eb; }
-.cora-app .rp-table td { padding: 12px; border-bottom: 1px solid #f2f4f6; color: #191f28; }
-.cora-app .rp-toolbar, .cora-app .rp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 6px 0 10px; }
-.cora-app .rp-filters label { display: grid; gap: 4px; font-size: 13px; color: #4e5968; font-weight: 600; min-width: 140px; }
-.cora-app .rp-filtertext { margin: 0 0 12px; font-weight: 700; color: #191f28; font-size: 14px; }
-.cora-app .rp-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(2,32,71,.05); }
-.cora-app .rp-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 700; color: #4e5968; }
-.cora-app .rp-seg button[aria-checked=true] { background: #fff; color: #191f28; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.cora-app .rp-seg button:disabled { opacity: .35; }
-.cora-app .rp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #4e5968; }
-.cora-app .rp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.cora-app .rp-widget { grid-column: span 1; display: grid; gap: 12px; align-content: start; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid #e5e8eb; min-width: 0; }
-.cora-app .rp-widget[data-size="2"] { grid-column: span 2; }
-.cora-app .rp-widget[data-size="3"] { grid-column: span 3; }
-.cora-app .rp-widget > header { display: flex; justify-content: space-between; align-items: center; }
-.cora-app .rp-widget h3 { margin: 0; font-size: 17px; }
-.cora-app .rp-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.cora-app .rp-card { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: #f9fafb; }
-.cora-app .rp-card[data-example] .rp-value, .cora-app .rp-widget[data-example] .rp-value { color: #8b95a1; }
-.cora-app .rp-card-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #4e5968; font-weight: 600; }
-.cora-app .rp-value { margin: 2px 0 0; font-size: 26px; font-weight: 800; color: #191f28; letter-spacing: -0.02em; }
-.cora-app .rp-muted { color: #8b95a1; font-size: 18px; }
-.cora-app .rp-prev { margin: 0; font-size: 13px; color: #4e5968; }
-.cora-app .rp-prev b { color: #d6336c; }
-.cora-app .rp-prev b[data-up] { color: #205b4a; }
-.cora-app .rp-def { position: relative; margin-left: auto; }
-.cora-app .rp-def > summary { list-style: none; cursor: pointer; color: #8b95a1; font-size: 14px; }
-.cora-app .rp-def > summary::-webkit-details-marker { display: none; }
-.cora-app .rp-def > dl { position: absolute; right: 0; top: 22px; z-index: 20; width: 260px; margin: 0; padding: 14px; border-radius: 14px; background: #191f28; color: #fff; display: grid; grid-template-columns: 76px 1fr; gap: 6px 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-.cora-app .rp-def dt { color: #b0b8c1; font-weight: 700; }
-.cora-app .rp-def dd { margin: 0; }
-.cora-app .rp-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #4e5968; align-items: center; }
-.cora-app .rp-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.cora-app .rp-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.cora-app .rp-chart svg { width: 100%; height: auto; display: block; }
-.cora-app .rp-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.cora-app .rp-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f2f4f6; }
-.cora-app .rp-list li > div { display: grid; }
-.cora-app .rp-list small { color: #4e5968; }
-.cora-app .rp-empty { padding: 16px; border-radius: 14px; background: #f9fafb; display: grid; gap: 10px; color: #4e5968; }
-.cora-app .rp-editor { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: #f9fafb; }
-.cora-app .rp-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
-.cora-app .rp-ai { margin-top: 16px; display: grid; gap: 8px; }
-.cora-app .rp-confirm { margin-top: 12px; padding: 16px; border-radius: 14px; background: #fff4e5; }
-@media (max-width: 900px) { .cora-app .rp-grid { grid-template-columns: 1fr; } .cora-app .rp-widget[data-size] { grid-column: span 1; } }
-.cora-app .rp-grid { grid-auto-flow: row dense; }
-.cora-app .rp-def > summary::after, .cora-app .rp-def > summary::before { display: none !important; content: none !important; }
-.cora-app .rp-check { display: inline-flex !important; flex-direction: row !important; white-space: nowrap; gap: 6px; }
-.cora-app .rp-check input { width: auto; }
-.cora-app .feedback-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.cora-app .feedback-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 16px; background: #e8f3ef; color: #205b4a; font-size: 13px; font-weight: 600; }
-.cora-app .feedback-chip button { min-height: 24px; width: 24px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #205b4a; }
-.cora-app .plan-angle { margin: 10px 0 0; font-size: 16px; font-weight: 800; color: #191f28; line-height: 1.45; }
-.cora-app .send-failed { display: grid; gap: 6px; margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: #fff1f0; color: #b3261e; }
-.cora-app .send-failed p { margin: 0; }
-.cora-app .send-failed button { justify-self: start; }
-.cora-app .caption-count { font-size: 13px; color: #4e5968; }
-.cora-app .caption-count[data-over] { color: #d22030; font-weight: 700; }
-.cora-app .post-mockup { width: 320px; max-width: 100%; margin-top: 12px; border: 1px solid #e5e8eb; border-radius: 12px; background: #fff; overflow: hidden; font-size: 13px; color: #191f28; }
-.cora-app .post-mockup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
-.cora-app .post-mockup-head i { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7); }
-.cora-app .post-mockup-media { aspect-ratio: 1 / 1; background: #f2f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.cora-app .post-mockup-media img { width: 100%; height: 100%; object-fit: cover; }
-.cora-app .post-mockup-caption { margin: 0; padding: 10px 12px 14px; white-space: pre-wrap; line-height: 1.5; }
-.cora-app .post-mockup-caption button { border: 0; background: none; padding: 0; min-height: 0; color: #8b95a1; font: inherit; }
-.cora-app .sentence-rewrite { display: grid; gap: 8px; margin-top: 8px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e8eb; }
-.cora-app .sentence-rewrite-head { display: flex; justify-content: space-between; align-items: center; }
-.cora-app .sentence-rewrite-head button { min-height: 28px; padding: 0 8px; border: 0; background: none; }
-.cora-app .sentence-before { margin: 0; color: #8b95a1; text-decoration: line-through; }
-.cora-app .sentence-after { margin: 0; font-weight: 700; color: #191f28; }
-.cora-app .sentence-error { margin: 0; color: #d22030; }
-.cora-app .generation-progress { display: grid; gap: 6px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f8f5; border: 1px solid #cfe5da; }
-.cora-app .generation-progress ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #333d4b; }
-.cora-app .gated { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cora-app .gated-reason { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #4e5968; }
-.cora-app .gated-reason button, .cora-app .gated-reason a { min-height: 30px; padding: 0 10px; font-size: 13px; }
-.cora-app .brand-visual { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #e5e8eb; border-radius: 12px; padding: 12px; margin: 8px 0; }
-.cora-app .brand-visual legend { font-size: 13px; color: #4e5968; padding: 0 4px; }
-.cora-app .save-state { font-weight: 600; color: #205b4a; }
-.cora-app .save-state.dirty { color: #b35c00; }
-.cora-app .library-row { display: grid; gap: 4px; }
-.cora-app .library-row > button:not(:first-child) { justify-self: end; }
-.cora-app .checklist { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: #f9fafb; border: 1px solid #e5e8eb; margin: 8px 0; }
-.cora-app .checklist ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
-.cora-app .checklist li > span { display: inline-block; min-width: 46px; font-weight: 700; font-size: 12px; }
-.cora-app .checklist li.pass > span { color: #205b4a; }
-.cora-app .checklist li.fail > span { color: #d22030; }
-.cora-app .restore-compare { display: grid; gap: 6px; padding: 12px; margin-top: 8px; border-radius: 12px; background: #fff8e7; }
-.cora-app .restore-compare ul { margin: 0; padding-left: 18px; }
-.cora-app .chat-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #f2f8f5; margin: 6px 0; }
-.cora-app .chat-draft p { margin: 0; flex: 1; min-width: 200px; }
-.cora-app .quick-questions button { min-height: 32px; font-size: 13px; }
-.cora-app .week-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.cora-app .week-day { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 8px; border-radius: 10px; background: #f9fafb; font-size: 13px; }
-.cora-app .week-card { display: grid; gap: 2px; padding: 8px; border-radius: 8px; background: #e5e8eb; color: #4e5968; }
-.cora-app .week-card small { color: #4e5968; }
-@media (max-width: 640px) { .cora-app .week-calendar { grid-template-columns: 1fr; } .cora-app .week-day { min-height: 0; } }
-.cora-app .first-use { display: grid; gap: 12px; padding: 20px; margin-bottom: 20px; border-radius: 20px; background: #ffffff; border: 1px solid #cfe5da; }
-.cora-app .first-use-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.cora-app .first-use-head h2 { margin: 4px 0 0; font-size: 20px; }
-.cora-app .first-use ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.cora-app .first-use li { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f9fafb; }
-.cora-app .first-use li.done { opacity: .6; }
-.cora-app .first-use li.next { background: #f2f8f5; outline: 1px solid #205b4a; }
-.cora-app .first-use li p { margin: 2px 0 0; font-size: 13px; color: #4e5968; }
-.cora-app .first-use-no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e5e8eb; font-weight: 700; font-size: 13px; }
-.cora-app .first-use li.done .first-use-no { background: #205b4a; color: #fff; }
-.cora-app .first-use li a { white-space: nowrap; font-size: 13px; }
-@media (max-width: 480px) { .cora-app .first-use li { grid-template-columns: 28px 1fr; } .cora-app .first-use li a { grid-column: 2; } }
-.cora-app .consent-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px auto 0; max-width: 1180px; padding: 12px 16px; border-radius: 14px; background: #fff8e7; border: 1px solid #f5d48a; font-size: 14px; }
-.cora-app .consent-banner label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cora-app .consent-banner input { width: auto; }
-.signup-consent { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
-.signup-consent input { width: auto; }
-.cora-app .content-chooser { display: grid; gap: 12px; margin-bottom: 24px; }
-.cora-app .content-chooser h2 { margin: 0; font-size: 20px; }
-.cora-app .content-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.cora-app .content-choice { display: grid; gap: 6px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #e5e8eb; color: #191f28; text-decoration: none; }
-.cora-app .content-choice:hover { border-color: #205b4a; box-shadow: 0 4px 16px rgba(32, 91, 74, .12); }
-.cora-app .content-choice svg { color: #205b4a; }
-.cora-app .content-choice small { color: #4e5968; }
-.cora-app .brand-picker { display: grid; gap: 10px; margin-bottom: 18px; }
-.cora-app .brand-picker-list { display: flex; flex-wrap: wrap; gap: 10px; }
-.cora-app .brand-picker-list button { display: grid; gap: 2px; text-align: left; min-width: 160px; padding: 12px 16px; border-radius: 14px; }
-.cora-app .brand-picker-list small { color: #4e5968; font-weight: 400; }
-@media (max-width: 640px) { .cora-app .content-choices { grid-template-columns: 1fr; } }
-.cora-app .brand-photo-picker { margin: 8px 0; }
-.cora-app .brand-photo-picker summary { cursor: pointer; font-weight: 600; }
-.cora-app .brand-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
-.cora-app .brand-photo-grid button { position: relative; padding: 0; min-height: 0; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid #e5e8eb; background: #f2f4f6; }
-.cora-app .brand-photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cora-app .brand-photo-grid .in-use { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; border-radius: 6px; background: #205b4a; color: #fff; font-size: 11px; }
-.cora-app .locked-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; border-radius: 8px; background: #fff8e7; font-size: 12px; font-weight: 600; color: #8a5a00; }
-.cora-app .locked-badge button { min-height: 24px; padding: 0 8px; font-size: 12px; }
-.cora-app .library-kinds { display: flex; gap: 6px; margin: 12px 0; }
-.cora-app .library-kinds button { min-height: 34px; padding: 0 14px; border-radius: 999px; background: #f2f4f6; border: 0; font-weight: 600; color: #4e5968; }
-.cora-app .library-kinds button.active { background: #191f28; color: #fff; }
-.cora-app .library-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.cora-app .kind-tag { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #e5e8eb; color: #4e5968; }
-.cora-app .kind-tag.video { background: #205b4a; color: #fff; }
+.cora-app .rp-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(2, 32, 71, 0.05);
+  width: max-content;
+  margin: 8px 0 12px;
+}
+.cora-app .rp-tabs button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-weight: 700;
+  color: #4e5968;
+}
+.cora-app .rp-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: #191f28;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.cora-app .rp-table {
+  overflow-x: auto;
+}
+.cora-app .rp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.cora-app .rp-table th {
+  text-align: left;
+  font-size: 13px;
+  color: #4e5968;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e8eb;
+}
+.cora-app .rp-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f2f4f6;
+  color: #191f28;
+}
+.cora-app .rp-toolbar,
+.cora-app .rp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 6px 0 10px;
+}
+.cora-app .rp-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #4e5968;
+  font-weight: 600;
+  min-width: 140px;
+}
+.cora-app .rp-filtertext {
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: #191f28;
+  font-size: 14px;
+}
+.cora-app .rp-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(2, 32, 71, 0.05);
+}
+.cora-app .rp-seg button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4e5968;
+}
+.cora-app .rp-seg button[aria-checked='true'] {
+  background: #fff;
+  color: #191f28;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.cora-app .rp-seg button:disabled {
+  opacity: 0.35;
+}
+.cora-app .rp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #4e5968;
+}
+.cora-app .rp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.cora-app .rp-widget {
+  grid-column: span 1;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 20px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e5e8eb;
+  min-width: 0;
+}
+.cora-app .rp-widget[data-size='2'] {
+  grid-column: span 2;
+}
+.cora-app .rp-widget[data-size='3'] {
+  grid-column: span 3;
+}
+.cora-app .rp-widget > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cora-app .rp-widget h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.cora-app .rp-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.cora-app .rp-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f9fafb;
+}
+.cora-app .rp-card[data-example] .rp-value,
+.cora-app .rp-widget[data-example] .rp-value {
+  color: #8b95a1;
+}
+.cora-app .rp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #4e5968;
+  font-weight: 600;
+}
+.cora-app .rp-value {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #191f28;
+  letter-spacing: -0.02em;
+}
+.cora-app .rp-muted {
+  color: #8b95a1;
+  font-size: 18px;
+}
+.cora-app .rp-prev {
+  margin: 0;
+  font-size: 13px;
+  color: #4e5968;
+}
+.cora-app .rp-prev b {
+  color: #d6336c;
+}
+.cora-app .rp-prev b[data-up] {
+  color: #205b4a;
+}
+.cora-app .rp-def {
+  position: relative;
+  margin-left: auto;
+}
+.cora-app .rp-def > summary {
+  list-style: none;
+  cursor: pointer;
+  color: #8b95a1;
+  font-size: 14px;
+}
+.cora-app .rp-def > summary::-webkit-details-marker {
+  display: none;
+}
+.cora-app .rp-def > dl {
+  position: absolute;
+  right: 0;
+  top: 22px;
+  z-index: 20;
+  width: 260px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #191f28;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 6px 10px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.cora-app .rp-def dt {
+  color: #b0b8c1;
+  font-weight: 700;
+}
+.cora-app .rp-def dd {
+  margin: 0;
+}
+.cora-app .rp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: #4e5968;
+  align-items: center;
+}
+.cora-app .rp-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cora-app .rp-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.cora-app .rp-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.cora-app .rp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.cora-app .rp-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f2f4f6;
+}
+.cora-app .rp-list li > div {
+  display: grid;
+}
+.cora-app .rp-list small {
+  color: #4e5968;
+}
+.cora-app .rp-empty {
+  padding: 16px;
+  border-radius: 14px;
+  background: #f9fafb;
+  display: grid;
+  gap: 10px;
+  color: #4e5968;
+}
+.cora-app .rp-editor {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+.cora-app .rp-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+.cora-app .rp-ai {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.cora-app .rp-confirm {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff4e5;
+}
+@media (max-width: 900px) {
+  .cora-app .rp-grid {
+    grid-template-columns: 1fr;
+  }
+  .cora-app .rp-widget[data-size] {
+    grid-column: span 1;
+  }
+}
+.cora-app .rp-grid {
+  grid-auto-flow: row dense;
+}
+.cora-app .rp-def > summary::after,
+.cora-app .rp-def > summary::before {
+  display: none !important;
+  content: none !important;
+}
+.cora-app .rp-check {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  white-space: nowrap;
+  gap: 6px;
+}
+.cora-app .rp-check input {
+  width: auto;
+}
+.cora-app .feedback-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.cora-app .feedback-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 16px;
+  background: #e8f3ef;
+  color: #205b4a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cora-app .feedback-chip button {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #205b4a;
+}
+.cora-app .plan-angle {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #191f28;
+  line-height: 1.45;
+}
+.cora-app .send-failed {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff1f0;
+  color: #b3261e;
+}
+.cora-app .send-failed p {
+  margin: 0;
+}
+.cora-app .send-failed button {
+  justify-self: start;
+}
+.cora-app .caption-count {
+  font-size: 13px;
+  color: #4e5968;
+}
+.cora-app .caption-count[data-over] {
+  color: #d22030;
+  font-weight: 700;
+}
+.cora-app .post-mockup {
+  width: 320px;
+  max-width: 100%;
+  margin-top: 12px;
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  font-size: 13px;
+  color: #191f28;
+}
+.cora-app .post-mockup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.cora-app .post-mockup-head i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7);
+}
+.cora-app .post-mockup-media {
+  aspect-ratio: 1 / 1;
+  background: #f2f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cora-app .post-mockup-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cora-app .post-mockup-caption {
+  margin: 0;
+  padding: 10px 12px 14px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.cora-app .post-mockup-caption button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  color: #8b95a1;
+  font: inherit;
+}
+.cora-app .sentence-rewrite {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+}
+.cora-app .sentence-rewrite-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cora-app .sentence-rewrite-head button {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+}
+.cora-app .sentence-before {
+  margin: 0;
+  color: #8b95a1;
+  text-decoration: line-through;
+}
+.cora-app .sentence-after {
+  margin: 0;
+  font-weight: 700;
+  color: #191f28;
+}
+.cora-app .sentence-error {
+  margin: 0;
+  color: #d22030;
+}
+.cora-app .generation-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f2f8f5;
+  border: 1px solid #cfe5da;
+}
+.cora-app .generation-progress ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  color: #333d4b;
+}
+.cora-app .gated {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cora-app .gated-reason {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #4e5968;
+}
+.cora-app .gated-reason button,
+.cora-app .gated-reason a {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.cora-app .brand-visual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 8px 0;
+}
+.cora-app .brand-visual legend {
+  font-size: 13px;
+  color: #4e5968;
+  padding: 0 4px;
+}
+.cora-app .save-state {
+  font-weight: 600;
+  color: #205b4a;
+}
+.cora-app .save-state.dirty {
+  color: #b35c00;
+}
+.cora-app .library-row {
+  display: grid;
+  gap: 4px;
+}
+.cora-app .library-row > button:not(:first-child) {
+  justify-self: end;
+}
+.cora-app .checklist {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  margin: 8px 0;
+}
+.cora-app .checklist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.cora-app .checklist li > span {
+  display: inline-block;
+  min-width: 46px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.cora-app .checklist li.pass > span {
+  color: #205b4a;
+}
+.cora-app .checklist li.fail > span {
+  color: #d22030;
+}
+.cora-app .restore-compare {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: #fff8e7;
+}
+.cora-app .restore-compare ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.cora-app .chat-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f2f8f5;
+  margin: 6px 0;
+}
+.cora-app .chat-draft p {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+.cora-app .quick-questions button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.cora-app .week-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cora-app .week-day {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f9fafb;
+  font-size: 13px;
+}
+.cora-app .week-card {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #e5e8eb;
+  color: #4e5968;
+}
+.cora-app .week-card small {
+  color: #4e5968;
+}
+@media (max-width: 640px) {
+  .cora-app .week-calendar {
+    grid-template-columns: 1fr;
+  }
+  .cora-app .week-day {
+    min-height: 0;
+  }
+}
+.cora-app .first-use {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #cfe5da;
+}
+.cora-app .first-use-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cora-app .first-use-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+.cora-app .first-use ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.cora-app .first-use li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+.cora-app .first-use li.done {
+  opacity: 0.6;
+}
+.cora-app .first-use li.next {
+  background: #f2f8f5;
+  outline: 1px solid #205b4a;
+}
+.cora-app .first-use li p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #4e5968;
+}
+.cora-app .first-use-no {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e5e8eb;
+  font-weight: 700;
+  font-size: 13px;
+}
+.cora-app .first-use li.done .first-use-no {
+  background: #205b4a;
+  color: #fff;
+}
+.cora-app .first-use li a {
+  white-space: nowrap;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .cora-app .first-use li {
+    grid-template-columns: 28px 1fr;
+  }
+  .cora-app .first-use li a {
+    grid-column: 2;
+  }
+}
+.cora-app .consent-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px auto 0;
+  max-width: 1180px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff8e7;
+  border: 1px solid #f5d48a;
+  font-size: 14px;
+}
+.cora-app .consent-banner label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cora-app .consent-banner input {
+  width: auto;
+}
+.signup-consent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.signup-consent input {
+  width: auto;
+}
+.cora-app .content-chooser {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.cora-app .content-chooser h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.cora-app .content-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.cora-app .content-choice {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e5e8eb;
+  color: #191f28;
+  text-decoration: none;
+}
+.cora-app .content-choice:hover {
+  border-color: #205b4a;
+  box-shadow: 0 4px 16px rgba(32, 91, 74, 0.12);
+}
+.cora-app .content-choice svg {
+  color: #205b4a;
+}
+.cora-app .content-choice small {
+  color: #4e5968;
+}
+.cora-app .brand-picker {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.cora-app .brand-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cora-app .brand-picker-list button {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  min-width: 160px;
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+.cora-app .brand-picker-list small {
+  color: #4e5968;
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .cora-app .content-choices {
+    grid-template-columns: 1fr;
+  }
+}
+.cora-app .brand-photo-picker {
+  margin: 8px 0;
+}
+.cora-app .brand-photo-picker summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cora-app .brand-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.cora-app .brand-photo-grid button {
+  position: relative;
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e5e8eb;
+  background: #f2f4f6;
+}
+.cora-app .brand-photo-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cora-app .brand-photo-grid .in-use {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #205b4a;
+  color: #fff;
+  font-size: 11px;
+}
+.cora-app .locked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #fff8e7;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a5a00;
+}
+.cora-app .locked-badge button {
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.cora-app .library-kinds {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0;
+}
+.cora-app .library-kinds button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #f2f4f6;
+  border: 0;
+  font-weight: 600;
+  color: #4e5968;
+}
+.cora-app .library-kinds button.active {
+  background: #191f28;
+  color: #fff;
+}
+.cora-app .library-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cora-app .kind-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e5e8eb;
+  color: #4e5968;
+}
+.cora-app .kind-tag.video {
+  background: #205b4a;
+  color: #fff;
+}
 /* 결과: 작업물을 3열 카드 표로 */
-.cora-app .library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.cora-app .library-grid > .library-row { display: flex; flex-direction: column; gap: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #e5e8eb; overflow: hidden; min-width: 0; }
-.cora-app .library-grid > .library-row:hover { box-shadow: 0 0 0 1px #205b4a, 0 6px 18px rgba(32, 91, 74, .12); }
-.cora-app .library-grid > .library-row:has(.checklist) { grid-column: 1 / -1; }
-.cora-app .library-grid > .library-row > :first-child { flex: 1; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 10px !important; margin: 0 !important; padding: 16px !important; min-height: 0 !important; border-radius: 0 !important; box-shadow: none !important; text-align: left; text-decoration: none; color: inherit; }
-.cora-app .library-grid > .library-row > :first-child > span:first-child { width: 100% !important; height: auto !important; aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: 12px; font-size: 28px; }
-.cora-app .library-grid > .library-row > :first-child > span:nth-child(2) { display: grid; gap: 6px; min-width: 0; }
-.cora-app .library-grid > .library-row > :first-child b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cora-app .library-grid > .library-row > :first-child small { line-height: 1.5; }
-.cora-app .library-grid > .library-row > :first-child > :nth-child(3) { align-self: flex-start; }
-.cora-app .library-grid > .library-row > :first-child > svg, .cora-app .library-grid > .library-row > :first-child > :nth-child(4) { display: none; }
-.cora-app .library-grid > .library-row > :not(:first-child) { justify-self: auto; align-self: flex-start; margin: 0 16px 14px; }
-.cora-app .library-grid > .library-row > .checklist { align-self: stretch; }
-@media (max-width: 1000px) { .cora-app .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .cora-app .library-grid { grid-template-columns: 1fr; } }
-.cora-app .library-grid .library-thumb { position: relative; overflow: hidden; background: #f2f4f6 !important; }
-.cora-app .library-grid .library-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cora-app .library-grid .library-thumb.video i { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-style: normal; font-size: 18px; }
-.ai-image { margin: 8px 0; display: grid; gap: 8px; }
-.ai-image summary { cursor: pointer; font-weight: 700; color: #205b4a; }
-.ai-image textarea { width: 100%; }
-.ai-image-agree { display: flex; gap: 6px; align-items: center; font-size: 13px; }
-.ai-image-agree input { width: auto; }
-.ai-image-result { display: grid; gap: 6px; }
-.ai-image-result img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #f2f4f6; }
-.ai-image-error { color: #d22030; margin: 0; font-size: 13px; }
-.cora-app .snapshot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.cora-app .snapshot-posts { display: grid; gap: 8px; margin: 8px 0; }
-.cora-app .snapshot-post { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; align-items: end; padding: 10px; border-radius: 12px; background: #f9fafb; }
-.cora-app .snapshot-post label { font-size: 12px; }
-.cora-app .brand-channel-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
-.cora-app .brand-channel-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f9fafb; }
-.cora-app .brand-channel-list li > button { margin-left: auto; }
-.cora-app .tag.linked { background: #205b4a; color: #fff; }
-.cora-app .brand-channel-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; align-items: end; }
+.cora-app .library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.cora-app .library-grid > .library-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e5e8eb;
+  overflow: hidden;
+  min-width: 0;
+}
+.cora-app .library-grid > .library-row:hover {
+  box-shadow:
+    0 0 0 1px #205b4a,
+    0 6px 18px rgba(32, 91, 74, 0.12);
+}
+.cora-app .library-grid > .library-row:has(.checklist) {
+  grid-column: 1 / -1;
+}
+.cora-app .library-grid > .library-row > :first-child {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+}
+.cora-app .library-grid > .library-row > :first-child > span:first-child {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 28px;
+}
+.cora-app .library-grid > .library-row > :first-child > span:nth-child(2) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.cora-app .library-grid > .library-row > :first-child b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cora-app .library-grid > .library-row > :first-child small {
+  line-height: 1.5;
+}
+.cora-app .library-grid > .library-row > :first-child > :nth-child(3) {
+  align-self: flex-start;
+}
+.cora-app .library-grid > .library-row > :first-child > svg,
+.cora-app .library-grid > .library-row > :first-child > :nth-child(4) {
+  display: none;
+}
+.cora-app .library-grid > .library-row > :not(:first-child) {
+  justify-self: auto;
+  align-self: flex-start;
+  margin: 0 16px 14px;
+}
+.cora-app .library-grid > .library-row > .checklist {
+  align-self: stretch;
+}
+@media (max-width: 1000px) {
+  .cora-app .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .cora-app .library-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.cora-app .library-grid .library-thumb {
+  position: relative;
+  overflow: hidden;
+  background: #f2f4f6 !important;
+}
+.cora-app .library-grid .library-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cora-app .library-grid .library-thumb.video i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-style: normal;
+  font-size: 18px;
+}
+.ai-image {
+  margin: 8px 0;
+  display: grid;
+  gap: 8px;
+}
+.ai-image summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #205b4a;
+}
+.ai-image textarea {
+  width: 100%;
+}
+.ai-image-agree {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.ai-image-agree input {
+  width: auto;
+}
+.ai-image-result {
+  display: grid;
+  gap: 6px;
+}
+.ai-image-result img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f2f4f6;
+}
+.ai-image-error {
+  color: #d22030;
+  margin: 0;
+  font-size: 13px;
+}
+.cora-app .snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+.cora-app .snapshot-posts {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cora-app .snapshot-post {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 6px;
+  align-items: end;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+.cora-app .snapshot-post label {
+  font-size: 12px;
+}
+.cora-app .brand-channel-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 6px;
+}
+.cora-app .brand-channel-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+.cora-app .brand-channel-list li > button {
+  margin-left: auto;
+}
+.cora-app .tag.linked {
+  background: #205b4a;
+  color: #fff;
+}
+.cora-app .brand-channel-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
 
 /* 로그인·계정 만들기(10/31) */
-.cora-app .cora-ws .auth form { display: grid; gap: 14px; margin-top: 12px; }
-.cora-app .cora-ws .auth form label { display: grid; gap: 6px; margin: 0; }
-.cora-app .cora-ws .auth form .muted { font-size: 13px; font-weight: 400; }
-.cora-app .cora-ws .auth .auth-switch { margin-top: 18px; color: var(--label-2); }
-.cora-app .cora-ws .auth button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--tint); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.cora-app .prep .prep-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--label-2); }
+.cora-app .cora-ws .auth form {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+.cora-app .cora-ws .auth form label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.cora-app .cora-ws .auth form .muted {
+  font-size: 13px;
+  font-weight: 400;
+}
+.cora-app .cora-ws .auth .auth-switch {
+  margin-top: 18px;
+  color: var(--label-2);
+}
+.cora-app .cora-ws .auth button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tint);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cora-app .prep .prep-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label-2);
+}
 /* 비율 사본(10/31): 버튼이 제목처럼 보이지 않게, 선택칸과 버튼을 한 줄에. */
-.cora-app .ratio-copy { display: grid; gap: 8px; margin-top: 16px; }
-.cora-app .ratio-copy h4 { margin: 0; font-size: 15px; }
-.cora-app .ratio-copy-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-.cora-app .ratio-copy-row label { display: grid; gap: 6px; margin: 0; min-width: 140px; }
-.cora-app .ratio-copy-row select { width: auto; min-width: 140px; }
-.cora-app .ratio-copy .ratio-copy-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(2, 32, 71, .05); color: #333d4b; font-size: 14px; font-weight: 600; cursor: pointer; }
-.cora-app .ratio-copy .ratio-copy-btn:disabled { color: #8b95a1; cursor: not-allowed; }
-.cora-app .ratio-copy p { margin: 0; font-size: 13px; color: var(--label-2); }
+.cora-app .ratio-copy {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.cora-app .ratio-copy h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.cora-app .ratio-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.cora-app .ratio-copy-row label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-width: 140px;
+}
+.cora-app .ratio-copy-row select {
+  width: auto;
+  min-width: 140px;
+}
+.cora-app .ratio-copy .ratio-copy-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(2, 32, 71, 0.05);
+  color: #333d4b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cora-app .ratio-copy .ratio-copy-btn:disabled {
+  color: #8b95a1;
+  cursor: not-allowed;
+}
+.cora-app .ratio-copy p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--label-2);
+}
 
 /* ══ 리뉴얼(10/31): Noto Sans KR · 기존 Cora 색 · 크고 굵은 화면 제목 · 화면당 주 버튼 하나 ══ */
-.cora-app { --ink: #191f28; --ink-2: #4e5968; font-family: var(--font-ui); }
-.cora-app .cora-navigation .wordmark { font-weight: 900; letter-spacing: -.035em; }
+.cora-app {
+  --ink: #191f28;
+  --ink-2: #4e5968;
+  font-family: var(--font-ui);
+}
+.cora-app .cora-navigation .wordmark {
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
 .cora-app .cora-navigation nav > a,
-.cora-app .cora-navigation summary { font-weight: 500; color: var(--ink-2); border-radius: 10px; }
-.cora-app .cora-navigation nav > a[aria-current=page] { background: var(--ink); color: #fff; font-weight: 700; }
-.cora-app .cora-navigation .context { font-weight: 600; }
+.cora-app .cora-navigation summary {
+  font-weight: 500;
+  color: var(--ink-2);
+  border-radius: 10px;
+}
+.cora-app .cora-navigation nav > a[aria-current='page'] {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+.cora-app .cora-navigation .context {
+  font-weight: 600;
+}
 .cora-app h1,
 .cora-app .prep h1,
-.cora-app .cora-ws h1 { font-size: clamp(30px, 4vw, 46px) !important; font-weight: 900 !important; letter-spacing: -.035em; line-height: 1.12; color: var(--ink); }
+.cora-app .cora-ws h1 {
+  font-size: clamp(30px, 4vw, 46px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: var(--ink);
+}
 .cora-app .prep h2,
-.cora-app .cora-ws h2 { font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.cora-app .cora-ws h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
 .cora-app .prep button.primary,
-.cora-app .cora-ws button.primary { min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 15px; }
-.cora-app .content-choice { border: 2px solid transparent; border-radius: 20px; padding: 22px; gap: 8px; background: var(--grouped, #f5f6f7); }
+.cora-app .cora-ws button.primary {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.cora-app .content-choice {
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding: 22px;
+  gap: 8px;
+  background: var(--grouped, #f5f6f7);
+}
 .cora-app .content-choice,
-.cora-app .content-choice * { text-decoration: none; }
-.cora-app .content-choice b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
-.cora-app .content-choice small { font-size: 14px; line-height: 1.55; color: var(--ink-2); text-decoration: none; }
-@media (hover: hover) { .cora-app .content-choice:hover { border-color: var(--ink); box-shadow: none; } }
+.cora-app .content-choice * {
+  text-decoration: none;
+}
+.cora-app .content-choice b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cora-app .content-choice small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .cora-app .content-choice:hover {
+    border-color: var(--ink);
+    box-shadow: none;
+  }
+}
 
 /* ── 레이아웃 리뉴얼(10/31): 홈·브랜드 지식은 비슷한 것끼리 두 칸으로 (홈: 할 일 | 만든 것, 브랜드: 계정·소개 | 사실 자료) ── */
-.cora-app .ws-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 20px 0; }
-.cora-app .ws-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
-.cora-app .cora-ws .ws-col > section { margin: 0; }
-@media (max-width: 1100px) { .cora-app .ws-cols { grid-template-columns: 1fr; } }
+.cora-app .ws-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin: 20px 0;
+}
+.cora-app .ws-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.cora-app .cora-ws .ws-col > section {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .cora-app .ws-cols {
+    grid-template-columns: 1fr;
+  }
+}
 /* 만들기 화면 맨 아래 '도구·기록' 접힘 줄 세 개는 넓은 화면에서 한 줄로 (펼친 것은 위로 올라가 전체 폭) */
 @media (min-width: 900px) {
-  .cora-app .prep { flex-direction: row; flex-wrap: wrap; column-gap: 12px; }
-  .cora-app .prep > * { flex: 1 1 100%; min-width: 0; }
-  .cora-app .prep > .prep-utility:not([open]) { flex: 1 1 240px; margin-bottom: 0; }
+  .cora-app .prep {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+  .cora-app .prep > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .cora-app .prep > .prep-utility:not([open]) {
+    flex: 1 1 240px;
+    margin-bottom: 0;
+  }
 }
 /* 홈 주 버튼은 하나(10/31 impeccable distill): 처음 사용 안내가 보이는 동안에는 그 단계 버튼만 초록, '다음으로 할 일'은 보조 */
-.cora-app .ws-col:has(> .first-use) [aria-label="다음으로 할 일"] .primary { background: var(--fill); color: var(--label); }
-.cora-app .ws-col:has(> .first-use) [aria-label="다음으로 할 일"] .primary:not(:disabled):hover { background: rgba(118, 118, 128, .2); }
+.cora-app .ws-col:has(> .first-use) [aria-label='다음으로 할 일'] .primary {
+  background: var(--fill);
+  color: var(--label);
+}
+.cora-app .ws-col:has(> .first-use) [aria-label='다음으로 할 일'] .primary:not(:disabled):hover {
+  background: rgba(118, 118, 128, 0.2);
+}
 /* 복구함 줄은 도구일 뿐 내용이 아니다(10/31 distill): 접혀 있을 때는 카드가 아니라 옅은 한 줄 */
-.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open]) { background: transparent; padding: 0 4px; margin: 4px 0 8px; }
-.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open]) > summary { min-height: 44px; font-size: 14px; font-weight: 600; color: var(--label-2, #4e5968); }
-.cora-app .prep > .prep-utility:not([open]) { background: transparent; box-shadow: none; }
-.cora-app .prep > .prep-utility:not([open]) > summary { font-size: 14px; color: #4e5968; }
+.cora-app
+  .cora-ws
+  article
+  > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open]) {
+  background: transparent;
+  padding: 0 4px;
+  margin: 4px 0 8px;
+}
+.cora-app
+  .cora-ws
+  article
+  > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open])
+  > summary {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label-2, #4e5968);
+}
+.cora-app .prep > .prep-utility:not([open]) {
+  background: transparent;
+  box-shadow: none;
+}
+.cora-app .prep > .prep-utility:not([open]) > summary {
+  font-size: 14px;
+  color: #4e5968;
+}
 /* 결과(휴대폰, 10/31 adapt): 한 줄에 둘. 그림이 주인공이고 설명은 세 줄까지 */
 @media (max-width: 600px) {
-  .cora-app .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .cora-app .library-grid > .library-row > :first-child { padding: 10px !important; gap: 8px !important; }
-  .cora-app .library-grid > .library-row > :first-child small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; }
-  .cora-app .library-grid > .library-row > :not(:first-child) { margin: 0 10px 10px; }
+  .cora-app .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cora-app .library-grid > .library-row > :first-child {
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+  .cora-app .library-grid > .library-row > :first-child small {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .cora-app .library-grid > .library-row > :not(:first-child) {
+    margin: 0 10px 10px;
+  }
 }
 /* 마무리(10/31 polish): 처음 사용 단계의 동작 링크도 누르는 영역 44px */
-.cora-app .first-use li > a { display: inline-flex; align-items: center; min-height: 44px; }
+.cora-app .first-use li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 /* 제목 색은 어디서나 먹색(10/31 polish): 홈 h1만 초록빛이던 것 */
-.cora-app .cora-ws h1 { color: #191f28; }
+.cora-app .cora-ws h1 {
+  color: #191f28;
+}

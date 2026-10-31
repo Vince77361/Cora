@@ -20,7 +20,8 @@ const GO = process.argv.includes('--go');
 const MODEL = 'claude-opus-5';
 const BATCH = 8;
 /** 어느 판정기의 회차를 볼까. 밈 회차와 캐릭터 회차가 검색어가 달라 반향 필터도 달라진다. */
-const DISCOVERY = process.argv.find((a) => a === 'meme-native' || a === 'character-native') ?? 'character-native';
+const DISCOVERY =
+  process.argv.find(a => a === 'meme-native' || a === 'character-native') ?? 'character-native';
 const OUT = `C:/Users/mooja/AppData/Local/Temp/thumb-text-${DISCOVERY}.json`;
 const QUERIES: Record<string, string[]> = {
   'character-native': ['캐릭터 굿즈', '캐릭터 인형', '요즘 캐릭터', '캐릭터 언박싱', '캐릭터 유행'],
@@ -54,7 +55,10 @@ const SCHEMA = {
 
 async function grab(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(20_000),
+    });
     if (!res.ok) return null;
     return Buffer.from(await res.arrayBuffer()).toString('base64');
   } catch {
@@ -63,15 +67,19 @@ async function grab(url: string): Promise<string | null> {
 }
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === DISCOVERY);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === DISCOVERY);
   const snap = snaps[snaps.length - 1];
   const raw = snap.raw as { posts?: Post[]; drafts?: NameDraft[] };
   const targets = (raw.posts ?? []).filter(
-    (p) => p.platform === 'tiktok' && p.thumbnail && /[가-힣]/.test(p.text || ''),
+    p => p.platform === 'tiktok' && p.thumbnail && /[가-힣]/.test(p.text || '')
   );
-  console.log(`${snap.runId} (${DISCOVERY})\n한글 틱톡 게시물 중 썸네일 있는 것 ${targets.length}건 · 배치 ${BATCH}장`);
+  console.log(
+    `${snap.runId} (${DISCOVERY})\n한글 틱톡 게시물 중 썸네일 있는 것 ${targets.length}건 · 배치 ${BATCH}장`
+  );
   const calls = Math.ceil(targets.length / BATCH);
-  console.log(`호출 ${calls}회 · 이미지 ${targets.length}장 × 약 588토큰 = 약 $${((targets.length * 588 * 5) / 1e6 + (targets.length * 30 * 25) / 1e6).toFixed(2)}\n`);
+  console.log(
+    `호출 ${calls}회 · 이미지 ${targets.length}장 × 약 588토큰 = 약 $${((targets.length * 588 * 5) / 1e6 + (targets.length * 30 * 25) / 1e6).toFixed(2)}\n`
+  );
   if (!GO) {
     console.log('견적만 냈습니다. 실제로 부르려면 --go');
     return;
@@ -80,7 +88,9 @@ async function main() {
   console.log('썸네일 받는 중…');
   const imgs: { post: Post; b64: string }[] = [];
   for (let i = 0; i < targets.length; i += 10) {
-    const part = await Promise.all(targets.slice(i, i + 10).map(async (p) => ({ post: p, b64: await grab(p.thumbnail!) })));
+    const part = await Promise.all(
+      targets.slice(i, i + 10).map(async p => ({ post: p, b64: await grab(p.thumbnail!) }))
+    );
     for (const x of part) if (x.b64) imgs.push({ post: x.post, b64: x.b64 });
   }
   console.log(`받음 ${imgs.length}/${targets.length}장\n`);
@@ -95,7 +105,10 @@ async function main() {
     const content: Anthropic.MessageParam['content'] = [];
     part.forEach((x, k) => {
       content.push({ type: 'text', text: `### ${b + k}` });
-      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 } });
+      content.push({
+        type: 'image',
+        source: { type: 'base64', media_type: 'image/jpeg', data: x.b64 },
+      });
     });
     const res = await client.messages.create({
       model: MODEL,
@@ -117,25 +130,47 @@ async function main() {
     }
     process.stdout.write(`  ${Math.min(b + BATCH, imgs.length)}/${imgs.length}\r`);
   }
-  console.log(`\n자막이 있던 것 ${texts.length}/${imgs.length}장 · 토큰 입력 ${usedIn.toLocaleString('ko-KR')} 출력 ${usedOut.toLocaleString('ko-KR')} · 약 $${((usedIn * 5) / 1e6 + (usedOut * 25) / 1e6).toFixed(2)}\n`);
+  console.log(
+    `\n자막이 있던 것 ${texts.length}/${imgs.length}장 · 토큰 입력 ${usedIn.toLocaleString('ko-KR')} 출력 ${usedOut.toLocaleString('ko-KR')} · 약 $${((usedIn * 5) / 1e6 + (usedOut * 25) / 1e6).toFixed(2)}\n`
+  );
 
-  await fs.writeFile(OUT, JSON.stringify(texts.map((t) => ({ id: t.post.sourceId, account: t.post.authorId, url: t.post.url, thumbnail: t.post.thumbnail, text: t.text })), null, 2), 'utf8');
+  await fs.writeFile(
+    OUT,
+    JSON.stringify(
+      texts.map(t => ({
+        id: t.post.sourceId,
+        account: t.post.authorId,
+        url: t.post.url,
+        thumbnail: t.post.thumbnail,
+        text: t.text,
+      })),
+      null,
+      2
+    ),
+    'utf8'
+  );
   console.log(`자막 원본 저장: ${OUT}\n`);
 
   console.log('■ 뽑힌 자막 (계정 · 자막)');
-  for (const t of texts.slice(0, 30)) console.log(`   @${(t.post.authorId || '?').slice(0, 16).padEnd(17)} ${t.text.slice(0, 60)}`);
+  for (const t of texts.slice(0, 30))
+    console.log(`   @${(t.post.authorId || '?').slice(0, 16).padEnd(17)} ${t.text.slice(0, 60)}`);
   if (texts.length > 30) console.log(`   … 외 ${texts.length - 30}건`);
 
   // 캡션 대신 자막을 본문 자리에 넣는다. 세는 로직은 그대로다.
-  const asPosts: Post[] = texts.map((t) => ({ ...t.post, text: t.text }));
-  const names = [...new Set((raw.drafts ?? []).map((d) => d.name))];
+  const asPosts: Post[] = texts.map(t => ({ ...t.post, text: t.text }));
+  const names = [...new Set((raw.drafts ?? []).map(d => d.name))];
   const r = countPhrases(asPosts, { queries: QUERIES[DISCOVERY] ?? [], names });
   const by = new Map<string, number>();
   for (const d of r.dropped) by.set(d.why, (by.get(d.why) ?? 0) + 1);
 
-  console.log(`\n■ 문구 세기 — 전체 ${r.total.toLocaleString('ko-KR')}개 → 계정 3곳 이상 ${r.dropped.length + r.kept.length}개`);
-  for (const [why, n] of [...by].sort((a, b) => b[1] - a[1])) console.log(`   거름 ${why.padEnd(8)} ${n}`);
-  console.log(`   남음            ${r.kept.length} (마케팅 상투어 표시 ${r.kept.filter((k) => k.boilerplate).length})`);
+  console.log(
+    `\n■ 문구 세기 — 전체 ${r.total.toLocaleString('ko-KR')}개 → 계정 3곳 이상 ${r.dropped.length + r.kept.length}개`
+  );
+  for (const [why, n] of [...by].sort((a, b) => b[1] - a[1]))
+    console.log(`   거름 ${why.padEnd(8)} ${n}`);
+  console.log(
+    `   남음            ${r.kept.length} (마케팅 상투어 표시 ${r.kept.filter(k => k.boilerplate).length})`
+  );
   for (const p of r.kept) {
     console.log(`\n   ▶ "${p.text}"  — 계정 ${p.accounts.length}곳 · ${p.platforms.join(',')}`);
     for (const x of p.posts.slice(0, 4)) console.log(`       @${x.authorId}  ${x.url}`);

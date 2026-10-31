@@ -54,10 +54,10 @@ export interface PostingSeries {
 export function firstObservedAt(
   posts: PostRecord[],
   originRunAt: string,
-  fromTrend?: string,
+  fromTrend?: string
 ): string {
-  const candidates = [originRunAt, fromTrend, ...posts.map((p) => p.runAt)].filter(
-    (v): v is string => Boolean(v),
+  const candidates = [originRunAt, fromTrend, ...posts.map(p => p.runAt)].filter((v): v is string =>
+    Boolean(v)
   );
   return candidates.sort()[0] ?? originRunAt;
 }
@@ -76,7 +76,7 @@ function nextMonth(m: string): string {
  */
 export function postingSeries(posts: PostRecord[], firstRunAt: string): PostingSeries {
   const days = posts
-    .map((p) => p.postedAt)
+    .map(p => p.postedAt)
     .filter((d): d is string => !!d)
     .map(observedDay)
     .sort();
@@ -98,10 +98,10 @@ export function postingSeries(posts: PostRecord[], firstRunAt: string): PostingS
     if (m === last) break;
   }
 
-  const observed = days.filter((d) => d >= observedFrom).length;
+  const observed = days.filter(d => d >= observedFrom).length;
   const peak = months.reduce<MonthPoint | null>(
     (best, m) => (!best || m.count > best.count ? m : best),
-    null,
+    null
   );
   return { months, observedFrom, backfilled: days.length - observed, observed, peak };
 }
@@ -149,11 +149,11 @@ function minusDays(day: string, n: number): string {
  */
 export function freshness(posts: PostRecord[], asOf: string): number | null {
   const days = posts
-    .map((p) => p.postedAt)
+    .map(p => p.postedAt)
     .filter((d): d is string => !!d)
     .map(observedDay);
   if (days.length < FRESH_MIN_POSTS) return null;
   const cutoff = minusDays(observedDay(asOf), FRESH_WINDOW_DAYS);
-  const recent = days.filter((d) => d >= cutoff).length;
+  const recent = days.filter(d => d >= cutoff).length;
   return Math.round((recent / days.length) * 100);
 }

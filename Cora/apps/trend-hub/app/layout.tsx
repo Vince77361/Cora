@@ -9,7 +9,12 @@ import { PickProvider } from '@/components/pick';
 import { PickBar } from '@/components/pick-bar';
 
 // 화면 글꼴(10/31 리뉴얼): Noto Sans KR. next/font가 빌드할 때 받아 앱이 직접 제공한다(실행 중 Google 요청 없음).
-const notoSans = Noto_Sans_KR({ weight: ['400', '500', '700', '900'], subsets: ['latin'], display: 'swap', variable: '--font-noto' });
+const notoSans = Noto_Sans_KR({
+  weight: ['400', '500', '700', '900'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-noto',
+});
 
 export const metadata: Metadata = {
   title: 'Cora · 콘텐츠 제작실',
@@ -40,34 +45,48 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           대상을 서버가 아는 자리라서 운영자 쪽으로 남는다. 두 축이 따로 산다.
         */}
         <PickProvider>
-        <LegacyShell legacy={<>
-        {/* 상단 바는 RITA 잉크. 아래 2px 그라데이션 선이 그라데이션을 쓰는 네 자리 중 하나다. */}
-        <header className="sticky top-0 z-10" style={{ background: 'var(--rita-ink)' }}>
-          <div className="mx-auto flex min-w-0 items-center gap-1 px-4 py-3 sm:px-8" style={{ maxWidth: 1140 }}>
-            {/* 브랜드 마크가 그라데이션을 쓰는 네 자리 중 셋째다. */}
-            <Link href="/" className="mr-4 flex items-center gap-2">
-              <span
-                className="inline-block h-[18px] w-[18px] rounded-[5px]"
-                style={{ background: 'var(--grad)' }}
-                aria-hidden
-              />
-              <span className="text-[15px] font-semibold tracking-tight" style={{ color: '#fff' }}>
-                트렌드 허브
-              </span>
-            </Link>
-            {/*
+          <LegacyShell
+            legacy={
+              <>
+                {/* 상단 바는 RITA 잉크. 아래 2px 그라데이션 선이 그라데이션을 쓰는 네 자리 중 하나다. */}
+                <header className="sticky top-0 z-10" style={{ background: 'var(--rita-ink)' }}>
+                  <div
+                    className="mx-auto flex min-w-0 items-center gap-1 px-4 py-3 sm:px-8"
+                    style={{ maxWidth: 1140 }}
+                  >
+                    {/* 브랜드 마크가 그라데이션을 쓰는 네 자리 중 셋째다. */}
+                    <Link href="/" className="mr-4 flex items-center gap-2">
+                      <span
+                        className="inline-block h-[18px] w-[18px] rounded-[5px]"
+                        style={{ background: 'var(--grad)' }}
+                        aria-hidden
+                      />
+                      <span
+                        className="text-[15px] font-semibold tracking-tight"
+                        style={{ color: '#fff' }}
+                      >
+                        트렌드 허브
+                      </span>
+                    </Link>
+                    {/*
               메뉴는 **사람이 하려는 일**로 나눈다 — 탐색 / 추적 중 / 지난 기록 / 설정.
               세 축(이슈·캐릭터·밈)은 탐색과 각 상세 목록에서 이어진다. 자세한 까닭은
               components/nav.tsx 에 적었다.
             */}
-            <Nav />
-          </div>
-          <div style={{ height: 2, background: 'var(--grad)' }} />
-        </header>
-        <main className="mx-auto px-4 py-5 sm:px-8 sm:py-7" style={{ maxWidth: 1140 }}>{children}</main>
-        {/* 담은 것이 어디로 갔는지 말해 주는 줄. 0 건이면 통째로 숨는다. */}
-        <PickBar />
-        </>}>{children}</LegacyShell>
+                    <Nav />
+                  </div>
+                  <div style={{ height: 2, background: 'var(--grad)' }} />
+                </header>
+                <main className="mx-auto px-4 py-5 sm:px-8 sm:py-7" style={{ maxWidth: 1140 }}>
+                  {children}
+                </main>
+                {/* 담은 것이 어디로 갔는지 말해 주는 줄. 0 건이면 통째로 숨는다. */}
+                <PickBar />
+              </>
+            }
+          >
+            {children}
+          </LegacyShell>
         </PickProvider>
       </body>
     </html>

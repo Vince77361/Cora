@@ -80,7 +80,12 @@ export const newsDiscovery: Discovery = {
     let trends: Record<string, Trend> | undefined;
     if (hasNaver()) {
       const keywords = [
-        ...new Set(topics.slice(0, 12).map((t) => t.searchKeyword).filter(Boolean)),
+        ...new Set(
+          topics
+            .slice(0, 12)
+            .map(t => t.searchKeyword)
+            .filter(Boolean)
+        ),
       ];
       const map = await trendsFor(keywords);
       trends = Object.fromEntries(map);
@@ -88,11 +93,11 @@ export const newsDiscovery: Discovery = {
 
     // 두 번째 LLM 호출. 표에 오를 주제만 한 번에 묻는다 — 주제 수만큼 부르지 않는다.
     const categorized = await classifyNews(
-      topics.map((t) => ({
+      topics.map(t => ({
         topic: t.topic,
         why: t.why,
-        evidence: t.articles.slice(0, 3).map((a) => `[${a.sourceName}] ${a.title}`),
-      })),
+        evidence: t.articles.slice(0, 3).map(a => `[${a.sourceName}] ${a.title}`),
+      }))
     );
 
     return {
@@ -115,12 +120,12 @@ export const newsDiscovery: Discovery = {
     const topics = verifyTopics(articles, r.drafts ?? []);
     const trends = r.trends ?? {};
     // 갈래는 이름으로 잇는다. 후보 id 는 아래에서 만들어지므로 여기서 쓰면 규칙이 두 군데가 된다.
-    const categoryOf = new Map((r.categories ?? []).map((c) => [key(c.topic), c.category]));
+    const categoryOf = new Map((r.categories ?? []).map(c => [key(c.topic), c.category]));
 
     return topics.map((t): Candidate => {
       // 매체를 돌아가며 뽑는다. 앞에서부터 자르면 기사 많은 한 곳이 근거를 다 차지해서
       // '여러 곳이 다뤘다'는 판정이 근거에서는 안 보인다(연합뉴스 8건이 실제로 그랬다).
-      const evidence: Evidence[] = roundRobin(t.articles, 8).map((a) => ({
+      const evidence: Evidence[] = roundRobin(t.articles, 8).map(a => ({
         source: a.sourceName,
         title: a.title,
         // 요약을 400자까지 받아 두고도 제목만 넘기고 있었다 — 원고를 쓰는 쪽은

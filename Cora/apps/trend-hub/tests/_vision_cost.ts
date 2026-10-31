@@ -11,7 +11,10 @@ async function main() {
   for (const f of ['th0.jpg', 'th1.jpg', 'th2.jpg']) {
     const data = (await fs.readFile(`${DIR}/${f}`)).toString('base64');
     const content = [
-      { type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } },
+      {
+        type: 'image' as const,
+        source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data },
+      },
       { type: 'text' as const, text: PROMPT },
     ];
     for (const model of ['claude-opus-5', 'claude-haiku-4-5']) {

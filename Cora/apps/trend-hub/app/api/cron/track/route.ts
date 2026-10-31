@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 function matches(text: string, queries: string[]): boolean {
   const haystack = text.normalize('NFKC').toLowerCase();
-  return queries.some((query) => {
+  return queries.some(query => {
     const needle = query.normalize('NFKC').toLowerCase().trim();
     return needle.length >= 2 && haystack.includes(needle);
   });
@@ -22,8 +22,8 @@ export async function POST(req: Request) {
 
   const now = new Date();
   const tracked = (await listCandidates({ lifecycle: 'archived' }))
-    .filter((candidate) => candidate.tracking?.enabled !== false)
-    .filter((candidate) => !isBlocked(candidate) && !isFlagged(candidate));
+    .filter(candidate => candidate.tracking?.enabled !== false)
+    .filter(candidate => !isBlocked(candidate) && !isFlagged(candidate));
   if (!tracked.length) return NextResponse.json({ checked: 0, matched: 0 });
 
   const report = await fetchAll(SOURCES);
@@ -31,12 +31,16 @@ export async function POST(req: Request) {
   let matched = 0;
 
   for (const candidate of tracked) {
-    const queries = candidate.tracking?.queries?.length ? candidate.tracking.queries : [candidate.subject];
-    const hits = articles.filter((article) => matches(`${article.title}\n${article.summary}`, queries));
+    const queries = candidate.tracking?.queries?.length
+      ? candidate.tracking.queries
+      : [candidate.subject];
+    const hits = articles.filter(article =>
+      matches(`${article.title}\n${article.summary}`, queries)
+    );
     // 자르지 않고 전부 넘긴다. 중복을 거른 뒤에 세어야 새 기사를 놓치지 않는다.
     const additions = hits
-      .filter((article) => article.url)
-      .map((article) => ({
+      .filter(article => article.url)
+      .map(article => ({
         source: article.sourceName,
         title: article.title,
         url: article.url,
@@ -60,5 +64,10 @@ export async function POST(req: Request) {
     });
   }
 
-  return NextResponse.json({ checked: tracked.length, matched, articles: articles.length, failed: report.failed });
+  return NextResponse.json({
+    checked: tracked.length,
+    matched,
+    articles: articles.length,
+    failed: report.failed,
+  });
 }

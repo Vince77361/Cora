@@ -53,31 +53,31 @@ export const PRODUCERS: Producer[] = [
  *   보류(held)      — 키를 넣어도 안 열린다. 고쳐야 열린다. 사람이 할 일이 없다.
  */
 export function availableDiscoveries(): Discovery[] {
-  return DISCOVERIES.filter((d) => !d.held && (!d.keyEnv || apiKeyFor(d.keyEnv)));
+  return DISCOVERIES.filter(d => !d.held && (!d.keyEnv || apiKeyFor(d.keyEnv)));
 }
 
 export function hiddenDiscoveries(): Discovery[] {
-  return DISCOVERIES.filter((d) => !d.held && d.keyEnv && !apiKeyFor(d.keyEnv));
+  return DISCOVERIES.filter(d => !d.held && d.keyEnv && !apiKeyFor(d.keyEnv));
 }
 
 export function heldDiscoveries(): Discovery[] {
-  return DISCOVERIES.filter((d) => Boolean(d.held));
+  return DISCOVERIES.filter(d => Boolean(d.held));
 }
 
 export function availableProducers(): Producer[] {
-  return PRODUCERS.filter((p) => !p.held && (!p.keyEnv || apiKeyFor(p.keyEnv)));
+  return PRODUCERS.filter(p => !p.held && (!p.keyEnv || apiKeyFor(p.keyEnv)));
 }
 
 export function hiddenProducers(): Producer[] {
-  return PRODUCERS.filter((p) => !p.held && p.keyEnv && !apiKeyFor(p.keyEnv));
+  return PRODUCERS.filter(p => !p.held && p.keyEnv && !apiKeyFor(p.keyEnv));
 }
 
 export function heldProducers(): Producer[] {
-  return PRODUCERS.filter((p) => Boolean(p.held));
+  return PRODUCERS.filter(p => Boolean(p.held));
 }
 
 export function getDiscovery(id: string): Discovery | undefined {
-  return DISCOVERIES.find((d) => d.id === id);
+  return DISCOVERIES.find(d => d.id === id);
 }
 
 export function getAttaching(id: string): AttachingDiscovery | undefined {
@@ -86,7 +86,7 @@ export function getAttaching(id: string): AttachingDiscovery | undefined {
 }
 
 export function getProducer(id: string): Producer | undefined {
-  return PRODUCERS.find((p) => p.id === id);
+  return PRODUCERS.find(p => p.id === id);
 }
 
 /**

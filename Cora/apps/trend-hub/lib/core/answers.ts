@@ -11,7 +11,7 @@ import { GRAMMARS, type GrammarKind } from './grammar';
  */
 export type ItemAnswer = 'yes' | 'no';
 
-const KINDS = new Set<string>(GRAMMARS.map((g) => g.kind));
+const KINDS = new Set<string>(GRAMMARS.map(g => g.kind));
 
 export function readForm(value?: string | string[]): GrammarKind | undefined {
   const v = Array.isArray(value) ? value[0] : value;

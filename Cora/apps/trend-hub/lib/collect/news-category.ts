@@ -93,19 +93,19 @@ export interface CategoryInput {
 }
 
 export async function classifyNews(
-  items: CategoryInput[],
+  items: CategoryInput[]
 ): Promise<{ verdicts: CategoryVerdict[]; usage: { input: number; output: number } }> {
   if (!items.length) return { verdicts: [], usage: { input: 0, output: 0 } };
 
   const table = items
     .map(
-      (i) =>
+      i =>
         `${i.topic}\t이유:${cut((i.why || '').replace(/\s+/g, ' '), 140) || '-'}\t근거:${
           i.evidence
             .slice(0, 3)
-            .map((e) => cut(e.replace(/\s+/g, ' '), 60))
+            .map(e => cut(e.replace(/\s+/g, ' '), 60))
             .join(' / ') || '-'
-        }`,
+        }`
     )
     .join('\n');
 
@@ -137,7 +137,7 @@ export async function classifyNews(
  * 이름으로 후보에 다시 붙일 것이라, 어긋나면 갈래가 엉뚱한 소재에 달린다.
  */
 function pick(items: CategoryInput[], raw: Array<Record<string, unknown>>): CategoryVerdict[] {
-  const asked = new Map(items.map((i) => [i.topic.trim(), i.topic]));
+  const asked = new Map(items.map(i => [i.topic.trim(), i.topic]));
   const out: CategoryVerdict[] = [];
   const seen = new Set<string>();
   for (const r of raw) {

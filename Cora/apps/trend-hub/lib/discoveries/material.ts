@@ -100,8 +100,8 @@ export const materialDiscovery: Discovery = {
     const data = parseJsonField<ForNext>(outputs.data ?? outputs, {});
 
     const evidence: Evidence[] = (data.근거_링크 ?? [])
-      .filter((s) => s.링크)
-      .map((s) => ({
+      .filter(s => s.링크)
+      .map(s => ({
         source: str(s.출처) || str(s.갈래) || '출처미상',
         title: str(s.제목),
         url: str(s.링크),
@@ -110,8 +110,8 @@ export const materialDiscovery: Discovery = {
       }));
 
     const references: Reference[] = (data.따라만들_본보기 ?? [])
-      .filter((m) => m.링크)
-      .map((m) => ({
+      .filter(m => m.링크)
+      .map(m => ({
         title: str(m.제목),
         channel: str(m.채널) || undefined,
         url: str(m.링크),
@@ -124,14 +124,10 @@ export const materialDiscovery: Discovery = {
     const chosen = str(data.고른_주제).trim();
     const rows = data.주제별_판정 ?? [];
     // 주제별_판정이 비면 고른_주제 하나라도 후보로 세운다.
-    const list: Row[] = rows.length
-      ? rows
-      : chosen
-        ? [{ 주제: chosen, 판정: str(data.판정) }]
-        : [];
+    const list: Row[] = rows.length ? rows : chosen ? [{ 주제: chosen, 판정: str(data.판정) }] : [];
 
     return list
-      .filter((r) => str(r.주제).trim())
+      .filter(r => str(r.주제).trim())
       .map((r): Candidate => {
         const topic = str(r.주제).trim();
         const isChosen = key(topic) === key(chosen);

@@ -13,11 +13,15 @@ async function main() {
     try {
       const videos = await searchVideos(name, { max: 20, withinDays: WINDOW_DAYS });
       const posts = videos.map(asPost);
-      const thumbs = posts.filter((p) => p.thumbnail).length;
-      const named = posts.filter((p) => p.text.replace(/\s/g, '').includes(name.replace(/\s/g, ''))).length;
-      const authors = new Set(posts.map((p) => p.authorId)).size;
-      console.log(`${name.padEnd(14)} 영상 ${String(posts.length).padStart(2)}  썸네일 ${thumbs}  이름대조통과 ${named}  채널 ${authors}`);
-      const one = posts.find((p) => p.thumbnail);
+      const thumbs = posts.filter(p => p.thumbnail).length;
+      const named = posts.filter(p =>
+        p.text.replace(/\s/g, '').includes(name.replace(/\s/g, ''))
+      ).length;
+      const authors = new Set(posts.map(p => p.authorId)).size;
+      console.log(
+        `${name.padEnd(14)} 영상 ${String(posts.length).padStart(2)}  썸네일 ${thumbs}  이름대조통과 ${named}  채널 ${authors}`
+      );
+      const one = posts.find(p => p.thumbnail);
       if (one) console.log(`   예) ${one.text.slice(0, 44)} · ${one.thumbnail!.split('/').pop()}`);
     } catch (e) {
       console.log(`${name.padEnd(14)} 실패 ${(e as Error).message.slice(0, 80)}`);

@@ -15,18 +15,18 @@ import type { Lineage } from '../collect/lineage';
 
 /** 판정하는 단위. 판정기마다 다르다. */
 export type CandidateUnit =
-  | 'topic'    // 주제      — 소재 찾기.   "이 주제로 들어가도 되나"
-  | 'subject'  // 대상/IP   — 캐릭터 발굴. "이 캐릭터를 써도 되나"
-  | 'format';  // 포맷      — 벤치마크.    "어떻게 만들어야 하나"
+  | 'topic' // 주제      — 소재 찾기.   "이 주제로 들어가도 되나"
+  | 'subject' // 대상/IP   — 캐릭터 발굴. "이 캐릭터를 써도 되나"
+  | 'format'; // 포맷      — 벤치마크.    "어떻게 만들어야 하나"
 
 /** 근거 한 줄. 링크가 없으면 근거가 아니다. */
 export interface Evidence {
-  source: string;   // 출처 (연합뉴스 / instagram / youtube …)
+  source: string; // 출처 (연합뉴스 / instagram / youtube …)
   title: string;
   url: string;
   /** 기사·게시물 대표 이미지. 없으면 이미지 없이 링크만 보존한다. */
   thumbnailUrl?: string;
-  note?: string;    // 왜 쓸모있나
+  note?: string; // 왜 쓸모있나
   /**
    * 이 근거가 **수집 회차가 아니라 추적으로** 붙은 것인가.
    *
@@ -35,7 +35,7 @@ export interface Evidence {
    * 표시가 있어야 다시 세울 때 그것만 골라 남길 수 있다.
    */
   via?: 'tracking';
-  metric?: string;  // 숫자 (조회 12만 / 구독대비 8.3배 …)
+  metric?: string; // 숫자 (조회 12만 / 구독대비 8.3배 …)
   /**
    * 제목 밑의 본문. 기사 요약이나 게시물 캡션이다.
    *
@@ -51,14 +51,14 @@ export interface Evidence {
  * 없는 축을 0 으로 채우지 않는다 — "0" 과 "안 쟀음" 은 다르다.
  */
 export interface Momentum {
-  surge?: number | null;       // 최근 대비 평소   (소재 찾기)
-  yoy?: number | null;         // 작년 대비        (소재 찾기)
-  mediaCount?: number | null;  // 다룬 매체 수     (소재 찾기)
-  accounts?: number | null;    // 언급 계정 수     (캐릭터)
-  platforms?: string[];        // 나온 플랫폼      (캐릭터)
-  growth?: number | null;      // 회차 대비 증가율 (캐릭터 delta)
-  subRatio?: number | null;    // 구독 대비 배수   (벤치마크)
-  views?: number | null;       // 조회 합계        (캐릭터 발굴)
+  surge?: number | null; // 최근 대비 평소   (소재 찾기)
+  yoy?: number | null; // 작년 대비        (소재 찾기)
+  mediaCount?: number | null; // 다룬 매체 수     (소재 찾기)
+  accounts?: number | null; // 언급 계정 수     (캐릭터)
+  platforms?: string[]; // 나온 플랫폼      (캐릭터)
+  growth?: number | null; // 회차 대비 증가율 (캐릭터 delta)
+  subRatio?: number | null; // 구독 대비 배수   (벤치마크)
+  views?: number | null; // 조회 합계        (캐릭터 발굴)
   extra?: Record<string, string | number | null>;
 }
 
@@ -87,14 +87,14 @@ export interface Reference {
   views?: number | null;
   subRatio?: number | null;
   durationSec?: number | null;
-  takeaway?: string;   // 무엇이 달랐나
+  takeaway?: string; // 무엇이 달랐나
 }
 
 /** 제작 힌트. 생성기가 사람에게 다시 묻지 않으려고 존재하는 필드들. */
 export interface ProductionHint {
-  angle?: string;           // 콘텐츠 각도 (content_angle / 한 줄 까닭)
+  angle?: string; // 콘텐츠 각도 (content_angle / 한 줄 까닭)
   tone?: string;
-  features?: string;        // 확인된 특징
+  features?: string; // 확인된 특징
   imagePrompt?: string;
   motionPrompt?: string;
   negativePrompt?: string;
@@ -126,9 +126,9 @@ export interface CandidateTracking {
 }
 
 export interface Origin {
-  discoveryId: string;  // 어느 판정기가 낳았나
-  runId: string;        // 어느 회차
-  runAt: string;        // ISO
+  discoveryId: string; // 어느 판정기가 낳았나
+  runId: string; // 어느 회차
+  runAt: string; // ISO
   /**
    * 목(가짜) 데이터로 만들어진 후보인가.
    *
@@ -142,11 +142,11 @@ export interface Candidate {
   id: string;
   unit: CandidateUnit;
 
-  subject: string;       // 대상 — 캐릭터명 또는 주제
+  subject: string; // 대상 — 캐릭터명 또는 주제
   aliases?: string[];
 
-  verdict: string;       // 판정 한 줄 ("지금 오르는" / "창작자 주도" …)
-  why: string;           // 왜 그렇게 봤나 한 줄
+  verdict: string; // 판정 한 줄 ("지금 오르는" / "창작자 주도" …)
+  why: string; // 왜 그렇게 봤나 한 줄
   /**
    * 수집한 게시물 본문의 요약 — **무슨 내용인가**. `why` 와 칸이 다르다.
    *

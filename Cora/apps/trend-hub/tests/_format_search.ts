@@ -15,7 +15,8 @@ import { searchTikTok } from '../lib/collect/tikhub';
 const GO = process.argv.includes('--go');
 /** 후보로 세울 문턱. 밈은 여럿이 따라 하는 것이 정의라 1이면 의미가 없다 (사용자 결정). */
 const MIN_ACCOUNTS = 3;
-const OUT = () => `C:/Users/mooja/AppData/Local/Temp/format-search${process.argv.includes('--low') ? '-low' : ''}.json`;
+const OUT = () =>
+  `C:/Users/mooja/AppData/Local/Temp/format-search${process.argv.includes('--low') ? '-low' : ''}.json`;
 
 /**
  * 2026-09-19 회차에서 뽑힌 confidence ≥0.5 목록.
@@ -53,7 +54,11 @@ const LOW: { name: string; kind: string; conf: number }[] = [
   { name: '유행 막차타기', kind: 'ambiguous', conf: 0.3 },
 ];
 
-const compact = (s: string): string => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const compact = (s: string): string =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 async function main() {
   const LIST = process.argv.includes('--low') ? LOW : NAMES;
@@ -65,8 +70,14 @@ async function main() {
   }
 
   const rows: {
-    name: string; kind: string; conf: number; hits: number; accounts: number;
-    matched: number; matchedAccounts: number; samples: { account: string; text: string; url: string }[];
+    name: string;
+    kind: string;
+    conf: number;
+    hits: number;
+    accounts: number;
+    matched: number;
+    matchedAccounts: number;
+    samples: { account: string; text: string; url: string }[];
   }[] = [];
 
   for (const n of LIST) {
@@ -83,15 +94,19 @@ async function main() {
      * 이 수가 검색 건수와 크게 벌어지면 그건 '이름이 약하다'는 뜻이다.
      */
     const k = compact(n.name);
-    const matched = posts.filter((p) => compact(p.text).includes(k));
+    const matched = posts.filter(p => compact(p.text).includes(k));
     rows.push({
-      name: n.name, kind: n.kind, conf: n.conf,
+      name: n.name,
+      kind: n.kind,
+      conf: n.conf,
       hits: posts.length,
-      accounts: new Set(posts.map((p) => p.authorId)).size,
+      accounts: new Set(posts.map(p => p.authorId)).size,
       matched: matched.length,
-      matchedAccounts: new Set(matched.map((p) => p.authorId)).size,
-      samples: (matched.length ? matched : posts).slice(0, 3).map((p) => ({
-        account: p.authorId, text: p.text.replace(/\s+/g, ' ').slice(0, 62), url: p.url,
+      matchedAccounts: new Set(matched.map(p => p.authorId)).size,
+      samples: (matched.length ? matched : posts).slice(0, 3).map(p => ({
+        account: p.authorId,
+        text: p.text.replace(/\s+/g, ' ').slice(0, 62),
+        url: p.url,
       })),
     });
     process.stdout.write(`  ${rows.length}/${LIST.length}\r`);
@@ -106,19 +121,24 @@ async function main() {
   for (const r of rows) {
     console.log(
       `   ${r.name.padEnd(23)}${String(r.hits).padStart(3)}${String(r.accounts).padStart(6)}` +
-        `${String(r.matched).padStart(9)}${String(r.matchedAccounts).padStart(9)}`,
+        `${String(r.matched).padStart(9)}${String(r.matchedAccounts).padStart(9)}`
     );
   }
 
   for (const n of [3, 2, 1]) {
-    const pass = rows.filter((r) => r.matchedAccounts >= n);
-    console.log(`\n■ N=${n} → 후보 ${pass.length}개${pass.length ? ': ' + pass.map((r) => r.name).join(' · ') : ''}`);
+    const pass = rows.filter(r => r.matchedAccounts >= n);
+    console.log(
+      `\n■ N=${n} → 후보 ${pass.length}개${pass.length ? ': ' + pass.map(r => r.name).join(' · ') : ''}`
+    );
   }
 
   console.log('\n■ 재검색이 실제로 그 밈 영상인가 — 캡션 확인');
   for (const r of rows.slice(0, 8)) {
-    console.log(`\n   ▶ "${r.name}"  이름대조 ${r.matched}/${r.hits}건 · 계정 ${r.matchedAccounts}곳`);
-    for (const s of r.samples) console.log(`       @${(s.account || '?').slice(0, 16).padEnd(17)} ${s.text}`);
+    console.log(
+      `\n   ▶ "${r.name}"  이름대조 ${r.matched}/${r.hits}건 · 계정 ${r.matchedAccounts}곳`
+    );
+    for (const s of r.samples)
+      console.log(`       @${(s.account || '?').slice(0, 16).padEnd(17)} ${s.text}`);
   }
 }
 main();

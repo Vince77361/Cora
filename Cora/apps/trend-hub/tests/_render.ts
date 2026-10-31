@@ -16,7 +16,7 @@ async function main() {
   console.log(`겉모습 ${h.styles.length}벌:`, h.styles.join(' · '));
 }
 
-main().catch((e) => {
+main().catch(e => {
   console.log('실패:', e instanceof Error ? e.message : e);
   process.exitCode = 1;
 });

@@ -18,13 +18,38 @@ export interface Source {
 export const SOURCES: Source[] = [
   { id: 'yna', name: '연합뉴스', url: 'https://www.yna.co.kr/rss/news.xml', kind: 'news' },
   { id: 'mk', name: '매일경제', url: 'https://www.mk.co.kr/rss/30000001/', kind: 'news' },
-  { id: 'brandbrief', name: '브랜드브리프', url: 'https://www.brandbrief.co.kr/rss/allArticle.xml', kind: 'trade' },
-  { id: 'madtimes', name: '매드타임스', url: 'https://www.madtimes.org/rss/allArticle.xml', kind: 'trade' },
-  { id: 'mobiinside', name: '모비인사이드', url: 'https://www.mobiinside.co.kr/category/trend/feed/', kind: 'trade' },
+  {
+    id: 'brandbrief',
+    name: '브랜드브리프',
+    url: 'https://www.brandbrief.co.kr/rss/allArticle.xml',
+    kind: 'trade',
+  },
+  {
+    id: 'madtimes',
+    name: '매드타임스',
+    url: 'https://www.madtimes.org/rss/allArticle.xml',
+    kind: 'trade',
+  },
+  {
+    id: 'mobiinside',
+    name: '모비인사이드',
+    url: 'https://www.mobiinside.co.kr/category/trend/feed/',
+    kind: 'trade',
+  },
   { id: 'platum', name: '플래텀', url: 'https://platum.kr/feed', kind: 'trade' },
   { id: 'gogumafarm', name: '고구마팜', url: 'https://gogumafarm.kr/feed', kind: 'trade' },
-  { id: 'newswire', name: '뉴스와이어 신제품', url: 'https://api.newswire.co.kr/rss/theme/101', kind: 'pr' },
-  { id: 'gtrends', name: '구글 트렌드', url: 'https://trends.google.com/trending/rss?geo=KR', kind: 'trend' },
+  {
+    id: 'newswire',
+    name: '뉴스와이어 신제품',
+    url: 'https://api.newswire.co.kr/rss/theme/101',
+    kind: 'pr',
+  },
+  {
+    id: 'gtrends',
+    name: '구글 트렌드',
+    url: 'https://trends.google.com/trending/rss?geo=KR',
+    kind: 'trend',
+  },
 ];
 
 export interface Article {
@@ -56,7 +81,12 @@ function decodeEntities(s: string): string {
 function tag(block: string, name: string): string {
   // <title>, <title type="..."> 둘 다 받는다. 네임스페이스 붙은 것(<dc:date>)은 따로 부른다.
   const m = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
-  return m ? decodeEntities(m[1]).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  return m
+    ? decodeEntities(m[1])
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : '';
 }
 
 function imageUrl(block: string): string | undefined {
@@ -66,7 +96,7 @@ function imageUrl(block: string): string | undefined {
     block.match(/<enclosure[^>]+url=["']([^"']+)["']/i)?.[1],
     description.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1],
   ];
-  const url = candidates.find((value) => value?.startsWith('http'));
+  const url = candidates.find(value => value?.startsWith('http'));
   return url ? decodeEntities(url).trim() : undefined;
 }
 
@@ -110,7 +140,10 @@ async function fetchOne(s: Source, timeoutMs: number): Promise<Article[]> {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(s.url, {
-      headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
+      headers: {
+        'User-Agent': UA,
+        Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8',
+      },
       redirect: 'follow',
       signal: ctrl.signal,
     });
@@ -140,8 +173,11 @@ async function fetchOne(s: Source, timeoutMs: number): Promise<Article[]> {
 }
 
 /** 한 곳이 죽어도 나머지는 살린다. 어디가 죽었는지는 반드시 남긴다. */
-export async function fetchAll(sources: Source[] = SOURCES, timeoutMs = 15_000): Promise<FetchReport> {
-  const settled = await Promise.allSettled(sources.map((s) => fetchOne(s, timeoutMs)));
+export async function fetchAll(
+  sources: Source[] = SOURCES,
+  timeoutMs = 15_000
+): Promise<FetchReport> {
+  const settled = await Promise.allSettled(sources.map(s => fetchOne(s, timeoutMs)));
   const report: FetchReport = { articles: [], ok: [], failed: [] };
 
   settled.forEach((r, i) => {
@@ -150,7 +186,10 @@ export async function fetchAll(sources: Source[] = SOURCES, timeoutMs = 15_000):
       report.articles.push(...r.value);
       report.ok.push({ source: s.name, count: r.value.length });
     } else {
-      report.failed.push({ source: s.name, reason: r.reason instanceof Error ? r.reason.message : String(r.reason) });
+      report.failed.push({
+        source: s.name,
+        reason: r.reason instanceof Error ? r.reason.message : String(r.reason),
+      });
     }
   });
   return report;
@@ -159,5 +198,5 @@ export async function fetchAll(sources: Source[] = SOURCES, timeoutMs = 15_000):
 /** 최근 N일치만. publishedAt 이 없는 항목은 버리지 않고 남긴다 — 있는 걸 버리는 쪽이 더 나쁘다. */
 export function recent(articles: Article[], days: number): Article[] {
   const cut = Date.now() - days * 86_400_000;
-  return articles.filter((a) => !a.publishedAt || Date.parse(a.publishedAt) >= cut);
+  return articles.filter(a => !a.publishedAt || Date.parse(a.publishedAt) >= cut);
 }

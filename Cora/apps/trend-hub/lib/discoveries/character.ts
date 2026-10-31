@@ -12,10 +12,10 @@ import { key } from '../core/store';
 
 /** judge.py OWN_LABEL 의 역방향. */
 const OWNERSHIP: Record<string, Rights['ownership']> = {
-  '기업': 'corporate',
+  기업: 'corporate',
   '개인 추정': 'individual',
   '분쟁·불명': 'disputed',
-  '확인필요': 'unknown',
+  확인필요: 'unknown',
 };
 
 /** judge.py 가 내는 prompt_basis 그대로. 생성기 게이팅이 이 값을 본다. */
@@ -75,8 +75,20 @@ export const characterDiscovery: Discovery = {
       options: ['전체', '창작', '커머스', '팬아트', '혼합'],
       help: '전체는 기존 IP도 함께 들어와 대조군이 생깁니다.',
     },
-    { name: 'seed', label: '추가 검색어 (선택)', type: 'text', help: "'캐릭터'처럼 넓은 말은 넣지 마세요." },
-    { name: 'mode', label: '모드', type: 'select', required: true, default: '수집+판정', options: ['수집+판정'] },
+    {
+      name: 'seed',
+      label: '추가 검색어 (선택)',
+      type: 'text',
+      help: "'캐릭터'처럼 넓은 말은 넣지 마세요.",
+    },
+    {
+      name: 'mode',
+      label: '모드',
+      type: 'select',
+      required: true,
+      default: '수집+판정',
+      options: ['수집+판정'],
+    },
     { name: 'min_show', label: '표시 최소 계정 수', type: 'number', default: '1' },
   ],
 
@@ -91,15 +103,15 @@ export const characterDiscovery: Discovery = {
     const rows = parseJsonField<JudgeRow[]>(outputs.results_json, []);
 
     return rows
-      .filter((r) => str(r.name).trim())
+      .filter(r => str(r.name).trim())
       .map((r): Candidate => {
         const name = str(r.name).trim();
         const platforms = str(r.플랫폼)
           .split(',')
-          .map((p) => p.trim())
-          .filter((p) => p && p !== '-');
+          .map(p => p.trim())
+          .filter(p => p && p !== '-');
 
-        const evidence: Evidence[] = (r.링크 ?? []).filter(Boolean).map((url) => ({
+        const evidence: Evidence[] = (r.링크 ?? []).filter(Boolean).map(url => ({
           source: platforms[0] ?? 'social',
           title: `${name} 언급 게시물`,
           url,

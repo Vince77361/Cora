@@ -109,7 +109,11 @@ function ts(v: unknown): string | null {
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
 
-async function call(path: string, params: Record<string, string>, timeoutMs = 25_000): Promise<any> {
+async function call(
+  path: string,
+  params: Record<string, string>,
+  timeoutMs = 25_000
+): Promise<any> {
   const key = process.env.TIKHUB_KEY?.trim();
   if (!key) throw new Error('TIKHUB_KEY 가 없습니다.');
   const ctrl = new AbortController();
@@ -154,7 +158,10 @@ function firstList(root: any, paths: string[]): any[] {
 function tagsFrom(text: string, explicit: unknown[]): string[] {
   const out = new Set<string>();
   for (const t of explicit) {
-    const s = typeof t === 'string' ? t : str((t as any)?.hashtag_name ?? (t as any)?.text ?? (t as any)?.name);
+    const s =
+      typeof t === 'string'
+        ? t
+        : str((t as any)?.hashtag_name ?? (t as any)?.text ?? (t as any)?.name);
     if (s) out.add(s.replace(/^#/, ''));
   }
   for (const m of text.matchAll(TAG_RE)) out.add(m[1]);
@@ -187,16 +194,17 @@ export async function searchInstagram(query: string, limit = 20): Promise<Post[]
       // 2026-09-17 원본으로 확인. thumbnail_url 이 12건 전원에 있었다.
       // profile_pic_url 은 작성자 아바타다 — 같은 CDN 이라 헷갈리기 쉽다. 쓰지 않는다.
       thumbnail:
-        str(node?.thumbnail_url) ||
-        str(node?.image_versions?.items?.[0]?.url) ||
-        undefined,
+        str(node?.thumbnail_url) || str(node?.image_versions?.items?.[0]?.url) || undefined,
     };
   });
 }
 
 /** X 응답은 평평하다 — legacy 래퍼가 없고 tweet_id·screen_name·views 가 최상위에 있다. */
 export async function searchX(query: string, limit = 20): Promise<Post[]> {
-  const raw = await call('/twitter/web/fetch_search_timeline', { keyword: query, search_type: 'Top' });
+  const raw = await call('/twitter/web/fetch_search_timeline', {
+    keyword: query,
+    search_type: 'Top',
+  });
   const list = firstList(raw, ['data.timeline', 'data.tweets', 'data']);
   return list
     .filter((t: any) => t?.type !== 'user' && (t?.tweet_id || t?.text))
@@ -232,11 +240,7 @@ export async function searchX(query: string, limit = 20): Promise<Post[]> {
  */
 function xThumb(t: any): string | undefined {
   const m = t?.media ?? {};
-  const first =
-    t?.entities?.media?.[0] ??
-    m?.photo?.[0] ??
-    m?.video?.[0] ??
-    m?.animated_gif?.[0];
+  const first = t?.entities?.media?.[0] ?? m?.photo?.[0] ?? m?.video?.[0] ?? m?.animated_gif?.[0];
   return str(first?.media_url_https ?? first?.media_url) || undefined;
 }
 
@@ -369,12 +373,16 @@ export interface CollectReport {
  * 검색어 × 플랫폼. 유료라 호출 수를 그대로 돌려준다 — 얼마나 썼는지 보이지 않으면 안 된다.
  * 한 곳이 죽어도 나머지는 살린다.
  */
-export async function collect(queries: string[], platforms: Platform[], limit = 20): Promise<CollectReport> {
+export async function collect(
+  queries: string[],
+  platforms: Platform[],
+  limit = 20
+): Promise<CollectReport> {
   const fns = { instagram: searchInstagram, x: searchX, tiktok: searchTikTok } as const;
   const jobs: { platform: Platform; query: string }[] = [];
   for (const q of queries) for (const p of platforms) jobs.push({ platform: p, query: q });
 
-  const settled = await Promise.allSettled(jobs.map((j) => fns[j.platform](j.query, limit)));
+  const settled = await Promise.allSettled(jobs.map(j => fns[j.platform](j.query, limit)));
   const report: CollectReport = { posts: [], ok: [], failed: [], calls: jobs.length };
   const seen = new Set<string>();
 
@@ -382,12 +390,15 @@ export async function collect(queries: string[], platforms: Platform[], limit = 
     const j = jobs[i];
     if (r.status === 'fulfilled') {
       // 검색어가 겹치면 같은 게시물이 여러 번 온다. 한 번만 센다.
-      const fresh = r.value.filter((p) => p.sourceId && !seen.has(p.sourceId));
+      const fresh = r.value.filter(p => p.sourceId && !seen.has(p.sourceId));
       for (const p of fresh) seen.add(p.sourceId);
       report.posts.push(...fresh);
       report.ok.push({ ...j, count: fresh.length });
     } else {
-      report.failed.push({ ...j, reason: r.reason instanceof Error ? r.reason.message : String(r.reason) });
+      report.failed.push({
+        ...j,
+        reason: r.reason instanceof Error ? r.reason.message : String(r.reason),
+      });
     }
   });
   return report;

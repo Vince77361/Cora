@@ -27,10 +27,14 @@ function haystackOf(candidate: Candidate): string {
       ...(candidate.aliases ?? []),
       candidate.why,
       candidate.summary,
-      ...candidate.evidence.flatMap((evidence) => [evidence.source, evidence.title, evidence.excerpt]),
+      ...candidate.evidence.flatMap(evidence => [
+        evidence.source,
+        evidence.title,
+        evidence.excerpt,
+      ]),
     ]
       .filter(Boolean)
-      .join(' '),
+      .join(' ')
   );
 }
 
@@ -38,19 +42,22 @@ function haystackOf(candidate: Candidate): string {
 export function search(candidates: Candidate[], query: string): Candidate[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   return candidates
-    .filter((candidate) => {
+    .filter(candidate => {
       const haystack = haystackOf(candidate);
-      return words.every((word) => haystack.includes(word));
+      return words.every(word => haystack.includes(word));
     })
-    .sort((a, b) => searchRank(b, query) - searchRank(a, query) || b.origin.runAt.localeCompare(a.origin.runAt));
+    .sort(
+      (a, b) =>
+        searchRank(b, query) - searchRank(a, query) || b.origin.runAt.localeCompare(a.origin.runAt)
+    );
 }
 
 export function searchRank(candidate: Candidate, query: string): number {
   const needle = fold(query);
   // 별칭도 이름이다. '먼작귀'로 찾은 사람에게 치이카와는 정확히 그것이다.
   const names = [candidate.subject, ...(candidate.aliases ?? [])].map(fold);
-  if (names.some((name) => name === needle)) return 3;
-  if (names.some((name) => name.startsWith(needle))) return 2;
-  if (names.some((name) => name.includes(needle))) return 1;
+  if (names.some(name => name === needle)) return 3;
+  if (names.some(name => name.startsWith(needle))) return 2;
+  if (names.some(name => name.includes(needle))) return 1;
   return 0;
 }

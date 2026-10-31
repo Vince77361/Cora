@@ -27,9 +27,9 @@ export const MAX_NEW_PER_RUN = 12;
  * 새 기사를 하나도 못 줍는다 — 오래 추적한 후보일수록 그렇게 된다.
  */
 export function mergeEvidence(existing: Evidence[], additions: Evidence[]): Evidence[] {
-  const known = new Set(existing.map((evidence) => evidence.url));
+  const known = new Set(existing.map(evidence => evidence.url));
   const fresh = additions
-    .filter((evidence) => evidence.url && !known.has(evidence.url))
+    .filter(evidence => evidence.url && !known.has(evidence.url))
     .slice(0, MAX_NEW_PER_RUN);
   const merged = [...existing, ...fresh];
   if (merged.length <= MAX_EVIDENCE) return merged;
@@ -50,7 +50,7 @@ export function mergeEvidence(existing: Evidence[], additions: Evidence[]): Evid
  * 뒤에 이어 붙이고, 같은 url 은 새로 세운 쪽을 남긴다.
  */
 export function keepTracked(rebuilt: Evidence[], previous: Evidence[]): Evidence[] {
-  const tracked = previous.filter((evidence) => evidence.via === 'tracking');
+  const tracked = previous.filter(evidence => evidence.via === 'tracking');
   if (!tracked.length) return rebuilt;
   return mergeEvidence(rebuilt, tracked.slice(-MAX_EVIDENCE));
 }

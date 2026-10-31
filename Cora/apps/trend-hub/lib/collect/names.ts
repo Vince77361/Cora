@@ -12,12 +12,7 @@ import type { Post } from './tikhub';
 const MODEL = 'claude-opus-5';
 
 export type EntityType =
-  | 'character_candidate'
-  | 'creator'
-  | 'brand'
-  | 'hashtag'
-  | 'meme_audio'
-  | 'ambiguous';
+  'character_candidate' | 'creator' | 'brand' | 'hashtag' | 'meme_audio' | 'ambiguous';
 
 export interface NameDraft {
   name: string;
@@ -40,7 +35,15 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['name', 'entity_type', 'found_in', 'confidence', 'source_ids', 'evidence', 'why'],
+        required: [
+          'name',
+          'entity_type',
+          'found_in',
+          'confidence',
+          'source_ids',
+          'evidence',
+          'why',
+        ],
         properties: {
           name: { type: 'string' },
           aliases: { type: 'array', items: { type: 'string' } },
@@ -59,7 +62,9 @@ const SCHEMA = {
   },
 } as const;
 
-const systemFor = (max: number): string => `너는 소셜 게시물에서 이름처럼 보이는 문자열을 제안하는 추출기다.
+const systemFor = (
+  max: number
+): string => `너는 소셜 게시물에서 이름처럼 보이는 문자열을 제안하는 추출기다.
 최종 판정은 다음 코드 단계가 하므로, 추측을 사실처럼 확정하지 않는다.
 
 ## 찾아야 하는 위치
@@ -106,12 +111,12 @@ export const MAX_NAMES = 50;
 
 export async function proposeNames(
   posts: Post[],
-  opts: { max?: number } = {},
+  opts: { max?: number } = {}
 ): Promise<{ drafts: NameDraft[]; usage: { input: number; output: number } }> {
   const table = posts
     .map(
-      (p) =>
-        `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut(p.text.replace(/\s+/g, ' '), 160)}`,
+      p =>
+        `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut(p.text.replace(/\s+/g, ' '), 160)}`
     )
     .join('\n');
 
@@ -134,7 +139,7 @@ export async function proposeNames(
     } catch {
       throw new Error(`이름 추출 응답을 읽지 못했습니다: ${b.text.slice(0, 200)}`);
     }
-    drafts = (raw.items ?? []).map((t) => ({
+    drafts = (raw.items ?? []).map(t => ({
       name: String(t.name ?? '').trim(),
       aliases: Array.isArray(t.aliases) ? (t.aliases as string[]) : [],
       entityType: (t.entity_type as EntityType) ?? 'ambiguous',
@@ -152,7 +157,10 @@ export async function proposeNames(
 /* ─────────────────────── 원문 대조 ─────────────────────── */
 
 const compact = (s: string): string =>
-  s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /** 이름이 본문에 실제로 있나. 붙여쓴 형태까지 본다. */
 function inText(name: string, text: string): boolean {
@@ -162,7 +170,7 @@ function inText(name: string, text: string): boolean {
 
 function inTags(name: string, tags: string[]): boolean {
   const k = compact(name);
-  return k.length >= 2 && tags.some((t) => compact(t) === k);
+  return k.length >= 2 && tags.some(t => compact(t) === k);
 }
 
 /**
@@ -170,9 +178,33 @@ function inTags(name: string, tags: string[]): boolean {
  * 계정명이 `Tutu's Diary`·`tutulifediary` 처럼 생겼을 때를 잡으려고 둔다.
  */
 const ACCOUNT_WORDS = [
-  'official', 'studio', 'shop', 'store', 'diary', 'life', 'daily', 'world', 'land',
-  'house', 'home', 'art', 'toon', 'tv', 'kr', 'korea', 'japan', 'global',
-  '네', '이', '님', '공식', '스튜디오', '월드', '랜드', '하우스', '일상',
+  'official',
+  'studio',
+  'shop',
+  'store',
+  'diary',
+  'life',
+  'daily',
+  'world',
+  'land',
+  'house',
+  'home',
+  'art',
+  'toon',
+  'tv',
+  'kr',
+  'korea',
+  'japan',
+  'global',
+  '네',
+  '이',
+  '님',
+  '공식',
+  '스튜디오',
+  '월드',
+  '랜드',
+  '하우스',
+  '일상',
 ].map(compact);
 
 /**
@@ -195,24 +227,51 @@ function inAccount(name: string, p: Post): boolean {
   const display = compact(p.authorName);
   const handle = compact(p.authorId);
   if (display === k || handle === k) return true;
-  return [display, handle].some((field) => {
+  return [display, handle].some(field => {
     if (!field.startsWith(k)) return false;
     const rest = field.slice(k.length);
     // 접미가 비었으면 위에서 이미 걸렸다. 흔한 말이거나, 그 말로 시작하면 인정한다.
-    return ACCOUNT_WORDS.some((w) => w && (rest === w || rest.startsWith(w)));
+    return ACCOUNT_WORDS.some(w => w && (rest === w || rest.startsWith(w)));
   });
 }
 
 /** 2~3자 순영문은 약어일 확률이 높다. 명시적 문맥이 없으면 캐릭터로 보지 않는다. */
 const SHORT_LATIN = /^[a-z0-9]{2,3}$/;
-const CHAR_CONTEXT = /(자캐|오리지널\s*캐릭터|original\s*character|\boc\b|캐릭터\s*이름|캐릭터\s*만들)/i;
+const CHAR_CONTEXT =
+  /(자캐|오리지널\s*캐릭터|original\s*character|\boc\b|캐릭터\s*이름|캐릭터\s*만들)/i;
 
 /** 이름이 아니라 행위·장르인 말들. 이게 상위에 오면 표가 쓸모없어진다. */
 const STOP = new Set(
-  ['자캐', '자캐만들기', '오리지널캐릭터', '캐릭터', '그림', '드로잉', '일러스트', '일러', '작화',
-   '그림맞팔', '맞팔', '트친소', '친소', '챌린지', '추천', '팔로우', '리메이크', '2차창작', '팬아트',
-   'oc', 'fyp', 'art', 'anime', 'drawing', 'illustration', 'webtoon', 'foryou', 'viral',
-  ].map(compact),
+  [
+    '자캐',
+    '자캐만들기',
+    '오리지널캐릭터',
+    '캐릭터',
+    '그림',
+    '드로잉',
+    '일러스트',
+    '일러',
+    '작화',
+    '그림맞팔',
+    '맞팔',
+    '트친소',
+    '친소',
+    '챌린지',
+    '추천',
+    '팔로우',
+    '리메이크',
+    '2차창작',
+    '팬아트',
+    'oc',
+    'fyp',
+    'art',
+    'anime',
+    'drawing',
+    'illustration',
+    'webtoon',
+    'foryou',
+    'viral',
+  ].map(compact)
 );
 
 export interface VerifiedName {
@@ -235,7 +294,7 @@ export interface VerifiedName {
  * API 를 부르지 않는 순수 함수라 저장된 스냅샷에 몇 번이든 다시 돌릴 수 있다.
  */
 export function verifyNames(posts: Post[], drafts: NameDraft[], minAuthors = 1): VerifiedName[] {
-  const byId = new Map(posts.map((p) => [p.sourceId, p]));
+  const byId = new Map(posts.map(p => [p.sourceId, p]));
   const out: VerifiedName[] = [];
 
   /*
@@ -255,7 +314,7 @@ export function verifyNames(posts: Post[], drafts: NameDraft[], minAuthors = 1):
     if (STOP.has(compact(d.name))) continue;
 
     // LLM 이 댄 행부터 보되, 다른 행에도 있는지 전체를 훑는다(계정 수를 정확히 세려고).
-    const cited = d.sourceIds.map((id) => byId.get(id)).filter((p): p is Post => Boolean(p));
+    const cited = d.sourceIds.map(id => byId.get(id)).filter((p): p is Post => Boolean(p));
     const pool = cited.length ? posts : [];
 
     const matched: Post[] = [];
@@ -268,13 +327,14 @@ export function verifyNames(posts: Post[], drafts: NameDraft[], minAuthors = 1):
       if (!hit) continue;
 
       // 짧은 영문은 같은 게시물에 캐릭터 문맥이 있어야 인정한다.
-      if (SHORT_LATIN.test(compact(d.name)) && !CHAR_CONTEXT.test(`${p.text} ${p.tags.join(' ')}`)) continue;
+      if (SHORT_LATIN.test(compact(d.name)) && !CHAR_CONTEXT.test(`${p.text} ${p.tags.join(' ')}`))
+        continue;
 
       matched.push(p);
       hits.add(hit);
     }
 
-    const authors = [...new Set(matched.map((p) => p.authorId || p.authorName).filter(Boolean))];
+    const authors = [...new Set(matched.map(p => p.authorId || p.authorName).filter(Boolean))];
     if (authors.length < minAuthors || !matched.length) continue;
 
     // 근거가 목록 게시물 하나뿐이면 버린다. 여러 곳에서 확인되면 남긴다.
@@ -287,8 +347,8 @@ export function verifyNames(posts: Post[], drafts: NameDraft[], minAuthors = 1):
       aliases: d.aliases,
       entityType: d.entityType,
       authors,
-      platforms: [...new Set(matched.map((p) => p.platform))],
-      selfNamed: matched.some((p) => inAccount(d.name, p)),
+      platforms: [...new Set(matched.map(p => p.platform))],
+      selfNamed: matched.some(p => inAccount(d.name, p)),
       posts: matched.slice(0, 10),
       views: matched.reduce((s, p) => s + p.views, 0),
       hits: [...hits],
@@ -299,7 +359,7 @@ export function verifyNames(posts: Post[], drafts: NameDraft[], minAuthors = 1):
     (a, b) =>
       b.authors.length - a.authors.length ||
       b.platforms.length - a.platforms.length ||
-      b.views - a.views,
+      b.views - a.views
   );
   return out;
 }

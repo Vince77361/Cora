@@ -16,14 +16,24 @@ const 아는것 = { templates: ['explain_box', 'photo_copy'], styles: ['gogumafa
 
 const cards: Card[] = [
   { no: 1, kind: '표지', headline: '9월에 벌써 작년을 넘었다', body: '' },
-  { no: 2, kind: '본문', headline: '수출 누계 7천94억달러', body: '작년 연간치를 넘어섰다', sourceName: '연합뉴스', sourceUrl: 'https://a.example/1' },
+  {
+    no: 2,
+    kind: '본문',
+    headline: '수출 누계 7천94억달러',
+    body: '작년 연간치를 넘어섰다',
+    sourceName: '연합뉴스',
+    sourceUrl: 'https://a.example/1',
+  },
   { no: 3, kind: '마지막장', headline: '더 보기', body: '트렌드를 콘텐츠로 옮깁니다' },
 ];
 
 test('장 역할이 서버 이름으로 옮겨진다', () => {
   // 표지/본문/마지막장 ↔ cover/body/outro 는 1:1 이다. 여기가 어긋나면 전부 어긋난다.
   const d = deckFromCards(cards, { template: 'explain_box', style: 'gogumafarm' });
-  assert.deepEqual(d.deck.slides.map((s) => s.role), ['cover', 'body', 'outro']);
+  assert.deepEqual(
+    d.deck.slides.map(s => s.role),
+    ['cover', 'body', 'outro']
+  );
   assert.equal(d.template, 'explain_box');
   assert.equal(d.style, 'gogumafarm');
 });
@@ -51,7 +61,11 @@ test('출처가 글에 한 줄로 따라간다', () => {
 
 test('마지막장은 이름이 워드마크로 가고 큰 글씨는 소개다', () => {
   // 계정 이름을 큰 글씨에 그대로 넣으면 원본과 구조가 뒤집힌다 (워크플로우 주석).
-  const d = deckFromCards(cards, { template: 'explain_box', style: 'gogumafarm', account: '@트렌드허브' });
+  const d = deckFromCards(cards, {
+    template: 'explain_box',
+    style: 'gogumafarm',
+    account: '@트렌드허브',
+  });
   const o = d.deck.slides[2];
   assert.equal(o.role, 'outro');
   assert.equal(o.wordmark, '@트렌드허브');
@@ -62,10 +76,20 @@ test('마지막장은 이름이 워드마크로 가고 큰 글씨는 소개다',
 test('분류어는 고른 방식대로만 채운다', () => {
   // 모델이 멋대로 붙인 분류어가 강조색으로 카드에 박힌 적이 있다(워크플로우 주석).
   const 안씀 = deckFromCards(cards, { template: 'explain_box', style: 'gogumafarm' });
-  assert.deepEqual(안씀.deck.slides.map((s) => s.kicker), ['', '', '']);
+  assert.deepEqual(
+    안씀.deck.slides.map(s => s.kicker),
+    ['', '', '']
+  );
 
-  const 순서 = deckFromCards(cards, { template: 'explain_box', style: 'gogumafarm', kicker: '순서' });
-  assert.deepEqual(순서.deck.slides.map((s) => s.kicker), ['', '하나', '']);
+  const 순서 = deckFromCards(cards, {
+    template: 'explain_box',
+    style: 'gogumafarm',
+    kicker: '순서',
+  });
+  assert.deepEqual(
+    순서.deck.slides.map(s => s.kicker),
+    ['', '하나', '']
+  );
 });
 
 const poster: Poster = {

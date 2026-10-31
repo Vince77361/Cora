@@ -14,14 +14,18 @@ import Anthropic from '@anthropic-ai/sdk';
 import { listSnapshots, patchSnapshotRaw, renormalize } from '../lib/core/store';
 import { proposeNames, verifyNames, MAX_NAMES, type NameDraft } from '../lib/collect/names';
 import { dropAdult, isAdultName } from '../lib/collect/safety';
-import { characterNativeDiscovery as d, withinWindow, MAX_CANDIDATES } from '../lib/discoveries/character-native';
+import {
+  characterNativeDiscovery as d,
+  withinWindow,
+  MAX_CANDIDATES,
+} from '../lib/discoveries/character-native';
 import { cut } from '../lib/core/text';
 import type { Post } from '../lib/collect/tikhub';
 
 const GO = process.argv.includes('--go');
 
 async function main() {
-  const snaps = (await listSnapshots()).filter((s) => s.discoveryId === d.id);
+  const snaps = (await listSnapshots()).filter(s => s.discoveryId === d.id);
   const client = new Anthropic();
   let spentIn = 0;
   let spentOut = 0;
@@ -31,7 +35,7 @@ async function main() {
   for (const s of snaps) {
     const raw = s.raw as { posts?: Post[]; drafts?: NameDraft[] };
     const posts = dropAdult(withinWindow(raw.posts ?? [], s.at)).kept;
-    const before = verifyNames(posts, raw.drafts ?? [], 1).filter((n) => !isAdultName(n.name));
+    const before = verifyNames(posts, raw.drafts ?? [], 1).filter(n => !isAdultName(n.name));
     const head = `${s.runId}  게시물 ${String(posts.length).padStart(3)} · 지금 제안 ${String((raw.drafts ?? []).length).padStart(2)} → 통과 ${String(before.length).padStart(2)}`;
 
     if (!posts.length) {
@@ -41,7 +45,10 @@ async function main() {
 
     if (!GO) {
       const table = posts
-        .map((p) => `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut((p.text || '').replace(/\s+/g, ' '), 160)}`)
+        .map(
+          p =>
+            `${p.sourceId}\t${p.platform}\t계정명:${p.authorName || '-'}\t@${p.authorId || '-'}\t태그:${p.tags.join(',') || '-'}\t본문:${cut((p.text || '').replace(/\s+/g, ' '), 160)}`
+        )
         .join('\n');
       const r = await client.messages.countTokens({
         model: 'claude-opus-5',
@@ -49,26 +56,33 @@ async function main() {
       });
       // 출력은 09-18 실측(한도 50 에서 13,623)을 게시물 수로 비례해 잡는다.
       const out = Math.round((13623 / 106) * posts.length);
-      console.log(`${head}  → 입력 ${r.input_tokens.toLocaleString('ko-KR')} · 출력 약 ${out.toLocaleString('ko-KR')} · 약 $${((r.input_tokens * 5) / 1e6 + (out * 25) / 1e6).toFixed(2)}`);
+      console.log(
+        `${head}  → 입력 ${r.input_tokens.toLocaleString('ko-KR')} · 출력 약 ${out.toLocaleString('ko-KR')} · 약 $${((r.input_tokens * 5) / 1e6 + (out * 25) / 1e6).toFixed(2)}`
+      );
       spentIn += r.input_tokens;
       spentOut += out;
       continue;
     }
 
     const r = await proposeNames(posts, { max: MAX_NAMES });
-    const after = verifyNames(posts, r.drafts, 1).filter((n) => !isAdultName(n.name));
+    const after = verifyNames(posts, r.drafts, 1).filter(n => !isAdultName(n.name));
     await patchSnapshotRaw(s.runId, { drafts: r.drafts });
     spentIn += r.usage.input;
     spentOut += r.usage.output;
-    const fresh = after.filter((n) => !before.some((m) => m.name === n.name)).map((n) => n.name);
+    const fresh = after.filter(n => !before.some(m => m.name === n.name)).map(n => n.name);
     console.log(
-      `${head}  → 제안 ${r.drafts.length} · 통과 ${after.length} (표에 ${Math.min(after.length, MAX_CANDIDATES)})`,
+      `${head}  → 제안 ${r.drafts.length} · 통과 ${after.length} (표에 ${Math.min(after.length, MAX_CANDIDATES)})`
     );
-    if (fresh.length) console.log(`    새 이름: ${fresh.slice(0, 12).join(', ')}${fresh.length > 12 ? ` … 외 ${fresh.length - 12}` : ''}`);
+    if (fresh.length)
+      console.log(
+        `    새 이름: ${fresh.slice(0, 12).join(', ')}${fresh.length > 12 ? ` … 외 ${fresh.length - 12}` : ''}`
+      );
   }
 
   const usd = (spentIn * 5) / 1e6 + (spentOut * 25) / 1e6;
-  console.log(`\n합계 입력 ${spentIn.toLocaleString('ko-KR')} · 출력 ${spentOut.toLocaleString('ko-KR')} · 약 $${usd.toFixed(2)}`);
+  console.log(
+    `\n합계 입력 ${spentIn.toLocaleString('ko-KR')} · 출력 ${spentOut.toLocaleString('ko-KR')} · 약 $${usd.toFixed(2)}`
+  );
 
   if (!GO) {
     console.log('견적만 냈습니다. 실제로 돌리려면 --go');
@@ -78,9 +92,11 @@ async function main() {
   const rn = await renormalize(
     d.id,
     (raw, ctx) => d.normalize(raw, ctx),
-    (raw, ctx, cands) => d.records!(raw, ctx, cands),
+    (raw, ctx, cands) => d.records!(raw, ctx, cands)
   );
   console.log(`\n다시 세움 — 후보 ${rn.before} → ${rn.after} · 레코드 ${rn.posts}건`);
-  console.log('다음: tests/_rejudge.ts --go · tests/_summarize.ts --go (새 후보에 판정·요약이 없다)');
+  console.log(
+    '다음: tests/_rejudge.ts --go · tests/_summarize.ts --go (새 후보에 판정·요약이 없다)'
+  );
 }
 main();

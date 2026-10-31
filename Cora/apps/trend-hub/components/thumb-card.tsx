@@ -76,7 +76,12 @@ export function ThumbCard({
   return (
     <article
       className="group block overflow-hidden transition-shadow hover:shadow-[0_1px_3px_rgba(21,22,58,0.08),0_8px_20px_-8px_rgba(21,22,58,0.18)]"
-      style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 13 }}
+      style={{
+        position: 'relative',
+        background: 'var(--surface)',
+        border: '1px solid var(--line)',
+        borderRadius: 13,
+      }}
     >
       {/*
         담기. 여기 있던 별표(ArchiveButton)는 **서버에 수집 대상을 등록하는** 버튼이었다.
@@ -94,7 +99,10 @@ export function ThumbCard({
         countLabel={shots > 0 ? `${shots}장` : undefined}
       />
 
-      <Link href={`/candidates/${encodeURIComponent(c.id)}`} className="block p-3.5 focus-visible:outline-none">
+      <Link
+        href={`/candidates/${encodeURIComponent(c.id)}`}
+        className="block p-3.5 focus-visible:outline-none"
+      >
         {/* 2층 — 이름 + 배지 */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {/* 썸네일이 한 장도 없으면 딱지를 얹을 자리가 없다. 그때만 이름 앞에 둔다. */}
@@ -106,7 +114,9 @@ export function ThumbCard({
               {flag}
             </span>
           )}
-          <h3 className="min-w-0 flex-1 truncate text-[16px] font-semibold leading-snug">{c.subject}</h3>
+          <h3 className="min-w-0 flex-1 truncate text-[16px] font-semibold leading-snug">
+            {c.subject}
+          </h3>
           {grade && <GradeBadge grade={grade} />}
           <span
             className="rounded px-1.5 py-0.5 text-[11px] font-medium"
@@ -129,7 +139,11 @@ export function ThumbCard({
           <Pill>
             {c.lineage?.kind ?? '모름'}
             {c.lineage?.basis === '지식' && (
-              <span className="ml-1" style={{ color: 'var(--rita-blue)' }} title="자료에 없고 모델이 아는 것입니다.">
+              <span
+                className="ml-1"
+                style={{ color: 'var(--rita-blue)' }}
+                title="자료에 없고 모델이 아는 것입니다."
+              >
                 추정
               </span>
             )}
@@ -154,7 +168,11 @@ export function ThumbCard({
           className="mt-2.5 pt-2.5 text-[12px]"
           style={{ borderTop: '1px solid var(--line2)', color: 'var(--mute)' }}
         >
-          계정 <strong className="font-semibold" style={{ color: 'var(--ink-2)' }}>{c.momentum.accounts ?? 0}</strong>곳
+          계정{' '}
+          <strong className="font-semibold" style={{ color: 'var(--ink-2)' }}>
+            {c.momentum.accounts ?? 0}
+          </strong>
+          곳
           {c.momentum.views != null && (
             <>
               {'  ·  '}조회{' '}

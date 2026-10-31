@@ -71,12 +71,15 @@ export function bodyWords(text: string): string[] {
     .replace(TAG_RE, ' ')
     .replace(SYMBOL_RE, ' ')
     .split(/\s+/)
-    .map((w) => w.trim())
+    .map(w => w.trim())
     .filter(Boolean);
 }
 
 const compact = (s: string): string =>
-  s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /* ─────────────────────── 네 갈래 필터 ─────────────────────── */
 
@@ -98,18 +101,22 @@ function echoesQuery(phrase: string, queries: string[]): boolean {
   // 띄어쓰기만 다른 것도 같은 말이다. `요즘유행` 으로 검색했는데 `요즘 유행` 이
   // 1등으로 올라오는 식이라, 낱말 단위로만 보면 이게 통과한다.
   const flat = compact(phrase);
-  if (queries.some((q) => compact(q) === flat)) return true;
+  if (queries.some(q => compact(q) === flat)) return true;
 
   const words = new Set<string>();
-  for (const q of queries) for (const w of q.split(/\s+/)) {
-    const k = compact(w);
-    if (k.length >= 2) words.add(k);
-  }
+  for (const q of queries)
+    for (const w of q.split(/\s+/)) {
+      const k = compact(w);
+      if (k.length >= 2) words.add(k);
+    }
   if (!words.size) return false;
-  const parts = phrase.split(/\s+/).map(compact).filter((w) => w.length >= 1);
+  const parts = phrase
+    .split(/\s+/)
+    .map(compact)
+    .filter(w => w.length >= 1);
   if (!parts.length) return false;
   // 전부 검색어 낱말이면 되돌아온 말이다. 하나라도 새 말이 있으면 남긴다.
-  return parts.every((w) => words.has(w));
+  return parts.every(w => words.has(w));
 }
 
 /**
@@ -135,11 +142,11 @@ function joinedBySeparator(phrase: string, text: string): boolean {
     return false;
   }
   const m = re.exec(text);
-  return Boolean(m && m.slice(1).some((gap) => SEP_RE.test(gap ?? '')));
+  return Boolean(m && m.slice(1).some(gap => SEP_RE.test(gap ?? '')));
 }
 
 function looksListed(phrase: string, posts: Post[]): boolean {
-  const listed = posts.filter((p) => joinedBySeparator(phrase, p.text || '')).length;
+  const listed = posts.filter(p => joinedBySeparator(phrase, p.text || '')).length;
   // 대부분의 자리가 목록이면 나열이다. 한 번쯤 목록에 섞인 건 봐준다.
   return posts.length > 0 && listed / posts.length > 0.5;
 }
@@ -157,23 +164,109 @@ function looksListed(phrase: string, posts: Post[]): boolean {
 const FRAGMENT_TOKENS = new Set(
   [
     // 의존명사·수량사 — 혼자 못 서는 말
-    '수', '것', '거', '중', '때', '등', '및', '점', '분', '개', '명',
+    '수',
+    '것',
+    '거',
+    '중',
+    '때',
+    '등',
+    '및',
+    '점',
+    '분',
+    '개',
+    '명',
     // 보조용언·서술어 꼬리
-    '있습니다', '있어요', '있는', '있을', '있고', '있다', '없습니다', '없어요', '없는',
-    '합니다', '해요', '하는', '하실', '하시는', '할', '함', '됩니다', '되는', '된',
-    '입니다', '이에요', '예요', '드립니다', '주세요', '보세요', '가능', '가능합니다',
-    '만나볼', '확인하실', '같아요', '같은', '같습니다',
+    '있습니다',
+    '있어요',
+    '있는',
+    '있을',
+    '있고',
+    '있다',
+    '없습니다',
+    '없어요',
+    '없는',
+    '합니다',
+    '해요',
+    '하는',
+    '하실',
+    '하시는',
+    '할',
+    '함',
+    '됩니다',
+    '되는',
+    '된',
+    '입니다',
+    '이에요',
+    '예요',
+    '드립니다',
+    '주세요',
+    '보세요',
+    '가능',
+    '가능합니다',
+    '만나볼',
+    '확인하실',
+    '같아요',
+    '같은',
+    '같습니다',
     // 접속·지시
-    '그리고', '그런데', '근데', '하지만', '그래서', '그러면', '그냥', '이런', '저런', '그런',
-    '이거', '저거', '그거', '이건', '저건', '그건', '이게', '저게', '그게',
+    '그리고',
+    '그런데',
+    '근데',
+    '하지만',
+    '그래서',
+    '그러면',
+    '그냥',
+    '이런',
+    '저런',
+    '그런',
+    '이거',
+    '저거',
+    '그거',
+    '이건',
+    '저건',
+    '그건',
+    '이게',
+    '저게',
+    '그게',
     // 영어 기능어
-    'the', 'a', 'an', 'to', 'of', 'in', 'on', 'at', 'for', 'and', 'or', 'but',
-    'is', 'are', 'was', 'were', 'be', 'been', 'this', 'that', 'these', 'those',
-    'with', 'from', 'by', 'as', 'it', 'its', 'my', 'your', 'our', 'their', 'i', 'you',
-  ].map(compact),
+    'the',
+    'a',
+    'an',
+    'to',
+    'of',
+    'in',
+    'on',
+    'at',
+    'for',
+    'and',
+    'or',
+    'but',
+    'is',
+    'are',
+    'was',
+    'were',
+    'be',
+    'been',
+    'this',
+    'that',
+    'these',
+    'those',
+    'with',
+    'from',
+    'by',
+    'as',
+    'it',
+    'its',
+    'my',
+    'your',
+    'our',
+    'their',
+    'i',
+    'you',
+  ].map(compact)
 );
 function isGrammar(words: string[]): boolean {
-  return words.some((w) => FRAGMENT_TOKENS.has(compact(w)));
+  return words.some(w => FRAGMENT_TOKENS.has(compact(w)));
 }
 
 /**
@@ -182,7 +275,7 @@ function isGrammar(words: string[]): boolean {
  */
 function hasName(phrase: string, names: string[]): boolean {
   const k = compact(phrase);
-  return names.some((n) => {
+  return names.some(n => {
     const nk = compact(n);
     return nk.length >= 2 && k.includes(nk);
   });
@@ -194,14 +287,32 @@ function hasName(phrase: string, names: string[]): boolean {
  * 장사하는 계정이 다 같은 말을 쓰기 때문이다.
  */
 const BOILERPLATE = [
-  '프로필 링크', '프로필링크', '링크 참고', '링크 확인', '지금 바로', '놓치지 마세요',
-  '저장 공유', '좋아요 부탁', '팔로우 하고', '댓글 남겨', '자세한 내용', '문의 주세요',
-  '한정 수량', '수량 소진', '재입고', '무료 배송', '이벤트 참여', '선착순',
-  'link in bio', 'dm for', 'shop now', 'follow for',
+  '프로필 링크',
+  '프로필링크',
+  '링크 참고',
+  '링크 확인',
+  '지금 바로',
+  '놓치지 마세요',
+  '저장 공유',
+  '좋아요 부탁',
+  '팔로우 하고',
+  '댓글 남겨',
+  '자세한 내용',
+  '문의 주세요',
+  '한정 수량',
+  '수량 소진',
+  '재입고',
+  '무료 배송',
+  '이벤트 참여',
+  '선착순',
+  'link in bio',
+  'dm for',
+  'shop now',
+  'follow for',
 ].map(compact);
 function isBoilerplate(phrase: string): boolean {
   const k = compact(phrase);
-  return BOILERPLATE.some((b) => k.includes(b));
+  return BOILERPLATE.some(b => k.includes(b));
 }
 
 /* ─────────────────────── 세기 ─────────────────────── */
@@ -214,7 +325,7 @@ function isBoilerplate(phrase: string): boolean {
  */
 export function countPhrases(
   posts: Post[],
-  opts: { queries?: string[]; names?: string[] } = {},
+  opts: { queries?: string[]; names?: string[] } = {}
 ): PhraseReport {
   const queries = opts.queries ?? [];
   const names = opts.names ?? [];
@@ -262,7 +373,7 @@ export function countPhrases(
     kept.push({
       text,
       accounts: [...v.accounts],
-      platforms: [...new Set(v.posts.map((p) => p.platform))],
+      platforms: [...new Set(v.posts.map(p => p.platform))],
       posts: v.posts,
       views: v.posts.reduce((s, p) => s + (p.views || 0), 0),
       boilerplate: isBoilerplate(text),
@@ -275,14 +386,15 @@ export function countPhrases(
    * 계정 수가 같을 때만 접는다 — 짧은 쪽이 더 넓게 퍼졌으면 그건 다른 사실이다.
    */
   const folded = kept.filter(
-    (a) =>
-      !kept.some(
-        (b) => b !== a && b.text.includes(a.text) && b.accounts.length === a.accounts.length,
-      ),
+    a =>
+      !kept.some(b => b !== a && b.text.includes(a.text) && b.accounts.length === a.accounts.length)
   );
 
   folded.sort(
-    (a, b) => b.accounts.length - a.accounts.length || b.platforms.length - a.platforms.length || b.views - a.views,
+    (a, b) =>
+      b.accounts.length - a.accounts.length ||
+      b.platforms.length - a.platforms.length ||
+      b.views - a.views
   );
   return { kept: folded, dropped, total: byPhrase.size };
 }

@@ -18,11 +18,11 @@
   --surface: #ffffff;
   /* 키보드 포커스 표시(유비 10/31 better-interface): 흰 바탕·주변 색 모두 3:1 이상인 진한 초록, 반투명 금지 */
   --focus-ring: #205b4a;
-  --plane: #f6f6fa;      /* 페이지 배경 (--body) */
+  --plane: #f6f6fa; /* 페이지 배경 (--body) */
   --ink: #15163a;
   --ink-2: #4a4b6a;
-  --ink-muted: #84839a;  /* --mute */
-  --hairline: #e7e6ef;   /* --line */
+  --ink-muted: #84839a; /* --mute */
+  --hairline: #e7e6ef; /* --line */
   --ring: rgba(11, 11, 11, 0.1);
 
   /*
@@ -33,16 +33,16 @@
   --rita-ink: #15163a;
   --rita-blue: #3340dc;
   --grad: linear-gradient(135deg, #4a4ee8 0%, #7b52e0 55%, #a94fd6 100%);
-  --sel: #eef0fd;      /* 담긴 카드 배경 */
-  --selbd: #cfd5f6;    /* 담긴 카드 테두리 */
-  --line: #e7e6ef;     /* 기본 테두리 */
-  --line2: #f0eff5;    /* 카드 안쪽 구분선 */
-  --mute: #84839a;     /* 보조 텍스트 */
-  --dim: #a9a7bc;      /* 흐린 텍스트 */
+  --sel: #eef0fd; /* 담긴 카드 배경 */
+  --selbd: #cfd5f6; /* 담긴 카드 테두리 */
+  --line: #e7e6ef; /* 기본 테두리 */
+  --line2: #f0eff5; /* 카드 안쪽 구분선 */
+  --mute: #84839a; /* 보조 텍스트 */
+  --dim: #a9a7bc; /* 흐린 텍스트 */
 
-  --up: #2a78d6;      /* 오름 */
-  --down: #e34948;    /* 식음 */
-  --flat: #f0efec;    /* 평소 (중립 미드포인트) */
+  --up: #2a78d6; /* 오름 */
+  --down: #e34948; /* 식음 */
+  --flat: #f0efec; /* 평소 (중립 미드포인트) */
   --track: #efeeea;
 }
 
@@ -86,7 +86,9 @@ body {
 }
 
 /* 수치는 항상 등폭 숫자로. 배수를 눈으로 비교할 수 있어야 한다. */
-.num { font-variant-numeric: tabular-nums; }
+.num {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ── 드롭다운(select) 공통 디자인 (유비 10/29: 브라우저 기본 모양이 그대로 보임) ──
  * 닫힌 상태: 브라우저 화살표를 없애고 Cora 화살표·흰 바탕·둥근 모서리·초록 포커스. 화면별 테두리·크기 규칙은 그대로 따른다(:where로 낮은 우선순위).
@@ -110,24 +112,42 @@ select:not([multiple]):not([size]) {
   background-size: 12px 8px !important;
   padding-right: 36px !important;
   text-overflow: ellipsis;
-  transition: border-color .15s, box-shadow .15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
-select:not([multiple]):not([size]):hover:not(:disabled) { border-color: #9fb5a9; }
-select:not([multiple]):not([size]):focus-visible { outline: none; border-color: #205b4a; box-shadow: 0 0 0 3px rgba(32, 91, 74, .2); }
-select:disabled { opacity: .55; cursor: not-allowed; }
+select:not([multiple]):not([size]):hover:not(:disabled) {
+  border-color: #9fb5a9;
+}
+select:not([multiple]):not([size]):focus-visible {
+  outline: none;
+  border-color: #205b4a;
+  box-shadow: 0 0 0 3px rgba(32, 91, 74, 0.2);
+}
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 @supports (appearance: base-select) {
   select:not([multiple]):not([size]),
-  select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
-  select:not([multiple]):not([size])::picker-icon { display: none; }
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
   /* base-select는 상자를 flex로 그려 글자가 위에 붙고 왼쪽 여백이 0이 된다(유비 10/29 대본 확인 화면). */
-  select:not([multiple]):not([size]) { align-items: center; padding-left: 12px; }
+  select:not([multiple]):not([size]) {
+    align-items: center;
+    padding-left: 12px;
+  }
   select:not([multiple]):not([size])::picker(select) {
     border: 1px solid #dfe5dc;
     border-radius: 12px;
     padding: 6px;
     margin-top: 4px;
     background: #fff;
-    box-shadow: 0 12px 32px rgba(25, 40, 32, .16);
+    box-shadow: 0 12px 32px rgba(25, 40, 32, 0.16);
     max-height: min(360px, 60vh);
   }
   select:not([multiple]):not([size]) option {
@@ -137,9 +157,21 @@ select:disabled { opacity: .55; cursor: not-allowed; }
     font-size: 15px;
     cursor: pointer;
   }
-  select:not([multiple]):not([size]) option::checkmark { color: #205b4a; }
+  select:not([multiple]):not([size]) option::checkmark {
+    color: #205b4a;
+  }
   select:not([multiple]):not([size]) option:hover,
-  select:not([multiple]):not([size]) option:focus-visible { background: #eef4f0; outline: none; }
-  select:not([multiple]):not([size]) option:checked { background: #e3f1ea; color: #205b4a; font-weight: 600; }
-  select:not([multiple]):not([size]) option:disabled { color: #9aa69f; cursor: default; }
+  select:not([multiple]):not([size]) option:focus-visible {
+    background: #eef4f0;
+    outline: none;
+  }
+  select:not([multiple]):not([size]) option:checked {
+    background: #e3f1ea;
+    color: #205b4a;
+    font-weight: 600;
+  }
+  select:not([multiple]):not([size]) option:disabled {
+    color: #9aa69f;
+    cursor: default;
+  }
 }

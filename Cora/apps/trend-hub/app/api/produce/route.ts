@@ -18,7 +18,10 @@ export async function POST(req: Request) {
   if (!c) return NextResponse.json({ error: '후보를 찾을 수 없습니다.' }, { status: 404 });
 
   if (!p.accepts.includes(c.unit)) {
-    return NextResponse.json({ error: `${p.name}는 이 종류의 후보를 받지 않습니다.` }, { status: 400 });
+    return NextResponse.json(
+      { error: `${p.name}는 이 종류의 후보를 받지 않습니다.` },
+      { status: 400 }
+    );
   }
   // 권리 게이트는 서버에서 다시 본다. 화면에서 버튼을 감추는 것만으로는 막은 게 아니다.
   const gate = p.gate(c);
@@ -43,6 +46,9 @@ export async function POST(req: Request) {
     await addProduct(product);
     return NextResponse.json({ ok: true, mock: ctx.mock, product });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 });
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : String(e) },
+      { status: 502 }
+    );
   }
 }

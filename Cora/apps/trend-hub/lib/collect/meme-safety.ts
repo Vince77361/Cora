@@ -94,15 +94,15 @@ reason 은 한 줄로 짧게.
 const PER_NAME = 6;
 
 export async function judgeMemeSafety(
-  items: { name: string; posts: Post[] }[],
+  items: { name: string; posts: Post[] }[]
 ): Promise<{ verdicts: SafetyVerdict[]; usage: { input: number; output: number } }> {
   if (!items.length) return { verdicts: [], usage: { input: 0, output: 0 } };
 
   const body = items
-    .map((it) => {
+    .map(it => {
       const lines = it.posts
         .slice(0, PER_NAME)
-        .map((p) => `- ${cut((p.text || '').replace(/\s+/g, ' '), 180)}`);
+        .map(p => `- ${cut((p.text || '').replace(/\s+/g, ' '), 180)}`);
       return `## ${it.name}\n${lines.join('\n') || '- (캡션 없음)'}`;
     })
     .join('\n\n');
@@ -137,13 +137,17 @@ export async function judgeMemeSafety(
  */
 export function pick(
   items: { name: string }[],
-  rows: Array<Record<string, unknown>>,
+  rows: Array<Record<string, unknown>>
 ): SafetyVerdict[] {
-  const want = new Map(items.map((i) => [i.name.normalize('NFKC').trim(), i.name]));
+  const want = new Map(items.map(i => [i.name.normalize('NFKC').trim(), i.name]));
   const seen = new Set<string>();
   const out: SafetyVerdict[] = [];
   for (const r of rows) {
-    const name = want.get(String(r.name ?? '').normalize('NFKC').trim());
+    const name = want.get(
+      String(r.name ?? '')
+        .normalize('NFKC')
+        .trim()
+    );
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const lv = String(r.level ?? '');

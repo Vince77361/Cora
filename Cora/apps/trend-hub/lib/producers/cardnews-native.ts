@@ -43,7 +43,10 @@ const SCHEMA = {
           kind: { type: 'string', enum: ['표지', '본문', '마지막장'] },
           headline: { type: 'string', description: '카드에 크게 들어갈 말. 22자 이내.' },
           body: { type: 'string', description: '작은 글씨. 60자 이내. 표지는 비워도 된다.' },
-          source_url: { type: 'string', description: '이 카드 내용의 출처 기사 링크. 없으면 빈 문자열.' },
+          source_url: {
+            type: 'string',
+            description: '이 카드 내용의 출처 기사 링크. 없으면 빈 문자열.',
+          },
         },
       },
     },
@@ -81,7 +84,10 @@ export const cardnewsNativeProducer: Producer = {
     const s = safetyGate(c);
     if (!s.ok) return s;
     if (!c.evidence.length) {
-      return { ok: false, reason: '근거 링크가 없습니다. 출처를 댈 수 있는 카드를 만들 수 없습니다.' };
+      return {
+        ok: false,
+        reason: '근거 링크가 없습니다. 출처를 댈 수 있는 카드를 만들 수 없습니다.',
+      };
     }
     return { ok: true };
   },
@@ -91,7 +97,13 @@ export const cardnewsNativeProducer: Producer = {
   },
 
   extraInputs: [
-    { name: 'slides', label: '카드 장수', type: 'select', default: '6', options: ['4', '5', '6', '7', '8'] },
+    {
+      name: 'slides',
+      label: '카드 장수',
+      type: 'select',
+      default: '6',
+      options: ['4', '5', '6', '7', '8'],
+    },
     {
       name: 'tone',
       label: '말투',
@@ -109,8 +121,20 @@ export const cardnewsNativeProducer: Producer = {
       options: ['gogumafarm'],
       help: '서버에 등록된 브랜드 디자인. 비워 두면 굽지 않고 원고와 브라우저 시안까지만 만듭니다.',
     },
-    { name: 'template', label: '배치 형식 (렌더 서버)', type: 'select', default: 'explain_box', options: ['explain_box'] },
-    { name: 'kicker', label: '분류어', type: 'select', default: '안 씀', options: ['안 씀', '계정 이름', '순서'] },
+    {
+      name: 'template',
+      label: '배치 형식 (렌더 서버)',
+      type: 'select',
+      default: 'explain_box',
+      options: ['explain_box'],
+    },
+    {
+      name: 'kicker',
+      label: '분류어',
+      type: 'select',
+      default: '안 씀',
+      options: ['안 씀', '계정 이름', '순서'],
+    },
   ],
 
   async run(inputs, c, ctx) {
@@ -158,13 +182,15 @@ export const cardnewsNativeProducer: Producer = {
     }
 
     // 근거 대조. 모델이 적은 링크가 후보의 근거 목록에 실제로 있는지 본다.
-    const known = new Map(c.evidence.map((e) => [e.url, e.source]));
+    const known = new Map(c.evidence.map(e => [e.url, e.source]));
     const cards: Card[] = (parsed.cards ?? []).slice(0, slides).map((raw, i) => {
       const url = String(raw.source_url ?? '').trim();
       const known_ = known.get(url);
       return {
         no: i + 1,
-        kind: (['표지', '본문', '마지막장'].includes(String(raw.kind)) ? raw.kind : '본문') as Card['kind'],
+        kind: (['표지', '본문', '마지막장'].includes(String(raw.kind))
+          ? raw.kind
+          : '본문') as Card['kind'],
         headline: String(raw.headline ?? '').trim(),
         body: String(raw.body ?? '').trim(),
         // 후보 근거에 없는 링크는 버린다. 있는 척하는 출처가 제일 나쁘다.
@@ -173,14 +199,21 @@ export const cardnewsNativeProducer: Producer = {
       };
     });
 
-    const unsourced = cards.filter((x) => x.kind === '본문' && !x.sourceUrl).length;
+    const unsourced = cards.filter(x => x.kind === '본문' && !x.sourceUrl).length;
 
     // 서버에 구워 본다. 실패해도 원고는 그대로 남는다 — 이미 Claude 값을 치른 뒤다.
     const 서버 = await bake(cards, inputs);
 
     return {
       title: `카드뉴스 원고 — ${c.subject}`,
-      output: { cards, caption: parsed.caption ?? '', account: inputs.account || '', unsourced, usage: res.usage, 서버 },
+      output: {
+        cards,
+        caption: parsed.caption ?? '',
+        account: inputs.account || '',
+        unsourced,
+        usage: res.usage,
+        서버,
+      },
       preview: {
         kind: 'markdown' as const,
         value: render(cards, parsed.caption ?? '', unsourced),

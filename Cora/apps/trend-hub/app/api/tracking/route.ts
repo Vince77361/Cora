@@ -13,8 +13,11 @@ export async function POST(req: Request) {
   if (!candidate) return NextResponse.json({ error: '소재를 찾을 수 없습니다.' }, { status: 404 });
 
   const queries = Array.isArray(body.tracking.queries)
-    ? body.tracking.queries.map((query) => String(query).trim()).filter(Boolean).slice(0, 8)
-    : candidate.tracking?.queries ?? [candidate.subject];
+    ? body.tracking.queries
+        .map(query => String(query).trim())
+        .filter(Boolean)
+        .slice(0, 8)
+    : (candidate.tracking?.queries ?? [candidate.subject]);
   await setCandidateTracking(body.id, {
     enabled: Boolean(body.tracking.enabled),
     queries: queries.length ? queries : [candidate.subject],

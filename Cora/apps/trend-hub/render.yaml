@@ -30,13 +30,13 @@ services:
 
       # ── 없으면 그 판정기만 목 모드로 도는 것들 ──
       # sync:false = 값은 대시보드에서 넣는다. 저장소에 키를 두지 않는다.
-      - key: ANTHROPIC_API_KEY   # 이름 추출·권리 판정·본문 요약. 이게 없으면 캐릭터 발굴이 안 돈다
+      - key: ANTHROPIC_API_KEY # 이름 추출·권리 판정·본문 요약. 이게 없으면 캐릭터 발굴이 안 돈다
         sync: false
-      - key: TIKHUB_KEY          # 인스타·X·틱톡 수집
+      - key: TIKHUB_KEY # 인스타·X·틱톡 수집
         sync: false
-      - key: YOUTUBE_KEY         # 유튜브 붙이기
+      - key: YOUTUBE_KEY # 유튜브 붙이기
         sync: false
-      - key: NAVER_ID            # 네이버 검색 추이
+      - key: NAVER_ID # 네이버 검색 추이
         sync: false
       - key: NAVER_SECRET
         sync: false
@@ -51,25 +51,25 @@ services:
       # 판정기별과 전체를 따로 둔다. 앞엣것이 없으면 뉴스를 몇 번 돌린 날 캐릭터를
       # 아예 못 돌리고, 뒤엣것이 없으면 판정기 수만큼 곱해져 총액이 는다.
       - key: TREND_HUB_MAX_RUNS_PER_DISCOVERY
-        value: "3"
+        value: '3'
       - key: TREND_HUB_MAX_RUNS_PER_DAY
-        value: "10"
+        value: '10'
       - key: TREND_HUB_MAX_AUTOMATIC_RUNS_PER_DAY
-        value: "3"
+        value: '3'
 
       # ── 카드뉴스 렌더 서버 (이름이 Render.com 과 겹치지만 다른 것이다) ──
       - key: RENDER_BASE
         value: https://cardnews-render.onrender.com
 
       # ── 아직 안 쓰는 것들. 비워 두면 그 기능만 화면에서 내려간다 ──
-      - key: FAL_KEY             # 포스터 키비주얼. 2026-09-17 사용자 지시로 호출 안 함
+      - key: FAL_KEY # 포스터 키비주얼. 2026-09-17 사용자 지시로 호출 안 함
         sync: false
-      - key: GEMINI_API_KEY      # 참조 이미지 생성·영상 분석 (P4-3)
+      - key: GEMINI_API_KEY # 참조 이미지 생성·영상 분석 (P4-3)
         sync: false
 
       # 1 을 넣으면 키가 있어도 전부 가짜 데이터로 돈다. 배포에서는 반드시 비워 둔다.
       - key: TREND_HUB_MOCK
-        value: ""
+        value: ''
 
       # ── 트렌드 레이더 ──
       # 레이더는 별도 파이썬 앱이다. 전에는 출력 폴더를 직접 읽어서 배포에서는 통째로

@@ -45,15 +45,16 @@ export default async function IssuesPage({
   ]);
   const specs = availableDiscoveries()
     // 밈은 unit 이 같지만 다른 화면의 것이다. 여기 버튼이 밈 회차를 돌리면 안 된다.
-    .filter((d) => d.role === 'produces' && d.unit === 'topic' && d.id !== 'meme-native')
-    .map((d) => ({ id: d.id, name: d.name, inputs: d.inputs }));
+    .filter(d => d.role === 'produces' && d.unit === 'topic' && d.id !== 'meme-native')
+    .map(d => ({ id: d.id, name: d.name, inputs: d.inputs }));
   const hiddenCount = hiddenDiscoveries().length;
   // 판정기마다 따로 센다. 상한이 나뉘었으므로 버튼마다 남은 횟수가 다르다.
   const quotas = new Map(
-    await Promise.all(specs.map(async (s) => [s.id, await runQuota(s.id)] as const)),
+    await Promise.all(specs.map(async s => [s.id, await runQuota(s.id)] as const))
   );
 
-  if (!candidates.length) return <FirstRun specs={specs} hiddenCount={hiddenCount} runs={runs.length} quotas={quotas} />;
+  if (!candidates.length)
+    return <FirstRun specs={specs} hiddenCount={hiddenCount} runs={runs.length} quotas={quotas} />;
 
   const deco = (c: Candidate): Item => {
     const t = trends.get(trendKey(c));
@@ -67,23 +68,25 @@ export default async function IssuesPage({
     };
   };
 
-  const adopted = candidates.filter((c) => c.review === 'adopted').map(deco);
-  const toMake = adopted.filter((x) => x.products === 0);
-  const made = adopted.filter((x) => x.products > 0);
-  const rejected = candidates.filter((c) => c.review === 'rejected');
+  const adopted = candidates.filter(c => c.review === 'adopted').map(deco);
+  const toMake = adopted.filter(x => x.products === 0);
+  const made = adopted.filter(x => x.products > 0);
+  const rejected = candidates.filter(c => c.review === 'rejected');
 
   // 아직 판단하지 않은 것만 가른다. 기각한 건 목록에서 내린다.
   // 안전 판정에서 막힌 것은 어느 목록에도 올리지 않는다 (lib/core/axis.ts).
   const open = visibleOnly(
-    candidates.filter((c) => c.lifecycle === 'active' && (c.review === 'pending' || c.review === 'held')),
+    candidates.filter(
+      c => c.lifecycle === 'active' && (c.review === 'pending' || c.review === 'held')
+    )
   ).shown.map(deco);
   /*
    * **축으로 가른다. unit 으로 가르지 않는다.** 밈도 unit 이 'topic' 이라
    * unit 으로 거르면 밈이 이 화면의 '검색 급등' 칸으로 흘러든다 —
    * 검색을 잰 적도 없는데 '못 잰 것' 칸에 앉는다. 2026-09-19 에 실제로 그랬다.
    */
-  const allTopics = open.filter((x) => axisOf(x.c) === 'issue');
-  const subjects = open.filter((x) => axisOf(x.c) === 'character');
+  const allTopics = open.filter(x => axisOf(x.c) === 'issue');
+  const subjects = open.filter(x => axisOf(x.c) === 'character');
 
   /*
    * 갈래로 한 단 더 가른다. 한 줄로만 쌓이면 연예 소재를 찾는 사람이 환율·정상회담을
@@ -95,13 +98,13 @@ export default async function IssuesPage({
     const cat = facetOf(x.c);
     categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
   }
-  const topics = selected ? allTopics.filter((x) => facetOf(x.c) === selected) : allTopics;
+  const topics = selected ? allTopics.filter(x => facetOf(x.c) === selected) : allTopics;
 
-  const rising = topics.filter((x) => ['up-strong', 'up'].includes(levelOf(x.c.momentum.surge)));
-  const flat = topics.filter((x) => levelOf(x.c.momentum.surge) === 'flat');
-  const cooling = topics.filter((x) => levelOf(x.c.momentum.surge) === 'down');
+  const rising = topics.filter(x => ['up-strong', 'up'].includes(levelOf(x.c.momentum.surge)));
+  const flat = topics.filter(x => levelOf(x.c.momentum.surge) === 'flat');
+  const cooling = topics.filter(x => levelOf(x.c.momentum.surge) === 'down');
   // '못 잰 것'을 '평소'와 같은 칸에 두지 않는다. 0 과 안 쟀음이 다른 것과 같은 이유다.
-  const unmeasured = topics.filter((x) => levelOf(x.c.momentum.surge) === 'unknown');
+  const unmeasured = topics.filter(x => levelOf(x.c.momentum.surge) === 'unknown');
 
   const last = runs[0];
 
@@ -111,51 +114,77 @@ export default async function IssuesPage({
       <AxisTabs current="issue" />
 
       <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-2xl px-5 py-5 sm:px-7 sm:py-6" style={{ background: 'var(--rita-ink)' }}>
+        <div
+          className="relative overflow-hidden rounded-2xl px-5 py-5 sm:px-7 sm:py-6"
+          style={{ background: 'var(--rita-ink)' }}
+        >
           <div className="relative z-[1] max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: '#aeb5ff' }}>
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.16em]"
+              style={{ color: '#aeb5ff' }}
+            >
               오늘의 발견
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">오늘의 소재</h1>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.72)' }}>
-              여러 매체가 함께 다루고 검색이 오르는 주제부터 확인하세요. 마음에 드는 소재는 담아 두고 콘텐츠로 이어갈 수 있습니다.
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+              오늘의 소재
+            </h1>
+            <p
+              className="mt-2 max-w-xl text-[13px] leading-relaxed"
+              style={{ color: 'rgba(255,255,255,0.72)' }}
+            >
+              여러 매체가 함께 다루고 검색이 오르는 주제부터 확인하세요. 마음에 드는 소재는 담아
+              두고 콘텐츠로 이어갈 수 있습니다.
               {last && (
                 <>
                   {' '}
-                  마지막 확인 {new Date(last.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}.
+                  마지막 확인{' '}
+                  {new Date(last.at).toLocaleString('ko-KR', {
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  .
                 </>
               )}
             </p>
           </div>
-          <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full opacity-50" style={{ background: 'var(--grad)', filter: 'blur(1px)' }} />
+          <div
+            className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full opacity-50"
+            style={{ background: 'var(--grad)', filter: 'blur(1px)' }}
+          />
         </div>
 
         <div>
-        {/*
+          {/*
           할 수 있는 일 두 갈래를 나란히 둔다.
           새로 돌리는 것만 크게 두면 이미 쌓인 회차를 다시 볼 길이 화면에 안 보인다.
           그리고 판정 규칙을 고쳤을 때 필요한 건 새 회차가 아니라 다시 판정이다 — 그쪽이 공짜다.
         */}
-        <div className="flex flex-wrap items-center gap-3">
-          <FindRow specs={specs} quotas={quotas} />
-          <Link
-            href="/runs"
-            className="rounded-lg px-4 py-2 text-sm transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-            style={{ border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
-          >
-            지난 회차 {runs.length}번 보기
-            <span className="ml-1.5 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-              · 다시 판정
-            </span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <FindRow specs={specs} quotas={quotas} />
+            <Link
+              href="/runs"
+              className="rounded-lg px-4 py-2 text-sm transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+              style={{ border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
+            >
+              지난 회차 {runs.length}번 보기
+              <span className="ml-1.5 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                · 다시 판정
+              </span>
+            </Link>
+          </div>
         </div>
-      </div>
       </div>
 
       {/* 채택했는데 아직 안 만든 것이 맨 위다. 여기가 지금 할 일이다. */}
       {(toMake.length > 0 || made.length > 0) && (
         <Group title="할 일">
-          <Section title="채택함 — 만들 차례" hint="채택해 두고 아직 아무것도 만들지 않았습니다." items={toMake} />
+          <Section
+            title="채택함 — 만들 차례"
+            hint="채택해 두고 아직 아무것도 만들지 않았습니다."
+            items={toMake}
+          />
           <Section title="채택하고 만든 것" hint="제작물이 후보에 붙어 있습니다." items={made} />
         </Group>
       )}
@@ -163,21 +192,29 @@ export default async function IssuesPage({
       {allTopics.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5" aria-label="소재 갈래">
           <CategoryChip href="/issues" on={!selected} label="전체" count={allTopics.length} />
-          {FACETS.issue.filter((cat) => categoryCounts.get(cat)).map((cat) => (
-            <CategoryChip
-              key={cat}
-              href={`/issues?cat=${encodeURIComponent(cat)}`}
-              on={selected === cat}
-              label={cat}
-              count={categoryCounts.get(cat) ?? 0}
-            />
-          ))}
+          {FACETS.issue
+            .filter(cat => categoryCounts.get(cat))
+            .map(cat => (
+              <CategoryChip
+                key={cat}
+                href={`/issues?cat=${encodeURIComponent(cat)}`}
+                on={selected === cat}
+                label={cat}
+                count={categoryCounts.get(cat) ?? 0}
+              />
+            ))}
         </div>
       )}
 
       {allTopics.length > 0 && topics.length === 0 && (
-        <p className="rounded-xl px-4 py-8 text-center text-[13px]"
-           style={{ background: 'var(--surface)', border: '1px dashed var(--line)', color: 'var(--ink-muted)' }}>
+        <p
+          className="rounded-xl px-4 py-8 text-center text-[13px]"
+          style={{
+            background: 'var(--surface)',
+            border: '1px dashed var(--line)',
+            color: 'var(--ink-muted)',
+          }}
+        >
           이 갈래에는 검토할 소재가 없습니다. 위에서 다른 갈래를 골라 보세요.
         </p>
       )}
@@ -189,7 +226,11 @@ export default async function IssuesPage({
             lead="여러 매체가 다뤘고 검색도 오르는 중입니다. 오늘 콘텐츠로 검토할 우선순위가 높은 소재입니다."
             count={rising.length}
           >
-            <Section title="지금 오르는 소재" hint="검색 상승과 매체 확산이 함께 확인됐습니다." items={rising} />
+            <Section
+              title="지금 오르는 소재"
+              hint="검색 상승과 매체 확산이 함께 확인됐습니다."
+              items={rising}
+            />
           </Group>
 
           <Group
@@ -197,8 +238,16 @@ export default async function IssuesPage({
             lead="여러 매체가 다뤘지만 검색 신호가 아직 강하지 않습니다. 바로 채택하기보다 다음 회차의 변화를 확인하세요."
             count={flat.length + unmeasured.length}
           >
-            <Section title="검색은 평소" hint="기사 확산은 있지만 검색량은 평소 수준입니다." items={flat} />
-            <Section title="검색 신호 없음" hint="검색추이를 얻지 못했습니다. 평소라는 뜻이 아니라 아직 모른다는 뜻입니다." items={unmeasured} />
+            <Section
+              title="검색은 평소"
+              hint="기사 확산은 있지만 검색량은 평소 수준입니다."
+              items={flat}
+            />
+            <Section
+              title="검색 신호 없음"
+              hint="검색추이를 얻지 못했습니다. 평소라는 뜻이 아니라 아직 모른다는 뜻입니다."
+              items={unmeasured}
+            />
           </Group>
 
           <Group
@@ -223,7 +272,9 @@ export default async function IssuesPage({
 
       <div className="space-y-1 pt-2 text-[12px]" style={{ color: 'var(--ink-muted)' }}>
         {rejected.length > 0 && <p>기각한 후보 {rejected.length}건은 목록에서 내렸습니다.</p>}
-        {hiddenCount > 0 && <p>키가 없어 쓰지 않는 판정기 {hiddenCount}개가 있습니다. 설정에서 확인하세요.</p>}
+        {hiddenCount > 0 && (
+          <p>키가 없어 쓰지 않는 판정기 {hiddenCount}개가 있습니다. 설정에서 확인하세요.</p>
+        )}
       </div>
     </div>
   );
@@ -259,13 +310,19 @@ function Group({
         <h2 className="text-[15px] font-semibold tracking-tight">
           {title}
           {count != null && (
-            <span className="num ml-2 text-[13px] font-normal" style={{ color: 'var(--ink-muted)' }}>
+            <span
+              className="num ml-2 text-[13px] font-normal"
+              style={{ color: 'var(--ink-muted)' }}
+            >
               {count}
             </span>
           )}
         </h2>
         {lead && (
-          <p className="mt-1 max-w-2xl text-[12px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+          <p
+            className="mt-1 max-w-2xl text-[12px] leading-relaxed"
+            style={{ color: 'var(--ink-muted)' }}
+          >
             {lead}
           </p>
         )}
@@ -299,7 +356,7 @@ function Section({ title, hint, items }: { title: string; hint: string; items: I
         </p>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((x) => (
+        {items.map(x => (
           <CandidateCard
             key={x.c.id}
             c={x.c}
@@ -314,15 +371,27 @@ function Section({ title, hint, items }: { title: string; hint: string; items: I
   );
 }
 
-function CategoryChip({ href, on, label, count }: { href: string; on: boolean; label: string; count: number }) {
+function CategoryChip({
+  href,
+  on,
+  label,
+  count,
+}: {
+  href: string;
+  on: boolean;
+  label: string;
+  count: number;
+}) {
   return (
     <Link
       href={href}
       aria-current={on ? 'page' : undefined}
       className="rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors"
-      style={on
-        ? { background: 'var(--rita-ink)', color: '#fff' }
-        : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+      style={
+        on
+          ? { background: 'var(--rita-ink)', color: '#fff' }
+          : { background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }
+      }
     >
       {label} <span className="num ml-1 opacity-70">{count}</span>
     </Link>
@@ -345,10 +414,13 @@ function FirstRun({
   return (
     <div className="mx-auto max-w-xl py-10 text-center">
       <h1 className="text-2xl font-semibold tracking-tight">지금 뭘 만들지 찾아드립니다</h1>
-      <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+      <p
+        className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed"
+        style={{ color: 'var(--ink-2)' }}
+      >
         연합뉴스·매일경제·플래텀 등 9곳을 훑어 <strong>여러 매체가 함께 다루는 주제</strong>를 찾고,
-        네이버 검색이 <strong>실제로 늘었는지</strong>까지 확인합니다.
-        고른 주제는 근거 링크를 그대로 달고 카드뉴스 원고로 넘어갑니다.
+        네이버 검색이 <strong>실제로 늘었는지</strong>까지 확인합니다. 고른 주제는 근거 링크를
+        그대로 달고 카드뉴스 원고로 넘어갑니다.
       </p>
 
       <div className="mt-7 flex flex-wrap items-start justify-center gap-3">

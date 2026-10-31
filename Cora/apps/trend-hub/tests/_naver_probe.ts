@@ -5,9 +5,7 @@ async function main() {
   const names = ['치이카와', '리락쿠마', '토랩이', '火猫', '짱구', '쿠로미'];
   for (const n of names) {
     const t = await trendFor(n);
-    console.log(
-      `${n.padEnd(10)} surge=${t.surge ?? '-'}  yoy=${t.yoy ?? '-'}  점 ${t.points}개`,
-    );
+    console.log(`${n.padEnd(10)} surge=${t.surge ?? '-'}  yoy=${t.yoy ?? '-'}  점 ${t.points}개`);
   }
 }
 main();
