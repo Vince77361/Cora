@@ -2,7 +2,7 @@ import { checkedTemplateLayout, type TemplateLayout } from './template-layout';
 import { validateAdDraftReference, type AdDraftReference } from './ad-draft-reference';
 import { validateSavedAudio, type SavedAudio } from './saved-audio';
 import { validateBrandRules, type BrandRules } from './brand-rules';
-import { deckFromCards } from '../producers/deck';
+import { deckFromCards } from '../../features/card-editor/utils/deck';
 
 export interface Brief {
   brand: string;

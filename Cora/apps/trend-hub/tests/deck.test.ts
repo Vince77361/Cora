@@ -1,9 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { checkDeck, deckFromCards, deckFromPoster } from '../lib/producers/deck';
-import type { Card } from '../lib/producers/cardnews-native';
-import type { Poster } from '../lib/producers/poster-shape';
+import {
+  checkDeck,
+  deckFromCards,
+  deckFromPoster,
+  type Card,
+  type Poster,
+} from '../features/card-editor/utils/deck';
 
 /*
  * 원고 → 덱 변환.
@@ -97,9 +101,7 @@ const poster: Poster = {
   subhead: '수출 누계 7천94억달러',
   kicker: '수출',
   account: '@트렌드허브',
-  ratio: '4:5',
   imageUrl: '/gen/poster-1.jpg',
-  visualPrompt: '…',
   sourceName: '연합뉴스',
   sourceUrl: 'https://a.example/1',
 };

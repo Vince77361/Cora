@@ -166,3 +166,11 @@ tests/cora-instagram-test-account.test.ts 이 파일이 확인하는 scripts/che
 | tests/cora-classification-backup.test.ts | 5 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
 | tests/cora-preparation-readiness.test.ts | 6 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
 | tests/cora-preparation-selection.test.ts | 6 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
+
+## Task 4a: 카드 덱 변환기에 엮여 있던 예전 생성기 사슬 삭제
+
+| 파일 | 통과 | 건너뜀 | 이유 |
+|---|---|---|---|
+| tests/lineage.test.ts | 5 | 0 | 지운 lib/collect/lineage |
+| tests/text.test.ts | 6 | 0 | 지운 lib/core/text |
+| tests/_*.ts (스크립트) | 0 | 0 | labs 실험 스크립트(시험이 아님) |

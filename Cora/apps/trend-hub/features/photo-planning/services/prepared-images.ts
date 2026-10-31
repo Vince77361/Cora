@@ -7,7 +7,7 @@ import type { CoraStore } from '@/lib/cora/store';
 import { validateDraft, type Project } from '@/lib/cora/model';
 import { preparationModules, type PrepGenerator } from '@/lib/cora/preparation-service';
 import { recordRunFailureUsage, recordRunUsage } from '@/lib/cora/usage-settlement';
-import { FLUX_DEV, FalError, falKey } from '@/lib/core/fal';
+import { FLUX_DEV, FalError, falKey } from './fal';
 import {
   checkImageText,
   defaultOcrRunner,

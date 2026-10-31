@@ -1,5 +1,26 @@
-import type { Card } from './cardnews-native';
-import type { Poster } from './poster-shape';
+/** 카드 한 장의 원고. 렌더 서버 덱으로 옮기기 전의 모양(예전 카드뉴스 생성기가 내던 것). */
+export interface Card {
+  no: number;
+  kind: '표지' | '본문' | '마지막장';
+  headline: string;
+  body: string;
+  /** 이 카드의 근거가 된 기사. 표지·마지막장은 비어도 된다. */
+  sourceUrl?: string;
+  sourceName?: string;
+}
+
+/** 포스터 한 장의 원고. 장이 하나인 덱으로 옮길 때 쓴다. */
+export interface Poster {
+  headline: string;
+  subhead: string;
+  /** 머리말 — 분류나 날짜 같은 짧은 말. */
+  kicker: string;
+  account: string;
+  /** 우리 쪽에 저장한 이미지 경로. 없으면 빈 문자열. */
+  imageUrl: string;
+  sourceUrl?: string;
+  sourceName?: string;
+}
 
 /**
  * 우리 원고 → 렌더 서버가 아는 덱(deck).
