@@ -216,3 +216,7 @@
 .diff b{font-size:12px;color:var(--ink3);font-weight:700}
 .before{font-size:13px;color:var(--ink3);text-decoration:line-through}
 .after{font-size:14px;font-weight:700;color:var(--ink)}
+
+/* 리뉴얼(10/31): 고를 칸 글자가 길면 겹치지 않고 다음 줄로 */
+.seg{flex-wrap:wrap}
+.seg button{flex:1 0 auto;white-space:normal;height:auto;min-height:32px;padding:6px 10px;line-height:1.3}

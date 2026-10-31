@@ -34,7 +34,12 @@ const PRESETS:[VideoDoc['captionStyle'],string][]=[['basic','기본 흰 글자 +
 const FONTS:[FontId,string][]=[['pretendard','프리텐다드'],['noto-sans-kr','Noto Sans KR']];
 
 function Seg<T extends string>({label,value,options,onChange}:{label:string;value:T;options:[T,string][];onChange:(v:T)=>void}){
- return <div className={s.field}><span>{label}</span><div className={s.seg} role="radiogroup" aria-label={label}>{options.map(([v,l])=><button key={v} type="button" role="radio" aria-checked={value===v} onClick={()=>onChange(v)}>{l}</button>)}</div></div>;
+ return <div className={s.field}><span>{label}</span><div className={s.seg} role="radiogroup" aria-label={label} onKeyDown={e=>{
+  // 하나 고르기 키보드(10/31): Tab 한 번에 들어오고 화살표로 옮긴다(APG radio group).
+  const step=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!step)return;e.preventDefault();
+  const i=Math.max(0,options.findIndex(([v])=>v===value)),next=options[(i+step+options.length)%options.length][0];onChange(next);
+  const btns=e.currentTarget.querySelectorAll('button');(btns[(i+step+options.length)%options.length] as HTMLButtonElement|undefined)?.focus();}}>
+  {options.map(([v,l])=><button key={v} type="button" role="radio" aria-checked={value===v} tabIndex={value===v||(!options.some(([o])=>o===value)&&v===options[0][0])?0:-1} onClick={()=>onChange(v)}>{l}</button>)}</div></div>;
 }
 const F=({label,children,hint}:{label:string;children:React.ReactNode;hint?:React.ReactNode})=><label className={s.field}><span>{label}</span>{children}{hint}</label>;
 
@@ -74,7 +79,7 @@ function DocPanel({doc,setDoc,voiceSample,onError}:InspectorProps){
  return <div className={s.insp}>
   <Head title="영상 설정" sub="장면이나 자막을 누르면 그것만 고칠 수 있어요."/>
   <section><h3>모양</h3>
-   <Seg label="디자인" value={doc.look??'classic'} options={[['magazine','매거진'],['classic','기본'],['plain','영상 위 꾸밈 없음'],['board','정보 전달 판']]} onChange={v=>opt('look',v==='classic'?undefined:v as 'magazine'|'plain'|'board','디자인')}/>
+   <Seg label="디자인" value={doc.look??'classic'} options={[['reel','사진 릴스'],['magazine','매거진'],['classic','기본'],['plain','영상 위 꾸밈 없음'],['board','정보 전달 판']]} onChange={v=>opt('look',v==='classic'?undefined:v as 'magazine'|'plain'|'board','디자인')}/>
    {/* 플레이테스터 10/27: '영상만'을 골라도 자막은 남는다. 자막 켜기·끄기를 바로 옆에 둔다. */}
    <label className={s.check}><input type="checkbox" checked={doc.burnCaptions!==false} onChange={e=>opt('burnCaptions',e.target.checked?undefined:false,'자막 입히기')}/>화면에 자막 입히기{doc.look==='plain'&&doc.burnCaptions!==false&&<span className={s.note}> · 자막도 없애려면 체크를 끄세요</span>}</label>
    <Seg label="글꼴" value={doc.font} options={FONTS} onChange={v=>setDoc(setTextStyle(doc,{font:v},{all:true}),'글꼴')}/>
