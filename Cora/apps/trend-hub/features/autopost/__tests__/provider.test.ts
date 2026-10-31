@@ -1,5 +1,5 @@
 // 자동 게시 전송(유비 10/30): 실제 게시로 기록된 대기열만 Instagram으로, 나머지는 모의. 실제 전송은 가짜 transport로만 시험한다.
-import {test} from 'node:test';
+import {test,mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {CoraStore} from '@/lib/cora/store';
 import {outline,ideasFor,sampleBrief} from '@/lib/cora/model';
@@ -12,6 +12,8 @@ import {autopostAfterApproval,autopostOf} from '../server';
 import {instagramQueueProvider,autopostProviderFor} from '../services/provider';
 
 const NOW=Date.parse('2026-10-30T01:00:00Z'),KEY='k'.repeat(40);
+// 예약 검사 일부(store 캘린더)는 실제 시계로 '미래'를 본다. 날짜가 지나도 시험이 같게 돌도록 이 파일의 시계를 NOW에 고정한다.
+mock.timers.enable({apis:['Date'],now:NOW});
 const ENV={CORA_LIVE_PUBLISH:'1',CORA_ORIGIN:'https://cora-demo.onrender.com',CORA_SECRET_KEY:KEY};
 const JPEG=Buffer.from([0xff,0xd8,0xff,0xe0,0,1,2,3]);
 // 토큰 복호화에 쓰는 Instagram 앱 설정(가짜 값). 실제 Instagram은 부르지 않는다.

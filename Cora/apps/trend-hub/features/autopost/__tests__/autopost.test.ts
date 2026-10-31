@@ -1,11 +1,13 @@
 // 자동 게시(유비 10/30): 승인한 콘텐츠만 예약 시각에 올린다. 실제 게시는 네 조건이 모두 맞을 때만, 아니면 시험 모드.
-import {test} from 'node:test';
+import {test,mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {CoraStore} from '@/lib/cora/store';
 import {validateSettings,liveGate,postTimeFor,DEFAULT_TIME} from '../utils/rules';
 import {AutopostStore} from '../services/store';
 
 const NOW=Date.parse('2026-10-30T01:00:00Z'); // 서울 10:00
+// 예약 검사 일부(store 캘린더)는 실제 시계로 '미래'를 본다. 날짜가 지나도 시험이 같게 돌도록 이 파일의 시계를 NOW에 고정한다.
+mock.timers.enable({apis:['Date'],now:NOW});
 const PUBLISH='instagram_business_content_publish';
 const ENV={CORA_LIVE_PUBLISH:'1',CORA_ORIGIN:'https://cora-demo.onrender.com'};
 
