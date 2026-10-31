@@ -55,7 +55,7 @@ export class PublicationQueue {
     if (!draft) return false;
     return !!this.db
       .prepare(
-        "SELECT d.id FROM publication_drafts d JOIN projects p ON p.id=d.project_id JOIN reviews r ON r.id=d.review_id WHERE d.id=? AND d.user_id=? AND d.status='awaiting_connection' AND d.version=p.version AND r.status='approved'"
+        "SELECT d.id FROM publication_drafts d JOIN projects_live p ON p.id=d.project_id JOIN reviews r ON r.id=d.review_id WHERE d.id=? AND d.user_id=? AND d.status='awaiting_connection' AND d.version=p.version AND r.status='approved'"
       )
       .get(draft, user);
   }

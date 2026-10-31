@@ -204,15 +204,9 @@ test('existing Instagram account rows migrate without assuming publishing permis
   db.exec(`CREATE TABLE ig_oauth_states(state TEXT PRIMARY KEY,user_id TEXT NOT NULL,created INTEGER NOT NULL);
     CREATE TABLE ig_accounts(user_id TEXT NOT NULL,ig_user_id TEXT NOT NULL,username TEXT NOT NULL,token TEXT NOT NULL,expires_at INTEGER NOT NULL,connected INTEGER NOT NULL,refreshed INTEGER NOT NULL,PRIMARY KEY(user_id,ig_user_id));`);
   const now = Date.UTC(2026, 9, 4);
-  db.prepare('INSERT INTO ig_accounts VALUES (?,?,?,?,?,?,?)').run(
-    user,
-    '111',
-    'old',
-    seal('old-token', ENV.CORA_SECRET_KEY),
-    now + 60 * DAY,
-    now,
-    now
-  );
+  db.prepare(
+    'INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed) VALUES (?,?,?,?,?,?,?)'
+  ).run(user, '111', 'old', seal('old-token', ENV.CORA_SECRET_KEY), now + 60 * DAY, now, now);
   const ig = new InstagramConnections(db, ENV, fakeInstagram([]), () => now);
   assert.equal(ig.accounts(user)[0].access, 'unknown');
   assert.deepEqual(ig.accounts(user)[0].scopes, []);

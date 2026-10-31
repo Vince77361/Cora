@@ -179,7 +179,7 @@ export function brandImageAssets(
     const db = s.module('saved-image-library-reader', db => db);
     // Do not parse other clients' bodies. Invalid JSON cannot establish a client identity.
     const scope =
-      "user_id=? AND CASE WHEN json_valid(body) THEN json_extract(body,'$.clientId') END=? AND instr(lower(CASE WHEN json_valid(body) THEN coalesce(json_extract(body,'$.idea'),'') ELSE '' END),lower(?))>0";
+      "deleted_at IS NULL AND user_id=? AND CASE WHEN json_valid(body) THEN json_extract(body,'$.clientId') END=? AND instr(lower(CASE WHEN json_valid(body) THEN coalesce(json_extract(body,'$.idea'),'') ELSE '' END),lower(?))>0";
     const args = [owner, client, search],
       total = Number(
         (

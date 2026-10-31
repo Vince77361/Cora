@@ -45,7 +45,9 @@ function harness() {
       'peek',
       db => () =>
         db
-          .prepare('SELECT token,expires_at FROM ig_accounts WHERE user_id=? AND ig_user_id=?')
+          .prepare(
+            'SELECT token,expires_at FROM ig_accounts WHERE user_id=? AND ig_user_id=? AND deleted_at IS NULL'
+          )
           .get(u, IG) as { token: string; expires_at: number } | undefined
     )();
   const tick = () => new Promise(r => setImmediate(r));

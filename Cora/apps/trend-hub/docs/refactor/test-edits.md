@@ -41,3 +41,5 @@
 - cora-legacy-access: /settings를 보호 경로 예시에서 공개 경로로 옮김(새 /library·/settings 화면)
 - cora-release: 라우트가 export const GET = defineRoute(...) 모양이 되어 메서드 찾는 정규식을 함수·상수 둘 다 받게 고침
 - cora-draft-brand-review·shorts-human-review-request·text-ai-state: studio.tsx를 조각으로 나눠, 원문 검사는 readStudioSource(스튜디오 조각 전체를 이어 붙임)로 바꿈
+- cora-store-startup: 시작 때 projects에 deleted_at 열이 더해지므로 옛 DB 비교를 원래 6개 열로 한정
+- cora-instagram-connect·cora-client-access: ig_accounts에 deleted_at이 더해져 위치 인자 INSERT를 열 이름 INSERT로 고침; cora-instagram-refresh-race: 연결 해제 뒤 '살아 있는 행'만 본다(해제는 토큰을 비우고 deleted_at을 채움)

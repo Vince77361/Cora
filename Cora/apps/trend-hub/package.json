@@ -13,6 +13,7 @@
     "dev:cora": "node scripts/run-local.mjs",
     "test:cora:browser": "node scripts/cora-proof.mjs",
     "cora:database": "tsx scripts/cora-database.ts",
+    "cora:migrate": "tsx scripts/migrate-legacy.ts",
     "cora:instagram:check": "tsx scripts/check-instagram-setup.ts",
     "cora:instagram:test": "tsx scripts/check-instagram-test-account.ts",
     "review:ai": "node scripts/start-cora-review.mjs --ai",

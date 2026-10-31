@@ -7,6 +7,9 @@ import {
 import { adDraftReference, validateAdDraftReference } from '@/features/card-editor/server';
 import type { AdResult } from '@/features/planning/server';
 import { schemaStep } from './schema';
+import { migrationsDir, runMigrations } from './migrate';
+import { bootDatabase } from './boot';
+import { applyDeleteActions } from './soft-delete';
 import { moneyBudgetState, moneyBudgetRecords, reserveMoneyBudget } from '@/lib/ai/money-budget';
 import { DatabaseSync } from 'node:sqlite';
 import { PublicationQueue } from '@/features/publishing/server';
@@ -68,24 +71,16 @@ export class CoraStore {
   readonly team: TeamStore;
   readonly clients: ClientStore;
   constructor(
-    file: string,
+    file: string | DatabaseSync,
     private readonly options?: { moneyBudgetPolicy: unknown }
   ) {
-    if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
-    this.db = new DatabaseSync(file);
+    if (typeof file === 'string' && file !== ':memory:')
+      mkdirSync(path.dirname(file), { recursive: true });
+    this.db = typeof file === 'string' ? new DatabaseSync(file) : file;
     try {
       initializeJournal(this.db);
-      schemaStep(this.db, 'core-v1', () =>
-        this.db.exec(`
-      CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), body TEXT NOT NULL, version INTEGER NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS work_items(id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), kind TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS brands(id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), body TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, owner_id TEXT NOT NULL REFERENCES users(id), reviewer_id TEXT NOT NULL REFERENCES users(id), version INTEGER NOT NULL, snapshot TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', comment TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, decided TEXT, UNIQUE(project_id,version,reviewer_id));
-      CREATE TABLE IF NOT EXISTS publication_drafts(id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, review_id TEXT NOT NULL REFERENCES reviews(id) ON DELETE CASCADE, version INTEGER NOT NULL, account_label TEXT NOT NULL, scheduled_at TEXT NOT NULL, snapshot TEXT NOT NULL, status TEXT NOT NULL, created TEXT NOT NULL, UNIQUE(project_id,version,account_label,scheduled_at));
-      CREATE TABLE IF NOT EXISTS revisions(project_id TEXT REFERENCES projects(id) ON DELETE CASCADE, version INTEGER, body TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(project_id,version));`)
-      );
+      // 핵심 테이블과 소프트 삭제 열은 번호 붙은 마이그레이션이 만든다(lib/db/migrations).
+      runMigrations(this.db, migrationsDir());
       this.publicationQueue = new PublicationQueue(this.db);
       this.scheduler = new JobScheduler(this.db);
       this.clients = new ClientStore(this.db);
@@ -147,7 +142,7 @@ export class CoraStore {
     return (
       this.db
         .prepare(
-          'SELECT id,version,created,updated,body FROM projects WHERE user_id=? ORDER BY updated DESC'
+          'SELECT id,version,created,updated,body FROM projects_live WHERE user_id=? ORDER BY updated DESC'
         )
         .all(userId) as ProjectRow[]
     ).map(r => {
@@ -165,8 +160,9 @@ export class CoraStore {
     });
   }
   get(userId: string, id: string): Project | null {
-    const r = this.db.prepare('SELECT * FROM projects WHERE id=? AND user_id=?').get(id, userId) as
-      ProjectRow | undefined;
+    const r = this.db
+      .prepare('SELECT * FROM projects_live WHERE id=? AND user_id=?')
+      .get(id, userId) as ProjectRow | undefined;
     return r
       ? {
           ...JSON.parse(String(r.body)),
@@ -181,7 +177,7 @@ export class CoraStore {
   private projectOwner(id: string) {
     return (
       (
-        this.db.prepare('SELECT user_id FROM projects WHERE id=?').get(id) as
+        this.db.prepare('SELECT user_id FROM projects_live WHERE id=?').get(id) as
           { user_id: string } | undefined
       )?.user_id ?? null
     );
@@ -503,12 +499,16 @@ export class CoraStore {
         encoded = JSON.stringify(body);
       }
       this.db
-        .prepare('UPDATE projects SET body=?,version=version+1,updated=? WHERE id=? AND user_id=?')
+        .prepare(
+          'UPDATE projects SET body=?,version=version+1,updated=? WHERE id=? AND user_id=? AND deleted_at IS NULL'
+        )
         .run(encoded, time, id, userId);
     } else {
       id = randomUUID();
       this.db
-        .prepare('INSERT INTO projects VALUES (?,?,?,?,?,?)')
+        .prepare(
+          'INSERT INTO projects(id,user_id,body,version,created,updated) VALUES (?,?,?,?,?,?)'
+        )
         .run(id, userId, encoded, 1, time, time);
     }
     const result = this.get(userId, id)!;
@@ -734,7 +734,11 @@ export class CoraStore {
         return false;
       }
       if (p.version !== version) throw new Error('CONFLICT');
-      this.db.prepare('DELETE FROM projects WHERE id=? AND user_id=?').run(id, userId);
+      // 소프트 삭제: 행은 남기고 deleted_at만 채운다(목록·검토·게시 준비에서는 사라진다).
+      this.db
+        .prepare('UPDATE projects SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL')
+        .run(new Date().toISOString(), id, userId);
+      applyDeleteActions(this.db, 'projects', { id });
       this.db.exec('COMMIT');
       return true;
     } catch (e) {
@@ -789,7 +793,7 @@ export class CoraStore {
   reviews(userId: string) {
     const rows = this.db
       .prepare(
-        `SELECT r.id,r.project_id,r.owner_id,r.reviewer_id,r.version,r.status,r.comment,r.created,r.decided,json_extract(r.snapshot,'$.clientId') as client_id,json_extract(r.snapshot,'$.brief.brand') as brand,json_extract(r.snapshot,'$.idea') as title,p.version as current_version,o.email as owner_email,u.email as reviewer_email FROM reviews r JOIN projects p ON p.id=r.project_id JOIN users o ON o.id=r.owner_id JOIN users u ON u.id=r.reviewer_id WHERE r.owner_id=? OR (r.reviewer_id=? AND r.status!='cancelled') ORDER BY r.created DESC LIMIT 200`
+        `SELECT r.id,r.project_id,r.owner_id,r.reviewer_id,r.version,r.status,r.comment,r.created,r.decided,json_extract(r.snapshot,'$.clientId') as client_id,json_extract(r.snapshot,'$.brief.brand') as brand,json_extract(r.snapshot,'$.idea') as title,p.version as current_version,o.email as owner_email,u.email as reviewer_email FROM reviews r JOIN projects_live p ON p.id=r.project_id JOIN users o ON o.id=r.owner_id JOIN users u ON u.id=r.reviewer_id WHERE r.owner_id=? OR (r.reviewer_id=? AND r.status!='cancelled') ORDER BY r.created DESC LIMIT 200`
       )
       .all(userId, userId) as (Omit<ReviewRow, 'snapshot'> & { client_id: string | null })[];
     return rows
@@ -812,7 +816,7 @@ export class CoraStore {
   review(userId: string, id: string) {
     const row = this.db
       .prepare(
-        `SELECT r.*,p.version as current_version,o.email as owner_email,u.email as reviewer_email FROM reviews r JOIN projects p ON p.id=r.project_id JOIN users o ON o.id=r.owner_id JOIN users u ON u.id=r.reviewer_id WHERE r.id=? AND (r.owner_id=? OR (r.reviewer_id=? AND r.status!='cancelled'))`
+        `SELECT r.*,p.version as current_version,o.email as owner_email,u.email as reviewer_email FROM reviews r JOIN projects_live p ON p.id=r.project_id JOIN users o ON o.id=r.owner_id JOIN users u ON u.id=r.reviewer_id WHERE r.id=? AND (r.owner_id=? OR (r.reviewer_id=? AND r.status!='cancelled'))`
       )
       .get(id, userId, userId) as ReviewRow | undefined;
     if (!row) return null;
@@ -946,7 +950,7 @@ export class CoraStore {
     };
     const rows = this.db
       .prepare(
-        "SELECT d.*,p.version as current_version,r.status as review_status FROM publication_drafts d JOIN projects p ON p.id=d.project_id JOIN reviews r ON r.id=d.review_id WHERE d.user_id=? AND (?='' OR d.id=?) ORDER BY d.created DESC LIMIT 50"
+        "SELECT d.*,p.version as current_version,r.status as review_status FROM publication_drafts d JOIN projects_live p ON p.id=d.project_id JOIN reviews r ON r.id=d.review_id WHERE d.user_id=? AND (?='' OR d.id=?) ORDER BY d.created DESC LIMIT 50"
       )
       .all(userId, id, id) as Row[];
     return rows.map(r => ({
@@ -1001,10 +1005,5 @@ export class CoraStore {
 }
 const globalStore = globalThis as typeof globalThis & { coraStore?: CoraStore };
 export function store() {
-  return (globalStore.coraStore ??= new CoraStore(
-    path.join(
-      process.env.CORA_DATA_DIR || path.join(process.cwd(), 'data', 'cora'),
-      'studio.sqlite'
-    )
-  ));
+  return (globalStore.coraStore ??= new CoraStore(bootDatabase(process.env)));
 }

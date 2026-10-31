@@ -43,7 +43,7 @@ class Reader {
       .get();
   }
   private query =
-    " FROM preparation_memory m JOIN projects p ON p.id=m.project_id AND p.user_id=m.user_id WHERE m.user_id=? AND m.client_id=? AND m.scope='content' AND m.active=1 AND json_extract(p.body,'$.clientId')=?";
+    " FROM preparation_memory m JOIN projects_live p ON p.id=m.project_id AND p.user_id=m.user_id WHERE m.user_id=? AND m.client_id=? AND m.scope='content' AND m.active=1 AND json_extract(p.body,'$.clientId')=?";
   private columns =
     "SELECT m.id,m.project_id projectId,m.target,m.note,m.created createdAt,p.version currentVersion,json_extract(p.body,'$.idea') title";
   private item(r: Row) {

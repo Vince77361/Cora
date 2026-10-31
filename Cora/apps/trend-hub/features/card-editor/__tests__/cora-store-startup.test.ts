@@ -10,6 +10,8 @@ import { outline, sampleBrief, ideasFor } from '@/features/card-editor/utils/mod
 
 // The barrier is before construction: this also exercises the WAL transition,
 // rather than preparing connections serially and testing only later writes.
+// 시작하면 소프트 삭제 열(deleted_at)이 더해지므로, 원래 열만 비교한다.
+const PROJECT_COLUMNS = 'SELECT id,user_id,body,version,created,updated FROM projects';
 function worker(file: string, afterOpen = '') {
   const code = `const {CoraStore}=require(process.env.FIXTURE_STORE);process.stdout.write('READY\\n');process.stdin.once('data',()=>{try{const s=new CoraStore(process.env.FIXTURE_DB);${afterOpen}s.close();process.stdout.write('OPENED\\n');process.stdin.destroy();}catch(e){process.stderr.write(e.message);process.exitCode=1;process.stdin.destroy();}});`;
   const child = spawn(
@@ -182,7 +184,7 @@ test(
     const dir = mkdtempSync(join(tmpdir(), 'cora-startup-legacy-')),
       file = join(dir, 'synthetic.sqlite'),
       d = legacy(file),
-      before = d.prepare('SELECT * FROM projects').get();
+      before = d.prepare(PROJECT_COLUMNS).get();
     d.close();
     const workers = [0, 1, 2].map(() => worker(file));
     try {
@@ -191,7 +193,7 @@ test(
       await Promise.all(workers.map(w => w.done));
       const check = new DatabaseSync(file);
       try {
-        assert.deepEqual(check.prepare('SELECT * FROM projects').get(), before);
+        assert.deepEqual(check.prepare(PROJECT_COLUMNS).get(), before);
         assert.equal((check.prepare('SELECT count(*) n FROM users').get() as { n: number }).n, 1);
         assert.equal(
           (check.prepare('PRAGMA integrity_check').get() as { integrity_check: string })

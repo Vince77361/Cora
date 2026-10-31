@@ -412,7 +412,7 @@ export class WeeklyStore {
     const slots = p.selected.map(slot => {
       const r = slot.projectId
         ? (this.db
-            .prepare('SELECT body,version FROM projects WHERE user_id=? AND id=?')
+            .prepare('SELECT body,version FROM projects_live WHERE user_id=? AND id=?')
             .get(user, slot.projectId) as { body: string; version: number } | undefined)
         : undefined;
       const d = r ? (JSON.parse(r.body) as Draft) : undefined;

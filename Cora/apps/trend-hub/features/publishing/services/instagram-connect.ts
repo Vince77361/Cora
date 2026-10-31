@@ -1,4 +1,5 @@
 import { instagramOAuthConfig, IG_OAUTH_ENV } from './instagram-oauth-config';
+import { applyDeleteActions } from '@/lib/db/soft-delete';
 import { schemaStep } from '@/lib/db/schema';
 import type { DatabaseSync } from 'node:sqlite';
 import type { CoraStore } from '@/lib/db/store';
@@ -102,6 +103,15 @@ export class InstagramConnections {
           SELECT user_id,ig_user_id,username,token,expires_at,connected,refreshed FROM ig_connections;
           DROP TABLE ig_connections;`);
       }
+    });
+    // 연결 해제는 행을 지우지 않고 토큰을 비운 채 deleted_at만 채운다(목록·자동 게시 대상에서는 빠진다).
+    schemaStep(db, 'instagram-accounts-soft-delete-v1', () => {
+      if (
+        !(db.prepare('PRAGMA table_info(ig_accounts)').all() as { name: string }[]).some(
+          c => c.name === 'deleted_at'
+        )
+      )
+        db.exec('ALTER TABLE ig_accounts ADD COLUMN deleted_at TEXT');
     });
     schemaStep(db, 'instagram-oauth-context-v1', () => {
       if (
@@ -215,7 +225,7 @@ export class InstagramConnections {
     authorize?.(row.client_id);
     this.db
       .prepare(
-        'INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,ig_user_id) DO UPDATE SET username=excluded.username,token=excluded.token,expires_at=excluded.expires_at,connected=excluded.connected,refreshed=excluded.refreshed,scopes=excluded.scopes'
+        'INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,ig_user_id) DO UPDATE SET username=excluded.username,token=excluded.token,expires_at=excluded.expires_at,connected=excluded.connected,refreshed=excluded.refreshed,scopes=excluded.scopes,deleted_at=NULL'
       )
       .run(user, igId, username, seal(token, c.key), t + expiresIn * 1000, t, t, row.scopes);
     return this.status(user);
@@ -266,7 +276,7 @@ export class InstagramConnections {
     return (
       this.db
         .prepare(
-          'SELECT ig_user_id,username,expires_at,connected,scopes FROM ig_accounts WHERE user_id=? ORDER BY connected'
+          'SELECT ig_user_id,username,expires_at,connected,scopes FROM ig_accounts WHERE user_id=? AND deleted_at IS NULL ORDER BY connected'
         )
         .all(user) as {
         ig_user_id: string;
@@ -315,12 +325,12 @@ export class InstagramConnections {
       igUserId
         ? this.db
             .prepare(
-              'SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND ig_user_id=?'
+              'SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND ig_user_id=? AND deleted_at IS NULL'
             )
             .get(user, igUserId)
         : this.db
             .prepare(
-              'SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND expires_at>? ORDER BY connected'
+              'SELECT ig_user_id,token,expires_at,refreshed FROM ig_accounts WHERE user_id=? AND expires_at>? AND deleted_at IS NULL ORDER BY connected'
             )
             .get(user, this.now())
     ) as { ig_user_id: string; token: string; expires_at: number; refreshed: number } | undefined;
@@ -331,7 +341,9 @@ export class InstagramConnections {
     // Current state of this account after the await: whatever is stored now, if still valid.
     const current = () => {
       const row = this.db
-        .prepare('SELECT token,expires_at FROM ig_accounts WHERE user_id=? AND ig_user_id=?')
+        .prepare(
+          'SELECT token,expires_at FROM ig_accounts WHERE user_id=? AND ig_user_id=? AND deleted_at IS NULL'
+        )
         .get(user, r.ig_user_id) as { token: string; expires_at: number } | undefined;
       return row && row.expires_at > this.now() ? unseal(row.token, c.key) : null;
     };
@@ -377,20 +389,34 @@ export class InstagramConnections {
     );
   }
   disconnect(user: string, igUserId?: string) {
-    return (
-      (igUserId
+    const at = new Date().toISOString();
+    const targets = (
+      igUserId
         ? this.db
-            .prepare('DELETE FROM ig_accounts WHERE user_id=? AND ig_user_id=?')
-            .run(user, igUserId)
-        : this.db.prepare('DELETE FROM ig_accounts WHERE user_id=?').run(user)
-      ).changes > 0
-    );
+            .prepare(
+              'SELECT ig_user_id FROM ig_accounts WHERE user_id=? AND ig_user_id=? AND deleted_at IS NULL'
+            )
+            .all(user, igUserId)
+        : this.db
+            .prepare('SELECT ig_user_id FROM ig_accounts WHERE user_id=? AND deleted_at IS NULL')
+            .all(user)
+    ) as { ig_user_id: string }[];
+    for (const t of targets) {
+      this.db
+        .prepare("UPDATE ig_accounts SET token='',deleted_at=? WHERE user_id=? AND ig_user_id=?")
+        .run(at, user, t.ig_user_id);
+      // 하드 삭제 때처럼 이 계정에 묶은 브랜드 연결도 함께 끊는다.
+      applyDeleteActions(this.db, 'ig_accounts', { user_id: user, ig_user_id: t.ig_user_id });
+    }
+    return targets.length > 0;
   }
   /** Users with a stored connection, for the daily collection. */
   connectedUsers() {
     return (
       this.db
-        .prepare('SELECT DISTINCT user_id FROM ig_accounts WHERE expires_at>?')
+        .prepare(
+          'SELECT DISTINCT user_id FROM ig_accounts WHERE expires_at>? AND deleted_at IS NULL'
+        )
         .all(this.now()) as { user_id: string }[]
     ).map(r => r.user_id);
   }

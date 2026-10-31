@@ -512,7 +512,7 @@ export function savedVideoFiles(
         .prepare(
           'SELECT ' +
             selected +
-            ',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE ' +
+            ',p.version current_version FROM saved_video_files f JOIN projects_live p ON p.id=f.project_id WHERE ' +
             where +
             ' AND f.id=?'
         )
@@ -537,7 +537,7 @@ export function savedVideoFiles(
     if (kind === 'all' && files.kindColumn())
       for (const r of files.db
         .prepare(
-          'SELECT DISTINCT f.file_kind FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE ' +
+          'SELECT DISTINCT f.file_kind FROM saved_video_files f JOIN projects_live p ON p.id=f.project_id WHERE ' +
             filter
         )
         .all(...args) as Row[])
@@ -546,7 +546,7 @@ export function savedVideoFiles(
     if (files.organizationsExist())
       for (const r of files.db
         .prepare(
-          'SELECT f.id FROM saved_video_files f JOIN projects p ON p.id=f.project_id JOIN saved_video_file_organizations o ON o.file_id=f.id WHERE ' +
+          'SELECT f.id FROM saved_video_files f JOIN projects_live p ON p.id=f.project_id JOIN saved_video_file_organizations o ON o.file_id=f.id WHERE ' +
             filter
         )
         .all(...args) as { id: string }[])
@@ -574,7 +574,7 @@ export function savedVideoFiles(
       (
         files.db
           .prepare(
-            'SELECT count(*) n FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE ' +
+            'SELECT count(*) n FROM saved_video_files f JOIN projects_live p ON p.id=f.project_id WHERE ' +
               filter
           )
           .get(...args) as { n: number }
@@ -584,7 +584,7 @@ export function savedVideoFiles(
       .prepare(
         'SELECT ' +
           files.selectColumns('f.') +
-          ',p.version current_version FROM saved_video_files f JOIN projects p ON p.id=f.project_id WHERE ' +
+          ',p.version current_version FROM saved_video_files f JOIN projects_live p ON p.id=f.project_id WHERE ' +
           filter +
           ' ORDER BY f.created DESC,f.id DESC LIMIT 30'
       )

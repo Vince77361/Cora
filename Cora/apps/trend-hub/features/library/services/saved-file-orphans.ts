@@ -35,7 +35,7 @@ const deletion = (db: DatabaseSync, file: string) =>
         .get(file) as { actor_id: string; deleted_at: string } | undefined)
     : undefined;
 function reason(db: DatabaseSync, owner: string, r: FileRow) {
-  const p = db.prepare('SELECT user_id,body FROM projects WHERE id=?').get(r.project_id) as
+  const p = db.prepare('SELECT user_id,body FROM projects_live WHERE id=?').get(r.project_id) as
     { user_id: string; body: string } | undefined;
   if (!p) return 'project-deleted' as const;
   if (p.user_id !== owner) throw new Error('FILE_CORRUPT');

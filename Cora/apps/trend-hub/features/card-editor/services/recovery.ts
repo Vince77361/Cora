@@ -58,8 +58,9 @@ export function recoveryAllowed(db: DatabaseSync, userId: string, p: RecoveryPay
         .get()
     )
       return false;
-    const r = db.prepare('SELECT user_id,body FROM projects WHERE id=?').get(p.edit.projectId) as
-      { user_id: string; body: string } | undefined;
+    const r = db
+      .prepare('SELECT user_id,body FROM projects_live WHERE id=?')
+      .get(p.edit.projectId) as { user_id: string; body: string } | undefined;
     if (!r) return false;
     const saved = JSON.parse(r.body) as Draft;
     if (saved.clientId !== p.clientId || (r.user_id !== userId && !editor(r.user_id, p.clientId!)))
@@ -71,8 +72,9 @@ export function recoveryAllowed(db: DatabaseSync, userId: string, p: RecoveryPay
       return false;
   }
   if (p.kind === 'cards' && p.source) {
-    const r = db.prepare('SELECT user_id,body FROM projects WHERE id=?').get(p.source.projectId) as
-      { user_id: string; body: string } | undefined;
+    const r = db
+      .prepare('SELECT user_id,body FROM projects_live WHERE id=?')
+      .get(p.source.projectId) as { user_id: string; body: string } | undefined;
     if (!r) return false;
     const saved = JSON.parse(r.body) as Draft;
     if (r.user_id !== userId) {

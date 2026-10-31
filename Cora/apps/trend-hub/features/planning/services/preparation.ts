@@ -372,7 +372,7 @@ export class PreparationStore {
     }
   ) {
     const from =
-      " FROM preparation_items i LEFT JOIN projects p ON p.id=i.project_id AND p.user_id=i.user_id AND json_extract(p.body,'$.clientId')=i.client_id";
+      " FROM preparation_items i LEFT JOIN projects_live p ON p.id=i.project_id AND p.user_id=i.user_id AND json_extract(p.body,'$.clientId')=i.client_id";
     let where = ' WHERE i.user_id=? AND i.client_id=?';
     const args: (string | number)[] = [owner, client];
     // Cards are searched by stored wording (headline/body/subtitle/text elements incl. hidden), not by card JSON keys, ids, photo data or colours.
@@ -468,7 +468,7 @@ export class PreparationStore {
       (
         this.db
           .prepare(
-            "SELECT COUNT(*) n FROM preparation_items i JOIN projects p ON p.id=i.project_id WHERE i.user_id=? AND i.client_id=? AND json_extract(p.body,'$.clientId')=i.client_id AND i.status IN ('pending','selected','held')"
+            "SELECT COUNT(*) n FROM preparation_items i JOIN projects_live p ON p.id=i.project_id WHERE i.user_id=? AND i.client_id=? AND json_extract(p.body,'$.clientId')=i.client_id AND i.status IN ('pending','selected','held')"
           )
           .get(owner, client) as { n: number }
       ).n

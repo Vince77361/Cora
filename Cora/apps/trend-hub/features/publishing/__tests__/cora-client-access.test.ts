@@ -64,7 +64,9 @@ function accounts(f: ReturnType<typeof setup>) {
       [f.owner.id, '103', 'expired', now - 1000],
       [f.other.id, '201', 'foreign', now + 86400000],
     ] as const)
-      db.prepare('INSERT INTO ig_accounts VALUES (?,?,?,?,?,?,?,?)').run(
+      db.prepare(
+        'INSERT INTO ig_accounts(user_id,ig_user_id,username,token,expires_at,connected,refreshed,scopes) VALUES (?,?,?,?,?,?,?,?)'
+      ).run(
         user,
         id,
         username,

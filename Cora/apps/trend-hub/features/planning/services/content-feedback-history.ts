@@ -58,7 +58,7 @@ class History {
   private project(owner: string, client: string, id: string) {
     const p = this.db
       .prepare(
-        "SELECT version FROM projects WHERE user_id=? AND id=? AND json_extract(body,'$.clientId')=?"
+        "SELECT version FROM projects_live WHERE user_id=? AND id=? AND json_extract(body,'$.clientId')=?"
       )
       .get(owner, id, client) as { version: number } | undefined;
     if (!p) throw new Error('NOT_FOUND');
