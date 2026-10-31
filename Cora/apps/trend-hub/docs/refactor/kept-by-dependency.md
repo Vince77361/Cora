@@ -15,3 +15,8 @@
 
 ## 이력에서 되살릴 수 있는 것(Match 때 필요할 수 있음)
 기준선 커밋 4997595 시점에 있던 것: instagram-snapshot(계정 진단 가져오기), loop.collectInstagram(저장·공유·도달 수집), features/discovery 화면, features/analytics-reports(보고서·PDF), strategy-chat, media-store(S3/R2 업로드), ig-quota(게시 한도 확인).
+
+## 화면 쪽 정리(Task 2 마무리)
+- `/prepare`는 '자동 준비' 화면에서 '만들기'(브랜드 고르기 + 카드뉴스·영상 갈림길 + AI 비용 기록)로 바꿨다. 자동 준비 화면은 확정 방향·선택한 기획이 있어야 쓸 수 있었는데 그 화면들이 지워져서 쓸 수 없었다. 사진 계획 AI의 화면(preparation-photos)도 함께 지웠고, 서버(`preparation-images` 라우트·services)는 남아 있다.
+- 메뉴: 만들기 · 결과 · 브랜드·계정 · (더보기) 설정 · 도움말. `/` 는 `/prepare`로 이동.
+- 설정의 알림 종류에 지운 기능(크레딧 부족·팀 초대·오늘 점검)이 아직 남아 있다. 알림 종류 정리는 Task 11(DB) 때 같이.

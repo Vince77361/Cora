@@ -16,7 +16,6 @@ test('꺼진 서버는 이유를, 켜진 서버는 켜짐을 알린다', () => {
 test('AI 버튼 화면이 미리 이유를 쓴다', () => {
   for (const f of [
     'components/cora/studio.tsx',
-    'components/cora/preparation-workspace.tsx',
     'features/video/components/nle/inspector.tsx',
     'features/video/components/shorts-maker.tsx',
   ])

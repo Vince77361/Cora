@@ -209,15 +209,6 @@ export function ClientDesk({
               {busy ? '저장 중…' : editing ? '브랜드 규칙 저장' : '브랜드 등록'}
             </button>
           </fieldset>
-          {editing && (
-            <p>
-              <a
-                href={'/workspace?' + new URLSearchParams({ clientId: editing.id, tab: 'concept' })}
-              >
-                다음: 독자와 목표 정하기 →
-              </a>
-            </p>
-          )}
           <details>
             <summary>이 규칙이 제작에 쓰이는 방식</summary>
             <p>

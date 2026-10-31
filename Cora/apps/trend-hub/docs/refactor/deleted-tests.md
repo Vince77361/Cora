@@ -162,3 +162,7 @@
 | tests/cora-workflow-receipt.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
 | tests/cora-workflow-stop.test.ts | 8 | 0 | 기획·전략·캠페인·실행·광고·스킬·결제·진단 등 지운 기능 |
 tests/cora-instagram-test-account.test.ts 이 파일이 확인하는 scripts/check-instagram-test-account.ts가 지운 instagram-snapshot을 씀
+| features/photo-planning/__tests__/preparation-photos-ui.test.ts | 3 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
+| tests/cora-classification-backup.test.ts | 5 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
+| tests/cora-preparation-readiness.test.ts | 6 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |
+| tests/cora-preparation-selection.test.ts | 6 | 0 | 지운 자동 준비 화면(Task 2)에 딸린 시험 |

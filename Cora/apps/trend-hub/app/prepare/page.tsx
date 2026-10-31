@@ -1,4 +1,5 @@
-import { PreparationWorkspace } from '@/components/cora/preparation-workspace';
+import { MakeHome } from '@/components/cora/make-home';
+
 export default function Page() {
-  return <PreparationWorkspace />;
+  return <MakeHome />;
 }

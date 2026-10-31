@@ -1,10 +1,10 @@
 'use client';
-// 만들기 첫 화면의 갈림길: 카드뉴스·영상·주간 묶음 중 무엇을 만들지 고른다. 고른 브랜드를 그대로 넘긴다.
+// 만들기 첫 화면의 갈림길: 카드뉴스·영상 중 무엇을 만들지 고른다. 고른 브랜드를 그대로 넘긴다.
 import React from 'react';
 import { contentChoices } from '@/lib/cora/navigation-model';
 
 // 글자 기호(▤▶▦) 대신 같은 굵기 선 아이콘(10/31). 색은 글자색을 따른다.
-function ChoiceIcon({ id }: { id: 'card' | 'video' | 'weekly' }) {
+function ChoiceIcon({ id }: { id: 'card' | 'video' }) {
   const p = {
     width: 28,
     height: 28,
@@ -31,12 +31,7 @@ function ChoiceIcon({ id }: { id: 'card' | 'video' | 'weekly' }) {
         <path d="M10.5 9.5v5l4-2.5z" />
       </svg>
     );
-  return (
-    <svg {...p}>
-      <rect x="3.5" y="4.5" width="17" height="16" rx="2" />
-      <path d="M3.5 9h17M8 2.5v4M16 2.5v4M8 13h2M12 13h2M16 13h0M8 16.5h2M12 16.5h2" />
-    </svg>
-  );
+  return null;
 }
 
 export function ContentChooser({ clientId }: { clientId: string }) {

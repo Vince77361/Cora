@@ -8,7 +8,6 @@ export function isCoraPublicPath(path: string) {
   return (
     path === '/' ||
     path === '/prepare' ||
-    path === '/workspace' ||
     path === '/video' ||
     path === '/results/autopost' ||
     path === '/results/tracking' ||

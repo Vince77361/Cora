@@ -139,7 +139,7 @@ export function AutopostPage() {
             <p className={s.muted}>
               브랜드를 등록하고 콘텐츠를 승인하면, 여기서 자동 게시를 설정할 수 있어요.
             </p>
-            <a href="/workspace">브랜드 등록하기</a>
+            <a href="/studio?view=clients">브랜드 등록하기</a>
           </section>
         )}
         {!!clients?.length && (

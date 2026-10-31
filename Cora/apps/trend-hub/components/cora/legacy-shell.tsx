@@ -41,7 +41,7 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
     try {
       if (!(await requestLogout())) return;
       const r = await fetch('/api/cora/session', { method: 'DELETE' });
-      if (r.ok) window.location.assign('/workspace');
+      if (r.ok) window.location.assign('/');
     } finally {
       setLeaving(false);
     }
@@ -84,11 +84,11 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
           </div>
           {account !== null && (
             <nav aria-label="Cora 전체 작업">
-              {coraSections.slice(0, 4).map(item)}
+              {coraSections.slice(0, 3).map(item)}
               <details>
                 <summary>더보기</summary>
                 <div className="support">
-                  {coraSections.slice(4).map(item)}
+                  {coraSections.slice(3).map(item)}
                   {account && (
                     <>
                       <span className="account-email">{account.email}</span>

@@ -128,7 +128,6 @@ export function releaseDenial(
     path === '/' ||
     path === '/studio' ||
     path === '/prepare' ||
-    path === '/workspace' ||
     path === '/video' ||
     path === '/results/autopost' ||
     path === '/results/tracking' ||

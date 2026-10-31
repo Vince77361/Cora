@@ -194,7 +194,7 @@ export function TrackingPage() {
             <p className={s.muted}>
               브랜드를 등록하면 협업 크리에이터 게시물을 묶어 성과를 추적할 수 있어요.
             </p>
-            <a href="/workspace">브랜드 등록하기</a>
+            <a href="/studio?view=clients">브랜드 등록하기</a>
           </section>
         )}
         <div className={s.row}>

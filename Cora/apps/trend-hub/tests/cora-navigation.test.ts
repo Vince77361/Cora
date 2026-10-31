@@ -25,7 +25,7 @@ test('every global destination keeps the selected client and strips task and ide
 test('an explicit unavailable client is retained for destination authorization without fallback', () => {
   const first = randomUUID();
   for (const requested of ['', 'bad', randomUUID()]) {
-    const q = new URL(coraSectionLink('home', '?clientId=' + requested), 'http://localhost')
+    const q = new URL(coraSectionLink('content', '?clientId=' + requested), 'http://localhost')
       .searchParams;
     assert.equal(q.get('clientId'), requested);
     assert.equal(workspaceClientEntry([{ id: first }], q.toString()).clientId, '');
@@ -60,47 +60,37 @@ test('only explicit new-brand intent is propagated without a selected client', (
     id
   );
 });
-test('current section follows internal workflow tabs rather than the old top-level workspaces', () => {
+test('현재 메뉴는 화면 안의 보기(view)를 따른다', () => {
   for (const [path, query, section] of [
-    ['/workspace', '', 'home'],
-    ['/workspace', '?tab=campaign', 'plan'],
-    ['/workspace', '?tab=concept', 'plan'],
-    ['/workspace', '?tab=knowledge', 'brand'],
-    ['/workspace', '?tab=account', 'brand'],
-    ['/workspace', '?tab=executions', 'settings'],
     ['/prepare', '', 'content'],
     ['/studio', '?view=reviews', 'content'],
     ['/studio', '?view=library', 'results'],
     ['/studio', '?view=publications', 'results'],
-    ['/studio', '?view=performance', 'results'],
+    ['/studio', '?view=clients', 'brand'],
+    ['/studio', '?view=assets', 'brand'],
+    ['/results/autopost', '', 'results'],
     ['/studio', '?view=settings', 'settings'],
     ['/studio', '?view=connections', 'brand'],
     ['/help', '', 'help'],
   ] as const)
     assert.equal(coraSectionFor(path, query), section);
 });
-test('만들기의 세 갈래는 고른 브랜드만 넘기고 영상은 템플릿 고르기로 바로 간다', async () => {
-  const { contentChoices, noClientHeading } = await import('../lib/cora/navigation-model');
+test('만들기의 두 갈래는 고른 브랜드만 넘기고 영상은 템플릿 고르기로 바로 간다', async () => {
+  const { contentChoices } = await import('../lib/cora/navigation-model');
   const id = randomUUID(),
     links = contentChoices(id).map(c => c.href);
-  assert.deepEqual(links, [
-    `/studio?clientId=${id}`,
-    `/video?new=1&clientId=${id}`,
-    `/studio?view=weekly&clientId=${id}`,
-  ]);
+  assert.deepEqual(links, [`/studio?clientId=${id}`, `/video?new=1&clientId=${id}`]);
   assert.deepEqual(
     contentChoices('').map(c => c.href),
-    ['/studio', '/video?new=1', '/studio?view=weekly']
+    ['/studio', '/video?new=1']
   );
   assert.equal(contentChoices('x&token=1')[0].href, '/studio');
-  assert.notEqual(noClientHeading.overview, noClientHeading.campaign);
   assert.equal(coraSectionFor('/video', '?new=1'), 'content');
 });
 
 test('화면 틀: 크리에이터 연결은 메뉴 없이, 나머지는 모두 Cora 메뉴', async () => {
   const { shellFor } = await import('../lib/cora/navigation-model');
   for (const p of [
-    '/workspace',
     '/prepare',
     '/studio',
     '/studio/x',

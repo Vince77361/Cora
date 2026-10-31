@@ -22,7 +22,7 @@ const STEPS: { title: string; body: string; href: string; link: string }[] = [
   {
     title: '브랜드 등록',
     body: '브랜드 이름만 적으면 시작돼요. 보는 사람·목표·말투는 나중에 채워도 돼요.',
-    href: '/workspace',
+    href: '/studio?view=clients',
     link: '홈에서 브랜드 등록하기',
   },
   {
