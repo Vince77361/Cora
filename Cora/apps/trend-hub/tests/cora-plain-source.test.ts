@@ -5,7 +5,7 @@ import https from 'node:https';
 import type { IncomingMessage, ClientRequest } from 'node:http';
 import { lookup } from 'node:dns/promises';
 import { createPublicSourceReader } from '../lib/cora/source';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { previewStrategySource } from '../lib/cora/strategy-source';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { blankAnswers, emptyStrategy } from '../lib/cora/strategy-model';

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionVideoSource } from '../lib/cora/production-export';
 import {
@@ -15,7 +15,7 @@ import {
 } from '../lib/cora/production-video';
 import { withUserLock, BusyError } from '../lib/cora/video/lock';
 import { probe } from '../lib/cora/video/ffmpeg';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'cora-saved-video-'));
 process.env.CORA_DATA_DIR = tmp;
 after(() => rmSync(tmp, { recursive: true, force: true }));

@@ -2,7 +2,7 @@
 // 그 Instagram 계정으로 저장한 연결(암호화된 토큰)을 모든 Cora 계정에서 지우고, 상태를 볼 수 있는 확인 코드를 돌려준다.
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { igOf } from './instagram-connect';
 
 export interface SignedRequest {

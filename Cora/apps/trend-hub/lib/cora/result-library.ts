@@ -1,5 +1,5 @@
 import { organizationLabel } from './result-organization';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { preparationModules } from './preparation-service';
 import { campaignModule } from './campaign';
 const statuses = ['pending', 'selected', 'held', 'excluded', 'archived'] as const;

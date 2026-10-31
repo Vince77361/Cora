@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { CoraStore, store } from '../lib/cora/store';
+import { CoraStore, store } from '@/lib/db/store';
 import { LibraryStore, applyTemplate } from '../lib/cora/library';
 import { outline, sampleBrief, ideasFor, validateDraft, importDraft } from '../lib/cora/model';
 import { studioDraft } from '../lib/cora/studio-draft';

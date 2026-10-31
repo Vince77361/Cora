@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { json, user, sameOrigin } from '@/lib/cora/http';
+import { json, user, sameOrigin } from '@/lib/http/http';
 import { bigJson } from '@/lib/cora/video/http';
-import { store } from '@/lib/cora/store';
+import { store } from '@/lib/db/store';
 import {
   savedDocumentInput,
   savedDocumentPackage,

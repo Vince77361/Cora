@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
-import { schemaStep } from './schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import { campaignModule, currentCampaignBrief } from './campaign';
 import { strategyModule } from './strategy';
 import { productionChannelSelection } from './strategy-model';

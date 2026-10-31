@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { backupDatabase, restoreDatabase } from '../lib/cora/database-backup';
+import { backupDatabase, restoreDatabase } from '@/lib/db/database-backup';
 // No environment/default database lookup: the operator must supply both absolute paths.
 const [action, source, target, ...extra] = process.argv.slice(2);
 if (!source || !target || extra.length || !['backup', 'restore'].includes(action)) {

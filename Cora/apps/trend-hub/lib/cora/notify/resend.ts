@@ -1,4 +1,4 @@
-import { integrationStatus } from '../integrations';
+import { integrationStatus } from '@/lib/ops/integrations';
 
 /**
  * Resend adapter. Contract (checked against https://resend.com/docs/api-reference/emails/send-email on 2026-09-30):

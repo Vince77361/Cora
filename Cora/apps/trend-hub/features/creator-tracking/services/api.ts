@@ -1,5 +1,5 @@
 // 성과 추적 화면의 상태와 동작(유비 10/30). 브랜드 소유자만 쓴다. 크리에이터 토큰·계정 ID는 내보내지 않는다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import { trackingOf } from './store';
 import {
   parsePostUrl,

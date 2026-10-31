@@ -1,8 +1,8 @@
 // 크리에이터 연결 링크(로그인 없음): GET ?invite (브랜드·묶음 이름·연결 상태), POST {invite, action:'start'|'disconnect'}.
 // 링크 토큰이 곧 권한이다. 토큰·계정 ID는 내보내지 않는다.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { inviteView, creatorStart, creatorDisconnect } from '@/features/creator-tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

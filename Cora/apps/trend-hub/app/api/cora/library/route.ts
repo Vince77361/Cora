@@ -1,8 +1,8 @@
 import { captureTemplateLayout, templateLayoutChanges } from '@/lib/cora/template-layout';
 import { clientScope } from '@/lib/cora/client-scope';
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
+import { store } from '@/lib/db/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { validateDraft } from '@/lib/cora/model';
 import { LibraryStore, BUILTIN_TEMPLATES, applyTemplate } from '@/lib/cora/library';
 export const runtime = 'nodejs';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isCoraPublicPath, legacyAccess } from '../lib/cora/legacy-access';
+import { isCoraPublicPath, legacyAccess } from '@/lib/http/legacy-access';
 test('Cora public routes require exact boundaries; all legacy paths default to protected', () => {
   for (const p of ['/', '/studio', '/api/cora/session', '/_next/static/a.js'])
     assert.ok(isCoraPublicPath(p));

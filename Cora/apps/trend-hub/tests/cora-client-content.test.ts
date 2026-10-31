@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { LibraryStore, applyTemplate } from '../lib/cora/library';
 import { AdCreativeStore } from '../lib/cora/ad-creative';
 import { AccountService } from '../lib/cora/account';
-import { backupDatabase, restoreDatabase, migrateDatabase } from '../lib/cora/database-backup';
+import { backupDatabase, restoreDatabase, migrateDatabase } from '@/lib/db/database-backup';
 import { clientScope } from '../lib/cora/client-scope';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 const input = {

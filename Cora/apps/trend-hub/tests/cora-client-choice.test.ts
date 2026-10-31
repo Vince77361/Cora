@@ -1,7 +1,7 @@
 // 브랜드 문맥 하나로(10/31 impeccable 검토 P1): 화면을 옮겨도 고른 브랜드가 주소(?clientId)로 이어진다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialClient, withClient, clientLink } from '../lib/cora/client-choice';
+import { initialClient, withClient, clientLink } from '@/lib/navigation/client-choice';
 
 const A = '11111111-1111-4111-8111-111111111111',
   B = '22222222-2222-4222-8222-222222222222';

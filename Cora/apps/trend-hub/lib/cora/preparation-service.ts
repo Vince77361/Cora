@@ -1,11 +1,11 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { revisionTextContext } from './revision-text-context';
 import {
   selectedCopyContract,
   validateSelectedCopy,
   validateSelectedRevision,
 } from './selected-copy-contract';
-import { generationReceipt } from './generation-receipt';
+import { generationReceipt } from '@/lib/ai/generation-receipt';
 import { strategyModule, strategyContext } from './strategy';
 import { campaignModule, currentCampaignBrief } from './campaign';
 export interface CampaignSelection {
@@ -14,13 +14,13 @@ export interface CampaignSelection {
 }
 import { randomUUID } from 'node:crypto';
 import { followupContext, followupKey } from './execution-followup-context';
-import { CoraStore } from './store';
+import { CoraStore } from '@/lib/db/store';
 import { PreparationStore, type PreparationRun } from './preparation';
 import { WeeklyStore } from './weekly';
 import { validateProduction, type EditTarget, type MemoryScope } from './preparation-model';
 import { brandRulesPrompt } from './brand-rules';
 import { validateDraft, brandDesign, type Draft, type Project } from './model';
-import { recordRunFailureUsage, recordRunUsage } from './usage-settlement';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 export type PrepGenerator = (
   owner: string,
   prompt: string

@@ -5,7 +5,7 @@ import { fitMeasuredLayerText } from '../lib/cora/editor/layer-text-measured-fit
 import { analyseLayerTextBounds } from '../lib/cora/editor/layer-text-measure';
 import { artwork } from '../lib/cora/artwork';
 import { oldDraft } from './cora-editor-fixtures';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 const text = (patch: Partial<Layer> = {}): Layer => ({
   id: 'text',
   type: 'text',

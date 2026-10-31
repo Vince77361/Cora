@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { DraftRecovery } from '../lib/cora/recovery';
 import { defaults } from '../lib/cora/preparation-model';
 import { validateRecovery, type PreparationRecovery } from '../lib/cora/recovery-model';
@@ -11,7 +11,7 @@ import {
   preparationState,
   prepareBatch,
 } from '../lib/cora/preparation-service';
-import { studioEntry, studioLink } from '../lib/cora/workspace-links';
+import { studioEntry, studioLink } from '@/lib/navigation/workspace-links';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 const brand = {
   name: '합성 브랜드',

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   brandReviewModule,
   brandReviewState,
@@ -23,7 +23,7 @@ import { extractBrandMemory, brandMemoryPrompt } from '../lib/cora/brand-memory'
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { converseStrategy } from '../lib/cora/strategy-chat';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
-import { backupDatabase, restoreDatabase } from '../lib/cora/database-backup';
+import { backupDatabase, restoreDatabase } from '@/lib/db/database-backup';
 const brand = {
   name: '합성 교육 브랜드',
   audience: '실무자',

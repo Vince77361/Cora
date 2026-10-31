@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionVideoSource } from '../lib/cora/production-export';
 import { saveRenderedVideoFile, deleteSavedVideoFile } from '../lib/cora/saved-video-files';
 import { renderSavedVideo } from '../lib/cora/production-video';
 import { reviewVideo } from '../lib/cora/review-video';
 import { zip } from '../lib/cora/export';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 const enc = new TextEncoder(),
   sha = (v: Uint8Array | string) => createHash('sha256').update(v).digest('hex');
 function fixture() {

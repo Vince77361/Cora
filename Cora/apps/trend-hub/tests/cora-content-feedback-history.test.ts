@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import {
   preparationAction,
@@ -13,7 +13,7 @@ import {
 } from '../lib/cora/content-feedback-history';
 import { campaignContentFeedback } from '../lib/cora/campaign-content-feedback';
 import { AccountService } from '../lib/cora/account';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture() {
   const s = new CoraStore(':memory:'),
     owner = s.signup('owner@feedback.test', 'synthetic-password'),

@@ -13,7 +13,7 @@ import {
   toggleLocked,
   updateLayer,
 } from '../lib/cora/editor/layers';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { listRevisions, restoreRevision } from '../lib/cora/editor/revisions';
 import { figmaExport, figmaZip } from '../lib/cora/editor/figma-export';
 import { IMG, oldDraft } from './cora-editor-fixtures';

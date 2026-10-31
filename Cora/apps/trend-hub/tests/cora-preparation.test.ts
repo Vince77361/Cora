@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   preparationAction,
   preparationState,
@@ -15,8 +15,8 @@ import {
 } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
 import { AccountService } from '../lib/cora/account';
-import { backupDatabase, restoreDatabase } from '../lib/cora/database-backup';
-import { releaseDenial } from '../lib/cora/release';
+import { backupDatabase, restoreDatabase } from '@/lib/db/database-backup';
+import { releaseDenial } from '@/lib/http/release';
 const input = {
   name: '합성 북랩',
   audience: '실무자',

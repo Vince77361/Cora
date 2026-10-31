@@ -1,11 +1,11 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
-import { generationReceipt, type GenerationReceipt } from './generation-receipt';
-import { workflowReceiptModule } from './workflow-receipt';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
+import { generationReceipt, type GenerationReceipt } from '@/lib/ai/generation-receipt';
+import { workflowReceiptModule } from '@/lib/ai/workflow-receipt';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import type { PrepGenerator } from './preparation-service';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import { strategyModule } from './strategy';
 import { diagnose, productionChannelSelection } from './strategy-model';
 import {
@@ -17,7 +17,7 @@ import {
   type ChatTurn,
   type ChatState,
 } from './strategy-chat-model';
-import { recordRunFailureUsage, recordRunUsage } from './usage-settlement';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 type Row = {
   id: string;
   request_key: string;

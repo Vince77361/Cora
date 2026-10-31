@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { InstagramConnections, IG_READ_SCOPES, seal } from '../lib/cora/instagram-connect';
 import { ClientAccounts, validateBindingVersion } from '../lib/cora/client-accounts';

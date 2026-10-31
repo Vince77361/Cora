@@ -7,7 +7,7 @@ import {
   reservationStatus,
   settlementLines,
   type BudgetResponse,
-} from '@/lib/cora/budget-view';
+} from '@/lib/ai/budget-view';
 import {
   Panel,
   Toolbar,
@@ -20,7 +20,7 @@ import {
   Disclosure,
   Note,
   shortDateTime,
-} from './ui';
+} from '@/components/ui/primitives';
 const won = (n: number) => n.toLocaleString('ko-KR') + '원';
 export function MoneyBudgetPanel({
   actorId,

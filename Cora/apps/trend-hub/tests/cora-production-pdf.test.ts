@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateSync } from 'node:zlib';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionPngSource } from '../lib/cora/production-export';
 import {
@@ -10,7 +10,7 @@ import {
   assertSavedPdfCurrent,
   renderSavedPdf,
 } from '../lib/cora/production-pdf';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture() {
   const s = new CoraStore(':memory:'),
     owner = s.signup('owner@pdf.test', 'synthetic-password'),

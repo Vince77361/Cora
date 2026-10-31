@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction } from '../lib/cora/campaign';

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { json, body } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { json, body } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { auth, fail } from '@/lib/cora/video/http';
 import { withUserLock } from '@/lib/cora/video/lock';
 import { videoStore } from '@/lib/cora/video/db';

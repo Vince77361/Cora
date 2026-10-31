@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   usageSettlement,
   usageFromProviderResponse,
@@ -16,8 +16,8 @@ import {
   recordRunUsage,
   type PriceTable,
   type UsageEvidence,
-} from '../lib/cora/usage-settlement';
-import { settlementLines } from '../lib/cora/budget-view';
+} from '@/lib/ai/usage-settlement';
+import { settlementLines } from '@/lib/ai/budget-view';
 
 const now = Date.parse('2026-10-11T09:00:00Z'),
   policy = { version: 1, currency: 'KRW', monthlyLimitWon: 1000, perCallReserveWon: 200 };
@@ -520,7 +520,7 @@ test('two processes racing different amounts for one call leave one record and o
     const script = join(dir, 'race.ts');
     writeFileSync(
       script,
-      `import {CoraStore} from ${JSON.stringify(join(process.cwd(), 'lib/cora/store'))};import {usageSettlement} from ${JSON.stringify(join(process.cwd(), 'lib/cora/usage-settlement'))};
+      `import {CoraStore} from ${JSON.stringify(join(process.cwd(), 'lib/db/store'))};import {usageSettlement} from ${JSON.stringify(join(process.cwd(), 'lib/ai/usage-settlement'))};
 const s=new CoraStore(process.argv[2],{moneyBudgetPolicy:null});const r=usageSettlement(s).recordProviderCost(process.argv[3],process.argv[4],{currency:'USD',amount:process.argv[5],source:'provider_response'},${now});process.stdout.write(r.status);s.close();`
     );
     const go = (amount: string) =>

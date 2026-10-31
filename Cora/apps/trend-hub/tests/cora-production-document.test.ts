@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import {
   productionDocumentSource,
@@ -8,7 +8,7 @@ import {
   savedDocumentPackage,
   assertSavedDocumentCurrent,
 } from '../lib/cora/production-document';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture() {
   const s = new CoraStore(':memory:'),
     owner = s.signup('owner@document.test', 'synthetic-password'),

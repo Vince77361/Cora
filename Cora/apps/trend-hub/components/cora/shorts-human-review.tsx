@@ -6,7 +6,7 @@ import {
   type HumanReviewState,
   type ShortsHumanFields,
 } from '@/lib/cora/shorts-human-review-request';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 const blank = (): ShortsHumanFields => ({
   sentence: 'unreviewed',
   context: 'unreviewed',

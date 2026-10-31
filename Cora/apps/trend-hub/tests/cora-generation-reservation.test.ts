@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { preparationModules, prepareBatch } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
 function setup(file = ':memory:') {
@@ -122,7 +122,7 @@ test('three independent SQLite processes cannot oversubscribe the ten reservatio
         {
           env: {
             ...process.env,
-            FIXTURE_STORE: join(process.cwd(), 'lib/cora/store.ts'),
+            FIXTURE_STORE: join(process.cwd(), 'lib/db/store.ts'),
             FIXTURE_DB: file,
             FIXTURE_OWNER: owner,
           },
@@ -213,7 +213,7 @@ test('exhausted shared window rejects preparation before provider/claim and prot
 });
 
 test('계정 전체 AI 호출 한도는 CORA_DAILY_AI_CALLS 로 바꾸고, 잘못된 값이면 기본 10', async () => {
-  const { dailyGenerationLimit } = await import('../lib/cora/generation-limit');
+  const { dailyGenerationLimit } = await import('@/lib/ai/generation-limit');
   assert.equal(dailyGenerationLimit({}), 10);
   assert.equal(dailyGenerationLimit({ CORA_DAILY_AI_CALLS: '60' }), 60);
   for (const bad of ['0', '-3', 'abc', '1.5', '5000'])

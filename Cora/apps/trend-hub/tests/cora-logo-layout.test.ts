@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { CoraStore, store } from '../lib/cora/store';
+import { CoraStore, store } from '@/lib/db/store';
 import { outline, sampleBrief, ideasFor, type Layer, type Draft } from '../lib/cora/model';
 import { inspectLogoLayout } from '../lib/cora/editor/logo-layout';
 import { savedLogoLayout, logoLayoutProjectHash } from '../lib/cora/saved-logo-layout';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 test('Version review: sharing, immutable snapshot, reviewer-only decision, stale prevention, revocation and cascade', () => {
   const s = new CoraStore(':memory:');

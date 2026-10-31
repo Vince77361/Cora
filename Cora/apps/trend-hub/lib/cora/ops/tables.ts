@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from '../store';
+import type { CoraStore } from '@/lib/db/store';
 /** Tables owned by the operations features. Created once per connection through store().module. */
 export class OpsTables {
   constructor(readonly db: DatabaseSync) {

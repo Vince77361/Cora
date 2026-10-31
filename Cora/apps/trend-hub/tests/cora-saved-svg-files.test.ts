@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionSvgFileSource, productionVideoSource } from '../lib/cora/production-export';
 import {
@@ -18,7 +18,7 @@ import {
 import { renderSavedVideo } from '../lib/cora/production-video';
 import { AccountService } from '../lib/cora/account';
 import { zip } from '../lib/cora/export';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture(file = ':memory:') {
   const s = new CoraStore(file),
     owner = s.signup('owner@svg.test', 'synthetic-password'),

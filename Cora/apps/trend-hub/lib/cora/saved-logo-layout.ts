@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Project } from './model';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { inspectLogoLayout } from './editor/logo-layout';
 
 type AccessibleProject = Project & { access?: 'owner' | 'editor'; ownerEmail?: string };

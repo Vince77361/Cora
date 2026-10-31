@@ -1,7 +1,7 @@
 'use client';
 // 만들기 첫 화면의 갈림길: 카드뉴스·영상 중 무엇을 만들지 고른다. 고른 브랜드를 그대로 넘긴다.
 import React from 'react';
-import { contentChoices } from '@/lib/cora/navigation-model';
+import { contentChoices } from '@/lib/navigation/navigation-model';
 
 // 글자 기호(▤▶▦) 대신 같은 굵기 선 아이콘(10/31). 색은 글자색을 따른다.
 function ChoiceIcon({ id }: { id: 'card' | 'video' }) {

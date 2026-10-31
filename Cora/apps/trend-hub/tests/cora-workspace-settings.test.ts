@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { WorkspaceSettings } from '../lib/cora/workspace-settings';
 import { sendResendEmail } from '../lib/cora/notify/resend';
 import { t } from '../lib/cora/i18n';

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { productionVideoSource } from './production-export';
 import { videoPath } from './video';
 import { renderCardVideo } from '@/features/video/server';

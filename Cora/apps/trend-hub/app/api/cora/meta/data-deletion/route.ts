@@ -1,7 +1,7 @@
 // Meta 데이터 삭제 요청 콜백(11/1). Meta 앱 설정 'Data Deletion Request URL'에 이 주소를 넣는다.
 // Meta 서버가 로그인 없이 form으로 signed_request를 보낸다: 앱 시크릿으로 서명을 확인한 뒤에만 지운다.
 import { NextRequest, NextResponse } from 'next/server';
-import { store } from '@/lib/cora/store';
+import { store } from '@/lib/db/store';
 import { igConfig } from '@/lib/cora/instagram-connect';
 import { parseSignedRequest, handleMetaDeletion } from '@/lib/cora/meta-data-deletion';
 import { trackingOf } from '@/features/creator-tracking/server';

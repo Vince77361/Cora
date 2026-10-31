@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 
 type FileRow = {
   id: string;

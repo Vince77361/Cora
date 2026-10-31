@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
 import type { DatabaseSync } from 'node:sqlite';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { validateDraft, blankBrief } from '../lib/cora/model';
 import {
   extractPdfText,
@@ -19,7 +19,7 @@ import {
   youtubeMaterial,
   youtubeNote,
 } from '../lib/cora/youtube';
-import { ApiKeys, authenticateApiKey, MAX_ACTIVE_KEYS } from '../lib/cora/apikeys';
+import { ApiKeys, authenticateApiKey, MAX_ACTIVE_KEYS } from '@/lib/http/apikeys';
 
 // ---- tiny PDF builder: objects are 1-based in array order
 const stream = (extra: string, data: string | Buffer, flate: boolean) => {

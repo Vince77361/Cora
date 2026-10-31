@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 export type FeedbackContext = {
   actorId: string;
   recordedVersion: number;

@@ -1,4 +1,4 @@
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { strategyModule } from './strategy';
 import { webUrl } from './strategy-model';
 import { fetchPublic } from './source';

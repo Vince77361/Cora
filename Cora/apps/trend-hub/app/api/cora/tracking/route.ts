@@ -1,7 +1,7 @@
 // 인플루언서 성과 추적: GET ?clientId (묶음·게시물·추이·합계·연결), POST {clientId, action:'create-group'|'add-post'|'remove-post'|'refresh'|'create-invite'|'remove-connection'}.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { trackingState, trackingAction, refreshPost } from '@/features/creator-tracking/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

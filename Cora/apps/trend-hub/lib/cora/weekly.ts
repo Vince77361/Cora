@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import type { BrandRules } from './brand-rules';
 import { validateDraft, type Draft, type Project } from './model';
 import {

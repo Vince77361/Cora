@@ -5,7 +5,7 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { editorAction } from '../services/editor-service';
 import { syntheticTts } from '../render/tts';
 import { saveAudio } from '@/lib/cora/video/audio';

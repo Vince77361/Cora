@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyModule } from '../lib/cora/strategy';
 import { emptyStrategy } from '../lib/cora/strategy-model';
 import { WeeklyStore } from '../lib/cora/weekly';

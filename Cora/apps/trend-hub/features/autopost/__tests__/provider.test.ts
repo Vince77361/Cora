@@ -1,7 +1,7 @@
 // 자동 게시 전송(유비 10/30): 실제 게시로 기록된 대기열만 Instagram으로, 나머지는 모의. 실제 전송은 가짜 transport로만 시험한다.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '@/lib/cora/model';
 import { igOf } from '@/lib/cora/instagram-connect';
 import { seal } from '@/lib/cora/instagram-connect';

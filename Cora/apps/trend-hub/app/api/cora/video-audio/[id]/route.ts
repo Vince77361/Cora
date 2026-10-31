@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { json } from '@/lib/cora/http';
+import { json } from '@/lib/http/http';
 import { auth } from '@/lib/cora/video/http';
 import { removeAudio } from '@/lib/cora/video/audio';
 export const runtime = 'nodejs';

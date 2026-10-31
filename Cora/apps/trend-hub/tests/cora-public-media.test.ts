@@ -1,7 +1,7 @@
 // 자동 게시용 공개 이미지(유비 10/30): Instagram이 직접 가져가는 JPEG를 추측할 수 없는 주소로 48시간만 연다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { PublicMedia, publicMediaUrl, PUBLIC_MEDIA_TTL } from '@/lib/cora/publishing/public-media';
 import { renderCardJpegs } from '@/lib/cora/publishing/card-jpeg';
 import { outline, ideasFor, sampleBrief, type Draft } from '@/lib/cora/model';
@@ -57,7 +57,7 @@ test('승인 버전 카드를 JPEG로: 장마다 JPEG 머리, 10장까지', asyn
 });
 
 test('첫 출시 범위: 공개 이미지 주소는 읽기만, 다른 형태는 막는다', async () => {
-  const { releaseDenial } = await import('@/lib/cora/release');
+  const { releaseDenial } = await import('@/lib/http/release');
   const t = 'a'.repeat(43);
   assert.equal(releaseDenial(`/api/cora/public-media/${t}.jpg`, 'GET', undefined, 'focused'), null);
   assert.ok(releaseDenial(`/api/cora/public-media/${t}.jpg`, 'POST', undefined, 'focused'));

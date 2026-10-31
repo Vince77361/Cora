@@ -1,9 +1,9 @@
 // 브랜드 하나에 여러 SNS 계정: 소유자만 추가·빼기, 중복·잘못된 링크 거절, 다른 사용자는 볼 수 없다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { brandChannelsAction, brandChannelsState } from '../server';
-import { releaseDenial } from '@/lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 
 test('여러 플랫폼 계정을 붙이고 빼고, 중복·링크를 검사하고, 남의 브랜드는 막는다', () => {
   const s = new CoraStore(':memory:'),

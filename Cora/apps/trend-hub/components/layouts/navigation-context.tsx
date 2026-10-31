@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, type Dispatch, type SetStateAction } from 'react';
-import type { CoraSection } from '@/lib/cora/navigation-model';
+import type { CoraSection } from '@/lib/navigation/navigation-model';
 export type NavigationScope = {
   clientId: string | null;
   name: string;

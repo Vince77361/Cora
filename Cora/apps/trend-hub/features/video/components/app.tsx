@@ -1,6 +1,6 @@
 // /video 페이지의 영상 편집기 화면 시작점.
 'use client';
-import { useCoraNavigationScope } from '@/components/cora/navigation-context';
+import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { SourcePicker } from './source-picker';
 import { ShortsMaker } from './shorts-maker';
 import { useCallback, useEffect, useState } from 'react';

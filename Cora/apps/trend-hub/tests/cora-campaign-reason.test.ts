@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { blankAnswers, emptyStrategy } from '../lib/cora/strategy-model';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import {
@@ -11,7 +11,7 @@ import {
 } from '../lib/cora/campaign';
 import { planSeed, type ContentPlan } from '../lib/cora/campaign-model';
 import { preparationModules } from '../lib/cora/preparation-service';
-import { usageSettlement } from '../lib/cora/usage-settlement';
+import { usageSettlement } from '@/lib/ai/usage-settlement';
 
 function fixture() {
   const s = new CoraStore(':memory:', { moneyBudgetPolicy: null }),

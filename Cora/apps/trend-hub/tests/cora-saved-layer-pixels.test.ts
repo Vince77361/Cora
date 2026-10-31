@@ -5,7 +5,7 @@ import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { sampleBrief, type Draft, type Design, type Layer } from '../lib/cora/model';
 import { studioDraft } from '../lib/cora/studio-draft';
 import { updateLayer, toggleLocked } from '../lib/cora/editor/layers';

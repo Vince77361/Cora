@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { defaults } from '../lib/cora/preparation-model';
 import { preparationAction, preparationState, prepareBatch } from '../lib/cora/preparation-service';
 test('different labels or punctuation cannot disguise a copied batch; failure is atomic with no retry', async () => {

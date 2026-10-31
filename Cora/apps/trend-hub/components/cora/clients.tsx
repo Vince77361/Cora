@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Client, ClientInput, AccessibleClient, ClientRevision } from '@/lib/cora/clients';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 const empty: ClientInput = {
   name: '',
   audience: '',

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   prepareBatch,
   preparationAction,
@@ -10,9 +10,9 @@ import {
   preparationModules,
 } from '@/lib/cora/preparation-service';
 import { defaults } from '@/lib/cora/preparation-model';
-import { usageSettlement } from '@/lib/cora/usage-settlement';
-import { moneyBudgetFailure } from '@/lib/cora/money-budget';
-import { releaseDenial } from '@/lib/cora/release';
+import { usageSettlement } from '@/lib/ai/usage-settlement';
+import { moneyBudgetFailure } from '@/lib/ai/money-budget';
+import { releaseDenial } from '@/lib/http/release';
 import {
   photoState,
   photoAction,

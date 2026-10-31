@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { CoraStore } from '../lib/cora/store';
-import { parseMoneyBudgetPolicy, budgetMonth } from '../lib/cora/money-budget';
+import { CoraStore } from '@/lib/db/store';
+import { parseMoneyBudgetPolicy, budgetMonth } from '@/lib/ai/money-budget';
 import { preparationModules, prepareBatch } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
 const policy = { version: 1, currency: 'KRW', monthlyLimitWon: 500, perCallReserveWon: 200 };
@@ -221,7 +221,7 @@ test('three SQLite processes cannot oversubscribe the same monthly money reserva
         {
           env: {
             ...process.env,
-            FIXTURE_STORE: join(process.cwd(), 'lib/cora/store.ts'),
+            FIXTURE_STORE: join(process.cwd(), 'lib/db/store.ts'),
             FIXTURE_DB: file,
             FIXTURE_OWNER: owner,
           },

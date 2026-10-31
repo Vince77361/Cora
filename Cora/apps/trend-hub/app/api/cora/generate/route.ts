@@ -1,12 +1,12 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { preparationModules, memoryPrompt } from '@/lib/cora/preparation-service';
-import { moneyBudgetFailure } from '@/lib/cora/money-budget';
-import { usageBoundCall, recordRunUsage, recordRunFailureUsage } from '@/lib/cora/usage-settlement';
+import { moneyBudgetFailure } from '@/lib/ai/money-budget';
+import { usageBoundCall, recordRunUsage, recordRunFailureUsage } from '@/lib/ai/usage-settlement';
 import { sentencePrompt, parseSentence } from '@/lib/cora/sentence-rewrite';
 import { NextRequest } from 'next/server';
-import { json, user, sameOrigin, body } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
-import { generateText } from '@/lib/cora/gateway';
+import { json, user, sameOrigin, body } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
+import { generateText } from '@/lib/ai/gateway';
 import { validateDraft } from '@/lib/cora/model';
 import { generateCards } from '@/lib/cora/content-generation';
 export const runtime = 'nodejs';

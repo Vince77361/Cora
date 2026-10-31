@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_KR } from 'next/font/google';
 import './globals.css';
 import './cora-theme.css';
-import { LegacyShell } from '@/components/cora/legacy-shell';
+import { LegacyShell } from '@/components/layouts/app-shell';
 
 // 화면 글꼴: Noto Sans KR. next/font가 빌드할 때 받아 앱이 직접 제공한다(실행 중 Google 요청 없음).
 const notoSans = Noto_Sans_KR({

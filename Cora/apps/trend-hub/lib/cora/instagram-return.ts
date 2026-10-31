@@ -1,4 +1,4 @@
-import { studioLink } from './workspace-links';
+import { studioLink } from '@/lib/navigation/workspace-links';
 
 export const instagramOutcomes = [
   'connected',

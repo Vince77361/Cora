@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { createHash } from 'node:crypto';
-import { json, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { json, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import {
   productionSvgFileSource,
   productionSvgExport,

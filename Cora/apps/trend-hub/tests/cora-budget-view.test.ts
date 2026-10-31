@@ -1,10 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  appendBudgetPage,
-  reservationRemaining,
-  type BudgetResponse,
-} from '../lib/cora/budget-view';
+import { appendBudgetPage, reservationRemaining, type BudgetResponse } from '@/lib/ai/budget-view';
 const page = (period = '2026-10', id = 'a', next: string | null = null): BudgetResponse => ({
   scope: 'own-account',
   note: '',

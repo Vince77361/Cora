@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { previewStrategySource } from '../lib/cora/strategy-source';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, validateStrategy } from '../lib/cora/strategy-model';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 const now = Date.parse('2026-10-11T09:00:00Z'),
   policy = { version: 1, currency: 'KRW', monthlyLimitWon: 1000, perCallReserveWon: 200 };
 function fixture() {

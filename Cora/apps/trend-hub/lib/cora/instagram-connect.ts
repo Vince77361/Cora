@@ -1,7 +1,7 @@
 import { instagramOAuthConfig, IG_OAUTH_ENV } from './instagram-oauth-config';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { IG_API_VERSION } from './publishing/instagram';
 

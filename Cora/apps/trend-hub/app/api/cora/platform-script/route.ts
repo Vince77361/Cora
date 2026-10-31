@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { scriptToDraft } from '@/lib/cora/platform/script-import';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction, campaignState } from '../lib/cora/campaign';
 import { planSeed } from '../lib/cora/campaign-model';
 import { productionRequestState, productionRequestAction } from '../lib/cora/production-requests';
 import { AccountService } from '../lib/cora/account';
-import { backupDatabase, restoreDatabase } from '../lib/cora/database-backup';
-import { releaseDenial } from '../lib/cora/release';
+import { backupDatabase, restoreDatabase } from '@/lib/db/database-backup';
+import { releaseDenial } from '@/lib/http/release';
 
 function fixture(file = ':memory:') {
   const s = new CoraStore(file),

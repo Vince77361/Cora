@@ -2,7 +2,7 @@
 // 실제 TikHub·Instagram은 부르지 않는다(가짜 transport).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { seal } from '@/lib/cora/instagram-connect';
 import { HOUR, DAY } from '../utils/model';
 import { trackingOf } from '../services/store';

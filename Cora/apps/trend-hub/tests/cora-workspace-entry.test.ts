@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { workspaceClientEntry, workspaceClientQuery } from '../lib/cora/workspace-links';
+import { workspaceClientEntry, workspaceClientQuery } from '@/lib/navigation/workspace-links';
 
 test('workspace deep link chooses the authorized customer, independent of list order', () => {
   const first = { id: randomUUID() },

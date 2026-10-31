@@ -1,5 +1,5 @@
-import { productMode, type ProductMode } from './release';
-import type { CoraStore } from './store';
+import { productMode, type ProductMode } from '@/lib/http/release';
+import type { CoraStore } from '@/lib/db/store';
 import type { Claim, Handler, JobKind } from './scheduler';
 import { localSimulation, type SimulationProvider } from './publishing/queue';
 import { notifyUser } from './notifier';

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { json } from '@/lib/cora/http';
+import { json } from '@/lib/http/http';
 import { auth } from '@/lib/cora/video/http';
 import { videoStore } from '@/lib/cora/video/db';
 import { removeSource } from '@/lib/cora/video/clips';

@@ -6,7 +6,7 @@ import {
 import { recordFeedbackContext, type FeedbackContext } from './content-feedback-history';
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import {
   defaults,
   validateProduction,

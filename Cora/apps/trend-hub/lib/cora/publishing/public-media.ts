@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes } from 'node:crypto';
-import { schemaStep } from '../schema';
+import { schemaStep } from '@/lib/db/schema';
 
 /**
  * 자동 게시용 공개 이미지(유비 10/30). Instagram 게시 API는 공개 HTTPS 주소의 JPEG를 직접 가져가므로,

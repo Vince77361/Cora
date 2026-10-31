@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { json } from '@/lib/cora/http';
+import { json } from '@/lib/http/http';
 import { auth, fail, readBytes } from '@/lib/cora/video/http';
 import { appendChunk, CHUNK_MAX_BYTES } from '@/lib/cora/video/clips';
 export const runtime = 'nodejs';

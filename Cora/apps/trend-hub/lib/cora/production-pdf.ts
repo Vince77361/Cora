@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import sharp from 'sharp';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { productionPngSource } from './production-export';
 import { assertRenderImages } from './render-image-integrity';
 import { withUserLock } from './video/lock';

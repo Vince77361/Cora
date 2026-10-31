@@ -11,7 +11,7 @@ import {
   MAX_SAVED_AUDIO_BYTES,
 } from '../lib/cora/saved-audio';
 import { validateDraft, outline, ideasFor, sampleBrief } from '../lib/cora/model';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { productionVideoSource, productionVideoPackage } from '../lib/cora/production-export';
 import {
   renderSavedVideo,

@@ -1,6 +1,6 @@
 import { BRAND_FONTS } from './model';
 import { validateBrandRules, type BrandRules } from './brand-rules';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 export interface ClientInput {

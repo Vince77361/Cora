@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import {
   productionVideoSource,
@@ -20,7 +20,7 @@ import {
   deleteSavedVideoFile,
 } from '../lib/cora/saved-video-files';
 import { zip } from '../lib/cora/export';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 import { GET, POST } from '../app/api/cora/production-files/route';
 function fixture() {
   const s = new CoraStore(':memory:');

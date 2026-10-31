@@ -1,8 +1,8 @@
 // AI로 사진 만들기(카드·영상 장면): GET 상태(켜짐·무료 합성·하루 남은 장수), POST 사진 1장.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
-import { moneyBudgetFailure } from '@/lib/cora/money-budget';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
+import { moneyBudgetFailure } from '@/lib/ai/money-budget';
 import { quickImage, quickImageState } from '@/features/photo-planning/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

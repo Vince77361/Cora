@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   preparationModules,
   prepareBatch,
@@ -14,7 +14,7 @@ import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction, proposeCampaign, campaignState } from '../lib/cora/campaign';
 import { planSeed } from '../lib/cora/campaign-model';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture(database = ':memory:') {
   const s = new CoraStore(database),
     u = s.signup('owner@s9.test', 'synthetic-password'),
@@ -97,12 +97,12 @@ function fixture(database = ':memory:') {
 
 import { writeFileSync, chmodSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { generateText } from '../lib/cora/gateway';
+import { generateText } from '@/lib/ai/gateway';
 import {
   GenerationResponseError,
   generationReceipt,
   formatResponseError,
-} from '../lib/cora/generation-receipt';
+} from '@/lib/ai/generation-receipt';
 async function withBridge(payload: unknown, fn: (calls: () => number) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), 'cora-gateway-receipt-')),
     file = join(dir, 'bridge.mjs'),

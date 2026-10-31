@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, sampleBrief, ideasFor } from '../lib/cora/model';
 import { preparationModules } from '../lib/cora/preparation-service';
 import { resultLibrary } from '../lib/cora/result-library';

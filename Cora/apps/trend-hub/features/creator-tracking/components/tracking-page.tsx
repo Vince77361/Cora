@@ -2,8 +2,8 @@
 // 인플루언서 성과 추적 대시보드(유비 10/30): 협업 게시물 링크를 넣으면 성과를 평소 대비로 계속 모아 보여 준다.
 // 화면을 열어 두면 60초마다 저장된 값을 다시 읽는다(외부 호출은 서버 갱신 주기와 '지금 새로고침'만).
 import React, { useCallback, useEffect, useState } from 'react';
-import { useCoraNavigationScope } from '@/components/cora/navigation-context';
-import { initialClient, withClient } from '@/lib/cora/client-choice';
+import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
+import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './tracking.module.css';
 import { compact, type Metrics } from '../utils/model';
 

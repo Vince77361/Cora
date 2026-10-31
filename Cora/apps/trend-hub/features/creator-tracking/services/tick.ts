@@ -1,6 +1,6 @@
 // 성과 추적 수집(유비 10/30): 갱신 시각이 된 게시물을 모아 연결 원천 → 공개 원천 순서로 수집한다.
 // 서버 틱(CORA_TRACKING=1)과 '지금 새로고침'이 같은 함수를 쓴다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import { unseal } from '@/lib/cora/instagram-connect';
 import { trackingOf, type PostRow } from './store';
 import { publicPost, publicBaseline, connectedPost } from './sources';

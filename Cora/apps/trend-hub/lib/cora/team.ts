@@ -1,4 +1,4 @@
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 

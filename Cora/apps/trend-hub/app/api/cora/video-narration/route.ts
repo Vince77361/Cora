@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { json, body } from '@/lib/cora/http';
+import { json, body } from '@/lib/http/http';
 import { timeline } from '@/lib/cora/timeline';
 import { checkNarration } from '@/lib/cora/video/narration';
 import { auth, fail } from '@/lib/cora/video/http';

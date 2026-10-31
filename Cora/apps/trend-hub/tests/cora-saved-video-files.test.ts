@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionVideoSource } from '../lib/cora/production-export';
 import { renderSavedVideo } from '../lib/cora/production-video';
@@ -18,7 +18,7 @@ import {
 } from '../lib/cora/saved-video-files';
 import { zip } from '../lib/cora/export';
 import { AccountService } from '../lib/cora/account';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture(file = ':memory:') {
   const s = new CoraStore(file),
     owner = s.signup('owner@files.test', 'synthetic-password'),

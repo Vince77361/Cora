@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'n
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 import { productionVideoSource } from '../lib/cora/production-export';
 import { renderSavedVideo, assertSavedVideoCurrent } from '../lib/cora/production-video';

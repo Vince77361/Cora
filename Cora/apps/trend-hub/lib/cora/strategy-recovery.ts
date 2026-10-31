@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
-import { schemaStep } from './schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import { validateStrategyRecovery, type StrategyRecovery } from './strategy-recovery-model';
 export class StrategyRecoveryStore {
   constructor(private db: DatabaseSync) {

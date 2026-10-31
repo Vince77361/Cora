@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import {
   contentFeedbackHistory,
   deactivateContentFeedback,

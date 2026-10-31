@@ -1,12 +1,12 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { contentFeedbackRefs, selectedContentFeedback } from './campaign-content-feedback';
 import { campaignMemory, campaignMemoryPrompt } from './campaign-memory';
 import { proposalFollowupContext, proposalFollowupKey } from './campaign-followup-context';
-import { generationReceipt } from './generation-receipt';
+import { generationReceipt } from '@/lib/ai/generation-receipt';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
-import { schemaStep } from './schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import { strategyModule, assertCurrentBriefSources } from './strategy';
 import {
   validateContentPlan,
@@ -19,7 +19,7 @@ import { productionChannelSelection, type StrategyBrief } from './strategy-model
 import { PreparationStore } from './preparation';
 import { brandRulesPrompt } from './brand-rules';
 import type { PrepGenerator } from './preparation-service';
-import { recordRunFailureUsage, recordRunUsage } from './usage-settlement';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 
 type Row = {
   id: string;

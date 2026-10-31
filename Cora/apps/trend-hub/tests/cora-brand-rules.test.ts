@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { ClientStore, validateClient } from '../lib/cora/clients';
 import { generateCards } from '../lib/cora/content-generation';
 import { AdCreativeStore, validateAdAccount, validateAdBrief } from '../lib/cora/ad-creative';

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
+import { store } from '@/lib/db/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
 import { localSimulation } from '@/lib/cora/publishing/queue';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

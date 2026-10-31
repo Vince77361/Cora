@@ -1,8 +1,8 @@
 // AI로 사진 만들기: 카드 한 장·영상 장면 하나에 바로 넣을 사진 1장. 기존 사진 작업과 같은 공급사·비용 규칙을 쓴다.
 // - 개발·시험: 무료 합성 사진(외부 호출 없음). 운영: 운영자가 fal 비용 상한을 켰을 때만, 사용자가 비용에 동의해야 호출.
 // - 유료 호출은 하루 AI 호출·월 예산 예약(reserveGeneration)을 먼저 잡고, 끝나면 사용을 기록한다. 자동 재시도 없음.
-import type { CoraStore } from '@/lib/cora/store';
-import { recordRunFailureUsage, recordRunUsage } from '@/lib/cora/usage-settlement';
+import type { CoraStore } from '@/lib/db/store';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 import {
   imageCapabilities,
   falImageGenerator,
@@ -18,7 +18,7 @@ import {
   translateScenePrompt,
   type QuickTarget,
 } from '../utils/quick-image';
-import { generateText, textAiState } from '@/lib/cora/gateway';
+import { generateText, textAiState } from '@/lib/ai/gateway';
 
 export interface QuickImageInput {
   target: QuickTarget;

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import type { Draft } from '@/lib/cora/model';
 async function post(url: string, data: Record<string, unknown>) {
   const r = await fetch(url, {

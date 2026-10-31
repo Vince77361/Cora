@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { blankBrief, ideasFor, validateDraft } from '@/lib/cora/model';
 import type { Brief } from '@/lib/cora/model';
-import { json, sameOrigin, user } from '@/lib/cora/http';
-import { Limiter } from '@/lib/cora/apikeys';
+import { json, sameOrigin, user } from '@/lib/http/http';
+import { Limiter } from '@/lib/http/apikeys';
 import { decodePdfBase64, draftFromText, extractPdfText } from '@/lib/cora/pdf-text';
 import { YouTubeAdapter, parseYouTubeId, youtubeMaterial, youtubeNote } from '@/lib/cora/youtube';
 export const runtime = 'nodejs';

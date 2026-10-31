@@ -2,11 +2,11 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import sharp from 'sharp';
-import { schemaStep } from '@/lib/cora/schema';
-import type { CoraStore } from '@/lib/cora/store';
+import { schemaStep } from '@/lib/db/schema';
+import type { CoraStore } from '@/lib/db/store';
 import { validateDraft, type Project } from '@/lib/cora/model';
 import { preparationModules, type PrepGenerator } from '@/lib/cora/preparation-service';
-import { recordRunFailureUsage, recordRunUsage } from '@/lib/cora/usage-settlement';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 import { FLUX_DEV, FalError, falKey } from './fal';
 import {
   checkImageText,

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { CoraStore, store } from '../lib/cora/store';
+import { CoraStore, store } from '@/lib/db/store';
 import { VideoStore } from '../lib/cora/video/db';
 import { ShortsPlans, shortsSourceHash } from '../lib/cora/video/shorts';
 import {

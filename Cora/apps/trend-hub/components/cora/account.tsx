@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 /** Account data export and deletion. Deletion needs the password and the typed word “탈퇴”. */
 export function AccountPanel() {

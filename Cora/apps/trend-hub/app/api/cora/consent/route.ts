@@ -1,7 +1,7 @@
 // 작업 17: 내 동의 상태 읽기와 동의하기.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { consentModule } from '@/lib/cora/consent';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

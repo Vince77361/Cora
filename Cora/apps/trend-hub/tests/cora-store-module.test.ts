@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 test('Store module registry creates a feature module once per store and exposes email lookup', () => {
   const s = new CoraStore(':memory:');
   try {

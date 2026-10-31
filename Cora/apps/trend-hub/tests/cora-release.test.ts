@@ -32,8 +32,8 @@ test('focused MCP advertises no tools and rejects calls before credentials or HT
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { productMode, releaseDenial, needsReleaseBody } from '../lib/cora/release';
-import { CoraStore } from '../lib/cora/store';
+import { productMode, releaseDenial, needsReleaseBody } from '@/lib/http/release';
+import { CoraStore } from '@/lib/db/store';
 import { schedulerHandlers } from '../lib/cora/scheduler-handlers';
 import { outline, ideasFor, sampleBrief } from '../lib/cora/model';
 

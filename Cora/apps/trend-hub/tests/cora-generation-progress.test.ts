@@ -1,7 +1,7 @@
 // D40 생성 진행 패널: '적용 중' 자료 제목이 실행 기록 inputSnapshot.sources와 같고, 미리보기는 저장·호출을 하지 않는다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyAction } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction } from '../lib/cora/campaign';
@@ -12,7 +12,7 @@ import {
   generationPreview,
 } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
-import { previewLines } from '../components/cora/generation-progress';
+import { previewLines } from '@/components/ui/generation-progress';
 
 test('진행 패널의 자료 제목 = 실행 기록 inputSnapshot.sources, 미리보기는 기록을 남기지 않는다', async () => {
   const s = new CoraStore(':memory:'),

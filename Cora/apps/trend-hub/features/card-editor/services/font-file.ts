@@ -1,7 +1,7 @@
 // 번들 카드 글꼴 파일을 내려준다. 이름은 정해진 글꼴·굵기만 받아 경로 조작을 막는다.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { json } from '@/lib/cora/http';
+import { json } from '@/lib/http/http';
 import { BUNDLED_FONTS } from '@/features/video/fonts';
 
 /** D04: 브라우저 미리보기와 PNG 내보내기용 번들 한글 글꼴 두 가지. 공개·읽기 전용·캐시 가능. */

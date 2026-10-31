@@ -1,22 +1,22 @@
-import { dailyGenerationLimit } from './generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import {
   checkedTemplateLayout,
   captureTemplateLayout,
   sameTemplateLayoutSource,
-} from './template-layout';
-import { adDraftReference, validateAdDraftReference } from './ad-draft-reference';
-import type { AdResult } from './ad-creative';
+} from '@/lib/cora/template-layout';
+import { adDraftReference, validateAdDraftReference } from '@/lib/cora/ad-draft-reference';
+import type { AdResult } from '@/lib/cora/ad-creative';
 import { schemaStep } from './schema';
-import { moneyBudgetState, moneyBudgetRecords, reserveMoneyBudget } from './money-budget';
+import { moneyBudgetState, moneyBudgetRecords, reserveMoneyBudget } from '@/lib/ai/money-budget';
 import { DatabaseSync } from 'node:sqlite';
-import { PublicationQueue } from './publishing/queue';
-import { JobScheduler } from './scheduler';
-import { TeamStore } from './team';
-import { ClientStore, type AccessibleClient } from './clients';
+import { PublicationQueue } from '@/lib/cora/publishing/queue';
+import { JobScheduler } from '@/lib/cora/scheduler';
+import { TeamStore } from '@/lib/cora/team';
+import { ClientStore, type AccessibleClient } from '@/lib/cora/clients';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { validateDraft, type Draft, type Project, type BrandProfile } from './model';
+import { validateDraft, type Draft, type Project, type BrandProfile } from '@/lib/cora/model';
 
 type ReviewRow = {
   id: string;

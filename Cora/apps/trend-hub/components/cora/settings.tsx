@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import { t, LANGS } from '@/lib/cora/i18n';
 type Pref = { kind: string; inapp: boolean; email: boolean };
 type Note = {

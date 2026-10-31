@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { store, type CoraStore } from '../store';
+import { store, type CoraStore } from '@/lib/db/store';
 import { shortsSourceHash, type Candidate, type PlanInput } from './shorts';
 import type { SourceRow } from './db';
 

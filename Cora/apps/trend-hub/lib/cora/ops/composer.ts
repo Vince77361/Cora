@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { CoraStore } from '../store';
+import type { CoraStore } from '@/lib/db/store';
 import { OpsError, asOpsError } from './errors';
 import { seoulLocalToUtc, toSeoulLocal } from './time';
 import { opsTables } from './tables';

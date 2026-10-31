@@ -1,7 +1,7 @@
 // 자동 게시(유비 10/30): 승인한 콘텐츠만 예약 시각에 올린다. 실제 게시는 네 조건이 모두 맞을 때만, 아니면 시험 모드.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { validateSettings, liveGate, postTimeFor, DEFAULT_TIME } from '../utils/rules';
 import { AutopostStore } from '../services/store';
 

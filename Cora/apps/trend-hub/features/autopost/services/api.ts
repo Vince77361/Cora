@@ -1,5 +1,5 @@
 // 자동 게시 화면의 상태와 동작(유비 10/30). 고객사 소유자만 설정·취소한다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import { igOf } from '@/lib/cora/instagram-connect';
 import { preparationModules } from '@/lib/cora/preparation-service';
 import { toSeoulLocal } from '@/lib/cora/ops/time';

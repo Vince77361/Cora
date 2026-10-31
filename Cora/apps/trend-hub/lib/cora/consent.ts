@@ -1,5 +1,5 @@
 // 작업 17 이용약관·개인정보처리방침 동의: 판(버전)별로 언제 동의했는지 기록한다. 내용은 교수님 확정 전 초안이다.
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 
 /** 문서 판이 바뀌면 다시 동의를 받는다. */
 export const LEGAL_VERSION = '2026-10-30-draft';

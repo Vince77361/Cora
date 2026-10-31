@@ -7,11 +7,11 @@ const dir = mkdtempSync(path.join(os.tmpdir(), 'cora-plan-source-'));
 process.env.CORA_DATA_DIR = dir;
 after(() => rmSync(dir, { recursive: true, force: true }));
 let S: typeof import('../lib/cora/video/shorts'),
-  store: typeof import('../lib/cora/store').store,
+  store: typeof import('@/lib/db/store').store,
   videoStore: typeof import('../lib/cora/video/db').videoStore;
 before(async () => {
   S = await import('../lib/cora/video/shorts');
-  ({ store } = await import('../lib/cora/store'));
+  ({ store } = await import('@/lib/db/store'));
   ({ videoStore } = await import('../lib/cora/video/db'));
 });
 const segments = Array.from({ length: 12 }, (_, i) => ({

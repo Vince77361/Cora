@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, ideasFor, sampleBrief, type Draft, type Design } from '../lib/cora/model';
 import { productionPngSource } from '../lib/cora/production-export';
 import { renderSavedPng } from '../lib/cora/production-png';

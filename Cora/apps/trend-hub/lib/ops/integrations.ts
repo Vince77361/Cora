@@ -1,4 +1,4 @@
-import { instagramOAuthConfig } from './instagram-oauth-config';
+import { instagramOAuthConfig } from '@/lib/cora/instagram-oauth-config';
 /**
  * Registry of external services Cora can call. Only environment variable NAMES live here; values are read
  * from process.env at run time (loaded by scripts/run-local.mjs from ~/.config/cora/secrets.env, outside Git).

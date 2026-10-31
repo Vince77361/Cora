@@ -1,8 +1,8 @@
 'use client';
-import { CoraIcon } from './cora-icon';
+import { CoraIcon } from '@/components/ui/cora-icon';
 import { useTextAi, textAiOff } from '@/hooks/use-text-ai';
 
-import { Menu, MenuItem } from './menu';
+import { Menu, MenuItem } from '@/components/ui/menu';
 import { TemplateLayoutPanel } from './template-layout';
 import {
   requestTemplateLayout,
@@ -19,7 +19,7 @@ import { SavedContentExport } from './saved-content-export';
 import { BrandFileLibrary } from './brand-file-library';
 import { BrandSavedImages } from './brand-saved-images';
 import { BrandSavedMaterials } from './brand-saved-materials';
-import { useCoraNavigationScope } from './navigation-context';
+import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { useEffect, useState, useMemo, useRef, type FormEvent } from 'react';
 import {
   defaultDesign,
@@ -70,13 +70,13 @@ import { DraftTextInspection } from './draft-text-inspection';
 import { LayerPanel } from './editor-layers';
 import { HistoryPanel } from './editor-history';
 import { VersionNav, compareDrafts } from './version-nav';
-import { CopyButton, outlineText } from './copy-button';
+import { CopyButton, outlineText } from '@/components/ui/copy-button';
 import { PostMockup, captionCount, CAPTION_FOLD } from './post-mockup';
 import { SentenceRewrite } from './sentence-rewrite';
 import { saveStatus } from '@/lib/cora/save-status';
 import { CHAT_DRAFT_KEY, chatSentenceDraft } from '@/lib/cora/chat-drafts';
 import { LEGAL_VERSION } from '@/lib/cora/consent';
-import { GenerationProgress } from './generation-progress';
+import { GenerationProgress } from '@/components/ui/generation-progress';
 import { ChecklistView } from './checklist-view';
 import { BrandPhotoPicker } from './brand-photo-picker';
 import { AiImageMaker } from './ai-image-maker';
@@ -87,8 +87,8 @@ import {
   type LibraryKind,
   type VideoSummary,
 } from '@/lib/cora/library-items';
-import { contentChoices } from '@/lib/cora/navigation-model';
-import { GatedButton, firstGate } from './gated-button';
+import { contentChoices } from '@/lib/navigation/navigation-model';
+import { GatedButton, firstGate } from '@/components/ui/gated-button';
 import { DesignAssist, ReferenceIdeas, ScriptImport } from './platform-assist';
 import {
   VideoOptions,
@@ -104,10 +104,10 @@ import { ImportDesk } from './inputs';
 import { useDraftRecovery, RecoveryPanel } from './draft-recovery';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { EDITOR_SIDE_TABS, editorSideTab, type EditorSideTab } from '@/lib/cora/editor-sidebar';
-import { clientLink } from '@/lib/cora/client-choice';
-import { onLogout, type LogoutRequest } from '@/lib/cora/logout-event';
+import { clientLink } from '@/lib/navigation/client-choice';
+import { onLogout, type LogoutRequest } from '@/lib/navigation/logout-event';
 import type { RecoveryPayload } from '@/lib/cora/recovery-model';
-import { studioEntry, studioLink } from '@/lib/cora/workspace-links';
+import { studioEntry, studioLink } from '@/lib/navigation/workspace-links';
 
 type Account = { id: string; email: string };
 type Summary = {

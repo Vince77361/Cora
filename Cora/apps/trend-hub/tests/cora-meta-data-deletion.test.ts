@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   parseSignedRequest,
   metaDeletionOf,
@@ -11,9 +11,9 @@ import {
 import { IG_SCOPES, seal } from '../lib/cora/instagram-connect';
 import { igOf } from '../lib/cora/instagram-connect';
 import { trackingOf } from '../features/creator-tracking/server';
-import { releaseDenial } from '../lib/cora/release';
-import { isCoraPublicPath } from '../lib/cora/legacy-access';
-import { shellFor } from '../lib/cora/navigation-model';
+import { releaseDenial } from '@/lib/http/release';
+import { isCoraPublicPath } from '@/lib/http/legacy-access';
+import { shellFor } from '@/lib/navigation/navigation-model';
 
 const b64u = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 function signed(payload: object, secret: string) {

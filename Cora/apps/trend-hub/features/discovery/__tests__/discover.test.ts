@@ -1,8 +1,8 @@
 // 참고 콘텐츠 찾기: 해시태그·계정 이름 정리, 평소 대비 배수·자주 터지는 계정, TikHub·Meta 응답 읽기, 저장·하루 한도·소유자, 광고 라이브러리 링크, 출시 범위.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
-import { releaseDenial } from '@/lib/cora/release';
+import { CoraStore } from '@/lib/db/store';
+import { releaseDenial } from '@/lib/http/release';
 import {
   normalizeTag,
   parseTags,

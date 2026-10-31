@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
-import { json, user, sameOrigin, body } from '@/lib/cora/http';
+import { store } from '@/lib/db/store';
+import { json, user, sameOrigin, body } from '@/lib/http/http';
 import { listRevisions, restoreRevision } from '@/lib/cora/editor/revisions';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

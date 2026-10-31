@@ -1,7 +1,7 @@
 // 크리에이터 연결 링크(유비 10/30): Cora 가입 없이 링크로 Instagram 읽기 권한을 연결하고, 같은 링크에서 끊는다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { unseal } from '@/lib/cora/instagram-connect';
 import { trackingOf } from '../services/store';
 import { trackingAction, trackingState, INVITE_TTL } from '../services/api';

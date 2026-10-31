@@ -11,9 +11,9 @@ import {
   formatAlert,
   sendAlert,
   resetAlertThrottle,
-} from '../lib/cora/ops-alerts';
-import { runDailyBackup, listBackups, kstDay } from '../lib/cora/auto-backup';
-import { restoreDatabase } from '../lib/cora/database-backup';
+} from '@/lib/ops/ops-alerts';
+import { runDailyBackup, listBackups, kstDay } from '@/lib/db/auto-backup';
+import { restoreDatabase } from '@/lib/db/database-backup';
 
 test('알림 대상: https 웹훅만, 없으면 보내지 않는다', async () => {
   assert.deepEqual(

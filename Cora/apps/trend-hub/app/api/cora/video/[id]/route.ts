@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { json, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { json, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { videoPath } from '@/lib/cora/video';
 export const runtime = 'nodejs';
 /** GET ?format=mp4 (default) | srt (file name carries the language tag, e.g. cora-subtitles.kor.srt) | info (settings, settingsVersion, media manifest, warnings). */

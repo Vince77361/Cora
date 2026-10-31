@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { store } from '../store';
+import { store } from '@/lib/db/store';
 import { run, ffmpegBin } from './ffmpeg';
 import { videoStore, type SourceRow } from './db';
 import { userVideoDir } from './paths';

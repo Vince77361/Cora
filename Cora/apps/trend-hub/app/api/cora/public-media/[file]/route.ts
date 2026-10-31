@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
+import { store } from '@/lib/db/store';
 import { PublicMedia } from '@/lib/cora/publishing/public-media';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

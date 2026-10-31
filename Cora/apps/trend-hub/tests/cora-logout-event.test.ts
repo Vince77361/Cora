@@ -1,7 +1,7 @@
 // 로그아웃 한 곳(10/31): 위 메뉴에서 로그아웃하면 열린 화면이 끼어들어 취소하거나(미저장 확인) 끝날 때까지 기다리게(복구함 보관) 한다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { requestLogout, onLogout } from '../lib/cora/logout-event';
+import { requestLogout, onLogout } from '@/lib/navigation/logout-event';
 
 test('듣는 화면이 없으면 바로 진행', async () => {
   assert.equal(await requestLogout(), true);

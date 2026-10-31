@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
+import { store } from '@/lib/db/store';
 import { validateBrand } from '@/lib/cora/model';
-import { json, user, sameOrigin, body } from '@/lib/cora/http';
+import { json, user, sameOrigin, body } from '@/lib/http/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export function GET(req: NextRequest) {

@@ -1,7 +1,7 @@
 // 브랜드 계정 목록: GET ?clientId, POST {clientId, action:'add'|'remove'}.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { brandChannelsAction, brandChannelsState } from '@/features/brand-channels/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

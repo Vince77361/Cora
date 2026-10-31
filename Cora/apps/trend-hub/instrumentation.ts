@@ -7,8 +7,8 @@ export async function register() {
       m.startScheduler();
     }
     // 작업 9: 하루 한 번 자동 백업(CORA_AUTO_BACKUP=0이면 끔)과 처리되지 않은 오류 알림(CORA_ALERT_WEBHOOK이 있을 때만).
-    const { sendAlert } = await import('./lib/cora/ops-alerts');
-    const { startAutoBackup } = await import('./lib/cora/auto-backup');
+    const { sendAlert } = await import('@/lib/ops/ops-alerts');
+    const { startAutoBackup } = await import('@/lib/db/auto-backup');
     startAutoBackup(process.env, e => void sendAlert('자동 백업', e));
     process.on(
       'unhandledRejection',
@@ -20,7 +20,7 @@ export async function register() {
 /** 요청 처리 중 오류(Next.js 15): 운영자에게 알린다. 응답은 Next가 그대로 처리한다. */
 export async function onRequestError(error: unknown, request: { path: string; method: string }) {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { sendAlert } = await import('./lib/cora/ops-alerts');
+    const { sendAlert } = await import('@/lib/ops/ops-alerts');
     await sendAlert(`${request.method} ${request.path.split('?')[0]}`, error);
   }
 }

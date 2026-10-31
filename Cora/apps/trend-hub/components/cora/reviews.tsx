@@ -4,8 +4,8 @@ import { reviewRequest, type Review } from '@/lib/cora/review-request';
 import { ReviewMedia } from './review-media';
 import { ReviewVideo } from './review-video';
 import { artwork } from '@/lib/cora/artwork';
-import s from './workbench.module.css';
-import { CopyButton } from './copy-button';
+import s from '@/components/ui/workbench.module.css';
+import { CopyButton } from '@/components/ui/copy-button';
 import { PostMockup } from './post-mockup';
 import {
   reviewStatusText,

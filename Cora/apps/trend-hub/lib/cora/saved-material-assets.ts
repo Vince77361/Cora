@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { validateSourceOrigin, webUrl, type SourceOrigin } from './strategy-model';
 import { validDay } from './weekly-model';
 import { sourceUrl } from './weekly';

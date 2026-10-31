@@ -1,6 +1,6 @@
 // 승인하면 자동 예약(유비 10/30): 고객사 자동 게시가 켜져 있으면 승인된 버전을 게시 준비·대기열·예약 작업으로 만든다.
 // 승인 자체는 이 함수와 상관없이 이미 끝난 상태다. 여기서 실패하면 부르는 쪽이 알림만 보낸다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import type { Project } from '@/lib/cora/model';
 import { createScheduledPlan } from '@/lib/cora/ops/composer';
 import { igOf } from '@/lib/cora/instagram-connect';

@@ -1,11 +1,11 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { applyPostTopicNotes, topicSnapshotKey } from './post-topic-notes';
 import { protectOfficialSnapshots } from './strategy-model';
 import { diagnosisBundle } from './diagnosis-model';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
-import { schemaStep } from './schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import {
   emptyStrategy,
   validateStrategy,
@@ -20,9 +20,9 @@ import {
   type Proposal,
 } from './strategy-model';
 import type { PrepGenerator } from './preparation-service';
-import { generationReceipt, type GenerationReceipt } from './generation-receipt';
-import { workflowReceiptModule } from './workflow-receipt';
-import { recordRunFailureUsage, recordRunUsage } from './usage-settlement';
+import { generationReceipt, type GenerationReceipt } from '@/lib/ai/generation-receipt';
+import { workflowReceiptModule } from '@/lib/ai/workflow-receipt';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 export class StrategyStore {
   constructor(private db: DatabaseSync) {
     schemaStep(db, 'strategy-workspace-v1', () =>

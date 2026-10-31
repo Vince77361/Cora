@@ -1,8 +1,8 @@
 import { consentModule, LEGAL_VERSION } from '@/lib/cora/consent';
-import { textAiState } from '@/lib/cora/gateway';
+import { textAiState } from '@/lib/ai/gateway';
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
-import { COOKIE, json, user, sameOrigin, body, allowAuth } from '@/lib/cora/http';
+import { store } from '@/lib/db/store';
+import { COOKIE, json, user, sameOrigin, body, allowAuth } from '@/lib/http/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 // textAi: AI 글쓰기가 꺼진 서버면 버튼 옆에 미리 이유를 보여 준다.

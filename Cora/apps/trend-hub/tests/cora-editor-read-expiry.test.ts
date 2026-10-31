@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { preparationModules, preparationState } from '../lib/cora/preparation-service';
 import { campaignModule } from '../lib/cora/campaign';
 // RF058 evidence (Claude E): a shared editor opening a recommended /prepare or execution view runs the existing

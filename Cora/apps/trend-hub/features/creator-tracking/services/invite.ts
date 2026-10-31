@@ -1,7 +1,7 @@
 // 크리에이터 연결 링크(유비 10/30): 브랜드가 만든 링크(7일)로 크리에이터가 Cora 가입 없이 Instagram 읽기 권한을 연결한다.
 // 기존 콜백 주소를 그대로 쓰고, state가 이 표에 있을 때만 이 흐름으로 처리한다. 토큰은 그 묶음 추적에만 쓴다.
 import { randomBytes } from 'node:crypto';
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import { igConfig, seal, IG_READ_SCOPES } from '@/lib/cora/instagram-connect';
 import { igOf } from '@/lib/cora/instagram-connect';
 import { trackingOf } from './store';

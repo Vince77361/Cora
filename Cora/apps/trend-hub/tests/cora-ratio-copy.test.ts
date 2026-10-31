@@ -4,7 +4,7 @@ import { copyDraftForRatio, ratioHeight, ratioLayerBounds } from '../lib/cora/ed
 import { artwork } from '../lib/cora/artwork';
 import { type Draft, type Layer } from '../lib/cora/model';
 import { oldDraft, IMG } from './cora-editor-fixtures';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 
 const layer = (over: Partial<Layer> = {}): Layer => ({
   id: 'text',

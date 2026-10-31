@@ -1,4 +1,4 @@
-import { store, type CoraStore } from '../store';
+import { store, type CoraStore } from '@/lib/db/store';
 import { fetchPublic } from '../source';
 
 /** F010: five ideas grounded in a reference (public https URL or pasted text). Each idea states what was referenced and what was changed. */

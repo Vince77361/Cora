@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction, campaignState, proposeCampaign } from '../lib/cora/campaign';
@@ -11,7 +11,7 @@ import {
   campaignContentFeedback,
   contentFeedbackRefs,
 } from '../lib/cora/campaign-content-feedback';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 function fixture(file = ':memory:') {
   const s = new CoraStore(file),
     owner = s.signup('owner@campaign.test', 'synthetic-password'),

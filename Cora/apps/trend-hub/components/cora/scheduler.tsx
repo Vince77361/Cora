@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 export type ScheduledJob = {
   id: string;
   kind: 'publication_tick' | 'recipe_run';

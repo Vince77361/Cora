@@ -6,9 +6,9 @@ import {
   requireInstagramRequest,
 } from '../lib/cora/instagram-oauth-config';
 import { instagramReadiness } from '../lib/cora/instagram-readiness';
-import { integrationStatus } from '../lib/cora/integrations';
+import { integrationStatus } from '@/lib/ops/integrations';
 import { InstagramConnections, seal } from '../lib/cora/instagram-connect';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 const env = {
   CORA_IG_APP_ID: '900123',
   CORA_IG_APP_SECRET: 'synthetic-secret',

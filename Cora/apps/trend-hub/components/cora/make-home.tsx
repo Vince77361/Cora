@@ -4,8 +4,8 @@
 import { useEffect, useState } from 'react';
 import { ContentChooser } from './content-chooser';
 import { MoneyBudgetPanel } from './money-budget-panel';
-import { useCoraNavigationScope } from './navigation-context';
-import { initialClient, withClient } from '@/lib/cora/client-choice';
+import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
+import { initialClient, withClient } from '@/lib/navigation/client-choice';
 
 type Client = { id: string; name: string; access?: string };
 type Status = 'loading' | 'signed-out' | 'ready' | 'error';

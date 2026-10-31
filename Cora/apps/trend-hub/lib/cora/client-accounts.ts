@@ -1,7 +1,7 @@
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import type { InstagramConnections } from './instagram-connect';
 export type BindingVersion = { accountId: string; version: number };
 export type ClientAccountBinding = BindingVersion & {

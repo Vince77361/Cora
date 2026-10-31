@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { outline, ideasFor, sampleBrief, type Project } from '../lib/cora/model';
 import { reviewMedia } from '../lib/cora/review-media';
 import { reviewRequest, type Review } from '../lib/cora/review-request';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 function fixture() {
   const draft = outline(sampleBrief, ideasFor(sampleBrief)[0]);
   draft.slides = draft.slides.slice(0, 2).map((s, i) => ({

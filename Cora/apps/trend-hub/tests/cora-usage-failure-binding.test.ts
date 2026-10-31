@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CoraStore } from '../lib/cora/store';
-import { portableGeneration, reviewModel } from '../lib/cora/portable-gateway';
-import { generationReceipt, GenerationResponseError } from '../lib/cora/generation-receipt';
+import { CoraStore } from '@/lib/db/store';
+import { portableGeneration, reviewModel } from '@/lib/ai/portable-gateway';
+import { generationReceipt, GenerationResponseError } from '@/lib/ai/generation-receipt';
 import {
   usageSettlement,
   recordRunUsage,
   recordRunFailureUsage,
   type UsageEvidence,
-} from '../lib/cora/usage-settlement';
+} from '@/lib/ai/usage-settlement';
 import { strategyModule, proposeStrategy } from '../lib/cora/strategy';
 import { emptyStrategy } from '../lib/cora/strategy-model';
 
@@ -246,7 +246,7 @@ test('strategy path records failure usage on its reserved run without changing t
 
 test('card generation: adapter answers with usage, then card validation fails; usage and provider cost stay on the run', async () => {
   const { generateCards } = await import('../lib/cora/content-generation');
-  const { usageBoundCall } = await import('../lib/cora/usage-settlement');
+  const { usageBoundCall } = await import('@/lib/ai/usage-settlement');
   const s = new CoraStore(':memory:');
   try {
     const u = s.signup('cards-usage@synthetic.test', 'synthetic-password'),

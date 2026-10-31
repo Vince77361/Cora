@@ -1,4 +1,4 @@
-import { store, type CoraStore } from './store';
+import { store, type CoraStore } from '@/lib/db/store';
 import { WorkspaceSettings } from './workspace-settings';
 /** Fire-and-forget notification for product events. Never throws into the caller (notify itself never rejects). */
 export function settings(s: CoraStore = store()) {

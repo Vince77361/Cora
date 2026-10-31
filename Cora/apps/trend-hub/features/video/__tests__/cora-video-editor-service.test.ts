@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { editorState, editorAction, editorFile, ttsAllowance } from '../services/editor-service';
 import { syntheticTts } from '../render/tts';
-import { releaseDenial } from '@/lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 
 async function setup() {
   const root = await mkdtemp(path.join(tmpdir(), 'cora-editor-'));
@@ -186,7 +186,7 @@ test('첫 출시는 편집기 페이지와 목록의 동작만 연다', () => {
 });
 
 test('편집기 페이지는 예전 운영자 작업공간이 아니라 Cora 페이지다', async () => {
-  const { isCoraPublicPath } = await import('@/lib/cora/legacy-access');
+  const { isCoraPublicPath } = await import('@/lib/http/legacy-access');
   assert.equal(isCoraPublicPath('/video'), true);
 });
 

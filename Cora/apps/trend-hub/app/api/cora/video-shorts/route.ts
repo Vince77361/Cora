@@ -1,9 +1,9 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { shortsHumanReviews } from '@/lib/cora/video/shorts-human-review';
 import { NextRequest } from 'next/server';
-import { json, body } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
-import { generateText } from '@/lib/cora/gateway';
+import { json, body } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
+import { generateText } from '@/lib/ai/gateway';
 import { auth, fail } from '@/lib/cora/video/http';
 import { assertShortsCandidates } from '@/lib/cora/shorts-plan-request';
 import { withUserLock } from '@/lib/cora/video/lock';

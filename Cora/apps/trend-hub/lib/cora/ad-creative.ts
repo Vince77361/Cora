@@ -1,6 +1,6 @@
 import { brandRulesPrompt, type BrandRules, RULE_TEXT_LIMIT } from './brand-rules';
 import { assertAdClaimEvidence } from './ad-claim-evidence';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { validateDraft, type Draft } from './model';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { integrationStatus, requireIntegration, INTEGRATIONS } from '../lib/cora/integrations';
+import { integrationStatus, requireIntegration, INTEGRATIONS } from '@/lib/ops/integrations';
 test('Integrations: status reports configured/missing names without exposing values', () => {
   const env = {
     CORA_META_APP_ID: 'val-Q7Z1',

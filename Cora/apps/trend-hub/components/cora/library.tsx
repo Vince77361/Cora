@@ -1,7 +1,7 @@
 'use client';
 import type { TemplateChoice } from '@/lib/cora/template-layout-request';
 import { useState, useEffect, useCallback } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import { CARD_FONTS } from '@/lib/cora/model';
 import { templateMatches } from '@/features/card-editor';
 type Design = {

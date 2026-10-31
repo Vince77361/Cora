@@ -2,7 +2,7 @@
 // shadcn/ui Tabs(Radix). Cora 색은 tailwind.config.ts의 이름(muted·foreground·ring)으로 들어온다.
 import * as React from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils/cn';
 
 const Tabs = TabsPrimitive.Root;
 

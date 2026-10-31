@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
-import { schemaStep } from './schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import type { GenerationReceipt } from './generation-receipt';
 
 type Kind = 'chat' | 'strategy' | 'brand_profile' | 'brand_memory';

@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, sampleBrief, ideasFor } from '../lib/cora/model';
 
 // The barrier is before construction: this also exercises the WAL transition,
@@ -18,7 +18,7 @@ function worker(file: string, afterOpen = '') {
     {
       env: {
         ...process.env,
-        FIXTURE_STORE: join(process.cwd(), 'lib/cora/store.ts'),
+        FIXTURE_STORE: join(process.cwd(), 'lib/db/store.ts'),
         FIXTURE_DB: file,
       },
       stdio: ['pipe', 'pipe', 'pipe'],

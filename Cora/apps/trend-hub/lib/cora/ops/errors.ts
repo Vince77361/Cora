@@ -1,5 +1,5 @@
 /** Error with an HTTP status so routes can answer precisely without leaking internals. */
-import { moneyBudgetFailure } from '../money-budget';
+import { moneyBudgetFailure } from '@/lib/ai/money-budget';
 export class OpsError extends Error {
   constructor(
     message: string,

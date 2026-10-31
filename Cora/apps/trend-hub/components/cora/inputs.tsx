@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 async function call<T>(url: string, data?: Record<string, unknown>): Promise<T> {
   const r = await fetch(url, {
     method: data ? 'POST' : 'GET',

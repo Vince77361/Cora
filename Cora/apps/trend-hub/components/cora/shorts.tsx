@@ -2,7 +2,7 @@
 import { ShortsHumanReviewPanel } from './shorts-human-review';
 import { sameShortsCandidate } from '@/lib/cora/shorts-human-review-request';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import {
   requestShortsPlan,
   shortsRange,

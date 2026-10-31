@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { store } from './store';
+import { store } from '@/lib/db/store';
 
 /** In-memory fixed-window limiter (single process; a shared store is needed before multi-instance operation). */
 export class Limiter {

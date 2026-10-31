@@ -1,7 +1,7 @@
 // 자동 게시: GET ?clientId (설정·연결 계정·실제 게시 조건·예약 목록·자동 준비 상태), POST {clientId, action:'save-settings'|'cancel'}.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
 import { autopostState, autopostAction } from '@/features/autopost/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

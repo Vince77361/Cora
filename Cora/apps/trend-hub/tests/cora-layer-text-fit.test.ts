@@ -4,7 +4,7 @@ import { artwork } from '../lib/cora/artwork';
 import { type Layer, type Slide } from '../lib/cora/model';
 import { fitLayerText, layerTextLayout } from '../lib/cora/editor/layer-text-fit';
 import { oldDraft } from './cora-editor-fixtures';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { restoreRevision } from '../lib/cora/editor/revisions';
 
 const text = (patch: Partial<Layer> = {}): Layer => ({

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { zip } from './export';
 
 const sha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');

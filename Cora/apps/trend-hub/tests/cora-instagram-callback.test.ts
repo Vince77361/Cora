@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { InstagramConnections } from '../lib/cora/instagram-connect';
 import { instagramCallback } from '../lib/cora/instagram-callback';
 import { instagramReturnNotice, instagramReturnPath } from '../lib/cora/instagram-return';

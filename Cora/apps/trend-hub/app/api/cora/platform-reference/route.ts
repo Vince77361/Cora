@@ -1,8 +1,8 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
-import { generateText } from '@/lib/cora/gateway';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
+import { generateText } from '@/lib/ai/gateway';
 import { makeReferenceIdeas } from '@/lib/cora/platform/reference-ideas';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

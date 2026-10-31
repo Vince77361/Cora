@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { schemaStep } from '@/lib/cora/schema';
+import { schemaStep } from '@/lib/db/schema';
 import { DEFAULT_TIME, type AutopostSettings } from '../utils/rules';
 
 /** 자동 게시 저장소: 고객사별 설정과, 대기열 항목마다 어느 계정으로·실제/시험 중 무엇으로 보낼지. */

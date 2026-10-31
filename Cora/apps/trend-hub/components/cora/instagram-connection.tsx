@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClientAccountBinding } from '@/lib/cora/client-accounts';
 import { instagramReturnNotice } from '@/lib/cora/instagram-return';
 import { AccountSupport } from './account-support';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 type View = {
   clientId: string;
   access: 'owner' | 'editor';

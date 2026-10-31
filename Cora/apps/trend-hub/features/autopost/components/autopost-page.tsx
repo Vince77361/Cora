@@ -1,8 +1,8 @@
 'use client';
 // 자동 게시 화면(유비 10/30): 자동 준비가 만든 초안 → 사람 승인 → 정한 시각에 Instagram(또는 시험 모드)으로 게시.
 import React, { useCallback, useEffect, useState } from 'react';
-import { useCoraNavigationScope } from '@/components/cora/navigation-context';
-import { initialClient, withClient } from '@/lib/cora/client-choice';
+import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
+import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './autopost.module.css';
 
 type Account = { igUserId: string; username: string; active: boolean; canPublish: boolean };

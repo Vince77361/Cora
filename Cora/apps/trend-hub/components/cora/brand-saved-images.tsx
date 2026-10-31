@@ -1,5 +1,5 @@
 'use client';
-import { Note } from './note';
+import { Note } from '@/components/ui/note';
 import { useEffect, useRef, useState } from 'react';
 import {
   listBrandSavedImages,

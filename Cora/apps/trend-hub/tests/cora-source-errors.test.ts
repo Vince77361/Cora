@@ -6,7 +6,7 @@ import type { IncomingMessage, ClientRequest } from 'node:http';
 import { lookup } from 'node:dns/promises';
 import { createHash } from 'node:crypto';
 import { createPublicSourceReader } from '../lib/cora/source';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { strategyModule, strategyState } from '../lib/cora/strategy';
 import { previewStrategySource } from '../lib/cora/strategy-source';
 

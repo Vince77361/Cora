@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { store } from '@/lib/cora/store';
-import { json, user } from '@/lib/cora/http';
+import { store } from '@/lib/db/store';
+import { json, user } from '@/lib/http/http';
 import { figmaZip } from '@/lib/cora/editor/figma-export';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

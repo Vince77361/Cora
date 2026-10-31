@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   preparationModules,
   prepareBatch,
   preparationState,
 } from '../lib/cora/preparation-service';
 import { defaults } from '../lib/cora/preparation-model';
-import { operationsStatus } from '../lib/cora/operations-status';
+import { operationsStatus } from '@/lib/ops/operations-status';
 const day = 86400000;
 function fixture() {
   const s = new CoraStore(':memory:'),

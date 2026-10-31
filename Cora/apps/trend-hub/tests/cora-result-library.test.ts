@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { outline, sampleBrief, ideasFor } from '../lib/cora/model';
 import {
   preparationModules,
@@ -8,7 +8,7 @@ import {
   preparationAction,
 } from '../lib/cora/preparation-service';
 import { resultLibrary } from '../lib/cora/result-library';
-import { releaseDenial } from '../lib/cora/release';
+import { releaseDenial } from '@/lib/http/release';
 import { strategyAction, strategyState } from '../lib/cora/strategy';
 import { emptyStrategy, blankAnswers } from '../lib/cora/strategy-model';
 import { campaignAction } from '../lib/cora/campaign';

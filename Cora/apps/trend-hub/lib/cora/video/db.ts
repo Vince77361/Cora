@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
-import { store } from '../store';
+import { store } from '@/lib/db/store';
 import type { TemplateSettings } from './template';
 import type { Segment } from './srt';
 

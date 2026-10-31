@@ -1,7 +1,7 @@
 // 브랜드(=프로젝트) 하나에 여러 SNS 계정을 붙여 관리한다(10/20 회의: 대행사는 브랜드마다 인스타·틱톡 등 여러 계정).
 // 공식 연결(Instagram)은 따로 있고, 여기는 브랜드가 쓰는 채널 목록이다. 소유자만 바꾸고 공유 편집자는 본다.
 import { randomUUID } from 'node:crypto';
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 
 import {
   CHANNEL_PLATFORMS,

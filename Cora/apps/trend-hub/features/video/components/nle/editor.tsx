@@ -30,7 +30,7 @@ import {
 import type { SceneLayer } from '@/features/video/utils/scene-doc';
 import { resizeImage } from '@/features/video/utils/upload';
 import { DEFAULT_EXPORT, type ExportSettings } from '@/features/video/utils/export-settings';
-import { Menu } from '@/components/cora/menu';
+import { Menu } from '@/components/ui/menu';
 import { ExportControl } from '../pro-controls';
 import { api } from '../app';
 import { useClock, useTime, usePlaying, timecode, type Clock } from './clock';

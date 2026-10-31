@@ -1,6 +1,6 @@
 // 자동 게시 전송(유비 10/30): 대기열 항목이 실제 게시로 기록됐으면 Instagram, 아니면 지금까지의 모의 전송.
 // 실제 게시는 보내기 직전에 조건을 다시 확인하고, 카드 JPEG를 공개 주소(48시간)로 올린 뒤 Instagram 컨테이너를 만든다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import type { Project } from '@/lib/cora/model';
 import { localSimulation, type SimulationProvider } from '@/lib/cora/publishing/queue';
 import { InstagramAdapter } from '@/lib/cora/publishing/instagram';

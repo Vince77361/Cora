@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { json, user, sameOrigin } from '../http';
+import { json, user, sameOrigin } from '@/lib/http/http';
 import { BusyError } from './lock';
 import { VersionConflict } from './db';
 /** Auth for video routes: login always, same-origin for anything that changes data. */

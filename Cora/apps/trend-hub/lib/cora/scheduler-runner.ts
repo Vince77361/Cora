@@ -1,8 +1,8 @@
 import { preparationTick } from './preparation-service';
-import { productMode } from './release';
-import { store } from './store';
+import { productMode } from '@/lib/http/release';
+import { store } from '@/lib/db/store';
 import { schedulerHandlers } from './scheduler-handlers';
-import { generateText } from './gateway';
+import { generateText } from '@/lib/ai/gateway';
 import { notifyUser } from './notifier';
 import { autopostProviderFor } from '@/features/autopost/server';
 import { trackingTick } from '@/features/creator-tracking/server';

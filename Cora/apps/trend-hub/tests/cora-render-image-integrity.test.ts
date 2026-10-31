@@ -2,7 +2,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { sampleBrief, type Layer } from '../lib/cora/model';
 import { productionPngSource, productionVideoSource } from '../lib/cora/production-export';
 import { renderSavedPng } from '../lib/cora/production-png';

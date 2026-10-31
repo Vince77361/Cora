@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { quickImage, quickImageState } from '../services/quick-image';
 import { quickImagePrompt, quickImageSize } from '../utils/quick-image';
 

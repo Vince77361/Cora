@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TEXT_AI_OFF, textAiState } from '@/lib/cora/gateway';
+import { TEXT_AI_OFF, textAiState } from '@/lib/ai/gateway';
 
 test('꺼진 서버는 이유를, 켜진 서버는 켜짐을 알린다', () => {
   assert.deepEqual(textAiState({ CORA_GATEWAY: 'offline' }), {

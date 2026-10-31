@@ -166,7 +166,7 @@ test(
   'Shorts render: long video becomes a 1080x1920 short with burned subtitles, hook card and music under the voice',
   { timeout: 120000 },
   async () => {
-    const { store } = await import('../lib/cora/store');
+    const { store } = await import('@/lib/db/store');
     const u = store().signup(`shorts-${Date.now()}@example.test`, 'password123');
     const c = await import('../lib/cora/video/clips');
     const { saveAudio } = await import('../lib/cora/video/audio');

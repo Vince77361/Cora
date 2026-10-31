@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { validateDraft, type Project } from './model';
 import { figmaExport } from './editor/figma-export';
 import { zip } from './export';

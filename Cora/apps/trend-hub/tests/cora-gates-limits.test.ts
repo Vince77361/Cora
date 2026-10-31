@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { GatedButton, firstGate } from '../components/cora/gated-button';
-import { limitNoticeFor, backlogNotice } from '../lib/cora/limit-notice';
+import { GatedButton, firstGate } from '@/components/ui/gated-button';
+import { limitNoticeFor, backlogNotice } from '@/lib/ai/limit-notice';
 
 test('비활성 버튼 옆에 사유와 다음 행동이 항상 함께 그려진다', () => {
   const gate = firstGate([

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { body, user, sameOrigin } from './lib/cora/http';
-import { needsReleaseBody, releaseDenial } from './lib/cora/release';
-import { isCoraPublicPath, legacyAccess } from './lib/cora/legacy-access';
+import { body, user, sameOrigin } from '@/lib/http/http';
+import { needsReleaseBody, releaseDenial } from '@/lib/http/release';
+import { isCoraPublicPath, legacyAccess } from '@/lib/http/legacy-access';
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   let scopeError = releaseDenial(path, req.method);

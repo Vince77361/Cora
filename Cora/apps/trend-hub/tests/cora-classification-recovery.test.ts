@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { DraftRecovery } from '../lib/cora/recovery';
 import { AccountService } from '../lib/cora/account';
 import { validateRecovery } from '../lib/cora/recovery-model';

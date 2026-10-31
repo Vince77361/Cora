@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { editorAction } from '../services/editor-service';
 import { aiEditPrompt, parseAiEdit, applyAiEdit } from '../services/ai-edit';
 import { syntheticTts } from '../render/tts';

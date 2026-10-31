@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { CoraStore } from '@/lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { editorAction, videoThumbnail, videoLibrary } from '../services/editor-service';
 import { syntheticTts } from '../render/tts';
 import { cardThumbnail } from '@/lib/cora/card-thumbnail';

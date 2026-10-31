@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 test('Text edits preserve metadata and reject stale, foreign and non-text assets', () => {
   const s = new CoraStore(':memory:');
   try {

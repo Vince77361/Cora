@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { portableGeneration, reviewModel } from '../lib/cora/portable-gateway';
-import { generationReceipt } from '../lib/cora/generation-receipt';
-import { generateText } from '../lib/cora/gateway';
-import { isCoraGuidePath, isCoraPublicPath } from '../lib/cora/legacy-access';
-import { releaseDenial } from '../lib/cora/release';
+import { portableGeneration, reviewModel } from '@/lib/ai/portable-gateway';
+import { generationReceipt } from '@/lib/ai/generation-receipt';
+import { generateText } from '@/lib/ai/gateway';
+import { isCoraGuidePath, isCoraPublicPath } from '@/lib/http/legacy-access';
+import { releaseDenial } from '@/lib/http/release';
 const key = 'synthetic-not-a-real-key',
   system = 'JSON required; supplied facts only';
 test('only the three public handoff assets are readable without opening archived modules or writable paths', () => {

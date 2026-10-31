@@ -1,7 +1,7 @@
 // D59 저장 상태 줄, D60 'v1(AI 초안)로 되돌리기'와 되돌린 저장본 = v1 저장본.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import { validateDraft } from '../lib/cora/model';
 import { listRevisions, restoreRevision, restoreLabel } from '../lib/cora/editor/revisions';
 import { saveStatus, changedParts } from '../lib/cora/save-status';

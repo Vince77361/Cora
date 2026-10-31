@@ -1,11 +1,11 @@
-import { dailyGenerationLimit } from '@/lib/cora/generation-limit';
-import { generationReceipt, type GenerationReceipt } from './generation-receipt';
-import { workflowReceiptModule } from './workflow-receipt';
+import { dailyGenerationLimit } from '@/lib/ai/generation-limit';
+import { generationReceipt, type GenerationReceipt } from '@/lib/ai/generation-receipt';
+import { workflowReceiptModule } from '@/lib/ai/workflow-receipt';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import type { PrepGenerator } from './preparation-service';
-import { schemaStep } from './schema';
+import { schemaStep } from '@/lib/db/schema';
 import { strategyModule } from './strategy';
 import { strategyChatModule } from './strategy-chat';
 import {
@@ -18,7 +18,7 @@ import {
   type ReviewSource,
 } from './brand-review-model';
 import { brandMemoryPrompt, extractBrandMemory, memoryContract } from './brand-memory';
-import { recordRunFailureUsage, recordRunUsage } from './usage-settlement';
+import { recordRunFailureUsage, recordRunUsage } from '@/lib/ai/usage-settlement';
 type Row = { id: string; body: string; created: string };
 export class BrandReviewStore {
   constructor(private db: DatabaseSync) {

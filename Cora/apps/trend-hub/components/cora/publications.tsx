@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import s from './workbench.module.css';
+import s from '@/components/ui/workbench.module.css';
 import { ScheduledJobs, schedulerApi } from './scheduler';
 type Job = {
   reviewId: string;

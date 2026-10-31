@@ -1,6 +1,6 @@
-import type { CoraStore } from './store';
-import type { PreparationStore } from './preparation';
-import { preparationModules } from './preparation-service';
+import type { CoraStore } from '@/lib/db/store';
+import type { PreparationStore } from '@/lib/cora/preparation';
+import { preparationModules } from '@/lib/cora/preparation-service';
 /** Call inside the existing scoped client transaction. Does not expire/retry runs. */
 export function operationSnapshot(
   s: CoraStore,

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { CoraStore } from '@/lib/cora/store';
-import { schemaStep } from '@/lib/cora/schema';
+import type { CoraStore } from '@/lib/db/store';
+import { schemaStep } from '@/lib/db/schema';
 import { SEOUL_OFFSET_MS } from '@/lib/cora/ops/time';
 import type { Metrics } from '../utils/model';
 

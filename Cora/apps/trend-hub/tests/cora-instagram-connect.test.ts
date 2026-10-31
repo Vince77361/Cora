@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CoraStore } from '../lib/cora/store';
+import { CoraStore } from '@/lib/db/store';
 import {
   InstagramConnections,
   seal,
@@ -8,7 +8,7 @@ import {
   IG_SCOPES,
   IG_READ_SCOPES,
 } from '../lib/cora/instagram-connect';
-import { integrationStatus } from '../lib/cora/integrations';
+import { integrationStatus } from '@/lib/ops/integrations';
 
 const ENV = {
   CORA_ORIGIN: 'https://cora.example',

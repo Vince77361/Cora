@@ -1,7 +1,7 @@
 // 참고 콘텐츠 찾기 서버: 브랜드 핵심 해시태그 저장, 해시태그 → 인기 릴스 → 작성자 계정 → "평소의 N배" 계산, 직접 적은 계정 분석.
 // 수집 호출은 돈이 든다(TikHub 요청당 약 0.002달러). 같은 요청은 24시간 저장해 다시 쓰고, 사용자마다 하루 호출 수를 막는다.
 // 결과는 브랜드마다 마지막 것 하나를 저장해 다시 열 때 보여 준다. 소유자만 해시태그를 바꾸고 수집한다.
-import type { CoraStore } from '@/lib/cora/store';
+import type { CoraStore } from '@/lib/db/store';
 import {
   parseTags,
   parseUsernames,

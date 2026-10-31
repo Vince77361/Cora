@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import type { PreparationRun, PreparationStore } from './preparation';
 import type { CampaignStore } from './campaign';
 import { currentCampaignBrief } from './campaign';
-import { operationSnapshot } from './operations-status';
+import { operationSnapshot } from '@/lib/ops/operations-status';
 
 export const followupKey = (parent: string) => 'followup:' + parent;
 export const followupEligible = (run: PreparationRun) =>

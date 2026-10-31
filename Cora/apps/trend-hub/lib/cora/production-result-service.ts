@@ -1,4 +1,4 @@
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import { productionRequestState, scopedProductionRequest } from './production-requests';
 import { scopedProductionLease } from './production-claims';
 import {

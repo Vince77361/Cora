@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { coraSections, coraSectionLink, coraSectionFor } from '../lib/cora/navigation-model';
+import { coraSections, coraSectionLink, coraSectionFor } from '@/lib/navigation/navigation-model';
 import {
   workspaceClientEntry,
   workspaceClientQuery,
   studioEntry,
-} from '../lib/cora/workspace-links';
+} from '@/lib/navigation/workspace-links';
 
 test('every global destination keeps the selected client and strips task and identity parameters', () => {
   const original = randomUUID(),
@@ -76,7 +76,7 @@ test('현재 메뉴는 화면 안의 보기(view)를 따른다', () => {
     assert.equal(coraSectionFor(path, query), section);
 });
 test('만들기의 두 갈래는 고른 브랜드만 넘기고 영상은 템플릿 고르기로 바로 간다', async () => {
-  const { contentChoices } = await import('../lib/cora/navigation-model');
+  const { contentChoices } = await import('@/lib/navigation/navigation-model');
   const id = randomUUID(),
     links = contentChoices(id).map(c => c.href);
   assert.deepEqual(links, [`/studio?clientId=${id}`, `/video?new=1&clientId=${id}`]);
@@ -89,7 +89,7 @@ test('만들기의 두 갈래는 고른 브랜드만 넘기고 영상은 템플�
 });
 
 test('화면 틀: 크리에이터 연결은 메뉴 없이, 나머지는 모두 Cora 메뉴', async () => {
-  const { shellFor } = await import('../lib/cora/navigation-model');
+  const { shellFor } = await import('@/lib/navigation/navigation-model');
   for (const p of [
     '/prepare',
     '/studio',

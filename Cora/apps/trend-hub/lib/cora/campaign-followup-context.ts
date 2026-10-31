@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { CoraStore } from './store';
+import type { CoraStore } from '@/lib/db/store';
 import type { PreparationRun, PreparationStore } from './preparation';
 import { assertCurrentBriefSources, type StrategyStore } from './strategy';
-import { operationSnapshot } from './operations-status';
+import { operationSnapshot } from '@/lib/ops/operations-status';
 export const proposalFollowupKey = (parent: string) => 'campaign-followup:' + parent;
 export const proposalFollowupEligible = (run: PreparationRun) =>
   run.kind === 'batch' &&

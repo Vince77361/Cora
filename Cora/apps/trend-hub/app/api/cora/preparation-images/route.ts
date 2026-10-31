@@ -1,9 +1,9 @@
 // 카드 사진 계획·생성 작업 경로. 로그인·같은 출처·화면 사용자 확인만 하고 나머지는 features/photo-planning 이 한다.
 import { NextRequest } from 'next/server';
-import { body, json, sameOrigin, user } from '@/lib/cora/http';
-import { store } from '@/lib/cora/store';
-import { generateText } from '@/lib/cora/gateway';
-import { moneyBudgetFailure } from '@/lib/cora/money-budget';
+import { body, json, sameOrigin, user } from '@/lib/http/http';
+import { store } from '@/lib/db/store';
+import { generateText } from '@/lib/ai/gateway';
+import { moneyBudgetFailure } from '@/lib/ai/money-budget';
 import { photoAction, photoState } from '@/features/photo-planning/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
