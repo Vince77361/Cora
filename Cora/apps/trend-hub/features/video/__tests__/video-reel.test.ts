@@ -62,3 +62,14 @@ test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 
  const svg=captionSvg('요즘은 페이크 레이어드가 대세임.','outline',d,[]);
  assert.doesNotMatch(svg,/<rect/);assert.match(svg,/stroke="#000000"/);assert.match(svg,/fill="#ffffff"/);
 });
+
+test('사진 장면 정지 화면: 사진 위에 그라데이션을 합쳐 그린다(위는 사진색 그대로, 아래는 어둡게)',async()=>{
+ const sharp=(await import('sharp')).default;const {sceneFramePng}=await import('../render/scene-frame');
+ const red=await sharp({create:{width:400,height:700,channels:3,background:{r:220,g:40,b:40}}}).jpeg().toBuffer();
+ const d=shortsDoc(validateShortsScript(aiJson,{count:3,type:'reel'}),{brand:'무드웨어',accent:'#205b4a'});
+ const png=await sceneFramePng({...d.scenes[1],image:'data:image/jpeg;base64,'+red.toString('base64')},d);
+ const meta=await sharp(png).metadata();assert.equal(meta.width,1080);assert.equal(meta.height,1920);
+ const px=async(y:number)=>[...await sharp(png).extract({left:540,top:y,width:1,height:1}).removeAlpha().raw().toBuffer()];
+ const top=await px(100),bottom=await px(1900);
+ assert.ok(top[0]>200&&top[1]<70,String(top));assert.ok(bottom[0]<90,String(bottom));
+});

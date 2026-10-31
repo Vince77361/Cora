@@ -50,6 +50,7 @@ export async function framedPhoto(dataUri:string,W:number,H:number,frame:VideoSc
  const out=await gradeSharp(sharp(buf).extract({left,top,width:sw,height:sh}).resize(W,H,{fit:'fill'}),color).png().toBuffer();
  return 'data:image/png;base64,'+out.toString('base64');
 }
+const dataUriBuffer=(uri:string)=>Buffer.from(uri.slice(uri.indexOf(',')+1),'base64');
 
 /** 사진 놓기 설정: 장면의 fit·backdrop과 브랜드색 바탕에 쓸 색. */
 export interface PhotoFit {fit?:'contain';backdrop?:Backdrop;brand:string}
@@ -79,8 +80,15 @@ export async function sceneFramePng(scene:VideoScene,doc:VideoDoc,scale=1,overla
   const out=Buffer.from(card.slice(card.indexOf(',')+1),'base64');
   return scale===1?out:sharp(out).resize(Math.round(W*scale)).png().toBuffer();
  }
- const photo=!overlay&&scene.image?await framedPhoto(scene.image,W,H,scene.frame,scene.color,photoFit(scene,doc)):undefined;
- const png=await sharp(Buffer.from(sceneFrameSvg(scene,doc,{overlay,photo})),{limitInputPixels:W*H*4}).png().toBuffer();
+ // 사진 장면: 사진을 SVG 안에 base64로 넣어 통째로 그리면 메모리를 크게 쓴다(512MB 데모 서버가 사진 릴스 렌더 중 멈춤, 10/31).
+ // 맞춰 자른 사진 위에 덧그림(그늘·글자, 뷰어와 같은 overlay SVG)만 따로 그려 합친다. 결과 그림은 같다.
+ if(!overlay&&scene.image){
+  const photo=dataUriBuffer(await framedPhoto(scene.image,W,H,scene.frame,scene.color,photoFit(scene,doc)));
+  const top=await sharp(Buffer.from(sceneFrameSvg(scene,doc,{overlay:true})),{limitInputPixels:W*H*4}).png().toBuffer();
+  const png=await sharp(photo).composite([{input:top}]).png().toBuffer();
+  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
+ }
+ const png=await sharp(Buffer.from(sceneFrameSvg(scene,doc,{overlay})),{limitInputPixels:W*H*4}).png().toBuffer();
  return scale===1?png:sharp(png).resize(Math.round(W*scale)).png().toBuffer();
 }
 

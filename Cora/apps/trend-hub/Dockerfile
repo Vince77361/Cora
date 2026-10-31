@@ -16,6 +16,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # Render가 PORT를 넣는다. 데이터는 붙인 디스크(CORA_DATA_DIR)에 쓴다.
-ENV NODE_ENV=production CORA_PYTHON=python3
+# 512MB 데모 서버(10/31): glibc가 스레드마다 메모리 영역을 따로 잡아 sharp(libvips) 사용 뒤 RSS가 크게 남는다. 영역 수를 줄인다.
+ENV NODE_ENV=production CORA_PYTHON=python3 MALLOC_ARENA_MAX=2
 EXPOSE 10000
-CMD ["sh", "-c", "mkdir -p \"${CORA_DATA_DIR:-/app/data/cora}\" && exec npx next start -H 0.0.0.0 -p \"${PORT:-10000}\""]
+CMD ["sh", "-c", "mkdir -p \"${CORA_DATA_DIR:-/app/data/cora}\" && exec ./node_modules/.bin/next start -H 0.0.0.0 -p \"${PORT:-10000}\""]
