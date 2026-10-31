@@ -6,3 +6,5 @@ export * from './services/saved-image-download';
 export * from './components/reviews';
 export * from './components/saved-content-export';
 export * from './services/saved-material-download';
+export * from './schemas/results';
+export * from './schemas/reviews';

@@ -36,7 +36,7 @@ export function sameOrigin(req: NextRequest) {
   }
 }
 /** max: 요청 크기 상한(기본 3MB). 사진을 여러 장 담는 영상 문서 저장만 더 크게 받는다. */
-export async function body(req: Request, max = 3_000_000) {
+export async function body(req: Request, max = 3_000_000, tooLarge?: string) {
   if (!req.headers.get('content-type')?.includes('application/json'))
     throw new Error('JSON 요청이 필요합니다.');
   // Bound the stream itself, not just the caller-controlled Content-Length header.
@@ -51,7 +51,7 @@ export async function body(req: Request, max = 3_000_000) {
     if (total > max) {
       await reader.cancel();
       throw new Error(
-        `사진을 줄여 주세요. 요청은 ${Math.round(max / 1_000_000)}MB 이내여야 합니다.`
+        tooLarge ?? `사진을 줄여 주세요. 요청은 ${Math.round(max / 1_000_000)}MB 이내여야 합니다.`
       );
     }
     chunks.push(value);

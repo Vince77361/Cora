@@ -203,7 +203,7 @@ test('every current API route has an explicit first-release classification; addi
   for (const route of walk(base)) {
     assert.ok(allowed.has(route) || preserved.has(route), 'Classify new route: ' + route);
     const file = readFileSync(path.join(base, route, 'route.ts'), 'utf8');
-    const method = /export (?:async )?function GET/.test(file) ? 'GET' : 'POST';
+    const method = /export (?:(?:async )?function|const) GET\b/.test(file) ? 'GET' : 'POST';
     assert.equal(
       releaseDenial(
         '/api/cora/' +

@@ -22,6 +22,7 @@ import {
 import { zip } from '@/features/card-editor/services/export';
 import { releaseDenial } from '@/lib/http/release';
 import { GET, POST } from '@/app/api/cora/production-files/route';
+import { noParams } from '@/tests/support/route-params';
 function fixture() {
   const s = new CoraStore(':memory:');
   (globalThis as { coraStore?: CoraStore }).coraStore = s;
@@ -93,7 +94,8 @@ function fixture() {
         'http://localhost:3212/api/cora/production-files?' +
           new URLSearchParams({ actorId: owner.id, clientId: c.id, orphans: '1', ...params }),
         { headers: { cookie: 'cora_session=' + token } }
-      )
+      ),
+      noParams
     );
   const request = (body: BodyInit, token = tokens.owner, origin = 'http://localhost:3212') =>
     new NextRequest('http://localhost:3212/api/cora/production-files', {
@@ -108,7 +110,7 @@ function fixture() {
       duplex: 'half',
     } as ConstructorParameters<typeof NextRequest>[1]);
   const post = (b: Record<string, unknown>, token = tokens.owner, origin?: string) =>
-    POST(request(JSON.stringify(b), token, origin));
+    POST(request(JSON.stringify(b), token, origin), noParams);
   const snapshot = () => {
     const schema = db
       .prepare('SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name')
@@ -328,7 +330,7 @@ test('body-await logout rejects orphan deletion without metadata, row or DDL wri
         controller = c;
       },
     });
-    const pending = POST(f.request(stream));
+    const pending = POST(f.request(stream), noParams);
     f.s.logout(f.tokens.owner);
     const before = f.snapshot();
     controller.enqueue(new TextEncoder().encode(JSON.stringify(body)));

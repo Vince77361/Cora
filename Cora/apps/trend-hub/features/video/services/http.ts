@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { json, user, sameOrigin } from '@/lib/http/http';
+import { ApiError } from '@/lib/http/errors';
 import { BusyError } from './lock';
 import { VersionConflict } from './db';
 /** Auth for video routes: login always, same-origin for anything that changes data. */
@@ -47,3 +48,32 @@ export const versionOf = (value: unknown) => {
     throw new Error('expectedVersion(불러온 시점의 버전)이 필요합니다.');
   return value as number;
 };
+/** defineRoute의 mapError용: 영상 기능의 오류를 공용 오류로 바꾼다(바쁨·옛 버전은 409, 나머지는 400). */
+export function videoErrors(fallback = '요청을 처리하지 못했습니다.') {
+  return (e: unknown): ApiError => {
+    if (e instanceof VersionConflict)
+      return new ApiError('CONFLICT', e.message, 409, undefined, {
+        code: 'VERSION_CONFLICT',
+        currentVersion: e.current,
+      });
+    if (e instanceof BusyError) return new ApiError('CONFLICT', e.message, 409);
+    return new ApiError('BAD_REQUEST', e instanceof Error && e.message ? e.message : fallback, 400);
+  };
+}
+/** 숏츠 사람 평가 경로의 오류: 저장 추천이 없거나(404), 원본이 바뀌었거나(409 STALE), 로그인이 끊긴(401) 경우를 구분한다. */
+export function shortsErrors(e: unknown): ApiError {
+  const m = e instanceof Error ? e.message : '';
+  if (m === 'NOT_FOUND')
+    return new ApiError('NOT_FOUND', '현재 계정의 저장 추천 구간을 찾을 수 없습니다.', 404);
+  if (m === 'STALE')
+    return new ApiError(
+      'CONFLICT',
+      '추천 원본·자막 또는 평가 버전이 바뀌었습니다. 저장하지 않았습니다.',
+      409,
+      undefined,
+      { code: 'STALE' }
+    );
+  if (m === 'UNAUTHORIZED')
+    return new ApiError('UNAUTHENTICATED', '현재 로그인이 유효하지 않습니다.', 401);
+  return videoErrors()(e);
+}

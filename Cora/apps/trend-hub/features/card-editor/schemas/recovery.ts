@@ -10,15 +10,15 @@ export const recoveryInput = z.discriminatedUnion(
     z.object({
       actorId: z.string(),
       action: z.literal('put'),
-      id: z.unknown(),
-      version: z.unknown(),
-      payload: z.unknown(),
+      id: z.unknown().optional(),
+      version: z.unknown().optional(),
+      payload: z.unknown().optional(),
     }),
     z.object({
       actorId: z.string(),
       action: z.literal('clear'),
-      id: z.unknown(),
-      version: z.unknown(),
+      id: z.unknown().optional(),
+      version: z.unknown().optional(),
     }),
   ],
   { error: unsupported }

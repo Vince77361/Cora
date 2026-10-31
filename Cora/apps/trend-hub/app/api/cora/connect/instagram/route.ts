@@ -1,50 +1,51 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { store } from '@/lib/db/store';
-import { json, user, sameOrigin } from '@/lib/http/http';
-import { igOf } from '@/features/publishing/server';
-import { requireInstagramRequest } from '@/features/publishing/server';
-import { instagramReadiness } from '@/features/publishing/server';
+import { ApiError } from '@/lib/http/errors';
+import { defineRoute } from '@/lib/http/route';
+import { looseBody } from '@/lib/schemas/common';
+import { igOf, instagramReadiness, requireInstagramRequest } from '@/features/publishing/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 /** GET → redirect to Instagram's consent page (?json=1 returns {url, status} instead). Needs CORA_IG_APP_ID, CORA_IG_APP_SECRET, CORA_IG_REDIRECT_URI, CORA_SECRET_KEY. */
-export function GET(req: NextRequest) {
-  const u = user(req);
-  if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
-  const ig = igOf(store());
-  const address = {
-    url: req.url,
-    host: req.headers.get('host'),
-    origin: req.headers.get('origin'),
-    referer: req.headers.get('referer'),
-  };
-  if (req.nextUrl.searchParams.get('setup') === '1')
-    return json(instagramReadiness(process.env, address));
-  if (req.nextUrl.searchParams.get('status') === '1') return json(ig.status(u.id));
-  try {
+export const GET = defineRoute({
+  auth: 'required',
+  input: z.object({
+    setup: z.string().optional(),
+    status: z.string().optional(),
+    clientId: z.string().optional(),
+    access: z.string().optional(),
+    json: z.string().optional(),
+  }),
+  mapError: e =>
+    new ApiError('BAD_REQUEST', (e as Error).message, (e as { status?: number }).status ?? 400),
+  handler: async ({ input: q, user, req }) => {
+    const ig = igOf(store());
+    const address = {
+      url: req.url,
+      host: req.headers.get('host'),
+      origin: req.headers.get('origin'),
+      referer: req.headers.get('referer'),
+    };
+    if (q.setup === '1') return instagramReadiness(process.env, address);
+    if (q.status === '1') return ig.status(user.id);
     requireInstagramRequest(process.env, address);
-    const clientId = req.nextUrl.searchParams.get('clientId') ?? '';
-    if (clientId && !store().clients.get(u.id, clientId))
-      return json({ error: '소유한 고객사를 확인해 주세요.' }, 404);
-    const access = req.nextUrl.searchParams.get('access') === 'manage' ? 'manage' : 'read';
-    const url = ig.start(u.id, access, clientId);
-    return req.nextUrl.searchParams.get('json') === '1'
-      ? json({ url, access })
-      : NextResponse.redirect(url);
-  } catch (e) {
-    return json({ error: (e as Error).message }, (e as { status?: number }).status ?? 400);
-  }
-}
+    const clientId = q.clientId ?? '';
+    if (clientId && !store().clients.get(user.id, clientId))
+      throw new ApiError('NOT_FOUND', '소유한 고객사를 확인해 주세요.', 404);
+    const access = q.access === 'manage' ? 'manage' : 'read';
+    const url = ig.start(user.id, access, clientId);
+    return q.json === '1' ? { url, access } : NextResponse.redirect(url);
+  },
+});
 /** POST {action:'disconnect', igUserId?} removes one connected account (or all when no id). */
-export async function POST(req: NextRequest) {
-  if (!sameOrigin(req)) return json({ error: '허용되지 않은 요청입니다.' }, 403);
-  const u = user(req);
-  if (!u) return json({ error: '로그인이 필요합니다.' }, 401);
-  const b = await req.json().catch(() => ({}));
-  if (b?.action !== 'disconnect') return json({ error: '지원하지 않는 요청입니다.' }, 400);
-  return json({
+export const POST = defineRoute({
+  auth: 'required',
+  input: looseBody.refine(b => b.action === 'disconnect', { error: '지원하지 않는 요청입니다.' }),
+  handler: async ({ input: b, user }) => ({
     disconnected: igOf(store()).disconnect(
-      u.id,
+      user.id,
       typeof b.igUserId === 'string' && b.igUserId ? b.igUserId : undefined
     ),
-  });
-}
+  }),
+});

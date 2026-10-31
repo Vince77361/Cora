@@ -23,6 +23,8 @@ export type RouteOptions<TIn, TOut, A extends Auth = Auth> = {
   csrf?: boolean;
   /** 요청 본문 크기 상한(바이트). 기본 3MB. */
   maxBytes?: number;
+  /** 상한을 넘었을 때 보여 줄 문구. */
+  tooLarge?: string;
   /** 기능이 던지는 옛 방식 오류(문구·코드 문자열)를 ApiError로 바꾼다. 모르면 null. */
   mapError?: (e: unknown) => ApiError | null;
   handler: (ctx: RouteContext<TIn, A>) => Promise<TOut | Response>;
@@ -35,7 +37,7 @@ const headers = { 'Cache-Control': 'private, no-store' };
 const reply = (status: number, payload: unknown, extra?: Record<string, string>) =>
   NextResponse.json(payload, { status, headers: { ...headers, ...extra } });
 const fail = (e: ApiError, extra?: Record<string, string>) =>
-  reply(e.status, errorBody(e.code, e.message, e.fields), extra);
+  reply(e.status, { ...errorBody(e.code, e.message, e.fields), ...e.extra }, extra);
 
 /** 세션·같은 출처·입력 검사·오류 모양을 한곳에서 맡는 라우트 틀. */
 export function defineRoute<TIn = undefined, TOut = unknown, A extends Auth = Auth>(
@@ -59,9 +61,13 @@ export function defineRoute<TIn = undefined, TOut = unknown, A extends Auth = Au
           raw = Object.fromEntries(req.nextUrl.searchParams);
         else
           try {
-            raw = await readBody(req, o.maxBytes);
+            raw = await readBody(req, o.maxBytes, o.tooLarge);
           } catch (e) {
-            throw new ApiError('BAD_REQUEST', (e as Error).message, 400);
+            throw new ApiError(
+              'BAD_REQUEST',
+              e instanceof SyntaxError ? '요청 형식을 확인해 주세요.' : (e as Error).message,
+              400
+            );
           }
         const parsed = o.input.safeParse(raw);
         if (!parsed.success) {
@@ -115,3 +121,7 @@ export function assertSameActor(actorId: string | null | undefined, user: { id: 
   if (actorId && actorId !== user.id)
     throw new ApiError('CONFLICT', '로그인 사용자가 바뀌었습니다. 다시 로그인해 주세요.', 409);
 }
+
+/** 새로 만들어졌음을 알리는 201 응답(결과 본문은 그대로). */
+export const created = (data: unknown) =>
+  NextResponse.json(data, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });

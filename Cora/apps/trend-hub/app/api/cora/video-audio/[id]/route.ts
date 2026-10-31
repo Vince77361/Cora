@@ -1,13 +1,12 @@
-import { NextRequest } from 'next/server';
-import { json } from '@/lib/http/http';
-import { auth } from '@/features/video/server';
+import { ApiError } from '@/lib/http/errors';
+import { defineRoute } from '@/lib/http/route';
 import { removeAudio } from '@/features/video/server';
 export const runtime = 'nodejs';
-export async function DELETE(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
-  const a = auth(req, true);
-  if ('res' in a) return a.res;
-  const { id } = await ctx.params;
-  return (await removeAudio(a.u.id, id).catch(() => false))
-    ? json({ deleted: true })
-    : json({ error: '배경음악을 찾을 수 없습니다.' }, 404);
-}
+export const DELETE = defineRoute({
+  auth: 'required',
+  handler: async ({ user, params }) => {
+    if (!(await removeAudio(user.id, params.id).catch(() => false)))
+      throw new ApiError('NOT_FOUND', '배경음악을 찾을 수 없습니다.', 404);
+    return { deleted: true };
+  },
+});

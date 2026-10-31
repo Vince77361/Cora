@@ -1,31 +1,29 @@
-import { NextRequest } from 'next/server';
-import { json, body } from '@/lib/http/http';
-import { auth, fail } from '@/features/video/server';
-import { withUserLock } from '@/features/video/server';
-import { videoStore } from '@/features/video/server';
-import { cutClip, parseClipRequest } from '@/features/video/server';
+import { z } from 'zod';
+import { created, defineRoute } from '@/lib/http/route';
+import { looseBody } from '@/lib/schemas/common';
+import {
+  cutClip,
+  parseClipRequest,
+  videoErrors,
+  videoStore,
+  withUserLock,
+} from '@/features/video/server';
 export const runtime = 'nodejs';
 export const maxDuration = 320;
-export async function GET(req: NextRequest) {
-  const a = auth(req, false);
-  if ('res' in a) return a.res;
-  return json({
-    clips: videoStore().listClips(a.u.id, req.nextUrl.searchParams.get('sourceId') ?? undefined),
-  });
-}
+export const GET = defineRoute({
+  auth: 'required',
+  input: z.object({ sourceId: z.string().optional() }),
+  handler: async ({ input, user }) => ({ clips: videoStore().listClips(user.id, input.sourceId) }),
+});
 /** POST {sourceId, segments:[index,...], pad?, burn?, track?, lang?, style?}. The clip spans the earliest selected start to the latest selected end. */
-export async function POST(req: NextRequest) {
-  const a = auth(req, true);
-  if ('res' in a) return a.res;
-  const u = a.u;
-  try {
-    return await withUserLock(u.id, async () => {
-      const b = await body(req);
+export const POST = defineRoute({
+  auth: 'required',
+  input: looseBody,
+  mapError: videoErrors('클립 자르기 실패'),
+  handler: async ({ input: b, user }) =>
+    withUserLock(user.id, async () => {
       if (typeof b.sourceId !== 'string') throw new Error('원본 영상이 필요합니다.');
-      const r = await cutClip(u.id, b.sourceId, parseClipRequest(b));
-      return json({ ...r, url: `/api/cora/video-clips/${r.clip.id}` }, 201);
-    });
-  } catch (e) {
-    return fail(e, '클립 자르기 실패');
-  }
-}
+      const r = await cutClip(user.id, b.sourceId, parseClipRequest(b));
+      return created({ ...r, url: `/api/cora/video-clips/${r.clip.id}` });
+    }),
+});

@@ -14,6 +14,7 @@ import {
 } from '@/features/video/utils/shorts-human-review';
 import { AccountService } from '@/features/auth/services/account';
 import type { DatabaseSync } from 'node:sqlite';
+import { noParams } from '@/tests/support/route-params';
 const dir = mkdtempSync(path.join(os.tmpdir(), 'cora-human-shorts-'));
 process.env.CORA_DATA_DIR = dir;
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -285,7 +286,7 @@ test('direct route functions enforce session, same-origin, exact selection and p
     };
   const url = origin + '/api/cora/video-shorts',
     query = '?planId=' + f.planId + '&candidateIndex=0';
-  const get = await route.GET(new NextRequest(url + query, { headers }));
+  const get = await route.GET(new NextRequest(url + query, { headers }), noParams);
   assert.ok(get);
   assert.equal(get.status, 200);
   const ctx = await get.json();
@@ -302,21 +303,27 @@ test('direct route functions enforce session, same-origin, exact selection and p
       method: 'POST',
       headers: { ...headers, origin: 'http://wrong.test' },
       body: JSON.stringify(payload),
-    })
+    }),
+    noParams
   );
   assert.ok(denied);
   assert.equal(denied.status, 403);
   const ok = await route.POST(
-    new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(payload) })
+    new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(payload) }),
+    noParams
   );
   assert.ok(ok);
   assert.equal(ok.status, 201);
   const stale = await route.POST(
-    new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(payload) })
+    new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(payload) }),
+    noParams
   );
   assert.ok(stale);
   assert.equal(stale.status, 409);
-  const missing = await route.GET(new NextRequest(url + '?planId=' + f.planId, { headers }));
+  const missing = await route.GET(
+    new NextRequest(url + '?planId=' + f.planId, { headers }),
+    noParams
+  );
   assert.ok(missing);
   assert.equal(missing.status, 400);
   const otherToken = f.s.createSession(f.other.id);
@@ -325,12 +332,13 @@ test('direct route functions enforce session, same-origin, exact selection and p
       await route.GET(
         new NextRequest(url + query, {
           headers: { ...headers, cookie: 'cora_session=' + otherToken },
-        })
+        }),
+        noParams
       )
     ).status,
     404
   );
-  const legacy = await route.GET(new NextRequest(url, { headers }));
+  const legacy = await route.GET(new NextRequest(url, { headers }), noParams);
   assert.ok(legacy);
   assert.equal(legacy.status, 200);
   assert.deepEqual(Object.keys(await legacy.json()).sort(), ['plans', 'themes', 'whisper']);
@@ -345,7 +353,8 @@ test('direct route functions enforce session, same-origin, exact selection and p
         },
       }),
       duplex: 'half',
-    } as ConstructorParameters<typeof NextRequest>[1])
+    } as ConstructorParameters<typeof NextRequest>[1]),
+    noParams
   );
   // POST has synchronously authenticated and is now awaiting the body.
   f.s.logout(token);
@@ -354,7 +363,10 @@ test('direct route functions enforce session, same-origin, exact selection and p
   const expired = await waiting;
   assert.ok(expired);
   assert.equal(expired.status, 401);
-  assert.equal(required(await route.GET(new NextRequest(url + query, { headers }))).status, 401);
+  assert.equal(
+    required(await route.GET(new NextRequest(url + query, { headers }), noParams)).status,
+    401
+  );
   assert.equal(f.h.get(f.u.id, f.planId, 0).version, 1);
   f.s.logout(otherToken);
 });

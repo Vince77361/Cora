@@ -38,8 +38,8 @@ export const settingsInput = z.discriminatedUnion(
     z.object({
       action: z.literal('set-pref'),
       kind: z.string(),
-      inapp: z.unknown(),
-      email: z.unknown(),
+      inapp: z.unknown().optional(),
+      email: z.unknown().optional(),
     }),
     z.object({
       action: z.literal('mark-read'),

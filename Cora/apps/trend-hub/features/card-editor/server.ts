@@ -23,3 +23,8 @@ export * from './utils/template-layout';
 export * from './utils/ad-draft-reference';
 export * from './utils/saved-audio';
 export * from './schemas/recovery';
+export * from './schemas/projects';
+export * from './services/library-api';
+export * from './services/generate-api';
+export * from './services/import-api';
+export * from './services/project-api';

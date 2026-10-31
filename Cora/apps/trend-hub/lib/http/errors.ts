@@ -20,7 +20,9 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly status: number,
-    readonly fields?: Record<string, string>
+    readonly fields?: Record<string, string>,
+    /** 오류 본문 맨 위에 함께 실을 값(예: 다음 행동 링크 next). */
+    readonly extra?: Record<string, unknown>
   ) {
     super(message);
     this.name = 'ApiError';

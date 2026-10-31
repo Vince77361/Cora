@@ -25,3 +25,11 @@ export const flag = z.enum(['1', 'true', '0', 'false']).transform(v => v === '1'
 export const looseBody = z.looseObject({});
 /** 화면이 들고 있는 로그인 사용자 ID. 세션과 다르면 라우트가 막는다. */
 export const actorId = z.string().optional();
+/** 브랜드(clientId) 하나를 정해 읽는 GET 쿼리. */
+export const scopedQuery = z.object({ clientId: z.string().optional() });
+/** 브랜드를 정해 보내는 작업 요청. action별 세부 검사는 기능 코드가 한다. */
+export const scopedAction = z.looseObject({
+  clientId: z.string().optional().catch(undefined),
+  action: z.string().optional(),
+  postId: z.string().optional().catch(undefined),
+});

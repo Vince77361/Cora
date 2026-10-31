@@ -1,23 +1,19 @@
-import { NextRequest } from 'next/server';
-import { json, body } from '@/lib/http/http';
-import { timeline } from '@/features/video/server';
-import { checkNarration } from '@/features/video/server';
-import { auth, fail } from '@/features/video/server';
+import { defineRoute } from '@/lib/http/route';
+import { looseBody } from '@/lib/schemas/common';
+import { checkNarration, timeline, videoErrors } from '@/features/video/server';
 export const runtime = 'nodejs';
 /** F051: POST {scenes:[{seconds,subtitle}], rate?} -> warnings and a suggested seconds array. Nothing is applied or saved. */
-export async function POST(req: NextRequest) {
-  const a = auth(req, true);
-  if ('res' in a) return a.res;
-  try {
-    const b = await body(req);
+export const POST = defineRoute({
+  auth: 'required',
+  input: looseBody,
+  mapError: videoErrors(),
+  handler: async ({ input: b }) => {
     const scenes = Array.isArray(b.scenes)
       ? timeline(b.scenes.length, b.scenes)
-      : timeline(0, b.scenes);
-    return json({
+      : timeline(0, b.scenes as never);
+    return {
       ...checkNarration(scenes, typeof b.rate === 'number' ? b.rate : undefined),
       applied: false,
-    });
-  } catch (e) {
-    return fail(e);
-  }
-}
+    };
+  },
+});

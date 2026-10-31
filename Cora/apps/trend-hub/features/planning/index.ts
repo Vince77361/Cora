@@ -3,3 +3,4 @@ export * from './services/production-request-model';
 export * from './services/strategy-model';
 export * from './services/preparation-model';
 export * from './schemas/feedback';
+export * from './schemas/preparation';

@@ -33,3 +33,7 @@ export * from './utils/render-motion';
 export * from './utils/render-template';
 export * from './utils/shorts-human-review';
 export * from './utils/success-rules';
+export * from './services/render-api';
+export * from './services/motion-api';
+export * from './services/shorts-api';
+export * from './services/production-video-api';

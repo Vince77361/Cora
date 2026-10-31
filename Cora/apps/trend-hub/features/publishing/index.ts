@@ -4,3 +4,4 @@ export * from './components/publications';
 export * from './components/instagram-connection';
 export * from './services/instagram';
 export * from './services/integrations';
+export * from './schemas/publishing';

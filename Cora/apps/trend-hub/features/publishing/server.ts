@@ -35,3 +35,6 @@ export * from './utils/ops-errors';
 export * from './utils/ops-republish';
 export * from './utils/ops-time';
 export * from './services/integrations';
+export * from './services/scheduler-api';
+export * from './services/publications-api';
+export * from './schemas/publishing';

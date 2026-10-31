@@ -18,6 +18,7 @@ import {
   captureTemplateLayout,
   templateLayoutChanges,
 } from '@/features/card-editor/utils/template-layout';
+import { noParams } from '@/tests/support/route-params';
 const dir = mkdtempSync(join(tmpdir(), 'cora-template-layout-'));
 process.env.CORA_DATA_DIR = dir;
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -358,7 +359,10 @@ test('optional route mode uses actual template/version; stale, wrong actor, scop
     draft: base(),
   };
   const post = (data: unknown) =>
-    route.POST(new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(data) }));
+    route.POST(
+      new NextRequest(url, { method: 'POST', headers, body: JSON.stringify(data) }),
+      noParams
+    );
   const before = db.prepare('SELECT * FROM sqlite_master ORDER BY name').all();
   assert.equal((await post({ ...payload, layoutMode: 'auto' })).status, 400);
   assert.equal((await post({ ...payload, actorId: randomUUID() })).status, 401);
@@ -388,7 +392,8 @@ test('optional route mode uses actual template/version; stale, wrong actor, scop
         },
       }),
       duplex: 'half',
-    } as ConstructorParameters<typeof NextRequest>[1])
+    } as ConstructorParameters<typeof NextRequest>[1]),
+    noParams
   );
   s.logout(token);
   controller.enqueue(new TextEncoder().encode(JSON.stringify(data)));
@@ -453,7 +458,8 @@ test('direct project saves recheck session after body/params waits and preserve 
       method: 'POST',
       headers,
       body: JSON.stringify(draft),
-    })
+    }),
+    noParams
   );
   assert.equal(ok.status, 201);
   const p = (await ok.json()).project;
@@ -480,7 +486,8 @@ test('direct project saves recheck session after body/params waits and preserve 
         },
       }),
       duplex: 'half',
-    } as ConstructorParameters<typeof NextRequest>[1])
+    } as ConstructorParameters<typeof NextRequest>[1]),
+    noParams
   );
   s.logout(token);
   controller.enqueue(new TextEncoder().encode(JSON.stringify(draft)));

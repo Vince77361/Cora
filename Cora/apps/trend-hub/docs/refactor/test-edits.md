@@ -39,3 +39,4 @@
 - tests/cora-source-preview.test.ts·cora-text-ai-state.test.ts: 지운 화면 파일(source-import, strategy-workspace, loop) 검사를 뺌.
 - 지운 라우트(production-claims·requests·results, campaign, strategy, discover, campaign-content-feedback)에 대한 releaseDenial 단언을 해당 라이브러리 시험에서 뺌(라이브러리와 그 시험은 남김).
 - cora-legacy-access: /settings를 보호 경로 예시에서 공개 경로로 옮김(새 /library·/settings 화면)
+- cora-release: 라우트가 export const GET = defineRoute(...) 모양이 되어 메서드 찾는 정규식을 함수·상수 둘 다 받게 고침

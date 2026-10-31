@@ -12,3 +12,5 @@ export {
   type QuickImageInput,
   type QuickImageResult,
 } from './services/quick-image';
+export * from './schemas/quick-image';
+export * from './schemas/preparation-images';
