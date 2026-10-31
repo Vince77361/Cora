@@ -28,7 +28,7 @@ export function CardFontPicker({draft,selected,disabled,onChange}:{draft:Draft;s
 
 /** F020: 자료로 만들 때의 카드 수. 자동(문단마다 한 장)이거나 정한 숫자. */
 export function CardCountPicker({value,onChange}:{value:'auto'|number;onChange:(v:'auto'|number)=>void}){
- return <label style={{display:'flex',gap:8,alignItems:'center',fontSize:14}}>카드 장수<select aria-label="카드 장수" value={String(value)} onChange={e=>onChange(e.target.value==='auto'?'auto':Number(e.target.value))}>
+ return <label style={{display:'flex',gap:8,alignItems:'center',fontSize:14,whiteSpace:'nowrap'}}>카드 장수<select style={{whiteSpace:'normal'}} aria-label="카드 장수" value={String(value)} onChange={e=>onChange(e.target.value==='auto'?'auto':Number(e.target.value))}>
   <option value="auto">자동 (자료 문단 수대로)</option>{Array.from({length:10},(_,i)=>i+3).map(n=><option key={n} value={n}>{n}장 (표지·마무리 포함)</option>)}</select></label>;
 }
 

@@ -2571,3 +2571,12 @@
 .cora-app .cora-ws .auth .auth-switch { margin-top: 18px; color: var(--label-2); }
 .cora-app .cora-ws .auth button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--tint); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cora-app .prep .prep-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--label-2); }
+/* 비율 사본(10/31): 버튼이 제목처럼 보이지 않게, 선택칸과 버튼을 한 줄에. */
+.cora-app .ratio-copy { display: grid; gap: 8px; margin-top: 16px; }
+.cora-app .ratio-copy h4 { margin: 0; font-size: 15px; }
+.cora-app .ratio-copy-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.cora-app .ratio-copy-row label { display: grid; gap: 6px; margin: 0; min-width: 140px; }
+.cora-app .ratio-copy-row select { width: auto; min-width: 140px; }
+.cora-app .ratio-copy .ratio-copy-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(2, 32, 71, .05); color: #333d4b; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cora-app .ratio-copy .ratio-copy-btn:disabled { color: #8b95a1; cursor: not-allowed; }
+.cora-app .ratio-copy p { margin: 0; font-size: 13px; color: var(--label-2); }

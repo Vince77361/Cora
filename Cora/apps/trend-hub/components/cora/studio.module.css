@@ -218,3 +218,6 @@
 /* 보조 버튼이 글자처럼 보이지 않게(10/31): 클래스 없는 버튼에 옅은 회색 바탕 */
 .actions>button:not([class]){background:rgba(2,32,71,.05);color:#333d4b}
 @media (hover:hover){.actions>button:not([class]):not(:disabled):hover{background:rgba(2,32,71,.08)}}
+/* 작은 머리글 글자 바닥(10/31): 12px 아래로 내려가지 않게, 영어 대문자 장식 대신 한글. */
+.eyebrow,.stepTag{font-size:12px!important;letter-spacing:.02em!important}
+.hero p{font-size:14px!important;line-height:1.6!important}
