@@ -48,9 +48,7 @@ export function SourcePicker({
     try {
       const v = await api<{ sources: Source[] }>('/api/cora/video-sources');
       setSources(v.sources.filter(x => x.status === 'ready'));
-      const l = (await (
-        await fetch('/api/cora/video-editor?library=1', { cache: 'no-store' })
-      ).json()) as { videos?: Made[] };
+      const l = await api<{ videos?: Made[] }>('/api/cora/video-editor?library=1');
       setMade((l.videos ?? []).filter(x => x.final && !x.final.stale));
     } catch (e) {
       setError((e as Error).message);

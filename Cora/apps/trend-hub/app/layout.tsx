@@ -3,6 +3,7 @@ import { Noto_Sans_KR } from 'next/font/google';
 import './globals.css';
 import './cora-theme.css';
 import { LegacyShell } from '@/components/layouts/app-shell';
+import { QueryProvider } from '@/lib/api/query-provider';
 
 // 화면 글꼴: Noto Sans KR. next/font가 빌드할 때 받아 앱이 직접 제공한다(실행 중 Google 요청 없음).
 const notoSans = Noto_Sans_KR({
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // 앱 코드와 무관하므로 이 두 태그에만 건다(자식 트리의 진짜 불일치는 그대로 올라온다).
     <html lang="ko" className={notoSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
-        <LegacyShell>{children}</LegacyShell>
+        <QueryProvider>
+          <LegacyShell>{children}</LegacyShell>
+        </QueryProvider>
       </body>
     </html>
   );

@@ -1,31 +1,17 @@
 'use client';
 // 자동 게시 화면(유비 10/30): 자동 준비가 만든 초안 → 사람 승인 → 정한 시각에 Instagram(또는 시험 모드)으로 게시.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './autopost.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
-
-type Account = { igUserId: string; username: string; active: boolean; canPublish: boolean };
-type Plan = {
-  queueId: string;
-  state: string;
-  live: boolean;
-  scheduledLocal: string;
-  accountLabel: string;
-  title: string;
-  publicUrl: string | null;
-  attempts: number;
-};
-type State = {
-  settings: { enabled: boolean; igUserId: string | null; time: string; allowLive: boolean };
-  accounts: Account[];
-  gate: { live: boolean; reasons: string[] };
-  plans: Plan[];
-  preparation: { enabled: boolean; cadence: 'daily' | 'weekly'; nextAt: string };
-  running: boolean;
-};
-type Client = { id: string; name: string };
+import { useSession } from '@/hooks/use-session';
+import { useClients } from '@/features/brands';
+import {
+  useAutopost,
+  useAutopostMutation,
+  type AutopostState as State,
+} from '../hooks/use-autopost';
 
 const STATE_LABEL: Record<string, string> = {
   queued: '예약됨',
@@ -39,23 +25,11 @@ const STATE_LABEL: Record<string, string> = {
   cancelled: '취소됨',
 };
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { cache: 'no-store', ...init });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(toErrorMessage(d, '요청을 처리하지 못했습니다.'));
-  return d as T;
-}
-const post = (body: unknown) =>
-  call<State>('/api/cora/autopost', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
 export function AutopostPage() {
-  const [clients, setClients] = useState<Client[] | null>(null),
-    [clientId, setClientId] = useState(''),
-    [st, setSt] = useState<State | null>(null);
+  const userId = useSession().data?.user?.id;
+  const clientsQuery = useClients(userId);
+  const clients = clientsQuery.data ?? null;
+  const [clientId, setClientId] = useState('');
   // 브랜드 문맥 하나로(10/31): 주소의 ?clientId로 시작하고, 바꾸면 주소와 위 브랜드 표시도 같이 바뀐다.
   const chooseClient = (id: string) => {
     setClientId(id);
@@ -76,41 +50,27 @@ export function AutopostPage() {
     blocked: busy,
   });
   useEffect(() => {
-    call<{ clients: Client[] }>('/api/cora/clients')
-      .then(d => {
-        setClients(d.clients);
-        setClientId(c => c || initialClient(d.clients, window.location.search));
-      })
-      .catch(e => setError(e.message));
-  }, []);
-  const load = useCallback(() => {
-    if (!clientId) return;
-    call<State>(`/api/cora/autopost?clientId=${encodeURIComponent(clientId)}`)
-      .then(d => {
-        setSt(d);
-        setDraft(d.settings);
-        setError('');
-      })
-      .catch(e => {
-        setSt(null);
-        setError(e.message);
-      });
-  }, [clientId]);
-  useEffect(load, [load]);
-  // 화면을 열어 두면 예약 상태를 30초마다 다시 읽는다.
+    if (clients) setClientId(c => c || initialClient(clients, window.location.search));
+  }, [clients]);
+  const autopost = useAutopost(userId, clientId),
+    st: State | null = autopost.data ?? null,
+    mutation = useAutopostMutation(userId, clientId);
+  // 서버에서 새로 읽을 때마다 설정 입력칸을 서버 값으로 맞춘다.
   useEffect(() => {
-    if (!clientId) return;
-    const t = setInterval(load, 30_000);
-    return () => clearInterval(t);
-  }, [clientId, load]);
+    if (autopost.data) setDraft(autopost.data.settings);
+  }, [autopost.data]);
+  useEffect(() => {
+    const failure = clientsQuery.error ?? autopost.error;
+    if (failure) setError(toErrorMessage(failure, '요청을 처리하지 못했습니다.'));
+    else if (autopost.isSuccess) setError('');
+  }, [clientsQuery.error, autopost.error, autopost.isSuccess]);
 
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true);
     setError('');
     setNote('');
     try {
-      const d = await post({ clientId, ...body });
-      setSt(d);
+      const d = await mutation.mutateAsync(body);
       setDraft(d.settings);
       setNote(done);
     } catch (e) {

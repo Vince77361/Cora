@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import s from './nle.module.css';
 import { VOICE_TAKE_LICENSE, SCENE_MAX_SECONDS, type VoiceTake } from '../../utils/scene-doc';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 
 /** 녹음(webm 등)을 모노 24kHz 16비트 WAV로 바꾼다. 서버는 mp3·m4a·wav만 받는다. */
 async function toWav(blob: Blob): Promise<{ wav: Blob; seconds: number }> {
@@ -115,13 +115,10 @@ export function VoiceRecorder({
   async function upload(file: Blob, seconds: number | null, name: string) {
     setBusy('올리는 중…');
     try {
-      const r = await fetch('/api/cora/video-audio', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, license: VOICE_TAKE_LICENSE, data: await b64(file) }),
-        }),
-        v = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(v, '녹음을 올리지 못했어요.'));
+      const v = await apiFetch<{ audio: { id: string; ext: string; duration: number } }>(
+        '/api/cora/video-audio',
+        { json: { name, license: VOICE_TAKE_LICENSE, data: await b64(file) } }
+      );
       const secs = Math.min(SCENE_MAX_SECONDS, seconds ?? v.audio.duration);
       onTake({ file: `${v.audio.id}.${v.audio.ext}`, seconds: secs });
       setDraft(null);

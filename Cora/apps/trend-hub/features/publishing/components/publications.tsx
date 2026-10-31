@@ -1,40 +1,17 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { ScheduledJobs, schedulerApi } from './scheduler';
-import { toErrorMessage } from '@/lib/http/errors';
-type Job = {
-  reviewId: string;
-  id: string;
-  version: number;
-  currentVersion: number;
-  accountLabel: string;
-  scheduledAt: string;
-  status: string;
-  effectiveStatus: string;
-  title: string;
-  brand: string;
-  caption: string;
-};
-type Approval = {
-  client_id?: string | null;
-  id: string;
-  owner_id: string;
-  effectiveStatus: string;
-  version: number;
-  brand?: string;
-  title?: string;
-};
-type Simulation = { id: string; draft_id: string | null; state: string; attempts: number };
-type History = {
-  id: string;
-  fromQueueId: string;
-  fromDraftId: string | null;
-  fromScheduledAt: string | null;
-  toDraftId: string;
-  toScheduledAt: string | null;
-  toStatus: string | null;
-};
+import { apiFetch } from '@/lib/api/client';
+import {
+  useApprovals,
+  usePublications,
+  useSimulations,
+  type Approval,
+  type PublicationJob as Job,
+  type RepublishHistory as History,
+  type Simulation,
+} from '../hooks/use-publications';
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '시각 미정';
 const simLabel: Record<string, string> = {
@@ -62,11 +39,8 @@ export function PublicationDesk({
   focused?: boolean;
   clientId?: string;
 }) {
-  const [simulations, setSimulations] = useState<Simulation[]>([]),
-    [schedulerKey, setSchedulerKey] = useState(0);
-  const [jobs, setJobs] = useState<Job[]>([]),
-    [approvals, setApprovals] = useState<Approval[]>([]),
-    [reviewId, setReviewId] = useState(''),
+  const [schedulerKey, setSchedulerKey] = useState(0);
+  const [reviewId, setReviewId] = useState(''),
     [account, setAccount] = useState(''),
     [time, setTime] = useState(''),
     [busy, setBusy] = useState(false),
@@ -77,51 +51,45 @@ export function PublicationDesk({
     [cTime, setCTime] = useState(''),
     [cNote, setCNote] = useState(''),
     [cJob, setCJob] = useState(false),
-    [rtimes, setRtimes] = useState<Record<string, string>>({}),
-    [history, setHistory] = useState<History[]>([]);
-  async function api(data?: Record<string, unknown>) {
-    const r = await fetch('/api/cora/publications', {
-      method: data ? 'POST' : 'GET',
-      headers: data ? { 'Content-Type': 'application/json' } : undefined,
-      body: data ? JSON.stringify(data) : undefined,
-    });
-    const v = await r.json();
-    if (!r.ok) throw new Error(toErrorMessage(v));
-    return v;
-  }
-  async function simulation(data?: Record<string, unknown>) {
-    const r = await fetch('/api/cora/publications/simulation', {
-      method: data ? 'POST' : 'GET',
-      headers: data ? { 'Content-Type': 'application/json' } : undefined,
-      body: data ? JSON.stringify(data) : undefined,
-    });
-    const v = await r.json();
-    if (!r.ok) throw new Error(toErrorMessage(v));
-    return v;
-  }
+    [rtimes, setRtimes] = useState<Record<string, string>>({});
+  // 서버에서 읽는 세 목록: 게시 준비·검토 요청·모의 작업. 화면 값은 여기서 걸러 만든다.
+  const publicationsQuery = usePublications(userId),
+    approvalsQuery = useApprovals(userId),
+    simulationsQuery = useSimulations(userId, !focused);
+  const reviews = useMemo(
+    () => (approvalsQuery.data?.reviews ?? []).filter(r => !clientId || r.client_id === clientId),
+    [approvalsQuery.data, clientId]
+  );
+  const jobs = useMemo<Job[]>(
+    () =>
+      (publicationsQuery.data?.publications ?? []).filter(
+        p => !clientId || reviews.some(r => r.id === p.reviewId)
+      ),
+    [publicationsQuery.data, reviews, clientId]
+  );
+  const approvals = useMemo<Approval[]>(
+    () => reviews.filter(r => r.owner_id === userId && r.effectiveStatus === 'approved'),
+    [reviews, userId]
+  );
+  const history = publicationsQuery.data?.republished ?? ([] as History[]);
+  const simulations: Simulation[] = focused ? [] : (simulationsQuery.data?.jobs ?? []);
+  const send = (url: string, data?: Record<string, unknown>) =>
+    apiFetch<any>(url, data ? { json: data } : {}); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const api = (data?: Record<string, unknown>) => send('/api/cora/publications', data);
+  const simulation = (data?: Record<string, unknown>) =>
+    send('/api/cora/publications/simulation', data);
+  /** 세 목록을 서버에서 다시 읽는다. 하나라도 실패하면 오류를 던진다. */
   async function refresh() {
-    const [pub, res] = await Promise.all([api(), fetch('/api/cora/reviews')]);
-    if (!res.ok) throw new Error('검토 목록을 불러오지 못했습니다.');
-    const reviews = await res.json();
-    reviews.reviews = reviews.reviews.filter(
-      (r: Approval) => !clientId || r.client_id === clientId
-    );
-    setJobs(
-      pub.publications.filter(
-        (p: Job) => !clientId || reviews.reviews.some((r: Approval) => r.id === p.reviewId)
-      )
-    );
-    setHistory(pub.republished ?? []);
-    setSimulations(focused ? [] : (await simulation()).jobs);
-    setApprovals(
-      reviews.reviews.filter(
-        (r: Approval) => r.owner_id === userId && r.effectiveStatus === 'approved'
-      )
-    );
+    await Promise.all([
+      publicationsQuery.refetch({ throwOnError: true }),
+      approvalsQuery.refetch({ throwOnError: true }),
+      ...(focused ? [] : [simulationsQuery.refetch({ throwOnError: true })]),
+    ]);
   }
   useEffect(() => {
-    void refresh().catch(e => setError(e.message));
-  }, []);
+    const failure = publicationsQuery.error ?? approvalsQuery.error ?? simulationsQuery.error;
+    if (failure) setError(failure.message);
+  }, [publicationsQuery.error, approvalsQuery.error, simulationsQuery.error]);
   async function run(f: () => Promise<void>) {
     if (busy) return;
     setBusy(true);

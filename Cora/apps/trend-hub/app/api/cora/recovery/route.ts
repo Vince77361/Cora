@@ -1,6 +1,6 @@
 import { store } from '@/lib/db/store';
 import { ApiError, legacyErrors } from '@/lib/http/errors';
-import { assertSameActor, defineRoute } from '@/lib/http/route';
+import { defineRoute } from '@/lib/http/route';
 import { DraftRecovery, recoveryInput, recoveryQuery } from '@/features/card-editor/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

@@ -2,7 +2,7 @@
 // AI로 영상 만들기(회의 10/20 → 10/27 영상 유형·정보 전달):
 // ① 영상 유형(정보 전달, 나머지는 준비 중) → ② 숏폼/롱폼 → ③ 세부 모양(비우면 AI가 고름) → ④ 주제·자료 → ⑤ 대본 확인
 // (장면마다 화면 요소 이름표와 바꾸기, 사진 장면은 'AI로 만들기 / 내가 올리기' 고르기, 자막 자리) → 영상 문서 → 편집기.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import s from './editor.module.css';
 import { api } from './app';
 import {
@@ -23,6 +23,8 @@ import { SHORT_MAX_SECONDS } from '../utils/scene-doc';
 import { VISUAL_KINDS, cardFallback, type SceneVisual } from '../utils/visual';
 import { resizeImage } from '../utils/upload';
 import { useTextAi, textAiOff } from '@/hooks/use-text-ai';
+import { useSession } from '@/hooks/use-session';
+import { useAiImageState, type AiImageState } from '@/features/card-editor';
 import { ReferenceInput } from './reference-input';
 import { Choices } from './choices';
 import type { VideoReference } from '../utils/reference';
@@ -30,14 +32,6 @@ import { TRANSITION_LABELS } from './nle/timeline';
 import { TransitionSpeed } from './nle/transition-speed';
 import type { Transition } from '../utils/scene-doc';
 
-type ImageState = {
-  enabled: boolean;
-  simulation: boolean;
-  unitCapKRW: number | null;
-  used: number;
-  limit: number;
-  reason: string;
-};
 type Created = {
   doc: {
     meta: { id: string; version: number };
@@ -117,16 +111,9 @@ export function ShortsMaker({
   const topicOk = Array.from(topic.trim()).length >= 4;
   const ref = Object.keys(reference).length ? reference : undefined;
   const aiOff = textAiOff(useTextAi());
-  const [img, setImg] = useState<ImageState | null>(null),
-    [agree, setAgree] = useState(false);
-  useEffect(() => {
-    fetch('/api/cora/ai-image', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(v => {
-        if (!v.error) setImg(v);
-      })
-      .catch(() => {});
-  }, []);
+  const userId = useSession().data?.user?.id,
+    img: AiImageState | null = useAiImageState(userId).data ?? null;
+  const [agree, setAgree] = useState(false);
   const long = kind === 'long',
     [minN, maxN] = long
       ? [LONG_MIN_SCENES, LONG_MAX_SCENES]

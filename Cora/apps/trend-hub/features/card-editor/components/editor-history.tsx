@@ -1,17 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/api/client';
+import { useSession } from '@/hooks/use-session';
+import { useRevisions, type Revision } from '../hooks/use-revisions';
 import type { Draft } from '@/features/card-editor/utils/model';
 import { toErrorMessage } from '@/lib/http/errors';
 
-type Revision = {
-  version: number;
-  created: string;
-  slideCount: number;
-  captionPreview: string;
-  current: boolean;
-  kind?: string;
-};
 const restoreLabel = (r: Revision) => `v${r.version}${r.kind ? `(${r.kind})` : ''}로 되돌리기`;
 
 /** Saved versions of one project. Restoring returns an unsaved draft through onRestore; saving it creates a new version. */
@@ -24,33 +19,16 @@ export function HistoryPanel({
   currentVersion: number;
   onRestore: (draft: Draft, version: number) => void;
 }) {
-  const [items, setItems] = useState<Revision[]>([]);
+  const userId = useSession().data?.user?.id,
+    revisions = useRevisions(userId, projectId, currentVersion),
+    items: Revision[] = revisions.data ?? [];
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const loaded = !revisions.isPending;
   useEffect(() => {
-    let live = true;
-    fetch(`/api/cora/revisions?projectId=${encodeURIComponent(projectId)}`, {
-      credentials: 'same-origin',
-    })
-      .then(async r => {
-        const b = await r.json();
-        if (!r.ok) throw new Error(toErrorMessage(b, '이력을 불러오지 못했습니다.'));
-        if (live) {
-          setItems(b.revisions);
-          setError('');
-        }
-      })
-      .catch(e => {
-        if (live) setError(e.message);
-      })
-      .finally(() => {
-        if (live) setLoaded(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [projectId, currentVersion]);
+    if (revisions.error) setError(toErrorMessage(revisions.error, '이력을 불러오지 못했습니다.'));
+    else if (revisions.isSuccess) setError('');
+  }, [revisions.error, revisions.isSuccess]);
   async function restore(version: number) {
     if (
       !window.confirm(
@@ -61,14 +39,9 @@ export function HistoryPanel({
     setBusy(version);
     setError('');
     try {
-      const r = await fetch('/api/cora/revisions', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'restore', projectId, version, currentVersion }),
+      const b = await apiFetch<{ draft: Draft }>('/api/cora/revisions', {
+        json: { action: 'restore', projectId, version, currentVersion },
       });
-      const b = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(b, '복원하지 못했습니다.'));
       onRestore(b.draft as Draft, version);
     } catch (e) {
       setError(e instanceof Error ? e.message : '복원하지 못했습니다.');

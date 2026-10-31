@@ -9,6 +9,7 @@ export type ApiErrorCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
   | 'UNAVAILABLE'
+  | 'NETWORK'
   | 'INTERNAL';
 
 export type ApiErrorBody = {

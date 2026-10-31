@@ -3,7 +3,7 @@
 // 판을 열면 저장하지 않은 초안으로 들어오고(현재 저장본은 그대로), 저장하면 새 판이 된다.
 import React, { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor/utils/model';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 
 export interface CompareRow {
   index: number;
@@ -34,22 +34,8 @@ export function compareDrafts(
   return rows;
 }
 
-async function call<T>(url: string, data?: unknown): Promise<T> {
-  const r = await fetch(
-    url,
-    data === undefined
-      ? { credentials: 'same-origin', cache: 'no-store' }
-      : {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        }
-  );
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v, '판을 불러오지 못했습니다.'));
-  return v as T;
-}
+const call = <T,>(url: string, data?: unknown): Promise<T> =>
+  apiFetch<T>(url, data === undefined ? {} : { json: data });
 
 export function VersionNav({
   projectId,

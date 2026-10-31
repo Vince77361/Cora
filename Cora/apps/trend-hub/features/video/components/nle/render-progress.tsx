@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { RenderProgress } from '../../render/scene-video';
 import { progressText } from '../../utils/render-progress-text';
+import { apiFetch } from '@/lib/api/client';
 
 export function RenderProgressBar({
   docId,
@@ -28,11 +29,10 @@ export function RenderProgressBar({
     const tick = async () => {
       setNow(Date.now());
       try {
-        const r = await fetch(`/api/cora/video-editor?id=${encodeURIComponent(docId)}&progress=1`, {
-          cache: 'no-store',
-        });
-        const v = await r.json();
-        if (live && r.ok) setP(v.progress);
+        const v = await apiFetch<{ progress: Parameters<typeof setP>[0] }>(
+          `/api/cora/video-editor?id=${encodeURIComponent(docId)}&progress=1`
+        );
+        if (live) setP(v.progress);
       } catch {
         /* 다음 번에 다시 */
       }

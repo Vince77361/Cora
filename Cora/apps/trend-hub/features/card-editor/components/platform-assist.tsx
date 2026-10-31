@@ -2,17 +2,10 @@
 import { useState } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import type { Draft } from '@/features/card-editor/utils/model';
-import { toErrorMessage } from '@/lib/http/errors';
-async function post(url: string, data: Record<string, unknown>) {
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v));
-  return v;
-}
+import { apiFetch } from '@/lib/api/client';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const post = (url: string, data: Record<string, unknown>): Promise<any> =>
+  apiFetch(url, { json: data });
 type Applied = { path: string; from: unknown; to: unknown };
 type Rejected = { path: string; reason: string };
 /** 자연어 AI 디자인 수정: 요청 한 줄을 허용된 디자인 항목 변경으로만 바꾼다. 카드 문구는 바꾸지 않고, 저장은 호출한 화면이 맡는다. */

@@ -56,6 +56,13 @@ import { artwork, png } from '@/features/card-editor/services/artwork';
 import { exportPack, exportJson, exportSubtitles } from '@/features/card-editor/services/export';
 import styles from './studio.module.css';
 import type { Client, AccessibleClient } from '@/features/brands/server';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api/client';
+import { clientKeys, useClients } from '@/features/brands';
+import { useLoginMutation, useLogoutMutation, useSession } from '@/hooks/use-session';
+import { brandProfileKeys, useBrandProfiles } from '../hooks/use-brand-profiles';
+import { projectKeys, useProjects, type ProjectSummary } from '../hooks/use-projects';
+import { useVideoLibrary } from '../hooks/use-video-library';
 import { BrandReference } from '@/features/brands';
 import { ClientDesk } from '@/features/brands';
 import { InstagramConnection } from '@/features/publishing';
@@ -114,19 +121,7 @@ import type { RecoveryPayload } from '@/features/card-editor/utils/recovery-mode
 import { studioEntry, studioLink } from '@/lib/navigation/workspace-links';
 import { toErrorMessage } from '@/lib/http/errors';
 
-type Account = { id: string; email: string };
-type Summary = {
-  ownerEmail?: string;
-  access?: 'owner' | 'editor';
-  clientId?: string;
-  id: string;
-  version: number;
-  brand: string;
-  title: string;
-  count: number;
-  workStatus: WorkStatus;
-  updatedAt: string;
-};
+type Summary = ProjectSummary;
 type View =
   | 'clients'
   | 'brief'
@@ -141,17 +136,9 @@ type View =
   | 'import'
   | 'shorts';
 
-async function api(url: string, method = 'GET', data?: unknown) {
-  const res = await fetch(`/api/cora${url}`, {
-    method,
-    credentials: 'same-origin',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const body = await res.json();
-  if (!res.ok) throw new Error(toErrorMessage(body, '요청을 완료하지 못했습니다.'));
-  return body;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const api = (url: string, method = 'GET', data?: unknown): Promise<any> =>
+  apiFetch(`/api/cora${url}`, { method, ...(data ? { json: data } : {}) });
 const statusLabel = { draft: '작성 중', review: '검토 필요', ready: '내 검토 완료' };
 function Mark() {
   return (
@@ -187,9 +174,21 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
     if (!leaveTemplates() || !leaveShorts()) return;
     setView(v);
   }
-  const [clientsLoaded, setClientsLoaded] = useState(false);
-  const [clients, setClients] = useState<AccessibleClient[]>([]),
-    [clientId, setClientId] = useState(''),
+  const qc = useQueryClient();
+  // 서버에서 읽는 목록은 사용자 ID를 키에 담은 TanStack Query로 받는다(계정이 바뀌면 이전 계정 자료가 보이지 않는다).
+  const session = useSession(),
+    user = session.data?.user ?? null,
+    loaded = !session.isPending;
+  const clientsQuery = useClients(user?.id),
+    projectsQuery = useProjects(user?.id),
+    brandsQuery = useBrandProfiles(user?.id);
+  const clients = useMemo<AccessibleClient[]>(() => clientsQuery.data ?? [], [clientsQuery.data]),
+    clientsLoaded = !!user && !clientsQuery.isPending;
+  const projects = useMemo<Summary[]>(() => projectsQuery.data ?? [], [projectsQuery.data]),
+    brands = useMemo<BrandProfile[]>(() => brandsQuery.data ?? [], [brandsQuery.data]);
+  const loginMutation = useLoginMutation(),
+    logoutMutation = useLogoutMutation();
+  const [clientId, setClientId] = useState(''),
     [clientFilter, setClientFilter] = useState('');
   function clientBrief(c: Client): Brief {
     return { ...blankBrief, brand: c.name, audience: c.audience, goal: c.goal, accent: c.accent };
@@ -236,9 +235,7 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
         });
     }
   }
-  const [user, setUser] = useState<Account | null>(null),
-    [loaded, setLoaded] = useState(false),
-    [mode, setMode] = useState<'signup' | 'login'>('signup');
+  const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [view, setView] = useState<View>(initialView ?? 'clients'),
     [brief, setBrief] = useState<Brief>({ ...blankBrief }),
     [draft, setDraft] = useState<Draft | null>(null),
@@ -248,19 +245,11 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
   const sharedFrom = project?.access === 'editor' ? project.ownerEmail || '다른 소유자' : '';
   const [videoOptions, setVideoOptions] = useState<VideoOptionsValue>(defaultVideoOptions);
   // 결과 한 목록: 영상 요약을 같이 읽는다.
-  useEffect(() => {
-    if (view !== 'library' || !user) return;
-    let live = true;
-    fetch('/api/cora/video-editor?library=1', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(v => {
-        if (live && v) setLibraryVideos(v.videos ?? []);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [view, user]);
+  const libraryVideosQuery = useVideoLibrary(user?.id, view === 'library');
+  const libraryVideos = useMemo<VideoSummary[]>(
+    () => libraryVideosQuery.data ?? [],
+    [libraryVideosQuery.data]
+  );
   // D114: 대화에서 고른 초안 문장을 1번 카드 본문에 잠가 둔 새 초안으로 연다(한 번만). 브랜드 목록을 읽은 뒤 만든다.
   const chatDraft = useRef<{ text: string; clientId?: string } | null>(null);
   useEffect(() => {
@@ -303,7 +292,6 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
     [rewriteSince, setRewriteSince] = useState<number | null>(null),
     [aiRequest, setAiRequest] = useState(''),
     [libraryKind, setLibraryKind] = useState<LibraryKind>('all'),
-    [libraryVideos, setLibraryVideos] = useState<VideoSummary[]>([]),
     [seedDesign, setSeedDesign] = useState<Partial<Pick<Design, 'ratio' | 'font'>>>({}),
     [seedCta, setSeedCta] = useState(''),
     [checkOpen, setCheckOpen] = useState<{ id: string; project: Project } | null>(null),
@@ -313,14 +301,12 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
       end: number;
     } | null>(null),
     [selected, setSelected] = useState(0),
-    [projects, setProjects] = useState<Summary[]>([]),
     [saved, setSaved] = useState(''),
     [workBusy, setBusy] = useState(false);
   const busy = workBusy || templateApplying;
   const [error, setError] = useState(''),
     [notice, setNotice] = useState('');
-  const [brands, setBrands] = useState<BrandProfile[]>([]),
-    [brandNotes, setBrandNotes] = useState(''),
+  const [brandNotes, setBrandNotes] = useState(''),
     [brandFilter, setBrandFilter] = useState(''),
     [statusFilter, setStatusFilter] = useState('');
   const [reviewEmail, setReviewEmail] = useState('');
@@ -615,51 +601,19 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
     return () => window.removeEventListener('keydown', onKey);
   });
   void historyTick;
+  // 로그아웃하면 고르던 브랜드를 비운다.
   useEffect(() => {
-    api('/session')
-      .then(r => setUser(r.user))
-      .catch(e => setError(e.message))
-      .finally(() => setLoaded(true));
-  }, []);
-  useEffect(() => {
-    if (user)
-      api('/brands')
-        .then(r => setBrands(r.brands))
-        .catch(e => setError(e.message));
-    else setBrands([]);
-  }, [user]);
-  useEffect(() => {
-    let live = true;
-    setClientsLoaded(false);
-    if (user)
-      api('/clients')
-        .then(r => {
-          if (live) {
-            setClients(r.clients);
-            setClientsLoaded(true);
-          }
-        })
-        .catch(e => {
-          if (live) {
-            setError(e.message);
-            setClientsLoaded(true);
-          }
-        });
-    else {
-      setClients([]);
+    if (!user) {
       setClientId('');
       setClientFilter('');
     }
-    return () => {
-      live = false;
-    };
   }, [user]);
+  // 읽기 실패는 화면 위쪽 오류 줄로 보여 준다.
   useEffect(() => {
-    if (user)
-      api('/projects')
-        .then(r => setProjects(r.projects))
-        .catch(e => setError(e.message));
-  }, [user]);
+    const failure =
+      session.error ?? clientsQuery.error ?? projectsQuery.error ?? brandsQuery.error ?? null;
+    if (failure) setError(toErrorMessage(failure));
+  }, [session.error, clientsQuery.error, projectsQuery.error, brandsQuery.error]);
   useEffect(() => {
     const f = (e: BeforeUnloadEvent) => {
       if (dirty || briefDirty || shortsGuard || templateApplying) {
@@ -709,14 +663,13 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     await run(async () => {
-      const r = await api('/session', 'POST', {
+      await loginMutation.mutateAsync({
         mode,
         ref: new URLSearchParams(window.location.search).get('ref') ?? undefined,
-        email: data.get('email'),
-        password: data.get('password'),
+        email: String(data.get('email') ?? ''),
+        password: String(data.get('password') ?? ''),
         ...(mode === 'signup' && data.get('consent') ? { consent: LEGAL_VERSION } : {}),
       });
-      setUser(r.user);
     });
   }
   async function save(override?: Draft, okNote?: (v: number) => string, base?: Project | null) {
@@ -747,7 +700,7 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
       }
       setProject(r.project);
       setSaved(JSON.stringify(next));
-      setProjects((await api('/projects')).projects);
+      await qc.invalidateQueries({ queryKey: projectKeys.all(user?.id ?? '') });
       setViewingVersion(null);
       setNotice(okNote ? okNote(r.project.version) : `버전 ${r.project.version} 저장 완료`);
     });
@@ -864,12 +817,10 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
       return;
     await run(async () => {
       await recovery.checkpoint();
-      await api('/session', 'DELETE');
-      setUser(null);
+      await logoutMutation.mutateAsync();
       setDraft(null);
       setProject(null);
       setSaved('');
-      setProjects([]);
       setBrief({ ...blankBrief });
       currentBriefBaseline.current = { ...blankBrief };
       setView('clients');
@@ -981,7 +932,7 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
       setClientId('');
       setBrief({ ...blankBrief });
       currentBriefBaseline.current = { ...blankBrief };
-      setProjects((await api('/projects')).projects);
+      await qc.invalidateQueries({ queryKey: projectKeys.all(user?.id ?? '') });
       setView('library');
       setNotice('작업을 삭제했습니다.');
     });
@@ -995,7 +946,9 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
         accent: brief.accent,
         notes: brandNotes,
       });
-      setBrands([r.brand, ...brands]);
+      qc.setQueryData<{ brands: BrandProfile[] }>(brandProfileKeys.all(user?.id ?? ''), old => ({
+        brands: [r.brand, ...(old?.brands ?? [])],
+      }));
       setNotice('브랜드 설정을 보관했습니다. 다음 콘텐츠에 다시 적용할 수 있어요.');
     });
   }
@@ -1278,10 +1231,17 @@ export function Studio({ initialView }: { initialView?: 'library' | 'settings' }
                 <ClientDesk
                   clients={clients}
                   onSaved={c =>
-                    setClients(old => [
-                      { ...c, access: 'owner' },
-                      ...old.filter(x => x.id !== c.id),
-                    ])
+                    qc.setQueryData<{ workspaceId: string; clients: AccessibleClient[] }>(
+                      clientKeys.list(user?.id ?? ''),
+                      old =>
+                        old && {
+                          ...old,
+                          clients: [
+                            { ...c, access: 'owner' },
+                            ...old.clients.filter(x => x.id !== c.id),
+                          ],
+                        }
+                    )
                   }
                   onCreate={startClient}
                 />

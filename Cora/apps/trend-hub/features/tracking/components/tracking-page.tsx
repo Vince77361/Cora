@@ -1,50 +1,21 @@
 'use client';
 // 인플루언서 성과 추적 대시보드(유비 10/30): 협업 게시물 링크를 넣으면 성과를 평소 대비로 계속 모아 보여 준다.
 // 화면을 열어 두면 60초마다 저장된 값을 다시 읽는다(외부 호출은 서버 갱신 주기와 '지금 새로고침'만).
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import s from './tracking.module.css';
 import { compact, type Metrics } from '@/features/tracking/utils/model';
 import { toErrorMessage } from '@/lib/http/errors';
-
-type Post = {
-  id: string;
-  shortcode: string;
-  url: string;
-  username: string;
-  postedAt: string | null;
-  source: 'public' | 'connected' | null;
-  status: string;
-  error: string | null;
-  lastPolledAt: string | null;
-  nextPollAt: string | null;
-  latest: Metrics | null;
-  baseline: number | null;
-  multiple: number | null;
-  series: { at: string; views: number | null; likes: number | null }[];
-};
-type Group = {
-  id: string;
-  name: string;
-  posts: Post[];
-  totals: Metrics;
-  connections: {
-    id: string;
-    username: string;
-    connectedAt: string;
-    active: boolean;
-    insights: boolean;
-  }[];
-  invites: { path: string; expiresAt: string }[];
-};
-type State = {
-  groups: Group[];
-  calls: { used: number; limit: number };
-  keyReady: boolean;
-  running: boolean;
-};
-type Client = { id: string; name: string };
+import { useSession } from '@/hooks/use-session';
+import { useClients } from '@/features/brands';
+import {
+  useTracking,
+  useTrackingMutation,
+  type TrackedPost as Post,
+  type TrackingGroup as Group,
+  type TrackingState as State,
+} from '../hooks/use-tracking';
 
 const when = (iso: string | null) =>
   iso
@@ -63,13 +34,6 @@ const STATUS: Record<string, string> = {
   waiting: '서버 설정 기다림',
   error: '수집 문제',
 };
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { cache: 'no-store', ...init });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(toErrorMessage(d, '요청을 처리하지 못했습니다.'));
-  return d as T;
-}
 
 /** 조회 추이 작은 그래프. 점이 하나면 그리지 않는다. */
 function Spark({ series }: { series: Post['series'] }) {
@@ -105,9 +69,10 @@ function Spark({ series }: { series: Post['series'] }) {
 }
 
 export function TrackingPage() {
-  const [clients, setClients] = useState<Client[] | null>(null),
-    [clientId, setClientId] = useState(''),
-    [st, setSt] = useState<State | null>(null),
+  const userId = useSession().data?.user?.id;
+  const clientsQuery = useClients(userId);
+  const clients = clientsQuery.data ?? null;
+  const [clientId, setClientId] = useState(''),
     [groupId, setGroupId] = useState('');
   // 브랜드 문맥 하나로(10/31): 주소의 ?clientId로 시작하고, 바꾸면 주소와 위 브랜드 표시도 같이 바뀐다.
   const chooseClient = (id: string) => {
@@ -130,43 +95,27 @@ export function TrackingPage() {
     blocked: busy,
   });
   useEffect(() => {
-    call<{ clients: Client[] }>('/api/cora/clients')
-      .then(d => {
-        setClients(d.clients);
-        setClientId(c => c || initialClient(d.clients, window.location.search));
-      })
-      .catch(e => setError(e.message));
-  }, []);
-  const load = useCallback(() => {
-    if (!clientId) return;
-    call<State>(`/api/cora/tracking?clientId=${encodeURIComponent(clientId)}`)
-      .then(d => {
-        setSt(d);
-        setError('');
-        setGroupId(g => (d.groups.some(x => x.id === g) ? g : (d.groups[0]?.id ?? '')));
-      })
-      .catch(e => {
-        setSt(null);
-        setError(e.message);
-      });
-  }, [clientId]);
-  useEffect(load, [load]);
+    if (clients) setClientId(c => c || initialClient(clients, window.location.search));
+  }, [clients]);
+  const tracking = useTracking(userId, clientId),
+    st: State | null = tracking.data ?? null,
+    mutation = useTrackingMutation(userId, clientId);
+  // 서버에서 새로 읽을 때마다, 보던 묶음이 아직 있으면 그대로 두고 없으면 첫 묶음으로 옮긴다.
   useEffect(() => {
-    if (!clientId) return;
-    const t = setInterval(load, 60_000);
-    return () => clearInterval(t);
-  }, [clientId, load]);
+    const d = tracking.data;
+    if (d) setGroupId(g => (d.groups.some(x => x.id === g) ? g : (d.groups[0]?.id ?? '')));
+  }, [tracking.data]);
+  useEffect(() => {
+    const failure = clientsQuery.error ?? tracking.error;
+    if (failure) setError(toErrorMessage(failure, '요청을 처리하지 못했습니다.'));
+    else if (tracking.isSuccess) setError('');
+  }, [clientsQuery.error, tracking.error, tracking.isSuccess]);
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true);
     setError('');
     setNote('');
     try {
-      const d = await call<State>('/api/cora/tracking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clientId, ...body }),
-      });
-      setSt(d);
+      const d = await mutation.mutateAsync(body);
       setNote(done);
       return d;
     } catch (e) {

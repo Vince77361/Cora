@@ -1,7 +1,9 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import s from '@/components/ui/workbench.module.css';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
+import { useSession } from '@/hooks/use-session';
+import { useSchedulerOverview } from '../hooks/use-scheduler';
 export type ScheduledJob = {
   id: string;
   kind: 'publication_tick' | 'recipe_run';
@@ -31,16 +33,12 @@ const outcomeLabel: Record<string, string> = {
   lease_expired: '응답 없이 종료',
 };
 const kindLabel = { publication_tick: '모의 게시 자동 진행', recipe_run: '레시피 반복 실행' };
-export async function schedulerApi(data?: Record<string, unknown>, id?: string) {
-  const r = await fetch('/api/cora/scheduler' + (id ? `?id=${encodeURIComponent(id)}` : ''), {
-    method: data ? 'POST' : 'GET',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v));
-  return v;
-}
+export const schedulerApi = (data?: Record<string, unknown>, id?: string) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  apiFetch<any>(
+    '/api/cora/scheduler' + (id ? `?id=${encodeURIComponent(id)}` : ''),
+    data ? { json: data } : {}
+  );
 export function fmtInterval(ms: number | null) {
   if (ms == null) return '1회';
   if (ms % 86400000 === 0) return `${ms / 86400000}일마다`;
@@ -58,22 +56,24 @@ export function ScheduledJobs({
   names?: Record<string, string>;
   onChange?: () => Promise<void> | void;
 }) {
-  const [jobs, setJobs] = useState<ScheduledJob[]>([]),
-    [background, setBackground] = useState(false),
-    [aiAutomation, setAiAutomation] = useState(false),
-    [runs, setRuns] = useState<Record<string, Run[]>>({}),
+  const userId = useSession().data?.user?.id;
+  const overview = useSchedulerOverview<ScheduledJob>(userId);
+  const jobs = useMemo(
+    () => (overview.data?.jobs ?? []).filter(j => j.kind === kind),
+    [overview.data, kind]
+  );
+  const background = overview.data?.background ?? false,
+    aiAutomation = overview.data?.aiAutomation ?? false;
+  const [runs, setRuns] = useState<Record<string, Run[]>>({}),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
-  const refresh = useCallback(async () => {
-    const v = await schedulerApi();
-    setJobs(v.jobs.filter((j: ScheduledJob) => j.kind === kind));
-    setBackground(v.background);
-    setAiAutomation(v.aiAutomation);
-  }, [kind]);
+  const refresh = async () => {
+    await overview.refetch({ throwOnError: true });
+  };
   useEffect(() => {
-    void refresh().catch(e => setError(e.message));
-  }, [refresh]);
+    if (overview.error) setError(overview.error.message);
+  }, [overview.error]);
   async function run(f: () => Promise<void>) {
     if (busy) return;
     setBusy(true);

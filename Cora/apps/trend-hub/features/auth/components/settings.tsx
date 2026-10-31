@@ -1,56 +1,37 @@
 'use client';
-import { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import s from '@/components/ui/workbench.module.css';
 import { t, LANGS } from '@/features/auth/utils/i18n';
 import { toErrorMessage } from '@/lib/http/errors';
-type Pref = { kind: string; inapp: boolean; email: boolean };
-type Note = {
-  id: string;
-  kind: string;
-  title: string;
-  body: string;
-  link: string;
-  read: boolean;
-  created: string;
-};
-type View = { language: string; prefs: Pref[]; notifications: Note[]; unread: number };
-async function api(data?: Record<string, unknown>): Promise<View> {
-  const r = await fetch('/api/cora/settings', {
-    method: data ? 'POST' : 'GET',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v));
-  return v;
-}
+import { useSession } from '@/hooks/use-session';
+import { useSettings, useSettingsMutation } from '../hooks/use-settings';
 /** Language, per-event notification channels, and the in-app notification center. */
 export function SettingsDesk({
   onLanguage,
   account,
 }: { onLanguage?: (lang: string) => void; account?: ReactNode } = {}) {
-  const [data, setData] = useState<View | null>(null),
-    [busy, setBusy] = useState(false),
+  const userId = useSession().data?.user?.id,
+    settings = useSettings(userId),
+    mutation = useSettingsMutation(userId),
+    data = settings.data ?? null;
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
   const lang = data?.language ?? 'ko';
-  const refresh = useCallback(async () => {
-    const v = await api();
-    setData(v);
-    onLanguage?.(v.language);
-  }, [onLanguage]);
+  // 서버 설정을 읽거나 저장하면 화면 언어도 같이 맞춘다.
   useEffect(() => {
-    void refresh().catch(e => setError(e.message));
-  }, [refresh]);
+    if (data) onLanguage?.(data.language);
+  }, [data, onLanguage]);
+  useEffect(() => {
+    if (settings.error) setError(toErrorMessage(settings.error));
+  }, [settings.error]);
   async function run(d: Record<string, unknown>) {
     if (busy) return;
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      const v = await api(d);
-      setData(v);
-      onLanguage?.(v.language);
+      const v = await mutation.mutateAsync(d);
       setNotice(t(v.language, 'settings.saved'));
     } catch (e) {
       setError((e as Error).message);

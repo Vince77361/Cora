@@ -2,7 +2,7 @@
 // 크리에이터 연결 화면(로그인 없음, 유비 10/30): 브랜드가 보낸 링크로 Instagram 읽기 권한을 연결하고, 같은 화면에서 끊는다.
 import React, { useEffect, useState } from 'react';
 import s from './tracking.module.css';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 
 type View = {
   valid: boolean;
@@ -30,8 +30,7 @@ export function CreatorConnect({ invite }: { invite: string }) {
     [result, setResult] = useState('');
   useEffect(() => {
     setResult(new URLSearchParams(window.location.search).get('result') ?? '');
-    fetch(`/api/cora/creator-connect?invite=${encodeURIComponent(invite)}`, { cache: 'no-store' })
-      .then(r => r.json())
+    apiFetch<View>(`/api/cora/creator-connect?invite=${encodeURIComponent(invite)}`)
       .then(setView)
       .catch(() => setError('불러오지 못했어요.'));
   }, [invite]);
@@ -39,15 +38,11 @@ export function CreatorConnect({ invite }: { invite: string }) {
     setBusy(true);
     setError('');
     try {
-      const r = await fetch('/api/cora/creator-connect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invite, action }),
+      const d = await apiFetch<View & { url?: string }>('/api/cora/creator-connect', {
+        json: { invite, action },
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(d, '요청을 처리하지 못했어요.'));
       if (action === 'start') {
-        window.location.href = d.url;
+        window.location.href = d.url!;
         return;
       }
       setView(d);

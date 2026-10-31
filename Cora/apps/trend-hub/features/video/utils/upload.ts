@@ -1,4 +1,5 @@
 import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 // 브라우저에서 사진을 줄이고 장면 영상을 올리는 코드.
 /** 고른 사진을 긴 변 최대 1080px의 JPEG로 줄여, 저장 요청이 3MB 제한 아래에 머물게 한다. */
 export async function resizeImage(file: File, max = 1080, quality = 0.8): Promise<string> {
@@ -32,10 +33,11 @@ export async function uploadVideo(
 ): Promise<{ id: string; duration: number }> {
   if (file.size > 200 * 1024 * 1024) throw new Error('영상은 200MB 이하여야 합니다.');
   const post = async (url: string, init: RequestInit) => {
-    const r = await fetch(url, { method: 'POST', ...init });
-    const v = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(toErrorMessage(v, '영상을 올리지 못했습니다.'));
-    return v;
+    try {
+      return await apiFetch<any>(url, { method: 'POST', ...init }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    } catch (e) {
+      throw new Error(toErrorMessage(e, '영상을 올리지 못했습니다.'));
+    }
   };
   const begin = await post('/api/cora/video-sources', {
     headers: { 'Content-Type': 'application/json' },

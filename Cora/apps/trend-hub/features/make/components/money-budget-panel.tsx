@@ -21,7 +21,8 @@ import {
   Note,
   shortDateTime,
 } from '@/components/ui/primitives';
-import { toErrorMessage } from '@/lib/http/errors';
+import { ApiError, toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 const won = (n: number) => n.toLocaleString('ko-KR') + '원';
 export function MoneyBudgetPanel({
   actorId,
@@ -59,13 +60,15 @@ export function MoneyBudgetPanel({
         ...(month ? { period: month } : {}),
         ...(before ? { before } : {}),
       });
-      const r = await fetch('/api/cora/budget?' + q, { cache: 'no-store' }),
-        v = await r.json();
-      if (actor.current !== id || seq.current !== n) return;
-      if (!r.ok) {
-        if (r.status === 401 || r.status === 409) onIdentityLost();
-        throw new Error(toErrorMessage(v, '비용 예약 기록을 읽지 못했습니다.'));
+      let v: BudgetResponse;
+      try {
+        v = await apiFetch<BudgetResponse>('/api/cora/budget?' + q);
+      } catch (e) {
+        if (actor.current !== id || seq.current !== n) return;
+        if (e instanceof ApiError && (e.status === 401 || e.status === 409)) onIdentityLost();
+        throw new Error(toErrorMessage(e, '비용 예약 기록을 읽지 못했습니다.'));
       }
+      if (actor.current !== id || seq.current !== n) return;
       if (v.scope !== 'own-account' || !v.history || (month && v.history.period !== month))
         throw new Error('조회 계정이나 월을 확인하지 못했습니다.');
       const next = appendBudgetPage(data, v, before);

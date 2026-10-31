@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import s from '@/features/card-editor/components/studio.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 /** Not mounted yet: the lead mounts <VideoOptions/> beside the existing MP4 button and the other panels in the video section. */
 export type VideoOptionsValue = {
   ratio: '9:16' | '4:5' | '1:1';
@@ -31,17 +32,9 @@ export const renderFields = (o: VideoOptionsValue) => ({
   strict: o.strict,
   ...(o.bgmId ? { bgm: { id: o.bgmId, volume: o.volume, fadeOut: o.fadeOut } } : {}),
 });
-async function call(url: string, method = 'GET', data?: unknown) {
-  const r = await fetch(url, {
-    method,
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json();
-  if (!r.ok)
-    throw Object.assign(new Error(toErrorMessage(v, '요청 실패')), { status: r.status, body: v });
-  return v;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const call = (url: string, method = 'GET', data?: unknown): Promise<any> =>
+  apiFetch(url, { method, ...(data ? { json: data } : {}) });
 type Audio = { id: string; name: string; license: string; duration: number };
 export function VideoOptions({
   value,

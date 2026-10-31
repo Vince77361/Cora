@@ -3,25 +3,12 @@
 // 유료일 때는 비용 동의 체크 없이는 만들지 않는다. 글자가 보이는 사진은 경고한다.
 import React, { useEffect, useState } from 'react';
 import { toErrorMessage } from '@/lib/http/errors';
-
-type State = {
-  enabled: boolean;
-  simulation: boolean;
-  model: string;
-  unitCapKRW: number | null;
-  reason: string;
-  used: number;
-  limit: number;
-};
-type Result = {
-  image: string;
-  provider: string;
-  model: string;
-  simulation: boolean;
-  textCheck: { status: string };
-  used: number;
-  limit: number;
-};
+import { useSession } from '@/hooks/use-session';
+import {
+  useAiImageMutation,
+  useAiImageState,
+  type AiImageResult as Result,
+} from '../hooks/use-ai-image';
 
 export function AiImageMaker({
   target,
@@ -41,23 +28,20 @@ export function AiImageMaker({
   onUse: (dataUri: string) => void;
 }) {
   const [open, setOpen] = useState(false),
-    [st, setSt] = useState<State | null>(null),
     [desc, setDesc] = useState(''),
     [agree, setAgree] = useState(false);
   const [since, setSince] = useState<number | null>(null),
     [now, setNow] = useState(0),
     [result, setResult] = useState<Result | null>(null),
     [error, setError] = useState('');
+  const userId = useSession().data?.user?.id,
+    stateQuery = useAiImageState(userId, open),
+    st = stateQuery.data ?? null,
+    makeMutation = useAiImageMutation(userId);
   useEffect(() => {
-    if (!open || st) return;
-    fetch('/api/cora/ai-image', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(v => {
-        if (!v.error) setSt(v);
-        else setError(toErrorMessage(v));
-      })
-      .catch(() => setError('AI 사진 설정을 읽지 못했어요.'));
-  }, [open, st]);
+    if (stateQuery.error)
+      setError(toErrorMessage(stateQuery.error, 'AI 사진 설정을 읽지 못했어요.'));
+  }, [stateQuery.error]);
   useEffect(() => {
     if (!since) return;
     const t = setInterval(() => setNow(Date.now()), 500);
@@ -74,23 +58,16 @@ export function AiImageMaker({
     setSince(Date.now());
     setNow(Date.now());
     try {
-      const r = await fetch('/api/cora/ai-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          target,
-          clientId: client || null,
-          description: desc,
-          headline,
-          body,
-          ratio,
-          confirm: agree,
-        }),
+      const v = await makeMutation.mutateAsync({
+        target,
+        clientId: client || null,
+        description: desc,
+        headline,
+        body,
+        ratio,
+        confirm: agree,
       });
-      const v = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(v, '사진을 만들지 못했어요.'));
       setResult(v);
-      setSt(x => x && { ...x, used: v.used });
     } catch (e) {
       setError((e as Error).message);
     } finally {

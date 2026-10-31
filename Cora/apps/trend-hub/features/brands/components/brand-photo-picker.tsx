@@ -3,6 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor';
 import type { BrandPhoto } from '@/features/brands/services/brand-photos';
+import { apiFetch } from '@/lib/api/client';
+import { useQuery } from '@tanstack/react-query';
+import { useSession } from '@/hooks/use-session';
 
 async function sha256(text: string) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -33,26 +36,22 @@ export function BrandPhotoPicker({
   onPick: (dataUri: string) => void;
 }) {
   const [open, setOpen] = useState(false),
-    [photos, setPhotos] = useState<BrandPhoto[] | null>(null),
     [used, setUsed] = useState<Map<string, number[]>>(new Map()),
     [error, setError] = useState('');
+  const userId = useSession().data?.user?.id,
+    photosQuery = useQuery({
+      queryKey: ['brand-photos', userId ?? '', clientId],
+      queryFn: () =>
+        apiFetch<{ photos?: BrandPhoto[] }>(
+          '/api/cora/projects?' + new URLSearchParams({ photos: '1', clientId })
+        ),
+      enabled: !!userId && open,
+      select: d => d.photos ?? [],
+    });
+  const photos: BrandPhoto[] | null = photosQuery.data ?? null;
   useEffect(() => {
-    if (!open) return;
-    let live = true;
-    fetch('/api/cora/projects?' + new URLSearchParams({ photos: '1', clientId }), {
-      cache: 'no-store',
-    })
-      .then(r => r.json())
-      .then(v => {
-        if (live) setPhotos(v.photos ?? []);
-      })
-      .catch(() => {
-        if (live) setError('사진 목록을 불러오지 못했습니다.');
-      });
-    return () => {
-      live = false;
-    };
-  }, [open, clientId]);
+    if (photosQuery.error) setError('사진 목록을 불러오지 못했습니다.');
+  }, [photosQuery.error]);
   useEffect(() => {
     let live = true;
     void usedPhotos(draft).then(m => {

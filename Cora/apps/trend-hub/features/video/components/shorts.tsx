@@ -9,7 +9,7 @@ import {
   assertShortsCandidates,
   type BrowserShortsPlan,
 } from '@/features/video/services/shorts-plan-request';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 type Source = {
   id: string;
   name: string;
@@ -39,16 +39,9 @@ type Made = {
   title: string;
   bgm: { name: string; license: string } | null;
 };
-async function call(url: string, data?: Record<string, unknown>) {
-  const r = await fetch(url, {
-    method: data ? 'POST' : 'GET',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(toErrorMessage(v, '요청 실패'));
-  return v;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const call = (url: string, data?: Record<string, unknown>): Promise<any> =>
+  apiFetch(url, data ? { json: data } : {});
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const b64 = (f: File) =>
   new Promise<string>((res, rej) => {

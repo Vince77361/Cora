@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RecoveryPayload, RecoverySummary } from '@/features/card-editor/utils/recovery-model';
 import styles from './studio.module.css';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 
 type Slot = {
   actor: string;
@@ -20,14 +20,10 @@ async function request(
   version: number | null,
   payload?: RecoveryPayload
 ) {
-  const r = await fetch('/api/cora/recovery', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ actorId: actor, action, id, version, payload }),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return apiFetch<any>('/api/cora/recovery', {
+    json: { actorId: actor, action, id, version, payload },
   });
-  const b = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(b, '초안을 보관하지 못했습니다.'));
-  return b;
 }
 /** Content stays on the authenticated server. No customer material enters browser storage. */
 export function useDraftRecovery(
@@ -69,10 +65,14 @@ export function useDraftRecovery(
       setDrafts([]);
       return;
     }
-    const r = await fetch('/api/cora/recovery?actorId=' + encodeURIComponent(a));
-    const b = await r.json();
+    let b: { drafts: RecoverySummary[] };
+    try {
+      b = await apiFetch('/api/cora/recovery?actorId=' + encodeURIComponent(a));
+    } catch (e) {
+      if (currentActor.current !== a) return;
+      throw e;
+    }
     if (currentActor.current !== a) return;
-    if (!r.ok) throw new Error(toErrorMessage(b));
     setDrafts(b.drafts);
   }
   function checkpoint(): Promise<void> {
@@ -177,12 +177,16 @@ export function useDraftRecovery(
   async function load(id: string) {
     const a = actor;
     if (!a) throw new Error('로그인이 필요합니다.');
-    const r = await fetch(
-      '/api/cora/recovery?id=' + encodeURIComponent(id) + '&actorId=' + encodeURIComponent(a)
-    );
-    const b = await r.json();
+    let b: { draft: { version: number; payload: unknown } };
+    try {
+      b = await apiFetch(
+        '/api/cora/recovery?id=' + encodeURIComponent(id) + '&actorId=' + encodeURIComponent(a)
+      );
+    } catch (e) {
+      if (currentActor.current !== a) throw new Error('로그인 사용자가 바뀌었습니다.');
+      throw e;
+    }
     if (currentActor.current !== a) throw new Error('로그인 사용자가 바뀌었습니다.');
-    if (!r.ok) throw new Error(toErrorMessage(b));
     consumed.current = { actor: a, id, version: b.draft.version, key: '' };
     return b.draft.payload as RecoveryPayload;
   }

@@ -4,7 +4,7 @@ import type { ClientAccountBinding } from '@/features/brands/server';
 import { instagramReturnNotice } from '@/features/publishing/services/instagram-return';
 import { AccountSupport } from './account-support';
 import s from '@/components/ui/workbench.module.css';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
 type View = {
   clientId: string;
   access: 'owner' | 'editor';
@@ -22,16 +22,9 @@ type Setup = {
   localConfigReady: boolean;
   checks: { id: string; label: string; ready: boolean; help: string }[];
 };
-async function request(url: string, data?: unknown) {
-  const r = await fetch(url, {
-    method: data ? 'POST' : 'GET',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v));
-  return v;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const request = (url: string, data?: unknown): Promise<any> =>
+  apiFetch(url, data ? { json: data } : {});
 export function InstagramConnection({
   clientId = '',
   focused = true,

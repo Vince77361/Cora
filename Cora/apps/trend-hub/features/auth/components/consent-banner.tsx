@@ -1,43 +1,24 @@
 'use client';
 // 작업 17: 로그인한 사용자가 현재 판의 이용약관·개인정보처리방침에 동의하지 않았으면 위에 띄운다.
-import React, { useEffect, useState } from 'react';
-import type { ConsentStatus } from '@/features/auth/services/consent';
+import React, { useState } from 'react';
 import { toErrorMessage } from '@/lib/http/errors';
+import { useSession } from '@/hooks/use-session';
+import { useAgreeMutation, useConsent } from '../hooks/use-consent';
 
 export function ConsentBanner() {
-  const [status, setStatus] = useState<ConsentStatus | null>(null),
-    [checked, setChecked] = useState(false),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    fetch('/api/cora/consent', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(v => {
-        if (live && v) setStatus(v.consent);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
+  const userId = useSession().data?.user?.id,
+    status = useConsent(userId).data ?? null,
+    agreeMutation = useAgreeMutation(userId);
+  const [checked, setChecked] = useState(false),
+    [error, setError] = useState('');
+  const busy = agreeMutation.isPending;
   if (!status || status.complete) return null;
   async function agree() {
-    setBusy(true);
     setError('');
     try {
-      const r = await fetch('/api/cora/consent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ agree: true, version: status!.version }),
-        }),
-        v = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(v));
-      setStatus(v.consent);
+      await agreeMutation.mutateAsync(status!.version);
     } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+      setError(toErrorMessage(e));
     }
   }
   return (

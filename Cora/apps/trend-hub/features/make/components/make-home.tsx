@@ -1,43 +1,37 @@
 'use client';
 // 만들기 첫 화면(11/1 새 뼈대): 브랜드를 고르고 카드뉴스·영상 중 무엇을 만들지 고른다.
 // 예전 '자동 준비' 화면은 기획 흐름이 지워지면서 쓸 수 없게 되어 이 화면으로 바꿨다.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ContentChooser } from './content-chooser';
 import { MoneyBudgetPanel } from './money-budget-panel';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
-import { toErrorMessage } from '@/lib/http/errors';
+import { useSession } from '@/hooks/use-session';
+import { useClients } from '@/features/brands';
 
-type Client = { id: string; name: string; access?: string };
 type Status = 'loading' | 'signed-out' | 'ready' | 'error';
 
 export function MakeHome() {
-  const [status, setStatus] = useState<Status>('loading'),
-    [clients, setClients] = useState<Client[]>([]),
-    [clientId, setClientId] = useState(''),
-    [userId, setUserId] = useState('');
-
+  const session = useSession(),
+    userId = session.data?.user?.id ?? '',
+    clientsQuery = useClients(session.data?.user?.id),
+    clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
+  const [clientId, setClientId] = useState('');
+  const status: Status = session.isError
+    ? 'error'
+    : session.isPending
+      ? 'loading'
+      : !session.data?.user
+        ? 'signed-out'
+        : clientsQuery.isError
+          ? 'error'
+          : clientsQuery.isPending
+            ? 'loading'
+            : 'ready';
   useEffect(() => {
-    let live = true;
-    Promise.all([
-      fetch('/api/cora/session', { cache: 'no-store' }).then(r => r.json()),
-      fetch('/api/cora/clients', { cache: 'no-store' }),
-    ])
-      .then(async ([session, r]) => {
-        if (r.status === 401 || !session?.user) return live && setStatus('signed-out');
-        const v = await r.json();
-        if (!r.ok) throw new Error(toErrorMessage(v));
-        if (!live) return;
-        setUserId(session.user.id);
-        setClients(v.clients);
-        setClientId(initialClient(v.clients, window.location.search));
-        setStatus('ready');
-      })
-      .catch(() => live && setStatus('error'));
-    return () => {
-      live = false;
-    };
-  }, []);
+    if (clientsQuery.data)
+      setClientId(c => c || initialClient(clientsQuery.data, window.location.search));
+  }, [clientsQuery.data]);
 
   useCoraNavigationScope({
     clientId: status === 'ready' ? clientId : null,

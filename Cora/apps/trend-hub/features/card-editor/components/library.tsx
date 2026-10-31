@@ -1,6 +1,11 @@
 'use client';
 import type { TemplateChoice } from '@/features/card-editor/utils/template-layout-request';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api/client';
+import { useSession } from '@/hooks/use-session';
+import { libraryKeys, useLibrary } from '../hooks/use-library';
+import { useProjects } from '../hooks/use-projects';
 import s from '@/components/ui/workbench.module.css';
 import { CARD_FONTS } from '@/features/card-editor/utils/model';
 import { templateMatches } from '@/features/card-editor/utils/template-search';
@@ -39,16 +44,9 @@ const tplLabel = {
   bold: '볼드',
   magazine: '매거진',
 };
-async function request(data?: Record<string, unknown>, query = ''): Promise<View> {
-  const r = await fetch('/api/cora/library' + query, {
-    method: data ? 'POST' : 'GET',
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
-  });
-  const v = await r.json();
-  if (!r.ok) throw new Error(toErrorMessage(v));
-  return v;
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const post = (data: Record<string, unknown>): Promise<View> =>
+  apiFetch('/api/cora/library', { json: data });
 /** Asset library: personal card templates (favorite, copy built-ins, edit), brand logos (max 5), reusable CTA phrases. */
 export function LibraryDesk({
   onApply,
@@ -59,12 +57,19 @@ export function LibraryDesk({
   blocked?: boolean;
   onApply?: (choice: TemplateChoice) => void;
 }) {
-  const api = (data?: Record<string, unknown>) =>
-    request(data ? { ...data, clientId } : undefined, '?' + new URLSearchParams({ clientId }));
+  const qc = useQueryClient();
+  const userId = useSession().data?.user?.id;
+  const api = (data: Record<string, unknown>) => post({ ...data, clientId });
   const [query, setQuery] = useState('');
-  const [data, setData] = useState<View | null>(null),
-    [projects, setProjects] = useState<Proj[]>([]),
-    [projectId, setProjectId] = useState(''),
+  const libraryQuery = useLibrary<View>(userId, clientId),
+    data = libraryQuery.data ?? null;
+  const setData = (v: View) => qc.setQueryData(libraryKeys.view(userId ?? '', clientId), v);
+  const projectsQuery = useProjects(userId);
+  const projects = useMemo<Proj[]>(
+    () => (projectsQuery.data ?? []).filter(p => (p.clientId ?? '') === clientId),
+    [projectsQuery.data, clientId]
+  );
+  const [projectId, setProjectId] = useState(''),
     [name, setName] = useState(''),
     [editing, setEditing] = useState<{
       id: string;
@@ -82,19 +87,13 @@ export function LibraryDesk({
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
   const busy = localBusy || blocked;
-  const refresh = useCallback(async () => setData(await api()), [clientId]);
   useEffect(() => {
-    void refresh().catch(e => setError(e.message));
-    void fetch('/api/cora/projects')
-      .then(r => r.json())
-      .then(v => {
-        const list = (v.projects || []) as Proj[];
-        const scoped = list.filter(p => (p.clientId ?? '') === clientId);
-        setProjects(scoped);
-        if (scoped[0]) setProjectId(scoped[0].id);
-      })
-      .catch(() => {});
-  }, [refresh, clientId]);
+    if (libraryQuery.error) setError(toErrorMessage(libraryQuery.error));
+  }, [libraryQuery.error]);
+  // 브랜드를 바꾸거나 목록을 처음 받으면 첫 작업을 골라 둔다.
+  useEffect(() => {
+    if (projects[0]) setProjectId(projects[0].id);
+  }, [projects]);
   async function run(f: () => Promise<View | void>, msg: string) {
     if (busy) return;
     setBusy(true);

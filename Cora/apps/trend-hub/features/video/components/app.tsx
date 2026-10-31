@@ -7,7 +7,9 @@ import { useCallback, useEffect, useState } from 'react';
 import s from './editor.module.css';
 import { NleEditor } from './nle/editor';
 import type { OpenDoc, AudioItem } from './nle/types';
-import { toErrorMessage } from '@/lib/http/errors';
+import { apiFetch } from '@/lib/api/client';
+import { useSession } from '@/hooks/use-session';
+import { useClients } from '@/features/brands';
 
 type DocMeta = {
   id: string;
@@ -32,22 +34,9 @@ type State = {
   audio: AudioItem[];
   photoLibrary?: number;
 };
-export async function api<T>(url: string, data?: unknown): Promise<T> {
-  const r = await fetch(
-    url,
-    data === undefined
-      ? { cache: 'no-store' }
-      : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        }
-  );
-  const v = await r.json().catch(() => ({ error: '서버 응답을 읽지 못했습니다.' }));
-  if (!r.ok)
-    throw Object.assign(new Error(toErrorMessage(v, '요청에 실패했습니다.')), { status: r.status });
-  return v as T;
-}
+/** 영상 편집 화면의 서버 호출. 오류는 ApiError(.status·.message)로 던진다. */
+export const api = <T,>(url: string, data?: unknown): Promise<T> =>
+  apiFetch<T>(url, data === undefined ? {} : { json: data });
 
 /** /video: AI로 만들기(영상 유형부터) 또는 내 영상 자르기 → 장면 편집 → 렌더 → 내려받기. 템플릿으로 만들기는 10/27에 없앴다. */
 export function VideoEditorApp() {
@@ -80,21 +69,9 @@ export function VideoEditorApp() {
     });
   }, [load]);
   // 메뉴의 브랜드 이름·만들기 표시를 맞춘다.
-  const [clientName, setClientName] = useState('');
-  useEffect(() => {
-    if (!clientId) return;
-    let live = true;
-    fetch('/api/cora/clients', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(v => {
-        const c = (v?.clients ?? []).find((x: { id: string; name: string }) => x.id === clientId);
-        if (live && c) setClientName(c.name);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [clientId]);
+  const userId = useSession().data?.user?.id;
+  const clientsQuery = useClients(userId);
+  const clientName = clientsQuery.data?.find(x => x.id === clientId)?.name ?? '';
   useCoraNavigationScope({
     clientId: clientId || null,
     name: clientName,

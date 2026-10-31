@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Draft } from '@/features/card-editor/utils/model';
 import { sentenceAt, applySentence } from '@/features/card-editor/utils/sentence-rewrite';
-import { toErrorMessage } from '@/lib/http/errors';
+import { useSentenceRewriteMutation } from '../hooks/use-sentence-rewrite';
 
 export function SentenceRewrite({
   draft,
@@ -22,6 +22,7 @@ export function SentenceRewrite({
   onApply: (d: Draft) => void;
   onClose: () => void;
 }) {
+  const rewrite = useSentenceRewriteMutation();
   const text = draft.slides[slide][field],
     target = sentenceAt(text, range.start, range.end);
   const [state, setState] = useState<
@@ -40,20 +41,13 @@ export function SentenceRewrite({
     setState({ kind: 'running', since: Date.now() });
     setNow(Date.now());
     try {
-      const r = await fetch('/api/cora/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scope: 'sentence',
-          draft,
-          slide,
-          field,
-          sentence: target.sentence,
-          instructions,
-        }),
+      const v = await rewrite.mutateAsync({
+        draft,
+        slide,
+        field,
+        sentence: target.sentence,
+        instructions,
       });
-      const v = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(v, '다시 쓰지 못했습니다.'));
       setState({ kind: 'done', suggestion: v.suggestion });
     } catch (e) {
       setState({ kind: 'error', message: (e as Error).message });

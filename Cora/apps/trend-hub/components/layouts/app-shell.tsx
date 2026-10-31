@@ -11,6 +11,7 @@ import { CoraNavigationContext, type NavigationScope } from './navigation-contex
 import { ConsentBanner } from '@/features/auth';
 import { CoraIcon } from '@/components/ui/cora-icon';
 import { requestLogout } from '@/lib/navigation/logout-event';
+import { useLogoutMutation, useSession } from '@/hooks/use-session';
 export function LegacyShell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
     [scope, setScope] = useState<NavigationScope | null>(null),
@@ -19,29 +20,24 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
     setQuery(window.location.search);
   }, [path]);
   // 로그인 상태(10/31): 로그인 전에는 메뉴를 숨기고, 계정·로그아웃은 '더보기' 한 곳에 둔다.
-  const [account, setAccount] = useState<{ email: string } | null | undefined>(undefined),
+  const session = useSession(),
+    logoutMutation = useLogoutMutation(),
     [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    let live = true;
-    fetch('/api/cora/session', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(v => {
-        if (live) setAccount(v?.user ? { email: String(v.user.email ?? '') } : null);
-      })
-      .catch(() => {
-        if (live) setAccount(null);
-      });
-    return () => {
-      live = false;
-    };
-  }, [path]);
+  // undefined: 아직 모름(메뉴를 그대로 둔다), null: 로그인 안 함.
+  const account: { email: string } | null | undefined = session.isPending
+    ? undefined
+    : session.data?.user
+      ? { email: String(session.data.user.email ?? '') }
+      : null;
   async function logout() {
     if (leaving) return;
     setLeaving(true);
     try {
       if (!(await requestLogout())) return;
-      const r = await fetch('/api/cora/session', { method: 'DELETE' });
-      if (r.ok) window.location.assign('/');
+      await logoutMutation.mutateAsync();
+      window.location.assign('/');
+    } catch {
+      // 로그아웃에 실패하면 화면을 그대로 둔다.
     } finally {
       setLeaving(false);
     }

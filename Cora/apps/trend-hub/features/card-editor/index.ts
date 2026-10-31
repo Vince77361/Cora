@@ -20,3 +20,4 @@ export * from './services/browser-render-images';
 export * from './services/export';
 export * from './schemas/recovery';
 export * from './schemas/projects';
+export * from './hooks/use-ai-image';

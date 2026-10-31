@@ -49,6 +49,7 @@ import { TRANSITION_SECONDS, transitionLength } from '@/features/video/utils/pla
 import type { Transition, Backdrop } from '@/features/video/utils/scene-doc';
 import { Counter } from '../counter';
 import type { AudioItem, Selection, SetDoc } from './types';
+import { apiFetch } from '@/lib/api/client';
 
 const MOTIONS: [VideoScene['motion'], string][] = [
   ['none', '없음'],
@@ -1930,9 +1931,10 @@ function PronounceSection({
 function SourceSelect({ onPick }: { onPick: (id: string, duration: number) => void }) {
   const [list, setList] = useState<{ id: string; name: string; duration: number }[] | null>(null);
   useEffect(() => {
-    fetch('/api/cora/video-sources', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(v => setList((v.sources ?? []).filter((x: { status: string }) => x.status === 'ready')))
+    apiFetch<{ sources?: { id: string; name: string; duration: number; status: string }[] }>(
+      '/api/cora/video-sources'
+    )
+      .then(v => setList((v.sources ?? []).filter(x => x.status === 'ready')))
       .catch(() => setList([]));
   }, []);
   if (!list?.length) return null;

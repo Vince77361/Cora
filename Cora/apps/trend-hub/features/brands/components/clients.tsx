@@ -8,6 +8,8 @@ import type {
 } from '@/features/brands/services/clients';
 import s from '@/components/ui/workbench.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
+import { useSession } from '@/hooks/use-session';
+import { useClientHistory, useClientSave } from '../hooks/use-clients';
 const empty: ClientInput = {
   name: '',
   audience: '',
@@ -27,45 +29,28 @@ export function ClientDesk({
   onSaved: (client: Client) => void;
   onCreate: (client: Client) => void;
 }) {
-  const [history, setHistory] = useState<ClientRevision[]>([]);
+  const userId = useSession().data?.user?.id,
+    saveMutation = useClientSave(userId);
   const [editing, setEditing] = useState<Client | null>(null),
     [form, setForm] = useState<ClientInput>({ ...empty }),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
+  const historyQuery = useClientHistory(userId, editing?.id, editing?.version),
+    history: ClientRevision[] = (editing && historyQuery.data) || [];
   const readOnly = !!editing && clients.find(c => c.id === editing.id)?.access === 'editor';
   useEffect(() => {
-    let active = true;
-    setHistory([]);
-    if (editing)
-      void fetch('/api/cora/clients?' + new URLSearchParams({ id: editing.id }))
-        .then(async r => {
-          const v = await r.json();
-          if (!r.ok) throw new Error(toErrorMessage(v));
-          if (active) setHistory(v.history);
-        })
-        .catch(e => {
-          if (active) setError(e.message);
-        });
-    return () => {
-      active = false;
-    };
-  }, [editing?.id, editing?.version]);
+    if (historyQuery.error) setError(toErrorMessage(historyQuery.error));
+  }, [historyQuery.error]);
   async function save() {
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      const r = await fetch('/api/cora/clients', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          ...(editing ? { id: editing.id, version: editing.version } : {}),
-        }),
+      const v = await saveMutation.mutateAsync({
+        ...form,
+        ...(editing ? { id: editing.id, version: editing.version } : {}),
       });
-      const v = await r.json();
-      if (!r.ok) throw new Error(toErrorMessage(v));
       onSaved(v.client);
       setEditing(v.client);
       setForm({ ...v.client, changeNote: '' });

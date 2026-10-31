@@ -8,3 +8,4 @@ export * from './components/brand-reference';
 export * from './components/brand-saved-materials';
 export * from './components/clients';
 export * from './schemas/brands';
+export * from './hooks/use-clients';
