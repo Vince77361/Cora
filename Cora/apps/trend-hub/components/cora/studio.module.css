@@ -228,3 +228,30 @@
 .app h2{letter-spacing:-.02em}
 /* 리뉴얼(10/31): 고른 카드도 다른 선택 표시처럼 짙은 테두리 */
 .thumbActive{background:#fff!important;border-color:#191f28!important;box-shadow:inset 0 0 0 1px #191f28}
+/* 레이아웃 리뉴얼(10/31): 캔버스 아래로 길게 쌓이던 패널을 오른쪽 탭 사이드바(shadcn Tabs)로 묶는다. 사이드바는 화면 높이에 붙어 따로 스크롤. */
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.workbench>.editor{align-self:start}
+@media(min-width:601px){.app .workbench .editor{grid-template-columns:96px minmax(0,1fr)!important}}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;max-height:calc(100vh - 24px);min-width:0;background:#fff;border-radius:20px;padding:12px 12px 0}
+.app .sideTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;flex:none}
+.app .sideTabs button{min-height:36px;padding:0 4px;font-size:13px!important;border:0}
+.app .sideTabs button[data-state=inactive]{background:transparent}
+.app .sideTabs button:disabled{background:transparent!important}
+.sidePane{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 8px 20px;overscroll-behavior:contain}
+.app .sidePane[data-state=active]{display:grid;gap:0;align-content:start}
+.app .sidePane .panel,.app .sidePane .inspector{margin:0;padding:18px 0!important;background:transparent;border:0!important;border-radius:0!important;max-height:none;overflow:visible;box-shadow:none}
+.app .sidePane>*+*,.app .sidePane>fieldset>.inspector+*{border-top:1px solid #e5e8eb!important}
+.app .sidePane .inspector{padding-top:8px!important}
+.app .sidePane .panel>h3,.app .sidePane .panel>summary{margin-bottom:12px}
+.app .sidePane .actions{flex-wrap:wrap}
+.app .sidePane details.panel>summary{cursor:pointer;font-weight:600}
+@media(max-width:1100px){.workbench{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:900px){.workbench{grid-template-columns:1fr}.side{position:static;max-height:none;padding:12px 12px 0}.sidePane{overflow:visible}}
+@media(max-width:600px){.app .sideTabs button{font-size:12px!important;padding:0 2px}}
+/* 위 메뉴 막대(약 100px)가 붙어 있는 화면에서는 그 아래에 붙는다 */
+.focused .side{top:112px;max-height:calc(100vh - 124px)}
+@media(max-width:900px){.focused .side{max-height:none}}
+/* 작업 브랜드 막대는 한 줄로: 고르는 칸과 안내를 나란히 */
+.app .clientBar{padding:12px 20px!important}
+.app .clientBar>label{flex:0 1 440px}
+.app .clientBar>p{flex:1 1 260px}

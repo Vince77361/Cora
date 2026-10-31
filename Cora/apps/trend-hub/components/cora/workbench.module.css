@@ -42,3 +42,13 @@
 .root .primary{min-height:48px;font-size:16px;font-weight:700;color:#fff}
 .panel{border-radius:24px}
 .root input,.root textarea,.root select{border:1px solid #e5e8eb;border-radius:12px}
+/* 설정 리뉴얼(10/31): 알림 설정은 알림 종류 × 받는 곳 표 한 장 */
+.root .prefTable{font-size:14px;white-space:normal;margin-top:4px}
+.root .prefTable th,.root .prefTable td{max-width:none;padding:10px 8px;background:transparent;border-bottom:1px solid #eef1f3}
+.root .prefTable thead th{font-size:13px;font-weight:600;color:#4e5968}
+.root .prefTable tbody th{font-weight:600;color:#191f28}
+.root .prefTable thead th+th,.root .prefTable td{text-align:center;width:88px}
+.root .prefTable input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;accent-color:#205b4a;vertical-align:middle}
+.root .prefTable tr:last-child>*{border-bottom:0}
+.root .disclosure{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;min-height:44px;font-size:16px;font-weight:700;color:#191f28}
+.root .disclosure:hover:not(:disabled){background:transparent}

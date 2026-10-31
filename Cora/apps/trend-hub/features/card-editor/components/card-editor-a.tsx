@@ -37,14 +37,16 @@ type Preview={url:string;height:number;regions:{headline:{x:number;y:number;w:nu
  * D63/F023: 카드 미리보기. 제목·본문을 누르면 입력칸으로 가고, 요소는 끌어서 옮기고(그룹은 함께)
  * 모서리 손잡이로 키운다. 잠기거나 숨긴 요소에는 손잡이가 없다.
  */
-export function CardCanvas({preview,slide,disabled,onLayers}:{preview:Preview;slide:Slide;disabled:boolean;onLayers:(s:Slide)=>void}){
+export function CardCanvas({preview,slide,disabled,onLayers,onEditText}:{preview:Preview;slide:Slide;disabled:boolean;onLayers:(s:Slide)=>void;onEditText?:()=>void}){
  const box=useRef<HTMLDivElement>(null),[drag,setDrag]=useState<{id:string;mode:'move'|'size';x:number;y:number;dx:number;dy:number}|null>(null),[error,setError]=useState('');
  // D66: 글자 요소를 두 번 누르면 그 자리에서 바로 입력한다.
  const [typing,setTyping]=useState<{id:string;text:string}|null>(null);
  const commit=()=>{if(!typing)return;const t=typing;setTyping(null);try{onLayers(updateLayer(slide,t.id,{text:t.text}));setError('');}catch(x){setError((x as Error).message);}};
  const pct=(n:number,of:number)=>`${n/of*100}%`;
  const scale=()=>1080/(box.current?.clientWidth||1080);
- const focus=(label:string)=>{const el=document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`);el?.focus();el?.scrollIntoView({block:'center',behavior:'smooth'});};
+ // 레이아웃 리뉴얼(10/31): 입력칸이 사이드바의 다른 탭에 숨어 있을 수 있어 먼저 그 탭을 열고 다음 그림 때 옮긴다.
+ const focus=(label:string)=>{onEditText?.();requestAnimationFrame(()=>focusNow(label));};
+ const focusNow=(label:string)=>{const el=document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`);el?.focus();el?.scrollIntoView({block:'center',behavior:'smooth'});};
  const start=(e:ReactPointerEvent,l:Layer,mode:'move'|'size')=>{if(disabled||l.locked)return;e.preventDefault();e.stopPropagation();(e.target as Element).setPointerCapture?.(e.pointerId);setDrag({id:l.id,mode,x:e.clientX,y:e.clientY,dx:0,dy:0});};
  const moveTo=(e:ReactPointerEvent)=>{if(!drag)return;setDrag({...drag,dx:(e.clientX-drag.x)*scale(),dy:(e.clientY-drag.y)*scale()});};
  const end=()=>{if(!drag)return;const {id,mode,dx,dy}=drag;setDrag(null);if(Math.abs(dx)<1&&Math.abs(dy)<1)return;

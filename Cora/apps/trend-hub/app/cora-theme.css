@@ -2601,3 +2601,15 @@
 .cora-app .content-choice b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .cora-app .content-choice small { font-size: 14px; line-height: 1.55; color: var(--ink-2); text-decoration: none; }
 @media (hover: hover) { .cora-app .content-choice:hover { border-color: var(--ink); box-shadow: none; } }
+
+/* ── 레이아웃 리뉴얼(10/31): 홈·브랜드 지식은 비슷한 것끼리 두 칸으로 (홈: 할 일 | 만든 것, 브랜드: 계정·소개 | 사실 자료) ── */
+.cora-app .ws-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 20px 0; }
+.cora-app .ws-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.cora-app .cora-ws .ws-col > section { margin: 0; }
+@media (max-width: 1100px) { .cora-app .ws-cols { grid-template-columns: 1fr; } }
+/* 만들기 화면 맨 아래 '도구·기록' 접힘 줄 세 개는 넓은 화면에서 한 줄로 (펼친 것은 위로 올라가 전체 폭) */
+@media (min-width: 900px) {
+  .cora-app .prep { flex-direction: row; flex-wrap: wrap; column-gap: 12px; }
+  .cora-app .prep > * { flex: 1 1 100%; min-width: 0; }
+  .cora-app .prep > .prep-utility:not([open]) { flex: 1 1 240px; margin-bottom: 0; }
+}
