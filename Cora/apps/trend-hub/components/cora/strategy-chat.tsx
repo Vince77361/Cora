@@ -42,6 +42,6 @@ export function StrategyChat({actorId,clientId,brandVersion,profile,owner,blocke
  <button className="primary" disabled={!ready||!chat||busy||blocked||pending||!input.trim()} onClick={()=>send(input)}>{busy?'대화 처리 중…':'대화 보내기'}</button>
  {/* D42: 전송이 실패하면 입력을 남기고, 오류 카드 안에서 같은 글을 다시 보낸다. 성공하면 카드를 바로 지운다. */}
  {failed&&<div className="send-failed" role="alert"><b>보내지 못했어요</b><p>{failed.error}</p><p className="muted">보낼 글(입력칸에 그대로 남아 있어요): {failed.message.length>80?failed.message.slice(0,80)+'…':failed.message}</p><button type="button" disabled={busy||blocked||!!pending} onClick={()=>send(failed.message)}>다시 보내기</button></div>}
- <p className="muted mt-3">저렴한 테스트 모델 · 캐시 유지 · 자동 재시도/고급 모델 전환 없음 · 시리즈/제작과 하루 호출 한도 공유. 최신50개 대화를 표시하며 고객사당200개 기록을 보관합니다.</p>
+ <p className="muted mt-3">저렴한 테스트 모델 · 캐시 유지 · 자동 재시도/고급 모델 전환 없음 · 시리즈/제작과 하루 호출 한도 공유. 최신50개 대화를 표시하며 브랜드당200개 기록을 보관합니다.</p>
  </>}</section>;
 }

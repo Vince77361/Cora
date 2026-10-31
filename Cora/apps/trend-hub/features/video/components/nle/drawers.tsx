@@ -51,7 +51,7 @@ export function Drawer({kind,open,dirty,busy,onClose,act,post,fileUrl,onPickScen
     {v.version!==open.meta.version&&<button type="button" className={s.btn} disabled={!!busy||dirty>0} onClick={()=>act('restore',async()=>{await post({action:'restore',version:v.version,expectedVersion:open.meta.version});await onChanged();})}>되돌리기</button>}
    </li>)}</ul></>}
    {kind==='facts'&&<>
-    <p className={s.note}>가격·시간·날짜·단위가 브랜드 자료와 다르면 알려 줍니다. 고객사 브랜드 지식이 있으면 비워 둬도 됩니다.</p>
+    <p className={s.note}>가격·시간·날짜·단위가 브랜드 자료와 다르면 알려 줍니다. 브랜드 지식이 있으면 비워 둬도 됩니다.</p>
     <label className={s.field}><span>대조할 자료 (선택)</span><textarea rows={4} value={material} onChange={e=>setMaterial(e.target.value)} placeholder="예: 라떼 4,500원. 평일 11:30~14:00."/></label>
     {saveFirst}
     <button type="button" className={s.btn} disabled={!!busy||dirty>0} onClick={()=>act('facts',async()=>{const r=await post({action:'fact-check',material});setFindings(r.findings as Finding[]);})}>저장본 대조하기</button>

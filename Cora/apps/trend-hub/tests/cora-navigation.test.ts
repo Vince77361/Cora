@@ -36,3 +36,10 @@ test('만들기의 세 갈래는 고른 브랜드만 넘기고 영상은 템플�
  assert.notEqual(noClientHeading.overview,noClientHeading.campaign);
  assert.equal(coraSectionFor('/video','?new=1'),'content');
 });
+
+test('화면 틀: 자동 게시·성과 추적도 Cora 메뉴, 크리에이터 연결은 메뉴 없이, 그 밖은 예전 틀',async()=>{
+ const {shellFor}=await import('../lib/cora/navigation-model');
+ for(const p of ['/workspace','/prepare','/studio','/studio/x','/video','/help','/terms','/privacy','/results/autopost','/results/tracking'])assert.equal(shellFor(p),'cora',p);
+ assert.equal(shellFor('/creator/connect/abcdefghijklmnopqrstu'),'bare');
+ for(const p of ['/','/explore','/settings','/library'])assert.equal(shellFor(p),'legacy',p);
+});

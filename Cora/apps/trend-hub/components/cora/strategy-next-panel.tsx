@@ -47,7 +47,7 @@ export function StrategyNextPanel({scope,tasks,inputKey,blocked,onOpen}:{scope:N
    <label className="row" style={{minHeight:44}}><input style={{width:'auto'}} type="checkbox" checked={confirmed} disabled={busy||blocked} onChange={e=>{epoch.current++;setConfirmed(e.target.checked);setNotice(null);}}/>선택한 추천의 {selection.task.state==='held'?'다시 보기':'보류'}를 확인했습니다.</label>
    <button className={button} disabled={busy||blocked||!confirmed} onClick={()=>void run(true)}>{selection.task.state==='held'?'선택한 추천 다시 보기':'선택한 추천 보류'}</button>
   </div>}
-  {!owner&&<p className="muted">저장·확정·추천 보류 변경은 고객사 소유자가 진행합니다.</p>}
+  {!owner&&<p className="muted">저장·확정·추천 보류 변경은 브랜드 소유자가 진행합니다.</p>}
   
  </section>;
 }

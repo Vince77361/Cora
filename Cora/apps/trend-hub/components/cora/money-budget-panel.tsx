@@ -21,7 +21,7 @@ export function MoneyBudgetPanel({actorId,onIdentityLost}:{actorId:string;onIden
  }
  const b=data?.budget,h=data?.history,remaining=b?reservationRemaining(b):null;
  // 조회 월 → 이번 달 숫자 → 선택 월 기록(목록) → 사용량 근거·긴 안내는 접는다.
- return <Panel title="월별 비용 예약" label="내 계정의 월별 비용 예약" description="내 계정의 모든 고객사·개인 AI 요청 예약입니다. 다른 팀원 기록은 포함하지 않습니다."
+ return <Panel title="월별 비용 예약" label="내 계정의 월별 비용 예약" description="내 계정의 모든 브랜드·개인 AI 요청 예약입니다. 다른 팀원 기록은 포함하지 않습니다."
   actions={<button disabled={busy} onClick={()=>void read()}>{data?'새로고침':'불러오기'}</button>}>
   <Toolbar><Field label="조회 월 (한국 시간)"><input aria-label="예약 조회 월" type="month" min="1000-01" max="9999-11" value={month} disabled={busy} onChange={e=>{seq.current++;setMonth(e.target.value);setData(null);setError('');}}/></Field></Toolbar>
   {busy&&<p role="status">예약 기록 확인 중…</p>}{error&&<p role="alert">{error}</p>}
@@ -44,7 +44,7 @@ export function MoneyBudgetPanel({actorId,onIdentityLost}:{actorId:string;onIden
      <p className="ui-caption">{h.reservationTotalComplete?'전체 예약 기록 합계':'확인된 일부 예약액'} {won(h.totals.reservedWon)} · 기록 {h.totals.trackedCalls}건 · 예약 누락 {h.totals.untrackedCalls}건 · 손상 {h.totals.invalidRecords}건</p>
      {!h.reservationTotalComplete&&<p className="ui-caption">누락·손상 기록 때문에 전체 금액을 확정할 수 없습니다. 0원이나 예약 해제로 처리하지 않습니다.</p>}
      {h.records.length?<List>{h.records.map(r=><ListRow key={r.id} title={r.title} badge={<Badge>{reservationStatus[r.status]}</Badge>}
-      meta={<><time dateTime={r.createdAt}>{shortDateTime(r.createdAt)}</time> · {r.clientId?'고객사 작업':'개인 작업'} · {r.reservation?'예약 '+won(r.reservation.reservedWon):'예약액 확인 불가'}</>}>
+      meta={<><time dateTime={r.createdAt}>{shortDateTime(r.createdAt)}</time> · {r.clientId?'브랜드 작업':'개인 작업'} · {r.reservation?'예약 '+won(r.reservation.reservedWon):'예약액 확인 불가'}</>}>
       <Disclosure title="기술 정보"><p className="ui-caption">기록 ID {r.id}{r.reservation?' · 당시 월 한도 '+won(r.reservation.monthlyLimitWon):''}</p></Disclosure>
      </ListRow>)}</List>:<Empty>선택한 월에 저장된 호출 예약 기록이 없습니다.</Empty>}
      {h.next&&<button className="ui-more" disabled={busy} onClick={()=>void read(h.next!)}>이전 예약 기록 더 보기</button>}

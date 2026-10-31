@@ -15,7 +15,7 @@ async function call<T>(url:string,init?:RequestInit):Promise<T>{const r=await fe
 const post=(body:unknown)=>call<State>('/api/cora/autopost',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 
 export function AutopostPage(){
- const [clients,setClients]=useState<Client[]>([]),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null);
+ const [clients,setClients]=useState<Client[]|null>(null),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null);
  const [draft,setDraft]=useState<State['settings']|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
  useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||d.clients[0]?.id||'');}).catch(e=>setError(e.message));},[]);
  const load=useCallback(()=>{if(!clientId)return;call<State>(`/api/cora/autopost?clientId=${encodeURIComponent(clientId)}`).then(d=>{setSt(d);setDraft(d.settings);setError('');}).catch(e=>{setSt(null);setError(e.message);});},[clientId]);
@@ -32,8 +32,9 @@ export function AutopostPage(){
    <p className={s.muted}>승인한 콘텐츠를 정한 시각에 Instagram에 올려요. 승인하지 않은 초안은 올라가지 않아요.</p>
    <div className={s.steps} aria-label="자동 게시 순서"><span>① 자동 준비가 초안을 만듦</span>→<span>② 검토에서 승인</span>→<span>③ 여기서 예약</span>→<span>④ 정한 시각에 게시</span></div>
   </header>
-  <label className={s.field} style={{maxWidth:360}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>
-   {clients.length===0&&<option value="">브랜드가 없어요</option>}{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+  {clients&&clients.length===0&&<section className={`${s.panel} ${s.empty}`}><h2>먼저 브랜드를 등록해 주세요</h2><p className={s.muted}>브랜드를 등록하고 콘텐츠를 승인하면, 여기서 자동 게시를 설정할 수 있어요.</p><a href="/workspace">브랜드 등록하기</a></section>}
+  {!!clients?.length&&<label className={s.field} style={{maxWidth:360}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>
+   {(clients??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
   {error&&<p className={s.notice} role="alert">{error}</p>}
   {note&&<p className={s.ok} role="status">{note}</p>}
   {st&&draft&&<>

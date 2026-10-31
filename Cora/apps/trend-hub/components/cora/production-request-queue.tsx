@@ -36,7 +36,7 @@ export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}
     {message&&<p className="notice" role="status">{message}</p>}
     {confirmation&&<div className="notice" role="region" aria-label="제작 인계 확인"><h3>{confirmation.action==='enqueue'?'제작 인계 조건 확인':'제작 인계 취소 확인'}</h3>
       <p>{confirmation.title} · {confirmation.action==='enqueue'?'기획':'인계'} v{confirmation.version}</p>
-      <p>{confirmation.action==='enqueue'?'저장한 기획·브리프·브랜드 규칙과 선택 출처만 보관합니다. 현재 고객사의 편집 권한이 있는 제작자도 이 자료를 볼 수 있습니다. 비용이 드는 생성이나 게시 권한을 부여하지 않습니다.':'제작자에게 전달할 요청만 취소합니다. 기존 기획과 결과는 유지하며 공급사 호출 취소나 환불을 뜻하지 않습니다.'}</p>
+      <p>{confirmation.action==='enqueue'?'저장한 기획·브리프·브랜드 규칙과 선택 출처만 보관합니다. 현재 브랜드의 편집 권한이 있는 제작자도 이 자료를 볼 수 있습니다. 비용이 드는 생성이나 게시 권한을 부여하지 않습니다.':'제작자에게 전달할 요청만 취소합니다. 기존 기획과 결과는 유지하며 공급사 호출 취소나 환불을 뜻하지 않습니다.'}</p>
       <button disabled={busy} onClick={submit}>{confirmation.action==='enqueue'?'확인 후 인계 저장':'확인 후 인계 취소'}</button><button disabled={busy} onClick={()=>setConfirmation(null)}>돌아가기</button>
     </div>}
     {!requests.length&&<div className="ui-empty"><p className="ui-empty-title">아직 넘긴 기획이 없어요</p><p>기획을 검토·선택한 뒤 제작으로 넘길 수 있어요.</p></div>}
@@ -44,7 +44,7 @@ export function ProductionRequestQueue({actorId,clientId,owner,selected,blocked}
     {requests.map(r=><article className="bubble" key={r.id}><h3>{r.packet.campaign.plan.title}</h3>
       <p>{r.packet.campaign.plan.format==='carousel'?'카드뉴스':'숏폼 영상'} · 기획 v{r.packet.campaign.version} · 인계 v{r.version} · {r.result?'콘텐츠 초안 저장됨':r.status==='cancelled'?'취소':r.current?'제작 연결 대기':'조건 변경 · 재검토 필요'}</p>
       {r.result?<div aria-label="저장된 제작 초안"><p>초안 제출 {r.result.createdAt} · 최초 저장 {r.result.projects.length}묶음. 렌더 파일·사실 확인·승인·게시 완료는 별도 검수합니다.</p>
-        <ol>{r.result.projects.map((p,i)=><li key={p.id}>묶음 {i+1} · 최초 저장 v{p.savedVersion} · {p.currentVersion===null?'현재 고객사에서 찾을 수 없음':<>현재 v{p.currentVersion} · {p.workStatus==='ready'?'작업자 검토 완료':p.workStatus==='review'?'검토 필요':'작성 중'} · <a href={studioLink({clientId,projectId:p.id})}>묶음 {i+1} 현재 초안 열기</a></>}{p.currentVersion!==null&&<SavedContentExport key={actorId+':'+clientId+':'+p.id+':'+p.currentVersion} actorId={actorId} clientId={clientId} projectId={p.id} version={p.currentVersion} blocked={blocked||busy}/>}</li>)}</ol>
+        <ol>{r.result.projects.map((p,i)=><li key={p.id}>묶음 {i+1} · 최초 저장 v{p.savedVersion} · {p.currentVersion===null?'현재 브랜드에서 찾을 수 없음':<>현재 v{p.currentVersion} · {p.workStatus==='ready'?'작업자 검토 완료':p.workStatus==='review'?'검토 필요':'작성 중'} · <a href={studioLink({clientId,projectId:p.id})}>묶음 {i+1} 현재 초안 열기</a></>}{p.currentVersion!==null&&<SavedContentExport key={actorId+':'+clientId+':'+p.id+':'+p.currentVersion} actorId={actorId} clientId={clientId} projectId={p.id} version={p.currentVersion} blocked={blocked||busy}/>}</li>)}</ol>
         <p>열기는 현재 저장본을 표시합니다. 삭제·이동된 작업을 재생성하지 않습니다. {r.status==='cancelled'?'인계는 이후 취소됐으며 저장된 초안은 유지합니다.':!r.current?'인계 이후 조건이 바뀌었습니다. 당시 자료와 현재 초안을 구분해 검토하세요.':'인계 당시 자료는 아래에서 확인할 수 있습니다.'}</p>
       </div>:<p>{r.reason}</p>}
       <details><summary>인계 당시 자료·구성 확인</summary><p>브리프 v{r.packet.brief.version} · 브랜드 규칙 v{r.packet.brandRules.version} · {r.createdAt}</p><p>{r.packet.campaign.plan.readerQuestion}</p><p className="whitespace-pre-wrap">{r.packet.campaign.plan.outline}</p>{r.packet.brief.knowledge.map(k=><p key={k.id}>{k.title} · {k.text}</p>)}</details>

@@ -136,7 +136,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
       {message&&<p role="status" className="notice">{message}{messageNext&&<> <a href={messageNext.href}>{messageNext.label}</a></>}</p>}
       {pendingChange&&<div className="notice" role="region" aria-label="기획 입력 변경 확인"><h3>기획 입력 변경 확인</h3><p>{pendingChange.kind==='clear'?'서버 복구 사본만 삭제합니다. 현재 입력과 저장한 기획은 유지합니다.':'편집기의 현재 입력을 교체합니다. 자동으로 합쳐지지 않으므로 필요한 내용은 먼저 따로 보관하세요. 서버 복구 사본과 저장한 기획은 유지합니다.'}</p><div className="row"><button disabled={busy} onClick={()=>act(confirmChange)}>확인 후 진행</button><button disabled={busy} onClick={()=>{setPendingChange(null);setMessage('변경을 취소했습니다. 현재 입력과 서버 사본을 유지했습니다.');}}>현재 입력 유지</button></div></div>}
 
-      {owner&&<div className="notice" aria-label="기획 서버 복구함"><p>기획 서버 복구함 · {checkpoint?'사본 v'+checkpoint.version:'확인 전'}</p><p>이 고객사의 미저장 입력을 직접 보관하면 같은 로그인으로 다른 기기에서도 복구할 수 있습니다. 소유자만 접근하며 사본은 30일간 보관합니다. 기획 선택·브랜드 규칙·자동 제작 설정은 바뀌지 않습니다.</p>
+      {owner&&<div className="notice" aria-label="기획 서버 복구함"><p>기획 서버 복구함 · {checkpoint?'사본 v'+checkpoint.version:'확인 전'}</p><p>이 브랜드의 미저장 입력을 직접 보관하면 같은 로그인으로 다른 기기에서도 복구할 수 있습니다. 소유자만 접근하며 사본은 30일간 보관합니다. 기획 선택·브랜드 규칙·자동 제작 설정은 바뀌지 않습니다.</p>
         <button disabled={busy} onClick={()=>act(async()=>{await readCheckpoint();setMessage('서버 복구함을 확인했습니다. 현재 입력은 유지했습니다.');})}>기획 서버 사본 확인</button>
         {checkpoint?.payload&&<><p>{checkpoint.payload.plan.title||'제목 작성 중'} · 원래 기획 v{checkpoint.payload.version} · {checkpoint.updatedAt}</p><div className="row"><button disabled={busy} onClick={()=>restoreDraft(checkpoint.payload!,'서버 사본의')}>서버 미저장 기획 복구</button><button disabled={busy} onClick={()=>setPendingChange({kind:'clear',version:checkpoint.version})}>기획 서버 사본 삭제</button></div></>}
       </div>}
@@ -175,7 +175,7 @@ export function CampaignPlanner({actorId,clientId,brief,owner,blocked}:{actorId:
         onSubmit={answers=>{setConfirmDraft(false);if(answers.some(a=>a.value==='change')){setMessage('위 기획에서 장수·자료를 고친 뒤 후보로 저장하고 다시 선택해 주세요. AI는 부르지 않았습니다.');return;}void act(async()=>{await makeDraft(current);});}}/></div>}
       {progress&&<GenerationProgress since={progress.since} preview={progress.preview}/>}
       {viewVersion===null&&current?.stage==='selected'&&<div className="row mt-4">{current.plan.format==='carousel'&&<p className="muted" style={{width:'100%'}}>AI 카드 문안: 제목 {selectedCopyContract.headlineMax}자, 첫 장 본문 {selectedCopyContract.firstBodyMax}자, 이후 본문 {selectedCopyContract.bodyMax}자, 캡션 {selectedCopyContract.captionMax}자 이내. 같은 카드 반복이나 길이 초과가 있으면 전체 묶음을 저장하지 않습니다. 기존 결과를 고치거나 자동 재시도하지 않습니다. 사실·브랜드 적합성은 따로 검토하세요.</p>}<GatedButton className="primary" busy={busy||confirmDraft} onClick={()=>setConfirmDraft(true)} gate={firstGate([
-        [!owner,{reason:'고객사 소유자만 카드·캡션 제작을 요청할 수 있어요.'}],
+        [!owner,{reason:'브랜드 소유자만 카드·캡션 제작을 요청할 수 있어요.'}],
         [current.plan.format!=='carousel',{reason:'카드 형식 기획만 카드·캡션으로 만들 수 있어요.'}],
         [dirty,{reason:'저장하지 않은 기획 수정이 있어요. 후보로 저장한 뒤 다시 선택해 주세요.'}],
         [blocked,{reason:'운영 입력에 저장하지 않은 변경이 있어요.',next:{label:'운영 입력으로',href:'/workspace?tab=campaign'}}],

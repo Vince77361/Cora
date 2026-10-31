@@ -13,7 +13,7 @@ export function WorkflowHistory({actorId,clientId}:{actorId:string;clientId:stri
  const query=(before?:string)=>new URLSearchParams({actorId,clientId,view:'workflow',...(kind?{kind}:{}),...(state?{state}:{}),...(before?{before}:{})});
  async function read(before?:string){const turn=++seq.current;setBusy(true);setError('');try{const r=await fetch('/api/cora/executions?'+query(before)),v=await r.json();if(!r.ok)throw new Error(v.error??'작업 기록을 읽지 못했습니다.');if(turn===seq.current)setData(old=>before?{...v,runs:[...(old?.runs??[]),...v.runs]}:v);}catch(e){if(turn===seq.current)setError(e instanceof Error?e.message:'작업 기록을 읽지 못했습니다.');}finally{if(turn===seq.current)setBusy(false);}}
  useEffect(()=>{setData(null);if(clientId)void read();return()=>{seq.current++;};},[actorId,clientId,kind,state]);
- if(!clientId)return <Panel title="작업 기록"><Empty>고객사를 선택하면 작업 기록을 확인할 수 있습니다.</Empty></Panel>;
+ if(!clientId)return <Panel title="작업 기록"><Empty>브랜드를 선택하면 작업 기록을 확인할 수 있습니다.</Empty></Panel>;
  const cost=data?.costCoverage;
  return <>
   <Panel title="작업 기록" label="통합 작업 기록" description="어떤 작업이 저장됐고, 어디서 검토를 이어가야 하는지 확인하세요."

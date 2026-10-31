@@ -166,6 +166,30 @@
   font-size: 14px;
   color: var(--label);
 }
+.cora-app .cora-navigation .support .account-email {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 12px 2px;
+  border-top: .5px solid var(--separator);
+  color: var(--label-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cora-app .cora-navigation .support .account-logout {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .cora-app .cora-navigation .support .account-logout:hover { background: var(--fill-2); }
+}
 .cora-app .cora-navigation .support a:hover {
   background: var(--fill-2);
 }
@@ -2482,7 +2506,7 @@
 .cora-app .content-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cora-app .content-choice { display: grid; gap: 6px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #e5e8eb; color: #191f28; text-decoration: none; }
 .cora-app .content-choice:hover { border-color: #205b4a; box-shadow: 0 4px 16px rgba(32, 91, 74, .12); }
-.cora-app .content-choice span { font-size: 22px; color: #205b4a; }
+.cora-app .content-choice svg { color: #205b4a; }
 .cora-app .content-choice small { color: #6b7684; }
 .cora-app .brand-picker { display: grid; gap: 10px; margin-bottom: 18px; }
 .cora-app .brand-picker-list { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -2539,3 +2563,11 @@
 .cora-app .brand-channel-list li > button { margin-left: auto; }
 .cora-app .tag.linked { background: #205b4a; color: #fff; }
 .cora-app .brand-channel-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; align-items: end; }
+
+/* 로그인·계정 만들기(10/31) */
+.cora-app .cora-ws .auth form { display: grid; gap: 14px; margin-top: 12px; }
+.cora-app .cora-ws .auth form label { display: grid; gap: 6px; margin: 0; }
+.cora-app .cora-ws .auth form .muted { font-size: 13px; font-weight: 400; }
+.cora-app .cora-ws .auth .auth-switch { margin-top: 18px; color: var(--label-2); }
+.cora-app .cora-ws .auth button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--tint); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cora-app .prep .prep-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--label-2); }

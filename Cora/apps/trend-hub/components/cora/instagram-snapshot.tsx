@@ -19,7 +19,7 @@ export function InstagramSnapshotImport({actorId,clientId,version,blocked,owner,
  async function act(run:()=>Promise<void>){setBusy(true);setMessage('');try{await run();}catch(e){setMessage(e instanceof Error?e.message:'자료 요청 실패');}finally{setBusy(false);}}
  const disabled=blocked||busy||!owner||!binding?.active;
  return <section aria-label="연결 계정 자료 가져오기"><h2>연결한 Instagram에서 진단 자료 가져오기</h2>
- <p>{!loaded?'연결 지정을 확인하고 있습니다.':binding?binding.username+' · '+(binding.active?'연결 지정됨':'연결 만료'):'먼저 연결 상태 화면에서 이 고객사의 Instagram 계정을 지정해 주세요.'}</p>
+ <p>{!loaded?'연결 지정을 확인하고 있습니다.':binding?binding.username+' · '+(binding.active?'연결 지정됨':'연결 만료'):'먼저 연결 상태 화면에서 이 브랜드의 Instagram 계정을 지정해 주세요.'}</p>
  <Note><p>계정명·팔로워·게시물·좋아요·댓글을 읽습니다. 저장·공유·조회·도달은 아직 수집하지 않습니다. 게시나 AI 호출은 없습니다.</p></Note>
  {blocked&&<p role="status">미저장 입력 또는 복구 사본을 먼저 확인·저장해 주세요.</p>}
  <label>분석 시작 (UTC)<input aria-label="Instagram 분석 시작 UTC" type="datetime-local" value={start} disabled={disabled} onChange={e=>setStart(e.target.value)}/></label>

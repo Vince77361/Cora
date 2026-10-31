@@ -28,7 +28,7 @@ function Spark({series}:{series:Post['series']}){
 }
 
 export function TrackingPage(){
- const [clients,setClients]=useState<Client[]>([]),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null),[groupId,setGroupId]=useState('');
+ const [clients,setClients]=useState<Client[]|null>(null),[clientId,setClientId]=useState(''),[st,setSt]=useState<State|null>(null),[groupId,setGroupId]=useState('');
  const [name,setName]=useState(''),[url,setUrl]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
  useEffect(()=>{call<{clients:Client[]}>('/api/cora/clients').then(d=>{setClients(d.clients);setClientId(c=>c||d.clients[0]?.id||'');}).catch(e=>setError(e.message));},[]);
  const load=useCallback(()=>{if(!clientId)return;call<State>(`/api/cora/tracking?clientId=${encodeURIComponent(clientId)}`).then(d=>{setSt(d);setError('');setGroupId(g=>d.groups.some(x=>x.id===g)?g:d.groups[0]?.id??'');}).catch(e=>{setSt(null);setError(e.message);});},[clientId]);
@@ -43,8 +43,9 @@ export function TrackingPage(){
  return <div className={s.shell}><main className={s.page}>
   <header className={s.head}><h1>성과 추적</h1>
    <p className={s.muted}>협업 크리에이터 게시물의 성과를 그 사람 평소 대비로 봐요. 게시 후 48시간은 1시간마다, 7일까지 6시간마다, 30일까지 하루 한 번 새로 가져와요.</p></header>
+  {clients&&clients.length===0&&<section className={`${s.panel} ${s.empty}`}><h2>먼저 브랜드를 등록해 주세요</h2><p className={s.muted}>브랜드를 등록하면 협업 크리에이터 게시물을 묶어 성과를 추적할 수 있어요.</p><a href="/workspace">브랜드 등록하기</a></section>}
   <div className={s.row}>
-   <label className={s.field} style={{minWidth:240}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>{clients.length===0&&<option value="">브랜드가 없어요</option>}{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+   {!!clients?.length&&<label className={s.field} style={{minWidth:240}}>브랜드<select value={clientId} onChange={e=>setClientId(e.target.value)} disabled={busy}>{(clients??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
    {st&&st.groups.length>0&&<label className={s.field} style={{minWidth:240}}>추적 묶음<select value={groupId} onChange={e=>setGroupId(e.target.value)} disabled={busy}>{st.groups.map(g=><option key={g.id} value={g.id}>{g.name} · {g.posts.length}개</option>)}</select></label>}
   </div>
   {error&&<p className={s.notice} role="alert">{error}</p>}

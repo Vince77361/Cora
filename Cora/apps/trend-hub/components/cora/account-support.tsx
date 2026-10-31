@@ -1,7 +1,7 @@
 import type {CSSProperties} from 'react';
 
 const cell:CSSProperties={padding:'12px',textAlign:'left',verticalAlign:'top',whiteSpace:'normal',overflow:'visible',overflowWrap:'anywhere',borderBottom:'1px solid #dbe1d5'};
-const instagramRead='승인·고객사 지정 후 계정명, 팔로워, 게시물, 좋아요·댓글을 명시적으로 읽습니다.';
+const instagramRead='승인·브랜드 지정 후 계정명, 팔로워, 게시물, 좋아요·댓글을 명시적으로 읽습니다.';
 const manualRead='자동 수집은 없습니다. 계정 숫자를 입력 칸에 적거나 시트에서 복사해 붙여 넣을 수 있습니다.';
 
 /** Describes Cora's implemented paths; it does not infer a connected account's permissions. */

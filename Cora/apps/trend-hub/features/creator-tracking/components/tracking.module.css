@@ -1,12 +1,10 @@
 /* 자동 게시·성과 추적 화면 공통 모양(Cora 기본 톤). 레이아웃 바탕이 어두워도 읽히게 화면 바탕을 직접 칠한다. */
-.shell{background:#f6f7f2;min-height:calc(100vh - 56px);color-scheme:light;width:100vw;margin-left:calc(50% - 50vw);margin-top:-20px}
-@media (min-width:640px){.shell{margin-top:-28px}}
-body:has(.shell){overflow-x:hidden}
-.page{max-width:980px;margin:0 auto;padding:28px 18px 64px;display:grid;gap:18px;color:#18382c;font:15px/1.7 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+.shell{color-scheme:light}
+.page{max-width:1200px;margin:0 auto;padding:28px 32px 64px;display:grid;gap:18px;color:#18382c;font:15px/1.7 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
 .head{display:grid;gap:4px}
-.head h1{margin:0;font-size:26px}
+.head h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.2}
 .muted{color:#5e6e66;font-size:14px}
-.panel{background:#fffefa;border:1px solid #d9dfd3;border-radius:14px;padding:16px 18px;display:grid;gap:12px;min-width:0}
+.panel{background:#fff;border:0;border-radius:20px;padding:22px 24px;display:grid;gap:12px;min-width:0}
 .panel h2{margin:0;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .field{display:grid;gap:4px;font-size:14px;color:#5e6e66}
@@ -43,3 +41,7 @@ body:has(.shell){overflow-x:hidden}
 .multiple{font-weight:800;color:#205b4a;font-size:15px}
 .spark{width:100%;max-width:360px;height:44px;display:block}
 .copy{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#eef3ec;border-radius:8px;padding:6px 10px;word-break:break-all;user-select:all}
+@media (max-width:640px){.page{padding:20px 16px 48px}}
+.empty{display:grid;gap:10px;justify-items:start}
+.empty a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#205b4a;color:#fff;font-weight:700;text-decoration:none}
+.empty a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}

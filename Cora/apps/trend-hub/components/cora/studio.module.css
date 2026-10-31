@@ -215,3 +215,6 @@
 .app .projectRow small{font-size:14px!important;font-weight:400;color:#6b7684}
 /* 동작 줄이기(10/31 better-interface): 위의 누름 축소 규칙보다 뒤에 두어 덮는다. */
 @media(prefers-reduced-motion:reduce){.app button:not(:disabled):active{transform:none}}
+/* 보조 버튼이 글자처럼 보이지 않게(10/31): 클래스 없는 버튼에 옅은 회색 바탕 */
+.actions>button:not([class]){background:rgba(2,32,71,.05);color:#333d4b}
+@media (hover:hover){.actions>button:not([class]):not(:disabled):hover{background:rgba(2,32,71,.08)}}

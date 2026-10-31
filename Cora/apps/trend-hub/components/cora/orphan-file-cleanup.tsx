@@ -27,13 +27,13 @@ export function OrphanFileCleanup({scope,blocked}:{scope:OrphanFileScope;blocked
  const button='min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50';
  return <section className="mt-4 rounded border border-slate-300 p-4" aria-label="원본과 분리된 보관 파일 정리">
   <h3 className="font-semibold">원본과 분리된 보관 파일 정리</h3>
-  <p className="my-2 text-slate-600">원본 콘텐츠가 삭제되거나 다른 고객사로 이동한 보관 파일입니다. 이 고객사의 소유자만 조회·삭제할 수 있습니다. 삭제 전까지 자료함 용량에 포함됩니다.</p>
+  <p className="my-2 text-slate-600">원본 콘텐츠가 삭제되거나 다른 브랜드로 이동한 보관 파일입니다. 이 브랜드의 소유자만 조회·삭제할 수 있습니다. 삭제 전까지 자료함 용량에 포함됩니다.</p>
   <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={blocked||busy} onClick={()=>void run()}>{busy?'파일 확인 중…':'정리할 파일 조회'}</button>{(items!==null||busy||message)&&<button type="button" className={button} onClick={clear}>정리 화면 닫기</button>}</div>
   {message&&!blocked&&<p role="status" className="my-2">{message}</p>}
   {items!==null&&!blocked&&<><p className="my-2">정리 대상 {items.length}개 · 삭제할 파일을 직접 선택하세요.</p>
    <ul className="space-y-2">{items.map(file=><li key={file.id} className="rounded border border-slate-200 p-3">
     <p className="break-all">{file.filename}</p><p>{file.fileKind==='video'?'영상':file.fileKind.toUpperCase()} · 보관 v{file.projectVersion} · {file.bytes.toLocaleString()} 바이트</p>
-    <p>{file.reason==='project-deleted'?'원본 콘텐츠 삭제':'원본 콘텐츠가 다른 고객사로 이동'} · {new Date(file.createdAt).toLocaleString()}</p>
+    <p>{file.reason==='project-deleted'?'원본 콘텐츠 삭제':'원본 콘텐츠가 다른 브랜드로 이동'} · {new Date(file.createdAt).toLocaleString()}</p>
     <p className="break-all text-sm text-slate-600">원본 ID {file.projectId} · 파일 ID {file.id}</p>
     <button type="button" className={button+' mt-2'} disabled={busy||blocked} aria-pressed={selected?.id===file.id} onClick={()=>choose(selected?.id===file.id?null:file)}>{selected?.id===file.id?'선택 해제':'이 파일 선택'}</button>
    </li>)}</ul>
