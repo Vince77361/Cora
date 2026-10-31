@@ -1,6 +1,5 @@
-/* Pretendard (지시서 1장). App Router 에서 raw <head> 를 쓰면 CSS 순서가 흔들려
-   여기서 받는다. 변수 폰트 한 벌이라 굵기별로 더 받지 않는다. */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+/* 화면 글꼴은 Noto Sans KR(next/font, 10/31). 예전 Pretendard 외부 CSS는 첫 표시를 막아 뺐다.
+   카드 그림의 Pretendard는 card-fonts-browser가 앱 안 파일로 따로 싣는다. */
 
 @tailwind base;
 @tailwind components;

@@ -7,7 +7,7 @@ import {speakable} from '@/features/video/utils/speech-text';
 import {shortsScript,shortsDoc,validateShortsScript} from './shorts-ai';
 import {titleLines} from '../utils/shorts-script';
 import {reframeDoc,RATIO_LABELS} from '../utils/reframe';
-import {renderThumbnail,composedThumbnail} from './thumbnail';
+import {renderThumbnail,composedThumbnail,clipThumbnail} from './thumbnail';
 import type {VideoSummary} from '@/lib/cora/library-items';
 import {setRenderProgress,clearRenderProgress} from './render-progress';
 import path from 'node:path';
@@ -53,7 +53,10 @@ export async function videoThumbnail(s:CoraStore,user:string,id:string){
  const renders=m.renders(user,id),r=renders.find(x=>!x.stale)??null;
  if(r){try{return await renderThumbnail(r.dir,got.doc.scenes[0]?.seconds??2);}catch{/* 파일이 지워졌으면 겹쳐 그린다 */}}
  const key=id+':'+got.meta.version,hit=composedCache.get(key);if(hit)return hit;
- const out=await composedThumbnail(got.doc);if(composedCache.size>100)composedCache.delete(composedCache.keys().next().value!);composedCache.set(key,out);return out;
+ const first=got.doc.scenes[0],src=first?.video&&!first.image&&!first.card?videoStore().getSource(user,first.video.source):null;
+ let out:Buffer|null=null;
+ if(src&&src.status==='ready'){try{out=await clipThumbnail(sourcePath(user,src),first!.video!.start+.2,got.doc.ratio);}catch{/* 원본이 지워졌으면 겹쳐 그린다 */}}
+ out??=await composedThumbnail(got.doc);if(composedCache.size>100)composedCache.delete(composedCache.keys().next().value!);composedCache.set(key,out);return out;
 }
 /** 결과 화면용 영상 요약(장면 수·길이·최근 최종 MP4). */
 export function videoLibrary(s:CoraStore,user:string):VideoSummary[]{

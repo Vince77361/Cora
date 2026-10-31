@@ -48,7 +48,8 @@
 .root .prefTable thead th{font-size:13px;font-weight:600;color:#4e5968}
 .root .prefTable tbody th{font-weight:600;color:#191f28}
 .root .prefTable thead th+th,.root .prefTable td{text-align:center;width:88px}
-.root .prefTable input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;accent-color:#205b4a;vertical-align:middle}
+.root .prefTable input[type=checkbox]{display:inline-block;width:24px;height:24px;margin:0;accent-color:#205b4a;vertical-align:middle}
 .root .prefTable tr:last-child>*{border-bottom:0}
 .root .disclosure{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;min-height:44px;font-size:16px;font-weight:700;color:#191f28}
 .root .disclosure:hover:not(:disabled){background:transparent}
+.root .actions>a[download]{display:inline-flex;align-items:center;min-height:44px}

@@ -13,7 +13,7 @@ export function FirstUseGuide({userId,hasBrand,hasBrief}:{userId:string;hasBrand
  const steps=firstUseSteps({hasBrand,hasBrief,projectCount:projects.length,editedProject:projects.some(p=>p.version>=2),downloaded}),next=nextFirstUseStep(steps),done=steps.filter(s=>s.done).length;
  const close=()=>{setHidden(true);try{localStorage.setItem(firstUseHiddenKey(userId),'1');}catch{/* 이 브라우저에서만 닫힘 */}};
  return <section className="first-use" aria-label="처음 사용 안내">
-  <div className="first-use-head"><div><span className="eyebrow">처음 오셨나요?</span><h2>브랜드 등록부터 첫 카드 다운로드까지 · {done}/{steps.length}</h2></div><button type="button" onClick={close}>안내 닫기</button></div>
+  <div className="first-use-head"><div><h2>브랜드 등록부터 첫 카드 다운로드까지 · {done}/{steps.length}</h2></div><button type="button" onClick={close}>안내 닫기</button></div>
   <ol>{steps.map((s,i)=><li key={s.id} className={s.done?'done':next?.id===s.id?'next':''}><span className="first-use-no">{s.done?'✓':i+1}</span><div><b>{s.title}</b><p>{s.hint}</p></div>{!s.done&&<a href={s.href} className={next?.id===s.id?'primary':''}>{s.action}</a>}</li>)}</ol>
   {!next&&<p role="status">다섯 단계를 모두 마쳤어요. 이제 <a href="/video?new=1">영상</a>과 <a href="/studio?view=weekly">주간 묶음</a>도 만들어 보세요.</p>}
   <small className="muted">{FIRST_USE_DRAFT_NOTE}</small>

@@ -2149,7 +2149,7 @@
 .cora-app .cora-note p,
 .cora-app .results-help p {
   font-size: 14px;
-  color: #6b7684;
+  color: #4e5968;
 }
 .cora-app .cora-ws article > h1 + p,
 .cora-app .cora-ws article > h1 + p.muted,
@@ -2351,7 +2351,7 @@
 .cora-app .prep section > div > button:not(.primary) { font-size: 16px; }
 .cora-app .cora-ws .tile .cta { font-size: 16px; }
 /* 5. 작은 글자: 타일 보조 14, 소수점 크기는 px로 고정, 12는 배지·칩·필름스트립만 */
-.cora-app .cora-ws .tile-sub { font-size: 14px; color: #6b7684; }
+.cora-app .cora-ws .tile-sub { font-size: 14px; color: #4e5968; }
 .cora-app .cora-ws .tile h3 { font-size: 14px; font-weight: 600 !important; }
 .cora-app .prep small,
 .cora-app .cora-ws small,
@@ -2360,11 +2360,11 @@
 /* ════ D26·D27 질문 카드 ════ */
 .cora-app .question-card { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: #f9fafb; border: 1px solid #e5e8eb; }
 .cora-app .question-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; color: #191f28; }
-.cora-app .question-card-page { font-size: 13px; font-weight: 700; color: #6b7684; background: #fff; border-radius: 10px; padding: 2px 10px; }
+.cora-app .question-card-page { font-size: 13px; font-weight: 700; color: #4e5968; background: #fff; border-radius: 10px; padding: 2px 10px; }
 .cora-app .question-card-options { display: grid; gap: 8px; }
 .cora-app .question-card-options > button { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 48px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #e5e8eb; background: #fff; color: #191f28; font-weight: 600; }
 .cora-app .question-card-options > button[aria-checked=true] { border-color: #205b4a; background: #f1f7f4; }
-.cora-app .question-card-options small { font-size: 13px; font-weight: 500; color: #6b7684; }
+.cora-app .question-card-options small { font-size: 13px; font-weight: 500; color: #4e5968; }
 .cora-app .question-card-options .question-card-unverified { color: #b35c00; }
 .cora-app .question-card-rec { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 700; color: #205b4a; background: #e3f0ea; border-radius: 8px; padding: 1px 8px; }
 .cora-app .question-card-free { display: grid; gap: 6px; font-size: 14px; color: #4e5968; }
@@ -2387,10 +2387,10 @@
 .cora-app .rp-tabs button[aria-selected=true] { background: #fff; color: #191f28; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .cora-app .rp-table { overflow-x: auto; }
 .cora-app .rp-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.cora-app .rp-table th { text-align: left; font-size: 13px; color: #6b7684; font-weight: 700; padding: 10px 12px; border-bottom: 1px solid #e5e8eb; }
+.cora-app .rp-table th { text-align: left; font-size: 13px; color: #4e5968; font-weight: 700; padding: 10px 12px; border-bottom: 1px solid #e5e8eb; }
 .cora-app .rp-table td { padding: 12px; border-bottom: 1px solid #f2f4f6; color: #191f28; }
 .cora-app .rp-toolbar, .cora-app .rp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 6px 0 10px; }
-.cora-app .rp-filters label { display: grid; gap: 4px; font-size: 13px; color: #6b7684; font-weight: 600; min-width: 140px; }
+.cora-app .rp-filters label { display: grid; gap: 4px; font-size: 13px; color: #4e5968; font-weight: 600; min-width: 140px; }
 .cora-app .rp-filtertext { margin: 0 0 12px; font-weight: 700; color: #191f28; font-size: 14px; }
 .cora-app .rp-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(2,32,71,.05); }
 .cora-app .rp-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 700; color: #4e5968; }
@@ -2406,10 +2406,10 @@
 .cora-app .rp-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .cora-app .rp-card { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: #f9fafb; }
 .cora-app .rp-card[data-example] .rp-value, .cora-app .rp-widget[data-example] .rp-value { color: #8b95a1; }
-.cora-app .rp-card-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #6b7684; font-weight: 600; }
+.cora-app .rp-card-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #4e5968; font-weight: 600; }
 .cora-app .rp-value { margin: 2px 0 0; font-size: 26px; font-weight: 800; color: #191f28; letter-spacing: -0.02em; }
 .cora-app .rp-muted { color: #8b95a1; font-size: 18px; }
-.cora-app .rp-prev { margin: 0; font-size: 13px; color: #6b7684; }
+.cora-app .rp-prev { margin: 0; font-size: 13px; color: #4e5968; }
 .cora-app .rp-prev b { color: #d6336c; }
 .cora-app .rp-prev b[data-up] { color: #205b4a; }
 .cora-app .rp-def { position: relative; margin-left: auto; }
@@ -2425,7 +2425,7 @@
 .cora-app .rp-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .cora-app .rp-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f2f4f6; }
 .cora-app .rp-list li > div { display: grid; }
-.cora-app .rp-list small { color: #6b7684; }
+.cora-app .rp-list small { color: #4e5968; }
 .cora-app .rp-empty { padding: 16px; border-radius: 14px; background: #f9fafb; display: grid; gap: 10px; color: #4e5968; }
 .cora-app .rp-editor { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: #f9fafb; }
 .cora-app .rp-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
@@ -2443,7 +2443,7 @@
 .cora-app .send-failed { display: grid; gap: 6px; margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: #fff1f0; color: #b3261e; }
 .cora-app .send-failed p { margin: 0; }
 .cora-app .send-failed button { justify-self: start; }
-.cora-app .caption-count { font-size: 13px; color: #6b7684; }
+.cora-app .caption-count { font-size: 13px; color: #4e5968; }
 .cora-app .caption-count[data-over] { color: #d22030; font-weight: 700; }
 .cora-app .post-mockup { width: 320px; max-width: 100%; margin-top: 12px; border: 1px solid #e5e8eb; border-radius: 12px; background: #fff; overflow: hidden; font-size: 13px; color: #191f28; }
 .cora-app .post-mockup-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
@@ -2461,10 +2461,10 @@
 .cora-app .generation-progress { display: grid; gap: 6px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f8f5; border: 1px solid #cfe5da; }
 .cora-app .generation-progress ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #333d4b; }
 .cora-app .gated { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cora-app .gated-reason { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #6b7684; }
+.cora-app .gated-reason { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #4e5968; }
 .cora-app .gated-reason button, .cora-app .gated-reason a { min-height: 30px; padding: 0 10px; font-size: 13px; }
 .cora-app .brand-visual { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #e5e8eb; border-radius: 12px; padding: 12px; margin: 8px 0; }
-.cora-app .brand-visual legend { font-size: 13px; color: #6b7684; padding: 0 4px; }
+.cora-app .brand-visual legend { font-size: 13px; color: #4e5968; padding: 0 4px; }
 .cora-app .save-state { font-weight: 600; color: #205b4a; }
 .cora-app .save-state.dirty { color: #b35c00; }
 .cora-app .library-row { display: grid; gap: 4px; }
@@ -2482,7 +2482,7 @@
 .cora-app .week-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .cora-app .week-day { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 8px; border-radius: 10px; background: #f9fafb; font-size: 13px; }
 .cora-app .week-card { display: grid; gap: 2px; padding: 8px; border-radius: 8px; background: #e5e8eb; color: #4e5968; }
-.cora-app .week-card small { color: #6b7684; }
+.cora-app .week-card small { color: #4e5968; }
 @media (max-width: 640px) { .cora-app .week-calendar { grid-template-columns: 1fr; } .cora-app .week-day { min-height: 0; } }
 .cora-app .first-use { display: grid; gap: 12px; padding: 20px; margin-bottom: 20px; border-radius: 20px; background: #ffffff; border: 1px solid #cfe5da; }
 .cora-app .first-use-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
@@ -2491,7 +2491,7 @@
 .cora-app .first-use li { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f9fafb; }
 .cora-app .first-use li.done { opacity: .6; }
 .cora-app .first-use li.next { background: #f2f8f5; outline: 1px solid #205b4a; }
-.cora-app .first-use li p { margin: 2px 0 0; font-size: 13px; color: #6b7684; }
+.cora-app .first-use li p { margin: 2px 0 0; font-size: 13px; color: #4e5968; }
 .cora-app .first-use-no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e5e8eb; font-weight: 700; font-size: 13px; }
 .cora-app .first-use li.done .first-use-no { background: #205b4a; color: #fff; }
 .cora-app .first-use li a { white-space: nowrap; font-size: 13px; }
@@ -2507,11 +2507,11 @@
 .cora-app .content-choice { display: grid; gap: 6px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #e5e8eb; color: #191f28; text-decoration: none; }
 .cora-app .content-choice:hover { border-color: #205b4a; box-shadow: 0 4px 16px rgba(32, 91, 74, .12); }
 .cora-app .content-choice svg { color: #205b4a; }
-.cora-app .content-choice small { color: #6b7684; }
+.cora-app .content-choice small { color: #4e5968; }
 .cora-app .brand-picker { display: grid; gap: 10px; margin-bottom: 18px; }
 .cora-app .brand-picker-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .cora-app .brand-picker-list button { display: grid; gap: 2px; text-align: left; min-width: 160px; padding: 12px 16px; border-radius: 14px; }
-.cora-app .brand-picker-list small { color: #6b7684; font-weight: 400; }
+.cora-app .brand-picker-list small { color: #4e5968; font-weight: 400; }
 @media (max-width: 640px) { .cora-app .content-choices { grid-template-columns: 1fr; } }
 .cora-app .brand-photo-picker { margin: 8px 0; }
 .cora-app .brand-photo-picker summary { cursor: pointer; font-weight: 600; }
@@ -2613,3 +2613,22 @@
   .cora-app .prep > * { flex: 1 1 100%; min-width: 0; }
   .cora-app .prep > .prep-utility:not([open]) { flex: 1 1 240px; margin-bottom: 0; }
 }
+/* 홈 주 버튼은 하나(10/31 impeccable distill): 처음 사용 안내가 보이는 동안에는 그 단계 버튼만 초록, '다음으로 할 일'은 보조 */
+.cora-app .ws-col:has(> .first-use) [aria-label="다음으로 할 일"] .primary { background: var(--fill); color: var(--label); }
+.cora-app .ws-col:has(> .first-use) [aria-label="다음으로 할 일"] .primary:not(:disabled):hover { background: rgba(118, 118, 128, .2); }
+/* 복구함 줄은 도구일 뿐 내용이 아니다(10/31 distill): 접혀 있을 때는 카드가 아니라 옅은 한 줄 */
+.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open]) { background: transparent; padding: 0 4px; margin: 4px 0 8px; }
+.cora-app .cora-ws article > details:not(.cora-note):not(.action-disclosure):not(.ui-disclosure):not([open]) > summary { min-height: 44px; font-size: 14px; font-weight: 600; color: var(--label-2, #4e5968); }
+.cora-app .prep > .prep-utility:not([open]) { background: transparent; box-shadow: none; }
+.cora-app .prep > .prep-utility:not([open]) > summary { font-size: 14px; color: #4e5968; }
+/* 결과(휴대폰, 10/31 adapt): 한 줄에 둘. 그림이 주인공이고 설명은 세 줄까지 */
+@media (max-width: 600px) {
+  .cora-app .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cora-app .library-grid > .library-row > :first-child { padding: 10px !important; gap: 8px !important; }
+  .cora-app .library-grid > .library-row > :first-child small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; }
+  .cora-app .library-grid > .library-row > :not(:first-child) { margin: 0 10px 10px; }
+}
+/* 마무리(10/31 polish): 처음 사용 단계의 동작 링크도 누르는 영역 44px */
+.cora-app .first-use li > a { display: inline-flex; align-items: center; min-height: 44px; }
+/* 제목 색은 어디서나 먹색(10/31 polish): 홈 h1만 초록빛이던 것 */
+.cora-app .cora-ws h1 { color: #191f28; }

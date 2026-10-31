@@ -32,7 +32,7 @@ export function StrategyNextPanel({scope,tasks,inputKey,blocked,onOpen}:{scope:N
   const item=list?task as NextItem:null;
   return <details key={task.id} open={index===0}><summary>{held?'보류한 추천: ':index===0?'지금 할 일: ':'이어서 할 일: '}{task.title}</summary><div className="bubble">
    <span className="tag">{task.required?'제작 전 확인':held?'보류 중':'선택 사항'}</span><h3 className="mt-3">{task.title}</h3><p>{task.reason}</p>
-   {held?<p className="muted">다시 보기를 확인하면 다음 할 일에 표시됩니다. 작업을 자동 실행하지 않습니다.</p>:task.target==='recovery'?<p className="muted">미저장 입력·복구 도구를 열거나 아래 저장 버튼에서 확인하세요.</p>:<button className={"primary "+button} disabled={busy||!owner} onClick={()=>onOpen(task)}>해당 작업 열기</button>}
+   {held?<p className="muted">다시 보기를 확인하면 다음 할 일에 표시됩니다. 작업을 자동 실행하지 않습니다.</p>:task.target==='recovery'?<p className="muted">미저장 입력·복구 도구를 열거나 아래 저장 버튼에서 확인하세요.</p>:<button className={(index===0&&!held?"primary ":"")+button} disabled={busy||!owner} onClick={()=>onOpen(task)}>해당 작업 열기</button>}
    {item&&!item.required&&list?.canDecide&&<button className={button+' ml-2'} disabled={busy||blocked} aria-pressed={selection?.task.id===item.id} onClick={()=>choose(item)}>{selection?.task.id===item.id?'추천 선택 해제':held?'다시 볼 추천 선택':'보류할 추천 선택'}</button>}
   </div></details>;
  };
