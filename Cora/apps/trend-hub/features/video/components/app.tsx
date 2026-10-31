@@ -33,7 +33,7 @@ export function VideoEditorApp(){
 
  if(needsLogin)return <main className={s.page}><div className={s.wrap}><section className={s.panel}><h1>영상 제작</h1><p>먼저 Cora에 로그인해 주세요.</p><a className={`${s.btn} ${s.primary}`} href="/studio">로그인하러 가기</a></section></div></main>;
  return <main className={s.page}><div className={s.wrap}>
-  <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>AI로 정보 전달 영상(숏폼·롱폼)을 만들거나 내 영상을 잘라 편집하고, 장면을 고쳐 MP4로 받습니다. 한글은 앱에 넣은 글꼴로만 그립니다.</p></div>
+  <header className={s.top}><div><h1>영상 제작</h1><p className={s.muted}>AI로 사진 릴스나 정보 전달 영상을 만들거나, 내 영상을 잘라 편집해 MP4로 받아요.</p></div>
    <div className={s.row}><a className={s.btn} href={'/prepare'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>← 만들기로</a><a className={s.btn} href={'/studio'+(clientId?'?clientId='+encodeURIComponent(clientId):'')}>카드뉴스 만들기</a>{view!=='list'&&<button className={s.btn} onClick={()=>{window.history.replaceState(null,'','/video');void load();}}>내 영상 목록</button>}{view!=='new'&&<button className={`${s.btn} ${s.primary}`} onClick={()=>setView('new')}>새 영상 만들기</button>}</div></header>
   {error&&<p role="alert" className={s.error}>{error}</p>}
   {!state&&!error&&<p className={s.muted}>불러오는 중…</p>}
@@ -46,7 +46,7 @@ export function VideoEditorApp(){
    {!state.docs.length?<p>아직 만든 영상이 없습니다. <button className={s.btn} onClick={()=>setView('new')}>새 영상 만들기</button></p>:
    <div className={s.tableWrap}><table className={s.list}><thead><tr><th>제목</th><th>저장본</th><th>수정</th><th></th></tr></thead><tbody>{state.docs.map(d=><tr key={d.id}><td>{d.title}</td><td>v{d.version}</td><td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td><td><button className={s.btn} onClick={()=>open(d.id)}>열기</button></td></tr>)}</tbody></table></div>}
   </section>}
-  {state&&view==='new'&&<div className={s.row} role="tablist" aria-label="만드는 방법"><button type="button" role="tab" aria-selected={newMode==='ai'} className={`${s.btn} ${newMode==='ai'?s.primary:''}`} onClick={()=>setNewMode('ai')}>✦ AI로 영상 만들기</button><button type="button" role="tab" aria-selected={newMode==='edit'} className={`${s.btn} ${newMode==='edit'?s.primary:''}`} onClick={()=>setNewMode('edit')}>내 영상 자르기·편집</button></div>}
+  {state&&view==='new'&&<div className={s.row} role="tablist" aria-label="만드는 방법"><button type="button" role="tab" aria-selected={newMode==='ai'} className={`${s.btn} ${s.tab}`} onClick={()=>setNewMode('ai')}>✦ AI로 영상 만들기</button><button type="button" role="tab" aria-selected={newMode==='edit'} className={`${s.btn} ${s.tab}`} onClick={()=>setNewMode('edit')}>내 영상 자르기·편집</button></div>}
   {state&&view==='new'&&newMode==='ai'&&<ShortsMaker clientId={clientId} busy={busy} onOpen={open}/>}
   {state&&view==='new'&&newMode==='edit'&&<SourcePicker clientId={clientId} busy={busy} onOpen={open}/>}
   {/* 편집 화면은 창 전체를 덮는다(뷰어·타임라인·속성 패널). 저장해도 다시 그리지 않도록 문서 id로만 구분한다. */}

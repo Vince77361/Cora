@@ -13,6 +13,8 @@
  */
 .cora-app {
   --tint: #205b4a;
+  /* 이 앱은 밝은 화면으로 고정이라 포커스 색도 밝은 화면용으로 고정한다(시스템 다크 모드여도 흰 바탕). */
+  --focus-ring: #205b4a;
   --tint-press: #174536;
   --tint-fill: rgba(32, 91, 74, .10);
   --label: #1d1d1f;
@@ -173,7 +175,7 @@
 }
 .cora-app .cora-navigation a:focus-visible,
 .cora-app .cora-navigation summary:focus-visible {
-  outline: 3px solid rgba(32, 91, 74, .35);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -282,8 +284,8 @@
 .cora-app .prep button:not(:disabled):active,
 .cora-app .cora-ws button:not(:disabled):active,
 .cora-app .cora-navigation nav > a:active {
-  transform: scale(.97);
-  transition: transform 100ms ease-out;
+  transform: scale(.96);
+  transition: transform 150ms ease-out;
 }
 .cora-app .prep button.primary,
 .cora-app .cora-ws .primary {
@@ -303,7 +305,7 @@
 .cora-app button:focus-visible,
 .cora-app a:focus-visible,
 .cora-app summary:focus-visible {
-  outline: 3px solid rgba(32, 91, 74, .35);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1812,7 +1814,9 @@
   .cora-app .cora-menu-list {
     animation: none;
   }
-  .cora-app button:active {
+  .cora-app button:active,
+  .cora-app .cora-navigation nav > a:active,
+  .cora-app .cora-ws .gallery a img {
     transform: none !important;
   }
 }

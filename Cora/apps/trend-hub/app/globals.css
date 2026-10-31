@@ -15,6 +15,8 @@
   color-scheme: light dark;
 
   --surface: #ffffff;
+  /* 키보드 포커스 표시(유비 10/31 better-interface): 흰 바탕·주변 색 모두 3:1 이상인 진한 초록, 반투명 금지 */
+  --focus-ring: #205b4a;
   --plane: #f6f6fa;      /* 페이지 배경 (--body) */
   --ink: #15163a;
   --ink-2: #4a4b6a;
@@ -46,6 +48,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #1a1a19;
+    --focus-ring: #7fd1ad;
     --plane: #0d0d0d;
     --ink: #ffffff;
     --ink-2: #c3c2b7;

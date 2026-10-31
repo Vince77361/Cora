@@ -11,6 +11,7 @@ import {VISUAL_KINDS,cardFallback,type SceneVisual} from '../utils/visual';
 import {resizeImage} from '../utils/upload';
 import {useTextAi,textAiOff} from '@/hooks/use-text-ai';
 import {ReferenceInput} from './reference-input';
+import {Choices} from './choices';
 import type {VideoReference} from '../utils/reference';
 import {TRANSITION_LABELS} from './nle/timeline';
 import {TransitionSpeed} from './nle/transition-speed';
@@ -27,7 +28,7 @@ export function visualTag(v:SceneVisual){
  return `${KIND_LABEL[v.kind]}${d?` · ${d}`:''}`;
 }
 /** 만들 때 고르는 자막 자리. 숏폼 '아래'도 앱 버튼이 가리는 아래 35% 밖(0.62). */
-const CAPTION_SPOTS=[{id:'auto',label:'기본(판 아래)'},{id:'top',label:'위'},{id:'middle',label:'가운데'},{id:'bottom',label:'아래'}] as const;
+const CAPTION_SPOTS=[{id:'auto',label:'기본 자리'},{id:'top',label:'위'},{id:'middle',label:'가운데'},{id:'bottom',label:'아래'}] as const;
 type Spot=typeof CAPTION_SPOTS[number]['id'];
 const spotPos=(spot:Spot,long:boolean)=>spot==='auto'?undefined:{x:.5,y:spot==='top'?.2:spot==='middle'?.5:long?.88:.62};
 
@@ -36,6 +37,8 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  const [script,setScript]=useState<ShortsScript|null>(null),[fix,setFix]=useState(''),[work,setWork]=useState(''),[error,setError]=useState(''),[note,setNote]=useState('');
  const [pics,setPics]=useState<Record<number,Pic>>({}),[uploads,setUploads]=useState<Record<number,string>>({}),[spot,setSpot]=useState<Spot>('auto');
  const original=useRef<Record<number,SceneVisual>>({}),[reference,setReference]=useState<VideoReference>({});
+ const topicRef=useRef<HTMLInputElement>(null),[topicError,setTopicError]=useState(false);
+ const topicOk=Array.from(topic.trim()).length>=4;
  const ref=Object.keys(reference).length?reference:undefined;
  const aiOff=textAiOff(useTextAi());
  const [img,setImg]=useState<ImageState|null>(null),[agree,setAgree]=useState(false);
@@ -76,28 +79,28 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
  return <section className={s.panel} aria-label="AI로 영상 만들기">
   <h2>✦ AI로 영상 만들기</h2>
   <h3>① 어떤 영상인가요?</h3>
-  <div className={s.row} role="radiogroup" aria-label="영상 유형">{VIDEO_TYPES.map(t=><button key={t.id} type="button" role="radio" aria-checked={t.id===type} disabled={!t.ready||disabled} title={t.ready?t.hint:'준비 중이에요'}
-   onClick={()=>{if(t.id===type||(t.id!=='reel'&&t.id!=='info'))return;setType(t.id);setScript(null);setNote('');}} className={`${s.btn} ${t.id===type?s.primary:''}`}>{t.label}{!t.ready&&' · 준비 중'}</button>)}</div>
+  <Choices label="영상 유형" value={type} disabled={disabled} options={VIDEO_TYPES.map(t=>({id:t.id,label:t.ready?t.label:`${t.label} · 준비 중`,disabled:!t.ready}))}
+   onChange={id=>{if(id!=='reel'&&id!=='info')return;setType(id);setScript(null);setNote('');}}/>
   <p className={s.muted}>{type==='reel'?'사진 릴스: 장면마다 사진을 꽉 채우고, 첫 장면에 말머리와 큰 제목, 이후는 짧은 자막 한 줄로 이야기해요. 사진은 AI로 만들거나 직접 올려요.':'정보 전달: 보는 사람이 몰랐던 것을 알게 하는 영상. 장면마다 사진 대신 숫자 게이지·흐름·비교표 같은 화면 요소가 움직이며 나와요.'}</p>
   <h3>② 길이</h3>
-  <div className={s.row} role="radiogroup" aria-label="영상 길이">{(['short','long'] as const).map(k=><button key={k} type="button" role="radio" aria-checked={kind===k} className={`${s.btn} ${kind===k?s.primary:''}`} disabled={disabled}
-   onClick={()=>{if(k===kind)return;setKind(k);setScript(null);setNote('');setCount(k==='long'?8:5);}}>{k==='short'?'숏폼 (세로 9:16 · 15~45초, 1분까지)':'롱폼 (가로 16:9 · 챕터, 길이 제한 없음)'}</button>)}</div>
+  <Choices label="영상 길이" value={kind} disabled={disabled} options={[{id:'short',label:'숏폼 (세로 9:16 · 15~45초, 1분까지)'},{id:'long',label:'롱폼 (가로 16:9 · 챕터, 길이 제한 없음)'}] as const}
+   onChange={k=>{setKind(k);setScript(null);setNote('');setCount(k==='long'?8:5);}}/>
   {type==='info'&&<><h3>③ 세부 모양</h3>
   <label className={s.field}>대본을 어떤 흐름으로 쓸까요?<select value={shape} disabled={disabled} onChange={e=>setShape(e.target.value as InfoShape|'')}>
    <option value="">주제를 보고 AI가 고르기</option>{(Object.entries(INFO_SHAPES) as [InfoShape,typeof INFO_SHAPES[InfoShape]][]).map(([id,x])=><option key={id} value={id}>{x.label} — {x.flow}</option>)}</select></label></>}
   <h3>{type==='info'?'④':'③'} 주제와 자료</h3>
   <div className={s.grid}>
-   <label className={s.field}>주제<input value={topic} maxLength={200} disabled={disabled} onChange={e=>setTopic(e.target.value)} placeholder={type==='reel'?'예: 흔하지 않은 가을 롱슬리브 추천':'예: 왜 다들 벤치마크 점수를 버릴까'}/></label>
+   <label className={s.field}>주제<input ref={topicRef} value={topic} maxLength={200} disabled={disabled} aria-invalid={topicError||undefined} aria-describedby="shorts-topic-hint" onChange={e=>{setTopic(e.target.value);if(topicError&&Array.from(e.target.value.trim()).length>=4)setTopicError(false);}} placeholder={type==='reel'?'예: 흔하지 않은 가을 롱슬리브 추천':'예: 왜 다들 벤치마크 점수를 버릴까'}/><span id="shorts-topic-hint" className={s.hint} data-error={topicError||undefined}>{topicError?'주제를 네 글자 이상 적어 주세요. 예: 가을 롱슬리브 추천':'네 글자 이상'}</span></label>
    <label className={s.field}>보는 사람(선택)<input value={audience} maxLength={200} disabled={disabled} onChange={e=>setAudience(e.target.value)} placeholder="예: 혼자 SNS를 운영하는 사장님"/></label>
    <label className={s.field}>장 수<select value={count} disabled={disabled} onChange={e=>setCount(Number(e.target.value))}>{Array.from({length:maxN-minN+1},(_,i)=>i+minN).map(n=><option key={n} value={n}>{n}장</option>)}</select></label>
   </div>
   <label className={s.field}>참고 자료(선택) · AI는 이 안의 사실과 숫자만 써요<textarea rows={4} maxLength={20000} value={material} disabled={disabled} onChange={e=>setMaterial(e.target.value)} placeholder={type==='reel'?'상품 설명·후기·가격 같은 글을 붙여 넣으면 AI가 그 안의 사실만 써요.':'기사·보고서·메뉴판 글을 붙여 넣으면 숫자 게이지·비교표에 그 숫자를 그대로 써요.'}/></label>
   <ReferenceInput value={reference} onChange={setReference} disabled={disabled}/>
-  <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled||Array.from(topic.trim()).length<4} onClick={()=>void write()}>{work.startsWith('대본')?work:aiOff?(script?'예시 대본 다시 만들기 · 무료':'예시 대본 만들기 · 무료'):script?'대본 다시 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
-   {Array.from(topic.trim()).length<4&&<span className={s.muted}>주제를 네 글자 이상 적으면 눌러져요.</span>}</div>
+  <div className={s.row}><button type="button" className={`${s.btn} ${s.primary}`} disabled={disabled} onClick={()=>{if(!topicOk){setTopicError(true);topicRef.current?.focus();return;}void write();}}>{work.startsWith('대본')?work:aiOff?(script?'예시 대본 다시 만들기 · 무료':'예시 대본 만들기 · 무료'):script?'대본 다시 쓰기 · AI 1회':'대본 만들기 · AI 1회'}</button>
+</div>
   {aiOff&&!note&&<p className={s.muted} role="note">이 서버는 AI 글쓰기가 꺼져 있어, 자료 문장으로 예시 대본을 만들어요(비용 없음). AI 대본은 데모 서버에서 써 주세요.</p>}
-  {note&&<p className={s.muted} role="status">{note}</p>}
-  {error&&<p role="alert" className={s.danger}>{error}</p>}
+  {/* 안내·오류 자리는 늘 두고 글만 바꾼다(화면 읽기 프로그램이 바뀐 글을 읽는다). */}
+  <div className={s.live}><p className={s.muted} role="status">{note}</p><p role="alert" className={s.danger}>{error}</p></div>
   {script&&<div className={s.panel}>
    <h3>⑤ 대본 확인 · 약 {seconds}초{script.shape&&` · ${INFO_SHAPES[script.shape].label}`}{tooLong&&<span className={s.danger}> · {SHORT_MAX_SECONDS}초를 넘어요</span>}</h3>
    {script.type==='reel'?<div className={s.grid}>
@@ -127,7 +130,7 @@ export function ShortsMaker({clientId,busy,onOpen}:{clientId:string;busy:boolean
    <label className={s.field}>이 대본 고치기<textarea rows={2} maxLength={2000} value={fix} disabled={disabled} onChange={e=>setFix(e.target.value)} placeholder="예: 2장을 더 짧게, 3장은 비교표로"/></label>
    <div className={s.row}><button type="button" className={s.btn} disabled={disabled||!fix.trim()||!!aiOff} title={aiOff??undefined} onClick={()=>void write(fix)}>고칠 점 반영해 다시 쓰기 · AI 1회</button></div>
    <div className={s.panel}>
-    <div className={s.row} role="radiogroup" aria-label="자막 자리" style={{alignItems:'center'}}><b>자막 자리</b>{CAPTION_SPOTS.map(x=><button key={x.id} type="button" role="radio" aria-checked={spot===x.id} className={`${s.btn} ${spot===x.id?s.primary:''}`} disabled={disabled} onClick={()=>setSpot(x.id)}>{x.label}</button>)}</div>
+    <div className={s.row} style={{alignItems:'center'}}><b>자막 자리</b><Choices label="자막 자리" value={spot} disabled={disabled} options={CAPTION_SPOTS} onChange={setSpot}/></div>
     {!long&&<p className={s.muted}>숏폼은 앱 버튼이 가리는 화면 아래 35%에는 자막을 두지 않아요. 만든 뒤 편집기에서 끌어서 옮길 수도 있어요.</p>}
     <p className={s.muted}>{!photoScenes.length?'사진 장면이 없어요. 모든 장면을 화면 요소로 그려서 그림 비용이 들지 않아요.':
      `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiJobs.length}장${img?.enabled?'':' (지금은 AI 그림을 만들 수 없어요)'}`}
