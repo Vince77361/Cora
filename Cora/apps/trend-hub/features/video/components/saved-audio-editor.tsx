@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Draft } from '@/features/card-editor';
 import { completeSavedAudioUpload } from '@/features/card-editor';
 import { savedAudioBytes, savedAudioInfo } from '@/features/card-editor';
-import styles from '@/features/card-editor/components/studio.module.css';
 export function SavedAudioEditor({
   draft,
   scopeKey,
@@ -103,9 +102,9 @@ export function SavedAudioEditor({
     description = '음원 형식을 확인해 주세요.';
   }
   return (
-    <details className={styles.panel} aria-label="저장 영상 배경음악">
+    <details className="studio-panel" aria-label="저장 영상 배경음악">
       <summary>영상 배경음악 · {audio ? '선택됨' : '없음 (무음)'}</summary>
-      <p className={styles.hint}>
+      <p className="studio-hint">
         사용할 권한이 있는 WAV를 직접 선택해 주세요. 이용조건 메모는 권리 확인을 대신하지 않습니다.
         16-bit PCM, 모노·스테레오, 8~48kHz, 0.5~120초, 2MiB 이하를 지원합니다. MP3·M4A와 URL은
         지원하지 않습니다.
@@ -192,7 +191,7 @@ export function SavedAudioEditor({
           aria-label="선택한 원본 음원 미리듣기"
         />
       )}
-      <p className={styles.hint}>
+      <p className="studio-hint">
         미리듣기는 원본 음원과 현재 음량입니다. 영상에서는 장면 전체 길이에 맞춰 반복하고 끝
         페이드를 적용합니다. 변경 뒤 작업을 저장해야 MP4와 자료함 보관에 반영됩니다. 음악을 해제한
         새 저장본은 무음이며 과거 보관 파일은 바뀌지 않습니다.

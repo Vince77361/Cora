@@ -2,7 +2,6 @@
 // 내 목소리로 낭독(회의 10/20: TTS는 목소리 고르기 + 본인 녹음 둘 다). 브라우저에서 녹음 → WAV로 바꿔 올림 → 이 장면 낭독으로.
 // 녹음 파일(mp3·m4a·wav)을 올릴 수도 있다. AI 음성 대신 이 소리로 렌더한다.
 import React, { useEffect, useRef, useState } from 'react';
-import s from './nle.module.css';
 import { VOICE_TAKE_LICENSE, SCENE_MAX_SECONDS, type VoiceTake } from '../../utils/scene-doc';
 import { apiFetch } from '@/lib/api/client';
 
@@ -129,14 +128,14 @@ export function VoiceRecorder({
     }
   }
   return (
-    <div className={s.note} role="group" aria-label="내 목소리로 낭독">
+    <div className="nle-note" role="group" aria-label="내 목소리로 낭독">
       <b>내 목소리로 낭독</b>
       {take && (
         <p>
           이 장면은 내 녹음({take.seconds}초)으로 낭독해요. AI 음성은 쓰지 않아요.{' '}
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             disabled={disabled}
             onClick={() => onTake(undefined)}
           >
@@ -145,16 +144,16 @@ export function VoiceRecorder({
         </p>
       )}
       {!rec && !draft && (
-        <div className={s.row}>
+        <div className="nle-row">
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             disabled={disabled || !!busy}
             onClick={() => void start()}
           >
             ● 녹음 시작
           </button>
-          <label className={s.btn}>
+          <label className="nle-btn">
             녹음 파일 올리기
             <input
               type="file"
@@ -171,28 +170,33 @@ export function VoiceRecorder({
         </div>
       )}
       {rec && (
-        <div className={s.row}>
+        <div className="nle-row">
           <span role="status">
             녹음 중 · {Math.floor((now - since) / 1000)}초 (최대 {SCENE_MAX_SECONDS}초)
           </span>
-          <button type="button" className={`${s.btn} ${s.primary}`} onClick={() => rec.stop()}>
+          <button type="button" className={`nle-btn nle-primary`} onClick={() => rec.stop()}>
             ■ 멈추기
           </button>
         </div>
       )}
       {draft && (
-        <div className={s.row}>
+        <div className="nle-row">
           <audio controls src={draft.url} />
           <span>{draft.seconds}초</span>
           <button
             type="button"
-            className={`${s.btn} ${s.primary}`}
+            className={`nle-btn nle-primary`}
             disabled={!!busy}
             onClick={() => void upload(draft.wav, draft.seconds, `내 목소리 · ${scene + 1}번 장면`)}
           >
             {busy || '이 녹음 쓰기'}
           </button>
-          <button type="button" className={s.btn} disabled={!!busy} onClick={() => setDraft(null)}>
+          <button
+            type="button"
+            className="nle-btn"
+            disabled={!!busy}
+            onClick={() => setDraft(null)}
+          >
             다시 녹음
           </button>
         </div>

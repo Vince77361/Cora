@@ -1,6 +1,5 @@
 'use client';
 import { sampleBrief } from '@/features/card-editor/utils/model';
-import styles from '@/features/card-editor/components/studio.module.css';
 import type { AccessibleClient } from '@/features/brands/server';
 import { clientKeys } from '@/features/brands';
 import { ClientDesk } from '@/features/brands';
@@ -36,7 +35,7 @@ export function ClientsView() {
         }
         onCreate={startClient}
       />
-      <div className={styles.actions}>
+      <div className="studio-actions">
         {!clients.length && (
           <button
             onClick={() => {

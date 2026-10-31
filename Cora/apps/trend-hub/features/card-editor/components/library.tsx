@@ -7,10 +7,10 @@ import { useSession } from '@/hooks/use-session';
 import { notify } from '@/lib/notify';
 import { libraryKeys, useLibrary } from '../hooks/use-library';
 import { useProjects } from '../hooks/use-projects';
-import s from '@/components/ui/workbench.module.css';
 import { CARD_FONTS } from '@/features/card-editor/utils/model';
 import { templateMatches } from '@/features/card-editor/utils/template-search';
 import { toErrorMessage } from '@/lib/http/errors';
+import { Select } from '@/components/ui/select';
 type Design = {
   ratio: import('@/features/card-editor/utils/model').CardRatio;
   template: import('@/features/card-editor/utils/model').CardTemplate;
@@ -123,21 +123,21 @@ export function LibraryDesk({
     brands = [...new Set((data?.ctas || []).map(c => c.brand).filter(Boolean))];
   return (
     <fieldset disabled={blocked} style={{ border: 0, padding: 0, minWidth: 0 }}>
-      <div className={s.root}>
+      <div className="desk-root">
         <h1>자산 라이브러리</h1>
-        <p className={s.warning}>
+        <p className="desk-warning">
           {clientId
             ? '선택한 브랜드의 템플릿·로고·CTA입니다. 소유자와 현재 편집 권한이 있는 팀원만 사용합니다.'
             : '브랜드 미지정 기존 개인 자료입니다. 브랜드 자료는 브랜드를 선택한 뒤 저장하세요.'}
         </p>
         {error && <p role="alert">{error}</p>}
         {clientId && data?.personal && (
-          <details className={s.panel}>
+          <details className="desk-panel">
             <summary>기존 개인 자산을 이 브랜드에 복사</summary>
             <p>선택한 자료만 브랜드 편집자에게 공유됩니다. 원본은 개인 보관함에 남습니다.</p>
             {(['templates', 'logos', 'ctas'] as const).flatMap(kind =>
               data.personal![kind].map(item => (
-                <article className={s.row} key={item.id}>
+                <article className="desk-row" key={item.id}>
                   <span>{'name' in item ? item.name : item.text}</span>
                   <button
                     disabled={busy}
@@ -162,8 +162,8 @@ export function LibraryDesk({
             )}
           </details>
         )}
-        <div className={s.grid}>
-          <section className={s.panel}>
+        <div className="desk-grid">
+          <section className="desk-panel">
             <h2>템플릿</h2>
             <p>
               저장한 작업의 디자인과 카드별 문자·사진 설정을 템플릿으로 보관합니다. 기본 디자인
@@ -173,7 +173,7 @@ export function LibraryDesk({
             </p>
             <label>
               템플릿으로 저장할 작업
-              <select
+              <Select
                 aria-label="템플릿으로 저장할 작업"
                 value={projectId}
                 onChange={e => setProjectId(e.target.value)}
@@ -183,7 +183,7 @@ export function LibraryDesk({
                     {p.brand} · {p.title}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               템플릿 이름
@@ -195,7 +195,7 @@ export function LibraryDesk({
               />
             </label>
             <button
-              className={s.primary}
+              className="desk-primary"
               disabled={busy || !projectId || !name.trim()}
               onClick={() =>
                 void run(async () => {
@@ -208,7 +208,7 @@ export function LibraryDesk({
               작업을 템플릿으로 저장
             </button>
             <h3>기본 디자인 복사</h3>
-            <div className={s.actions}>
+            <div className="desk-actions">
               {data?.builtins.map(b => (
                 <button
                   key={b.id}
@@ -242,7 +242,7 @@ export function LibraryDesk({
             {data?.templates
               .filter(t => templateMatches(t, query))
               .map(t => (
-                <article className={s.row} key={t.id}>
+                <article className="desk-row" key={t.id}>
                   <small>
                     {t.favorite ? '★ 즐겨찾기 · ' : ''}
                     {t.source === 'builtin' ? '기본 디자인 복사' : '작업에서 저장'} ·{' '}
@@ -264,7 +264,7 @@ export function LibraryDesk({
                       </label>
                       <label>
                         디자인
-                        <select
+                        <Select
                           aria-label="디자인 수정"
                           value={editing.design.template}
                           onChange={e =>
@@ -280,11 +280,11 @@ export function LibraryDesk({
                           <option value="editorial">에디토리얼</option>
                           <option value="minimal">미니멀</option>
                           <option value="bold">볼드</option>
-                        </select>
+                        </Select>
                       </label>
                       <label>
                         글꼴
-                        <select
+                        <Select
                           aria-label="글꼴 수정"
                           value={editing.design.font}
                           onChange={e =>
@@ -296,11 +296,11 @@ export function LibraryDesk({
                         >
                           <option value="sans">고딕</option>
                           <option value="serif">명조</option>
-                        </select>
+                        </Select>
                       </label>
-                      <div className={s.actions}>
+                      <div className="desk-actions">
                         <button
-                          className={s.primary}
+                          className="desk-primary"
                           disabled={busy || !editing.name.trim()}
                           onClick={() =>
                             void run(async () => {
@@ -322,7 +322,7 @@ export function LibraryDesk({
                       </div>
                     </div>
                   ) : (
-                    <div className={s.actions}>
+                    <div className="desk-actions">
                       <button
                         disabled={busy}
                         onClick={() =>
@@ -337,7 +337,7 @@ export function LibraryDesk({
                       {onApply && (
                         <>
                           <button
-                            className={s.primary}
+                            className="desk-primary"
                             style={{ minHeight: 44 }}
                             disabled={busy}
                             onClick={() =>
@@ -371,7 +371,7 @@ export function LibraryDesk({
                         수정
                       </button>
                       <button
-                        className={s.danger}
+                        className="desk-danger"
                         disabled={busy}
                         onClick={() => {
                           if (window.confirm(`템플릿 "${t.name}"을 삭제할까요?`))
@@ -389,7 +389,7 @@ export function LibraryDesk({
               ))}
             {!data?.templates.length && <p>보관한 템플릿이 없습니다.</p>}
           </section>
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>로고</h2>
             <p>
               로고는 계정당 5개까지 보관합니다. PNG, JPEG, WebP 형식이며 브랜드마다 기본 로고를 하나
@@ -423,7 +423,7 @@ export function LibraryDesk({
               />
             </label>
             <button
-              className={s.primary}
+              className="desk-primary"
               disabled={busy || !logoName.trim() || !logoData}
               onClick={() =>
                 void run(async () => {
@@ -442,7 +442,7 @@ export function LibraryDesk({
               로고 추가
             </button>
             {data?.logos.map(l => (
-              <article className={s.row} key={l.id}>
+              <article className="desk-row" key={l.id}>
                 <small>
                   {l.brand || '브랜드 미지정'}
                   {l.isDefault ? ' · 기본 로고' : ''}
@@ -450,7 +450,7 @@ export function LibraryDesk({
                 <h3>{l.name}</h3>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={l.data} alt={`로고 ${l.name}`} style={{ maxWidth: 120, maxHeight: 80 }} />
-                <div className={s.actions}>
+                <div className="desk-actions">
                   {!l.isDefault && (
                     <button
                       disabled={busy}
@@ -465,7 +465,7 @@ export function LibraryDesk({
                     </button>
                   )}
                   <button
-                    className={s.danger}
+                    className="desk-danger"
                     disabled={busy}
                     onClick={() => {
                       if (window.confirm(`로고 "${l.name}"을 삭제할까요?`))
@@ -483,8 +483,8 @@ export function LibraryDesk({
             {!data?.logos.length && <p>보관한 로고가 없습니다.</p>}
           </section>
         </div>
-        <div className={s.grid}>
-          <section className={s.panel}>
+        <div className="desk-grid">
+          <section className="desk-panel">
             <h2>CTA 문구</h2>
             <p>
               행동을 안내하는 문구를 200자 이내로 보관합니다. 사용을 누르면 문구를 클립보드에
@@ -509,7 +509,7 @@ export function LibraryDesk({
               />
             </label>
             <button
-              className={s.primary}
+              className="desk-primary"
               disabled={busy || !cta.trim()}
               onClick={() =>
                 void run(async () => {
@@ -522,11 +522,11 @@ export function LibraryDesk({
               문구 저장
             </button>
           </section>
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>저장한 CTA 문구</h2>
             <label>
               브랜드 필터
-              <select
+              <Select
                 aria-label="CTA 브랜드 필터"
                 value={filter}
                 onChange={e => setFilter(e.target.value)}
@@ -537,15 +537,15 @@ export function LibraryDesk({
                     {b}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             {shown.map(c => (
-              <article className={s.row} key={c.id}>
+              <article className="desk-row" key={c.id}>
                 <small>
                   {c.brand || '브랜드 미지정'} · 사용 {c.uses}회
                 </small>
                 <p>{c.text}</p>
-                <div className={s.actions}>
+                <div className="desk-actions">
                   <button
                     disabled={busy}
                     onClick={() =>
@@ -561,7 +561,7 @@ export function LibraryDesk({
                     사용
                   </button>
                   <button
-                    className={s.danger}
+                    className="desk-danger"
                     disabled={busy}
                     onClick={() =>
                       void run(

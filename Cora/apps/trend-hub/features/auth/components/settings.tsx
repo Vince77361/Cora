@@ -1,11 +1,11 @@
 'use client';
 import { useState, useEffect, type ReactNode } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import { t, LANGS } from '@/features/auth/utils/i18n';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
 import { notify } from '@/lib/notify';
 import { useSettings, useSettingsMutation } from '../hooks/use-settings';
+import { Select } from '@/components/ui/select';
 /** Language, per-event notification channels, and the in-app notification center. */
 export function SettingsDesk({
   onLanguage,
@@ -39,17 +39,17 @@ export function SettingsDesk({
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>{t(lang, 'settings.title')}</h1>
       {error && <p role="alert">{error}</p>}
       {/* 레이아웃 리뉴얼(10/31): 왼쪽은 알림(설정 표·알림 센터), 오른쪽은 계정(언어·자료·탈퇴) */}
-      <div className={s.grid}>
+      <div className="desk-grid">
         <div>
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>{t(lang, 'settings.prefs')}</h2>
             <p>{t(lang, 'settings.email.unconfigured')}</p>
             {data && (
-              <table className={s.prefTable}>
+              <table className="desk-prefTable">
                 <thead>
                   <tr>
                     <th scope="col">{t(lang, 'settings.event')}</th>
@@ -83,7 +83,7 @@ export function SettingsDesk({
               </table>
             )}
           </section>
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>
               {t(lang, 'settings.center')}
               {data && data.unread > 0 ? ` (${data.unread})` : ''}
@@ -95,7 +95,7 @@ export function SettingsDesk({
               {t(lang, 'settings.markAll')}
             </button>
             {data?.notifications.map(n => (
-              <article className={s.row} key={n.id} style={{ opacity: n.read ? 0.6 : 1 }}>
+              <article className="desk-row" key={n.id} style={{ opacity: n.read ? 0.6 : 1 }}>
                 <small>
                   {t(lang, `event.${n.kind}`)} ·{' '}
                   {new Date(n.created).toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR')}
@@ -103,7 +103,7 @@ export function SettingsDesk({
                 </small>
                 <h3>{n.title}</h3>
                 {n.body && <p>{n.body}</p>}
-                <div className={s.actions}>
+                <div className="desk-actions">
                   {n.link && <a href={n.link}>{n.title}</a>}
                   {!n.read && (
                     <button
@@ -120,12 +120,12 @@ export function SettingsDesk({
           </section>
         </div>
         <div>
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>{t(lang, 'settings.language')}</h2>
             <p>{t(lang, 'settings.language.hint')}</p>
             <label>
               {t(lang, 'settings.language')}
-              <select
+              <Select
                 aria-label={t(lang, 'settings.language')}
                 value={lang}
                 disabled={busy || !data}
@@ -136,7 +136,7 @@ export function SettingsDesk({
                     {l === 'ko' ? '한국어' : 'English'}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </section>
           {account}

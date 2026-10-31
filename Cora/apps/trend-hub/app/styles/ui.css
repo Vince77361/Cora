@@ -1,0 +1,88 @@
+/* components/ui가 쓰는 컴포넌트 층 규칙. select는 브라우저 기본 모양을 Cora 모양으로 바꾼다(화살표·둥근 모서리·초록 포커스).
+   펼친 목록은 지원하는 브라우저(Chrome 135+ customizable select)에서만 카드 모양, 나머지는 운영체제 목록 그대로. */
+select.ui-select.ui-select {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius);
+  background-color: hsl(var(--card));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23205b4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+select.ui-select.ui-select:hover:not(:disabled) {
+  border-color: hsl(var(--primary-soft));
+}
+select.ui-select.ui-select:focus-visible {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
+}
+select.ui-select.ui-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@supports (appearance: base-select) {
+  select.ui-select.ui-select,
+  select.ui-select.ui-select::picker(select) {
+    appearance: base-select;
+  }
+  select.ui-select.ui-select::picker-icon {
+    display: none;
+  }
+  select.ui-select.ui-select {
+    align-items: center;
+    padding-left: 12px;
+  }
+  select.ui-select.ui-select::picker(select) {
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    padding: 6px;
+    margin-top: 4px;
+    background: hsl(var(--card));
+    box-shadow: 0 12px 32px hsl(var(--foreground) / 0.16);
+    max-height: min(360px, 60vh);
+  }
+  select.ui-select.ui-select option {
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: hsl(var(--foreground));
+    font-size: 15px;
+    cursor: pointer;
+  }
+  select.ui-select.ui-select option::checkmark {
+    color: hsl(var(--primary));
+  }
+  select.ui-select.ui-select option:hover,
+  select.ui-select.ui-select option:focus-visible {
+    background: hsl(var(--accent));
+    outline: none;
+  }
+  select.ui-select.ui-select option:checked {
+    background: hsl(var(--accent-strong));
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+  select.ui-select.ui-select option:disabled {
+    color: hsl(var(--subtle));
+    cursor: default;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  select.ui-select.ui-select {
+    transition: none;
+  }
+}

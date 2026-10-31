@@ -1,11 +1,10 @@
 'use client';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
 
 export function SubNav() {
   const { draft, view, navigate } = useStudio();
   return (
-    <div className={styles.subnav}>
+    <div className="studio-subnav">
       <button
         aria-current={['edit', 'brief'].includes(view) ? 'page' : undefined}
         onClick={() => navigate(draft ? 'edit' : 'brief')}

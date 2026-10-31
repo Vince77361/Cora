@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClientAccountBinding } from '@/features/brands/server';
 import { instagramReturnNotice } from '@/features/publishing/services/instagram-return';
 import { AccountSupport } from './account-support';
-import s from '@/components/ui/workbench.module.css';
 import { apiFetch } from '@/lib/api/client';
+import { Select } from '@/components/ui/select';
 type View = {
   clientId: string;
   access: 'owner' | 'editor';
@@ -154,7 +154,7 @@ export function InstagramConnection({
     }
   }
   return (
-    <section className={s.panel}>
+    <section className="desk-panel">
       <h2>브랜드 Instagram 연결</h2>
       <p>
         소유자가 공식 승인으로 연결한 계정을 브랜드에 직접 지정합니다. 계정 이름으로 자동 연결하지
@@ -191,7 +191,7 @@ export function InstagramConnection({
                 <>
                   <label>
                     브랜드에 지정할 계정
-                    <select
+                    <Select
                       aria-label="브랜드에 지정할 계정"
                       disabled={busy}
                       value={selected}
@@ -214,7 +214,7 @@ export function InstagramConnection({
                               : ''}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <button disabled={busy || !selected} onClick={() => void mutate('bind')}>
                     선택 계정을 브랜드에 지정

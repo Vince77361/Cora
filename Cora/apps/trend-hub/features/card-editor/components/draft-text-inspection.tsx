@@ -7,7 +7,6 @@ import {
   requestDraftTextMeasurement,
   type DraftTextReport,
 } from '@/features/card-editor/utils/draft-text-measure-request';
-import styles from './studio.module.css';
 
 export function DraftTextInspection({
   actorId,
@@ -108,14 +107,14 @@ export function DraftTextInspection({
   return (
     <section aria-label="저장본 전체 글자 확인">
       <h4>저장본 전체 카드의 추가 글자</h4>
-      <p className={styles.hint}>
+      <p className="studio-hint">
         추가한 텍스트의 현재 브라우저 글자 영역을 상자·캔버스와 비교합니다. 기본 문안 전체 넘침,
         사진 내용·실제 가림, 글리프와 의미 품질은 별도로 확인해 주세요.
       </p>
-      <div className={styles.actions}>
+      <div className="studio-actions">
         <button
           type="button"
-          className={styles.secondary}
+          className="studio-secondary"
           style={{ minHeight: 44 }}
           disabled={!project || dirty || blocked || busy}
           onClick={read}
@@ -129,7 +128,7 @@ export function DraftTextInspection({
         {(report || busy || error) && (
           <button
             type="button"
-            className={styles.secondary}
+            className="studio-secondary"
             style={{ minHeight: 44 }}
             onClick={close}
           >
@@ -138,7 +137,7 @@ export function DraftTextInspection({
         )}
       </div>
       {dirty && (
-        <p className={styles.hint}>
+        <p className="studio-hint">
           편집 내용을 먼저 저장해 주세요. 입력이나 선택이 바뀌면 이전 결과가 닫힙니다.
         </p>
       )}

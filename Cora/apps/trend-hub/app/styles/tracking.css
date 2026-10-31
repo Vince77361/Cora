@@ -1,0 +1,286 @@
+/* features/tracking/components/tracking.module.css에서 옮김(11/1 디자인 시스템). 색은 토큰(app/globals.css)이고, 클래스 이름은 'tracking-' 접두어를 붙인 전역 이름이다. */
+/* 자동 게시·성과 추적 화면 공통 모양(Cora 기본 톤). 레이아웃 바탕이 어두워도 읽히게 화면 바탕을 직접 칠한다. */
+.tracking-shell {
+  color-scheme: light;
+}
+.tracking-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 64px;
+  display: grid;
+  gap: 18px;
+  color: hsl(var(--primary-deep));
+  font: 15px/1.7 var(--font-ui);
+  word-break: keep-all;
+}
+.tracking-head {
+  display: grid;
+  gap: 4px;
+}
+.tracking-head h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.tracking-muted {
+  color: hsl(var(--subtle));
+  font-size: 14px;
+}
+.tracking-panel {
+  background: hsl(var(--card));
+  border: 0;
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tracking-panel h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.tracking-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.tracking-field {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: hsl(var(--subtle));
+}
+.tracking-field select,
+.tracking-field input[type='time'],
+.tracking-field input[type='text'],
+.tracking-field input[type='url'] {
+  font: inherit;
+  color: hsl(var(--primary-deep));
+  border: 1px solid hsl(var(--primary-line));
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: hsl(var(--card));
+  min-height: 40px;
+}
+.tracking-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14.5px;
+}
+.tracking-btn {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid hsl(var(--primary-line));
+  background: hsl(var(--card));
+  color: hsl(var(--primary-deep));
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.tracking-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tracking-primary {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--card));
+}
+.tracking-btn:focus-visible,
+.tracking-field select:focus-visible,
+.tracking-field input:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.tracking-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+.tracking-live {
+  background: hsl(var(--accent-strong));
+  color: hsl(var(--primary));
+}
+.tracking-test {
+  background: hsl(var(--orange-soft));
+  color: hsl(var(--warning));
+}
+.tracking-off {
+  background: hsl(var(--accent));
+  color: hsl(var(--subtle));
+}
+.tracking-notice {
+  background: hsl(var(--orange-soft));
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.tracking-ok {
+  background: hsl(var(--accent-strong));
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.tracking-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  color: hsl(var(--subtle));
+  align-items: center;
+}
+.tracking-steps span {
+  background: hsl(var(--accent));
+  border-radius: 8px;
+  padding: 3px 10px;
+  color: hsl(var(--primary-deep));
+}
+.tracking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tracking-table th,
+.tracking-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid hsl(var(--accent-strong));
+  vertical-align: top;
+}
+.tracking-table th {
+  color: hsl(var(--subtle));
+  font-weight: 600;
+  font-size: 13px;
+}
+.tracking-wrap {
+  overflow-x: auto;
+}
+.tracking-num {
+  font-variant-numeric: tabular-nums;
+}
+.tracking-danger {
+  color: hsl(var(--destructive));
+}
+@media (max-width: 640px) {
+  .tracking-table thead {
+    display: none;
+  }
+  .tracking-table tr {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0;
+    border-bottom: 1px solid hsl(var(--accent-strong));
+  }
+  .tracking-table td {
+    border: 0;
+    padding: 2px 0;
+  }
+}
+/* 성과 추적 전용 */
+.tracking-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+}
+.tracking-stat {
+  background: hsl(var(--accent));
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tracking-stat b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tracking-stat span {
+  font-size: 12.5px;
+  color: hsl(var(--subtle));
+}
+.tracking-post {
+  border: 1px solid hsl(var(--accent-strong));
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  background: hsl(var(--card));
+  min-width: 0;
+}
+.tracking-postHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.tracking-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tracking-metrics b {
+  font-size: 15.5px;
+}
+.tracking-multiple {
+  font-weight: 800;
+  color: hsl(var(--primary));
+  font-size: 15px;
+}
+.tracking-spark {
+  width: 100%;
+  max-width: 360px;
+  height: 44px;
+  display: block;
+}
+.tracking-copy {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  background: hsl(var(--accent));
+  border-radius: 8px;
+  padding: 6px 10px;
+  word-break: break-all;
+  user-select: all;
+}
+@media (max-width: 640px) {
+  .tracking-page {
+    padding: 20px 16px 48px;
+  }
+}
+.tracking-empty {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.tracking-empty a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: hsl(var(--primary));
+  color: hsl(var(--card));
+  font-weight: 700;
+  text-decoration: none;
+}
+.tracking-empty a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.tracking-head h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}

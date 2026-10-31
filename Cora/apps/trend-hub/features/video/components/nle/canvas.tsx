@@ -2,7 +2,6 @@
 // 캔버스 조작: 뷰어 화면 위에서 요소를 눌러 고르고, 끌어 옮기고, 손잡이로 크기를 바꾸고, 두 번 눌러 글을 고친다.
 // 화면 좌표(px, 확대 전)로 계산하고 문서에는 비율(0..1)로 저장한다.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import s from './nle.module.css';
 import type { VideoDoc, SceneLayer, TextLayer } from '@/features/video/utils/scene-doc';
 import type { SceneLayers } from '@/features/video/services/layers';
 import { layerState } from '@/features/video/utils/playback';
@@ -301,7 +300,7 @@ export function Canvas({
     style: { size: number; weight: number; align: string; lineHeight: number; color: string }
   ) => (
     <textarea
-      className={s.inlineEdit}
+      className="nle-inlineEdit"
       autoFocus
       onFocus={e => e.currentTarget.select()}
       value={editing!.text}
@@ -332,7 +331,7 @@ export function Canvas({
   const boxes = layers?.boxes ?? [];
   return (
     <div
-      className={s.canvas}
+      className="nle-canvas"
       style={{ '--k': 1 / scale } as React.CSSProperties}
       onPointerDown={e => {
         if (e.target === e.currentTarget && !editing) setSel({ kind: 'scene', i: index });
@@ -341,7 +340,7 @@ export function Canvas({
       {/* 자막: 끌어서 영상 전체 자막 위치를 옮긴다. 요소·제목보다 아래에 깔아 그것들을 먼저 잡게 한다. */}
       {capBox && !editing && (
         <div
-          className={s.hit}
+          className="nle-hit"
           data-kind="caption"
           title="끌어서 자막 위치 옮기기 (영상 전체)"
           aria-label="자막 위치 옮기기"
@@ -367,7 +366,7 @@ export function Canvas({
         ) : (
           <div
             key={b.field}
-            className={s.hit}
+            className="nle-hit"
             data-selected={on || undefined}
             data-kind="template"
             style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
@@ -394,7 +393,7 @@ export function Canvas({
         return (
           <div
             key={l.id}
-            className={s.hit}
+            className="nle-hit"
             data-selected={on || undefined}
             style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
             onPointerDown={e => begin(e, l, 'move')}
@@ -418,7 +417,7 @@ export function Canvas({
               ).map(h => (
                 <span
                   key={h}
-                  className={s.handle}
+                  className="nle-handle"
                   data-h={h}
                   onPointerDown={e => begin(e, l, h)}
                   {...handlers}
@@ -427,8 +426,8 @@ export function Canvas({
           </div>
         );
       })}
-      {guides.v !== undefined && <div className={s.guideV} style={{ left: guides.v }} />}
-      {guides.h !== undefined && <div className={s.guideH} style={{ top: guides.h }} />}
+      {guides.v !== undefined && <div className="nle-guideV" style={{ left: guides.v }} />}
+      {guides.h !== undefined && <div className="nle-guideH" style={{ top: guides.h }} />}
     </div>
   );
 }

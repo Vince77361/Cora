@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import type { Draft } from '@/features/card-editor/utils/model';
 import { apiFetch } from '@/lib/api/client';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,7 +31,7 @@ export function DesignAssist({ draft, onApply }: { draft: Draft; onApply: (d: Dr
     }
   }
   return (
-    <section className={s.panel}>
+    <section className="desk-panel">
       <h3>말로 디자인 고치기</h3>
       <p>
         예: “제목을 가운데 정렬하고 글자 간격을 넓혀 줘”. 색, 글꼴, 비율, 정렬, 사진 위치와 밝기만
@@ -47,7 +46,7 @@ export function DesignAssist({ draft, onApply }: { draft: Draft; onApply: (d: Dr
           onChange={e => setIns(e.target.value)}
         />
       </label>
-      <button className={s.primary} disabled={busy || !ins.trim()} onClick={() => void go()}>
+      <button className="desk-primary" disabled={busy || !ins.trim()} onClick={() => void go()}>
         {busy ? '적용 중…' : '디자인 수정 요청'}
       </button>
       {error && <p role="alert">{error}</p>}
@@ -106,7 +105,7 @@ export function ReferenceIdeas({ brand = '' }: { brand?: string }) {
     }
   }
   return (
-    <section className={s.panel}>
+    <section className="desk-panel">
       <h3>참고 콘텐츠에서 아이디어 만들기</h3>
       <p>
         링크(https) 또는 글 중 하나만 넣어 주세요. 아이디어 5개마다 무엇을 참고했고 무엇을 바꿨는지
@@ -134,7 +133,7 @@ export function ReferenceIdeas({ brand = '' }: { brand?: string }) {
         />
       </label>
       <button
-        className={s.primary}
+        className="desk-primary"
         disabled={busy || (!url.trim() && !text.trim())}
         onClick={() => void go()}
       >
@@ -150,7 +149,7 @@ export function ReferenceIdeas({ brand = '' }: { brand?: string }) {
               : ''}
           </p>
           {out.ideas.map((d, i) => (
-            <article className={s.row} key={i}>
+            <article className="desk-row" key={i}>
               <h4>
                 {i + 1}. {d.title}
               </h4>
@@ -194,7 +193,7 @@ export function ScriptImport({
     }
   }
   return (
-    <section className={s.panel}>
+    <section className="desk-panel">
       <h3>완성 대본을 카드로 가져오기</h3>
       <p>
         장면을 “1.”, “2.”처럼 번호로 시작하거나 빈 줄로 나누세요(2~12개). 각 장면의 첫 줄이 카드
@@ -220,7 +219,7 @@ export function ScriptImport({
         />
       </label>
       <button
-        className={s.primary}
+        className="desk-primary"
         disabled={busy || !script.trim() || !b.trim()}
         onClick={() => void go()}
       >

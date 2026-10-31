@@ -1,7 +1,6 @@
 'use client';
 // 타임라인: 장면 블록(끌어 순서, 끝을 당겨 길이), 자막 블록(끌어 옮기기, 양끝으로 시간, 두 번 눌러 글 고치기), 음악, 재생선.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import s from './nle.module.css';
 import type { VideoDoc, TextLayer, Transition } from '@/features/video/utils/scene-doc';
 import {
   sceneStarts,
@@ -72,7 +71,7 @@ function Playhead({ clock, pps }: { clock: Clock; pps: number }) {
   const t = useTime(clock);
   return (
     <div
-      className={s.playhead}
+      className="nle-playhead"
       style={{ left: PAD / 2, transform: `translateX(${t * pps}px)` }}
       aria-hidden="true"
     >
@@ -99,7 +98,7 @@ function Ruler({
       </span>
     );
   return (
-    <div className={s.ruler} onPointerDown={onScrub} aria-label="재생 위치 막대">
+    <div className="nle-ruler" onPointerDown={onScrub} aria-label="재생 위치 막대">
       {marks}
     </div>
   );
@@ -314,10 +313,10 @@ export function Timeline({
       ? sel.kind === 'scene' && sel.i === i
       : sel.kind === 'caption' && sel.i === i && sel.k === k;
   return (
-    <div className={s.timeline}>
-      <div className={s.tlTools}>
+    <div className="nle-timeline">
+      <div className="nle-tlTools">
         {tools}
-        <span className={s.tlZoom}>
+        <span className="nle-tlZoom">
           <button
             type="button"
             aria-label="타임라인 축소"
@@ -345,24 +344,24 @@ export function Timeline({
           </button>
         </span>
       </div>
-      <div className={s.tlBody}>
+      <div className="nle-tlBody">
         <div
-          className={s.tlLabels}
+          className="nle-tlLabels"
           aria-hidden="true"
           style={{ gridTemplateRows: `26px 64px 40px ${rows * ROW + 6}px 34px` }}
         >
-          <span className={s.lRuler} />
-          <span className={s.lScene}>장면</span>
-          <span className={s.lCap}>자막</span>
+          <span className="nle-lRuler" />
+          <span className="nle-lScene">장면</span>
+          <span className="nle-lCap">자막</span>
           <span>요소</span>
-          <span className={s.lMusic}>음악</span>
+          <span className="nle-lMusic">음악</span>
         </div>
-        <div className={s.tlScroll} ref={scroll}>
-          <div className={s.tlCanvas} style={{ width, paddingLeft: PAD / 2 }}>
+        <div className="nle-tlScroll" ref={scroll}>
+          <div className="nle-tlCanvas" style={{ width, paddingLeft: PAD / 2 }}>
             <div {...handlers}>
               <Ruler total={total} pps={pps} onScrub={e => begin(e, 'scrub')} />
             </div>
-            <div className={`${s.track} ${s.sceneTrack}`} role="list" aria-label="장면 트랙">
+            <div className={`nle-track nle-sceneTrack`} role="list" aria-label="장면 트랙">
               {doc.scenes.map((sc, i) => {
                 const locked = timingLocked(sc),
                   g = ghost?.i === i ? ghost : null;
@@ -370,7 +369,7 @@ export function Timeline({
                   <div
                     key={sc.id}
                     role="listitem"
-                    className={s.sceneBlock}
+                    className="nle-sceneBlock"
                     data-selected={isSel(i) || undefined}
                     data-dragging={g ? true : undefined}
                     style={{
@@ -381,7 +380,7 @@ export function Timeline({
                   >
                     <button
                       type="button"
-                      className={s.sceneBody}
+                      className="nle-sceneBody"
                       aria-pressed={isSel(i)}
                       aria-label={`${i + 1}번 장면 ${sc.headline || ''} ${sc.seconds}초${locked ? ' 음성 길이로 맞춤' : ''}`}
                       onPointerDown={e => begin(e, 'scene-move', i)}
@@ -395,14 +394,14 @@ export function Timeline({
                       }}
                     >
                       <span
-                        className={s.thumb}
+                        className="nle-thumb"
                         style={
                           sc.image
                             ? { backgroundImage: `url(${sc.image})` }
                             : { background: sc.background ?? doc.accent }
                         }
                       />
-                      <span className={s.sceneText}>
+                      <span className="nle-sceneText">
                         <b>{i + 1}</b>{' '}
                         {sc.headline ||
                           sc.layers?.find((l): l is TextLayer => l.kind === 'text')?.text ||
@@ -415,7 +414,7 @@ export function Timeline({
                     </button>
                     {sc.video && (
                       <span
-                        className={`${s.edge} ${s.edgeStart}`}
+                        className={`nle-edge nle-edgeStart`}
                         role="presentation"
                         title="끌어서 영상 앞부분 자르기"
                         onPointerDown={e => begin(e, 'scene-trim', i)}
@@ -423,7 +422,7 @@ export function Timeline({
                       />
                     )}
                     <span
-                      className={s.edge}
+                      className="nle-edge"
                       role="presentation"
                       title={
                         locked
@@ -444,7 +443,7 @@ export function Timeline({
                   <button
                     key={'t' + sc.id}
                     type="button"
-                    className={s.transBtn}
+                    className="nle-transBtn"
                     data-own={own || undefined}
                     style={{ left: starts[i + 1] * pps }}
                     aria-label={`${i + 1}번과 ${i + 2}번 장면 사이 전환: ${TRANSITION_LABELS.find(x => x[0] === k)![1]}`}
@@ -461,7 +460,7 @@ export function Timeline({
               {/* 타임라인은 위아래가 잘리므로 메뉴는 화면 기준으로 단추 위에 띄운다. */}
               {trans !== null && doc.scenes[trans.i + 1] && (
                 <div
-                  className={s.transMenu}
+                  className="nle-transMenu"
                   style={{ left: trans.x, bottom: window.innerHeight - trans.y + 6 }}
                   role="menu"
                   aria-label={`${trans.i + 1}번과 ${trans.i + 2}번 장면 사이 전환`}
@@ -513,7 +512,7 @@ export function Timeline({
               )}
               {ghost && (
                 <div
-                  className={s.dropMark}
+                  className="nle-dropMark"
                   style={{
                     left:
                       (ghost.slot > ghost.i
@@ -524,7 +523,7 @@ export function Timeline({
               )}
             </div>
             <div
-              className={`${s.track} ${s.capTrack}`}
+              className={`nle-track nle-capTrack`}
               aria-label="자막 트랙"
               onDoubleClick={e => {
                 if (e.target === e.currentTarget) addCaptionAt(timeAt(e.clientX));
@@ -539,7 +538,7 @@ export function Timeline({
                   return (
                     <div
                       key={sc.id + ':' + k}
-                      className={s.capBlock}
+                      className="nle-capBlock"
                       data-selected={isSel(i, k) || undefined}
                       data-locked={locked || undefined}
                       style={{ left, width: w }}
@@ -547,7 +546,7 @@ export function Timeline({
                       {ed ? (
                         <input
                           autoFocus
-                          className={s.capInput}
+                          className="nle-capInput"
                           aria-label="자막 글"
                           value={editing.text}
                           onChange={e => setEditing({ ...editing, text: e.target.value })}
@@ -561,7 +560,7 @@ export function Timeline({
                       ) : (
                         <button
                           type="button"
-                          className={s.capBody}
+                          className="nle-capBody"
                           aria-pressed={isSel(i, k)}
                           aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked ? ' 낭독에서 만들어짐' : ''}`}
                           title={c.text}
@@ -583,13 +582,13 @@ export function Timeline({
                       {!ed && !locked && (
                         <>
                           <span
-                            className={`${s.edge} ${s.edgeStart}`}
+                            className={`nle-edge nle-edgeStart`}
                             role="presentation"
                             onPointerDown={e => begin(e, 'cap-start', i, k)}
                             {...handlers}
                           />
                           <span
-                            className={s.edge}
+                            className="nle-edge"
                             role="presentation"
                             onPointerDown={e => begin(e, 'cap-end', i, k)}
                             {...handlers}
@@ -601,11 +600,11 @@ export function Timeline({
                 })
               )}
               {doc.scenes.every(sc => !sc.captions.length) && (
-                <span className={s.trackHint}>빈 곳을 두 번 눌러 자막을 넣으세요</span>
+                <span className="nle-trackHint">빈 곳을 두 번 눌러 자막을 넣으세요</span>
               )}
             </div>
             <div
-              className={`${s.track} ${s.layerTrack}`}
+              className={`nle-track nle-layerTrack`}
               aria-label="요소 트랙"
               style={{ height: rows * ROW + 6 }}
             >
@@ -616,7 +615,7 @@ export function Timeline({
                   return (
                     <div
                       key={sc.id + ':' + l.id}
-                      className={s.layerBlock}
+                      className="nle-layerBlock"
                       style={{
                         left: (starts[i] + l.start) * pps,
                         width: (l.end - l.start) * pps,
@@ -625,7 +624,7 @@ export function Timeline({
                     >
                       <button
                         type="button"
-                        className={s.layerBody}
+                        className="nle-layerBody"
                         data-kind={l.kind}
                         aria-pressed={on}
                         aria-label={`요소 ${l.kind === 'text' ? l.text : '이미지'} ${l.start}~${l.end}초`}
@@ -638,13 +637,13 @@ export function Timeline({
                         {l.kind === 'text' ? 'T ' + l.text : '▣ 이미지'}
                       </button>
                       <span
-                        className={`${s.edge} ${s.edgeStart}`}
+                        className={`nle-edge nle-edgeStart`}
                         role="presentation"
                         onPointerDown={e => begin(e, 'layer-start', i, 0, l.id)}
                         {...handlers}
                       />
                       <span
-                        className={s.edge}
+                        className="nle-edge"
                         role="presentation"
                         onPointerDown={e => begin(e, 'layer-end', i, 0, l.id)}
                         {...handlers}
@@ -654,14 +653,16 @@ export function Timeline({
                 })
               )}
               {doc.scenes.every(sc => !sc.layers?.length) && (
-                <span className={s.trackHint}>뷰어 위 ‘+ 텍스트’·‘+ 이미지’로 요소를 더하세요</span>
+                <span className="nle-trackHint">
+                  뷰어 위 ‘+ 텍스트’·‘+ 이미지’로 요소를 더하세요
+                </span>
               )}
             </div>
-            <div className={`${s.track} ${s.musicTrack}`} aria-label="음악 트랙">
+            <div className={`nle-track nle-musicTrack`} aria-label="음악 트랙">
               {doc.bgm ? (
                 <button
                   type="button"
-                  className={s.musicBlock}
+                  className="nle-musicBlock"
                   aria-pressed={sel.kind === 'music'}
                   style={{ width: total * pps }}
                   onClick={() => setSel({ kind: 'music' })}
@@ -671,7 +672,7 @@ export function Timeline({
               ) : (
                 <button
                   type="button"
-                  className={s.addMusic}
+                  className="nle-addMusic"
                   onClick={() => setSel({ kind: 'music' })}
                 >
                   + 배경음악

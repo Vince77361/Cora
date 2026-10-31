@@ -5,7 +5,6 @@ import { RatioCopy } from './ratio-copy';
 import { RenderProgressBar } from './render-progress';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reviewVideo } from '@/features/video/utils/review';
-import s from './nle.module.css';
 import { SHORT_MAX_SECONDS, type VideoDoc } from '@/features/video/utils/scene-doc';
 import {
   splitScene,
@@ -42,6 +41,7 @@ import { Timeline } from './timeline';
 import { Inspector } from './inspector';
 import { Drawer, type DrawerKind } from './drawers';
 import type { AudioItem, OpenDoc, Render, Selection } from './types';
+import { FRAME_TEXT_DEFAULT } from '@/features/video/utils/frame-colors';
 
 const changes = (a: VideoDoc, b: VideoDoc) => {
   let n = 0;
@@ -80,33 +80,38 @@ function Transport({ clock, doc }: { clock: Clock; doc: VideoDoc }) {
     clock.seek(to);
   };
   return (
-    <div className={s.transport}>
-      <button type="button" className={s.tBtn} aria-label="처음으로" onClick={() => clock.seek(0)}>
+    <div className="nle-transport">
+      <button
+        type="button"
+        className="nle-tBtn"
+        aria-label="처음으로"
+        onClick={() => clock.seek(0)}
+      >
         ⏮
       </button>
-      <button type="button" className={s.tBtn} aria-label="이전 장면" onClick={() => jump(-1)}>
+      <button type="button" className="nle-tBtn" aria-label="이전 장면" onClick={() => jump(-1)}>
         ◀︎
       </button>
       <button
         type="button"
-        className={`${s.tBtn} ${s.play}`}
+        className={`nle-tBtn nle-play`}
         aria-label={playing ? '일시 정지' : '재생'}
         onClick={clock.toggle}
       >
         {playing ? '❚❚' : '▶'}
       </button>
-      <button type="button" className={s.tBtn} aria-label="다음 장면" onClick={() => jump(1)}>
+      <button type="button" className="nle-tBtn" aria-label="다음 장면" onClick={() => jump(1)}>
         ▶︎
       </button>
       <button
         type="button"
-        className={s.tBtn}
+        className="nle-tBtn"
         aria-label="끝으로"
         onClick={() => clock.seek(total)}
       >
         ⏭
       </button>
-      <span className={s.time}>
+      <span className="nle-time">
         <b>{timecode(t)}</b> / {timecode(total)}
       </span>
     </div>
@@ -370,7 +375,7 @@ export function NleEditor({
       end: 1,
       anim: 'fade' as const,
       weight: 700 as const,
-      color: '#ffffff',
+      color: FRAME_TEXT_DEFAULT,
       align: 'center' as const,
       letterSpacing: 0,
     };
@@ -555,11 +560,11 @@ export function NleEditor({
           ? `저장 안 됨 · 변경 ${dirty}곳`
           : `저장됨 · v${open.meta.version}`;
   return (
-    <div className={s.root}>
-      <header className={s.top}>
+    <div className="nle-root">
+      <header className="nle-top">
         <button
           type="button"
-          className={s.backLink}
+          className="nle-backLink"
           onClick={() => {
             if (!dirty || window.confirm('저장하지 않은 변경이 있습니다. 목록으로 갈까요?'))
               onClose();
@@ -568,7 +573,7 @@ export function NleEditor({
           ‹ 내 영상
         </button>
         <input
-          className={s.title}
+          className="nle-title"
           aria-label="영상 제목"
           value={title}
           maxLength={80}
@@ -585,12 +590,12 @@ export function NleEditor({
             })
           }
         />
-        <span className={s.status} data-dirty={dirty > 0 || undefined} role="status">
+        <span className="nle-status" data-dirty={dirty > 0 || undefined} role="status">
           {status}
         </span>
         {doc.format === 'short' && (
           <span
-            className={s.status}
+            className="nle-status"
             data-dirty={total > SHORT_MAX_SECONDS || undefined}
             title="숏폼은 1분까지"
           >
@@ -601,7 +606,7 @@ export function NleEditor({
                 ·{' '}
                 <button
                   type="button"
-                  className={s.btn}
+                  className="nle-btn"
                   onClick={() => setDoc({ ...doc, format: undefined })}
                 >
                   일반 영상(롱폼)으로 바꾸기
@@ -610,19 +615,19 @@ export function NleEditor({
             )}
           </span>
         )}
-        <span className={s.spacer} />
+        <span className="nle-spacer" />
         <button
           type="button"
-          className={s.btn}
+          className="nle-btn"
           aria-pressed={sel.kind === 'review'}
           title="첫 1~2초·이음·자막·소리를 검사하고 고쳐요"
           onClick={() => setSel(sel.kind === 'review' ? { kind: 'doc' } : { kind: 'review' })}
         >
-          ✓ 검수{reviewMust > 0 && <b className={s.danger}> {reviewMust}</b>}
+          ✓ 검수{reviewMust > 0 && <b className="nle-danger"> {reviewMust}</b>}
         </button>
         <button
           type="button"
-          className={s.aiBtn}
+          className="nle-aiBtn"
           aria-pressed={sel.kind === 'ai'}
           onClick={() => setSel(sel.kind === 'ai' ? { kind: 'doc' } : { kind: 'ai' })}
         >
@@ -630,7 +635,7 @@ export function NleEditor({
         </button>
         <button
           type="button"
-          className={s.iconBtn}
+          className="nle-iconBtn"
           aria-label="실행 취소"
           title="실행 취소 (⌘Z)"
           disabled={!history.past.length}
@@ -640,7 +645,7 @@ export function NleEditor({
         </button>
         <button
           type="button"
-          className={s.iconBtn}
+          className="nle-iconBtn"
           aria-label="다시 실행"
           title="다시 실행 (⌘⇧Z)"
           disabled={!history.future.length}
@@ -648,7 +653,7 @@ export function NleEditor({
         >
           ↷
         </button>
-        <Menu align="end" label="더보기" className={s.more}>
+        <Menu align="end" label="더보기" className="nle-more">
           <button type="button" onClick={() => setDrawer('files')}>
             <span>내보낸 파일·미리 렌더</span>
           </button>
@@ -664,25 +669,25 @@ export function NleEditor({
             </button>
           )}
         </Menu>
-        <button type="button" className={s.btn} disabled={!dirty || !!busy} onClick={doSave}>
+        <button type="button" className="nle-btn" disabled={!dirty || !!busy} onClick={doSave}>
           저장
         </button>
-        <Menu align="end" label="MP4 내보내기" className={s.export}>
-          <div className={s.exportBody}>
+        <Menu align="end" label="MP4 내보내기" className="nle-export">
+          <div className="nle-exportBody">
             <ExportControl value={exp} seconds={total} onChange={setExp} />
             <button
               type="button"
-              className={`${s.btn} ${s.primary}`}
+              className={`nle-btn nle-primary`}
               disabled={!!busy}
               onClick={makeMp4}
             >
               {busy === 'final' ? 'MP4 만드는 중…' : dirty ? '저장하고 MP4 만들기' : 'MP4 만들기'}
             </button>
-            <p className={s.note}>
+            <p className="nle-note">
               약 {total}초 · 음성·음악·효과음이 들어간 최종 파일을 서버에서 만듭니다.
             </p>
             {latestFinal && (
-              <a className={s.btn} href={fileUrl(latestFinal, 'mp4')}>
+              <a className="nle-btn" href={fileUrl(latestFinal, 'mp4')}>
                 MP4 받기 (v{latestFinal.version})
               </a>
             )}
@@ -696,12 +701,12 @@ export function NleEditor({
         label={busy === 'final' ? 'MP4 만드는 중' : '미리 보기 렌더 중'}
       />
       {notice && (
-        <p className={s.toast} role="status">
+        <p className="nle-toast" role="status">
           {notice}
         </p>
       )}
       {speech.length > 0 && (
-        <div className={s.toast} role="status" style={{ display: 'grid', gap: 4, maxWidth: 560 }}>
+        <div className="nle-toast" role="status" style={{ display: 'grid', gap: 4, maxWidth: 560 }}>
           <b>
             발음 확인 필요 {speech.length}문장 · 받아 적은 말이 원고와 90% 넘게 맞지
             않았어요(3번까지 다시 만든 뒤 가장 나은 것을 썼어요)
@@ -721,18 +726,18 @@ export function NleEditor({
         </div>
       )}
       {err && (
-        <p className={`${s.toast} ${s.toastErr}`} role="alert">
+        <p className={`nle-toast nle-toastErr`} role="alert">
           {err}
           <button type="button" aria-label="오류 닫기" onClick={() => onError('')}>
             ✕
           </button>
         </p>
       )}
-      <div className={s.main}>
-        <section className={s.stage} aria-label="뷰어">
-          <div className={s.canvasBar} role="toolbar" aria-label="요소 더하기">
-            <Menu label={<>＋ 텍스트</>} className={s.addMenu}>
-              <div className={s.presetList}>
+      <div className="nle-main">
+        <section className="nle-stage" aria-label="뷰어">
+          <div className="nle-canvasBar" role="toolbar" aria-label="요소 더하기">
+            <Menu label={<>＋ 텍스트</>} className="nle-addMenu">
+              <div className="nle-presetList">
                 <button type="button" onClick={() => addText('title')}>
                   <b>제목</b>
                   <small>크고 굵은 글</small>
@@ -759,7 +764,7 @@ export function NleEditor({
                 }}
               />
             </label>
-            <span className={s.hint}>
+            <span className="nle-hint">
               요소를 눌러 고르고 끌어서 옮기세요 · 두 번 누르면 글 고치기
             </span>
           </div>
@@ -774,13 +779,13 @@ export function NleEditor({
             setDoc={setDoc}
           />
           {layerError && (
-            <p className={s.viewerError} role="alert">
+            <p className="nle-viewerError" role="alert">
               {layerError}
             </p>
           )}
           <Transport clock={clock} doc={doc} />
         </section>
-        <aside className={s.inspector} aria-label="속성">
+        <aside className="nle-inspector" aria-label="속성">
           <Inspector
             doc={doc}
             setDoc={editDoc}
@@ -831,7 +836,7 @@ export function NleEditor({
         clock={clock}
         notify={notify}
         tools={
-          <span className={s.tlActions}>
+          <span className="nle-tlActions">
             <button type="button" onClick={split} title="재생 위치에서 나누기 (S)">
               나누기
             </button>

@@ -24,7 +24,9 @@ try {
   ]) {
     await b.size(w, h, m);
     await b.go(origin + '/studio', 7000);
-    console.log(tag, 'sample', await b.eval(click('예시 자료로 먼저 해보기')));
+    console.log(tag, 'start', await b.eval(click('이 브랜드 콘텐츠 만들기')));
+    await sleep(1500);
+    console.log(tag, 'sample', await b.eval(click('예시로 먼저')));
     await sleep(2500);
     await full(`brief-${tag}`, w);
     console.log(tag, 'brief', JSON.stringify(await b.eval(tiny)));

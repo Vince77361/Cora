@@ -1,6 +1,5 @@
 'use client';
 import type { Draft, Slide } from '@/features/card-editor';
-import styles from '@/features/card-editor/components/studio.module.css';
 export function SavedSceneTiming({
   draft,
   selected,
@@ -22,7 +21,7 @@ export function SavedSceneTiming({
       : [i + 1]
   );
   return (
-    <section className={styles.panel} aria-label="저장 영상 장면 설정">
+    <section className="studio-panel" aria-label="저장 영상 장면 설정">
       <h3>영상 장면 시간·자막</h3>
       <p>
         선택 장면 {selected + 1} / {draft.slides.length} · 화면의 카드 순서가 영상 순서입니다.
@@ -82,7 +81,7 @@ export function SavedSceneTiming({
           ? '시간·자막 확인이 필요한 장면: ' + missing.join(', ')
           : '현재 편집 영상 길이: ' + draft.slides.reduce((n, s) => n + s.seconds!, 0) + '초'}
       </p>
-      <p className={styles.hint}>
+      <p className="studio-hint">
         각 장면의 시간을 직접 입력하고 자막을 쓰거나 자막 없음에 체크해 주세요. 비워 둔 시간을
         임의로 채우지 않습니다. 강조 단어는 그 장면 자막 안에 있어야 합니다. 저장한 뒤 MP4·자막
         버튼으로 파일을 받으세요. 배경음악을 선택해 저장하면 그 음원·음량·끝 페이드를 적용하고,

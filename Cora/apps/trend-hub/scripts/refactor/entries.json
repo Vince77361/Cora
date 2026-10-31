@@ -1,5 +1,5 @@
 {
-  "note": "남길 화면·API 진입점: 존재하는 페이지·라우트 전부(지우면 줄어든다).",
+  "note": "남길 화면·API 진입점: 존재하는 페이지·라우트 전부(지우면 줄어든다). components/ui의 shadcn 기본 부품은 디자인 시스템 목록(DESIGN.md)이라 쓰이기 전에도 남긴다.",
   "entries": [
     "app/creator/connect/[invite]/page.tsx",
     "app/data-deletion/page.tsx",
@@ -77,6 +77,16 @@
     "app/api/cora/video-templates/[id]/route.ts",
     "app/api/cora/video-templates/route.ts",
     "app/api/cora/video/[id]/route.ts",
-    "app/api/cora/video/route.ts"
+    "app/api/cora/video/route.ts",
+    "components/ui/alert.tsx",
+    "components/ui/badge.tsx",
+    "components/ui/button.tsx",
+    "components/ui/card.tsx",
+    "components/ui/dialog.tsx",
+    "components/ui/input.tsx",
+    "components/ui/sheet.tsx",
+    "components/ui/skeleton.tsx",
+    "components/ui/textarea.tsx",
+    "components/ui/tooltip.tsx"
   ]
 }

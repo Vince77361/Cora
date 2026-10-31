@@ -1,8 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import s from '@/features/card-editor/components/studio.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
 import { apiFetch } from '@/lib/api/client';
+import { Select } from '@/components/ui/select';
 /** Not mounted yet: the lead mounts <VideoOptions/> beside the existing MP4 button and the other panels in the video section. */
 export type VideoOptionsValue = {
   ratio: '9:16' | '4:5' | '1:1';
@@ -71,12 +71,12 @@ export function VideoOptions({
     }
   }
   return (
-    <section className={s.panel}>
+    <section className="studio-panel">
       <h3>영상 비율·자막·배경음악</h3>
       {error && <p role="alert">{error}</p>}
       <label>
         영상 비율
-        <select
+        <Select
           aria-label="영상 비율"
           value={value.ratio}
           onChange={e => set({ ratio: e.target.value as VideoOptionsValue['ratio'] })}
@@ -84,18 +84,18 @@ export function VideoOptions({
           <option value="9:16">9:16 (1080×1920)</option>
           <option value="4:5">4:5 (1080×1350)</option>
           <option value="1:1">1:1 (1080×1080)</option>
-        </select>
+        </Select>
       </label>
       <label>
         자막 언어
-        <select
+        <Select
           aria-label="자막 언어"
           value={value.lang}
           onChange={e => set({ lang: e.target.value as 'kor' | 'eng' })}
         >
           <option value="kor">한국어</option>
           <option value="eng">English</option>
-        </select>
+        </Select>
       </label>
       <label>
         <input
@@ -123,7 +123,7 @@ export function VideoOptions({
       </label>
       <label>
         배경음악
-        <select
+        <Select
           aria-label="배경음악"
           value={value.bgmId}
           onChange={e => set({ bgmId: e.target.value })}
@@ -134,7 +134,7 @@ export function VideoOptions({
               {a.name} ({a.duration}초)
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         볼륨 {value.volume}
@@ -176,7 +176,7 @@ export function VideoOptions({
           onChange={e => void upload(e.target.files?.[0])}
         />
       </label>
-      <p className={s.hint}>
+      <p className="studio-hint">
         이용 조건 메모를 먼저 적어야 올릴 수 있습니다. 음악이 영상보다 짧으면 반복하고 길면
         잘라냅니다.
       </p>
@@ -214,7 +214,7 @@ export function VideoTemplates({
     }
   };
   return (
-    <section className={s.panel}>
+    <section className="studio-panel">
       <h3>영상 템플릿</h3>
       {error && <p role="alert">{error}</p>}
       <label>
@@ -227,7 +227,7 @@ export function VideoTemplates({
         />
       </label>
       <button
-        className={s.secondary}
+        className="studio-secondary"
         disabled={!videoId || !name.trim()}
         onClick={guard(async () => {
           await call('/api/cora/video-templates', 'POST', { name, fromVideoId: videoId });
@@ -277,7 +277,7 @@ export function MotionMaker({
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   return (
-    <section className={s.panel}>
+    <section className="studio-panel">
       <h3>글자만으로 모션그래픽 영상</h3>
       {error && <p role="alert">{error}</p>}
       <label>
@@ -310,7 +310,7 @@ export function MotionMaker({
         />
       </label>
       <button
-        className={s.secondary}
+        className="studio-secondary"
         disabled={busy || !title.trim()}
         onClick={async () => {
           setBusy(true);
@@ -397,7 +397,7 @@ export function ClipEditor({ onClip }: { onClip: (url: string) => void }) {
     await open(id);
   }
   return (
-    <section className={s.panel}>
+    <section className="studio-panel">
       <h3>내 영상에서 자막 구간 클립 만들기</h3>
       {error && <p role="alert">{error}</p>}
       {progress && <p role="status">올리는 중 {progress}</p>}
@@ -480,7 +480,7 @@ export function ClipEditor({ onClip }: { onClip: (url: string) => void }) {
             자막을 화면에 새기기
           </label>
           <button
-            className={s.secondary}
+            className="studio-secondary"
             disabled={busy || !picked.length}
             onClick={() =>
               void run(async () => {

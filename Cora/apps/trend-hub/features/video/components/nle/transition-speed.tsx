@@ -1,6 +1,5 @@
 'use client';
 // 전환에 걸리는 시간(유비 10/29): 빠르게·보통·느긋하게 단추와 0.1초 단위 막대. 장면 칸에서는 '영상 기본값'을 따를 수 있다.
-import s from './nle.module.css';
 import { TRANSITION_MIN, TRANSITION_MAX } from '@/features/video/utils/scene-doc';
 import { TRANSITION_SECONDS } from '@/features/video/utils/playback';
 
@@ -26,11 +25,11 @@ export function TransitionSpeed({
 }) {
   const shown = value ?? fallback;
   return (
-    <div className={s.field}>
+    <div className="nle-field">
       <span>
         {label} · {shown}초
       </span>
-      <div className={s.seg} role="radiogroup" aria-label={label}>
+      <div className="nle-seg" role="radiogroup" aria-label={label}>
         {allowDefault && (
           <button
             type="button"

@@ -6,7 +6,7 @@ import {
   type HumanReviewState,
   type ShortsHumanFields,
 } from '@/features/video/services/shorts-human-review-request';
-import s from '@/components/ui/workbench.module.css';
+import { Select } from '@/components/ui/select';
 const blank = (): ShortsHumanFields => ({
   sentence: 'unreviewed',
   context: 'unreviewed',
@@ -119,7 +119,7 @@ export function ShortsHumanReviewPanel({
     fields.note.length <= 2000 &&
     [fields.sentence, fields.context, fields.goal].some(x => x !== 'unreviewed');
   return (
-    <section className={s.panel} aria-label="숏츠 사람 평가">
+    <section className="desk-panel" aria-label="숏츠 사람 평가">
       <h3>저장 구간 {scope.candidateIndex + 1} · 사람 평가</h3>
       <p>
         저장 당시의 원래 구간 {scope.candidate.start}~{scope.candidate.end}초 ·{' '}
@@ -160,7 +160,7 @@ export function ShortsHumanReviewPanel({
             {(Object.keys(labels) as (keyof typeof labels)[]).map(k => (
               <label key={k}>
                 {labels[k]}
-                <select
+                <Select
                   aria-label={labels[k]}
                   value={fields[k]}
                   onChange={e => edit({ [k]: e.target.value })}
@@ -170,7 +170,7 @@ export function ShortsHumanReviewPanel({
                       {label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             ))}
             <label>
@@ -196,7 +196,7 @@ export function ShortsHumanReviewPanel({
             <p>아직 사람이 저장한 평가가 없습니다.</p>
           ) : (
             ctx.reviews.map(r => (
-              <article key={r.id} className={s.row}>
+              <article key={r.id} className="desk-row">
                 <b>
                   평가 v{r.version} ·{' '}
                   {r.current

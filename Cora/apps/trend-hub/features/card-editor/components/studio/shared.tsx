@@ -1,6 +1,5 @@
 'use client';
 import { CoraIcon } from '@/components/ui/cora-icon';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { apiFetch } from '@/lib/api/client';
 import { type ProjectSummary } from '@/features/card-editor/hooks/use-projects';
 
@@ -25,7 +24,7 @@ export const api = (url: string, method = 'GET', data?: unknown): Promise<any> =
 export const statusLabel = { draft: '작성 중', review: '검토 필요', ready: '내 검토 완료' };
 export function Mark() {
   return (
-    <span className={styles.mark} aria-hidden="true">
+    <span className="studio-mark" aria-hidden="true">
       <CoraIcon size={30} />
     </span>
   );

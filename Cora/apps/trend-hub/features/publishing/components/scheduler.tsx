@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import { apiFetch } from '@/lib/api/client';
 import { useSession } from '@/hooks/use-session';
 import { useSchedulerOverview } from '../hooks/use-scheduler';
@@ -94,7 +93,7 @@ export function ScheduledJobs({
       await schedulerApi({ action, id, ...extra });
     });
   return (
-    <section className={s.panel} aria-label={`${kindLabel[kind]} 예약 목록`}>
+    <section className="desk-panel" aria-label={`${kindLabel[kind]} 예약 목록`}>
       <h2>{kindLabel[kind]} 예약</h2>
       <p>
         {background
@@ -107,7 +106,7 @@ export function ScheduledJobs({
       </p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      <div className={s.actions}>
+      <div className="desk-actions">
         <button
           disabled={busy}
           onClick={() =>
@@ -128,7 +127,7 @@ export function ScheduledJobs({
         </button>
       </div>
       {jobs.map(j => (
-        <article className={s.row} key={j.id}>
+        <article className="desk-row" key={j.id}>
           <small>
             {stateLabel[j.state] || j.state} · {fmtInterval(j.intervalMs)} · 시도 {j.attempts}/
             {j.maxAttempts}
@@ -141,7 +140,7 @@ export function ScheduledJobs({
               ? ` · 마지막 ${new Date(j.lastRun).toLocaleString('ko-KR')} ${outcomeLabel[j.lastOutcome || ''] || j.lastOutcome || ''}`
               : ''}
           </p>
-          <div className={s.actions}>
+          <div className="desk-actions">
             {j.state === 'active' && (
               <button disabled={busy} onClick={() => act('pause', j.id)}>
                 일시정지
@@ -153,7 +152,7 @@ export function ScheduledJobs({
               </button>
             )}
             {['active', 'paused', 'failed'].includes(j.state) && (
-              <button disabled={busy} className={s.danger} onClick={() => act('cancel', j.id)}>
+              <button disabled={busy} className="desk-danger" onClick={() => act('cancel', j.id)}>
                 예약 취소
               </button>
             )}

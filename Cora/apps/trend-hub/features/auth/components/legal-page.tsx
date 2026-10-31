@@ -8,13 +8,13 @@ const page = {
   margin: '0 auto',
   padding: '36px 22px',
   font: '16px/1.8 var(--font-ui)',
-  color: '#18382c',
+  color: 'hsl(var(--primary-deep))',
 } as const;
 const list = { listStyle: 'disc', paddingLeft: 22 } as const;
 const tableBox = { overflowX: 'auto' } as const;
 const table = { borderCollapse: 'collapse', width: '100%', fontSize: 14, lineHeight: 1.6 } as const;
 const td = {
-  border: '1px solid #d8e2dc',
+  border: '1px solid hsl(var(--border))',
   padding: '6px 10px',
   verticalAlign: 'top',
   textAlign: 'left',
@@ -34,7 +34,7 @@ export function LegalPage({
         <a href="/studio">← Cora로 돌아가기</a>
       </p>
       <h1>{title}</h1>
-      <p style={{ padding: '10px 14px', borderRadius: 12, background: '#fff8e7' }}>
+      <p style={{ padding: '10px 14px', borderRadius: 12, background: 'hsl(var(--warning-soft))' }}>
         판 {LEGAL_VERSION} · 초안입니다{effective ? ` · 시행일 ${effective}` : ''}. 조항 내용은
         교수님이 확정한 뒤 바뀝니다. 판이 바뀌면 다시 동의를 받습니다.
       </p>
@@ -52,7 +52,7 @@ export function LegalPage({
                 <thead>
                   <tr>
                     {s.table.head.map((h, j) => (
-                      <th key={j} style={{ ...td, background: '#f1f6f3' }}>
+                      <th key={j} style={{ ...td, background: 'hsl(var(--accent))' }}>
                         {h}
                       </th>
                     ))}

@@ -1,7 +1,6 @@
 'use client';
 // 크리에이터 연결 화면(로그인 없음, 유비 10/30): 브랜드가 보낸 링크로 Instagram 읽기 권한을 연결하고, 같은 화면에서 끊는다.
 import React, { useEffect, useState } from 'react';
-import s from './tracking.module.css';
 import { apiFetch } from '@/lib/api/client';
 
 type View = {
@@ -55,53 +54,53 @@ export function CreatorConnect({ invite }: { invite: string }) {
   }
   const msg = RESULT[result];
   return (
-    <div className={s.shell}>
-      <main className={s.page} style={{ maxWidth: 640 }}>
-        <header className={s.head}>
+    <div className="tracking-shell">
+      <main className="tracking-page" style={{ maxWidth: 640 }}>
+        <header className="tracking-head">
           <h1>협업 게시물 성과 연결</h1>
-          <p className={s.muted}>
+          <p className="tracking-muted">
             Cora에 가입하지 않아도 돼요. 이 링크는 한 브랜드의 협업 성과 확인에만 쓰여요.
           </p>
         </header>
         {error && (
-          <p className={s.notice} role="alert">
+          <p className="tracking-notice" role="alert">
             {error}
           </p>
         )}
         {msg && (
-          <p className={msg.ok ? s.ok : s.notice} role="status">
+          <p className={msg.ok ? 'tracking-ok' : 'tracking-notice'} role="status">
             {msg.text}
           </p>
         )}
         {!view ? (
-          <p className={s.muted}>불러오는 중…</p>
+          <p className="tracking-muted">불러오는 중…</p>
         ) : !view.valid ? (
-          <section className={s.panel}>
+          <section className="tracking-panel">
             <p>이 링크는 만료됐거나 없는 링크예요. 브랜드에 새 링크를 요청해 주세요.</p>
           </section>
         ) : (
           <>
-            <section className={s.panel}>
+            <section className="tracking-panel">
               <p>
                 <b>{view.brand || '브랜드'}</b>가 <b>{view.group}</b> 협업 게시물의 성과를 보려고
                 연결을 요청했어요.
               </p>
               <div>
-                <p className={s.muted}>연결하면 브랜드가 볼 수 있는 것</p>
+                <p className="tracking-muted">연결하면 브랜드가 볼 수 있는 것</p>
                 <ul>
                   <li>내 계정 이름과 최근 게시물 목록</li>
                   <li>협업 게시물의 조회·도달·저장·공유·좋아요·댓글 수</li>
                 </ul>
-                <p className={s.muted}>
+                <p className="tracking-muted">
                   할 수 없는 것: 게시하기, 댓글 쓰기, 메시지 보기, 비밀번호 보기.
                 </p>
               </div>
               {view.connected ? (
-                <div className={s.row}>
-                  <span className={`${s.badge} ${s.live}`}>@{view.connected} 연결됨</span>
+                <div className="tracking-row">
+                  <span className={`tracking-badge tracking-live`}>@{view.connected} 연결됨</span>
                   <button
                     type="button"
-                    className={s.btn}
+                    className="tracking-btn"
                     disabled={busy}
                     onClick={() => void act('disconnect')}
                   >
@@ -112,7 +111,7 @@ export function CreatorConnect({ invite }: { invite: string }) {
                 <div>
                   <button
                     type="button"
-                    className={`${s.btn} ${s.primary}`}
+                    className={`tracking-btn tracking-primary`}
                     disabled={busy}
                     onClick={() => void act('start')}
                   >
@@ -120,7 +119,7 @@ export function CreatorConnect({ invite }: { invite: string }) {
                   </button>
                 </div>
               )}
-              <p className={s.muted}>
+              <p className="tracking-muted">
                 비즈니스·크리에이터 계정만 연결돼요. 지금은 시험 기간이라 Cora 앱 테스터로 등록된
                 계정만 연결될 수 있어요.
               </p>

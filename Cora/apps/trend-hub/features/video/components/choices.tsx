@@ -2,7 +2,6 @@
 // 하나 고르기(유비 10/31 better-interface): 브라우저 라디오라 Tab 한 번에 들어가고 화살표로 옮겨 다닌다.
 // 고른 칸은 옅은 초록 + 테두리 + ✓로 보여 주고, 꽉 찬 초록은 그 화면의 주 버튼 하나에만 남긴다.
 import React, { useId } from 'react';
-import s from './editor.module.css';
 
 export interface Choice<T extends string> {
   id: T;
@@ -25,9 +24,9 @@ export function Choices<T extends string>({
 }) {
   const name = useId();
   return (
-    <div className={s.choices} role="radiogroup" aria-label={label}>
+    <div className="vedit-choices" role="radiogroup" aria-label={label}>
       {options.map(o => (
-        <label key={o.id} className={s.choice}>
+        <label key={o.id} className="vedit-choice">
           <input
             type="radio"
             name={name}

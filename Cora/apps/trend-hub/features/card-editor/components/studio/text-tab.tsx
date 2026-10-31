@@ -7,7 +7,6 @@ import {
 } from '@/features/card-editor/utils/model';
 import { CharCount } from '@/features/card-editor/components/card-editor-a';
 import { artwork } from '@/features/card-editor/services/artwork';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { canvasColor } from '@/features/card-editor/utils/layer-text-color';
 import { LogoLayoutInspection } from '@/features/card-editor/components/logo-layout-inspection';
 import { DraftTextInspection } from '@/features/card-editor/components/draft-text-inspection';
@@ -20,6 +19,7 @@ import {
   useStudioDraft,
   useStudioUser,
 } from '@/features/card-editor/components/studio/studio-context';
+import { Select } from '@/components/ui/select';
 
 export function TextTab() {
   const {
@@ -45,8 +45,8 @@ export function TextTab() {
   return (
     <>
       <fieldset disabled={busy}>
-        <section className={styles.inspector}>
-          <div className={styles.panelTitle}>
+        <section className="studio-inspector">
+          <div className="studio-panelTitle">
             <span>✎</span>
             <h3>내 이야기로 다듬기</h3>
           </div>
@@ -129,7 +129,7 @@ export function TextTab() {
               onClose={() => setSentenceSel(null)}
             />
           )}
-          <label className={styles.upload}>
+          <label className="studio-upload">
             사진 추가 또는 바꾸기
             <input
               type="file"
@@ -142,7 +142,7 @@ export function TextTab() {
             <small>JPG · PNG · WebP / 최대 8MB</small>
           </label>
           {draft.slides[selected].image && (
-            <button className={styles.textButton} onClick={() => patchSlide({ image: undefined })}>
+            <button className="studio-textButton" onClick={() => patchSlide({ image: undefined })}>
               사진 빼기
             </button>
           )}
@@ -170,12 +170,12 @@ export function TextTab() {
               }}
             />
           )}
-          <div className={styles.panelTitle}>
+          <div className="studio-panelTitle">
             <h3>문자와 사진 설정</h3>
           </div>
           <label>
             문자 정렬
-            <select
+            <Select
               aria-label="문자 정렬"
               disabled={templateStrict}
               value={draft.slides[selected].style?.align ?? 'left'}
@@ -184,7 +184,7 @@ export function TextTab() {
               <option value="left">왼쪽</option>
               <option value="center">가운데</option>
               <option value="right">오른쪽</option>
-            </select>
+            </Select>
           </label>
           <label>
             강조할 단어
@@ -198,7 +198,7 @@ export function TextTab() {
           </label>
           <label>
             자간
-            <select
+            <Select
               aria-label="자간"
               disabled={templateStrict}
               value={String(draft.slides[selected].style?.letterSpacing ?? 0)}
@@ -209,11 +209,11 @@ export function TextTab() {
                   {n === 0 ? '기본' : n > 0 ? `넓게 ${n}` : `좁게 ${-n}`}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             본문 행간
-            <select
+            <Select
               aria-label="본문 행간"
               disabled={templateStrict}
               value={String(draft.slides[selected].style?.lineHeight ?? 1.55)}
@@ -224,13 +224,13 @@ export function TextTab() {
                   {n === 1.55 ? '기본 1.55' : String(n)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {draft.slides[selected].image && (
             <>
               <label>
                 사진 맞춤
-                <select
+                <Select
                   aria-label="사진 맞춤"
                   disabled={templateStrict}
                   value={draft.slides[selected].style?.imageFit ?? 'cover'}
@@ -238,11 +238,11 @@ export function TextTab() {
                 >
                   <option value="cover">영역 채우기(잘림)</option>
                   <option value="contain">사진 전체 보이기</option>
-                </select>
+                </Select>
               </label>
               <label>
                 사진 기준 위치
-                <select
+                <Select
                   aria-label="사진 기준 위치"
                   disabled={templateStrict}
                   value={draft.slides[selected].style?.imagePosition ?? 'center'}
@@ -255,7 +255,7 @@ export function TextTab() {
                   <option value="top">위</option>
                   <option value="center">가운데</option>
                   <option value="bottom">아래</option>
-                </select>
+                </Select>
               </label>
               <label>
                 사진 밝기 {Math.round((draft.slides[selected].style?.imageBrightness ?? 1) * 100)}
@@ -273,7 +273,7 @@ export function TextTab() {
               </label>
             </>
           )}
-          <label className={styles.colorRow}>
+          <label className="studio-colorRow">
             전체 카드 색상
             <input
               type="color"
@@ -286,7 +286,7 @@ export function TextTab() {
               }
             />
           </label>
-          <div className={styles.inspectorNote}>
+          <div className="studio-inspectorNote">
             수정한 문구와 사진이 미리보기와 PNG에 그대로 반영됩니다. 저장 버튼을 눌러 변경을
             보관하세요.
           </div>

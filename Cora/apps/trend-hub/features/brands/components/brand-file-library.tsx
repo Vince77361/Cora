@@ -10,6 +10,7 @@ import {
   type FileReceipt,
   type StoredFileKind,
 } from '@/features/library';
+import { Select } from '@/components/ui/select';
 
 export function BrandFileLibrary({
   scope,
@@ -148,7 +149,7 @@ export function BrandFileLibrary({
       <div className="my-3 flex flex-wrap items-end gap-2">
         <label>
           파일 종류
-          <select
+          <Select
             className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={kind}
@@ -158,11 +159,11 @@ export function BrandFileLibrary({
             <option value="video">영상</option>
             <option value="svg">SVG</option>
             <option value="png">PNG</option>
-          </select>
+          </Select>
         </label>
         <label>
           보관 폴더
-          <select
+          <Select
             className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={folderMode}
@@ -171,7 +172,7 @@ export function BrandFileLibrary({
             <option value="all">전체</option>
             <option value="empty">미분류</option>
             <option value="folder">폴더 지정</option>
-          </select>
+          </Select>
         </label>
         {folderMode === 'folder' && (
           <label>

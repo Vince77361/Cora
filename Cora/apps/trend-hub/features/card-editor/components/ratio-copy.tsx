@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { CardRatio } from '@/features/card-editor/utils/ratio-copy';
+import { Select } from '@/components/ui/select';
 export function RatioCopy({
   ratio,
   disabled,
@@ -17,7 +18,7 @@ export function RatioCopy({
       <div className="ratio-copy-row">
         <label>
           사본 비율
-          <select
+          <Select
             aria-label="사본 비율"
             disabled={disabled}
             value={target}
@@ -26,7 +27,7 @@ export function RatioCopy({
             <option>1:1</option>
             <option>4:5</option>
             <option>9:16</option>
-          </select>
+          </Select>
         </label>
         <button
           type="button"

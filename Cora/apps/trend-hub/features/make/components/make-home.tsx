@@ -8,6 +8,7 @@ import { useCoraNavigationScope } from '@/components/layouts/navigation-context'
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
 import { useSession } from '@/hooks/use-session';
 import { useClients } from '@/features/brands';
+import { Select } from '@/components/ui/select';
 
 type Status = 'loading' | 'signed-out' | 'ready' | 'error';
 
@@ -77,7 +78,7 @@ export function MakeHome() {
           <div className="mb-5 mt-5 flex flex-wrap items-center gap-3">
             <label className="prep-brand">
               브랜드
-              <select
+              <Select
                 aria-label="만들 브랜드"
                 value={clientId}
                 onChange={e => choose(e.target.value)}
@@ -89,7 +90,7 @@ export function MakeHome() {
                     {c.access === 'editor' ? ' · 공유' : ''}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <a href={'/studio?view=clients' + (clientId ? '&clientId=' + clientId : '')}>
               브랜드 등록·수정

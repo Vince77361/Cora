@@ -1,5 +1,4 @@
 'use client';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { EDITOR_SIDE_TABS, editorSideTab } from '@/features/card-editor/utils/editor-sidebar';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
@@ -12,27 +11,27 @@ import { ReviewTab } from './review-tab';
 export function SidePanel() {
   const { sideTab, setSideTab } = useStudio();
   return (
-    <Tabs value={sideTab} onValueChange={v => setSideTab(editorSideTab(v))} className={styles.side}>
-      <TabsList aria-label="편집 도구" className={styles.sideTabs}>
+    <Tabs value={sideTab} onValueChange={v => setSideTab(editorSideTab(v))} className="studio-side">
+      <TabsList aria-label="편집 도구" className="studio-sideTabs">
         {EDITOR_SIDE_TABS.map(t => (
           <TabsTrigger key={t.id} value={t.id}>
             {t.label}
           </TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value="text" forceMount className={styles.sidePane}>
+      <TabsContent value="text" forceMount className="studio-sidePane">
         <TextTab />
       </TabsContent>
-      <TabsContent value="design" forceMount className={styles.sidePane}>
+      <TabsContent value="design" forceMount className="studio-sidePane">
         <DesignTab />
       </TabsContent>
-      <TabsContent value="video" forceMount className={styles.sidePane}>
+      <TabsContent value="video" forceMount className="studio-sidePane">
         <VideoTab />
       </TabsContent>
-      <TabsContent value="publish" forceMount className={styles.sidePane}>
+      <TabsContent value="publish" forceMount className="studio-sidePane">
         <PublishTab />
       </TabsContent>
-      <TabsContent value="review" forceMount className={styles.sidePane}>
+      <TabsContent value="review" forceMount className="studio-sidePane">
         <ReviewTab />
       </TabsContent>
     </Tabs>

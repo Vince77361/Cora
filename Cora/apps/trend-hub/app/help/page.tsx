@@ -8,15 +8,15 @@ const page = {
   margin: '0 auto',
   padding: '40px 22px 64px',
   font: '16px/1.7 var(--font-ui)',
-  color: '#1d1d1f',
+  color: 'hsl(var(--foreground))',
 } as const;
 const card = {
-  background: '#fff',
+  background: 'hsl(var(--card))',
   borderRadius: 16,
   padding: '20px 22px',
   margin: '0 0 16px',
 } as const;
-const muted = { color: '#4e5968' } as const;
+const muted = { color: 'hsl(var(--muted-foreground))' } as const;
 
 const STEPS: { title: string; body: string; href: string; link: string }[] = [
   {
@@ -92,13 +92,13 @@ export default function Page() {
         {STEPS.map((s, i) => (
           <li key={s.title} style={card}>
             <h3 style={{ margin: '0 0 4px', fontSize: 18 }}>
-              <span aria-hidden="true" style={{ color: '#205b4a' }}>
+              <span aria-hidden="true" style={{ color: 'hsl(var(--primary))' }}>
                 {i + 1}.{' '}
               </span>
               {s.title}
             </h3>
             <p style={{ ...muted, margin: '0 0 8px' }}>{s.body}</p>
-            <a href={s.href} style={{ color: '#205b4a', fontWeight: 600 }}>
+            <a href={s.href} style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>
               {s.link} →
             </a>
           </li>
@@ -114,11 +114,11 @@ export default function Page() {
         ))}
       </dl>
       <p style={muted}>
-        <a href="/terms" style={{ color: '#205b4a' }}>
+        <a href="/terms" style={{ color: 'hsl(var(--primary))' }}>
           이용약관
         </a>{' '}
         ·{' '}
-        <a href="/privacy" style={{ color: '#205b4a' }}>
+        <a href="/privacy" style={{ color: 'hsl(var(--primary))' }}>
           개인정보처리방침
         </a>
       </p>

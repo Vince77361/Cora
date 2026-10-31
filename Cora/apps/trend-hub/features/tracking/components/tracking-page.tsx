@@ -4,7 +4,6 @@
 import React, { useEffect, useState } from 'react';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
-import s from './tracking.module.css';
 import { compact, type Metrics } from '@/features/tracking/utils/model';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
@@ -26,6 +25,7 @@ import {
   type TrackingGroup as Group,
   type TrackingState as State,
 } from '../hooks/use-tracking';
+import { Select } from '@/components/ui/select';
 
 const when = (iso: string | null) =>
   iso
@@ -48,7 +48,8 @@ const STATUS: Record<string, string> = {
 /** 조회 추이 작은 그래프. 점이 하나면 그리지 않는다. */
 function Spark({ series }: { series: Post['series'] }) {
   const pts = series.filter(p => p.views !== null) as { at: string; views: number }[];
-  if (pts.length < 2) return <span className={s.muted}>추이는 두 번째 수집부터 보여요.</span>;
+  if (pts.length < 2)
+    return <span className="tracking-muted">추이는 두 번째 수집부터 보여요.</span>;
   const W = 360,
     H = 44,
     t0 = Date.parse(pts[0].at),
@@ -61,7 +62,7 @@ function Spark({ series }: { series: Post['series'] }) {
   ]);
   return (
     <svg
-      className={s.spark}
+      className="tracking-spark text-primary"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`조회 추이: ${compact(pts[0].views)}에서 ${compact(pts.at(-1)!.views)}`}
@@ -69,11 +70,11 @@ function Spark({ series }: { series: Post['series'] }) {
       <polyline
         points={xy.map(p => p.join(',')).join(' ')}
         fill="none"
-        stroke="#205b4a"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <circle cx={xy.at(-1)![0]} cy={xy.at(-1)![1]} r="3" fill="#205b4a" />
+      <circle cx={xy.at(-1)![0]} cy={xy.at(-1)![1]} r="3" fill="currentColor" />
     </svg>
   );
 }
@@ -143,58 +144,58 @@ export function TrackingPage() {
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
 
   return (
-    <div className={s.shell}>
-      <main className={s.page}>
-        <header className={s.head}>
+    <div className="tracking-shell">
+      <main className="tracking-page">
+        <header className="tracking-head">
           <h1>성과 추적</h1>
-          <p className={s.muted}>
+          <p className="tracking-muted">
             협업 크리에이터 게시물의 성과를 그 사람 평소 대비로 봐요. 게시 후 48시간은 1시간마다,
             7일까지 6시간마다, 30일까지 하루 한 번 새로 가져와요.
           </p>
         </header>
         {clients && clients.length === 0 && (
-          <section className={`${s.panel} ${s.empty}`}>
+          <section className={`tracking-panel tracking-empty`}>
             <h2>먼저 브랜드를 등록해 주세요</h2>
-            <p className={s.muted}>
+            <p className="tracking-muted">
               브랜드를 등록하면 협업 크리에이터 게시물을 묶어 성과를 추적할 수 있어요.
             </p>
             <a href="/studio?view=clients">브랜드 등록하기</a>
           </section>
         )}
-        <div className={s.row}>
+        <div className="tracking-row">
           {!!clients?.length && (
-            <label className={s.field} style={{ minWidth: 240 }}>
+            <label className="tracking-field" style={{ minWidth: 240 }}>
               브랜드
-              <select value={clientId} onChange={e => chooseClient(e.target.value)} disabled={busy}>
+              <Select value={clientId} onChange={e => chooseClient(e.target.value)} disabled={busy}>
                 {(clients ?? []).map(c => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {st && st.groups.length > 0 && (
-            <label className={s.field} style={{ minWidth: 240 }}>
+            <label className="tracking-field" style={{ minWidth: 240 }}>
               추적 묶음
-              <select value={groupId} onChange={e => setGroupId(e.target.value)} disabled={busy}>
+              <Select value={groupId} onChange={e => setGroupId(e.target.value)} disabled={busy}>
                 {st.groups.map(g => (
                   <option key={g.id} value={g.id}>
                     {g.name} · {g.posts.length}개
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
         </div>
         {error && (
-          <p className={s.notice} role="alert">
+          <p className="tracking-notice" role="alert">
             {error}
           </p>
         )}
         {st && (
           <>
-            <p className={s.muted}>
+            <p className="tracking-muted">
               {st.running
                 ? '서버에서 자동 수집이 돌고 있어요.'
                 : '자동 수집이 꺼져 있어요. ‘지금 새로고침’을 누르면 바로 가져와요.'}{' '}
@@ -204,11 +205,11 @@ export function TrackingPage() {
                 : '좋아요·조회수 같은 공개 숫자는 아직 가져올 수 없어요(운영자 설정 필요).'}
             </p>
 
-            <section className={s.panel} aria-label="추적 묶음 만들기">
+            <section className="tracking-panel" aria-label="추적 묶음 만들기">
               <h2>{st.groups.length ? '새 추적 묶음' : '첫 추적 묶음 만들기'}</h2>
               <Form {...groupForm}>
                 <form
-                  className={s.row}
+                  className="tracking-row"
                   noValidate
                   onSubmit={groupForm.handleSubmit(async v => {
                     const d = await act(
@@ -226,7 +227,7 @@ export function TrackingPage() {
                     name="name"
                     render={({ field }) => (
                       <FormItem className="contents">
-                        <label className={s.field} style={{ flex: 1, minWidth: 220 }}>
+                        <label className="tracking-field" style={{ flex: 1, minWidth: 220 }}>
                           이름
                           <FormControl>
                             <input
@@ -244,7 +245,7 @@ export function TrackingPage() {
                   />
                   <button
                     type="submit"
-                    className={s.btn}
+                    className="tracking-btn"
                     disabled={busy || !groupForm.watch('name')?.trim()}
                     style={{ alignSelf: 'flex-end' }}
                   >
@@ -256,9 +257,9 @@ export function TrackingPage() {
 
             {group && (
               <>
-                <section className={s.panel} aria-label="묶음 합계">
+                <section className="tracking-panel" aria-label="묶음 합계">
                   <h2>{group.name} · 합계</h2>
-                  <div className={s.cards}>
+                  <div className="tracking-cards">
                     {(
                       [
                         ['views', '조회'],
@@ -269,7 +270,7 @@ export function TrackingPage() {
                         ['shares', '공유'],
                       ] as const
                     ).map(([k, l]) => (
-                      <div key={k} className={s.stat}>
+                      <div key={k} className="tracking-stat">
                         <b>{compact(group.totals[k])}</b>
                         <span>
                           {l}
@@ -280,11 +281,11 @@ export function TrackingPage() {
                   </div>
                 </section>
 
-                <section className={s.panel} aria-label="게시물 추가">
+                <section className="tracking-panel" aria-label="게시물 추가">
                   <h2>게시물 추가</h2>
                   <Form {...postForm}>
                     <form
-                      className={s.row}
+                      className="tracking-row"
                       noValidate
                       onSubmit={postForm.handleSubmit(async v => {
                         const d = await act(
@@ -299,7 +300,7 @@ export function TrackingPage() {
                         name="url"
                         render={({ field }) => (
                           <FormItem className="contents">
-                            <label className={s.field} style={{ flex: 1, minWidth: 260 }}>
+                            <label className="tracking-field" style={{ flex: 1, minWidth: 260 }}>
                               Instagram 게시물·릴스 링크
                               <FormControl>
                                 <input
@@ -316,7 +317,7 @@ export function TrackingPage() {
                       />
                       <button
                         type="submit"
-                        className={`${s.btn} ${s.primary}`}
+                        className={`tracking-btn tracking-primary`}
                         disabled={busy || !postForm.watch('url')?.trim()}
                         style={{ alignSelf: 'flex-end' }}
                       >
@@ -326,20 +327,20 @@ export function TrackingPage() {
                   </Form>
                 </section>
 
-                <section className={s.panel} aria-label="게시물">
+                <section className="tracking-panel" aria-label="게시물">
                   <h2>게시물 {group.posts.length ? `· ${group.posts.length}개` : ''}</h2>
                   {group.posts.length === 0 && (
-                    <p className={s.muted}>
+                    <p className="tracking-muted">
                       아직 없어요. 크리에이터가 올린 게시물 링크를 위에 붙여 넣어 주세요.
                     </p>
                   )}
                   {group.posts.map(p => (
-                    <article key={p.id} className={s.post}>
-                      <div className={s.postHead}>
-                        <div className={s.row}>
+                    <article key={p.id} className="tracking-post">
+                      <div className="tracking-postHead">
+                        <div className="tracking-row">
                           <b>{p.username ? `@${p.username}` : p.shortcode}</b>
                           <span
-                            className={`${s.badge} ${p.source === 'connected' ? s.live : p.source ? s.test : s.off}`}
+                            className={`tracking-badge ${p.source === 'connected' ? 'tracking-live' : p.source ? 'tracking-test' : 'tracking-off'}`}
                           >
                             {p.source === 'connected'
                               ? '연결 인사이트'
@@ -347,14 +348,16 @@ export function TrackingPage() {
                                 ? '공개 숫자'
                                 : '수집 전'}
                           </span>
-                          <span className={p.status === 'error' ? s.danger : s.muted}>
+                          <span
+                            className={p.status === 'error' ? 'tracking-danger' : 'tracking-muted'}
+                          >
                             {STATUS[p.status] ?? p.status}
                           </span>
                         </div>
-                        <div className={s.row}>
+                        <div className="tracking-row">
                           <button
                             type="button"
-                            className={s.btn}
+                            className="tracking-btn"
                             disabled={busy}
                             onClick={() =>
                               void act({ action: 'refresh', postId: p.id }, '새로 가져왔어요.')
@@ -367,7 +370,7 @@ export function TrackingPage() {
                           </a>
                           <button
                             type="button"
-                            className={s.btn}
+                            className="tracking-btn"
                             disabled={busy}
                             onClick={() =>
                               void act({ action: 'remove-post', postId: p.id }, '추적에서 뺐어요.')
@@ -377,9 +380,9 @@ export function TrackingPage() {
                           </button>
                         </div>
                       </div>
-                      {p.error && <p className={s.notice}>{p.error}</p>}
+                      {p.error && <p className="tracking-notice">{p.error}</p>}
                       {p.latest && (
-                        <div className={s.metrics}>
+                        <div className="tracking-metrics">
                           <span>
                             조회 <b>{compact(p.latest.views)}</b>
                           </span>
@@ -403,9 +406,9 @@ export function TrackingPage() {
                             </>
                           )}
                           {p.multiple !== null ? (
-                            <span className={s.multiple}>평소의 {p.multiple}배</span>
+                            <span className="tracking-multiple">평소의 {p.multiple}배</span>
                           ) : (
-                            <span className={s.muted}>
+                            <span className="tracking-muted">
                               평소 기준{' '}
                               {p.baseline === null
                                 ? '판정 전(릴스 5개 이상 필요)'
@@ -415,7 +418,7 @@ export function TrackingPage() {
                         </div>
                       )}
                       <Spark series={p.series} />
-                      <p className={s.muted}>
+                      <p className="tracking-muted">
                         게시 {when(p.postedAt)} · 마지막 수집 {when(p.lastPolledAt)} · 다음 수집{' '}
                         {p.nextPollAt ? when(p.nextPollAt) : '없음'}
                       </p>
@@ -423,11 +426,11 @@ export function TrackingPage() {
                   ))}
                 </section>
 
-                <section className={s.panel} aria-label="크리에이터 연결">
+                <section className="tracking-panel" aria-label="크리에이터 연결">
                   <h2>
-                    크리에이터 계정 연결 <span className={s.muted}>(선택)</span>
+                    크리에이터 계정 연결 <span className="tracking-muted">(선택)</span>
                   </h2>
-                  <p className={s.muted}>
+                  <p className="tracking-muted">
                     공개 숫자로는 조회·좋아요·댓글만 보여요. 크리에이터가 링크로 계정을 연결하면
                     도달·저장·공유까지 정확히 볼 수 있어요. 크리에이터는 Cora에 가입하지 않아도
                     되고, 게시 권한은 받지 않아요.
@@ -440,7 +443,7 @@ export function TrackingPage() {
                           {when(c.connectedAt)}{' '}
                           <button
                             type="button"
-                            className={s.btn}
+                            className="tracking-btn"
                             disabled={busy}
                             onClick={() =>
                               void act(
@@ -460,14 +463,14 @@ export function TrackingPage() {
                     </ul>
                   )}
                   {group.invites.map(i => (
-                    <div key={i.path} className={s.row}>
-                      <span className={s.copy}>
+                    <div key={i.path} className="tracking-row">
+                      <span className="tracking-copy">
                         {origin}
                         {i.path}
                       </span>
                       <button
                         type="button"
-                        className={s.btn}
+                        className="tracking-btn"
                         onClick={() => {
                           void navigator.clipboard?.writeText(origin + i.path).then(
                             () => notify.success('링크를 복사했어요.'),
@@ -477,13 +480,13 @@ export function TrackingPage() {
                       >
                         복사
                       </button>
-                      <span className={s.muted}>{when(i.expiresAt)}까지</span>
+                      <span className="tracking-muted">{when(i.expiresAt)}까지</span>
                     </div>
                   ))}
                   <div>
                     <button
                       type="button"
-                      className={s.btn}
+                      className="tracking-btn"
                       disabled={busy}
                       onClick={() =>
                         void act(

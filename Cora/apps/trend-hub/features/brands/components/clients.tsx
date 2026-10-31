@@ -6,7 +6,6 @@ import type {
   AccessibleClient,
   ClientRevision,
 } from '@/features/brands/services/clients';
-import s from '@/components/ui/workbench.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useSession } from '@/hooks/use-session';
 import { useClientHistory, useClientSave } from '../hooks/use-clients';
@@ -15,6 +14,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { clientSchema, type ClientValues } from '@/lib/schemas/brand';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { notify } from '@/lib/notify';
+import { Select } from '@/components/ui/select';
+import {
+  BRAND_ACCENT_DEFAULT,
+  BRAND_BACKGROUND_DEFAULT,
+  BRAND_TEXT_DEFAULT,
+} from '@/features/brands/utils/brand-defaults';
 const empty: ClientInput = {
   name: '',
   audience: '',
@@ -23,7 +28,7 @@ const empty: ClientInput = {
   visualRules: '',
   pillars: '',
   avoid: '',
-  accent: '#205b4a',
+  accent: BRAND_ACCENT_DEFAULT,
 };
 /** 서버가 준 브랜드를 입력 칸 값으로 바꾼다(수정 메모는 늘 비운 채로 시작). */
 const formOf = (c: ClientInput): ClientValues => ({
@@ -86,15 +91,15 @@ export function ClientDesk({
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>브랜드부터 시작하기</h1>
       <p>
         먼저 이름을 저장하고 독자·목표·자료를 정합니다. 브랜드 규칙은 필요할 때 펼쳐 수정하세요.
       </p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      <div className={s.grid}>
-        <section className={s.panel}>
+      <div className="desk-grid">
+        <section className="desk-panel">
           <h2>관리 중인 브랜드</h2>
           <button
             onClick={() => {
@@ -106,7 +111,7 @@ export function ClientDesk({
             새 브랜드
           </button>
           {clients.map(c => (
-            <article className={s.row} key={c.id}>
+            <article className="desk-row" key={c.id}>
               <h3>{c.name}</h3>
               <p>
                 {c.audience} · {c.goal}
@@ -139,7 +144,7 @@ export function ClientDesk({
           ))}
           {!clients.length && <p>첫 브랜드를 등록해 주세요.</p>}
         </section>
-        <section className={s.panel}>
+        <section className="desk-panel">
           <h2>{editing ? '브랜드 맥락 수정' : '브랜드 등록'}</h2>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(save)} noValidate>
@@ -206,11 +211,11 @@ export function ClientDesk({
                           <label>
                             브랜드 글꼴
                             <FormControl>
-                              <select {...field} value={field.value ?? ''} aria-label="브랜드 글꼴">
+                              <Select {...field} value={field.value ?? ''} aria-label="브랜드 글꼴">
                                 <option value="">템플릿 기본</option>
                                 <option value="pretendard">프리텐다드</option>
                                 <option value="noto-sans-kr">Noto Sans KR</option>
-                              </select>
+                              </Select>
                             </FormControl>
                           </label>
                         </FormItem>
@@ -218,9 +223,9 @@ export function ClientDesk({
                     />
                     {(
                       [
-                        ['background', '바탕색', '브랜드 바탕색', '#f7f5ef'],
-                        ['textColor', '글자색', '브랜드 글자색', '#193b32'],
-                        ['accent', '강조색', '브랜드 색상', '#205b4a'],
+                        ['background', '바탕색', '브랜드 바탕색', BRAND_BACKGROUND_DEFAULT],
+                        ['textColor', '글자색', '브랜드 글자색', BRAND_TEXT_DEFAULT],
+                        ['accent', '강조색', '브랜드 색상', BRAND_ACCENT_DEFAULT],
                       ] as const
                     ).map(([key, label, aria, fallback]) => (
                       <FormField
@@ -247,7 +252,11 @@ export function ClientDesk({
                     ))}
                   </fieldset>
                 </details>
-                <button className={s.primary} type="submit" disabled={!form.watch('name')?.trim()}>
+                <button
+                  className="desk-primary"
+                  type="submit"
+                  disabled={!form.watch('name')?.trim()}
+                >
                   {busy ? '저장 중…' : editing ? '브랜드 규칙 저장' : '브랜드 등록'}
                 </button>
               </fieldset>

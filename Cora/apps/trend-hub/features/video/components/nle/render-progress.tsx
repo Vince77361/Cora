@@ -55,8 +55,8 @@ export function RenderProgressBar({
         gap: 6,
         padding: '10px 14px',
         borderRadius: 12,
-        background: '#f2f8f5',
-        border: '1px solid #cfe5da',
+        background: 'hsl(var(--accent))',
+        border: '1px solid hsl(var(--primary-line))',
         margin: '8px 0',
       }}
     >
@@ -65,13 +65,18 @@ export function RenderProgressBar({
       </b>
       <div
         aria-hidden="true"
-        style={{ height: 6, borderRadius: 3, background: '#dfe9e4', overflow: 'hidden' }}
+        style={{
+          height: 6,
+          borderRadius: 3,
+          background: 'hsl(var(--accent-strong))',
+          overflow: 'hidden',
+        }}
       >
         <div
           style={{
             width: `${t.percent}%`,
             height: '100%',
-            background: '#205b4a',
+            background: 'hsl(var(--primary))',
             transition: 'width .4s',
           }}
         />

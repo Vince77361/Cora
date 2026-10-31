@@ -3,7 +3,6 @@
 // ① 영상 유형(정보 전달, 나머지는 준비 중) → ② 숏폼/롱폼 → ③ 세부 모양(비우면 AI가 고름) → ④ 주제·자료 → ⑤ 대본 확인
 // (장면마다 화면 요소 이름표와 바꾸기, 사진 장면은 'AI로 만들기 / 내가 올리기' 고르기, 자막 자리) → 영상 문서 → 편집기.
 import React, { useRef, useState } from 'react';
-import s from './editor.module.css';
 import { api } from './app';
 import {
   SHORTS_MIN_SCENES,
@@ -31,6 +30,7 @@ import type { VideoReference } from '../utils/reference';
 import { TRANSITION_LABELS } from './nle/timeline';
 import { TransitionSpeed } from './nle/transition-speed';
 import type { Transition } from '../utils/scene-doc';
+import { Select } from '@/components/ui/select';
 
 type Created = {
   doc: {
@@ -252,7 +252,7 @@ export function ShortsMaker({
     });
   const disabled = busy || !!work;
   return (
-    <section className={s.panel} aria-label="AI로 영상 만들기">
+    <section className="vedit-panel" aria-label="AI로 영상 만들기">
       <h2>✦ AI로 영상 만들기</h2>
       <h3>① 어떤 영상인가요?</h3>
       <Choices
@@ -271,7 +271,7 @@ export function ShortsMaker({
           setNote('');
         }}
       />
-      <p className={s.muted}>
+      <p className="vedit-muted">
         {type === 'reel'
           ? '사진 릴스: 장면마다 사진을 꽉 채우고, 첫 장면에 말머리와 큰 제목, 이후는 짧은 자막 한 줄로 이야기해요. 사진은 AI로 만들거나 직접 올려요.'
           : '정보 전달: 보는 사람이 몰랐던 것을 알게 하는 영상. 장면마다 사진 대신 숫자 게이지·흐름·비교표 같은 화면 요소가 움직이며 나와요.'}
@@ -297,9 +297,9 @@ export function ShortsMaker({
       {type === 'info' && (
         <>
           <h3>③ 세부 모양</h3>
-          <label className={s.field}>
+          <label className="vedit-field">
             대본을 어떤 흐름으로 쓸까요?
-            <select
+            <Select
               value={shape}
               disabled={disabled}
               onChange={e => setShape(e.target.value as InfoShape | '')}
@@ -312,13 +312,13 @@ export function ShortsMaker({
                   </option>
                 )
               )}
-            </select>
+            </Select>
           </label>
         </>
       )}
       <h3>{type === 'info' ? '④' : '③'} 주제와 자료</h3>
-      <div className={s.grid}>
-        <label className={s.field}>
+      <div className="vedit-grid">
+        <label className="vedit-field">
           주제
           <input
             ref={topicRef}
@@ -337,13 +337,13 @@ export function ShortsMaker({
                 : '예: 왜 다들 벤치마크 점수를 버릴까'
             }
           />
-          <span id="shorts-topic-hint" className={s.hint} data-error={topicError || undefined}>
+          <span id="shorts-topic-hint" className="vedit-hint" data-error={topicError || undefined}>
             {topicError
               ? '주제를 네 글자 이상 적어 주세요. 예: 가을 롱슬리브 추천'
               : '네 글자 이상'}
           </span>
         </label>
-        <label className={s.field}>
+        <label className="vedit-field">
           보는 사람(선택)
           <input
             value={audience}
@@ -353,9 +353,9 @@ export function ShortsMaker({
             placeholder="예: 혼자 SNS를 운영하는 사장님"
           />
         </label>
-        <label className={s.field}>
+        <label className="vedit-field">
           장 수
-          <select
+          <Select
             value={count}
             disabled={disabled}
             onChange={e => setCount(Number(e.target.value))}
@@ -365,10 +365,10 @@ export function ShortsMaker({
                 {n}장
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
-      <label className={s.field}>
+      <label className="vedit-field">
         참고 자료(선택) · AI는 이 안의 사실과 숫자만 써요
         <textarea
           rows={4}
@@ -384,10 +384,10 @@ export function ShortsMaker({
         />
       </label>
       <ReferenceInput value={reference} onChange={setReference} disabled={disabled} />
-      <div className={s.row}>
+      <div className="vedit-row">
         <button
           type="button"
-          className={`${s.btn} ${s.primary}`}
+          className={`vedit-btn vedit-primary`}
           disabled={disabled}
           onClick={() => {
             if (!topicOk) {
@@ -410,29 +410,29 @@ export function ShortsMaker({
         </button>
       </div>
       {aiOff && !note && (
-        <p className={s.muted} role="note">
+        <p className="vedit-muted" role="note">
           이 서버는 AI 글쓰기가 꺼져 있어, 자료 문장으로 예시 대본을 만들어요(비용 없음). AI 대본은
           데모 서버에서 써 주세요.
         </p>
       )}
       {/* 안내·오류 자리는 늘 두고 글만 바꾼다(화면 읽기 프로그램이 바뀐 글을 읽는다). */}
-      <div className={s.live}>
-        <p className={s.muted} role="status">
+      <div className="vedit-live">
+        <p className="vedit-muted" role="status">
           {note}
         </p>
-        <p role="alert" className={s.danger}>
+        <p role="alert" className="vedit-danger">
           {error}
         </p>
       </div>
       {script && (
-        <div className={s.panel}>
+        <div className="vedit-panel">
           <h3>
             ⑤ 대본 확인 · 약 {seconds}초{script.shape && ` · ${INFO_SHAPES[script.shape].label}`}
-            {tooLong && <span className={s.danger}> · {SHORT_MAX_SECONDS}초를 넘어요</span>}
+            {tooLong && <span className="vedit-danger"> · {SHORT_MAX_SECONDS}초를 넘어요</span>}
           </h3>
           {script.type === 'reel' ? (
-            <div className={s.grid}>
-              <label className={s.field}>
+            <div className="vedit-grid">
+              <label className="vedit-field">
                 표지 말머리(작은 한 줄)
                 <input
                   value={script.kicker ?? ''}
@@ -442,7 +442,7 @@ export function ShortsMaker({
                   placeholder="예: 저장하고 봐야 하는"
                 />
               </label>
-              <label className={s.field}>
+              <label className="vedit-field">
                 표지 제목(줄은 / 로 나눠요, 3줄까지)
                 <input
                   value={script.title}
@@ -456,17 +456,23 @@ export function ShortsMaker({
             <p>
               <b>{long ? '제목' : '위에 고정되는 제목'}</b>:{' '}
               {titleLines(script.title).map((l, i) => (
-                <span key={i} style={{ color: i === 0 ? '#b8860b' : undefined, marginRight: 8 }}>
+                <span
+                  key={i}
+                  style={{ color: i === 0 ? 'hsl(var(--warning))' : undefined, marginRight: 8 }}
+                >
                   {l}
                 </span>
               ))}
             </p>
           )}
           {script.type === 'info' && (
-            <div className={s.row} style={{ alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
-              <label className={s.field}>
+            <div
+              className="vedit-row"
+              style={{ alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}
+            >
+              <label className="vedit-field">
                 장면 전환{script.transition ? ' (AI가 고름)' : ''}
-                <select
+                <Select
                   value={script.transition ?? 'cut'}
                   disabled={disabled}
                   onChange={e => {
@@ -484,7 +490,7 @@ export function ShortsMaker({
                       {TRANSITION_LABELS.find(x => x[0] === t)?.[1] ?? t}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               {script.transition && script.transition !== 'cut' && (
                 <div style={{ minWidth: 260 }}>
@@ -506,21 +512,21 @@ export function ShortsMaker({
               )}
             </div>
           )}
-          <p className={s.muted}>내레이션의 *별표* 단어는 자막에서 노랗게 강조돼요.</p>
-          <ol className={s.sceneList}>
+          <p className="vedit-muted">내레이션의 *별표* 단어는 자막에서 노랗게 강조돼요.</p>
+          <ol className="vedit-sceneList">
             {script.scenes.map((sc, i) => (
-              <li key={i} className={s.sceneCard}>
-                <div className={s.sceneHead}>
-                  <span className={s.sceneNo}>{i + 1}</span>
+              <li key={i} className="vedit-sceneCard">
+                <div className="vedit-sceneHead">
+                  <span className="vedit-sceneNo">{i + 1}</span>
                   {sc.chapter && <b>챕터 · {sc.chapter}</b>}
                   {sc.visual && (
-                    <span className={s.sceneChip} title="이 장면 화면에 그릴 요소">
+                    <span className="vedit-sceneChip" title="이 장면 화면에 그릴 요소">
                       {visualTag(sc.visual)}
                     </span>
                   )}
                   {sc.visual && script.type !== 'reel' && (
-                    <select
-                      className={s.sceneSelect}
+                    <Select
+                      className="vedit-sceneSelect"
                       aria-label={`${i + 1}장 화면 요소`}
                       value={
                         sc.visual.kind === 'photo'
@@ -540,11 +546,11 @@ export function ShortsMaker({
                       )}
                       <option value="card">핵심어 카드</option>
                       <option value="photo">사진</option>
-                    </select>
+                    </Select>
                   )}
                 </div>
                 <textarea
-                  className={s.sceneText}
+                  className="vedit-sceneText"
                   aria-label={`${i + 1}장 내레이션`}
                   rows={long ? 4 : 2}
                   maxLength={long ? 400 : 200}
@@ -553,11 +559,11 @@ export function ShortsMaker({
                   onChange={e => patch(i, { narration: e.target.value })}
                 />
                 {sc.visual?.kind === 'photo' && (
-                  <div className={s.row} style={{ alignItems: 'center', gap: 8 }}>
+                  <div className="vedit-row" style={{ alignItems: 'center', gap: 8 }}>
                     {sc.visual.kind === 'photo' && (
                       <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                         사진
-                        <select
+                        <Select
                           aria-label={`${i + 1}장 사진 고르기`}
                           value={picOf(i)}
                           disabled={disabled}
@@ -565,7 +571,7 @@ export function ShortsMaker({
                         >
                           <option value="ai">AI로 만들기</option>
                           <option value="upload">내가 올리기</option>
-                        </select>
+                        </Select>
                       </label>
                     )}
                     {sc.visual.kind === 'photo' && picOf(i) === 'upload' && (
@@ -586,7 +592,7 @@ export function ShortsMaker({
                       />
                     )}
                     {sc.visual.kind === 'photo' && picOf(i) === 'upload' && uploads[i] && (
-                      <span className={s.muted}>올림 ✓</span>
+                      <span className="vedit-muted">올림 ✓</span>
                     )}
                   </div>
                 )}
@@ -596,13 +602,13 @@ export function ShortsMaker({
           {script.facts.length > 0 && (
             <div>
               <b>대본 속 숫자·사실 확인</b>
-              <p className={s.muted}>
+              <p className="vedit-muted">
                 대본에 쓴 숫자와 사실이 넣어 준 참고 자료에 있는지 AI가 표시했어요. 주황색은 자료에
                 없는 것이라 올리기 전에 직접 확인해 주세요.
               </p>
               <ul>
                 {script.facts.map((f, i) => (
-                  <li key={i} style={{ color: f.inMaterial ? undefined : '#c25e00' }}>
+                  <li key={i} style={{ color: f.inMaterial ? undefined : 'hsl(var(--orange))' }}>
                     <b>{f.inMaterial ? '자료에 있음' : '자료에 없음 · 직접 확인해 주세요'}</b> ·{' '}
                     {f.claim}
                     {f.note
@@ -613,7 +619,7 @@ export function ShortsMaker({
               </ul>
             </div>
           )}
-          <label className={s.field}>
+          <label className="vedit-field">
             이 대본 고치기
             <textarea
               rows={2}
@@ -624,10 +630,10 @@ export function ShortsMaker({
               placeholder="예: 2장을 더 짧게, 3장은 비교표로"
             />
           </label>
-          <div className={s.row}>
+          <div className="vedit-row">
             <button
               type="button"
-              className={s.btn}
+              className="vedit-btn"
               disabled={disabled || !fix.trim() || !!aiOff}
               title={aiOff ?? undefined}
               onClick={() => void write(fix)}
@@ -635,8 +641,8 @@ export function ShortsMaker({
               고칠 점 반영해 다시 쓰기 · AI 1회
             </button>
           </div>
-          <div className={s.panel}>
-            <div className={s.row} style={{ alignItems: 'center' }}>
+          <div className="vedit-panel">
+            <div className="vedit-row" style={{ alignItems: 'center' }}>
               <b>자막 자리</b>
               <Choices
                 label="자막 자리"
@@ -647,12 +653,12 @@ export function ShortsMaker({
               />
             </div>
             {!long && (
-              <p className={s.muted}>
+              <p className="vedit-muted">
                 숏폼은 앱 버튼이 가리는 화면 아래 35%에는 자막을 두지 않아요. 만든 뒤 편집기에서
                 끌어서 옮길 수도 있어요.
               </p>
             )}
-            <p className={s.muted}>
+            <p className="vedit-muted">
               {!photoScenes.length
                 ? '사진 장면이 없어요. 모든 장면을 화면 요소로 그려서 그림 비용이 들지 않아요.'
                 : `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiJobs.length}장${img?.enabled ? '' : ' (지금은 AI 그림을 만들 수 없어요)'}`}
@@ -676,10 +682,10 @@ export function ShortsMaker({
                 {img!.unitCapKRW?.toLocaleString('ko-KR')}원)에 동의해요
               </label>
             )}
-            <div className={s.row}>
+            <div className="vedit-row">
               <button
                 type="button"
-                className={`${s.btn} ${s.primary}`}
+                className={`vedit-btn vedit-primary`}
                 disabled={disabled || tooLong || (needAgree && !agree) || missingUpload}
                 onClick={() => void make()}
               >
@@ -688,12 +694,14 @@ export function ShortsMaker({
                   : `이 대본으로 ${long ? '롱폼' : '숏폼'} 만들어 편집기 열기`}
               </button>
               {tooLong && (
-                <span className={s.danger}>
+                <span className="vedit-danger">
                   {SHORT_MAX_SECONDS}초를 넘어요. 장을 줄이거나 내레이션을 짧게 고쳐 주세요.
                 </span>
               )}
               {missingUpload && (
-                <span className={s.danger}>'내가 올리기'를 고른 장면에 사진을 올려 주세요.</span>
+                <span className="vedit-danger">
+                  '내가 올리기'를 고른 장면에 사진을 올려 주세요.
+                </span>
               )}
             </div>
           </div>

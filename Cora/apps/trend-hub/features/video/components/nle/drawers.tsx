@@ -1,7 +1,6 @@
 'use client';
 // '더보기' 서랍: 내보낸 파일, 저장본 기록, 브랜드 자료 대조, 결과함 제출. 편집 화면 밖의 일을 한곳에 접어 둔다.
 import { useState } from 'react';
-import s from './nle.module.css';
 import type { OpenDoc, Render } from './types';
 import {
   chapters,
@@ -75,17 +74,17 @@ export function Drawer({
     }
   };
   const saveFirst = dirty > 0 && (
-    <p className={s.warn}>저장하지 않은 변경 {dirty}곳이 있어요. 저장한 뒤에 할 수 있어요.</p>
+    <p className="nle-warn">저장하지 않은 변경 {dirty}곳이 있어요. 저장한 뒤에 할 수 있어요.</p>
   );
   return (
     <div
-      className={s.drawerScrim}
+      className="nle-drawerScrim"
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <aside
-        className={s.drawer}
+        className="nle-drawer"
         role="dialog"
         aria-modal="true"
         aria-label={TITLES[kind]}
@@ -95,18 +94,24 @@ export function Drawer({
       >
         <header>
           <h2>{TITLES[kind]}</h2>
-          <button type="button" className={s.iconBtn} aria-label="닫기" onClick={onClose} autoFocus>
+          <button
+            type="button"
+            className="nle-iconBtn"
+            aria-label="닫기"
+            onClick={onClose}
+            autoFocus
+          >
             ✕
           </button>
         </header>
         {kind === 'files' && (
           <>
             {!open.renders.length ? (
-              <p className={s.note}>
+              <p className="nle-note">
                 아직 만든 파일이 없어요. 위쪽 &lsquo;MP4 내보내기&rsquo;에서 만들 수 있어요.
               </p>
             ) : (
-              <ul className={s.files}>
+              <ul className="nle-files">
                 {open.renders.map(r => (
                   <li key={r.id}>
                     <div>
@@ -130,18 +135,18 @@ export function Drawer({
                         {r.stale ? ' · 지금 저장본과 다름' : ''}
                       </small>
                     </div>
-                    <div className={s.row}>
-                      <a className={s.btn} href={fileUrl(r, 'mp4')}>
+                    <div className="nle-row">
+                      <a className="nle-btn" href={fileUrl(r, 'mp4')}>
                         MP4
                       </a>
-                      <a className={s.btn} href={fileUrl(r, 'srt')}>
+                      <a className="nle-btn" href={fileUrl(r, 'srt')}>
                         자막
                       </a>
-                      <a className={s.btn} href={fileUrl(r, 'manifest')}>
+                      <a className="nle-btn" href={fileUrl(r, 'manifest')}>
                         기록
                       </a>
                       {r.export?.format === 'gif' && (
-                        <a className={s.btn} href={fileUrl(r, 'gif')}>
+                        <a className="nle-btn" href={fileUrl(r, 'gif')}>
                           GIF
                         </a>
                       )}
@@ -151,14 +156,14 @@ export function Drawer({
               </ul>
             )}
             <h3>서버에서 미리 렌더</h3>
-            <p className={s.note}>
+            <p className="nle-note">
               뷰어는 브라우저에서 그린 모습입니다. 음성·효과음·정확한 색까지 들어간 화면을
               확인하려면 540px로 미리 렌더하세요.
             </p>
             {saveFirst}
             <button
               type="button"
-              className={s.btn}
+              className="nle-btn"
               disabled={!!busy || dirty > 0}
               onClick={() =>
                 act('preview', async () => {
@@ -176,7 +181,7 @@ export function Drawer({
             </button>
             {preview && (
               <video
-                className={s.drawerVideo}
+                className="nle-drawerVideo"
                 controls
                 src={fileUrl(preview, 'mp4', true)}
                 key={preview.id}
@@ -186,23 +191,23 @@ export function Drawer({
               <>
                 <h3>유튜브 챕터</h3>
                 {!est.list.length ? (
-                  <p className={s.note}>
+                  <p className="nle-note">
                     장면 설정에서 &lsquo;챕터 제목&rsquo;을 달면 유튜브 설명란에 붙여 넣을 챕터
                     목록을 만들어요(0:00부터, 3개 이상, 챕터마다 10초 이상).
                   </p>
                 ) : (
                   <>
-                    <pre className={s.note} style={{ whiteSpace: 'pre-wrap' }}>
+                    <pre className="nle-note" style={{ whiteSpace: 'pre-wrap' }}>
                       {chapterText(est.list)}
                     </pre>
                     {chapterProblem(est.list, est.total) && (
-                      <p className={s.warn}>{chapterProblem(est.list, est.total)}</p>
+                      <p className="nle-warn">{chapterProblem(est.list, est.total)}</p>
                     )}
-                    <button type="button" className={s.btn} onClick={() => void copyChapters()}>
+                    <button type="button" className="nle-btn" onClick={() => void copyChapters()}>
                       챕터 목록 복사
                     </button>
                     {copied && (
-                      <p className={s.note} role="status">
+                      <p className="nle-note" role="status">
                         {copied}
                       </p>
                     )}
@@ -215,7 +220,7 @@ export function Drawer({
         {kind === 'versions' && (
           <>
             {saveFirst}
-            <ul className={s.files}>
+            <ul className="nle-files">
               {open.versions.map(v => (
                 <li key={v.version}>
                   <div>
@@ -236,7 +241,7 @@ export function Drawer({
                   {v.version !== open.meta.version && (
                     <button
                       type="button"
-                      className={s.btn}
+                      className="nle-btn"
                       disabled={!!busy || dirty > 0}
                       onClick={() =>
                         act('restore', async () => {
@@ -259,11 +264,11 @@ export function Drawer({
         )}
         {kind === 'facts' && (
           <>
-            <p className={s.note}>
+            <p className="nle-note">
               가격·시간·날짜·단위가 브랜드 자료와 다르면 알려 줍니다. 브랜드 지식이 있으면 비워 둬도
               됩니다.
             </p>
-            <label className={s.field}>
+            <label className="nle-field">
               <span>대조할 자료 (선택)</span>
               <textarea
                 rows={4}
@@ -275,7 +280,7 @@ export function Drawer({
             {saveFirst}
             <button
               type="button"
-              className={s.btn}
+              className="nle-btn"
               disabled={!!busy || dirty > 0}
               onClick={() =>
                 act('facts', async () => {
@@ -288,7 +293,7 @@ export function Drawer({
             </button>
             {findings &&
               (findings.length ? (
-                <ul className={s.files}>
+                <ul className="nle-files">
                   {findings.map((f, i) => (
                     <li key={i}>
                       <div>
@@ -298,20 +303,24 @@ export function Drawer({
                         </b>
                         <small>{f.message}</small>
                       </div>
-                      <button type="button" className={s.btn} onClick={() => onPickScene(f.scene)}>
+                      <button
+                        type="button"
+                        className="nle-btn"
+                        onClick={() => onPickScene(f.scene)}
+                      >
                         장면 {f.scene + 1}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className={s.ok}>다른 값을 찾지 못했습니다.</p>
+                <p className="nle-ok">다른 값을 찾지 못했습니다.</p>
               ))}
           </>
         )}
         {kind === 'submit' && open.meta.handoff && (
           <>
-            <p className={s.note}>
+            <p className="nle-note">
               이 영상은 제작 요청함 요청의 {open.meta.handoff.index + 1}/{open.meta.handoff.count}
               번째 영상입니다. 제출하면 저장본의 장면·자막이 Cora 결과함에 편집 초안으로 들어갑니다.
               렌더한 파일이나 게시 승인이 아닙니다.
@@ -319,7 +328,7 @@ export function Drawer({
             {saveFirst}
             <button
               type="button"
-              className={`${s.btn} ${s.primary}`}
+              className={`nle-btn nle-primary`}
               disabled={!!busy || dirty > 0}
               onClick={() =>
                 act('submit', async () => {

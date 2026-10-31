@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { RecoveryPayload, RecoverySummary } from '@/features/card-editor/utils/recovery-model';
-import styles from './studio.module.css';
 import { apiFetch } from '@/lib/api/client';
 
 type Slot = {
@@ -237,19 +236,16 @@ export function RecoveryPanel({
     [clearing, setClearing] = useState(false);
   const drafts = recovery.drafts.filter(d => kinds.includes(d.kind));
   return (
-    <section
-      className={[styles.panel, styles.recoveryPanel].join(' ')}
-      aria-label="미저장 초안 복구"
-    >
+    <section className={'studio-panel studio-recoveryPanel'} aria-label="미저장 초안 복구">
       <p role="status">{recovery.status || '복구함 · 서버에 확인된 초안만 복구할 수 있습니다.'}</p>
       <small>
         입력 후 잠시 뒤 복구용으로 보관합니다. 마지막 보관 표시 전에는 새로고침하지 마세요. 30일간
         복구 가능 · 정식 저장·승인과는 별개입니다.
       </small>
       {(recovery.problem || error) && <p role="alert">{recovery.problem || error}</p>}
-      <div className={styles.actions}>
+      <div className="studio-actions">
         <button
-          className={styles.secondary}
+          className="studio-secondary"
           disabled={busy}
           onClick={() => {
             setError('');
@@ -259,7 +255,7 @@ export function RecoveryPanel({
           지금 초안 보관
         </button>
         <button
-          className={styles.textButton}
+          className="studio-textButton"
           disabled={busy}
           onClick={() => void recovery.refresh().catch(e => setError(e.message))}
         >
@@ -267,7 +263,7 @@ export function RecoveryPanel({
         </button>
       </div>
       {discarding && (
-        <div role="group" aria-label="복구 초안 폐기 확인" className={styles.panel}>
+        <div role="group" aria-label="복구 초안 폐기 확인" className="studio-panel">
           <b>
             {discarding.brand || '브랜드 미입력'} · {discarding.title}
           </b>
@@ -275,7 +271,7 @@ export function RecoveryPanel({
             이 복구 초안만 버릴까요? 정식 저장본과 현재 입력은 유지됩니다. 버린 임시 보관본은 다시
             복구할 수 없습니다.
           </p>
-          <div className={styles.actions}>
+          <div className="studio-actions">
             <button disabled={busy || clearing} onClick={() => setDiscarding(null)}>
               유지하기
             </button>
@@ -300,15 +296,15 @@ export function RecoveryPanel({
         <details>
           <summary>복구 가능한 초안 {drafts.length}개</summary>
           {drafts.map(d => (
-            <div key={d.id} className={styles.panel}>
+            <div key={d.id} className="studio-panel">
               <b>
                 {d.brand || '브랜드 미입력'} · {d.title}
               </b>
               <p>{new Date(d.updatedAt).toLocaleString('ko-KR')}</p>
-              <div className={styles.actions}>
+              <div className="studio-actions">
                 <button
                   disabled={busy}
-                  className={styles.secondary}
+                  className="studio-secondary"
                   onClick={() => onRestore(d.id, false)}
                 >
                   초안 복구
@@ -316,7 +312,7 @@ export function RecoveryPanel({
                 {d.kind === 'cards' && (
                   <button
                     disabled={busy}
-                    className={styles.secondary}
+                    className="studio-secondary"
                     onClick={() => onRestore(d.id, true)}
                   >
                     새 사본으로 복구
@@ -324,7 +320,7 @@ export function RecoveryPanel({
                 )}
                 <button
                   disabled={busy}
-                  className={styles.textButton}
+                  className="studio-textButton"
                   onClick={() => {
                     setError('');
                     setDiscarding(d);

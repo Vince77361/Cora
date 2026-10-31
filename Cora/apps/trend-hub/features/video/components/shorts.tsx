@@ -2,7 +2,6 @@
 import { ShortsHumanReviewPanel } from './shorts-human-review';
 import { sameShortsCandidate } from '@/features/video/services/shorts-human-review-request';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import {
   requestShortsPlan,
   shortsRange,
@@ -10,6 +9,7 @@ import {
   type BrowserShortsPlan,
 } from '@/features/video/services/shorts-plan-request';
 import { apiFetch } from '@/lib/api/client';
+import { Select } from '@/components/ui/select';
 type Source = {
   id: string;
   name: string;
@@ -235,8 +235,8 @@ export function ShortsStudio({
     );
   };
   return (
-    <section className={s.panel} aria-label="긴 영상 숏츠 만들기">
-      <span className={s.eyebrow}>LONG VIDEO → SHORTS</span>
+    <section className="desk-panel" aria-label="긴 영상 숏츠 만들기">
+      <span className="desk-eyebrow">LONG VIDEO → SHORTS</span>
       <h2>긴 영상을 목적에 맞는 숏츠로 나누기</h2>
       <p>
         아래 “원본 영상 올리기”에서 영상과 자막을 올린 뒤 이곳에서 목적을 고릅니다. AI(또는 규칙)가
@@ -249,11 +249,11 @@ export function ShortsStudio({
         disabled={reviewGuard || blocked || busy}
         style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
       >
-        <div className={s.grid}>
+        <div className="desk-grid">
           <div>
             <label>
               원본 영상
-              <select
+              <Select
                 aria-label="숏츠 원본 영상"
                 value={sourceId}
                 onChange={e => {
@@ -268,10 +268,10 @@ export function ShortsStudio({
                     {x.name} · {mmss(x.duration)} · 자막 {x.segmentCount}줄
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             {src && !src.segmentCount && (
-              <p className={s.warning}>
+              <p className="desk-warning">
                 이 영상에는 자막이 없습니다. 아래에서 SRT를 붙이거나
                 {whisper
                   ? ' 로컬 받아쓰기를 실행하세요.'
@@ -297,14 +297,14 @@ export function ShortsStudio({
             )}
             <label>
               숏츠 목적
-              <select aria-label="숏츠 목적" value={theme} onChange={e => setTheme(e.target.value)}>
+              <Select aria-label="숏츠 목적" value={theme} onChange={e => setTheme(e.target.value)}>
                 {themes.map(t => (
                   <option key={t.id} value={t.id}>
                     {t.label}
                   </option>
                 ))}
                 <option value="custom">직접 입력</option>
-              </select>
+              </Select>
             </label>
             {theme === 'custom' ? (
               <label>
@@ -328,7 +328,7 @@ export function ShortsStudio({
                 placeholder="예: 20대 직장인"
               />
             </label>
-            <div className={s.actions}>
+            <div className="desk-actions">
               <label>
                 개수
                 <input
@@ -363,7 +363,7 @@ export function ShortsStudio({
                 />
               </label>
             </div>
-            <div className={s.actions}>
+            <div className="desk-actions">
               <label>
                 추출 시작(초, 선택)
                 <input
@@ -387,13 +387,13 @@ export function ShortsStudio({
                 />
               </label>
             </div>
-            <p className={s.hint}>
+            <p className="desk-hint">
               둘 다 비우면 전체 영상에서 추천합니다. 지정하면 그 안의 온전한 자막 문장만 사용합니다.
               문장 길이가 조건에 맞지 않으면 구간 또는 길이를 수정해 주세요.
             </p>
-            <div className={s.actions}>
+            <div className="desk-actions">
               <button
-                className={s.primary}
+                className="desk-primary"
                 disabled={busy || blocked || !src?.segmentCount}
                 onClick={() => void recommend('ai')}
               >
@@ -408,7 +408,7 @@ export function ShortsStudio({
             </div>
             <label>
               저장한 숏츠 추천
-              <select
+              <Select
                 aria-label="저장한 숏츠 추천"
                 value={savedId}
                 disabled={busy}
@@ -423,7 +423,7 @@ export function ShortsStudio({
                       {p.input.rangeEnd ?? src?.duration}초 · {p.createdAt}
                     </option>
                   ))}
-              </select>
+              </Select>
             </label>
             <button
               disabled={busy || blocked || !savedId}
@@ -436,7 +436,7 @@ export function ShortsStudio({
             <h3>배경음악</h3>
             <label>
               음악 선택
-              <select
+              <Select
                 aria-label="숏츠 배경음악"
                 value={bgmId}
                 onChange={e => setBgmId(e.target.value)}
@@ -447,7 +447,7 @@ export function ShortsStudio({
                     {a.name} · {a.license}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               음악 크기 {Math.round(bgmVolume * 100)}%
@@ -497,14 +497,14 @@ export function ShortsStudio({
             <h3>화면 설정</h3>
             <label>
               세로 맞춤
-              <select
+              <Select
                 aria-label="숏츠 세로 맞춤"
                 value={fit}
                 onChange={e => setFit(e.target.value as 'crop' | 'blur')}
               >
                 <option value="crop">가운데를 잘라 화면 채우기</option>
                 <option value="blur">전체를 보이고 위아래는 흐린 배경</option>
-              </select>
+              </Select>
             </label>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <input
@@ -558,7 +558,7 @@ export function ShortsStudio({
               <small>제외: {plan.rejected.slice(0, 4).join(' / ')}</small>
             )}
             {picked.map((c, i) => (
-              <article className={s.row} key={i} aria-label={`추천 구간 ${i + 1}`}>
+              <article className="desk-row" key={i} aria-label={`추천 구간 ${i + 1}`}>
                 <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input
                     type="checkbox"
@@ -576,7 +576,7 @@ export function ShortsStudio({
                   </b>
                 </label>
                 <p>{c.reason}</p>
-                <div className={s.actions}>
+                <div className="desk-actions">
                   <label>
                     제목
                     <input
@@ -602,7 +602,7 @@ export function ShortsStudio({
                     />
                   </label>
                 </div>
-                <div className={s.actions}>
+                <div className="desk-actions">
                   <label>
                     시작(초)
                     <input
@@ -637,7 +637,7 @@ export function ShortsStudio({
               </article>
             ))}
             <button
-              className={s.primary}
+              className="desk-primary"
               disabled={busy || blocked || !keep.some(Boolean)}
               onClick={() =>
                 void run(async () => {
@@ -706,7 +706,7 @@ export function ShortsStudio({
         <>
           <h3>만든 숏츠</h3>
           {made.map((m, i) => (
-            <article className={s.row} key={m.url}>
+            <article className="desk-row" key={m.url}>
               <h4>
                 {m.title || `숏츠 ${i + 1}`} · {m.duration}초{m.bgm ? ` · 음악 ${m.bgm.name}` : ''}
               </h4>
@@ -716,14 +716,14 @@ export function ShortsStudio({
                 style={{ maxWidth: 240, borderRadius: 8 }}
                 aria-label={`만든 숏츠 ${i + 1}`}
               />
-              <div className={s.actions}>
+              <div className="desk-actions">
                 <a href={m.url} download={`cora-short-${i + 1}.mp4`}>
                   MP4 다운로드
                 </a>
               </div>
             </article>
           ))}
-          <p className={s.hint}>
+          <p className="desk-hint">
             실제 SNS 업로드는 Instagram·YouTube·TikTok 연결을 마친 뒤 게시 준비함에서 이어집니다.
             지금은 다운로드해 직접 올리거나 모의 게시로 흐름을 확인합니다.
           </p>

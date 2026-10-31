@@ -4,7 +4,6 @@ import { useCoraNavigationScope } from '@/components/layouts/navigation-context'
 import { SourcePicker } from './source-picker';
 import { ShortsMaker } from './shorts-maker';
 import { useCallback, useEffect, useState } from 'react';
-import s from './editor.module.css';
 import { NleEditor } from './nle/editor';
 import type { OpenDoc, AudioItem } from './nle/types';
 import { apiFetch } from '@/lib/api/client';
@@ -96,12 +95,12 @@ export function VideoEditorApp() {
 
   if (needsLogin)
     return (
-      <main className={s.page}>
-        <div className={s.wrap}>
-          <section className={s.panel}>
+      <main className="vedit-page">
+        <div className="vedit-wrap">
+          <section className="vedit-panel">
             <h1>영상 제작</h1>
             <p>먼저 Cora에 로그인해 주세요.</p>
-            <a className={`${s.btn} ${s.primary}`} href="/studio">
+            <a className={`vedit-btn vedit-primary`} href="/studio">
               로그인하러 가기
             </a>
           </section>
@@ -109,31 +108,31 @@ export function VideoEditorApp() {
       </main>
     );
   return (
-    <main className={s.page}>
-      <div className={s.wrap}>
-        <header className={s.top}>
+    <main className="vedit-page">
+      <div className="vedit-wrap">
+        <header className="vedit-top">
           <div>
             <h1>영상 제작</h1>
-            <p className={s.muted}>
+            <p className="vedit-muted">
               AI로 사진 릴스나 정보 전달 영상을 만들거나, 내 영상을 잘라 편집해 MP4로 받아요.
             </p>
           </div>
-          <div className={s.row}>
+          <div className="vedit-row">
             <a
-              className={s.btn}
+              className="vedit-btn"
               href={'/prepare' + (clientId ? '?clientId=' + encodeURIComponent(clientId) : '')}
             >
               ← 만들기로
             </a>
             <a
-              className={s.btn}
+              className="vedit-btn"
               href={'/studio' + (clientId ? '?clientId=' + encodeURIComponent(clientId) : '')}
             >
               카드뉴스 만들기
             </a>
             {view !== 'list' && (
               <button
-                className={s.btn}
+                className="vedit-btn"
                 onClick={() => {
                   window.history.replaceState(null, '', '/video');
                   void load();
@@ -143,27 +142,27 @@ export function VideoEditorApp() {
               </button>
             )}
             {view !== 'new' && (
-              <button className={`${s.btn} ${s.primary}`} onClick={() => setView('new')}>
+              <button className={`vedit-btn vedit-primary`} onClick={() => setView('new')}>
                 새 영상 만들기
               </button>
             )}
           </div>
         </header>
         {error && (
-          <p role="alert" className={s.error}>
+          <p role="alert" className="vedit-error">
             {error}
           </p>
         )}
-        {!state && !error && <p className={s.muted}>불러오는 중…</p>}
+        {!state && !error && <p className="vedit-muted">불러오는 중…</p>}
         {state && view === 'list' && state.inbox.length > 0 && (
-          <section className={s.panel} aria-label="제작 요청함">
+          <section className="vedit-panel" aria-label="제작 요청함">
             <h2>제작 요청함에서 받기</h2>
-            <p className={s.muted}>
+            <p className="vedit-muted">
               Cora에서 고정한 짧은 영상 기획입니다. 받으면 기획대로 장면을 채운 초안이 만들어지고,
               다 고친 뒤 결과로 제출합니다.
             </p>
-            <div className={s.tableWrap}>
-              <table className={s.list}>
+            <div className="vedit-tableWrap">
+              <table className="vedit-list">
                 <thead>
                   <tr>
                     <th>브랜드</th>
@@ -182,7 +181,7 @@ export function VideoEditorApp() {
                       </td>
                       <td>
                         <button
-                          className={`${s.btn} ${s.primary}`}
+                          className={`vedit-btn vedit-primary`}
                           disabled={busy}
                           onClick={() =>
                             run(async () => {
@@ -210,18 +209,18 @@ export function VideoEditorApp() {
           </section>
         )}
         {state && view === 'list' && (
-          <section className={s.panel}>
+          <section className="vedit-panel">
             <h2>내 영상</h2>
             {!state.docs.length ? (
               <p>
                 아직 만든 영상이 없습니다.{' '}
-                <button className={s.btn} onClick={() => setView('new')}>
+                <button className="vedit-btn" onClick={() => setView('new')}>
                   새 영상 만들기
                 </button>
               </p>
             ) : (
-              <div className={s.tableWrap}>
-                <table className={s.list}>
+              <div className="vedit-tableWrap">
+                <table className="vedit-list">
                   <thead>
                     <tr>
                       <th>제목</th>
@@ -237,7 +236,7 @@ export function VideoEditorApp() {
                         <td>v{d.version}</td>
                         <td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td>
                         <td>
-                          <button className={s.btn} onClick={() => open(d.id)}>
+                          <button className="vedit-btn" onClick={() => open(d.id)}>
                             열기
                           </button>
                         </td>
@@ -250,12 +249,12 @@ export function VideoEditorApp() {
           </section>
         )}
         {state && view === 'new' && (
-          <div className={s.row} role="tablist" aria-label="만드는 방법">
+          <div className="vedit-row" role="tablist" aria-label="만드는 방법">
             <button
               type="button"
               role="tab"
               aria-selected={newMode === 'ai'}
-              className={`${s.btn} ${s.tab}`}
+              className={`vedit-btn vedit-tab`}
               onClick={() => setNewMode('ai')}
             >
               ✦ AI로 영상 만들기
@@ -264,7 +263,7 @@ export function VideoEditorApp() {
               type="button"
               role="tab"
               aria-selected={newMode === 'edit'}
-              className={`${s.btn} ${s.tab}`}
+              className={`vedit-btn vedit-tab`}
               onClick={() => setNewMode('edit')}
             >
               내 영상 자르기·편집

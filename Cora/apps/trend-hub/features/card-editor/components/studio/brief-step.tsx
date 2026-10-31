@@ -6,10 +6,10 @@ import {
   seedInstructions,
   type Design,
 } from '@/features/card-editor/utils/model';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { GatedButton, firstGate } from '@/components/ui/gated-button';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
 import { api, Arrow } from '@/features/card-editor/components/studio/shared';
+import { Select } from '@/components/ui/select';
 
 export function BriefStep() {
   const {
@@ -42,9 +42,9 @@ export function BriefStep() {
   } = useStudio();
   return (
     <>
-      <div className={styles.hero}>
+      <div className="studio-hero">
         <div>
-          <span className={styles.eyebrow}>카드뉴스 만들기</span>
+          <span className="studio-eyebrow">카드뉴스 만들기</span>
           <h1>
             다음 콘텐츠,
             <br />
@@ -56,7 +56,7 @@ export function BriefStep() {
             마음에 드는 방향을 골라 나만의 콘텐츠로 다듬으세요.
           </p>
           <button
-            className={styles.sampleButton}
+            className="studio-sampleButton"
             onClick={() => {
               setClientId('');
               setBrief({ ...sampleBrief });
@@ -66,16 +66,16 @@ export function BriefStep() {
             ✦ 예시로 먼저 해보기 <span>→</span>
           </button>
         </div>
-        <div className={styles.heroArt} aria-hidden="true">
-          <div className={styles.paperBack} />
-          <div className={styles.paper}>
+        <div className="studio-heroArt" aria-hidden="true">
+          <div className="studio-paperBack" />
+          <div className="studio-paper">
             <span>CORA STUDIO</span>
             <b>
               당신의 이야기,
               <br />
               다음 한 장.
             </b>
-            <div className={styles.paperGraphic}>
+            <div className="studio-paperGraphic">
               <i />
               <i />
               <i />
@@ -84,12 +84,12 @@ export function BriefStep() {
               MADE FOR YOUR BRAND <span>↗</span>
             </small>
           </div>
-          <span className={styles.artLabel}>아이디어에서 콘텐츠로 ↗</span>
+          <span className="studio-artLabel">아이디어에서 콘텐츠로 ↗</span>
         </div>
       </div>
-      <div className={styles.sectionTitle}>
+      <div className="studio-sectionTitle">
         <div>
-          <span className={styles.stepTag}>1단계</span>
+          <span className="studio-stepTag">1단계</span>
           <h2>어떤 이야기를 전할까요?</h2>
         </div>
         <span>먼저, 브랜드와 자료를 알려 주세요.</span>
@@ -103,9 +103,9 @@ export function BriefStep() {
           setView('ideas');
         }}
       >
-        <fieldset disabled={busy} className={styles.briefGrid}>
-          <section className={styles.panel}>
-            <div className={styles.panelTitle}>
+        <fieldset disabled={busy} className="studio-briefGrid">
+          <section className="studio-panel">
+            <div className="studio-panelTitle">
               <span>01</span>
               <h3>브랜드의 방향</h3>
             </div>
@@ -137,7 +137,7 @@ export function BriefStep() {
                 placeholder="예: 새 프로그램을 알리고 참여 안내하기"
               />
             </label>
-            <label className={styles.colorRow}>
+            <label className="studio-colorRow">
               브랜드 색상
               <input
                 type="color"
@@ -147,8 +147,8 @@ export function BriefStep() {
               <span>{brief.accent}</span>
             </label>
           </section>
-          <section className={styles.panel}>
-            <div className={styles.panelTitle}>
+          <section className="studio-panel">
+            <div className="studio-panelTitle">
               <span>02</span>
               <h3>이야기의 재료</h3>
             </div>
@@ -164,7 +164,7 @@ export function BriefStep() {
                 placeholder="브랜드 소개, 행사 안내, 상품의 특징 등 사실을 담은 자료를 붙여 넣어 주세요. 문단마다 카드 한 장의 재료가 됩니다."
               />
             </label>
-            <div className={styles.count}>{brief.material.length} / 20,000</div>
+            <div className="studio-count">{brief.material.length} / 20,000</div>
             <label>
               참고 링크 <small>선택</small>
               <input
@@ -175,13 +175,13 @@ export function BriefStep() {
                 placeholder="https://…"
               />
             </label>
-            <p className={styles.hint}>
+            <p className="studio-hint">
               링크는 출처로 보관해요. 내용을 자동으로 읽지는 않으니 필요한 본문을 위에 붙여 넣어
               주세요.
             </p>
           </section>
         </fieldset>
-        <section className={styles.panel}>
+        <section className="studio-panel">
           <h3>자료를 바로 AI 카드뉴스로</h3>
           <label>
             요청 한 줄
@@ -199,7 +199,7 @@ export function BriefStep() {
             </summary>
             <label>
               AI 카드 장수
-              <select
+              <Select
                 aria-label="AI 카드 장수"
                 value={cardCount}
                 onChange={e => setCardCount(Number(e.target.value))}
@@ -209,11 +209,11 @@ export function BriefStep() {
                     {n}장
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               카드 비율
-              <select
+              <Select
                 aria-label="새 카드 비율"
                 value={seedDesign.ratio ?? ''}
                 onChange={e =>
@@ -229,11 +229,11 @@ export function BriefStep() {
                 <option>9:16</option>
                 <option>3:4</option>
                 <option>16:9</option>
-              </select>
+              </Select>
             </label>
             <label>
               글꼴
-              <select
+              <Select
                 aria-label="새 카드 글꼴"
                 value={seedDesign.font ?? ''}
                 onChange={e =>
@@ -246,7 +246,7 @@ export function BriefStep() {
                 <option value="">브랜드 기본</option>
                 <option value="pretendard">프리텐다드</option>
                 <option value="noto-sans-kr">Noto Sans KR</option>
-              </select>
+              </Select>
             </label>
             <label>
               강조색
@@ -269,7 +269,7 @@ export function BriefStep() {
             </label>
           </details>
           <GatedButton
-            className={styles.primary}
+            className="studio-primary"
             busy={busy}
             gate={firstGate([
               [!!aiOff, { reason: aiOff ?? '' }],
@@ -317,26 +317,26 @@ export function BriefStep() {
           >
             AI로 바로 만들기
           </GatedButton>
-          <p className={styles.hint}>
+          <p className="studio-hint">
             입력 자료와 브랜드 말투·시각 규칙·주제·피할 표현·최근 수정 메모를 AI에 보내 생성합니다.
             날짜·가격·주장은 검토 후 사용하세요.
           </p>
         </section>
-        <div className={styles.formFoot}>
+        <div className="studio-formFoot">
           <p>
-            <span className={styles.smallBadge}>자료 기반 구성</span> 입력한 내용을 바탕으로
+            <span className="studio-smallBadge">자료 기반 구성</span> 입력한 내용을 바탕으로
             구성합니다. 추가 비용 없이 원문 문단으로 초안을 만듭니다.
           </p>
-          <button type="submit" className={aiOff ? styles.primary : styles.secondary}>
+          <button type="submit" className={aiOff ? 'studio-primary' : 'studio-secondary'}>
             소재 방향 살펴보기 <span>→</span>
           </button>
         </div>
       </form>
       {projects.length > 0 && (
-        <section className={styles.recent}>
-          <div className={styles.sectionTitle}>
+        <section className="studio-recent">
+          <div className="studio-sectionTitle">
             <h2>이어서 만들기</h2>
-            <button className={styles.textButton} onClick={() => navigate('library')}>
+            <button className="studio-textButton" onClick={() => navigate('library')}>
               모두 보기 →
             </button>
           </div>
@@ -344,15 +344,15 @@ export function BriefStep() {
             .filter(p => !clientId || p.clientId === clientId)
             .slice(0, 2)
             .map(p => (
-              <button key={p.id} className={styles.projectRow} onClick={() => void open(p.id)}>
-                <span className={styles.fileIcon}>▤</span>
+              <button key={p.id} className="studio-projectRow" onClick={() => void open(p.id)}>
+                <span className="studio-fileIcon">▤</span>
                 <span>
                   <b>{p.title}</b>
                   <small>
                     {p.brand} · 카드 {p.count}장
                   </small>
                 </span>
-                <span className={styles.draftBadge}>저장본 v{p.version}</span>
+                <span className="studio-draftBadge">저장본 v{p.version}</span>
                 <Arrow />
               </button>
             ))}

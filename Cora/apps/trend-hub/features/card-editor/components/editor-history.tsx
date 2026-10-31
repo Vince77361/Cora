@@ -56,14 +56,14 @@ export function HistoryPanel({
         display: 'grid',
         gap: 8,
         padding: 12,
-        border: '1px solid #d9d6cb',
+        border: '1px solid hsl(var(--border-strong))',
         borderRadius: 12,
-        background: '#fff',
+        background: 'hsl(var(--card))',
       }}
     >
       <h3 style={{ margin: 0, fontSize: 16 }}>저장 이력</h3>
       {error && (
-        <p role="alert" style={{ margin: 0, color: '#a33' }}>
+        <p role="alert" style={{ margin: 0, color: 'hsl(var(--destructive))' }}>
           {error}
         </p>
       )}
@@ -85,7 +85,9 @@ export function HistoryPanel({
             </strong>
             <span>{new Date(r.created).toLocaleString('ko-KR')}</span>
             <span>카드 {r.slideCount}장</span>
-            <span style={{ color: '#53665c', flex: 1 }}>{r.captionPreview}</span>
+            <span style={{ color: 'hsl(var(--muted-foreground))', flex: 1 }}>
+              {r.captionPreview}
+            </span>
             {r.current ? (
               <span>현재 버전</span>
             ) : (

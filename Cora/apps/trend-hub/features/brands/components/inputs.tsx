@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import { apiFetch } from '@/lib/api/client';
+import { BRAND_ACCENT_DEFAULT } from '@/features/brands/utils/brand-defaults';
 const call = <T,>(url: string, data?: Record<string, unknown>): Promise<T> =>
   apiFetch<T>(url, data ? { json: data } : {});
 const toBase64 = async (f: File) => {
@@ -73,16 +73,16 @@ export function ImportDesk({ onDraft }: { onDraft: (d: unknown) => void }) {
     );
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>자료 가져오기</h1>
-      <p className={s.warning}>
+      <p className="desk-warning">
         PDF는 글자를 선택할 수 있는 파일만 읽습니다. 스캔한 이미지 PDF는 글자 인식(OCR)을 지원하지
         않습니다. YouTube는 영상의 자막을 내려받을 수 없어 제목·설명과 직접 붙여 넣은 자막만
         사용합니다.
       </p>
       <Notes m={m} />
-      <div className={s.grid}>
-        <section className={s.panel}>
+      <div className="desk-grid">
+        <section className="desk-panel">
           <h2>PDF에서 카드뉴스 만들기</h2>
           <label>
             브랜드 이름(비우면 파일 이름)
@@ -107,7 +107,7 @@ export function ImportDesk({ onDraft }: { onDraft: (d: unknown) => void }) {
             />
           </label>
         </section>
-        <section className={s.panel}>
+        <section className="desk-panel">
           <h2>YouTube 영상으로 새 콘텐츠 만들기</h2>
           <label>
             영상 주소
@@ -157,7 +157,14 @@ type Page = {
   theme: string;
   links: Link[];
 };
-const emptyPage: Page = { slug: '', title: '', intro: '', avatar: '', theme: '#205b4a', links: [] };
+const emptyPage: Page = {
+  slug: '',
+  title: '',
+  intro: '',
+  avatar: '',
+  theme: BRAND_ACCENT_DEFAULT,
+  links: [],
+};
 /** 프로필 링크 페이지 편집: 제목·소개·사진(200KB)·링크 12개·테마 색상·주소. 링크별 클릭 수를 보여준다. */
 export function LinkPageEditor() {
   const [p, setP] = useState<Page>(emptyPage),
@@ -213,13 +220,13 @@ export function LinkPageEditor() {
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>프로필 링크 페이지</h1>
-      <p className={s.warning}>
+      <p className="desk-warning">
         주소를 아는 누구나 볼 수 있는 공개 페이지입니다. 링크는 https:// 주소만 넣을 수 있습니다.
       </p>
       <Notes m={m} />
-      <section className={s.panel}>
+      <section className="desk-panel">
         <label>
           페이지 주소(영문 소문자·숫자·하이픈 3~30자)
           <input
@@ -385,9 +392,9 @@ export function ApiKeysPanel() {
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>API 키</h1>
-      <p className={s.warning}>
+      <p className="desk-warning">
         키는 만든 직후 한 번만 보입니다. 서버에는 해시와 끝 4자리만 저장됩니다. 사용법은{' '}
         <a href="/api-docs">API 문서</a>를 보세요.
       </p>
@@ -397,7 +404,7 @@ export function ApiKeysPanel() {
           <strong>새 키(지금만 표시)</strong> <code aria-label="새 API 키">{fresh}</code>
         </p>
       )}
-      <section className={s.panel}>
+      <section className="desk-panel">
         <label>
           키 이름
           <input

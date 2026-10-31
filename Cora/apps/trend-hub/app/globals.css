@@ -1,177 +1,89 @@
-/* 화면 글꼴은 Noto Sans KR(next/font, 10/31). 예전 Pretendard 외부 CSS는 첫 표시를 막아 뺐다.
-   카드 그림의 Pretendard는 card-fonts-browser가 앱 안 파일로 따로 싣는다. */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * 색은 dataviz 규격에서 가져왔고 검증기를 통과했다.
- * 검색 급등은 1.0(평소)을 기준으로 위아래가 갈리는 값이라 diverging 이다 —
- * 파랑(오름) ↔ 회색(평소) ↔ 빨강(식음). 두 극이 CVD 분리 ΔE 21.6 으로 통과했다.
+ * Cora 디자인 토큰(docs/design/DESIGN.md). 색 값은 이 파일 한 곳에만 둔다.
+ * 값은 HSL 채널이라 투명도를 붙여 쓸 수 있다: hsl(var(--primary) / 0.1), Tailwind의 bg-primary/10.
+ * 앱은 밝은 화면으로 고정이다(다크 모드 없음). 카드 그림·영상 프레임의 색과 글꼴은 사용자의 브랜드 값이라 여기에 없다.
  */
-:root {
-  color-scheme: light dark;
-
-  /* 화면 글꼴(10/31 리뉴얼): 모든 UI 글자가 이 한 변수를 쓴다. 카드·영상 그림 안의 글꼴은 따로다. */
-  --font-ui: var(--font-noto), 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --surface: #ffffff;
-  /* 키보드 포커스 표시(유비 10/31 better-interface): 흰 바탕·주변 색 모두 3:1 이상인 진한 초록, 반투명 금지 */
-  --focus-ring: #205b4a;
-  --plane: #f6f6fa; /* 페이지 배경 (--body) */
-  --ink: #15163a;
-  --ink-2: #4a4b6a;
-  --ink-muted: #84839a; /* --mute */
-  --hairline: #e7e6ef; /* --line */
-  --ring: rgba(11, 11, 11, 0.1);
-
-  /*
-   * RITA 색 (docs/UI-지시서.md 1장). 로고에서 뽑은 값이라 한 곳에 상수로 둔다.
-   * **그라데이션은 네 군데만 쓴다** — 상단 바 아래 2px 선 · 확정 배지 ·
-   * 브랜드 마크 · 주 버튼. 더 늘리면 데이터가 안 보인다.
-   */
-  --rita-ink: #15163a;
-  --rita-blue: #3340dc;
-  --grad: linear-gradient(135deg, #4a4ee8 0%, #7b52e0 55%, #a94fd6 100%);
-  --sel: #eef0fd; /* 담긴 카드 배경 */
-  --selbd: #cfd5f6; /* 담긴 카드 테두리 */
-  --line: #e7e6ef; /* 기본 테두리 */
-  --line2: #f0eff5; /* 카드 안쪽 구분선 */
-  --mute: #84839a; /* 보조 텍스트 */
-  --dim: #a9a7bc; /* 흐린 텍스트 */
-
-  --up: #2a78d6; /* 오름 */
-  --down: #e34948; /* 식음 */
-  --flat: #f0efec; /* 평소 (중립 미드포인트) */
-  --track: #efeeea;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --surface: #1a1a19;
-    --focus-ring: #7fd1ad;
-    --plane: #0d0d0d;
-    --ink: #ffffff;
-    --ink-2: #c3c2b7;
-    --ink-muted: #898781;
-    --hairline: #2c2c2a;
-    --line: #2c2c2a;
-    --ring: rgba(255, 255, 255, 0.1);
-
-    --up: #3987e5;
-    --down: #e66767;
-    --flat: #383835;
-    --track: #262625;
+    --background: 220 14% 96%;
+    --card: 0 0% 100%;
+    --foreground: 216 23% 13%;
+    --foreground-2: 215 19% 25%;
+    --muted-foreground: 215 14% 36%;
+    --subtle: 214 10% 47%;
+    --faint: 212 12% 72%;
+    --input: 213 10% 59%;
+    --secondary: 210 18% 96%;
+    --muted: 210 11% 96%;
+    --border: 210 13% 91%;
+    --border-strong: 210 16% 85%;
+    --primary: 163 48% 24%;
+    --primary-hover: 160 50% 18%;
+    --primary-deep: 158 40% 16%;
+    --primary-ink: 159 38% 10%;
+    --accent: 150 30% 96%;
+    --accent-strong: 150 33% 92%;
+    --primary-line: 148 16% 84%;
+    --primary-soft: 151 33% 72%;
+    --primary-mid: 159 40% 39%;
+    --destructive: 3 63% 47%;
+    --destructive-bright: 355 85% 60%;
+    --destructive-soft: 4 100% 97%;
+    --warning: 31 100% 35%;
+    --warning-soft: 42 100% 95%;
+    --orange: 25 90% 44%;
+    --orange-soft: 28 68% 91%;
+    --info: 215 92% 58%;
+    --info-soft: 216 91% 96%;
+    --ai: 252 61% 53%;
+    --info-ink: 213 67% 34%;
+    --ai-soft: 258 100% 95%;
+    --black: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --ring: var(--primary);
+    --radius: 0.625rem;
+    /* 화면 글꼴(next/font Noto Sans KR). 카드·영상 안의 글꼴은 따로다. */
+    --font-ui: var(--font-noto), 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    color-scheme: light;
   }
-}
 
-body {
-  /* 한국어는 단어 중간에서 줄을 바꾸지 않는다(플레이테스터 10/27). 너무 긴 낱말·주소만 끊는다. */
-  word-break: keep-all;
-  overflow-wrap: break-word;
-  background: var(--plane);
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-  /* 숫자 폭 고정 — 안 주면 자릿수가 어긋나 지저분해 보인다 (지시서 1장). */
-  font-feature-settings: 'tnum' 1;
-  font-variant-numeric: tabular-nums;
-  font-family: var(--font-ui);
-  letter-spacing: -0.01em;
-}
-
-@media (max-width: 640px) {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    overflow-x: hidden;
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+    /* 한국어는 단어 중간에서 줄을 바꾸지 않는다. 너무 긴 낱말·주소만 끊는다. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    body {
+      overflow-x: hidden;
+    }
+  }
+  /* 키보드 포커스: 흰 바탕·옅은 바탕 모두 3:1 이상인 진한 초록 */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: hsl(var(--accent-strong));
   }
 }
 
-/* 수치는 항상 등폭 숫자로. 배수를 눈으로 비교할 수 있어야 한다. */
-.num {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── 드롭다운(select) 공통 디자인 (유비 10/29: 브라우저 기본 모양이 그대로 보임) ──
- * 닫힌 상태: 브라우저 화살표를 없애고 Cora 화살표·흰 바탕·둥근 모서리·초록 포커스. 화면별 테두리·크기 규칙은 그대로 따른다(:where로 낮은 우선순위).
- * 펼친 목록: 지원하는 브라우저(Chrome 135+ customizable select)에서만 카드 모양으로. 나머지는 운영체제 목록 그대로. */
-:where(select:not([multiple]):not([size])) {
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid #d6ddd8;
-  border-radius: 10px;
-  background-color: #fff;
-  color: #191f28;
-  font: inherit;
-  cursor: pointer;
-}
-select:not([multiple]):not([size]) {
-  -webkit-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23205b4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
-  background-repeat: no-repeat !important;
-  background-position: right 12px center !important;
-  background-size: 12px 8px !important;
-  padding-right: 36px !important;
-  text-overflow: ellipsis;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-select:not([multiple]):not([size]):hover:not(:disabled) {
-  border-color: #9fb5a9;
-}
-select:not([multiple]):not([size]):focus-visible {
-  outline: none;
-  border-color: #205b4a;
-  box-shadow: 0 0 0 3px rgba(32, 91, 74, 0.2);
-}
-select:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-@supports (appearance: base-select) {
-  select:not([multiple]):not([size]),
-  select:not([multiple]):not([size])::picker(select) {
-    appearance: base-select;
-  }
-  select:not([multiple]):not([size])::picker-icon {
-    display: none;
-  }
-  /* base-select는 상자를 flex로 그려 글자가 위에 붙고 왼쪽 여백이 0이 된다(유비 10/29 대본 확인 화면). */
-  select:not([multiple]):not([size]) {
-    align-items: center;
-    padding-left: 12px;
-  }
-  select:not([multiple]):not([size])::picker(select) {
-    border: 1px solid #dfe5dc;
-    border-radius: 12px;
-    padding: 6px;
-    margin-top: 4px;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(25, 40, 32, 0.16);
-    max-height: min(360px, 60vh);
-  }
-  select:not([multiple]):not([size]) option {
-    padding: 9px 12px;
-    border-radius: 8px;
-    color: #191f28;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  select:not([multiple]):not([size]) option::checkmark {
-    color: #205b4a;
-  }
-  select:not([multiple]):not([size]) option:hover,
-  select:not([multiple]):not([size]) option:focus-visible {
-    background: #eef4f0;
-    outline: none;
-  }
-  select:not([multiple]):not([size]) option:checked {
-    background: #e3f1ea;
-    color: #205b4a;
-    font-weight: 600;
-  }
-  select:not([multiple]):not([size]) option:disabled {
-    color: #9aa69f;
-    cursor: default;
+@layer components {
+  /* 수치는 항상 등폭 숫자로. 배수를 눈으로 비교할 수 있어야 한다. */
+  .num {
+    font-variant-numeric: tabular-nums;
   }
 }

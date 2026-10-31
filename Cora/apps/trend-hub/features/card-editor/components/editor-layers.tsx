@@ -25,6 +25,14 @@ import {
 import { completeLayerImageUpload } from '@/features/card-editor/utils/layer-image-upload';
 import { LayerTextInspection } from './layer-text-inspection';
 import { fitLayerText, layerTextLayout } from '@/features/card-editor/utils/layer-text-fit';
+import { Select } from '@/components/ui/select';
+import {
+  LAYER_EMPHASIS_DEFAULT,
+  LAYER_FILL_DEFAULT,
+  LAYER_PANEL_BACKGROUND,
+  LAYER_TEXT_DEFAULT,
+  LAYER_TEXT_LIGHT,
+} from '@/features/card-editor/utils/layer-colors';
 
 const KIND: Record<LayerType, string> = {
   text: '텍스트',
@@ -36,16 +44,16 @@ const box = {
   display: 'grid',
   gap: 8,
   padding: 12,
-  border: '1px solid #d9d6cb',
+  border: '1px solid hsl(var(--border-strong))',
   borderRadius: 12,
-  background: '#fff',
+  background: 'hsl(var(--card))',
 } as const;
 const row = { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } as const;
 const btn = {
   padding: '4px 10px',
-  border: '1px solid #b9b5a6',
+  border: '1px solid hsl(var(--input))',
   borderRadius: 8,
-  background: '#f7f5ef',
+  background: LAYER_PANEL_BACKGROUND,
   cursor: 'pointer',
 } as const;
 const num = { width: 72 } as const;
@@ -104,7 +112,7 @@ export function LayerPanel({
   const recommendation = recommendedLayerTextColor(background);
   const contrast =
     selected?.type === 'text' && background
-      ? layerTextContrast(selected.color ?? '#193b32', background, selected.opacity ?? 1)
+      ? layerTextContrast(selected.color ?? LAYER_TEXT_DEFAULT, background, selected.opacity ?? 1)
       : null;
   const textLayout = selected?.type === 'text' ? layerTextLayout(selected) : null;
   const run = (fn: () => Slide) => {
@@ -230,12 +238,12 @@ export function LayerPanel({
         </label>
       </div>
       {error && (
-        <p role="alert" style={{ margin: 0, color: '#a33' }}>
+        <p role="alert" style={{ margin: 0, color: 'hsl(var(--destructive))' }}>
           {error}
         </p>
       )}
       {!layers.length && (
-        <p style={{ margin: 0, color: '#53665c' }}>
+        <p style={{ margin: 0, color: 'hsl(var(--muted-foreground))' }}>
           아직 추가한 요소가 없습니다. 위 버튼으로 텍스트, 이미지, 로고, 도형을 카드 위에 올릴 수
           있습니다.
         </p>
@@ -265,7 +273,7 @@ export function LayerPanel({
               선택한 묶음 풀기
             </button>
           )}
-          <small style={{ color: '#53665c' }}>
+          <small style={{ color: 'hsl(var(--muted-foreground))' }}>
             왼쪽 칸에 체크해 묶고, 목록을 끌어서 앞뒤 순서를 바꿉니다.
           </small>
         </div>
@@ -292,10 +300,10 @@ export function LayerPanel({
                 ...row,
                 padding: 4,
                 borderRadius: 8,
-                background: l.id === selectedId ? '#e6efe9' : 'transparent',
+                background: l.id === selectedId ? 'hsl(var(--accent-strong))' : 'transparent',
                 opacity: l.hidden ? 0.55 : 1,
                 cursor: 'grab',
-                borderLeft: l.groupId ? '3px solid #205b4a' : undefined,
+                borderLeft: l.groupId ? '3px solid hsl(var(--primary))' : undefined,
               }}
             >
               <input
@@ -382,7 +390,7 @@ export function LayerPanel({
       </ul>
       {selected && (
         <fieldset
-          style={{ ...row, border: '1px solid #e2dfd3', borderRadius: 8 }}
+          style={{ ...row, border: '1px solid hsl(var(--border))', borderRadius: 8 }}
           aria-label="선택한 요소 설정"
         >
           <legend>{KIND[selected.type]} 설정 (캔버스 너비 1080px 기준)</legend>
@@ -424,7 +432,7 @@ export function LayerPanel({
               {numField(selected, 'fontSize', '글자 크기')}
               <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>
                 글꼴
-                <select
+                <Select
                   aria-label="요소 글꼴"
                   disabled={!!selected.locked}
                   value={selected.font ?? ''}
@@ -440,7 +448,7 @@ export function LayerPanel({
                       {f.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>
                 자간
@@ -493,7 +501,7 @@ export function LayerPanel({
                   type="color"
                   aria-label="요소 강조 색"
                   disabled={!!selected.locked}
-                  value={selected.emphasisColor ?? '#d24b2a'}
+                  value={selected.emphasisColor ?? LAYER_EMPHASIS_DEFAULT}
                   onChange={e => patch(selected.id, { emphasisColor: e.target.value })}
                 />
               </label>
@@ -520,7 +528,13 @@ export function LayerPanel({
               {textLayout && (
                 <div style={{ display: 'grid', gap: 6 }}>
                   <p
-                    style={{ margin: 0, fontSize: 12, color: textLayout.fits ? '#53665c' : '#a33' }}
+                    style={{
+                      margin: 0,
+                      fontSize: 12,
+                      color: textLayout.fits
+                        ? 'hsl(var(--muted-foreground))'
+                        : 'hsl(var(--destructive))',
+                    }}
                     role={textLayout.fits ? 'status' : 'alert'}
                   >
                     줄 배치 참고: {textLayout.lineCount}줄 · 마지막 기준선{' '}
@@ -566,7 +580,7 @@ export function LayerPanel({
                   type="color"
                   aria-label="글자 색"
                   disabled={!!selected.locked}
-                  value={selected.color ?? '#193b32'}
+                  value={selected.color ?? LAYER_TEXT_DEFAULT}
                   onChange={e => patch(selected.id, { color: e.currentTarget.value })}
                 />
               </label>
@@ -576,7 +590,7 @@ export function LayerPanel({
                     type="button"
                     style={btn}
                     disabled={disabled || !!selected.locked}
-                    onClick={() => patch(selected.id, { color: '#ffffff' })}
+                    onClick={() => patch(selected.id, { color: LAYER_TEXT_LIGHT })}
                   >
                     흰 글자
                   </button>
@@ -584,7 +598,7 @@ export function LayerPanel({
                     type="button"
                     style={btn}
                     disabled={disabled || !!selected.locked}
-                    onClick={() => patch(selected.id, { color: '#193b32' })}
+                    onClick={() => patch(selected.id, { color: LAYER_TEXT_DEFAULT })}
                   >
                     짙은 글자
                   </button>
@@ -600,7 +614,7 @@ export function LayerPanel({
                   )}
                 </div>
                 {contrast !== null && (
-                  <p style={{ margin: 0, fontSize: 12, color: '#53665c' }}>
+                  <p style={{ margin: 0, fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
                     단색 바탕 기준 대비 {contrast.toFixed(1)}:1 · 사진이나 다른 요소 위에서는
                     미리보기를 확인하세요.
                   </p>
@@ -608,7 +622,7 @@ export function LayerPanel({
               </div>
               <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>
                 글자 굵기
-                <select
+                <Select
                   aria-label="글자 굵기"
                   disabled={!!selected.locked}
                   value={selected.weight ?? 700}
@@ -621,11 +635,11 @@ export function LayerPanel({
                       {w}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label style={{ display: 'grid', gap: 2, fontSize: 13 }}>
                 정렬
-                <select
+                <Select
                   aria-label="요소 문자 정렬"
                   disabled={!!selected.locked}
                   value={selected.align ?? 'left'}
@@ -636,7 +650,7 @@ export function LayerPanel({
                   <option value="left">왼쪽</option>
                   <option value="center">가운데</option>
                   <option value="right">오른쪽</option>
-                </select>
+                </Select>
               </label>
             </>
           )}
@@ -649,7 +663,7 @@ export function LayerPanel({
                   type="color"
                   aria-label="도형 채움 색"
                   disabled={!!selected.locked}
-                  value={selected.fill ?? '#eab895'}
+                  value={selected.fill ?? LAYER_FILL_DEFAULT}
                   onChange={e => patch(selected.id, { fill: e.currentTarget.value })}
                 />
               </label>

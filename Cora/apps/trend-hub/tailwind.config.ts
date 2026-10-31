@@ -1,22 +1,73 @@
 import type { Config } from 'tailwindcss';
-// shadcn/ui(10/31): CSS 변수 대신 Cora 기존 색을 그대로 이름에 붙인다. 앱 안의 --border·--muted 변수와 겹치지 않게.
+
+// 색은 app/globals.css의 CSS 변수(HSL 채널)에서 온다. 값은 docs/design/DESIGN.md에 이유와 함께 있다.
+const token = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
+const pair = (name: string) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) });
+
 export default {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './features/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        border: '#e5e8eb',
-        input: '#e5e8eb',
-        ring: '#205b4a',
-        background: '#ffffff',
-        foreground: '#191f28',
-        primary: { DEFAULT: '#205b4a', foreground: '#ffffff' },
-        secondary: { DEFAULT: '#f2f4f6', foreground: '#191f28' },
-        muted: { DEFAULT: '#f2f4f6', foreground: '#4e5968' },
-        accent: { DEFAULT: '#f2f8f5', foreground: '#205b4a' },
-        card: { DEFAULT: '#ffffff', foreground: '#191f28' },
+        border: { DEFAULT: token('border'), strong: token('border-strong') },
+        input: token('input'),
+        ring: token('ring'),
+        background: token('background'),
+        foreground: { DEFAULT: token('foreground'), 2: token('foreground-2') },
+        card: pair('card'),
+        popover: pair('card'),
+        primary: {
+          ...pair('primary'),
+          hover: token('primary-hover'),
+          deep: token('primary-deep'),
+          ink: token('primary-ink'),
+          line: token('primary-line'),
+          soft: token('primary-soft'),
+          mid: token('primary-mid'),
+        },
+        secondary: { DEFAULT: token('secondary'), foreground: token('foreground') },
+        muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
+        subtle: token('subtle'),
+        faint: token('faint'),
+        accent: {
+          DEFAULT: token('accent'),
+          strong: token('accent-strong'),
+          foreground: token('primary'),
+        },
+        destructive: {
+          DEFAULT: token('destructive'),
+          bright: token('destructive-bright'),
+          soft: token('destructive-soft'),
+          foreground: token('primary-foreground'),
+        },
+        warning: { DEFAULT: token('warning'), soft: token('warning-soft') },
+        orange: { DEFAULT: token('orange'), soft: token('orange-soft') },
+        info: { DEFAULT: token('info'), soft: token('info-soft') },
+        ai: { DEFAULT: token('ai'), soft: token('ai-soft') },
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
+        xl: 'calc(var(--radius) + 6px)',
       },
       fontFamily: { sans: ['var(--font-ui)'] },
+      boxShadow: {
+        sm: '0 1px 2px hsl(215 40% 14% / 0.06)',
+        md: '0 8px 24px hsl(215 40% 14% / 0.12)',
+      },
+      keyframes: {
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'slide-in-right': {
+          from: { transform: 'translateX(100%)' },
+          to: { transform: 'translateX(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 150ms ease-out',
+        'slide-in-right': 'slide-in-right 200ms ease-out',
+      },
     },
   },
+  plugins: [],
 } satisfies Config;

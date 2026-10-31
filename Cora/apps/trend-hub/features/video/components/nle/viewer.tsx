@@ -1,7 +1,6 @@
 'use client';
 // 뷰어: 편집 중인 문서를 브라우저에서 재생한다. 글자·자막은 렌더와 같은 SVG, 사진·영상·움직임·전환은 렌더와 같은 숫자로 그린다.
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import s from './nle.module.css';
 import type { VideoDoc, VideoScene } from '@/features/video/utils/scene-doc';
 import type { SceneLayers } from '@/features/video/services/layers';
 import {
@@ -31,6 +30,13 @@ import type { Selection, SetDoc } from './types';
 import { cssFilter } from '../pro-controls';
 import { type Clock, useTime, usePlaying, timecode } from './clock';
 import type { AudioItem } from './types';
+import {
+  FRAME_BLACK,
+  FRAME_DARK,
+  FRAME_DEEP,
+  FRAME_LIGHT,
+  FRAME_TEXT_DEFAULT,
+} from '@/features/video/utils/frame-colors';
 
 /** SVG 문자열 한 장. 같은 문자열이면 다시 그리지 않는다(재생 중에는 투명도·위치만 바뀐다). */
 const Svg = memo(function Svg({
@@ -61,7 +67,12 @@ function Caption({ svg, visible }: { svg: string; visible?: number }) {
       });
   }, [svg, visible]);
   return (
-    <div ref={ref} className={s.layer} data-caption="" dangerouslySetInnerHTML={{ __html: svg }} />
+    <div
+      ref={ref}
+      className="nle-layer"
+      data-caption=""
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
   );
 }
 
@@ -160,7 +171,7 @@ function Media({
             style={{
               position: 'absolute',
               inset: 0,
-              background: bd === 'brand' ? brand : bd === 'dark' ? '#111111' : '#f2f2f2',
+              background: bd === 'brand' ? brand : bd === 'dark' ? FRAME_DARK : FRAME_LIGHT,
             }}
           />
         )}
@@ -360,7 +371,7 @@ function SceneView({
   }
   if (!layers)
     return (
-      <div className={s.scene} style={{ opacity, background: scene.background ?? doc.accent }} />
+      <div className="nle-scene" style={{ opacity, background: scene.background ?? doc.accent }} />
     );
   const { width: W, height: H } = layers,
     panel = layers.panel,
@@ -376,8 +387,8 @@ function SceneView({
       exitNext = exitsIntoSame(doc, index),
       fromSame = index > 0 && exitsIntoSame(doc, index - 1);
     return (
-      <div className={s.scene} style={{ opacity, ...transitionStyle(tfx) }}>
-        {layers.background && <Svg svg={layers.background} className={s.layer} />}
+      <div className="nle-scene" style={{ opacity, ...transitionStyle(tfx) }}>
+        {layers.background && <Svg svg={layers.background} className="nle-layer" />}
         {v &&
           layers.visual?.parts.map(p => (
             <BoardPartView
@@ -404,13 +415,15 @@ function SceneView({
           <Layer key={l.id} l={l} layers={layers} local={local} W={W} H={H} />
         ))}
         {caps0()}
-        {fx.dim > 0 && <div className={s.layer} style={{ background: '#000', opacity: fx.dim }} />}
+        {fx.dim > 0 && (
+          <div className="nle-layer" style={{ background: FRAME_BLACK, opacity: fx.dim }} />
+        )}
       </div>
     );
   }
   const P = panel ?? { x: 0, y: 0, w: W, h: H };
   const motion = (
-    <div className={s.layer} style={{ transform: fx.transform, transformOrigin: fx.origin }}>
+    <div className="nle-layer" style={{ transform: fx.transform, transformOrigin: fx.origin }}>
       {hasMedia && (
         <Media
           scene={scene}
@@ -421,9 +434,9 @@ function SceneView({
           brand={scene.background ?? doc.accent}
         />
       )}
-      {layers.background && <Svg svg={layers.background} className={s.layer} />}
+      {layers.background && <Svg svg={layers.background} className="nle-layer" />}
       {layers.look === 'classic' && layers.overlay && (
-        <Svg svg={layers.overlay} className={s.layer} />
+        <Svg svg={layers.overlay} className="nle-layer" />
       )}
     </div>
   );
@@ -432,25 +445,27 @@ function SceneView({
     return r ? <Caption key={k} svg={c.svg} visible={r.visible} /> : null;
   });
   return (
-    <div className={s.scene} style={{ opacity, ...transitionStyle(tfx) }}>
+    <div className="nle-scene" style={{ opacity, ...transitionStyle(tfx) }}>
       {/* 매거진 본문 칸: 칸 밖은 어두운 바탕, 칸 안에서만 움직인다. */}
       {layers.look === 'magazine' && panel && index > 0 && (
-        <div className={s.layer} style={{ background: '#0b0b0d' }} />
+        <div className="nle-layer" style={{ background: FRAME_DEEP }} />
       )}
       <div
-        className={s.clip}
+        className="nle-clip"
         style={{ left: P.x, top: P.y, width: P.w, height: P.h, opacity: fx.mediaOpacity }}
       >
         {motion}
       </div>
       {layers.look === 'magazine' && layers.overlay && (
-        <Svg svg={layers.overlay} className={s.layer} style={{ opacity: fx.textOpacity }} />
+        <Svg svg={layers.overlay} className="nle-layer" style={{ opacity: fx.textOpacity }} />
       )}
       {(scene.layers ?? []).map(l => (
         <Layer key={l.id} l={l} layers={layers} local={local} W={W} H={H} />
       ))}
       {caps}
-      {fx.dim > 0 && <div className={s.layer} style={{ background: '#000', opacity: fx.dim }} />}
+      {fx.dim > 0 && (
+        <div className="nle-layer" style={{ background: FRAME_BLACK, opacity: fx.dim }} />
+      )}
     </div>
   );
 }
@@ -539,15 +554,15 @@ export function Viewer({
   const err = vis.map(v => errors[v.index]).find(Boolean),
     top = vis.at(-1);
   return (
-    <div className={s.viewerBox} ref={box}>
+    <div className="nle-viewerBox" ref={box}>
       <div
-        className={s.frameOuter}
+        className="nle-frameOuter"
         style={{ width: fit.w, height: fit.h }}
         aria-label={`뷰어 화면 ${timecode(t)}`}
         role="group"
       >
         <div
-          className={s.frame}
+          className="nle-frame"
           ref={frame}
           style={{ width: W, height: H, transform: `scale(${scale})` }}
         >
@@ -580,18 +595,18 @@ export function Viewer({
           )}
           {doc.progress && (
             <div
-              className={s.progress}
+              className="nle-progress"
               style={{
                 height: Math.round((H * 0.008) / 2) * 2,
                 width: `${(t / total) * 100}%`,
-                background: doc.textColor ?? '#ffffff',
+                background: doc.textColor ?? FRAME_TEXT_DEFAULT,
               }}
             />
           )}
         </div>
       </div>
       {err && (
-        <p className={s.viewerError} role="alert">
+        <p className="nle-viewerError" role="alert">
           {err}
         </p>
       )}

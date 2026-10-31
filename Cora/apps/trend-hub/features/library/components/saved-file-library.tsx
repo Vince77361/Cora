@@ -23,6 +23,7 @@ import {
   type FileReceipt,
   type FileRequest,
 } from '@/features/library/services/saved-file-library';
+import { Select } from '@/components/ui/select';
 export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked: boolean }) {
   const kind = scope.fileKind ?? 'video',
     label = kind === 'png' ? 'PNG' : kind === 'svg' ? 'SVG' : '영상',
@@ -378,7 +379,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
       >
         <label>
           폴더
-          <select
+          <Select
             className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={folderMode}
@@ -387,7 +388,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
             <option value="all">전체</option>
             <option value="empty">미분류</option>
             <option value="folder">폴더 지정</option>
-          </select>
+          </Select>
         </label>
         {folderMode === 'folder' && (
           <label>

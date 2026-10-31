@@ -10,7 +10,6 @@ import { useTextAi, textAiOff } from '@/hooks/use-text-ai';
 import { VOICE_TAKE_LICENSE, MAX_LEAD, MAX_HOLD, docLimits } from '../../utils/scene-doc';
 import { AiImageMaker } from '@/features/card-editor';
 import { useEffect, useRef, useState } from 'react';
-import s from './nle.module.css';
 import type { VideoDoc, VideoScene, TextLayer, ImageLayer } from '@/features/video/utils/scene-doc';
 import type { SceneLayers } from '@/features/video/services/layers';
 import type { AiEditProposal as AiProposal } from '@/features/video/services/ai-edit';
@@ -50,6 +49,12 @@ import type { Transition, Backdrop } from '@/features/video/utils/scene-doc';
 import { Counter } from '../counter';
 import type { AudioItem, Selection, SetDoc } from './types';
 import { apiFetch } from '@/lib/api/client';
+import { Select } from '@/components/ui/select';
+import {
+  FRAME_BRAND_DEFAULT,
+  FRAME_HIGHLIGHT_DEFAULT,
+  FRAME_TEXT_DEFAULT,
+} from '@/features/video/utils/frame-colors';
 
 const MOTIONS: [VideoScene['motion'], string][] = [
   ['none', '없음'],
@@ -81,10 +86,10 @@ function Seg<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className={s.field}>
+    <div className="nle-field">
       <span>{label}</span>
       <div
-        className={s.seg}
+        className="nle-seg"
         role="radiogroup"
         aria-label={label}
         onKeyDown={e => {
@@ -136,7 +141,7 @@ const F = ({
   children: React.ReactNode;
   hint?: React.ReactNode;
 }) => (
-  <label className={s.field}>
+  <label className="nle-field">
     <span>{label}</span>
     {children}
     {hint}
@@ -201,9 +206,9 @@ export function Inspector(p: InspectorProps) {
 
 function Head({ title, sub, onBack }: { title: string; sub?: string; onBack?: () => void }) {
   return (
-    <header className={s.inspHead}>
+    <header className="nle-inspHead">
       {onBack && (
-        <button type="button" className={s.back} onClick={onBack} aria-label="영상 전체 설정으로">
+        <button type="button" className="nle-back" onClick={onBack} aria-label="영상 전체 설정으로">
           ‹
         </button>
       )}
@@ -227,7 +232,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
   };
   const voice = doc.voice ?? { name: 'alloy' as OpenAiVoice, speed: 1 };
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head title="영상 설정" sub="장면이나 자막을 누르면 그것만 고칠 수 있어요." />
       <section>
         <h3>모양</h3>
@@ -250,7 +255,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
           }
         />
         {/* 플레이테스터 10/27: '영상만'을 골라도 자막은 남는다. 자막 켜기·끄기를 바로 옆에 둔다. */}
-        <label className={s.check}>
+        <label className="nle-check">
           <input
             type="checkbox"
             checked={doc.burnCaptions !== false}
@@ -258,7 +263,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
           />
           화면에 자막 입히기
           {doc.look === 'plain' && doc.burnCaptions !== false && (
-            <span className={s.note}> · 자막도 없애려면 체크를 끄세요</span>
+            <span className="nle-note"> · 자막도 없애려면 체크를 끄세요</span>
           )}
         </label>
         <Seg
@@ -270,7 +275,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
         <F label="글자 색">
           <input
             type="color"
-            value={doc.textColor ?? '#ffffff'}
+            value={doc.textColor ?? FRAME_TEXT_DEFAULT}
             onChange={e =>
               setDoc(setTextStyle(doc, { color: e.target.value }, { all: true }), '글자 색')
             }
@@ -286,8 +291,8 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
       </section>
       <section>
         <h3>자막</h3>
-        <div className={s.row}>
-          <span className={s.note}>
+        <div className="nle-row">
+          <span className="nle-note">
             자막 위치:{' '}
             {doc.captionPos
               ? `직접 옮김 (가로 ${Math.round(doc.captionPos.x * 100)}%, 세로 ${Math.round(doc.captionPos.y * 100)}%)`
@@ -297,7 +302,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
           {doc.captionPos && (
             <button
               type="button"
-              className={s.btn}
+              className="nle-btn"
               onClick={() => {
                 const next = { ...doc };
                 delete next.captionPos;
@@ -309,7 +314,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
           )}
         </div>
         <F label="자막 모양">
-          <select
+          <Select
             value={doc.captionStyle}
             onChange={e =>
               set({ captionStyle: e.target.value as VideoDoc['captionStyle'] }, '자막 모양')
@@ -321,7 +326,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
               </option>
             ))}
             {doc.captionStyle === 'custom' && <option value="custom">직접 지정</option>}
-          </select>
+          </Select>
         </F>
         <Seg
           label="나타나는 방식"
@@ -334,12 +339,12 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
             opt('captionAnim', v === 'typewriter' ? 'typewriter' : undefined, '자막 방식')
           }
         />
-        <p className={s.note}>자막 입히기는 위 '디자인' 바로 아래에서 켜고 끌 수 있어요.</p>
+        <p className="nle-note">자막 입히기는 위 '디자인' 바로 아래에서 켜고 끌 수 있어요.</p>
       </section>
       <section>
         <h3>흐름</h3>
         <F label="기본 장면 전환">
-          <select
+          <Select
             aria-label="기본 장면 전환"
             value={doc.transition}
             onChange={e => set({ transition: e.target.value as Transition }, '장면 전환')}
@@ -349,7 +354,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </F>
         <TransitionSpeed
           label="전환에 걸리는 시간"
@@ -362,7 +367,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
         {doc.scenes.some(x => x.transition || x.transitionSeconds !== undefined) && (
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             onClick={() =>
               setDoc(
                 {
@@ -381,8 +386,8 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
             장면마다 바꾼 전환·시간을 모두 기본값으로
           </button>
         )}
-        <p className={s.note}>타임라인 장면 사이 ◇ 단추로 경계마다 따로 바꿀 수 있어요.</p>
-        <label className={s.check}>
+        <p className="nle-note">타임라인 장면 사이 ◇ 단추로 경계마다 따로 바꿀 수 있어요.</p>
+        <label className="nle-check">
           <input
             type="checkbox"
             checked={!!doc.progress}
@@ -394,7 +399,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
       <section>
         <h3>낭독 목소리</h3>
         <F label="목소리">
-          <select
+          <Select
             aria-label="낭독 목소리"
             value={voice.name}
             onChange={e => {
@@ -407,7 +412,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
                 {v}
               </option>
             ))}
-          </select>
+          </Select>
         </F>
         <F label={`말 빠르기 ${voice.speed.toFixed(2)}배`}>
           <input
@@ -425,7 +430,7 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
         </F>
         <button
           type="button"
-          className={s.btn}
+          className="nle-btn"
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -443,12 +448,12 @@ function DocPanel({ doc, setDoc, voiceSample, onError }: InspectorProps) {
         {sample && (
           <>
             <audio controls autoPlay src={sample.audio} aria-label="목소리 미리 듣기" />
-            <p className={s.note}>
+            <p className="nle-note">
               “{sample.text}”{sample.voice === 'synthetic' ? ' · 개발용 무음 목소리' : ''}
             </p>
           </>
         )}
-        <p className={s.note}>
+        <p className="nle-note">
           미리 듣기는 오늘 쓸 수 있는 음성 글자 수에서 빠집니다. 뷰어에서는 음성 대신 자막만 보여요.
         </p>
       </section>
@@ -494,13 +499,13 @@ function ScenePanel({
   };
   const locked = timingLocked(sc);
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head
         title={`장면 ${i + 1}`}
         sub={`${sc.seconds}초${locked ? ' · 음성 길이로 맞춤' : ''}${i === 0 && doc.look === 'magazine' ? ' · 표지' : ''}`}
         onBack={() => setSel({ kind: 'doc' })}
       />
-      <div className={s.tabs} role="tablist">
+      <div className="nle-tabs" role="tablist">
         {(
           [
             ['text', '글자'],
@@ -590,7 +595,7 @@ function ScenePanel({
             />
           </F>
           {(sc.narration.trim() || sc.voiceTake) && (
-            <div className={s.row}>
+            <div className="nle-row">
               <F label="말 시작 (초 뒤)">
                 <input
                   type="number"
@@ -621,7 +626,7 @@ function ScenePanel({
             </div>
           )}
           {(sc.narration.trim() || sc.voiceTake) && (
-            <p className={s.note}>
+            <p className="nle-note">
               낭독 장면 길이는 음성 길이로 정해져요. 타임라인에서 장면 끝을 끌면 끝 여유가, 자막
               줄을 끌면 말 시작이 바뀌어요.
             </p>
@@ -639,7 +644,7 @@ function ScenePanel({
             }}
           />
           {locked ? (
-            <p className={s.note}>
+            <p className="nle-note">
               낭독이 있는 장면은 MP4를 만들 때 음성 길이로 장면 길이와 자막 시간을 다시 정합니다.
             </p>
           ) : (
@@ -663,7 +668,7 @@ function ScenePanel({
           )}
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             onClick={() =>
               patch(
                 {
@@ -688,7 +693,7 @@ function ScenePanel({
           <F label="글자 색">
             <input
               type="color"
-              value={sc.textColor ?? doc.textColor ?? '#ffffff'}
+              value={sc.textColor ?? doc.textColor ?? FRAME_TEXT_DEFAULT}
               onChange={e =>
                 setDoc(setTextStyle(doc, { color: e.target.value }, { scene: i }), '장면 글자 색')
               }
@@ -709,7 +714,7 @@ function ScenePanel({
           />
           {i < doc.scenes.length - 1 && (
             <F label="다음 장면으로 넘어가는 전환">
-              <select
+              <Select
                 value={sc.transition ?? ''}
                 onChange={e =>
                   e.target.value
@@ -725,7 +730,7 @@ function ScenePanel({
                     {l}
                   </option>
                 ))}
-              </select>
+              </Select>
             </F>
           )}
           {i < doc.scenes.length - 1 && (sc.transition ?? doc.transition) !== 'cut' && (
@@ -742,7 +747,7 @@ function ScenePanel({
             />
           )}
           {sc.video && sc.motion !== 'fade' && sc.motion !== 'none' && (
-            <p className={s.note}>영상 장면은 &lsquo;서서히&rsquo;만 적용됩니다.</p>
+            <p className="nle-note">영상 장면은 &lsquo;서서히&rsquo;만 적용됩니다.</p>
           )}
           <h3>사진</h3>
           <F label="사진 바꾸기">
@@ -814,7 +819,7 @@ function ScenePanel({
           {sc.image ? (
             <button
               type="button"
-              className={s.btn}
+              className="nle-btn"
               disabled={!!sc.card}
               onClick={() => {
                 const next = { ...sc };
@@ -840,7 +845,7 @@ function ScenePanel({
           {sc.image && !sc.card && !sc.video && (
             <>
               <h3>두 번째 사진</h3>
-              <p className={s.note}>
+              <p className="nle-note">
                 {doc.format === 'short'
                   ? '숏폼은 장면을 2~3초 컷으로 나눠 확대·이동을 바꿔요. 두 번째 사진을 넣으면 컷마다 첫 사진과 번갈아 나와요.'
                   : '두 번째 사진을 넣으면 약 8초마다 첫 사진과 번갈아 나와요. 긴 장면에서 한 그림이 오래 멈춰 있지 않아요.'}
@@ -873,7 +878,7 @@ function ScenePanel({
               {sc.image2 && (
                 <button
                   type="button"
-                  className={s.btn}
+                  className="nle-btn"
                   onClick={() => without('image2', '두 번째 사진 빼기')}
                 >
                   두 번째 사진 빼기
@@ -887,7 +892,7 @@ function ScenePanel({
               label="이 장면에 내 영상 넣기 (200MB 이하)"
               hint={
                 upload && (
-                  <span role="status" className={s.note}>
+                  <span role="status" className="nle-note">
                     {upload}
                   </span>
                 )
@@ -914,7 +919,7 @@ function ScenePanel({
           ) : null}
           {!sc.video && !sc.card && <SourceSelect onPick={(id, d) => putVideo(id, d)} />}
           {!sc.video ? null : (
-            <div className={s.grid2}>
+            <div className="nle-grid2">
               <F label="시작 (초)">
                 <input
                   type="number"
@@ -967,7 +972,11 @@ function ScenePanel({
                   }}
                 />
               </F>
-              <button type="button" className={s.btn} onClick={() => without('video', '영상 빼기')}>
+              <button
+                type="button"
+                className="nle-btn"
+                onClick={() => without('video', '영상 빼기')}
+              >
                 영상 빼기
               </button>
             </div>
@@ -1003,7 +1012,7 @@ function ScenePanel({
             />
           )}
           {!sc.card && (
-            <details className={s.fold} open={!!sc.chart}>
+            <details className="nle-fold" open={!!sc.chart}>
               <summary>막대 차트 {sc.chart ? `(${sc.chart.items.length}개)` : ''}</summary>
               {(() => {
                 const apply = (n: { text: string; unit: string }) => {
@@ -1039,11 +1048,11 @@ function ScenePanel({
                         onChange={e => apply({ text: chart.text, unit: e.target.value })}
                       />
                     </F>
-                    <p className={s.note}>
+                    <p className="nle-note">
                       한 줄에 &quot;이름: 숫자&quot;로 2~6줄. 비우면 차트를 뺍니다.
                     </p>
                     {chartError && (
-                      <p role="alert" className={s.err}>
+                      <p role="alert" className="nle-err">
                         {chartError}
                       </p>
                     )}
@@ -1066,7 +1075,7 @@ function ScenePanel({
               replace(next, '효과음');
             }}
           />
-          <p className={s.note}>효과음은 MP4에서 들립니다. 뷰어에서는 아직 재생하지 않아요.</p>
+          <p className="nle-note">효과음은 MP4에서 들립니다. 뷰어에서는 아직 재생하지 않아요.</p>
         </section>
       )}
     </div>
@@ -1097,7 +1106,7 @@ function CaptionPanel({
       '자막 글'
     );
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head
         title={`자막 · 장면 ${i + 1}`}
         sub={`${c.start}초 ~ ${c.end}초`}
@@ -1105,12 +1114,12 @@ function CaptionPanel({
       />
       {locked ? (
         <section>
-          <p className={s.quote}>{c.text}</p>
-          <p className={s.note}>
+          <p className="nle-quote">{c.text}</p>
+          <p className="nle-note">
             이 장면은 낭독이 있어서, MP4를 만들 때 낭독 문장으로 자막 글과 시간을 다시 만듭니다.
             자막을 바꾸려면 장면의 낭독 문장을 고쳐 주세요.
           </p>
-          <button type="button" className={s.btn} onClick={() => setSel({ kind: 'scene', i })}>
+          <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'scene', i })}>
             낭독 문장 고치기
           </button>
         </section>
@@ -1119,7 +1128,7 @@ function CaptionPanel({
           <F label="문장" hint={<Counter value={c.text} max={40} />}>
             <textarea rows={3} value={c.text} onChange={e => setText(e.target.value)} />
           </F>
-          <div className={s.grid2}>
+          <div className="nle-grid2">
             <F label="시작 (초)">
               <input
                 type="number"
@@ -1143,10 +1152,10 @@ function CaptionPanel({
               />
             </F>
           </div>
-          <p className={s.note}>타임라인에서 자막 블록을 끌거나 양끝을 당겨도 됩니다.</p>
+          <p className="nle-note">타임라인에서 자막 블록을 끌거나 양끝을 당겨도 됩니다.</p>
           <button
             type="button"
-            className={`${s.btn} ${s.danger}`}
+            className={`nle-btn nle-danger`}
             onClick={() => {
               setDoc(removeCaption(doc, i, k), '자막 빼기');
               setSel({ kind: 'scene', i });
@@ -1158,7 +1167,7 @@ function CaptionPanel({
       )}
       <section>
         <h3>단어 고치기</h3>
-        <div className={s.grid2}>
+        <div className="nle-grid2">
           <F label="틀린 단어">
             <input value={from} onChange={e => setFrom(e.target.value)} />
           </F>
@@ -1166,10 +1175,10 @@ function CaptionPanel({
             <input value={to} onChange={e => setTo(e.target.value)} />
           </F>
         </div>
-        <div className={s.row}>
+        <div className="nle-row">
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             disabled={!from || !c.text.includes(from)}
             onClick={() => {
               setDoc(replaceWord(doc, from, to, { scene: i, caption: k }), '단어 고치기');
@@ -1180,7 +1189,7 @@ function CaptionPanel({
           </button>
           <button
             type="button"
-            className={s.btn}
+            className="nle-btn"
             disabled={!from || !countWord(doc, from)}
             onClick={() => {
               const n = countWord(doc, from);
@@ -1201,11 +1210,11 @@ function MusicPanel({ doc, setDoc, audio, setSel }: InspectorProps) {
     set = (p: Partial<NonNullable<VideoDoc['bgm']>>) =>
       setDoc({ ...doc, bgm: { ...b!, ...p } }, '배경음악');
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head title="배경음악" onBack={() => setSel({ kind: 'doc' })} />
       <section>
         <F label="음원">
-          <select
+          <Select
             value={b?.file ?? ''}
             onChange={e => {
               const a = audio.find(x => `${x.id}.${x.ext}` === e.target.value);
@@ -1243,10 +1252,10 @@ function MusicPanel({ doc, setDoc, audio, setSel }: InspectorProps) {
                   {a.name} ({a.duration}초)
                 </option>
               ))}
-          </select>
+          </Select>
         </F>
         {!audio.length && (
-          <p className={s.note}>
+          <p className="nle-note">
             올린 음악이 없습니다. 이용 조건을 확인한 음악을 먼저 올려 주세요.
           </p>
         )}
@@ -1262,7 +1271,7 @@ function MusicPanel({ doc, setDoc, audio, setSel }: InspectorProps) {
                 onChange={e => set({ volume: Number(e.target.value) })}
               />
             </F>
-            <div className={s.grid2}>
+            <div className="nle-grid2">
               <F label="시작 구간 (초)">
                 <input
                   type="number"
@@ -1295,7 +1304,7 @@ function MusicPanel({ doc, setDoc, audio, setSel }: InspectorProps) {
                 />
               </F>
             </div>
-            <label className={s.check}>
+            <label className="nle-check">
               <input
                 type="checkbox"
                 checked={b.duck}
@@ -1303,7 +1312,7 @@ function MusicPanel({ doc, setDoc, audio, setSel }: InspectorProps) {
               />
               말할 때 음악 낮추기 (MP4에서)
             </label>
-            <p className={s.note}>
+            <p className="nle-note">
               음원: {b.title} · 출처 {b.source} · 이용 조건 {b.license}
             </p>
           </>
@@ -1343,7 +1352,7 @@ function LayerPanel({
   const up = (p: Partial<TextLayer> | Partial<ImageLayer>, note: string) =>
     setDoc(updateLayer(doc, i, id, p), note);
   const timing = (
-    <div className={s.grid2}>
+    <div className="nle-grid2">
       <F label="시작 (초)">
         <input
           type="number"
@@ -1369,10 +1378,10 @@ function LayerPanel({
     </div>
   );
   const actions = (
-    <div className={s.row}>
+    <div className="nle-row">
       <button
         type="button"
-        className={s.btn}
+        className="nle-btn"
         disabled={k === sc.layers!.length - 1}
         onClick={() => setDoc(reorderLayer(doc, i, id, 1), '요소 순서')}
       >
@@ -1380,7 +1389,7 @@ function LayerPanel({
       </button>
       <button
         type="button"
-        className={s.btn}
+        className="nle-btn"
         disabled={k === 0}
         onClick={() => setDoc(reorderLayer(doc, i, id, -1), '요소 순서')}
       >
@@ -1388,7 +1397,7 @@ function LayerPanel({
       </button>
       <button
         type="button"
-        className={s.btn}
+        className="nle-btn"
         onClick={() => {
           const nid = newId('el'),
             r = duplicateLayer(doc, i, id, nid);
@@ -1401,7 +1410,7 @@ function LayerPanel({
       </button>
       <button
         type="button"
-        className={`${s.btn} ${s.danger}`}
+        className={`nle-btn nle-danger`}
         onClick={() => {
           setDoc(removeLayer(doc, i, id), '요소 지우기');
           setSel({ kind: 'scene', i });
@@ -1413,7 +1422,7 @@ function LayerPanel({
   );
   if (l.kind === 'image')
     return (
-      <div className={s.insp}>
+      <div className="nle-insp">
         <Head
           title={`이미지 · 장면 ${i + 1}`}
           sub="뷰어에서 끌어 옮기고, 손잡이로 크기를 바꿔요."
@@ -1466,7 +1475,7 @@ function LayerPanel({
     );
   const t = l as TextLayer;
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head
         title={`글자 · 장면 ${i + 1}`}
         sub="뷰어에서 끌어 옮기고, 모서리로 크기, 좌우로 줄바꿈 폭을 바꿔요. 두 번 누르면 바로 고쳐요."
@@ -1509,7 +1518,7 @@ function LayerPanel({
           ]}
           onChange={v => up({ align: v }, '정렬')}
         />
-        <div className={s.grid2}>
+        <div className="nle-grid2">
           <F label="글자 색">
             <input
               type="color"
@@ -1518,16 +1527,16 @@ function LayerPanel({
             />
           </F>
           <F label="상자 색">
-            <span className={s.row}>
+            <span className="nle-row">
               <input
                 type="color"
-                value={t.bg ?? '#205b4a'}
+                value={t.bg ?? FRAME_BRAND_DEFAULT}
                 onChange={e => up({ bg: e.target.value }, '상자 색')}
               />
               {t.bg && (
                 <button
                   type="button"
-                  className={s.btn}
+                  className="nle-btn"
                   onClick={() => up({ bg: undefined }, '상자 빼기')}
                 >
                   없음
@@ -1536,7 +1545,7 @@ function LayerPanel({
             </span>
           </F>
         </div>
-        <div className={s.grid2}>
+        <div className="nle-grid2">
           <F label={`행간 ${t.lineHeight.toFixed(2)}`}>
             <input
               type="range"
@@ -1558,11 +1567,13 @@ function LayerPanel({
             />
           </F>
         </div>
-        <label className={s.check}>
+        <label className="nle-check">
           <input
             type="checkbox"
             checked={!!t.highlight}
-            onChange={e => up({ highlight: e.target.checked ? '#ffd84d' : undefined }, '강조')}
+            onChange={e =>
+              up({ highlight: e.target.checked ? FRAME_HIGHLIGHT_DEFAULT : undefined }, '강조')
+            }
           />
           장면 강조 단어를 노랗게 ({(sc.keywords ?? []).join(', ') || '강조 단어 없음'})
         </label>
@@ -1601,7 +1612,7 @@ function TemplateTextPanel({
     lay = sceneLayers[i],
     boxes = lay?.boxes ?? [];
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head
         title={`${field === 'headline' ? '화면 제목' : '화면 본문'} · 장면 ${i + 1}`}
         sub="템플릿이 정한 자리에 그려지는 글이에요. 뷰어에서 두 번 누르면 바로 고쳐요."
@@ -1631,13 +1642,13 @@ function TemplateTextPanel({
       </section>
       <section>
         <h3>자유 배치로 풀기</h3>
-        <p className={s.note}>
+        <p className="nle-note">
           제목·본문을 지금과 똑같은 모습의 글자 요소로 바꿔요. 그다음부터 끌어서 옮기고,
           크기·색·나타남을 따로 정할 수 있어요.
         </p>
         <button
           type="button"
-          className={`${s.btn} ${s.primary}`}
+          className={`nle-btn nle-primary`}
           disabled={!lay || !boxes.length}
           onClick={() => {
             const ids: Record<string, string> = {};
@@ -1724,13 +1735,13 @@ function AiPanel({
   }, []);
   const p = result?.proposal;
   return (
-    <div className={s.insp}>
+    <div className="nle-insp">
       <Head
         title="✦ AI로 수정"
         sub="바로 바뀌지 않아요. 바뀔 곳을 보고 적용해요."
         onBack={() => setSel({ kind: 'doc' })}
       />
-      <div className={s.tabs} role="tablist">
+      <div className="nle-tabs" role="tablist">
         {(
           [
             ['scene', `현재 장면 ${scene + 1}`],
@@ -1752,20 +1763,20 @@ function AiPanel({
         ))}
       </div>
       <section>
-        <p className={s.aiLead}>
+        <p className="nle-aiLead">
           {scope === 'all'
             ? '영상 전체를 어떻게 바꿀까요?'
             : `${scene + 1}번 장면을 어떻게 바꿀까요?`}
         </p>
-        <p className={s.note}>
+        <p className="nle-note">
           대본, 장면 흐름, 스타일, 자막 등 원하는 변경을 자연스럽게 말해 주세요.
         </p>
         {aiOff && (
-          <p className={s.warn} role="note">
+          <p className="nle-warn" role="note">
             {aiOff}
           </p>
         )}
-        <div className={s.chips}>
+        <div className="nle-chips">
           {chips.map(c => (
             <button
               key={c}
@@ -1790,13 +1801,13 @@ function AiPanel({
         />
         <button
           type="button"
-          className={`${s.btn} ${s.primary}`}
+          className={`nle-btn nle-primary`}
           disabled={busy || !text.trim() || !!aiOff}
           onClick={() => void ask(text)}
         >
           {busy ? 'AI가 고치는 중…' : 'AI에게 요청'}
         </button>
-        <p className={s.note}>
+        <p className="nle-note">
           횟수 제한 없이 요청할 수 있어요(비용은 사용 기록에 남아요). 자료에 없는 가격·날짜는 만들지
           않게 했어요.
         </p>
@@ -1804,13 +1815,13 @@ function AiPanel({
       {p && (
         <section aria-label="AI 제안">
           <h3>바뀔 곳</h3>
-          <p className={s.quote}>{p.summary}</p>
+          <p className="nle-quote">{p.summary}</p>
           {!p.scenes.length && (
-            <p className={s.note}>
+            <p className="nle-note">
               바꿀 곳이 없다는 답이에요. 요청을 조금 더 구체적으로 적어 보세요.
             </p>
           )}
-          <ul className={s.diff}>
+          <ul className="nle-diff">
             {p.scenes.flatMap(e => {
               const sc = doc.scenes[e.i];
               if (!sc) return [];
@@ -1850,19 +1861,19 @@ function AiPanel({
               return rows.map(([label, a, b], k) => (
                 <li key={e.i + ':' + k}>
                   <b>{label}</b>
-                  <span className={s.before}>{a || '(없음)'}</span>
-                  <span className={s.after}>{b}</span>
+                  <span className="nle-before">{a || '(없음)'}</span>
+                  <span className="nle-after">{b}</span>
                 </li>
               ));
             })}
           </ul>
           {p.dropped.length > 0 && (
-            <p className={s.note}>맞지 않아 뺀 것: {p.dropped.join(', ')}</p>
+            <p className="nle-note">맞지 않아 뺀 것: {p.dropped.join(', ')}</p>
           )}
-          <div className={s.row}>
+          <div className="nle-row">
             <button
               type="button"
-              className={`${s.btn} ${s.primary}`}
+              className={`nle-btn nle-primary`}
               disabled={!p.scenes.length}
               onClick={() => {
                 setDoc(applyAiEdit(doc, p), 'AI 수정');
@@ -1872,7 +1883,7 @@ function AiPanel({
             >
               적용
             </button>
-            <button type="button" className={s.btn} onClick={() => setResult(null)}>
+            <button type="button" className="nle-btn" onClick={() => setResult(null)}>
               버리기
             </button>
           </div>
@@ -1905,7 +1916,7 @@ function PronounceSection({
   return (
     <section>
       <h3>발음</h3>
-      <p className={s.note}>
+      <p className="nle-note">
         숫자는 음성에서 자동으로 한글로 읽어요(54% → 오십사 퍼센트, 3명 → 세 명). 브랜드 영어
         이름처럼 잘못 읽는 말은 아래에 &ldquo;원래 글=읽기&rdquo;로 한 줄씩 적어 주세요. 자막은 쓴
         글 그대로예요.
@@ -1919,7 +1930,7 @@ function PronounceSection({
         onBlur={save}
       />
       {first && (
-        <p className={s.note}>
+        <p className="nle-note">
           음성에 보내는 첫 문장: &ldquo;{speakable(first, doc.pronounce)}&rdquo;
         </p>
       )}
@@ -1940,7 +1951,7 @@ function SourceSelect({ onPick }: { onPick: (id: string, duration: number) => vo
   if (!list?.length) return null;
   return (
     <F label="전에 올린 영상에서 고르기">
-      <select
+      <Select
         value=""
         onChange={e => {
           const x = list.find(y => y.id === e.target.value);
@@ -1953,7 +1964,7 @@ function SourceSelect({ onPick }: { onPick: (id: string, duration: number) => vo
             {x.name} · {Math.floor(x.duration / 60)}분 {Math.round(x.duration % 60)}초
           </option>
         ))}
-      </select>
+      </Select>
     </F>
   );
 }

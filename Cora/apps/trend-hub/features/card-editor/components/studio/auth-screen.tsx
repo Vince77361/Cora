@@ -1,6 +1,5 @@
 'use client';
 import { artwork } from '@/features/card-editor/services/artwork';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,15 +15,15 @@ export function AuthScreen() {
     defaultValues: { email: '', password: '', consent: false },
   });
   return (
-    <div className={styles.authPage}>
-      <div className={styles.authStory}>
-        <div className={styles.wordmark}>
+    <div className="studio-authPage">
+      <div className="studio-authStory">
+        <div className="studio-wordmark">
           <Mark />
           <b>Cora</b>
           <small>CONTENT OPERATIONS</small>
         </div>
         <div>
-          <span className={styles.eyebrow}>당신의 다음 콘텐츠 파트너</span>
+          <span className="studio-eyebrow">당신의 다음 콘텐츠 파트너</span>
           <h1>
             좋은 생각이
             <br />
@@ -36,9 +35,9 @@ export function AuthScreen() {
             작은 팀의 콘텐츠 작업을 한곳에서.
           </p>
         </div>
-        <div className={styles.authArt}>
+        <div className="studio-authArt">
           <img src={artwork(sample.slides[0], sample, 0).url} alt="모퉁이 책방 카드뉴스 예시" />
-          <div className={styles.authNote}>
+          <div className="studio-authNote">
             <span>01 — 03</span>
             <b>소재부터 완성까지</b>
             <p>
@@ -49,8 +48,8 @@ export function AuthScreen() {
         </div>
         <small>Content Operations Run by Agents · 로컬 개발 버전</small>
       </div>
-      <div className={styles.authForm}>
-        <div className={styles.pill}>CORA · EARLY ACCESS</div>
+      <div className="studio-authForm">
+        <div className="studio-pill">CORA · EARLY ACCESS</div>
         <h2>{mode === 'signup' ? '첫 콘텐츠를 시작해 볼까요?' : '작업을 이어가세요.'}</h2>
         <p>계정을 만들면 작업을 저장하고 다시 열 수 있어요.</p>
         <Form {...form}>
@@ -128,19 +127,19 @@ export function AuthScreen() {
                   )}
                 />
               )}
-              <button className={styles.primary} type="submit">
+              <button className="studio-primary" type="submit">
                 {busy ? '처리 중…' : mode === 'signup' ? 'Cora 시작하기' : '로그인'} <Arrow />
               </button>
             </fieldset>
           </form>
         </Form>
         {error && (
-          <p role="alert" className={styles.error}>
+          <p role="alert" className="studio-error">
             {error}
           </p>
         )}
         <button
-          className={styles.textButton}
+          className="studio-textButton"
           onClick={() => {
             setMode(mode === 'signup' ? 'login' : 'signup');
             setError('');
@@ -149,7 +148,7 @@ export function AuthScreen() {
         >
           {mode === 'signup' ? '이미 계정이 있나요? 로그인' : '처음인가요? 계정 만들기'}
         </button>
-        <div className={styles.authFoot}>
+        <div className="studio-authFoot">
           현재는 이 컴퓨터의 개발 서버에 저장됩니다.
           <br />
           이메일 인증·비밀번호 찾기는 아직 연결되지 않았습니다.

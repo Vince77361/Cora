@@ -1,7 +1,6 @@
 // 장면 편집기의 고급 조절 칸(나누기·속도·구도·색·효과음·내보내기).
 'use client';
 import { useState } from 'react';
-import s from './editor.module.css';
 import type { VideoScene } from '@/features/video/utils/scene-doc';
 import { CLIP_SPEEDS } from '@/features/video/utils/scene-doc';
 import { GRADE_PRESETS, NO_GRADE, type ColorGrade } from '@/features/video/render/grade';
@@ -13,6 +12,8 @@ import {
   type ExportSettings,
 } from '@/features/video/utils/export-settings';
 import type { AudioItem } from './nle/types';
+import { Select } from '@/components/ui/select';
+import { FRAME_BLACK } from '@/features/video/utils/frame-colors';
 
 /** 고른 장면을 그 안의 한 시각에서 나눈다(각 부분은 최소 1초). */
 export function SplitControl({
@@ -28,8 +29,8 @@ export function SplitControl({
     [at, setAt] = useState(Math.min(max, Math.max(1, Math.round(scene.seconds * 5) / 10)));
   const ok = scene.seconds >= 2 && at >= 1 && at <= max;
   return (
-    <div className={s.row}>
-      <label className={s.field}>
+    <div className="vedit-row">
+      <label className="vedit-field">
         나눌 위치(초)
         <input
           type="number"
@@ -41,11 +42,11 @@ export function SplitControl({
           onChange={e => setAt(Number(e.target.value))}
         />
       </label>
-      <button className={s.btn} disabled={disabled || !ok} onClick={() => onSplit(at)}>
+      <button className="vedit-btn" disabled={disabled || !ok} onClick={() => onSplit(at)}>
         여기서 장면 나누기
       </button>
       {!ok && (
-        <span className={s.reason}>
+        <span className="vedit-reason">
           {scene.seconds < 2
             ? '2초 이상인 장면만 나눌 수 있어요.'
             : `1~${max}초 사이로 적어 주세요.`}
@@ -58,15 +59,15 @@ export function SplitControl({
 /** 클립 속도: 슬로모션(0.5배)부터 2배속까지. 2배속이면 장면이 클립을 두 배 쓴다. */
 export function SpeedSelect({ speed, onChange }: { speed: number; onChange: (v: number) => void }) {
   return (
-    <label className={s.field}>
+    <label className="vedit-field">
       영상 속도
-      <select aria-label="영상 속도" value={speed} onChange={e => onChange(Number(e.target.value))}>
+      <Select aria-label="영상 속도" value={speed} onChange={e => onChange(Number(e.target.value))}>
         {CLIP_SPEEDS.map(v => (
           <option key={v} value={v}>
             {v === 1 ? '보통 (1배)' : v < 1 ? `느리게 ${v}배` : `빠르게 ${v}배`}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }
@@ -116,9 +117,9 @@ export function FrameAndColor({
     });
   };
   return (
-    <div className={s.panel} aria-label="화면 위치와 색">
+    <div className="vedit-panel" aria-label="화면 위치와 색">
       <h3>화면 위치·확대와 색 보정</h3>
-      <div className={s.row} style={{ alignItems: 'flex-start' }}>
+      <div className="vedit-row" style={{ alignItems: 'flex-start' }}>
         {scene.image && !compact && (
           <div
             style={{
@@ -126,7 +127,7 @@ export function FrameAndColor({
               aspectRatio: '9 / 16',
               overflow: 'hidden',
               borderRadius: 6,
-              background: '#000',
+              background: FRAME_BLACK,
               flex: 'none',
             }}
             aria-hidden="true"
@@ -147,8 +148,8 @@ export function FrameAndColor({
             />
           </div>
         )}
-        <div className={s.grid} style={{ flex: 1 }}>
-          <label className={s.field}>
+        <div className="vedit-grid" style={{ flex: 1 }}>
+          <label className="vedit-field">
             가로 위치 {Math.round(f.x * 100)}%
             <input
               type="range"
@@ -160,7 +161,7 @@ export function FrameAndColor({
               onChange={e => setF({ x: Number(e.target.value) })}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             세로 위치 {Math.round(f.y * 100)}%
             <input
               type="range"
@@ -172,7 +173,7 @@ export function FrameAndColor({
               onChange={e => setF({ y: Number(e.target.value) })}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             확대 {f.zoom.toFixed(2)}배
             <input
               type="range"
@@ -184,9 +185,9 @@ export function FrameAndColor({
               onChange={e => setF({ zoom: Number(e.target.value) })}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             색 필터
-            <select
+            <Select
               aria-label="색 필터"
               value={g.preset}
               onChange={e => setG({ preset: e.target.value as ColorGrade['preset'] })}
@@ -196,9 +197,9 @@ export function FrameAndColor({
                   {p.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             밝기 {Math.round(g.brightness * 100)}
             <input
               type="range"
@@ -210,7 +211,7 @@ export function FrameAndColor({
               onChange={e => setG({ brightness: Number(e.target.value) })}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             대비 {Math.round(g.contrast * 100)}%
             <input
               type="range"
@@ -222,7 +223,7 @@ export function FrameAndColor({
               onChange={e => setG({ contrast: Number(e.target.value) })}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             채도 {Math.round(g.saturation * 100)}%
             <input
               type="range"
@@ -236,14 +237,17 @@ export function FrameAndColor({
           </label>
         </div>
       </div>
-      <div className={s.row}>
-        <button className={s.btn} onClick={() => onChange({ frame: undefined, color: undefined })}>
+      <div className="vedit-row">
+        <button
+          className="vedit-btn"
+          onClick={() => onChange({ frame: undefined, color: undefined })}
+        >
           위치·색 처음대로
         </button>
-        <button className={s.btn} onClick={() => onApplyAll(scene.color)}>
+        <button className="vedit-btn" onClick={() => onApplyAll(scene.color)}>
           이 색 보정을 모든 장면에
         </button>
-        <span className={s.muted}>
+        <span className="vedit-muted">
           위치·확대는 뷰어에 바로 보입니다. 색은 비슷하게 보이고 정확한 색은 MP4에서 나옵니다. 색
           보정은 사진·영상에만 걸리고 글자에는 걸리지 않습니다.
         </span>
@@ -269,15 +273,15 @@ export function SfxControl({
     audio.find(a => `${a.id}.${a.ext}` === id)?.name ??
     id;
   return (
-    <div className={s.panel} aria-label="효과음">
+    <div className="vedit-panel" aria-label="효과음">
       <h3>
         효과음 ({list.length}/{MAX_SCENE_SFX})
       </h3>
       {list.map((x, k) => (
-        <div key={k} className={s.row}>
-          <label className={s.field}>
+        <div key={k} className="vedit-row">
+          <label className="vedit-field">
             소리
-            <select
+            <Select
               aria-label={`효과음 ${k + 1}`}
               value={x.sound}
               onChange={e =>
@@ -300,9 +304,9 @@ export function SfxControl({
                   ))}
                 </optgroup>
               )}
-            </select>
+            </Select>
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             시작(초)
             <input
               type="number"
@@ -317,7 +321,7 @@ export function SfxControl({
               }}
             />
           </label>
-          <label className={s.field}>
+          <label className="vedit-field">
             볼륨 {Math.round(x.volume * 100)}%
             <input
               type="range"
@@ -331,7 +335,7 @@ export function SfxControl({
             />
           </label>
           <button
-            className={`${s.btn} ${s.danger}`}
+            className={`vedit-btn vedit-danger`}
             aria-label={`${label(x.sound)} 빼기`}
             onClick={() => set(list.filter((_, j) => j !== k))}
           >
@@ -339,15 +343,15 @@ export function SfxControl({
           </button>
         </div>
       ))}
-      <div className={s.row}>
+      <div className="vedit-row">
         <button
-          className={s.btn}
+          className="vedit-btn"
           disabled={list.length >= MAX_SCENE_SFX}
           onClick={() => set([...list, { sound: 'builtin:pop', at: 0, volume: 0.8 }])}
         >
           효과음 더하기
         </button>
-        <span className={s.muted}>
+        <span className="vedit-muted">
           기본 효과음은 Cora가 직접 합성한 소리라 이용 조건이 따로 없습니다. 다른 소리는 음악
           올리기로 넣은 뒤 고르세요.
         </span>
@@ -368,16 +372,16 @@ export function ExportControl({
 }) {
   const gifTooLong = value.format === 'gif' && seconds > GIF_MAX_SECONDS;
   return (
-    <details className={s.field}>
+    <details className="vedit-field">
       <summary>
         내보내기 설정: {EXPORT_CHOICES.format.find(c => c[0] === value.format)![1]} ·{' '}
         {EXPORT_CHOICES.scale.find(c => c[0] === value.scale)![1]} · {value.fps}fps · 화질{' '}
         {EXPORT_CHOICES.quality.find(c => c[0] === value.quality)![1]}
       </summary>
-      <div className={s.grid}>
-        <label className={s.field}>
+      <div className="vedit-grid">
+        <label className="vedit-field">
           형식
-          <select
+          <Select
             aria-label="내보내기 형식"
             value={value.format}
             onChange={e =>
@@ -389,11 +393,11 @@ export function ExportControl({
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className={s.field}>
+        <label className="vedit-field">
           크기
-          <select
+          <Select
             aria-label="내보내기 크기"
             value={value.scale}
             onChange={e =>
@@ -405,11 +409,11 @@ export function ExportControl({
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className={s.field}>
+        <label className="vedit-field">
           프레임
-          <select
+          <Select
             aria-label="내보내기 프레임"
             value={value.fps}
             onChange={e =>
@@ -421,11 +425,11 @@ export function ExportControl({
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className={s.field}>
+        <label className="vedit-field">
           화질
-          <select
+          <Select
             aria-label="내보내기 화질"
             value={value.quality}
             onChange={e =>
@@ -437,15 +441,15 @@ export function ExportControl({
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       {gifTooLong && (
-        <span role="alert" className={s.error}>
+        <span role="alert" className="vedit-error">
           GIF는 {GIF_MAX_SECONDS}초 이하 영상만 만들 수 있어요(지금 약 {seconds}초).
         </span>
       )}
-      <button className={s.btn} onClick={() => onChange(DEFAULT_EXPORT)}>
+      <button className="vedit-btn" onClick={() => onChange(DEFAULT_EXPORT)}>
         기본값으로
       </button>
     </details>

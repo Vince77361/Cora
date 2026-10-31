@@ -4,7 +4,6 @@ import {
   templateLayoutChanges,
   type TemplateLayout,
 } from '@/features/card-editor/utils/template-layout';
-import s from './studio.module.css';
 const labels: Record<string, string> = {
   ratio: '비율',
   template: '디자인',
@@ -38,20 +37,20 @@ export function TemplateLayoutPanel({
   if (!ref) return null;
   const changes = templateLayoutChanges(draft, ref);
   return (
-    <section className={s.panel} aria-label="저장 템플릿 기준">
+    <section className="studio-panel" aria-label="저장 템플릿 기준">
       <h3>저장 템플릿 기준 · v{ref.version}</h3>
       <p>
         {ref.mode === 'strict'
           ? '고정 모드 · 아래 디자인·카드 설정을 유지합니다.'
           : '유연 모드 · 당시 설정과 달라진 항목을 표시합니다.'}
       </p>
-      <p className={s.hint}>
+      <p className="studio-hint">
         당시 저장한 디자인과 카드별 문자·사진 설정이 기준입니다. 문안·강조 단어·추가 요소·카드 수는
         이 규칙 밖입니다. 현재 템플릿으로 자동 교체하지 않습니다.
       </p>
-      <div className={s.actions}>
+      <div className="studio-actions">
         <button
-          className={s.secondary}
+          className="studio-secondary"
           style={{ minHeight: 44 }}
           disabled={disabled || ref.mode === 'flexible'}
           onClick={() => onMode('flexible')}
@@ -59,7 +58,7 @@ export function TemplateLayoutPanel({
           유연 모드로 변경
         </button>
         <button
-          className={s.secondary}
+          className="studio-secondary"
           style={{ minHeight: 44 }}
           disabled={disabled || ref.mode === 'strict'}
           onClick={() => onMode('strict')}
@@ -67,7 +66,7 @@ export function TemplateLayoutPanel({
           기준 설정으로 돌리고 고정
         </button>
         <button
-          className={s.secondary}
+          className="studio-secondary"
           style={{ minHeight: 44 }}
           disabled={disabled}
           onClick={onRelease}
@@ -89,7 +88,7 @@ export function TemplateLayoutPanel({
       ) : (
         <p>당시 기준과 달라진 설정이 없습니다.</p>
       )}
-      <p className={s.hint}>
+      <p className="studio-hint">
         모드 변경·기준 복귀·해제는 편집 내용입니다. 직접 작업 저장을 눌러 보관하세요.
       </p>
     </section>

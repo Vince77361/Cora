@@ -1,5 +1,4 @@
 'use client';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { RecoveryPanel } from '@/features/card-editor/components/draft-recovery';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
 
@@ -8,8 +7,8 @@ export function StudioTopBar() {
   return (
     <>
       {!['library', 'settings'].includes(view) && (
-        <div className={styles.studioBar}>
-          <nav aria-label="콘텐츠 작업실 도구" className={styles.segment}>
+        <div className="studio-studioBar">
+          <nav aria-label="콘텐츠 작업실 도구" className="studio-segment">
             {(
               [
                 ['brief', '문안·디자인 편집'],
@@ -19,7 +18,7 @@ export function StudioTopBar() {
               <button
                 key={id}
                 className={
-                  view === id || (id === 'brief' && view === 'edit') ? styles.navActive : ''
+                  view === id || (id === 'brief' && view === 'edit') ? 'studio-navActive' : ''
                 }
                 disabled={busy}
                 onClick={() => navigate(id === 'brief' && draft ? 'edit' : id)}

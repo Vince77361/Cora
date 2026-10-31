@@ -1,6 +1,5 @@
 'use client';
 import { type WorkStatus } from '@/features/card-editor/utils/model';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { BrandReference } from '@/features/brands';
 import { HistoryPanel } from '@/features/card-editor/components/editor-history';
 import { compareDrafts } from '@/features/card-editor/components/version-nav';
@@ -8,6 +7,7 @@ import { ChecklistView } from '@/features/card-editor/components/checklist-view'
 import { GatedButton, firstGate } from '@/components/ui/gated-button';
 import { useStudio, useStudioDraft } from '@/features/card-editor/components/studio/studio-context';
 import { api, statusLabel } from '@/features/card-editor/components/studio/shared';
+import { Select } from '@/components/ui/select';
 
 export function ReviewTab() {
   const {
@@ -33,7 +33,7 @@ export function ReviewTab() {
   const draft = useStudioDraft();
   return (
     <>
-      <section className={styles.panel}>
+      <section className="studio-panel">
         <h3>제작 상태와 검토 기록</h3>
         {project && <ChecklistView draft={project} version={project.version} />}
         <BrandReference
@@ -41,13 +41,13 @@ export function ReviewTab() {
           currentVersion={currentClient?.version}
           draft={draft}
         />
-        <p className={styles.hint}>
+        <p className="studio-hint">
           내 작업 정리를 위한 상태입니다. 고객 승인이나 실제 게시 완료를 뜻하지 않습니다. 검토 완료
           후 콘텐츠를 수정하고 저장하면 작성 중으로 돌아갑니다.
         </p>
         <label>
           작업 상태
-          <select
+          <Select
             aria-label="작업 상태"
             disabled={busy}
             value={draft.workStatus ?? 'draft'}
@@ -58,7 +58,7 @@ export function ReviewTab() {
                 {v}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           검토 메모
@@ -72,23 +72,23 @@ export function ReviewTab() {
             placeholder="확인할 사실, 받은 수정 의견, 다음 작업에서 반영할 내용"
           />
         </label>
-        <div className={styles.actions}>
+        <div className="studio-actions">
           {!sharedFrom && (
-            <button className={styles.secondary} disabled={busy} onClick={() => void copyWork()}>
+            <button className="studio-secondary" disabled={busy} onClick={() => void copyWork()}>
               새 사본 만들기
             </button>
           )}
           {project && !sharedFrom && (
-            <button className={styles.secondary} disabled={busy} onClick={() => void deleteWork()}>
+            <button className="studio-secondary" disabled={busy} onClick={() => void deleteWork()}>
               작업 삭제
             </button>
           )}
         </div>
       </section>
       {!sharedFrom && (
-        <section className={styles.panel}>
+        <section className="studio-panel">
           <h3>다른 사람에게 이 버전 검토 요청</h3>
-          <p className={styles.hint}>
+          <p className="studio-hint">
             저장한 카드·캡션·브랜드 원문 자료를 지정한 Cora 계정에 공유합니다. 브랜드를 지정한
             작업은 해당 브랜드의 초대를 수락한 팀원에게만 요청할 수 있습니다. 상대는 이 저장 버전만
             검토합니다. 먼저 변경을 저장하세요. 이메일은 발송하지 않습니다.
@@ -104,7 +104,7 @@ export function ReviewTab() {
             />
           </label>
           <GatedButton
-            className={styles.secondary}
+            className="studio-secondary"
             busy={busy}
             gate={firstGate([
               [
@@ -142,7 +142,7 @@ export function ReviewTab() {
         </section>
       )}
       {project && !sharedFrom && (
-        <section className={styles.panel}>
+        <section className="studio-panel">
           <h3>버전 이력</h3>
           <HistoryPanel
             projectId={project.id}

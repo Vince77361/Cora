@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { initialClient, withClient } from '@/lib/navigation/client-choice';
-import s from './autopost.module.css';
 import { toErrorMessage } from '@/lib/http/errors';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,6 +16,7 @@ import {
   useAutopostMutation,
   type AutopostState as State,
 } from '../hooks/use-autopost';
+import { Select } from '@/components/ui/select';
 
 const STATE_LABEL: Record<string, string> = {
   queued: '예약됨',
@@ -88,54 +88,54 @@ export function AutopostPage() {
   const chosen = st?.accounts.find(a => a.igUserId === draft?.igUserId);
 
   return (
-    <div className={s.shell}>
-      <main className={s.page}>
-        <header className={s.head}>
+    <div className="autopost-shell">
+      <main className="autopost-page">
+        <header className="autopost-head">
           <h1>자동 게시</h1>
-          <p className={s.muted}>
+          <p className="autopost-muted">
             승인한 콘텐츠를 정한 시각에 Instagram에 올려요. 승인하지 않은 초안은 올라가지 않아요.
           </p>
-          <div className={s.steps} aria-label="자동 게시 순서">
+          <div className="autopost-steps" aria-label="자동 게시 순서">
             <span>① 자동 준비가 초안을 만듦</span>→<span>② 검토에서 승인</span>→
             <span>③ 여기서 예약</span>→<span>④ 정한 시각에 게시</span>
           </div>
         </header>
         {clients && clients.length === 0 && (
-          <section className={`${s.panel} ${s.empty}`}>
+          <section className={`autopost-panel autopost-empty`}>
             <h2>먼저 브랜드를 등록해 주세요</h2>
-            <p className={s.muted}>
+            <p className="autopost-muted">
               브랜드를 등록하고 콘텐츠를 승인하면, 여기서 자동 게시를 설정할 수 있어요.
             </p>
             <a href="/studio?view=clients">브랜드 등록하기</a>
           </section>
         )}
         {!!clients?.length && (
-          <label className={s.field} style={{ maxWidth: 360 }}>
+          <label className="autopost-field" style={{ maxWidth: 360 }}>
             브랜드
-            <select value={clientId} onChange={e => chooseClient(e.target.value)} disabled={busy}>
+            <Select value={clientId} onChange={e => chooseClient(e.target.value)} disabled={busy}>
               {(clients ?? []).map(c => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         {error && (
-          <p className={s.notice} role="alert">
+          <p className="autopost-notice" role="alert">
             {error}
           </p>
         )}
         {st && draft && (
           <>
-            <section className={s.panel} aria-label="지금 상태">
-              <div className={s.row}>
+            <section className="autopost-panel" aria-label="지금 상태">
+              <div className="autopost-row">
                 <span
-                  className={`${s.badge} ${!draft.enabled ? s.off : st.gate.live ? s.live : s.test}`}
+                  className={`autopost-badge ${!draft.enabled ? 'autopost-off' : st.gate.live ? 'autopost-live' : 'autopost-test'}`}
                 >
                   {!draft.enabled ? '꺼짐' : st.gate.live ? '실제 게시' : '시험 모드'}
                 </span>
-                <span className={s.muted}>
+                <span className="autopost-muted">
                   {st.running
                     ? '서버에서 예약 게시가 돌고 있어요.'
                     : '자동 게시가 아직 켜지지 않았어요. 예약은 저장되지만 정한 시각이 돼도 올라가지 않아요. 운영자에게 켜 달라고 요청해 주세요.'}
@@ -143,7 +143,7 @@ export function AutopostPage() {
               </div>
               {draft.enabled && !st.gate.live && (
                 <div>
-                  <p className={s.muted}>
+                  <p className="autopost-muted">
                     시험 모드에서는 Instagram에 올리지 않고 게시 과정만 흉내 내요. 실제 게시가
                     되려면:
                   </p>
@@ -156,10 +156,10 @@ export function AutopostPage() {
               )}
             </section>
 
-            <section className={s.panel} aria-label="자동 게시 설정">
+            <section className="autopost-panel" aria-label="자동 게시 설정">
               <h2>설정</h2>
               {st.accounts.length === 0 ? (
-                <p className={s.notice}>
+                <p className="autopost-notice">
                   연결된 Instagram 계정이 없어요. <a href="/studio?view=connections">계정 연결</a>
                   에서 먼저 연결해 주세요.
                 </p>
@@ -178,7 +178,7 @@ export function AutopostPage() {
                         name="enabled"
                         render={({ field }) => (
                           <FormItem className="contents">
-                            <label className={s.check}>
+                            <label className="autopost-check">
                               <FormControl>
                                 <input
                                   type="checkbox"
@@ -198,16 +198,16 @@ export function AutopostPage() {
                           </FormItem>
                         )}
                       />
-                      <div className={s.row}>
+                      <div className="autopost-row">
                         <FormField
                           control={form.control}
                           name="igUserId"
                           render={({ field }) => (
                             <FormItem className="contents">
-                              <label className={s.field}>
+                              <label className="autopost-field">
                                 게시할 계정
                                 <FormControl>
-                                  <select
+                                  <Select
                                     value={field.value ?? ''}
                                     disabled={busy}
                                     onChange={e => field.onChange(e.target.value || null)}
@@ -222,7 +222,7 @@ export function AutopostPage() {
                                         {a.canPublish ? '' : ' · 게시 권한 없음'}
                                       </option>
                                     ))}
-                                  </select>
+                                  </Select>
                                 </FormControl>
                               </label>
                             </FormItem>
@@ -233,7 +233,7 @@ export function AutopostPage() {
                           name="time"
                           render={({ field }) => (
                             <FormItem className="contents">
-                              <label className={s.field}>
+                              <label className="autopost-field">
                                 게시 시각
                                 <FormControl>
                                   <input {...field} type="time" disabled={busy} />
@@ -244,7 +244,7 @@ export function AutopostPage() {
                           )}
                         />
                       </div>
-                      <p className={s.muted}>
+                      <p className="autopost-muted">
                         게시 날짜는 주간 계획에서 그 콘텐츠를 놓은 날이에요. 주간 계획에 없으면
                         승인한 다음 날이에요.
                       </p>
@@ -253,7 +253,7 @@ export function AutopostPage() {
                         name="allowLive"
                         render={({ field }) => (
                           <FormItem className="contents">
-                            <label className={s.check}>
+                            <label className="autopost-check">
                               <FormControl>
                                 <input
                                   type="checkbox"
@@ -266,7 +266,7 @@ export function AutopostPage() {
                               </FormControl>
                               <span>
                                 실제로 Instagram에 올리기 허용{' '}
-                                <span className={s.muted}>
+                                <span className="autopost-muted">
                                   — 끄면 시험 모드로만 돌아요.
                                   {chosen && !chosen.canPublish
                                     ? ' 이 계정은 게시 권한 없이 연결돼 있어요.'
@@ -278,7 +278,11 @@ export function AutopostPage() {
                         )}
                       />
                       <div>
-                        <button type="submit" className={`${s.btn} ${s.primary}`} disabled={busy}>
+                        <button
+                          type="submit"
+                          className={`autopost-btn autopost-primary`}
+                          disabled={busy}
+                        >
                           설정 저장
                         </button>
                       </div>
@@ -288,14 +292,14 @@ export function AutopostPage() {
               )}
             </section>
 
-            <section className={s.panel} aria-label="콘텐츠 자동 준비">
+            <section className="autopost-panel" aria-label="콘텐츠 자동 준비">
               <h2>콘텐츠 자동 준비</h2>
               <p>
                 {st.preparation.enabled ? (
                   <>
                     {st.preparation.cadence === 'daily' ? '매일' : '매주'} AI가 초안을 만들어 검토
                     대기로 둬요. 다음 준비:{' '}
-                    <b className={s.num}>
+                    <b className="autopost-num">
                       {st.preparation.nextAt
                         ? new Date(st.preparation.nextAt).toLocaleString('ko-KR', {
                             timeZone: 'Asia/Seoul',
@@ -312,15 +316,15 @@ export function AutopostPage() {
               </p>
             </section>
 
-            <section className={s.panel} aria-label="예약 목록">
+            <section className="autopost-panel" aria-label="예약 목록">
               <h2>예약 {st.plans.length ? `· ${st.plans.length}건` : ''}</h2>
               {st.plans.length === 0 ? (
-                <p className={s.muted}>
+                <p className="autopost-muted">
                   아직 예약이 없어요. 자동 게시를 켠 뒤 검토에서 승인하면 여기에 생겨요.
                 </p>
               ) : (
-                <div className={s.wrap}>
-                  <table className={s.table}>
+                <div className="autopost-wrap">
+                  <table className="autopost-table">
                     <thead>
                       <tr>
                         <th>게시 시각</th>
@@ -334,17 +338,21 @@ export function AutopostPage() {
                     <tbody>
                       {st.plans.map(p => (
                         <tr key={p.queueId}>
-                          <td className={s.num}>{p.scheduledLocal}</td>
+                          <td className="autopost-num">{p.scheduledLocal}</td>
                           <td>{p.title || '(제목 없음)'}</td>
                           <td>{p.accountLabel}</td>
                           <td>
-                            <span className={`${s.badge} ${p.live ? s.live : s.test}`}>
+                            <span
+                              className={`autopost-badge ${p.live ? 'autopost-live' : 'autopost-test'}`}
+                            >
                               {p.live ? '실제 게시' : '시험'}
                             </span>
                           </td>
                           <td
                             className={
-                              p.state === 'failed' || p.state === 'unknown' ? s.danger : undefined
+                              p.state === 'failed' || p.state === 'unknown'
+                                ? 'autopost-danger'
+                                : undefined
                             }
                           >
                             {STATE_LABEL[p.state] ?? p.state}
@@ -362,7 +370,7 @@ export function AutopostPage() {
                             {p.state === 'queued' && (
                               <button
                                 type="button"
-                                className={s.btn}
+                                className="autopost-btn"
                                 disabled={busy}
                                 onClick={() =>
                                   void act(

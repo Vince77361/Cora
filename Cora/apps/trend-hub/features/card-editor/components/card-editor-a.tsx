@@ -15,6 +15,7 @@ import {
   orderedLayers,
 } from '@/features/card-editor/utils/layers';
 import { fontFaceCss } from '@/features/card-editor/utils/card-fonts-browser';
+import { Select } from '@/components/ui/select';
 
 /** 미리보기가 PNG와 같은 글꼴로 보이도록 번들 글꼴 @font-face를 페이지에 넣는다 (D04). */
 export function CardFontFaces() {
@@ -32,7 +33,7 @@ export function CharCount({ value, max }: { value: string; max: number }) {
         display: 'block',
         textAlign: 'right',
         fontSize: 12,
-        color: over ? '#b35c00' : '#5d6f66',
+        color: over ? 'hsl(var(--warning))' : 'hsl(var(--muted-foreground))',
         fontWeight: over ? 600 : 400,
       }}
     >
@@ -88,8 +89,8 @@ export function CardFontPicker({
               fontSize: 13,
               fontWeight: scope === v ? 600 : 500,
               cursor: 'pointer',
-              background: scope === v ? '#fff' : 'transparent',
-              color: scope === v ? '#205b4a' : 'rgba(60,60,67,.8)',
+              background: scope === v ? 'hsl(var(--card))' : 'transparent',
+              color: scope === v ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
               boxShadow: scope === v ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
               margin: 0,
             }}
@@ -105,7 +106,7 @@ export function CardFontPicker({
           </label>
         ))}
       </div>
-      <select
+      <Select
         aria-label="서체"
         value={current}
         onChange={e =>
@@ -123,7 +124,7 @@ export function CardFontPicker({
             {f.label} · 점심시간, 오늘도 짧죠
           </option>
         ))}
-      </select>
+      </Select>
     </fieldset>
   );
 }
@@ -141,7 +142,7 @@ export function CardCountPicker({
       style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, whiteSpace: 'nowrap' }}
     >
       카드 장수
-      <select
+      <Select
         style={{ whiteSpace: 'normal' }}
         aria-label="카드 장수"
         value={String(value)}
@@ -153,7 +154,7 @@ export function CardCountPicker({
             {n}장 (표지·마무리 포함)
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }
@@ -288,7 +289,7 @@ export function CardCanvas({
                 border: '1px dashed transparent',
                 cursor: 'text',
               }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = '#205b4a88')}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.53)')}
               onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
             />
           );
@@ -316,7 +317,7 @@ export function CardCanvas({
                 top: pct(l.y + dy, preview.height),
                 width: pct(Math.max(10, l.w + dw), 1080),
                 height: pct(Math.max(10, l.h + dh), preview.height),
-                outline: `1px ${l.locked ? 'dotted #999' : 'solid #205b4a'}`,
+                outline: `1px ${l.locked ? 'dotted hsl(var(--subtle))' : 'solid hsl(var(--primary))'}`,
                 cursor: l.locked ? 'not-allowed' : 'move',
                 touchAction: l.locked ? 'auto' : 'none',
                 transform: l.rotation ? `rotate(${l.rotation}deg)` : undefined,
@@ -343,8 +344,8 @@ export function CardCanvas({
                     height: '100%',
                     font: 'inherit',
                     fontSize: 14,
-                    background: '#fffffff2',
-                    border: '2px solid #205b4a',
+                    background: 'hsl(var(--card) / 0.95)',
+                    border: '2px solid hsl(var(--primary))',
                     resize: 'none',
                     zIndex: 2,
                   }}
@@ -361,7 +362,7 @@ export function CardCanvas({
                     bottom: -6,
                     width: 12,
                     height: 12,
-                    background: '#205b4a',
+                    background: 'hsl(var(--primary))',
                     borderRadius: 2,
                     cursor: 'nwse-resize',
                     touchAction: 'none',
@@ -386,7 +387,7 @@ export function CardCanvas({
         요소는 끌어서 옮기고 모서리로 크기를 바꿉니다. 묶은 요소는 함께 움직입니다.
       </small>
       {error && (
-        <p role="alert" style={{ color: '#a33', margin: 0 }}>
+        <p role="alert" style={{ color: 'hsl(var(--destructive))', margin: 0 }}>
           {error}
         </p>
       )}

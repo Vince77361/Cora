@@ -1,7 +1,6 @@
 'use client';
 import { validateDraft } from '@/features/card-editor/utils/model';
 import { CardFontFaces } from '@/features/card-editor/components/card-editor-a';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { InstagramConnection } from '@/features/publishing';
 import { PublicationDesk } from '@/features/publishing';
 import { ReviewInbox } from '@/features/library';
@@ -65,25 +64,25 @@ function StudioScreen() {
 
   if (!loaded)
     return (
-      <div className={styles.loading}>
+      <div className="studio-loading">
         <Mark />
         <p>Cora를 준비하고 있어요.</p>
       </div>
     );
   if (!user) return <AuthScreen />;
   return (
-    <div className={[styles.app, styles.focused].join(' ')}>
+    <div className={'studio-app studio-focused'}>
       <CardFontFaces />
 
-      <main className={styles.main}>
-        <div className={styles.content} data-view={view}>
+      <main className="studio-main">
+        <div className="studio-content" data-view={view}>
           <StudioTopBar />
 
           <>
             {!['library', 'clients', 'settings'].includes(view) && <ClientBar />}
             {['brief', 'edit', 'ideas', 'assets'].includes(view) && <SubNav />}
             {['publications', 'connections'].includes(view) && (
-              <div className={styles.actions}>
+              <div className="studio-actions">
                 <button onClick={() => navigate('publications')}>승인본 게시 준비</button>
                 <button onClick={() => navigate('connections')}>Instagram 연결</button>
               </div>
@@ -93,12 +92,12 @@ function StudioScreen() {
           </>
 
           {error && (
-            <div role="alert" className={styles.error}>
+            <div role="alert" className="studio-error">
               {error}
             </div>
           )}
           {notice && (
-            <div role="status" className={styles.success}>
+            <div role="status" className="studio-success">
               {notice}
             </div>
           )}

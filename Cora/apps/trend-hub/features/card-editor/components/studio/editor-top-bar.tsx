@@ -1,7 +1,6 @@
 'use client';
 import { Menu, MenuItem } from '@/components/ui/menu';
 import { exportPack, exportJson } from '@/features/card-editor/services/export';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { VersionNav } from '@/features/card-editor/components/version-nav';
 import { saveStatus } from '@/features/card-editor/utils/save-status';
 import { useStudio, useStudioDraft } from '@/features/card-editor/components/studio/studio-context';
@@ -32,11 +31,11 @@ export function EditorTopBar() {
   } = useStudio();
   const draft = useStudioDraft();
   return (
-    <div className={styles.editorTop}>
+    <div className="studio-editorTop">
       <div>
         <h1>{draft.brief.brand}의 콘텐츠</h1>
         {sharedFrom && (
-          <p role="note" className={styles.info}>
+          <p role="note" className="studio-info">
             팀 편집자로 {sharedFrom}의 작업을 편집하고 있습니다. 저장하면 소유자의 작업에
             반영됩니다. 검토 요청·사본·삭제·게시 준비는 소유자만 할 수 있습니다.
           </p>
@@ -77,9 +76,9 @@ export function EditorTopBar() {
           />
         )}
       </div>
-      <div className={styles.actions}>
+      <div className="studio-actions">
         <button
-          className={[styles.secondary, styles.iconButton].join(' ')}
+          className={'studio-secondary studio-iconButton'}
           disabled={busy || !editorHistory.past.length}
           aria-label="실행 취소"
           title="실행 취소"
@@ -88,7 +87,7 @@ export function EditorTopBar() {
           ↶
         </button>
         <button
-          className={[styles.secondary, styles.iconButton].join(' ')}
+          className={'studio-secondary studio-iconButton'}
           disabled={busy || !editorHistory.future.length}
           aria-label="다시 실행"
           title="다시 실행"
@@ -97,7 +96,7 @@ export function EditorTopBar() {
           ↷
         </button>
         <button
-          className={styles.secondary}
+          className="studio-secondary"
           disabled={busy || !!aiOff}
           title={aiOff ?? 'AI로 카드 다시 쓰기'}
           onClick={() => void rewrite()}
@@ -113,7 +112,7 @@ export function EditorTopBar() {
           />
         </Menu>
         <button
-          className={styles.secondary}
+          className="studio-secondary"
           disabled={busy}
           onClick={() =>
             void run(async () => {
@@ -125,7 +124,7 @@ export function EditorTopBar() {
           PNG 묶음 내보내기
         </button>
         <button
-          className={styles.primary}
+          className="studio-primary"
           disabled={busy || audioReading}
           onClick={() => void save()}
         >

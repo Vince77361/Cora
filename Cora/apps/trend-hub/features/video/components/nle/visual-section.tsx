@@ -2,7 +2,6 @@
 // 장면 설정 '화면' 탭의 화면 요소 칸(정보 전달 판): 종류 고르기, 내용 고치기(줄마다 한 항목), 움직임(등장·속도 곡선·길이·방향·사라지기).
 // 고친 글이 규칙에 맞지 않으면 문서는 그대로 두고 칸 아래에 이유를 보여 준다(입력 중인 글은 지우지 않는다).
 import { useEffect, useState } from 'react';
-import s from './nle.module.css';
 import type { VideoDoc } from '@/features/video/utils/scene-doc';
 import {
   VISUAL_KINDS,
@@ -17,6 +16,7 @@ import {
 import { setVisual } from '@/features/video/utils/timeline';
 import { resizeImage } from '@/features/video/utils/upload';
 import type { SetDoc } from './types';
+import { Select } from '@/components/ui/select';
 
 const ENTERS: [Enter, string][] = [
   ['fade', '서서히 나타남'],
@@ -216,12 +216,12 @@ export function VisualSection({
   return (
     <section aria-label="화면 요소">
       <h3>화면 요소</h3>
-      <p className={s.note}>
+      <p className="nle-note">
         정보 전달 판 위에 그릴 것을 고르고 내용을 고쳐요. 뷰어에서 바로 움직임을 볼 수 있어요.
       </p>
-      <label className={s.field}>
+      <label className="nle-field">
         <span>종류</span>
-        <select
+        <Select
           value={v?.kind ?? ''}
           onChange={async e => {
             const k = e.target.value as VisualKind | '';
@@ -236,10 +236,10 @@ export function VisualSection({
               {k.label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {!v || v.kind !== 'source' ? (
-        <label className={s.field}>
+        <label className="nle-field">
           <span>출처 화면 이미지 올리기(기사·발표 캡처)</span>
           <input
             type="file"
@@ -261,7 +261,7 @@ export function VisualSection({
       ) : null}
       {v?.kind === 'number' && (
         <>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>숫자(단위까지, 예: 27.6% · 4,500원)</span>
             <input
               maxLength={12}
@@ -269,7 +269,7 @@ export function VisualSection({
               onChange={e => field({ value: e.target.value }, '숫자')}
             />
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>이름표</span>
             <input
               maxLength={20}
@@ -277,7 +277,7 @@ export function VisualSection({
               onChange={e => field({ label: e.target.value }, '이름표')}
             />
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>게이지 최대값(선택, 비우면 %는 100)</span>
             <input
               type="number"
@@ -297,8 +297,8 @@ export function VisualSection({
       {v && ['bars', 'flow', 'compare', 'list', 'ticker'].includes(v.kind) && (
         <>
           {v.kind === 'compare' && (
-            <div className={s.row}>
-              <label className={s.field}>
+            <div className="nle-row">
+              <label className="nle-field">
                 <span>왼쪽 열</span>
                 <input
                   maxLength={8}
@@ -306,7 +306,7 @@ export function VisualSection({
                   onChange={e => field({ columns: [e.target.value, v.columns[1]] }, '열 이름')}
                 />
               </label>
-              <label className={s.field}>
+              <label className="nle-field">
                 <span>오른쪽 열</span>
                 <input
                   maxLength={8}
@@ -317,7 +317,7 @@ export function VisualSection({
             </div>
           )}
           {v.kind === 'bars' && (
-            <label className={s.field}>
+            <label className="nle-field">
               <span>단위(선택)</span>
               <input
                 maxLength={6}
@@ -327,7 +327,7 @@ export function VisualSection({
             </label>
           )}
           {v.kind === 'list' && (
-            <label className={s.check}>
+            <label className="nle-check">
               <input
                 type="checkbox"
                 checked={v.numbered}
@@ -336,7 +336,7 @@ export function VisualSection({
               번호 붙이기
             </label>
           )}
-          <label className={s.field}>
+          <label className="nle-field">
             <span>{HELP[v.kind]}</span>
             <textarea
               rows={5}
@@ -351,7 +351,7 @@ export function VisualSection({
       )}
       {v?.kind === 'card' && (
         <>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>큰 글(16자)</span>
             <input
               maxLength={16}
@@ -359,7 +359,7 @@ export function VisualSection({
               onChange={e => field({ title: e.target.value }, '카드 글')}
             />
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>작은 글(선택, 30자)</span>
             <input
               maxLength={30}
@@ -372,7 +372,7 @@ export function VisualSection({
               }}
             />
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>로고·아이콘(선택)</span>
             <input
               type="file"
@@ -392,8 +392,8 @@ export function VisualSection({
       )}
       {v?.kind === 'relation' && (
         <>
-          <div className={s.row}>
-            <label className={s.field}>
+          <div className="nle-row">
+            <label className="nle-field">
               <span>왼쪽 상자</span>
               <input
                 maxLength={10}
@@ -401,7 +401,7 @@ export function VisualSection({
                 onChange={e => field({ left: e.target.value }, '관계 상자')}
               />
             </label>
-            <label className={s.field}>
+            <label className="nle-field">
               <span>오른쪽 상자</span>
               <input
                 maxLength={10}
@@ -410,7 +410,7 @@ export function VisualSection({
               />
             </label>
           </div>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>사이 말(선택)</span>
             <input
               maxLength={12}
@@ -423,7 +423,7 @@ export function VisualSection({
               }}
             />
           </label>
-          <label className={s.check}>
+          <label className="nle-check">
             <input
               type="checkbox"
               checked={v.dashed}
@@ -434,7 +434,7 @@ export function VisualSection({
         </>
       )}
       {v?.kind === 'source' && (
-        <label className={s.field}>
+        <label className="nle-field">
           <span>출처 이름</span>
           <input
             maxLength={30}
@@ -444,34 +444,34 @@ export function VisualSection({
         </label>
       )}
       {err && (
-        <p className={s.note} role="alert" style={{ color: '#b42318' }}>
+        <p className="nle-note" role="alert" style={{ color: 'hsl(var(--destructive))' }}>
           {err}
         </p>
       )}
       {v && m && v.kind !== 'photo' && (
         <>
           <h3>움직임</h3>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>나타나는 방법</span>
-            <select value={m.enter} onChange={e => setMotion({ enter: e.target.value as Enter })}>
+            <Select value={m.enter} onChange={e => setMotion({ enter: e.target.value as Enter })}>
               {ENTERS.map(([id, l]) => (
                 <option key={id} value={id}>
                   {l}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>속도 곡선</span>
-            <select value={m.ease} onChange={e => setMotion({ ease: e.target.value as Ease })}>
+            <Select value={m.ease} onChange={e => setMotion({ ease: e.target.value as Ease })}>
               {EASES.map(([id, l]) => (
                 <option key={id} value={id}>
                   {l}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <label className={s.field}>
+          <label className="nle-field">
             <span>걸리는 시간 {m.seconds}초</span>
             <input
               type="range"
@@ -483,9 +483,9 @@ export function VisualSection({
             />
           </label>
           {(m.enter === 'slide' || m.enter === 'stagger') && (
-            <label className={s.field}>
+            <label className="nle-field">
               <span>들어오는 쪽</span>
-              <select
+              <Select
                 value={m.dir ?? ''}
                 onChange={e =>
                   setMotion({ dir: (e.target.value || undefined) as VisualMotion['dir'] })
@@ -497,10 +497,10 @@ export function VisualSection({
                     {l}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
-          <label className={s.check}>
+          <label className="nle-check">
             <input
               type="checkbox"
               checked={m.exit}
@@ -511,7 +511,7 @@ export function VisualSection({
           {v.motion && (
             <button
               type="button"
-              className={s.btn}
+              className="nle-btn"
               onClick={() => {
                 const next = { ...v };
                 delete next.motion;

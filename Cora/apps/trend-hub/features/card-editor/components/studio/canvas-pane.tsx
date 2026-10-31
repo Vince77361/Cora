@@ -1,7 +1,6 @@
 'use client';
 import { cardHeight } from '@/features/card-editor/utils/model';
 import { CardCanvas } from '@/features/card-editor/components/card-editor-a';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { GatedButton, firstGate } from '@/components/ui/gated-button';
 import { useStudio, useStudioDraft } from '@/features/card-editor/components/studio/studio-context';
 
@@ -20,8 +19,8 @@ export function CanvasPane() {
   } = useStudio();
   const draft = useStudioDraft();
   return (
-    <section className={styles.canvas}>
-      <div className={styles.canvasBar}>
+    <section className="studio-canvas">
+      <div className="studio-canvasBar">
         <span>
           1080 × {cardHeight(draft.design?.ratio)} · {draft.design?.ratio ?? '4:5'}
         </span>
@@ -30,7 +29,7 @@ export function CanvasPane() {
         </span>
       </div>
       {preview && (
-        <div className={styles.artwork}>
+        <div className="studio-artwork">
           <CardCanvas
             preview={preview}
             slide={draft.slides[selected]}
@@ -41,11 +40,11 @@ export function CanvasPane() {
         </div>
       )}
       {preview?.overflow && (
-        <p role="alert" className={styles.error}>
+        <p role="alert" className="studio-error">
           글이 카드 밖으로 넘칩니다. 문구를 줄이거나 사진을 빼 주세요.
         </p>
       )}
-      <div className={styles.moveBar}>
+      <div className="studio-moveBar">
         <button disabled={selected === 0} onClick={() => move(-1)} aria-label="카드 앞으로 이동">
           ← 앞으로
         </button>

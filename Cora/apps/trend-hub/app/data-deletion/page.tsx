@@ -11,15 +11,15 @@ const page = {
   margin: '0 auto',
   padding: '40px 22px 64px',
   font: '16px/1.7 var(--font-ui)',
-  color: '#191f28',
+  color: 'hsl(var(--foreground))',
 } as const;
 const card = {
-  background: '#fff',
+  background: 'hsl(var(--card))',
   borderRadius: 16,
   padding: '20px 22px',
   margin: '0 0 16px',
 } as const;
-const muted = { color: '#4e5968' } as const;
+const muted = { color: 'hsl(var(--muted-foreground))' } as const;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const { code } = await searchParams,
@@ -41,7 +41,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         Cora에 저장된 내 자료와 Instagram 연결 정보는 언제든 지울 수 있어요.
       </p>
       {code && (
-        <section style={{ ...card, border: '1px solid #cfe5da' }} aria-live="polite">
+        <section
+          style={{ ...card, border: '1px solid hsl(var(--primary-line))' }}
+          aria-live="polite"
+        >
           <h2 style={{ fontSize: 20, margin: '0 0 4px' }}>삭제 요청 처리 상태</h2>
           {status ? (
             <p style={{ margin: 0 }}>
@@ -79,11 +82,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </p>
       </section>
       <p style={muted}>
-        <a href="/privacy" style={{ color: '#205b4a' }}>
+        <a href="/privacy" style={{ color: 'hsl(var(--primary))' }}>
           개인정보처리방침
         </a>{' '}
         ·{' '}
-        <a href="/terms" style={{ color: '#205b4a' }}>
+        <a href="/terms" style={{ color: 'hsl(var(--primary))' }}>
           이용약관
         </a>
       </p>

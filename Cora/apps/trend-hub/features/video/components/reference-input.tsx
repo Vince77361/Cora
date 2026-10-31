@@ -1,7 +1,6 @@
 'use client';
 // 영상 만들기 '레퍼런스(선택)' 칸: 링크·따라 할 점·영상 파일. 영상은 이 브라우저에서만 프레임을 뽑아 대표 색과 장면 길이를 잰다(서버로 보내지 않음).
 import React, { useState } from 'react';
-import s from './editor.module.css';
 import {
   analyzeReferenceFrames,
   type RefFrame,
@@ -63,15 +62,15 @@ export function ReferenceInput({
     [file, setFile] = useState('');
   const st = value.style;
   return (
-    <details className={s.panel} open={!!(value.url || value.note || value.style)}>
+    <details className="vedit-panel" open={!!(value.url || value.note || value.style)}>
       <summary>
         <b>레퍼런스(선택)</b> · 따라 하고 싶은 영상이 있으면 넣어 주세요
       </summary>
-      <p className={s.muted}>
+      <p className="vedit-muted">
         AI가 대본을 쓸 때 분위기·속도·색을 참고하고, 영상 파일에서 읽은 대표 색은 장면 바탕색에
         써요. 영상은 이 브라우저에서만 읽고 서버로 보내지 않아요.
       </p>
-      <label className={s.field}>
+      <label className="vedit-field">
         레퍼런스 링크
         <input
           value={value.url ?? ''}
@@ -81,7 +80,7 @@ export function ReferenceInput({
           onChange={e => onChange({ ...value, url: e.target.value || undefined })}
         />
       </label>
-      <label className={s.field}>
+      <label className="vedit-field">
         따라 하고 싶은 점
         <textarea
           rows={2}
@@ -92,7 +91,7 @@ export function ReferenceInput({
           onChange={e => onChange({ ...value, note: e.target.value || undefined })}
         />
       </label>
-      <label className={s.field}>
+      <label className="vedit-field">
         레퍼런스 영상 파일(선택 · 앞 2분만 읽어요)
         <input
           type="file"
@@ -116,18 +115,18 @@ export function ReferenceInput({
         />
       </label>
       {busy && (
-        <p className={s.muted} role="status">
+        <p className="vedit-muted" role="status">
           {busy}
         </p>
       )}
       {error && (
-        <p className={s.danger} role="alert">
+        <p className="vedit-danger" role="alert">
           {error}
         </p>
       )}
       {st && (
-        <div className={s.row} style={{ alignItems: 'center', gap: 8 }}>
-          <span className={s.muted}>
+        <div className="vedit-row" style={{ alignItems: 'center', gap: 8 }}>
+          <span className="vedit-muted">
             {file ? `${file}에서 읽은 것` : '읽은 것'}: 평균 장면 {st.avgShot}초 · 컷 {st.cuts}번 ·
             대표 색
           </span>
@@ -141,13 +140,13 @@ export function ReferenceInput({
                 height: 22,
                 borderRadius: 6,
                 background: c,
-                border: '1px solid #d6ddd8',
+                border: '1px solid hsl(var(--border-strong))',
               }}
             />
           ))}
           <button
             type="button"
-            className={s.btn}
+            className="vedit-btn"
             disabled={disabled}
             onClick={() => {
               const n = { ...value };

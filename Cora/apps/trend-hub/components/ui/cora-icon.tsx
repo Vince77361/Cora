@@ -9,15 +9,15 @@ export function CoraIcon({ size = 28 }: { size?: number }) {
       focusable="false"
       style={{ flexShrink: 0, display: 'block' }}
     >
-      <circle cx="50" cy="50" r="50" fill="#215B4A" />
+      <circle cx="50" cy="50" r="50" style={{ fill: 'hsl(var(--primary))' }} />
       <path
         d="M62.2 33.3A20.7 20.7 0 1 0 62.2 66.7"
         fill="none"
-        stroke="#FFFDF8"
+        style={{ stroke: 'hsl(var(--card))' }}
         strokeWidth="10.4"
         strokeLinecap="round"
       />
-      <circle cx="64.7" cy="50" r="6.2" fill="#7FC4A6" />
+      <circle cx="64.7" cy="50" r="6.2" style={{ fill: 'hsl(var(--primary-soft))' }} />
     </svg>
   );
 }

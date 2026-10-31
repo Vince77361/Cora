@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import s from '@/components/ui/workbench.module.css';
 import { ScheduledJobs, schedulerApi } from './scheduler';
 import { apiFetch } from '@/lib/api/client';
 import {
@@ -12,6 +11,7 @@ import {
   type RepublishHistory as History,
   type Simulation,
 } from '../hooks/use-publications';
+import { Select } from '@/components/ui/select';
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '시각 미정';
 const simLabel: Record<string, string> = {
@@ -104,9 +104,9 @@ export function PublicationDesk({
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>게시 준비함</h1>
-      <p className={s.warning}>
+      <p className="desk-warning">
         이 준비함은 승인 버전과 게시 의도를 보관합니다. Instagram 연결은 별도 화면에서 진행하며 이
         준비함의 실제 전송은 아직 연결하지 않았습니다. 승인한 콘텐츠 버전과 게시 의도를 저장합니다.
         예정 시각을 적어도 자동 게시되지 않습니다.
@@ -116,12 +116,12 @@ export function PublicationDesk({
       <button disabled={busy} onClick={() => void run(refresh)}>
         게시 준비 새로고침
       </button>
-      <div className={s.grid}>
-        <section className={s.panel}>
+      <div className="desk-grid">
+        <section className="desk-panel">
           <h2>승인한 콘텐츠로 준비</h2>
           <label>
             승인된 저장 버전
-            <select
+            <Select
               aria-label="승인된 저장 버전"
               value={reviewId}
               onChange={e => setReviewId(e.target.value)}
@@ -132,7 +132,7 @@ export function PublicationDesk({
                   {r.brand} · {r.title} · v{r.version}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             게시 대상 계정 메모
@@ -159,7 +159,7 @@ export function PublicationDesk({
           </p>
           <button
             disabled={busy || !reviewId || !account.trim()}
-            className={s.primary}
+            className="desk-primary"
             onClick={() =>
               void run(async () => {
                 await api({
@@ -178,7 +178,7 @@ export function PublicationDesk({
           {!approvals.length && <p>먼저 작업을 저장하고 다른 계정의 검토 승인을 받아 주세요.</p>}
         </section>
         {!focused && (
-          <section className={s.panel}>
+          <section className="desk-panel">
             <h2>새 예약 작성</h2>
             <p>
               승인된 검토 하나를 골라 채널 이름과 한국 시간(Asia/Seoul)을 정하면 게시 준비, 달력
@@ -187,7 +187,7 @@ export function PublicationDesk({
             </p>
             <label>
               예약할 승인본
-              <select
+              <Select
                 aria-label="예약할 승인본"
                 value={cReview}
                 onChange={e => setCReview(e.target.value)}
@@ -198,7 +198,7 @@ export function PublicationDesk({
                     {r.brand} · {r.title} · v{r.version}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               예약 채널 이름
@@ -234,7 +234,7 @@ export function PublicationDesk({
             </label>
             <button
               disabled={busy || !cReview || !cAccount.trim() || !cTime}
-              className={s.primary}
+              className="desk-primary"
               onClick={() =>
                 void run(async () => {
                   const r = await api({
@@ -259,10 +259,10 @@ export function PublicationDesk({
             </button>
           </section>
         )}
-        <section className={s.panel}>
+        <section className="desk-panel">
           <h2>저장한 게시 준비</h2>
           {jobs.map(j => (
-            <article className={s.row} key={j.id}>
+            <article className="desk-row" key={j.id}>
               <h3>
                 {j.brand} · v{j.version}
               </h3>
@@ -308,14 +308,14 @@ export function PublicationDesk({
         </section>
       </div>
       {!focused && (
-        <section className={s.panel}>
+        <section className="desk-panel">
           <h2>게시 흐름 모의 실행</h2>
           <p>
             네트워크 호출 없이 접수와 결과 대조를 시험합니다. 실제 자동 게시 기능이 아닙니다. 단계
             실행 버튼으로 진행하며, 접수 후 결과 조회는 10초 간격입니다.
           </p>
           {simulations.map(j => (
-            <article className={s.row} key={j.id}>
+            <article className="desk-row" key={j.id}>
               <p>
                 {simLabel[j.state]} · 모의 전송 시도 {j.attempts}회
               </p>
@@ -402,7 +402,7 @@ export function PublicationDesk({
         </section>
       )}
       {history.length > 0 && (
-        <section className={s.panel}>
+        <section className="desk-panel">
           <h2>다시 게시 기록</h2>
           {history.map(h => (
             <p key={h.id}>

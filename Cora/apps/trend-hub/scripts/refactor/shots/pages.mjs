@@ -5,13 +5,11 @@ const [origin, OUT, port] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const PAGES = [
-  ['home', '/workspace?tab=overview'],
-  ['plan', '/workspace?tab=campaign'],
-  ['brand', '/workspace?tab=knowledge'],
   ['make', '/prepare'],
-  ['studio', '/studio'],
-  ['library', '/studio?view=library'],
-  ['settings', '/studio?view=settings'],
+  ['library', '/library'],
+  ['clients', '/studio?view=clients'],
+  ['brief', '/studio?view=brief'],
+  ['settings', '/settings'],
   ['video', '/video'],
   ['autopost', '/results/autopost'],
   ['tracking', '/results/tracking'],

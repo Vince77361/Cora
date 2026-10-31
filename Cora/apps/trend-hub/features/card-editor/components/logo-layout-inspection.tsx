@@ -6,7 +6,6 @@ import {
   requestLogoLayout,
   type LogoLayoutReport,
 } from '@/features/card-editor/utils/logo-layout-request';
-import styles from './studio.module.css';
 
 export function LogoLayoutInspection({
   actorId,
@@ -100,15 +99,15 @@ export function LogoLayoutInspection({
   return (
     <section aria-label="저장 로고 배치 확인">
       <h4>저장본 전체 카드의 로고 배치</h4>
-      <p className={styles.hint}>
+      <p className="studio-hint">
         추가한 로고와 다른 요소의 회전된 상자가 겹치는지, 캔버스 밖인지 확인합니다. 기본 카드
         문안·사진과 실제 픽셀·한국어 글리프는 별도로 확인해 주세요. 이미지의 빈 영역도 상자에
         포함됩니다.
       </p>
-      <div className={styles.actions}>
+      <div className="studio-actions">
         <button
           type="button"
-          className={styles.secondary}
+          className="studio-secondary"
           style={{ minHeight: 44 }}
           disabled={!project || dirty || blocked || busy}
           onClick={read}
@@ -122,7 +121,7 @@ export function LogoLayoutInspection({
         {(report || busy || error) && (
           <button
             type="button"
-            className={styles.secondary}
+            className="studio-secondary"
             style={{ minHeight: 44 }}
             onClick={close}
           >
@@ -131,7 +130,7 @@ export function LogoLayoutInspection({
         )}
       </div>
       {dirty && (
-        <p className={styles.hint}>
+        <p className="studio-hint">
           편집 내용을 먼저 저장해 주세요. 입력이 바뀌면 이전 조회 결과가 닫힙니다.
         </p>
       )}

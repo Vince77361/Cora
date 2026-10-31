@@ -7,7 +7,7 @@ const cell: CSSProperties = {
   whiteSpace: 'normal',
   overflow: 'visible',
   overflowWrap: 'anywhere',
-  borderBottom: '1px solid #dbe1d5',
+  borderBottom: '1px solid hsl(var(--border))',
 };
 const instagramRead =
   '승인·브랜드 지정 후 계정명, 팔로워, 게시물, 좋아요·댓글을 명시적으로 읽습니다.';

@@ -1,7 +1,6 @@
 'use client';
 // 긴 영상 자르기 편집 시작(교수님 10/26): 새로 올리거나, 전에 올린 영상·Cora에서 만든 영상(MP4)을 불러와 통째로 한 장면에 깔고 편집기로 연다.
 import React, { useEffect, useState } from 'react';
-import s from './editor.module.css';
 import { api } from './app';
 import { uploadVideo } from '../utils/upload';
 
@@ -80,14 +79,14 @@ export function SourcePicker({
     });
   const disabled = busy || !!work;
   return (
-    <section className={s.panel} aria-label="내 영상 자르기·편집">
+    <section className="vedit-panel" aria-label="내 영상 자르기·편집">
       <h2>내 영상 자르기·편집</h2>
-      <p className={s.muted}>
+      <p className="vedit-muted">
         긴 영상을 통째로 불러와 자르고 이어 붙인 뒤 MP4로 내보내요. 길이 제한이 없고(원본
         4시간·200MB까지), 원본 소리도 그대로 들어가요. 편집기에서 재생 위치를 놓고 <b>S</b> 나누기,{' '}
         <b>Q</b> 앞 자르기, <b>W</b> 뒤 자르기, <b>Delete</b> 장면 지우기.
       </p>
-      <label className={s.field}>
+      <label className="vedit-field">
         새 영상 올리기 (mp4·mov·webm, 200MB 이하)
         <input
           type="file"
@@ -111,34 +110,34 @@ export function SourcePicker({
         />
       </label>
       {work && (
-        <p className={s.muted} role="status">
+        <p className="vedit-muted" role="status">
           {work}
         </p>
       )}
       {error && (
-        <p role="alert" className={s.danger}>
+        <p role="alert" className="vedit-danger">
           {error}
         </p>
       )}
       <h3>전에 올린 영상</h3>
       {!sources ? (
-        <p className={s.muted}>불러오는 중…</p>
+        <p className="vedit-muted">불러오는 중…</p>
       ) : !sources.length ? (
-        <p className={s.muted}>아직 올린 영상이 없어요.</p>
+        <p className="vedit-muted">아직 올린 영상이 없어요.</p>
       ) : (
         <ul style={{ display: 'grid', gap: 8, padding: 0, listStyle: 'none' }}>
           {sources.map(x => (
-            <li key={x.id} className={s.row} style={{ justifyContent: 'space-between' }}>
+            <li key={x.id} className="vedit-row" style={{ justifyContent: 'space-between' }}>
               <span>
                 <b>{x.name}</b>{' '}
-                <small className={s.muted}>
+                <small className="vedit-muted">
                   {time(x.duration)} · {x.width}×{x.height} · {mb(x.size)}
                   {x.hasAudio ? '' : ' · 소리 없음'}
                 </small>
               </span>
               <button
                 type="button"
-                className={`${s.btn} ${s.primary}`}
+                className={`vedit-btn vedit-primary`}
                 disabled={disabled}
                 onClick={() => void start(x.id)}
               >
@@ -150,20 +149,20 @@ export function SourcePicker({
       )}
       <h3>Cora에서 만든 영상</h3>
       {!made.length ? (
-        <p className={s.muted}>MP4로 내보낸 영상이 여기에 나와요.</p>
+        <p className="vedit-muted">MP4로 내보낸 영상이 여기에 나와요.</p>
       ) : (
         <ul style={{ display: 'grid', gap: 8, padding: 0, listStyle: 'none' }}>
           {made.map(x => (
-            <li key={x.id} className={s.row} style={{ justifyContent: 'space-between' }}>
+            <li key={x.id} className="vedit-row" style={{ justifyContent: 'space-between' }}>
               <span>
                 <b>{x.title}</b>{' '}
-                <small className={s.muted}>
+                <small className="vedit-muted">
                   {time(x.seconds)} · v{x.final!.version} MP4
                 </small>
               </span>
               <button
                 type="button"
-                className={s.btn}
+                className="vedit-btn"
                 disabled={disabled}
                 onClick={() =>
                   void step('영상을 원본으로 가져오는 중…', async () => {

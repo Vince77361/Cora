@@ -4,7 +4,6 @@ import { reviewRequest, type Review } from '@/features/library/services/review-r
 import { ReviewMedia } from './review-media';
 import { ReviewVideo } from '@/features/video';
 import { artwork } from '@/features/card-editor';
-import s from '@/components/ui/workbench.module.css';
 import { CopyButton } from '@/components/ui/copy-button';
 import { PostMockup } from '@/features/card-editor';
 import {
@@ -13,6 +12,7 @@ import {
   REVIEW_FILTERS,
   reviewLabels as labels,
 } from '@/features/library/services/review-status';
+import { Select } from '@/components/ui/select';
 export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientId?: string }) {
   const [items, setItems] = useState<Review[]>([]),
     [selected, setSelected] = useState<Review | null>(null),
@@ -97,7 +97,7 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
     }
   }
   return (
-    <div className={s.root}>
+    <div className="desk-root">
       <h1>콘텐츠 검토함</h1>
       <p>
         요청한 저장 버전의 카드·캡션·원문 자료·영상 설정을 공유합니다. 검토자는 원본을 직접 수정할
@@ -115,8 +115,8 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
       >
         검토 목록 새로고침
       </button>
-      <div className={s.grid}>
-        <section className={s.panel}>
+      <div className="desk-grid">
+        <section className="desk-panel">
           <h2>검토 요청</h2>
           <div role="tablist" aria-label="받은·보낸 검토" style={{ display: 'flex', gap: 6 }}>
             {(
@@ -145,7 +145,7 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <label>
               상태
-              <select
+              <Select
                 aria-label="검토 상태 필터"
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
@@ -155,11 +155,11 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
                     {l}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               브랜드
-              <select
+              <Select
                 aria-label="검토 브랜드 필터"
                 value={brandFilter}
                 onChange={e => setBrandFilter(e.target.value)}
@@ -170,11 +170,11 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
                     {b}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
           {filterReviews(items, userId, box, statusFilter, brandFilter).map(r => (
-            <article className={s.row} key={r.id}>
+            <article className="desk-row" key={r.id}>
               <h3>
                 {r.brand} · {r.title}
               </h3>
@@ -202,7 +202,7 @@ export function ReviewInbox({ userId, clientId = '' }: { userId: string; clientI
             </p>
           )}
         </section>
-        <section className={s.panel}>
+        <section className="desk-panel">
           {selected?.snapshot ? (
             <>
               <h2>

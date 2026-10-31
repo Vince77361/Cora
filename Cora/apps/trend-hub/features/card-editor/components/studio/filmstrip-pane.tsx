@@ -1,6 +1,5 @@
 'use client';
 import { artwork } from '@/features/card-editor/services/artwork';
-import styles from '@/features/card-editor/components/studio.module.css';
 import { GatedButton, firstGate } from '@/components/ui/gated-button';
 import { useStudio, useStudioDraft } from '@/features/card-editor/components/studio/studio-context';
 
@@ -8,11 +7,11 @@ export function FilmstripPane() {
   const { selected, setDraft, setSelected, layoutSlots } = useStudio();
   const draft = useStudioDraft();
   return (
-    <aside className={styles.filmstrip}>
-      <span className={styles.navLabel}>카드 {draft.slides.length}장</span>
+    <aside className="studio-filmstrip">
+      <span className="studio-navLabel">카드 {draft.slides.length}장</span>
       {draft.slides.map((s, i) => (
         <button
-          className={i === selected ? styles.thumbActive : styles.thumb}
+          className={i === selected ? 'studio-thumbActive' : 'studio-thumb'}
           key={s.id}
           onClick={() => setSelected(i)}
           aria-label={`${i + 1}번 카드 선택`}
@@ -26,7 +25,7 @@ export function FilmstripPane() {
         </button>
       ))}
       <GatedButton
-        className={styles.addCard}
+        className="studio-addCard"
         busy={false}
         gate={firstGate([[draft.slides.length >= 12, { reason: '카드는 12장까지예요.' }]])}
         onClick={() => {
