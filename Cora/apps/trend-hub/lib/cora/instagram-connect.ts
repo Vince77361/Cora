@@ -14,7 +14,8 @@ import { IG_API_VERSION } from './publishing/instagram';
  * The code may arrive with "#_" appended; it is stripped. client_id is the Instagram App ID, not the Meta App ID.
  * Tokens are stored encrypted (AES-256-GCM, key from CORA_SECRET_KEY) and never returned to the browser.
  */
-export const IG_SCOPES = ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights', 'instagram_business_manage_comments'];
+// Meta 앱 심사(11/1): 쓰는 기능이 없는 권한은 요청하지 않는다(댓글 수는 기본 권한의 comments_count로 충분).
+export const IG_SCOPES = ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights'];
 export const IG_READ_SCOPES = ['instagram_business_basic', 'instagram_business_manage_insights'];
 export const IG_ENV = IG_OAUTH_ENV;
 const DAY = 86400000, STATE_TTL = 10 * 60000, MAX_TOKEN_SECONDS = 60 * 86400;
@@ -157,6 +158,8 @@ export class InstagramConnections {
     return changed === 1 ? b.access_token : current();
   }
   /** Removes one account, or every account of this user when no id is given. */
+  /** Meta 데이터 삭제 요청: 그 Instagram 계정의 연결을 모든 Cora 계정에서 지운다. */
+  removeByIgUser(igUserId: string) { return Number(this.db.prepare('DELETE FROM ig_accounts WHERE ig_user_id=?').run(igUserId).changes); }
   disconnect(user: string, igUserId?: string) { return (igUserId ? this.db.prepare('DELETE FROM ig_accounts WHERE user_id=? AND ig_user_id=?').run(user, igUserId) : this.db.prepare('DELETE FROM ig_accounts WHERE user_id=?').run(user)).changes > 0; }
   /** Users with a stored connection, for the daily collection. */
   connectedUsers() { return (this.db.prepare('SELECT DISTINCT user_id FROM ig_accounts WHERE expires_at>?').all(this.now()) as { user_id: string }[]).map(r => r.user_id); }

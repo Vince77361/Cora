@@ -43,6 +43,6 @@ export const noClientHeading:Record<string,string>={overview:'어느 브랜드�
 /** 화면 틀(10/31): Cora 메뉴('cora'), 가입하지 않은 크리에이터가 여는 연결 화면은 메뉴 없이('bare'), 그 밖은 예전 트렌드 허브 틀('legacy'). */
 export function shellFor(path:string):'cora'|'bare'|'legacy'{
  if(path.startsWith('/creator/'))return 'bare';
- if(['/workspace','/prepare','/help','/terms','/privacy'].includes(path)||path.startsWith('/studio')||path.startsWith('/video')||path.startsWith('/results/'))return 'cora';
+ if(['/workspace','/prepare','/help','/terms','/privacy','/data-deletion'].includes(path)||path.startsWith('/studio')||path.startsWith('/video')||path.startsWith('/results/'))return 'cora';
  return 'legacy';
 }

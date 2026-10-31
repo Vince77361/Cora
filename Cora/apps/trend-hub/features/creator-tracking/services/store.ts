@@ -62,6 +62,8 @@ export class TrackingStore{
  }
  connections(user:string,group:string){return this.db.prepare('SELECT id,ig_user_id,username,token,expires_at,scopes,connected,invite FROM creator_connections WHERE user_id=? AND group_id=? ORDER BY connected').all(user,group) as {id:string;ig_user_id:string;username:string;token:string;expires_at:number;scopes:string;connected:number;invite:string|null}[];}
  removeConnection(user:string,id:string){return Number(this.db.prepare('DELETE FROM creator_connections WHERE user_id=? AND id=?').run(user,id).changes)>0;}
+ /** Meta 데이터 삭제 요청: 그 Instagram 계정이 허락한 크리에이터 연결을 모든 묶음에서 지운다. */
+ removeConnectionsByIgUser(igUserId:string){return Number(this.db.prepare('DELETE FROM creator_connections WHERE ig_user_id=?').run(igUserId).changes);}
  removeConnectionByInvite(invite:string){return Number(this.db.prepare('DELETE FROM creator_connections WHERE invite=?').run(invite).changes)>0;}
  // ── 연결 초대·OAuth 상태 ──
  createInvite(user:string,group:string,now:number,ttl:number){const token=randomBytes(24).toString('base64url');this.db.prepare('INSERT INTO track_invites(token,user_id,group_id,created,expires) VALUES(?,?,?,?,?)').run(token,user,group,now,now+ttl);return token;}

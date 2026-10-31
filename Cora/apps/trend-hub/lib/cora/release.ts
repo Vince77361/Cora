@@ -3,6 +3,8 @@ import {isCoraGuidePath} from './legacy-access';
 export type ProductMode = 'focused' | 'labs';
 export function productMode(value = process.env.CORA_PRODUCT_MODE): ProductMode { return value === 'labs' ? 'labs' : 'focused'; }
 const methods: Record<string, string[]> = {
+ // Meta 데이터 삭제 요청 콜백(11/1): Meta 서버가 로그인 없이 signed_request로 부른다. 라우트가 서명을 검증한다.
+ 'meta/data-deletion':['POST'],
  'production-document':['POST'], 'review-video':['GET'], 'production-pdf':['POST'],
  'production-files':['GET','POST'], 'production-video':['POST'], 'production-export':['GET'], 'content-feedback-history':['GET','POST'], 'campaign-content-feedback':['GET'], 'campaign-results':['GET'], home:['GET'], budget:['GET'],
  results:['GET'], executions:['GET','POST'], 'production-requests':['GET','POST'], 'production-claims':['GET','POST'], 'production-results':['GET','POST'], campaign:['GET','POST'], strategy:['GET','POST'], preparation:['GET','POST'], weekly:['GET','POST'], recovery:['GET','POST'], session:['GET','POST','DELETE'], projects:['GET','POST'], clients:['GET','POST'],
@@ -28,7 +30,7 @@ const actions: Record<string, string[]> = {
 export function releaseDenial(path: string, method: string, payload?: unknown, mode: ProductMode = productMode()) {
  if(mode==='labs')return null;
  if(isCoraGuidePath(path))return ['GET','HEAD'].includes(method)?null:'사용 안내는 읽기만 가능합니다.';
- if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/results/autopost'||path==='/results/tracking'||/^\/creator\/connect\/[A-Za-z0-9_-]{20,64}$/.test(path)||path==='/help'||path==='/terms'||path==='/privacy'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
+ if(path==='/'||path==='/studio'||path==='/prepare'||path==='/workspace'||path==='/video'||path==='/results/autopost'||path==='/results/tracking'||/^\/creator\/connect\/[A-Za-z0-9_-]{20,64}$/.test(path)||path==='/help'||path==='/terms'||path==='/privacy'||path==='/data-deletion'||path==='/favicon.ico'||path.startsWith('/_next/'))return null;
  if(!path.startsWith('/api/'))return '이 화면은 후속 기능으로 보존되어 있습니다.';
  const relative=path.replace(/^\/api\/cora\//,'');
  let allowed=Object.hasOwn(methods,relative)?methods[relative]:undefined;
