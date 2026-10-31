@@ -7,7 +7,7 @@
 ## 결과 요약
 
 - 기준 `aecee30` → `cora/yubi-match-base`: 파일 1315개 변경, 줄 +23,342 / −112,427(대부분 예전 트렌드 작업실 삭제).
-- 테스트: 통과 1499, 실패 0, 건너뜀 1(OCR 실행 파일 없음). tsc·prettier·`next build`·경계 검사(`tests/architecture/boundaries.test.ts`)·도달성(`node scripts/refactor/reach.mjs`: 안 닿는 파일 0) 모두 통과.
+- 테스트: 통과 1500, 실패 0, 건너뜀 1(OCR 실행 파일 없음). tsc·prettier·`next build`·경계 검사(`tests/architecture/boundaries.test.ts`)·도달성(`node scripts/refactor/reach.mjs`: 안 닿는 파일 0) 모두 통과.
 
 ## 지운 것
 
@@ -40,8 +40,8 @@
 
 ## 테스트 수 맞춰 보기
 
-기준선 통과 2350 − 지운 파일 885 − 지운 파일 5(instagram-test-account) − 남은 파일에서 뺀 단언 24 + 새 시험 63 = **1499**.
-뺀 단언 24개(파일별)는 `test-edits.md`에 있고, 새 시험 63개는 `route·envelope·client·schemas·legacy-redirects·route-schemas·design-tokens·editor-store·migrate·migrate-legacy·legacy-tables·boot·boundaries`다.
+기준선 통과 2350 − 지운 파일 885 − 지운 파일 5(instagram-test-account) − 남은 파일에서 뺀 단언 24 + 새 시험 64 = **1500**.
+뺀 단언 24개(파일별)는 `test-edits.md`에 있고, 새 시험 64개는 `route·envelope·client·schemas·legacy-redirects·route-schemas·design-tokens·editor-store·migrate·migrate-legacy·legacy-tables·boot·boundaries`다.
 기준선 파일 중 이름이 같은 파일이 통과 수가 줄어든 곳은 위 24개뿐이다(파일별 대조 결과).
 
 ## 번들 크기 (`next build`, First Load JS)
@@ -75,4 +75,4 @@
 1. Render 셸에서 디스크 백업: `mkdir /var/data/cora/backup-YYYYMMDD` 후 `node -e "new (require('node:sqlite').DatabaseSync)('/var/data/cora/studio.sqlite').exec(\"VACUUM INTO '/var/data/cora/backup-YYYYMMDD/studio.sqlite'\")"`. 파일(영상·사진)은 디스크에 그대로 있다.
 2. 새 브랜치 푸시 → Render가 자동 배포. 처음 켜질 때 `bootDatabase`가 옛 DB를 새 구조로 옮기고 옛 파일은 `studio.sqlite.legacy`로 남긴다. 백업 폴더가 없거나 검증이 틀리면 서버가 시작하지 않고 로그에 이유를 남긴다(옛 DB는 그대로).
 3. 헬스 확인: `/privacy` 200, 로그인, 옮긴 프로젝트 열기, 영상 한 건 렌더.
-4. 되돌리기: Render에서 이전 배포로 롤백하고 `studio.sqlite.legacy`를 `studio.sqlite`로 되돌린다(`backup-*`에도 사본이 있다).
+4. 되돌리기: Render에서 이전 배포로 롤백하고, 새 `studio.sqlite*`를 치운 뒤 `studio.sqlite.legacy`(와 `.legacy-wal`·`.legacy-shm`)를 이름에서 `.legacy`를 빼 되돌린다(`backup-*`에도 사본이 있다). 명령은 `README-배포.md`.

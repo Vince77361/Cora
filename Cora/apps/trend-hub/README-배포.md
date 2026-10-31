@@ -35,7 +35,12 @@
    - 외래키·렌더 폴더·토큰 복호화 검사를 통과하면 옛 파일을 `studio.sqlite.legacy`로 남기고 새 파일로 바꾼다.
    - `backup-*` 폴더(안에 `.sqlite`)가 없거나 검사가 틀리면 **서버가 시작하지 않고** 로그에 이유를 남긴다. 옛 DB는 그대로다.
 3. **확인**: `/privacy`가 200인지, 로그인되는지, 옮긴 프로젝트가 열리는지, 영상 한 건이 렌더되는지 본다.
-4. **되돌리기**: Render에서 이전 배포로 롤백하고, `studio.sqlite.legacy`를 `studio.sqlite`로 되돌린다(`backup-*`에도 사본이 있다).
+4. **되돌리기**: Render에서 이전 배포로 롤백한 뒤 셸에서 새 파일을 치우고 옛 파일을 되돌린다(`backup-*`에도 사본이 있다).
+   ```bash
+   cd /var/data/cora
+   rm -f studio.sqlite studio.sqlite-wal studio.sqlite-shm
+   for f in studio.sqlite*.legacy* ; do mv "$f" "$(echo $f | sed 's/\.legacy//')"; done
+   ```
 
 내 컴퓨터에서 미리 보려면(옛 DB 복사본 폴더에서):
 

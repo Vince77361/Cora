@@ -65,8 +65,10 @@ export function migrateLegacyFile(
         throw new Error('옛 데이터 이전 검증에 실패했습니다: ' + report.problems.join(' / '));
       return report;
     }
-    for (const s of ['-wal', '-shm']) rmSync(file + s, { force: true });
+    // 옛 파일의 WAL·SHM은 지우지 않고 이름만 따라 바꾼다(아직 합쳐지지 않은 쓰기가 거기 있을 수 있다).
     renameSync(file, file + '.legacy');
+    for (const s of ['-wal', '-shm'])
+      if (existsSync(file + s)) renameSync(file + s, file + '.legacy' + s);
     renameSync(next, file);
     return report;
   } catch (e) {

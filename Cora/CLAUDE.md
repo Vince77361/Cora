@@ -6,7 +6,7 @@
 - 서버: 라우트는 `defineRoute`(zod 검사 → 기능 서버 함수 → 응답), 오류는 `{ error: { code, message } }` 하나.
 - 화면: TanStack Query(서버 데이터)·zustand(편집 상태)·react-hook-form+zod(폼)·react-hot-toast(안내)·Tailwind+shadcn 토큰(`docs/design/DESIGN.md`).
 - DB: SQLite 유지. 번호 붙은 마이그레이션(`lib/db/migrations`)과 프로젝트·Instagram 계정 소프트 삭제. 옛 DB는 `backup-*` 폴더가 있을 때만 시작할 때 새 구조로 옮긴다(`npm run cora:migrate -- --dry-run`으로 미리 본다).
-- 검증: `npm test`(1499 통과), `npx tsc --noEmit`, `npx prettier --check .`, `npx next build`. 유료 AI 호출·실제 SNS 게시·외부 메시지·고객 DB 접근 금지는 그대로다.
+- 검증: `npm test`(1500 통과), `npx tsc --noEmit`, `npx prettier --check .`, `npx next build`. 유료 AI 호출·실제 SNS 게시·외부 메시지·고객 DB 접근 금지는 그대로다.
 
 ## S169 일반 텍스트 URL 원문·자료탐색재활용3행 대조 · 2026-10-14
 

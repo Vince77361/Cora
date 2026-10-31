@@ -82,3 +82,18 @@ test('검증이 실패하면 새 DB를 지우고 옛 DB를 그대로 둔 채 시
   assert.deepEqual(readFileSync(path.join(dir, 'studio.sqlite')), before);
   assert.equal(existsSync(path.join(dir, 'studio.sqlite.new')), false);
 });
+
+test('옛 DB의 아직 합치지 않은 WAL도 .legacy 옆에 그대로 남긴다', () => {
+  const dir = legacyFolder();
+  addBackup(dir);
+  const file = path.join(dir, 'studio.sqlite');
+  const writer = new DatabaseSync(file);
+  writer.exec('PRAGMA journal_mode=WAL');
+  writer.prepare("INSERT INTO users VALUES ('u2','late@b.co','s','h')").run();
+  assert.ok(existsSync(file + '-wal'), '시험 준비: WAL이 남아 있어야 한다');
+  const db = bootDatabase({ CORA_DATA_DIR: dir });
+  assert.equal((db.prepare('SELECT count(*) n FROM users').get() as { n: number }).n, 2);
+  db.close();
+  assert.ok(existsSync(file + '.legacy-wal'), '옛 파일과 함께 WAL을 보존한다');
+  writer.close();
+});
