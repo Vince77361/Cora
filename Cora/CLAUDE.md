@@ -1,3 +1,13 @@
+## 새 뼈대 (cora/yubi-match-base) · 2026-11-01
+
+앱 코드(`apps/trend-hub`)를 Vince_Wiki 규칙으로 다시 짰다. 새로 일하기 전에 `apps/trend-hub/docs/refactor/STRUCTURE.md`(폴더 규칙)와 `RESULT.md`(지운 것·옮긴 것·바뀐 규칙·배포 순서)를 먼저 읽는다.
+
+- 구조: `app/`은 라우팅만, 기능은 `features/<기능>/{components,hooks,services,utils,__tests__}`와 공개 입구 `index.ts`(브라우저)·`server.ts`(서버). 기능끼리는 공개 입구로만 부르고 `lib`은 기능을 부르지 않는다. `tests/architecture/boundaries.test.ts`가 검사한다.
+- 서버: 라우트는 `defineRoute`(zod 검사 → 기능 서버 함수 → 응답), 오류는 `{ error: { code, message } }` 하나.
+- 화면: TanStack Query(서버 데이터)·zustand(편집 상태)·react-hook-form+zod(폼)·react-hot-toast(안내)·Tailwind+shadcn 토큰(`docs/design/DESIGN.md`).
+- DB: SQLite 유지. 번호 붙은 마이그레이션(`lib/db/migrations`)과 프로젝트·Instagram 계정 소프트 삭제. 옛 DB는 `backup-*` 폴더가 있을 때만 시작할 때 새 구조로 옮긴다(`npm run cora:migrate -- --dry-run`으로 미리 본다).
+- 검증: `npm test`(1499 통과), `npx tsc --noEmit`, `npx prettier --check .`, `npx next build`. 유료 AI 호출·실제 SNS 게시·외부 메시지·고객 DB 접근 금지는 그대로다.
+
 ## S169 일반 텍스트 URL 원문·자료탐색재활용3행 대조 · 2026-10-14
 
 제품b9e12f75 · RF017 대조 중 text/plain 응답을 HTML로 처리해 부등호·꺾쇠 문구·entity 문자열·공백/개행을 지우는 누락을 새5 중1통과/4실패로 재현했다. 최종 응답 MIME에 따라 일반 텍스트 내부 원문을 보존한다. 기존 앞뒤 trim/최소길이/16000자·2MB·HTTPS/publicIP/리디렉션 제한과 HTML 추출을 유지한다. 새5/5에서 UTF8 청크·리디렉션·잘림·미리보기 무쓰기·사람의 자료 저장/확정/주간 저장·옛 자료 보존을 확인했다. 실제 외부 URL·원본 응답 byte 보관·모든 문서/의미 품질 인증은 아니다.

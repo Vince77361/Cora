@@ -9,7 +9,7 @@ lib/<이름>/          여러 기능이 같이 쓰는 것(ai · db · http · sc
 hooks/               여러 기능이 같이 쓰는 훅
 ```
 
-기능 폴더 이름: `auth` · `brands` · `card-editor` · `video` · `photo-planning` · `publishing` · `tracking` · `library`
+기능 폴더 이름: `auth` · `brands` · `card-editor` · `library` · `make` · `photo-planning` · `planning` · `publishing` · `tracking` · `video`
 
 규칙: 기능끼리는 공개 입구로만, lib은 기능을 부르지 않음, 어디에 둘지는 소비자가 정한다(쓰는 기능이 하나면 그 기능, 둘 이상이면 lib).
 `tests/architecture/boundaries.test.ts`가 이 규칙을 검사한다.
