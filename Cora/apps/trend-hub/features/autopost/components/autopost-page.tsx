@@ -46,7 +46,7 @@ export function AutopostPage(){
    <section className={s.panel} aria-label="지금 상태">
     <div className={s.row}>
      <span className={`${s.badge} ${!draft.enabled?s.off:st.gate.live?s.live:s.test}`}>{!draft.enabled?'꺼짐':st.gate.live?'실제 게시':'시험 모드'}</span>
-     <span className={s.muted}>{st.running?'서버에서 예약 게시가 돌고 있어요.':'서버에서 예약 게시가 꺼져 있어요(CORA_SCHEDULER·CORA_AUTOPOST). 예약은 만들어지지만 시각이 돼도 올라가지 않아요.'}</span>
+     <span className={s.muted}>{st.running?'서버에서 예약 게시가 돌고 있어요.':'자동 게시가 아직 켜지지 않았어요. 예약은 저장되지만 정한 시각이 돼도 올라가지 않아요. 운영자에게 켜 달라고 요청해 주세요.'}</span>
     </div>
     {draft.enabled&&!st.gate.live&&<div><p className={s.muted}>시험 모드에서는 Instagram에 올리지 않고 게시 과정만 흉내 내요. 실제 게시가 되려면:</p><ul>{st.gate.reasons.map(r=><li key={r}>{r}</li>)}</ul></div>}
    </section>

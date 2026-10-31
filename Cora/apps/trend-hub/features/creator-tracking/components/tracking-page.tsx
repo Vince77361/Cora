@@ -56,7 +56,7 @@ export function TrackingPage(){
   {error&&<p className={s.notice} role="alert">{error}</p>}
   {note&&<p className={s.ok} role="status">{note}</p>}
   {st&&<>
-   <p className={s.muted}>{st.running?'서버에서 자동 수집이 돌고 있어요.':'서버에서 자동 수집이 꺼져 있어요(CORA_SCHEDULER·CORA_TRACKING). ‘지금 새로고침’으로는 가져올 수 있어요.'} · {st.keyReady?`공개 숫자 오늘 ${st.calls.used}/${st.calls.limit}회`:'공개 숫자를 가져올 키(TIKHUB_KEY)가 서버에 없어요.'}</p>
+   <p className={s.muted}>{st.running?'서버에서 자동 수집이 돌고 있어요.':'자동 수집이 꺼져 있어요. ‘지금 새로고침’을 누르면 바로 가져와요.'} · {st.keyReady?`공개 숫자 오늘 ${st.calls.used}/${st.calls.limit}회`:'좋아요·조회수 같은 공개 숫자는 아직 가져올 수 없어요(운영자 설정 필요).'}</p>
 
    <section className={s.panel} aria-label="추적 묶음 만들기">
     <h2>{st.groups.length?'새 추적 묶음':'첫 추적 묶음 만들기'}</h2>

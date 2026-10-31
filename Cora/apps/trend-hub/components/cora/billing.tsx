@@ -20,7 +20,7 @@ export function BillingDesk(){
  const change=(plan:string)=>run(async()=>{const v=await api({action:'change-plan',plan,period}) as unknown as{action:string;order?:Order;effectiveAt?:string};if(v.order){setOrder(v.order);setNotice('업그레이드 주문을 만들었습니다. 결제가 승인되면 바로 적용됩니다.');}else setNotice(v.action==='scheduled'?`${new Date(v.effectiveAt!).toLocaleDateString('ko-KR')}에 변경이 예약되었습니다.`:'예약된 변경이 없습니다.');});
  if(!data)return <div className={s.root}><h1>사용량과 결제</h1>{error?<p role="alert">{error}</p>:<p>불러오는 중입니다.</p>}</div>;
  const a=data.account;
- return <div className={s.root}><h1>사용량과 결제</h1><p className={s.warning}>토스페이먼츠 테스트 모드입니다. 실제 결제는 일어나지 않으며, 결제 승인 확인에는 서버의 테스트 키(CORA_TOSS_CLIENT_KEY, CORA_TOSS_SECRET_KEY)가 필요합니다. {data.payments.configured?'테스트 키가 설정되어 있습니다.':'현재 테스트 키가 설정되어 있지 않습니다.'}</p>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
+ return <div className={s.root}><h1>사용량과 결제</h1><p className={s.warning}>토스페이먼츠 시험 모드예요. 실제 결제는 일어나지 않아요. {data.payments.configured?'결제 시험을 해 볼 수 있어요.':'결제 시험 설정이 아직 없어 결제 확인은 할 수 없어요(운영자 설정 필요).'}</p>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <div className={s.grid}><section className={s.panel}><h2>내 플랜과 체험 기간</h2><h3>{a.planLabel} 플랜{a.periodEnd?` · ${new Date(a.periodEnd).toLocaleDateString('ko-KR')}까지`:''}</h3>
    <p>{a.trialActive?`체험 기간이 ${new Date(a.trialEnd).toLocaleDateString('ko-KR')}에 끝납니다(${a.trialDaysLeft}일 남음).`:`체험 기간은 ${new Date(a.trialEnd).toLocaleDateString('ko-KR')}에 끝났습니다.`}</p>
    <p>남은 크레딧 <strong aria-label="크레딧 잔액">{a.balance.toLocaleString('ko-KR')}</strong>개 · 최근 24시간 AI 실행 {a.usage.runs24h}/{a.usage.runLimit}회 · 최근 24시간 크레딧 사용 {a.usage.creditsSpent24h}개</p>

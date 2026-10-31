@@ -66,6 +66,19 @@ Render 대시보드 → **Environment** → 아래 다섯 개를 추가합니다
 바꿀 수 있습니다.** 값으로 못 박고 싶으면 `TREND_HUB_MAX_RUNS_PER_DISCOVERY` ·
 `TREND_HUB_MAX_RUNS_PER_DAY` 를 넣으세요.
 
+### Cora 자동 기능 켜기 (화면에서는 이름을 숨김)
+
+화면에는 "자동 게시가 아직 켜지지 않았어요"처럼만 보입니다. 켜려면 아래 값을 넣으세요.
+
+| 이름 | 무엇을 켜나 |
+|---|---|
+| `CORA_SCHEDULER=1` | 예약 작업을 서버가 정한 시각에 자동 실행 |
+| `CORA_AUTOPOST=1` | 승인한 콘텐츠 자동 게시 (`CORA_SCHEDULER`와 함께) |
+| `CORA_TRACKING=1` | 성과 추적 자동 수집 (`CORA_SCHEDULER`와 함께) |
+| `CORA_SCHEDULER_AI=1` | 예약 실행 중 유료 AI 호출 허용 |
+| `TIKHUB_KEY` | 성과 추적의 공개 숫자(좋아요·조회수) |
+| `CORA_TOSS_CLIENT_KEY` · `CORA_TOSS_SECRET_KEY` | 토스페이먼츠 결제 시험 |
+
 `RADAR_BASE` 는 트렌드 레이더를 따로 띄웠을 때만 넣습니다. 없으면 레이더 버튼이 화면에서
 내려가고, 이미 쌓인 레이더 후보는 그대로 보입니다.
 
