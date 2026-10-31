@@ -67,15 +67,28 @@ export function migrateLegacy(
           !newDb.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t.name)
         ) {
           newDb.exec(t.sql.replace(/^CREATE TABLE\s+/i, 'CREATE TABLE IF NOT EXISTS '));
-          for (const ix of oldDb
-            .prepare(
-              "SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL"
-            )
-            .all(t.name) as { sql: string }[])
-            newDb.exec(
-              ix.sql.replace(/^CREATE (UNIQUE )?INDEX\s+/i, 'CREATE $1INDEX IF NOT EXISTS ')
-            );
         }
+        // 옛 DB에서 단계별로(ALTER) 덧붙은 열이 새 표에 없으면 같은 모양으로 더해 값을 잃지 않는다.
+        const have = cols(newDb, t.name);
+        for (const c of oldDb.prepare(`PRAGMA table_info(${q(t.name)})`).all() as {
+          name: string;
+          type: string;
+          dflt_value: string | null;
+        }[])
+          if (!have.includes(c.name))
+            newDb.exec(
+              `ALTER TABLE ${q(t.name)} ADD COLUMN ${q(c.name)} ${c.type}` +
+                (c.dflt_value == null ? '' : ` DEFAULT ${c.dflt_value}`)
+            );
+        // 색인은 핵심 표(번호 마이그레이션이 만든 표)에도 옛 것과 같게 만든다.
+        for (const ix of oldDb
+          .prepare(
+            "SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL"
+          )
+          .all(t.name) as { sql: string }[])
+          newDb.exec(
+            ix.sql.replace(/^CREATE (UNIQUE )?INDEX\s+/i, 'CREATE $1INDEX IF NOT EXISTS ')
+          );
         const shared = cols(oldDb, t.name).filter(c => cols(newDb, t.name).includes(c));
         const insert = newDb.prepare(
           `INSERT OR IGNORE INTO ${q(t.name)}(${shared.map(q).join(',')}) VALUES (${shared.map(() => '?').join(',')})`

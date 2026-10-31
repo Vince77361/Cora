@@ -1,16 +1,7 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { validateDraft } from '@/features/card-editor/utils/model';
 import { CardFontFaces } from '@/features/card-editor/components/card-editor-a';
-import { InstagramConnection } from '@/features/publishing';
-import { PublicationDesk } from '@/features/publishing';
-import { ReviewInbox } from '@/features/library';
-import { LibraryDesk } from '@/features/card-editor/components/library';
-import { SettingsDesk } from '@/features/auth';
-import { AccountPanel } from '@/features/auth';
-import { ReferenceIdeas, ScriptImport } from '@/features/card-editor/components/platform-assist';
-import { ClipEditor } from '@/features/video';
-import { ShortsStudio } from '@/features/video';
-import { ImportDesk } from '@/features/brands';
 import { useStudioController } from '@/features/card-editor/hooks/studio/use-studio';
 import { StudioProvider, useStudio } from '@/features/card-editor/components/studio/studio-context';
 import { Mark } from '@/features/card-editor/components/studio/shared';
@@ -20,9 +11,34 @@ import { ClientBar } from '@/features/card-editor/components/studio/client-bar';
 import { SubNav } from '@/features/card-editor/components/studio/sub-nav';
 import { ClientsView } from '@/features/card-editor/components/studio/clients-view';
 import { BriefStep } from '@/features/card-editor/components/studio/brief-step';
-import { IdeasStep } from '@/features/card-editor/components/studio/ideas-step';
-import { EditStep } from '@/features/card-editor/components/studio/edit-step';
 import { LibraryView } from '@/features/card-editor/components/studio/library-view';
+
+// 화면마다 따로 받는다: 보관함·설정만 열 때 편집기·영상·게시 코드를 내려받지 않는다.
+const IdeasStep = dynamic(() =>
+  import('@/features/card-editor/components/studio/ideas-step').then(m => m.IdeasStep)
+);
+const EditStep = dynamic(() =>
+  import('@/features/card-editor/components/studio/edit-step').then(m => m.EditStep)
+);
+const LibraryDesk = dynamic(() =>
+  import('@/features/card-editor/components/library').then(m => m.LibraryDesk)
+);
+const ReferenceIdeas = dynamic(() =>
+  import('@/features/card-editor/components/platform-assist').then(m => m.ReferenceIdeas)
+);
+const ScriptImport = dynamic(() =>
+  import('@/features/card-editor/components/platform-assist').then(m => m.ScriptImport)
+);
+const InstagramConnection = dynamic(() =>
+  import('@/features/publishing').then(m => m.InstagramConnection)
+);
+const PublicationDesk = dynamic(() => import('@/features/publishing').then(m => m.PublicationDesk));
+const ReviewInbox = dynamic(() => import('@/features/library').then(m => m.ReviewInbox));
+const SettingsDesk = dynamic(() => import('@/features/auth').then(m => m.SettingsDesk));
+const AccountPanel = dynamic(() => import('@/features/auth').then(m => m.AccountPanel));
+const ClipEditor = dynamic(() => import('@/features/video').then(m => m.ClipEditor));
+const ShortsStudio = dynamic(() => import('@/features/video').then(m => m.ShortsStudio));
+const ImportDesk = dynamic(() => import('@/features/brands').then(m => m.ImportDesk));
 
 /** 카드 스튜디오: 상태와 동작은 useStudioController가 갖고, 화면 조각은 StudioProvider로 받아 쓴다. */
 export function Studio({ initialView }: { initialView?: 'library' | 'settings' } = {}) {

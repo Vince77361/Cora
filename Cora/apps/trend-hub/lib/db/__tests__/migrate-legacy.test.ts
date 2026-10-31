@@ -193,3 +193,35 @@ test('--dry-run은 표별 행 수만 알려 주고 아무것도 쓰지 않는다
   assert.equal(count(f.newDb, 'projects'), 0);
   assert.equal(existsSync(path.join(f.newRoot, 'u1')), false);
 });
+
+test('옛 DB에서 단계별로 덧붙인 열(work_items.client_id)도 값과 함께 옮긴다', () => {
+  const f = fixture();
+  f.oldDb.exec('ALTER TABLE work_items ADD COLUMN client_id TEXT');
+  f.oldDb
+    .prepare(
+      "INSERT INTO work_items(id,user_id,kind,title,data,created,client_id) VALUES ('w1','u1','note','메모','{}','2026-10-01','c1')"
+    )
+    .run();
+  const r = migrateLegacy(f.oldDb, f.newDb, f.opts);
+  assert.deepEqual(r.problems, []);
+  assert.equal(
+    (
+      f.newDb.prepare("SELECT client_id FROM work_items WHERE id='w1'").get() as {
+        client_id: string;
+      }
+    ).client_id,
+    'c1'
+  );
+});
+
+test('옛 DB의 색인은 핵심 표에도 만들어진다', () => {
+  const f = fixture();
+  f.oldDb.exec('ALTER TABLE work_items ADD COLUMN client_id TEXT');
+  f.oldDb.exec('CREATE INDEX work_items_client ON work_items(user_id,client_id)');
+  migrateLegacy(f.oldDb, f.newDb, f.opts);
+  assert.ok(
+    f.newDb
+      .prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='work_items_client'")
+      .get()
+  );
+});

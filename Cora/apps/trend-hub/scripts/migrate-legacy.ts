@@ -18,7 +18,10 @@ try {
   if (!isLegacyDb(file))
     throw new Error('이미 새 구조이거나 옛 Cora DB가 아닙니다. 할 일이 없습니다.');
   if (!dryRun) {
-    const stamp = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+    const stamp = new Date(Date.now() + 9 * 3600_000)
+      .toISOString()
+      .slice(0, 10)
+      .replaceAll('-', ''); // 한국 날짜
     const backup = path.join(dir, 'backup-' + stamp);
     backupDatabase(file, backup);
     process.stdout.write(`백업을 만들었습니다: ${backup}\n`);

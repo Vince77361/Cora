@@ -59,5 +59,9 @@
   },
   "engines": {
     "node": ">=22.13.0"
-  }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./lib/schemas/common.ts"
+  ]
 }
