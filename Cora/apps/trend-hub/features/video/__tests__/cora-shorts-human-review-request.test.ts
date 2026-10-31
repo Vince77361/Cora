@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSource } from '@/tests/support/source-text';
+import { readSource, readStudioSource } from '@/tests/support/source-text';
 import {
   requestShortsHumanReview,
   sameShortsCandidate,
@@ -263,7 +263,7 @@ test('historical assessments remain read-only and do not imply current quality o
 test('screen connects only original candidates and protects review edits across navigation, input changes and unmount', () => {
   const shorts = readSource('features/video/components/shorts.tsx'),
     panel = readSource('features/video/components/shorts-human-review.tsx'),
-    studio = readSource('features/card-editor/components/studio.tsx');
+    studio = readStudioSource();
   assert.match(shorts, /sameShortsCandidate\(plan.candidates\[i\],c\)/);
   assert.match(shorts, /fieldset disabled=\{reviewGuard\|\|blocked\|\|busy\}/);
   assert.match(shorts, /onGuardChange=\{reportReviewGuard\}/);
@@ -291,7 +291,7 @@ test('screen connects only original candidates and protects review edits across 
 });
 
 test('guard message clears when evaluation is saved/discarded and edited candidate closes clean assessment', () => {
-  const studio = readSource('features/card-editor/components/studio.tsx'),
+  const studio = readStudioSource(),
     shorts = readSource('features/video/components/shorts.tsx');
   assert.match(studio, /if\(!shortsGuard\)setError\(old=>old==='숏츠 사람 평가/);
   assert.match(

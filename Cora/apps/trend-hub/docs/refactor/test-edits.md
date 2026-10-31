@@ -40,3 +40,4 @@
 - 지운 라우트(production-claims·requests·results, campaign, strategy, discover, campaign-content-feedback)에 대한 releaseDenial 단언을 해당 라이브러리 시험에서 뺌(라이브러리와 그 시험은 남김).
 - cora-legacy-access: /settings를 보호 경로 예시에서 공개 경로로 옮김(새 /library·/settings 화면)
 - cora-release: 라우트가 export const GET = defineRoute(...) 모양이 되어 메서드 찾는 정규식을 함수·상수 둘 다 받게 고침
+- cora-draft-brand-review·shorts-human-review-request·text-ai-state: studio.tsx를 조각으로 나눠, 원문 검사는 readStudioSource(스튜디오 조각 전체를 이어 붙임)로 바꿈

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readStudioSource } from '@/tests/support/source-text';
 import { TEXT_AI_OFF, textAiState } from '@/lib/ai/gateway';
 
 test('꺼진 서버는 이유를, 켜진 서버는 켜짐을 알린다', () => {
@@ -14,8 +15,8 @@ test('꺼진 서버는 이유를, 켜진 서버는 켜짐을 알린다', () => {
   assert.match(TEXT_AI_OFF, /데모 서버/);
 });
 test('AI 버튼 화면이 미리 이유를 쓴다', () => {
+  assert.match(readStudioSource({ compact: false }), /textAiOff\(useTextAi\(\)\)/, 'studio');
   for (const f of [
-    'features/card-editor/components/studio.tsx',
     'features/video/components/nle/inspector.tsx',
     'features/video/components/shorts-maker.tsx',
   ])

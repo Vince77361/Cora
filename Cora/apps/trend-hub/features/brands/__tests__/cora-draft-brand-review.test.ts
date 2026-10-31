@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSource } from '@/tests/support/source-text';
+import { readSource, readStudioSource } from '@/tests/support/source-text';
 import { draftProhibitedExpressions } from '@/features/brands/services/draft-brand-review';
 import { prohibitedExpressions, type BrandRules } from '@/lib/brand/brand-rules';
 import type { Draft, Layer } from '@/features/card-editor/utils/model';
@@ -98,7 +98,7 @@ test('rules are the captured version; matching does not normalize spaces, transl
 });
 test('studio supplies full draft and warning is outside the collapsed brand reference; old text-only callers remain supported', () => {
   const ui = readSource('features/brands/components/brand-reference.tsx'),
-    studio = readSource('features/card-editor/components/studio.tsx');
+    studio = readStudioSource();
   assert.match(ui, /draftProhibitedExpressions\(rules,draft\)/);
   assert.match(ui, /return <div>\{matches.length>0/);
   assert.match(
