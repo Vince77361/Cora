@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Noto_Sans_KR } from 'next/font/google';
 import Link from 'next/link';
 import './globals.css';
 import './cora-theme.css';
@@ -6,6 +7,9 @@ import { LegacyShell } from '@/components/cora/legacy-shell';
 import { Nav } from '@/components/nav';
 import { PickProvider } from '@/components/pick';
 import { PickBar } from '@/components/pick-bar';
+
+// 화면 글꼴(10/31 리뉴얼): Noto Sans KR. next/font가 빌드할 때 받아 앱이 직접 제공한다(실행 중 Google 요청 없음).
+const notoSans = Noto_Sans_KR({ weight: ['400', '500', '700', '900'], subsets: ['latin'], display: 'swap', variable: '--font-noto' });
 
 export const metadata: Metadata = {
   title: 'Cora · 콘텐츠 제작실',
@@ -24,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
      * 이 옵션은 걸어 둔 태그 '한 겹'의 속성·텍스트 차이만 덮는다. 자식 트리의 진짜
      * 불일치는 그대로 올라온다 — 그래서 여기 두 곳에만 걸고 아래로는 내리지 않는다.
      */
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" className={notoSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
         {/*
           담기 바구니는 앱 전체가 함께 본다 — 방식 카드에서 담고 「담은 것」에서 꺼내며,

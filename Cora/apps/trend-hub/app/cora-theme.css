@@ -33,7 +33,7 @@
   color: var(--label);
   color-scheme: light;
   background: var(--bg);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.5;
   letter-spacing: 0;
@@ -1958,7 +1958,7 @@
   --r-card: 24px;
   --r-group: 16px;
   --r-control: 12px;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.6;
   letter-spacing: -0.02em;
@@ -2580,3 +2580,24 @@
 .cora-app .ratio-copy .ratio-copy-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(2, 32, 71, .05); color: #333d4b; font-size: 14px; font-weight: 600; cursor: pointer; }
 .cora-app .ratio-copy .ratio-copy-btn:disabled { color: #8b95a1; cursor: not-allowed; }
 .cora-app .ratio-copy p { margin: 0; font-size: 13px; color: var(--label-2); }
+
+/* ══ 리뉴얼(10/31): Noto Sans KR · 기존 Cora 색 · 크고 굵은 화면 제목 · 화면당 주 버튼 하나 ══ */
+.cora-app { --ink: #191f28; --ink-2: #4e5968; font-family: var(--font-ui); }
+.cora-app .cora-navigation .wordmark { font-weight: 900; letter-spacing: -.035em; }
+.cora-app .cora-navigation nav > a,
+.cora-app .cora-navigation summary { font-weight: 500; color: var(--ink-2); border-radius: 10px; }
+.cora-app .cora-navigation nav > a[aria-current=page] { background: var(--ink); color: #fff; font-weight: 700; }
+.cora-app .cora-navigation .context { font-weight: 600; }
+.cora-app h1,
+.cora-app .prep h1,
+.cora-app .cora-ws h1 { font-size: clamp(30px, 4vw, 46px) !important; font-weight: 900 !important; letter-spacing: -.035em; line-height: 1.12; color: var(--ink); }
+.cora-app .prep h2,
+.cora-app .cora-ws h2 { font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.cora-app .prep button.primary,
+.cora-app .cora-ws button.primary { min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.cora-app .content-choice { border: 2px solid transparent; border-radius: 20px; padding: 22px; gap: 8px; background: var(--grouped, #f5f6f7); }
+.cora-app .content-choice,
+.cora-app .content-choice * { text-decoration: none; }
+.cora-app .content-choice b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.cora-app .content-choice small { font-size: 14px; line-height: 1.55; color: var(--ink-2); text-decoration: none; }
+@media (hover: hover) { .cora-app .content-choice:hover { border-color: var(--ink); box-shadow: none; } }

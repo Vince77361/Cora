@@ -1,6 +1,6 @@
 /* 자동 게시·성과 추적 화면 공통 모양(Cora 기본 톤). 레이아웃 바탕이 어두워도 읽히게 화면 바탕을 직접 칠한다. */
 .shell{color-scheme:light}
-.page{max-width:1200px;margin:0 auto;padding:28px 32px 64px;display:grid;gap:18px;color:#18382c;font:15px/1.7 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+.page{max-width:1200px;margin:0 auto;padding:28px 32px 64px;display:grid;gap:18px;color:#18382c;font:15px/1.7 var(--font-ui);word-break:keep-all}
 .head{display:grid;gap:4px}
 .head h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.2}
 .muted{color:#5e6e66;font-size:14px}
@@ -45,3 +45,4 @@
 .empty{display:grid;gap:10px;justify-items:start}
 .empty a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#205b4a;color:#fff;font-weight:700;text-decoration:none}
 .empty a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.head h1{font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.035em;line-height:1.12}

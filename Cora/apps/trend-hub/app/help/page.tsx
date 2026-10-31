@@ -1,6 +1,6 @@
 // 도움말(10/31 다시 씀): 예전 '팀 테스트본' 내부 안내 대신, 지금 기능을 처음 쓰는 사람이 순서대로 따라 할 수 있게.
 export const metadata={title:'Cora · 도움말',description:'브랜드 등록부터 카드뉴스·릴스 만들기, 승인과 게시까지 순서대로 안내해요.'};
-const page={maxWidth:760,margin:'0 auto',padding:'40px 22px 64px',font:'16px/1.7 system-ui,sans-serif',color:'#1d1d1f'} as const;
+const page={maxWidth:760,margin:'0 auto',padding:'40px 22px 64px',font:'16px/1.7 var(--font-ui)',color:'#1d1d1f'} as const;
 const card={background:'#fff',borderRadius:16,padding:'20px 22px',margin:'0 0 16px'} as const;
 const muted={color:'#4e5968'} as const;
 
@@ -20,7 +20,7 @@ const FAQ:{q:string;a:string}[]=[
 ];
 
 export default function Page(){return <main style={page}>
- <h1 style={{margin:'0 0 8px',fontSize:32,lineHeight:1.25}}>도움말</h1>
+ <h1 style={{margin:'0 0 8px',fontSize:'clamp(30px,4vw,46px)',fontWeight:900,letterSpacing:'-.035em',lineHeight:1.12}}>도움말</h1>
  <p style={{...muted,margin:'0 0 28px'}}>Cora는 브랜드 자료로 카드뉴스와 릴스 초안을 만들고, 사람이 고쳐 승인한 것만 게시해요.</p>
  <h2 style={{fontSize:22,margin:'0 0 12px'}}>처음 시작하기</h2>
  <ol style={{listStyle:'none',padding:0,margin:'0 0 32px'}}>

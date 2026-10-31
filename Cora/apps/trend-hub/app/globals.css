@@ -14,6 +14,8 @@
 :root {
   color-scheme: light dark;
 
+  /* 화면 글꼴(10/31 리뉴얼): 모든 UI 글자가 이 한 변수를 쓴다. 카드·영상 그림 안의 글꼴은 따로다. */
+  --font-ui: var(--font-noto), 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --surface: #ffffff;
   /* 키보드 포커스 표시(유비 10/31 better-interface): 흰 바탕·주변 색 모두 3:1 이상인 진한 초록, 반투명 금지 */
   --focus-ring: #205b4a;
@@ -74,8 +76,7 @@ body {
   /* 숫자 폭 고정 — 안 주면 자릿수가 어긋나 지저분해 보인다 (지시서 1장). */
   font-feature-settings: 'tnum' 1;
   font-variant-numeric: tabular-nums;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
-    system-ui, '맑은 고딕', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-ui);
   letter-spacing: -0.01em;
 }
 

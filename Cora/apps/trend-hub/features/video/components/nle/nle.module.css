@@ -1,7 +1,7 @@
 /* 영상 편집기(뷰어·타임라인·속성 패널). 토스 기준 토큰: 글 #191f28/#4e5968/#8b95a1, 바탕 #f2f4f6, 선 #e5e8eb, 주 버튼 초록 #205b4a. 뷰어 칸만 어둡게. */
 .root{--ink:#191f28;--ink2:#4e5968;--ink3:#8b95a1;--bg:#f2f4f6;--line:#e5e8eb;--fill:rgba(2,32,71,.05);--green:#205b4a;--sel:#3182f6;--stage:#17171c;
  position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:56px minmax(0,1fr) auto;background:var(--bg);color:var(--ink);
- font:14px/1.5 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.01em}
+ font:14px/1.5 var(--font-ui);letter-spacing:-.01em}
 .root button{font:inherit;color:inherit;cursor:pointer}
 .root button:disabled{cursor:not-allowed;opacity:.4}
 .root :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
@@ -171,7 +171,7 @@
 .handle[data-h=s]{left:50%;top:100%;cursor:ns-resize;border-radius:calc(6px*var(--k));width:calc(20px*var(--k));margin-left:calc(-10px*var(--k))}
 .guideV{position:absolute;top:0;bottom:0;border-left:calc(1px*var(--k)) dashed #f04452;pointer-events:none}
 .guideH{position:absolute;left:0;right:0;border-top:calc(1px*var(--k)) dashed #f04452;pointer-events:none}
-.inlineEdit{position:absolute;box-sizing:border-box;margin:0;padding:0;border:0;outline:calc(2px*var(--k)) solid #3182f6;background:rgba(0,0,0,.55);font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;resize:none;overflow:hidden;z-index:2}
+.inlineEdit{position:absolute;box-sizing:border-box;margin:0;padding:0;border:0;outline:calc(2px*var(--k)) solid #3182f6;background:rgba(0,0,0,.55);font-family:var(--font-ui);resize:none;overflow:hidden;z-index:2}
 
 /* 뷰어 위 도구 막대: 요소 추가 */
 .canvasBar{display:flex;align-items:center;gap:6px;padding:10px 16px 0;color:#fff}

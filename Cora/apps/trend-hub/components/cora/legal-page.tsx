@@ -3,7 +3,7 @@
 import React from 'react';
 import {LEGAL_VERSION} from '@/lib/cora/consent';
 import type {LegalSection} from '@/lib/cora/legal-text';
-const page={maxWidth:820,margin:'0 auto',padding:'36px 22px',font:'16px/1.8 system-ui,sans-serif',color:'#18382c'} as const;
+const page={maxWidth:820,margin:'0 auto',padding:'36px 22px',font:'16px/1.8 var(--font-ui)',color:'#18382c'} as const;
 const list={listStyle:'disc',paddingLeft:22} as const;
 const tableBox={overflowX:'auto'} as const;
 const table={borderCollapse:'collapse',width:'100%',fontSize:14,lineHeight:1.6} as const;
