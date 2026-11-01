@@ -46,4 +46,4 @@
 - lib/schemas/__tests__/schemas.test.ts: 가입 검사에 만 14세 확인(`ageConfirmed`)이 필수가 되어, 이메일 정리를 보는 시험의 입력에 `ageConfirmed: true`를 더함(단언은 그대로).
 - features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한이 8 → 20이 되어(11/1 사용자 요청, 한 장면 2~3초), 상한을 넘는 예를 12장/"3~8장"에서 21장/"3~20장"으로 바꿈.
 - features/video/__tests__/video-speech-text.test.ts: 숏폼 문장 사이 여백이 0.14 → 0.08초가 되어(11/1 사용자 요청, 템포 빠르게) 숫자 대신 상수로 계산하게 함.
-- features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한 15(30초 이내)에 맞춰 넘는 예를 16장/"3~15장"으로.
+- features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한 11(실제 렌더 한 장면 2.8초 남짓, 30초 이내)에 맞춰 넘는 예를 12장/"3~11장"으로.

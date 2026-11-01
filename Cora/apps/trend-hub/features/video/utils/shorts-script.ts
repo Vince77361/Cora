@@ -110,9 +110,9 @@ export const SCRIPT_TRANSITION_MAX = 0.8;
 /** 레퍼런스가 빠른 영상(평균 장면 2.5초 미만)인가. */
 const fastReference = (r: Pick<ShortsRequest, 'reference'>) =>
   !!r.reference?.style && r.reference.style.avgShot < 2.5;
-/** 숏폼은 한 장면 2~3초(설명이 많으면 4초까지), 전체 30초 이내(11/1): 15장까지, 기본 10장. */
+/** 숏폼은 한 장면 2~3초(설명이 많으면 4초까지), 전체 30초 이내(11/1). 실제 렌더는 한 장면 2.8초 남짓이라 11장까지(11/2), 기본 10장. */
 export const SHORTS_MIN_SCENES = 3,
-  SHORTS_MAX_SCENES = 15,
+  SHORTS_MAX_SCENES = 11,
   SHORTS_DEFAULT_SCENES = 10,
   SHORTS_TARGET_SECONDS = 30,
   LONG_MIN_SCENES = 4,
