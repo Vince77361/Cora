@@ -70,7 +70,9 @@ export function railLink(item: RailItem, query: string, selectedClient?: string 
   const target = railItems.find(i => i.id === item)!;
   return withClient(target.path, target.params, query, selectedClient);
 }
-export function railItemFor(path: string, query: string): RailItem {
+/** 메뉴에서 지금 위치. 약관·방침·삭제 안내처럼 메뉴에 없는 화면은 null. */
+export function railItemFor(path: string, query: string): RailItem | null {
+  if (['/terms', '/privacy', '/data-deletion'].includes(path)) return null;
   if (path.startsWith('/results/autopost')) return 'autopost';
   if (path.startsWith('/results/tracking')) return 'tracking';
   return coraSectionFor(path, query);

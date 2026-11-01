@@ -38,6 +38,8 @@ test('지금 위치: 자동 게시·성과 추적은 결과와 따로 표시한�
   assert.equal(railItemFor('/video', '?new=1'), 'content');
   assert.equal(railItemFor('/settings', ''), 'settings');
   assert.equal(railItemFor('/help', ''), 'help');
+  for (const legal of ['/terms', '/privacy', '/data-deletion'])
+    assert.equal(railItemFor(legal, ''), null, legal + '은 메뉴의 어느 곳도 아니다');
 });
 
 test('카드·영상 편집 화면에서는 메뉴를 아이콘 폭으로 접는다', () => {

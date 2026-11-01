@@ -181,7 +181,6 @@
   justify-content: center;
   gap: 15px;
 }
-.studio-pill,
 .studio-smallBadge {
   display: inline-flex;
   font-size: 12px;
@@ -928,12 +927,6 @@
   background: hsl(var(--accent-strong));
   border: 1px solid hsl(var(--primary-line));
 }
-.studio-libraryHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
 .studio-empty {
   padding: 65px 30px;
   background: var(--paper);
@@ -1100,11 +1093,6 @@
   }
   .studio-pageHeading p {
     font-size: 12px;
-  }
-  .studio-libraryHeading {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 20px;
   }
   .studio-projectRow {
     padding: 15px 12px;
@@ -1325,7 +1313,6 @@
   color: hsl(var(--primary-hover));
 }
 .studio-app .studio-stepTag,
-.studio-app .studio-pill,
 .studio-app .studio-smallBadge {
   background: hsl(var(--accent-strong));
   color: hsl(var(--primary));
@@ -1401,24 +1388,6 @@
   box-shadow:
     0 1px 3px hsl(var(--black) / 0.08),
     0 0 0 0.5px hsl(var(--black) / 0.04);
-}
-.studio-filterBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 16px;
-  padding: 16px 20px;
-}
-.studio-filterBar > label {
-  flex: 1 1 200px;
-  margin: 0;
-}
-.studio-filterBar > details {
-  flex-basis: 100%;
-}
-.studio-inlineFold > summary {
-  font-size: 13px;
-  color: hsl(var(--muted-foreground));
 }
 .studio-fold {
   margin: 16px 0;
@@ -1678,7 +1647,6 @@
 .studio-app .studio-projectRow small:not(#_),
 .studio-app .studio-draftBadge:not(#_),
 .studio-app .studio-smallBadge:not(#_),
-.studio-app .studio-pill:not(#_),
 .studio-app .studio-stepTag:not(#_) {
   font-size: 12px;
 }
