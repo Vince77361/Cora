@@ -22,7 +22,7 @@ export function SavedSceneTiming({
   );
   return (
     <section className="studio-panel" aria-label="저장 영상 장면 설정">
-      <h3>영상 장면 시간·자막</h3>
+      <h2>영상 장면 시간·자막</h2>
       <p>
         선택 장면 {selected + 1} / {draft.slides.length} · 화면의 카드 순서가 영상 순서입니다.
       </p>
@@ -76,7 +76,7 @@ export function SavedSceneTiming({
           />
         </label>
       </fieldset>
-      <p role="status">
+      <p role="status" className={missing.length ? 'studio-warnStatus' : undefined}>
         {missing.length
           ? '시간·자막 확인이 필요한 장면: ' + missing.join(', ')
           : '현재 편집 영상 길이: ' + draft.slides.reduce((n, s) => n + s.seconds!, 0) + '초'}
