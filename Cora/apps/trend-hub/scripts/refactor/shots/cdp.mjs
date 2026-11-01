@@ -18,6 +18,7 @@ export async function session(origin, credFile) {
         email: cred.email,
         password: cred.password,
         consent: '2026-11-01-draft',
+        ageConfirmed: true,
       }),
     });
   let r = cred ? await go('login') : null;

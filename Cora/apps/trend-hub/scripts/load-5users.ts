@@ -63,7 +63,7 @@ async function signup(label: string): Promise<Acct> {
   const r = await fetch(base + '/api/cora/session', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: base },
-    body: JSON.stringify({ mode: 'signup', email, password }),
+    body: JSON.stringify({ mode: 'signup', email, password, ageConfirmed: true }),
   });
   if (r.status !== 200) throw new Error(`계정 ${label} 가입 실패(${r.status})`);
   const j: any = await r.json();

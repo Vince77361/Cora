@@ -10,6 +10,21 @@ export async function register() {
     const { sendAlert } = await import('@/lib/ops/ops-alerts');
     const { startAutoBackup } = await import('@/lib/db/auto-backup');
     startAutoBackup(process.env, e => void sendAlert('자동 백업', e));
+    // 보관 기한 정리(개인정보처리방침의 보유 기간): 휴지통·끊은 연결·AI 답변 사본·이전 사본.
+    const { startRetention, runRetention } = await import('@/lib/db/retention');
+    const { store } = await import('@/lib/db/store');
+    const { aiCacheRoot } = await import('@/lib/ai/portable-gateway');
+    const { dataDirOf } = await import('@/lib/db/boot');
+    startRetention(
+      process.env,
+      () =>
+        store().module(
+          'retention',
+          db => () =>
+            runRetention(db, { dataDir: dataDirOf(process.env), aiCacheDir: aiCacheRoot() })
+        )(),
+      e => void sendAlert('보관 기한 정리', e)
+    );
     process.on(
       'unhandledRejection',
       e => void sendAlert('처리되지 않은 오류(unhandledRejection)', e)

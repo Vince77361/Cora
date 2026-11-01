@@ -3,7 +3,7 @@ import { artwork } from '@/features/card-editor/services/artwork';
 import { useStudio } from '@/features/card-editor/components/studio/studio-context';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, signupSchema, type SignupValues } from '@/lib/schemas/auth';
+import { loginFormSchema, signupSchema, type SignupValues } from '@/lib/schemas/auth';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Mark, Arrow } from '@/features/card-editor/components/studio/shared';
 
@@ -11,8 +11,8 @@ export function AuthScreen() {
   const { mode, setMode, busy, error, setError, sample, auth } = useStudio();
   // 가입과 로그인은 입력 검사가 다르므로(약관 칸) 모드에 맞는 스키마를 쓴다.
   const form = useForm<SignupValues>({
-    resolver: zodResolver(mode === 'signup' ? signupSchema : loginSchema),
-    defaultValues: { email: '', password: '', consent: false },
+    resolver: zodResolver(mode === 'signup' ? signupSchema : loginFormSchema),
+    defaultValues: { email: '', password: '', consent: false, ageConfirmed: false },
   });
   return (
     <div className="studio-authPage">
@@ -114,6 +114,30 @@ export function AuthScreen() {
                         </a>
                         에 동의합니다
                       </label>
+                    </FormItem>
+                  )}
+                />
+              )}
+              {mode === 'signup' && (
+                <FormField
+                  control={form.control}
+                  name="ageConfirmed"
+                  render={({ field }) => (
+                    <FormItem className="contents">
+                      <label className="signup-consent">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            aria-label="만 14세 이상입니다"
+                            checked={!!field.value}
+                            onChange={e => field.onChange(e.target.checked)}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                          />
+                        </FormControl>{' '}
+                        [필수] 만 14세 이상입니다
+                      </label>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

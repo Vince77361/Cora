@@ -6,6 +6,8 @@ export const sessionInput = loginSchema.extend({
   mode: z.enum(['signup', 'login'], { error: '가입 또는 로그인 중 하나를 골라 주세요.' }),
   /** 가입하면서 체크한 약관 판. 없거나 틀려도 가입은 막지 않는다. */
   consent: z.string().optional().catch(undefined),
+  /** 가입할 때 만 14세 이상임을 확인했는지. 가입에만 필요하다. */
+  ageConfirmed: z.boolean().optional(),
 });
 
 export const consentInput = z.object({

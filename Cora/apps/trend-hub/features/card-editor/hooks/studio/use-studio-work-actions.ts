@@ -127,6 +127,7 @@ export function useStudioWorkActions(c: StudioState & StudioEditActions) {
         email: values.email,
         password: values.password,
         ...(mode === 'signup' && values.consent ? { consent: LEGAL_VERSION } : {}),
+        ...(mode === 'signup' ? { ageConfirmed: values.ageConfirmed === true } : {}),
       });
     });
   }

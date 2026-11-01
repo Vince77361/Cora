@@ -3,6 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
+import { aiCacheDirFor, aiCacheRoot } from '@/lib/ai/portable-gateway';
+import { runRetention } from '@/lib/db/retention';
 
 /**
  * Account export and deletion (F100). Works generically over every table that references a user through
@@ -135,6 +137,9 @@ export class AccountService {
     for (const sub of ['videos', 'video', 'media', 'uploads'])
       await rm(path.join(dataDir(), sub, userId), { recursive: true, force: true }).catch(() => {});
     await rm(path.join(dataDir(), userId), { recursive: true, force: true }).catch(() => {});
+    // AI 답변 사본은 바로, 아무도 추적하지 않게 된 성과 기준값 등은 보관 규칙대로 지운다.
+    await rm(aiCacheDirFor(userId), { recursive: true, force: true }).catch(() => {});
+    runRetention(this.db, { dataDir: dataDir(), aiCacheDir: aiCacheRoot() });
     return {
       deleted,
       retained:

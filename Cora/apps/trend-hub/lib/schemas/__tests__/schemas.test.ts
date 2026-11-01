@@ -24,7 +24,12 @@ test('이메일 형식을 확인하고, 앞뒤 공백과 대문자는 정리한�
   const bad = loginSchema.safeParse({ email: 'not-email', password: '1234567890' });
   assert.ok(!bad.success);
   assert.equal(issues(bad).email, '이메일 형식을 확인해 주세요.');
-  const ok = signupSchema.parse({ email: '  A@B.CO ', password: '1234567890', consent: true });
+  const ok = signupSchema.parse({
+    email: '  A@B.CO ',
+    password: '1234567890',
+    consent: true,
+    ageConfirmed: true,
+  });
   assert.equal(ok.email, 'a@b.co');
 });
 

@@ -225,3 +225,20 @@ test('검토용 마크다운에 모든 조항 제목이 들어간다', () => {
     assert.ok(md.startsWith('# ' + doc.title));
   }
 });
+
+test('보관 기한 정리 규칙(lib/db/retention.ts)의 날 수가 방침의 보유 기간과 같다', async () => {
+  const { RETENTION_DAYS } = await import('@/lib/db/retention');
+  const text = JSON.stringify(PRIVACY);
+  for (const item of [
+    '이용자가 지운 콘텐츠',
+    'AI 답변 사본',
+    '이전 사본',
+    'Instagram 연결(이용자)',
+  ])
+    assert.ok(text.includes(item), item);
+  assert.ok(text.includes(`${RETENTION_DAYS}일 동안 서버에 남아`));
+  assert.ok(text.includes(`${RETENTION_DAYS}일이 지나면 지우고, 탈퇴하면 바로 지웁니다`));
+  assert.ok(
+    !/\[확인 필요: (별도 파기 기한|쓰지 않게 된 값|보관 기한과 탈퇴|전환을 확인한)/.test(text)
+  );
+});

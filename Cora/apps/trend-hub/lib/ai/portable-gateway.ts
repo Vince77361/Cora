@@ -14,6 +14,18 @@ import {
 export const reviewModel = 'deepseek-flash';
 const receipt = { provider: 'deepseek', model: reviewModel, cost: null };
 const MAX = 200000;
+type Env = Record<string, string | undefined>;
+/** AI 답변 사본을 두는 곳(데이터 폴더/llmgw-cache). 보관 기한은 lib/db/retention.ts가 지킨다. */
+export const aiCacheRoot = (env: Env = process.env) =>
+  path.join(env.CORA_DATA_DIR ?? path.join(process.cwd(), 'data', 'cora-review'), 'llmgw-cache');
+/** 한 사용자의 사본 폴더. 이름은 키로 만든 HMAC이라 폴더 이름에서 사용자를 알 수 없다. */
+export const aiCacheDirFor = (userId: string, env: Env = process.env, key = env.DEEPSEEK_API_KEY) =>
+  path.join(
+    aiCacheRoot(env),
+    createHmac('sha256', key ?? '')
+      .update(userId)
+      .digest('hex')
+  );
 export async function portableGeneration(
   userId: string,
   prompt: string,
@@ -37,11 +49,7 @@ export async function portableGeneration(
   };
   const namespace = createHmac('sha256', key).update(userId).digest('hex');
   const cache = path.join(
-    options.cacheDir ??
-      path.join(
-        process.env.CORA_DATA_DIR ?? path.join(process.cwd(), 'data', 'cora-review'),
-        'llmgw-cache'
-      ),
+    options.cacheDir ?? aiCacheRoot(),
     namespace,
     createHash('sha256').update(JSON.stringify(payload)).digest('hex') + '.json'
   );

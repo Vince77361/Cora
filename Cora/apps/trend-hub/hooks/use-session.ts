@@ -22,6 +22,7 @@ export type LoginInput = {
   email: string;
   password: string;
   consent?: string;
+  ageConfirmed?: boolean;
   ref?: string;
 };
 

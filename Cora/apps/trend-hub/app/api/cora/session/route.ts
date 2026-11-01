@@ -18,6 +18,12 @@ export const POST = defineRoute({
   handler: async ({ input: b, req }) => {
     if (!allowAuth(req))
       throw new ApiError('RATE_LIMITED', '시도가 많습니다. 잠시 후 다시 해 주세요.', 429);
+    if (b.mode === 'signup' && b.ageConfirmed !== true)
+      throw new ApiError(
+        'BAD_REQUEST',
+        '만 14세 이상만 가입할 수 있어요. 나이 확인에 체크해 주세요.',
+        400
+      );
     const account =
       b.mode === 'signup'
         ? store().signup(b.email, b.password)
