@@ -53,6 +53,16 @@ import { CRF, type ExportSettings } from '@/features/video/utils/export-settings
 /** 확대·밀기용 원본 배율. 2배는 1080×1920에서 프레임 하나가 커서 512MB 서버를 넘겼다. 1.5배도 6% 확대에는 충분히 매끄럽다. */
 const ZOOM_SRC = 1.5;
 const LEAN = ['-filter_complex_threads', '1', '-filter_threads', '1'];
+/** 값을 하나 받는 ffmpeg 전역 옵션. 옛 ffmpeg(데모 서버 5.1)는 출력 자리에 온 전역 옵션을 받지 않으므로 맨 앞으로 옮긴다. */
+const GLOBAL_OPTIONS = new Set(['-filter_complex_threads', '-filter_threads']);
+export function hoistGlobalOptions(args: string[]) {
+  const globals: string[] = [],
+    rest: string[] = [];
+  for (let i = 0; i < args.length; i++)
+    if (GLOBAL_OPTIONS.has(args[i]) && i + 1 < args.length) globals.push(args[i], args[++i]);
+    else rest.push(args[i]);
+  return [...globals, ...rest];
+}
 const X264 = ['-threads', '1', '-x264-params', 'rc-lookahead=8:sync-lookahead=0'];
 
 /**
@@ -262,7 +272,7 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
   // 긴 영상(롱폼)은 장면 하나도 몇 분이 될 수 있어, FFmpeg 한 번의 제한 시간을 길이에 맞춰 늘린다(실제 길이의 3배 + 1분).
   const longest = Math.max(...doc.scenes.map(x => x.seconds)),
     ff = (args: string[], failMessage: string) =>
-      run(ffmpegBin(), ['-v', 'error', '-y', ...args], {
+      run(ffmpegBin(), ['-v', 'error', '-y', ...hoistGlobalOptions(args)], {
         timeoutMs: o.timeoutMs ?? Math.max(180000, Math.round(longest * 3000 + 60000)),
         failMessage,
       });
