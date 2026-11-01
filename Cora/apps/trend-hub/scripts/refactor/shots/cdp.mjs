@@ -17,7 +17,7 @@ export async function session(origin, credFile) {
         mode,
         email: cred.email,
         password: cred.password,
-        consent: '2026-10-30-draft',
+        consent: '2026-11-01-draft',
       }),
     });
   let r = cred ? await go('login') : null;
@@ -37,7 +37,7 @@ export async function session(origin, credFile) {
   await fetch(origin + '/api/cora/consent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: 'cora_session=' + m[1] },
-    body: JSON.stringify({ agree: true, version: '2026-10-30-draft' }),
+    body: JSON.stringify({ agree: true, version: '2026-11-01-draft' }),
   });
   return m[1];
 }

@@ -2,7 +2,7 @@
 import type { CoraStore } from '@/lib/db/store';
 
 /** 문서 판이 바뀌면 다시 동의를 받는다. */
-export const LEGAL_VERSION = '2026-10-30-draft';
+export const LEGAL_VERSION = '2026-11-01-draft';
 export const CONSENT_KINDS = ['terms', 'privacy'] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 export interface ConsentStatus {
