@@ -110,8 +110,10 @@ export const SCRIPT_TRANSITION_MAX = 0.8;
 /** 레퍼런스가 빠른 영상(평균 장면 2.5초 미만)인가. */
 const fastReference = (r: Pick<ShortsRequest, 'reference'>) =>
   !!r.reference?.style && r.reference.style.avgShot < 2.5;
+/** 숏폼은 한 장면 2~3초(11/1): 20장까지, 기본 12장(30초 안팎). */
 export const SHORTS_MIN_SCENES = 3,
-  SHORTS_MAX_SCENES = 8,
+  SHORTS_MAX_SCENES = 20,
+  SHORTS_DEFAULT_SCENES = 12,
   LONG_MIN_SCENES = 4,
   LONG_MAX_SCENES = 20;
 const range = (kind: 'short' | 'long') =>
@@ -161,17 +163,24 @@ function infoRules(kind: 'short' | 'long', shape?: InfoShape) {
   ];
 }
 /** 사진 릴스 규칙(유비 10/30): 유빈이tmi 쇼츠의 1인칭 짧은 줄 + fashion_platform·the_edit 릴스 표지(말머리 + 2~3줄 제목). */
+/** 숏폼 장면 줄(11/1 사용자 요청): 화면이 2~3초마다 바뀌도록 장면 하나에 짧은 한 줄만. 말투는 레퍼런스처럼. */
+const SHORT_LINE_RULES = [
+  '- 한 장면은 2~3초다: narration은 한 줄, 공백 빼고 10~18자. 장면마다 새 사진(정보 영상은 새 화면 요소)이 나오고, 이야기는 여러 장면에 걸쳐 이어진다.',
+  '- 말투: 레퍼런스(유빈이tmi·ekke·the_edit)처럼 친구에게 말하듯 짧은 반말이나 소설처럼 짧은 과거형("내 나이 고3", "그렇게 동거가 시작됐다", "이거 사러 일본까지 감"). 설명조·광고 문구("~를 경험해 보세요", "주목하세요")는 쓰지 않는다.',
+];
+/** 소리 내어 3초가 넘게 걸리는 줄: 그 장면은 두 번째 사진(image_prompt_2)을 써서 컷이 다른 사진으로 바뀌게 한다. */
+export const needsSecondShot = (narration: string) =>
+  estimateNarrationSeconds(narration.replace(/\*/g, '')) > 3;
 function reelRules() {
   return [
     '',
     '[영상 유형: 사진 릴스 — 판·도표 없이 장면마다 사진 한 장이 화면을 꽉 채운다]',
     '- 첫 장면 narration은 정체·상황을 한 줄로 던지는 훅(예: "내 나이 고3", "무지 롱슬리브, 아직도 입어?", "이거 사러 일본까지 감").',
     '- 이어서 상황 → 반전·핵심 → 마무리(저장·팔로우·방문 권유) 흐름. 장면마다 한 가지 이야기.',
-    '- 말투: 친구에게 말하듯 짧은 구어체 반말 또는 소설처럼 짧은 과거형("그렇게 동거가 시작됐다"). 설명조·광고 문구("~를 경험해 보세요", "주목하세요")는 쓰지 않는다.',
-    '- narration은 장면마다 1~2문장, 공백 포함 20~50자. 자막 한 줄로 읽힌다.',
+    '- 장면마다 사진이 바뀌므로 한 장면에는 한 동작·한 순간만 담는다.',
     '- title은 표지 제목: 2~3줄을 \' / \'로 나누고 줄마다 12자 이내. 패턴은 ① 숫자·목록("흔하지 않은 / 롱슬리브 11개") ② 질문("시계 12개 중 / 하나는 맘에 들걸?") ③ 반전("남들 다 아는 / 경량패딩 말고") 중 하나.',
     '- kicker는 제목 위 작은 말머리 18자 이내(예: "저장하고 봐야 하는", "현직 MD 피셜)"). 필요 없으면 빈 문자열.',
-    '- 모든 장면에 image_prompt·image_prompt_2를 쓴다: 실제로 찍은 듯한 사진(제품·착용·현장·손), 글자·로고 없음, 세로 화면에서 주인공은 위쪽 2/3.',
+    '- 모든 장면에 image_prompt·image_prompt_2를 쓴다: 실제로 찍은 사진(제품·착용·현장·손), 글자·로고 없음, 세로 화면에서 주인공은 위쪽 2/3.',
   ];
 }
 function rules(kind: 'short' | 'long', info?: { shape?: InfoShape }, reel = false) {
@@ -186,14 +195,14 @@ function rules(kind: 'short' | 'long', info?: { shape?: InfoShape }, reel = fals
     ...ruleLines(kind, 'script'),
     '',
     '[구성]',
-    reel
-      ? '- 장 수는 요청한 수를 지킨다.'
-      : '- 장 수는 요청한 수를 지킨다. 각 장 narration은 소리 내어 읽기 쉬운 구어체 존댓말.',
-    reel
-      ? '- 장면 길이·말투는 아래 [사진 릴스] 규칙을 따른다.'
-      : kind === 'long'
-        ? '- 각 장 narration은 2~5문장, 공백 포함 300자 이내. 챕터가 시작하는 장에는 chapter(12자 이내 챕터 제목)를 단다. 챕터는 3개 이상.'
-        : '- 각 장 narration은 1~2문장, 공백 포함 40~90자.',
+    kind === 'long'
+      ? '- 장 수는 요청한 수를 지킨다. 각 장 narration은 소리 내어 읽기 쉬운 구어체 존댓말.'
+      : '- 장 수는 요청한 수를 지킨다.',
+    ...(kind === 'long'
+      ? [
+          '- 각 장 narration은 2~5문장, 공백 포함 300자 이내. 챕터가 시작하는 장에는 chapter(12자 이내 챕터 제목)를 단다. 챕터는 3개 이상.',
+        ]
+      : SHORT_LINE_RULES),
     '- 장마다 가장 중요한 말 한 개를 *별표*로 감싼다(예: *누구에게*). 숫자는 별표를 치지 않는다.',
     "- title은 영상 제목이다. 두 줄을 ' / '로 나누고 한 줄 14자 이내.",
     '',
@@ -202,7 +211,7 @@ function rules(kind: 'short' | 'long', info?: { shape?: InfoShape }, reel = fals
     "- 대본에 쓴 모든 숫자와 사실 주장을 facts에 하나씩 적는다. 근거가 자료에 있으면 in_material=true, 없으면 false와 note에 '확인 필요: 무엇을 어디서 확인할지'.",
     '',
     '[그림]',
-    `- image_prompt는 그 장면을 넓게, image_prompt_2는 같은 장면을 가까이(손·질감·디테일) 보여 주는 설명. 둘 다 영어. visual_style에 영상 전체 화풍을 영어 한 줄로. 장면 하나만, 분할 화면 금지. 실존 인물 얼굴·실제 브랜드 로고는 그리지 않게. ${kind === 'long' ? '가로 화면(16:9)' : '세로 화면(9:16)에서 주인공을 위쪽 3분의 2에 두고 아래 가운데는 자막 자리로 비운다'}.`,
+    `- image_prompt는 실제로 찍은 사진처럼 쓴다: 누가·무엇을·어디서·빛·거리(가까이/중간/멀리)를 영어로 구체적으로. 일러스트·3D·그래픽·아이콘·도표·콜라주는 쓰지 않는다. 바로 앞 장면과 거리나 각도를 바꿔 컷이 바뀐 느낌을 준다. image_prompt_2는 같은 순간을 다른 거리에서 찍은 사진. visual_style은 촬영 방식 한 줄(예: "candid iPhone photo, natural window light, warm film tones"). 장면 하나만, 분할 화면 금지. 실존 인물 얼굴·실제 브랜드 로고는 찍히지 않게. ${kind === 'long' ? '가로 화면(16:9)' : '세로 화면(9:16)에서 주인공을 위쪽 3분의 2에 두고 아래 가운데는 자막 자리로 비운다'}.`,
     '',
     ...(info ? infoRules(kind, info.shape) : []),
     ...(reel ? reelRules() : []),
@@ -221,7 +230,7 @@ export function validateShortsRequest(b: Record<string, unknown>): ShortsRequest
     [min, max] = range(kind);
   const topic = clean(b.topic, 200);
   if (Array.from(topic).length < 4) throw new Error('주제를 네 글자 이상 적어 주세요.');
-  const count = Number(b.count ?? (kind === 'long' ? 8 : 5));
+  const count = Number(b.count ?? (kind === 'long' ? 8 : SHORTS_DEFAULT_SCENES));
   if (!Number.isInteger(count) || count < min || count > max)
     throw new Error(`장 수는 ${min}~${max}장입니다.`);
   const r: ShortsRequest = {

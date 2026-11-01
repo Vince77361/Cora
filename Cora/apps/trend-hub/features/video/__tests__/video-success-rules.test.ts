@@ -71,7 +71,7 @@ test('대본 지시문: 숏폼은 S 특징, 롱폼은 L 특징·챕터·가로 �
   assert.match(l, /"chapter"/);
   assert.match(l, /가로 화면\(16:9\)/);
   assert.doesNotMatch(l, /- S1 /);
-  assert.throws(() => validateShortsRequest({ topic: '가을 신메뉴 라떼', count: 12 }), /3~8장/);
+  assert.throws(() => validateShortsRequest({ topic: '가을 신메뉴 라떼', count: 21 }), /3~20장/);
   assert.equal(
     validateShortsRequest({ kind: 'long', topic: '원두 고르는 법', count: LONG_MAX_SCENES }).count,
     LONG_MAX_SCENES

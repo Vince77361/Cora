@@ -4,6 +4,7 @@ import { STARTER_TEMPLATES } from '../utils/starter-templates';
 import { docFromTemplate } from './editor-store';
 import {
   validateVideoDoc,
+  captionsFromText,
   SHORT_MAX_SECONDS,
   type VideoDoc,
   type TextLayer,
@@ -94,6 +95,9 @@ export function shortsDoc(
   doc.scenes.forEach((sc, i) => {
     if (parts[i].keywords.length) sc.keywords = parts[i].keywords;
     delete sc.tag;
+    // 한 장면 2~3초(11/1): 장면 길이는 낭독 길이에 맞추고 최소 2초. 렌더 때는 실제 음성 길이로 다시 맞춘다.
+    sc.seconds = Math.max(2, Math.round((estimateNarrationSeconds(parts[i].text) + 0.5) * 10) / 10);
+    sc.captions = captionsFromText(parts[i].text, sc.seconds);
     sc.layers = titleLayers(script.title, sc.seconds);
   });
   // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).

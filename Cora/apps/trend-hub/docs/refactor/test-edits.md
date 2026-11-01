@@ -44,3 +44,4 @@
 - cora-store-startup: 시작 때 projects에 deleted_at 열이 더해지므로 옛 DB 비교를 원래 6개 열로 한정
 - cora-instagram-connect·cora-client-access: ig_accounts에 deleted_at이 더해져 위치 인자 INSERT를 열 이름 INSERT로 고침; cora-instagram-refresh-race: 연결 해제 뒤 '살아 있는 행'만 본다(해제는 토큰을 비우고 deleted_at을 채움)
 - lib/schemas/__tests__/schemas.test.ts: 가입 검사에 만 14세 확인(`ageConfirmed`)이 필수가 되어, 이메일 정리를 보는 시험의 입력에 `ageConfirmed: true`를 더함(단언은 그대로).
+- features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한이 8 → 20이 되어(11/1 사용자 요청, 한 장면 2~3초), 상한을 넘는 예를 12장/"3~8장"에서 21장/"3~20장"으로 바꿈.

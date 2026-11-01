@@ -54,7 +54,7 @@ export const SUCCESS_RULES: SuccessRule[] = [
     id: 'S5',
     scope: 'short',
     name: '2~3초마다 화면 변화',
-    rule: '화면이 2~3초마다 바뀐다(컷·확대·두 번째 그림). 한 장면이 길면 가까이 본 그림을 하나 더 쓴다.',
+    rule: '화면이 2~3초마다 바뀐다: 장면 하나가 한 줄(2~3초)이고 장면마다 새 사진이 나온다. 줄이 길면 같은 순간을 다른 거리에서 찍은 두 번째 사진을 쓴다.',
     image:
       'Also provide a second, closer shot of the same scene (detail, hands, texture) so the edit can cut every 2-3 seconds.',
     evidence: ['measured', 'practice'],
@@ -64,7 +64,7 @@ export const SUCCESS_RULES: SuccessRule[] = [
     id: 'S6',
     scope: 'short',
     name: '한 장면 한 메시지',
-    rule: '장마다 메시지는 하나, 1~2문장 40~90자. 같은 말을 되풀이하지 않는다.',
+    rule: '장면마다 메시지는 하나, 한 줄 10~18자. 같은 말을 되풀이하지 않는다.',
     evidence: ['measured'],
     used: ['script', 'review'],
   },

@@ -647,6 +647,8 @@ export async function falImageGenerator(
       prompt,
       image_size: size,
       num_images: 1,
+      // 기본 3.5보다 낮추면 피부·질감이 덜 매끈해져 실제 사진에 가깝다(11/1).
+      guidance_scale: 2.8,
       enable_safety_checker: true,
       output_format: 'jpeg',
     }),

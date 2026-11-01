@@ -27,6 +27,14 @@ export function videoFrameLines(ratio: string | undefined) {
   ];
 }
 export const QUICK_STYLE_MAX = 200;
+/** 실제로 찍은 사진처럼(11/1 사용자 요청: 레퍼런스 릴스는 꽉 찬 실사 사진이다). */
+export const REAL_PHOTO_RULE =
+  'No CGI, no 3D render, no illustration, no painting, no cartoon, no collage; true-to-life skin, fabric and material textures, slight natural film grain, imperfect real-world framing.';
+const PHOTO_STYLE =
+  'Candid real-life photo shot on 35mm film or a phone, natural light, shallow depth of field, warm true-to-life tones, one clear subject, uncluttered background.';
+/** 대본이 그림체 화풍(일러스트·3D·애니 등)을 주면 쓰지 않는다. 사진 화풍만 장면마다 같이 쓴다. */
+const DRAWN_STYLE =
+  /illustrat|vector|3d|render|cartoon|anime|manga|paint|drawing|sketch|clay|isometric|cgi|pixel art|watercolou?r|flat design/i;
 /** 설명한 상황을 그대로 그린다(플레이테스터 10/27: "좌절하는 사람"을 넣었는데 음료 사진이 나옴). 얼굴은 알아볼 수 없게. */
 export const SITUATION_FIRST =
   'Depict the described situation literally and specifically; never replace it with unrelated food, drinks or cafe scenes. If a person is part of the situation, show them from behind, in silhouette or cropped so no face is recognisable, and let posture, hands and surroundings carry the emotion.';
@@ -54,21 +62,23 @@ export function quickImagePrompt(o: {
 }) {
   const d = o.description.trim(),
     topic = [o.headline, o.body].filter(x => x?.trim()).join(' — '),
-    style = Array.from((o.style ?? '').trim())
+    given = Array.from((o.style ?? '').trim())
       .slice(0, QUICK_STYLE_MAX)
-      .join('');
+      .join(''),
+    style = DRAWN_STYLE.test(given) ? '' : given;
   if (!d && !topic) throw new Error('어떤 사진이 필요한지 한 줄로 적어 주세요.');
   if (Array.from(d).length > QUICK_IMAGE_MAX)
     throw new Error(`사진 설명은 ${QUICK_IMAGE_MAX}자 이내로 적어 주세요.`);
   const video = o.target === 'video';
   return [
-    `Candid editorial lifestyle photograph for ${video ? (o.ratio === '16:9' ? 'a scene of a horizontal YouTube video' : 'a scene of a short vertical brand video') : 'an Instagram card-news post'} by ${o.brand?.trim() || 'a small local brand'}.`,
+    `Real photograph, not an illustration: a candid shot taken with a real camera for ${video ? (o.ratio === '16:9' ? 'a scene of a horizontal YouTube video' : 'a scene of a short vertical brand video') : 'an Instagram card-news post'} by ${o.brand?.trim() || 'a small local brand'}.`,
     d
       ? `Subject (written in Korean or English; depict it visually and never write it): ${d}.`
       : `Topic (Korean, depict the situation visually and never write it): ${Array.from(topic).slice(0, 200).join('')}.`,
     style
-      ? `Visual style shared by every scene of this video: ${style}. Natural light, one clear subject, uncluttered background.`
-      : 'Shot on 35mm film, natural light, shallow depth of field, warm realistic tones, one clear subject, uncluttered background.',
+      ? `Photographic style shared by every scene of this video: ${style}. Natural light, one clear subject, uncluttered background.`
+      : PHOTO_STYLE,
+    REAL_PHOTO_RULE,
     ...(video ? videoFrameLines(o.ratio) : []),
     SITUATION_FIRST,
     (o.accent ? accentWord(o.accent) : '').trim(),

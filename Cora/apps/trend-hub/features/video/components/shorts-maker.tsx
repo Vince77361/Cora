@@ -7,6 +7,8 @@ import { api } from './app';
 import {
   SHORTS_MIN_SCENES,
   SHORTS_MAX_SCENES,
+  SHORTS_DEFAULT_SCENES,
+  needsSecondShot,
   SCRIPT_TRANSITIONS,
   LONG_MIN_SCENES,
   LONG_MAX_SCENES,
@@ -95,7 +97,7 @@ export function ShortsMaker({
     [topic, setTopic] = useState(''),
     [audience, setAudience] = useState(''),
     [material, setMaterial] = useState(''),
-    [count, setCount] = useState(5);
+    [count, setCount] = useState(SHORTS_DEFAULT_SCENES);
   const [script, setScript] = useState<ShortsScript | null>(null),
     [fix, setFix] = useState(''),
     [work, setWork] = useState(''),
@@ -127,6 +129,11 @@ export function ShortsMaker({
     .filter(x => x.sc.visual?.kind === 'photo');
   const picOf = (i: number): Pic => pics[i] ?? 'ai',
     aiJobs = photoScenes.filter(x => picOf(x.i) === 'ai'),
+    // 3초 넘게 읽히는 줄은 같은 순간을 다른 거리에서 찍은 두 번째 사진을 써서, 2~3초 컷이 다른 사진으로 바뀐다.
+    secondJobs = long
+      ? []
+      : aiJobs.filter(x => x.sc.imagePrompt2 && needsSecondShot(x.sc.narration)),
+    aiImages = aiJobs.length + secondJobs.length,
     missingUpload = photoScenes.some(x => picOf(x.i) === 'upload' && !uploads[x.i]);
   const needAgree = aiJobs.length > 0 && !!img?.enabled && !img.simulation;
   async function step(label: string, f: () => Promise<void>) {
@@ -218,10 +225,16 @@ export function ShortsMaker({
           (doc.scenes[i] as { image?: string }).image = uploads[i];
           put++;
         }
-      for (const [n, { sc, i }] of aiJobs.entries()) {
+      const jobs = [
+        ...aiJobs.map(x => ({ ...x, second: false })),
+        ...secondJobs.map(x => ({ ...x, second: true })),
+      ];
+      for (const [n, { sc, i, second }] of jobs.entries()) {
         if (!img?.enabled || made >= left) break;
-        setWork(`사진 장면 그림 ${n + 1}/${aiJobs.length} 만드는 중…`);
-        const desc = (sc.imagePrompt || script!.title.replace(/\s*\/\s*/, ' ')).slice(0, 300);
+        setWork(`사진 장면 그림 ${n + 1}/${jobs.length} 만드는 중…`);
+        const desc = (
+          (second ? sc.imagePrompt2 : sc.imagePrompt) || script!.title.replace(/\s*\/\s*/, ' ')
+        ).slice(0, 300);
         try {
           const r = await api<{ image: string }>('/api/cora/ai-image', {
             target: 'video',
@@ -231,11 +244,12 @@ export function ShortsMaker({
             ratio: long ? '16:9' : '9:16',
             confirm: agree,
           });
-          (doc.scenes[i] as { image?: string }).image = r.image;
+          (doc.scenes[i] as { image?: string; image2?: string })[second ? 'image2' : 'image'] =
+            r.image;
           made++;
         } catch (e) {
           setError(
-            `${i + 1}번 장면 그림을 만들지 못했어요: ${(e as Error).message} 편집기에서 다시 만들 수 있어요.`
+            `${i + 1}번 장면 ${second ? '두 번째 ' : ''}그림을 만들지 못했어요: ${(e as Error).message} 편집기에서 다시 만들 수 있어요.`
           );
           break;
         }
@@ -291,7 +305,7 @@ export function ShortsMaker({
           setKind(k);
           setScript(null);
           setNote('');
-          setCount(k === 'long' ? 8 : 5);
+          setCount(k === 'long' ? 8 : SHORTS_DEFAULT_SCENES);
         }}
       />
       {type === 'info' && (
@@ -362,7 +376,7 @@ export function ShortsMaker({
           >
             {Array.from({ length: maxN - minN + 1 }, (_, i) => i + minN).map(n => (
               <option key={n} value={n}>
-                {n}장
+                {long ? `${n}장` : `${n}장 · 약 ${Math.round(n * 2.5)}초`}
               </option>
             ))}
           </Select>
@@ -661,7 +675,7 @@ export function ShortsMaker({
             <p className="vedit-muted">
               {!photoScenes.length
                 ? '사진 장면이 없어요. 모든 장면을 화면 요소로 그려서 그림 비용이 들지 않아요.'
-                : `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiJobs.length}장${img?.enabled ? '' : ' (지금은 AI 그림을 만들 수 없어요)'}`}
+                : `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiImages}장${secondJobs.length ? `(긴 줄 ${secondJobs.length}장은 두 번째 사진 포함)` : ''}${img?.enabled ? '' : ' (지금은 AI 그림을 만들 수 없어요)'}`}
               {aiJobs.length > 0 &&
                 img &&
                 (img.enabled
@@ -678,7 +692,7 @@ export function ShortsMaker({
                   checked={agree}
                   onChange={e => setAgree(e.target.checked)}
                 />
-                AI 그림 {Math.min(aiJobs.length, left)}장 비용(장당 최대{' '}
+                AI 그림 {Math.min(aiImages, left)}장 비용(장당 최대{' '}
                 {img!.unitCapKRW?.toLocaleString('ko-KR')}원)에 동의해요
               </label>
             )}

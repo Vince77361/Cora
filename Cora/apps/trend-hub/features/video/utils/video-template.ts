@@ -162,7 +162,7 @@ export function validateVideoTemplate(value: unknown): VideoTemplate {
       throw new Error('반복 그룹 키를 확인해 주세요.');
     const label = text(g.label, 40, `반복 그룹 ${g.key}의 이름`);
     const min = int(g.min, 0, 12, `반복 그룹 ${g.key}의 최소`),
-      max = int(g.max, 1, 12, `반복 그룹 ${g.key}의 최대`);
+      max = int(g.max, 1, MAX_SCENES, `반복 그룹 ${g.key}의 최대`);
     if (min > max) throw new Error(`반복 그룹 ${g.key}의 최소가 최대보다 큽니다.`);
     const def = int(g.default, min, max, `반복 그룹 ${g.key}의 기본 개수`);
     if (!Array.isArray(g.fields) || !g.fields.length || g.fields.length > 10)

@@ -153,7 +153,8 @@ export const STARTER_TEMPLATES: VideoTemplate[] = [
         key: 'beats',
         label: '장면',
         min: 2,
-        max: 8,
+        // 숏폼 한 장면 2~3초(11/1)·롱폼 20장까지: 장면 수 상한(MAX_SCENES)과 같게.
+        max: 20,
         default: 3,
         fields: [
           { key: 'photo', type: 'image', label: '사진(선택)', required: false },
