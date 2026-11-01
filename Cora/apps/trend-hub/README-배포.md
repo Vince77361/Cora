@@ -55,3 +55,13 @@ npm run cora:migrate -- --data /절대/경로             # 백업 폴더를 만
 - 매일 한 번 DB를 자동 백업한다(`CORA_AUTO_BACKUP=0`이면 끔, 최근 7개 유지).
 - 처리되지 않은 오류는 `CORA_ALERT_WEBHOOK`이 있을 때만 알린다.
 - 폴더 규칙과 이번 개편의 기록은 `docs/refactor/STRUCTURE.md`, `docs/refactor/RESULT.md`.
+
+## 대안: 데모는 두고 새 서비스로 따로 띄우기 (2026-11-02 정리, 아직 하지 않음)
+
+데모(`cora-demo`)를 건드리지 않고 새 버전을 따로 시험하고 싶을 때의 순서.
+
+1. 브랜치를 두 저장소에 푸시한다(`cora/yubi-*`만).
+2. Render → New → Web Service(Docker) 또는 Blueprint로 새 서비스(예: `cora-next`)를 만든다. Root Directory `Cora/apps/trend-hub`, Dockerfile `./Dockerfile`, 지역 싱가포르, starter, 디스크 1GB를 `/var/data`에 붙이고 `CORA_DATA_DIR=/var/data/cora`.
+3. 환경변수: 데모가 Environment Group을 쓰면 그 그룹을 연결한다. 아니면 키(DeepSeek·OpenAI·fal)와 `CORA_SECRET_KEY`(새로 만들어도 된다. 새 서비스는 빈 DB라 옮길 토큰이 없다)를 사람이 직접 넣는다. `CORA_ORIGIN`은 새 주소로.
+4. 새 서비스는 빈 DB로 시작하므로 백업·옛 데이터 이전이 필요 없다. 데모 데이터와 섞이지 않는다.
+5. 확인: `/privacy` 200, 가입·로그인, 카드 만들기, 숏폼 만들기(실제 AI). 시험이 끝나면 서비스를 지운다(비용이 계속 나간다).

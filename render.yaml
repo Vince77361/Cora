@@ -7,9 +7,9 @@ services:
     rootDir: Cora/apps/trend-hub
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # 새 뼈대(2026-11-01)를 띄운다. 첫 시작에 옛 DB를 새 구조로 옮기므로 디스크에 backup-* 폴더가 먼저 있어야 한다(README-배포.md).
+    # 새 뼈대 + 리디자인(2026-11-02)을 띄운다. 첫 시작에 옛 DB를 새 구조로 옮기므로 디스크에 backup-* 폴더가 먼저 있어야 한다(README-배포.md).
     # 병합 뒤 cora/founder-work로 바꾼다.
-    branch: cora/yubi-match-base
+    branch: cora/yubi-match-redesign
     region: singapore
     # 무료 플랜은 디스크를 못 붙여 재배포·재시작마다 가입·작업이 지워진다. 일주일 시험이라 디스크가 되는 starter로 둔다.
     plan: starter
