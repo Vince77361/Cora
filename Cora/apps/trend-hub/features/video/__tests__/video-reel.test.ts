@@ -101,7 +101,7 @@ test('영상 문서: reel 모양, 테두리 자막, 첫 장면에만 말머리·
   assert.equal(validateVideoDoc(d).look, 'reel');
 });
 
-test('장면 그림: 사진 꽉 채움 + 아래 그라데이션, 브랜드 글자 없음', () => {
+test('장면 그림: 사진 꽉 채움, 아래 그라데이션 없음(11/2), 브랜드 글자 없음', () => {
   const d = shortsDoc(validateShortsScript(aiJson, { count: 3, type: 'reel' }), {
     brand: '무드웨어',
     accent: '#205b4a',
@@ -112,11 +112,14 @@ test('장면 그림: 사진 꽉 채움 + 아래 그라데이션, 브랜드 글�
     svg,
     /<image href="data:image\/png;base64,AA" x="0" y="0" width="1080" height="1920"/
   );
-  assert.match(svg, /id="reelShade"/);
+  assert.doesNotMatch(svg, /id="reelShade"/);
   assert.doesNotMatch(svg, /무드웨어/);
   const over = sceneFrameSvg(sc, d, { overlay: true });
-  assert.match(over, /id="reelShade"/);
+  assert.doesNotMatch(over, /id="reelShade"/);
   assert.doesNotMatch(over, /<image/);
+  // 표지(흰 큰 제목이 아래에 있는 첫 장면)만 제목이 읽히게 아래를 어둡게 둔다.
+  const cover = sceneFrameSvg({ ...d.scenes[0], image: 'x.jpg' }, d, { overlay: true });
+  assert.match(cover, /id="reelShade"/);
 });
 
 test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 높이 근처', () => {
@@ -131,7 +134,7 @@ test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 
   assert.match(svg, /fill="#ffffff"/);
 });
 
-test('사진 장면 정지 화면: 사진 위에 그라데이션을 합쳐 그린다(위는 사진색 그대로, 아래는 어둡게)', async () => {
+test('사진 장면 정지 화면: 보통 장면은 아래까지 사진색 그대로, 표지만 아래를 어둡게(11/2)', async () => {
   const sharp = (await import('sharp')).default;
   const { sceneFramePng } = await import('../render/scene-frame');
   const red = await sharp({
@@ -143,15 +146,13 @@ test('사진 장면 정지 화면: 사진 위에 그라데이션을 합쳐 그�
     brand: '무드웨어',
     accent: '#205b4a',
   });
-  const png = await sceneFramePng(
-    { ...d.scenes[1], image: 'data:image/jpeg;base64,' + red.toString('base64') },
-    d
-  );
+  const photo = 'data:image/jpeg;base64,' + red.toString('base64');
+  const png = await sceneFramePng({ ...d.scenes[1], image: photo }, d);
   const meta = await sharp(png).metadata();
   assert.equal(meta.width, 1080);
   assert.equal(meta.height, 1920);
-  const px = async (y: number) => [
-    ...(await sharp(png)
+  const px = async (y: number, file = png) => [
+    ...(await sharp(file)
       .extract({ left: 540, top: y, width: 1, height: 1 })
       .removeAlpha()
       .raw()
@@ -160,5 +161,7 @@ test('사진 장면 정지 화면: 사진 위에 그라데이션을 합쳐 그�
   const top = await px(100),
     bottom = await px(1900);
   assert.ok(top[0] > 200 && top[1] < 70, String(top));
-  assert.ok(bottom[0] < 90, String(bottom));
+  assert.ok(bottom[0] > 200 && bottom[1] < 70, String(bottom));
+  const cover = await sceneFramePng({ ...d.scenes[0], image: photo }, d);
+  assert.ok((await px(1900, cover))[0] < 90, '표지는 아래가 어둡다');
 });
