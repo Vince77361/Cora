@@ -6,9 +6,8 @@ import { ChecklistView } from '@/features/card-editor/components/checklist-view'
 import { VideoLibraryRow } from '@/features/video';
 import { libraryItems, LIBRARY_KINDS } from '@/features/card-editor/utils/library-items';
 import { contentChoices } from '@/lib/navigation/navigation-model';
-import { clientLink } from '@/lib/navigation/client-choice';
 import { useStudio, useStudioUser } from '@/features/card-editor/components/studio/studio-context';
-import { statusLabel, Arrow } from '@/features/card-editor/components/studio/shared';
+import { statusLabel } from '@/features/card-editor/components/studio/shared';
 import { Select } from '@/components/ui/select';
 
 export function LibraryView() {
@@ -27,7 +26,6 @@ export function LibraryView() {
     statusFilter,
     setStatusFilter,
     briefDirty,
-    navigationClientId,
     navigate,
     newWork,
     openChecklist,
@@ -35,26 +33,30 @@ export function LibraryView() {
     restore,
   } = useStudio();
   const user = useStudioUser();
+  const visible = libraryItems(
+    projects.filter(
+      p =>
+        (!clientFilter ||
+          (clientFilter === 'unassigned' ? !p.clientId : p.clientId === clientFilter)) &&
+        (!statusFilter || (p.workStatus ?? 'draft') === statusFilter)
+    ),
+    statusFilter
+      ? []
+      : libraryVideos.filter(
+          v =>
+            !clientFilter ||
+            (clientFilter === 'unassigned' ? !v.clientId : v.clientId === clientFilter)
+        ),
+    { kind: libraryKind, client: '', status: '' }
+  );
   return (
-    <>
-      <div className="studio-libraryHeading">
-        <div className="studio-pageHeading">
+    <div className="lib">
+      <header className="lib-head">
+        <div>
           <h1>결과</h1>
           <p>만든 영상과 카드뉴스를 한곳에서 다시 열고 이어서 만드세요.</p>
         </div>
-        <div className="library-actions">
-          <a
-            className="studio-secondary"
-            href={clientLink('/results/autopost', navigationClientId)}
-          >
-            자동 게시
-          </a>
-          <a
-            className="studio-secondary"
-            href={clientLink('/results/tracking', navigationClientId)}
-          >
-            성과 추적
-          </a>
+        <div className="lib-actions">
           <a
             className="studio-secondary"
             href={
@@ -63,16 +65,34 @@ export function LibraryView() {
               )[1].href
             }
           >
-            ▶ 새 영상
+            새 영상
           </a>
           <button className="studio-primary" disabled={busy} onClick={newWork}>
             ＋ 새 콘텐츠
           </button>
         </div>
-      </div>
-      <section className={'studio-panel studio-filterBar'}>
-        <label>
-          브랜드 필터
+      </header>
+      <div className="lib-tools">
+        <div className="lib-kinds" role="tablist" aria-label="결과 종류">
+          {LIBRARY_KINDS.map(([k, l]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={libraryKind === k}
+              onClick={() => setLibraryKind(k)}
+            >
+              {l}
+              {k === 'video'
+                ? ` ${libraryVideos.length}`
+                : k === 'card'
+                  ? ` ${projects.length}`
+                  : ''}
+            </button>
+          ))}
+        </div>
+        <label className="lib-filter">
+          <span className="sr-only">브랜드 필터</span>
           <Select
             aria-label="브랜드 필터"
             value={clientFilter}
@@ -87,8 +107,8 @@ export function LibraryView() {
             ))}
           </Select>
         </label>
-        <label>
-          상태 필터
+        <label className="lib-filter">
+          <span className="sr-only">상태 필터</span>
           <Select
             aria-label="상태 필터"
             value={statusFilter}
@@ -102,26 +122,28 @@ export function LibraryView() {
             ))}
           </Select>
         </label>
-        <details className="studio-inlineFold">
+        <details className="lib-backup">
           <summary>백업 불러오기</summary>
-          <label>
-            JSON 백업 불러오기
-            <input
-              aria-label="JSON 백업 불러오기"
-              type="file"
-              accept=".json,application/json"
-              disabled={busy}
-              onChange={e => {
-                void restore(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          <p className="studio-hint">
-            이전에 내려받은 project.json을 새 작업으로 엽니다. 기존 작업을 덮어쓰지 않습니다.
-          </p>
+          <div className="lib-backup-menu">
+            <label>
+              JSON 백업 불러오기
+              <input
+                aria-label="JSON 백업 불러오기"
+                type="file"
+                accept=".json,application/json"
+                disabled={busy}
+                onChange={e => {
+                  void restore(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            <p className="studio-hint">
+              이전에 내려받은 project.json을 새 작업으로 엽니다. 기존 작업을 덮어쓰지 않습니다.
+            </p>
+          </div>
         </details>
-      </section>
+      </div>
       {user &&
         (clientFilter && clientFilter !== 'unassigned' ? (
           <details className="studio-fold">
@@ -147,25 +169,10 @@ export function LibraryView() {
             />
           </details>
         ) : (
-          <p className="studio-hint">
+          <p className="lib-hint">
             보관 영상·SVG·PNG 파일을 함께 찾으려면 브랜드 필터에서 브랜드를 선택해 주세요.
           </p>
         ))}
-      <div className="library-kinds" role="tablist" aria-label="결과 종류">
-        {LIBRARY_KINDS.map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={libraryKind === k}
-            className={libraryKind === k ? 'active' : ''}
-            onClick={() => setLibraryKind(k)}
-          >
-            {l}
-            {k === 'video' ? ` ${libraryVideos.length}` : k === 'card' ? ` ${projects.length}` : ''}
-          </button>
-        ))}
-      </div>
       {projects.length === 0 && libraryVideos.length === 0 ? (
         <div className="studio-empty">
           <span>▤</span>
@@ -176,45 +183,25 @@ export function LibraryView() {
           </button>
         </div>
       ) : (
-        <div className={'studio-projectList library-grid'}>
-          {libraryItems(
-            projects.filter(
-              p =>
-                (!clientFilter ||
-                  (clientFilter === 'unassigned' ? !p.clientId : p.clientId === clientFilter)) &&
-                (!statusFilter || (p.workStatus ?? 'draft') === statusFilter)
-            ),
-            statusFilter
-              ? []
-              : libraryVideos.filter(
-                  v =>
-                    !clientFilter ||
-                    (clientFilter === 'unassigned' ? !v.clientId : v.clientId === clientFilter)
-                ),
-            { kind: libraryKind, client: '', status: '' }
-          ).map(it =>
+        <div className="lib-grid">
+          {visible.map(it =>
             it.kind === 'video' ? (
               <VideoLibraryRow
                 key={'v:' + it.id}
                 v={it}
                 clientName={clients.find(c => c.id === it.clientId)?.name ?? '브랜드 미지정'}
-                classes={{
-                  row: 'studio-projectRow',
-                  icon: 'studio-fileIcon',
-                  badge: 'studio-draftBadge',
-                  text: 'studio-textButton',
-                }}
               />
             ) : (
               (p =>
                 p && (
-                  <div key={p.id} className="library-row">
+                  <article key={p.id} className="rt">
                     <button
                       disabled={busy}
-                      className="studio-projectRow"
+                      className="rt-open"
+                      aria-label={`${p.title} 열기`}
                       onClick={() => void open(p.id)}
                     >
-                      <span className={'studio-fileIcon library-thumb'}>
+                      <span className="rt-cover">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={`/api/cora/projects/${p.id}?thumb=1&v=${p.version}`}
@@ -224,40 +211,41 @@ export function LibraryView() {
                             e.currentTarget.style.display = 'none';
                           }}
                         />
-                        ▤
+                        <span className="rt-kind">카드뉴스 · {p.count}장</span>
                       </span>
-                      <span>
-                        <b>{p.title}</b>
-                        <small>
-                          {p.ownerEmail ? `팀 · ${p.ownerEmail} · ` : ''}
-                          {p.brand} · {statusLabel[p.workStatus ?? 'draft']} · {p.count}장 ·{' '}
-                          {new Date(p.updatedAt).toLocaleString('ko-KR')}
-                        </small>
+                      <span className="rt-title">{p.title}</span>
+                      <span className="rt-meta">
+                        <span className="rt-status" data-status={p.workStatus ?? 'draft'}>
+                          {statusLabel[p.workStatus ?? 'draft']}
+                        </span>
+                        {p.ownerEmail ? `팀 · ${p.ownerEmail} · ` : ''}
+                        {p.brand} · {new Date(p.updatedAt).toLocaleString('ko-KR')}
                       </span>
-                      <span className="studio-draftBadge">저장본 v{p.version}</span>
-                      <Arrow />
                     </button>
-                    {/* D87 */}
-                    <button
-                      type="button"
-                      className="studio-textButton"
-                      aria-label={`${p.title} 점검표 보기`}
-                      onClick={() => void openChecklist(p.id)}
-                    >
-                      점검표 보기
-                    </button>
+                    <div className="rt-foot">
+                      <span className="rt-version">저장본 v{p.version}</span>
+                      {/* D87 */}
+                      <button
+                        type="button"
+                        className="rt-link"
+                        aria-label={`${p.title} 점검표 보기`}
+                        onClick={() => void openChecklist(p.id)}
+                      >
+                        점검표 보기
+                      </button>
+                    </div>
                     {checkOpen?.id === p.id && (
                       <ChecklistView
                         draft={checkOpen.project}
                         version={checkOpen.project.version}
                       />
                     )}
-                  </div>
+                  </article>
                 ))(projects.find(x => x.id === it.id))
             )
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

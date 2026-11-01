@@ -15,14 +15,70 @@ export function coraSectionLink(
   selectedClient?: string | null
 ) {
   const target = coraSections.find(s => s.id === section)!;
-  const params = new URLSearchParams(target.params),
+  return withClient(target.path, target.params, query, selectedClient);
+}
+/** 목적지 주소에 고객 문맥(clientId·newClient)만 붙인다. */
+function withClient(
+  path: string,
+  base: Record<string, string>,
+  query: string,
+  selectedClient?: string | null
+) {
+  const params = new URLSearchParams(base),
     source = new URLSearchParams(query);
   if (selectedClient !== undefined && selectedClient !== null) {
     if (selectedClient) params.set('clientId', selectedClient);
     else if (selectedClient === '') params.set('newClient', '1');
   } else if (source.has('clientId')) params.set('clientId', source.get('clientId')!);
   else if (source.get('newClient') === '1') params.set('newClient', '1');
-  return target.path + (params.size ? '?' + params.toString() : '');
+  return path + (params.size ? '?' + params.toString() : '');
+}
+
+/** 왼쪽 메뉴(휴대폰은 아래 탭 막대). 자동 게시·성과 추적은 결과의 하위 화면이지만 자주 가므로 따로 둔다. */
+export const railItems = [
+  { id: 'content', label: '만들기', short: '만들기', group: 'main', path: '/prepare', params: {} },
+  { id: 'results', label: '결과', short: '결과', group: 'main', path: '/library', params: {} },
+  {
+    id: 'autopost',
+    label: '자동 게시',
+    short: '게시',
+    group: 'main',
+    path: '/results/autopost',
+    params: {},
+  },
+  {
+    id: 'tracking',
+    label: '성과 추적',
+    short: '성과',
+    group: 'main',
+    path: '/results/tracking',
+    params: {},
+  },
+  {
+    id: 'brand',
+    label: '브랜드·계정',
+    short: '브랜드',
+    group: 'main',
+    path: '/studio',
+    params: { view: 'clients' },
+  },
+  { id: 'settings', label: '설정', short: '설정', group: 'support', path: '/settings', params: {} },
+  { id: 'help', label: '도움말', short: '도움말', group: 'support', path: '/help', params: {} },
+] as const;
+export type RailItem = (typeof railItems)[number]['id'];
+export function railLink(item: RailItem, query: string, selectedClient?: string | null) {
+  const target = railItems.find(i => i.id === item)!;
+  return withClient(target.path, target.params, query, selectedClient);
+}
+export function railItemFor(path: string, query: string): RailItem {
+  if (path.startsWith('/results/autopost')) return 'autopost';
+  if (path.startsWith('/results/tracking')) return 'tracking';
+  return coraSectionFor(path, query);
+}
+/** 카드·영상 편집 중에는 작업 화면이 넓어야 하므로 메뉴를 아이콘 폭으로 접는다. */
+export function railFocus(path: string, query: string) {
+  if (path.startsWith('/video')) return new URLSearchParams(query).has('id');
+  return path.startsWith('/studio') && coraSectionFor(path, query) === 'content';
 }
 export function coraSectionFor(path: string, query: string): CoraSection {
   const view = new URLSearchParams(query).get('view') ?? '';

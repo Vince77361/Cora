@@ -44,6 +44,8 @@ export default {
         orange: { DEFAULT: token('orange'), soft: token('orange-soft') },
         info: { DEFAULT: token('info'), soft: token('info-soft') },
         ai: { DEFAULT: token('ai'), soft: token('ai-soft') },
+        mark: { DEFAULT: token('mark'), soft: token('mark-soft'), deep: token('mark-deep') },
+        table: token('table'),
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -53,8 +55,8 @@ export default {
       },
       fontFamily: { sans: ['var(--font-ui)'] },
       boxShadow: {
-        sm: '0 1px 2px hsl(215 40% 14% / 0.06)',
-        md: '0 8px 24px hsl(215 40% 14% / 0.12)',
+        sm: '0 1px 2px hsl(228 10% 10% / 0.06)',
+        md: '0 10px 28px -6px hsl(228 10% 10% / 0.18)',
       },
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },

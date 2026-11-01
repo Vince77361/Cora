@@ -1,0 +1,284 @@
+/* 결과 보관함(11/1 리디자인): 표지(첫 카드·영상 첫 장면)가 주인공인 격자. 노랑은 '검토 필요'에만. */
+.lib {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.lib .lib-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.lib .lib-head h1 {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.lib .lib-head p {
+  margin-top: 8px;
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+.lib .lib-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.lib .lib-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lib .lib-kinds {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: hsl(var(--table));
+}
+.lib .lib-kinds button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.lib .lib-kinds button[aria-selected='true'] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.1);
+}
+.lib .lib-filter {
+  margin: 0;
+  width: 170px;
+  font-weight: 400;
+}
+.lib .lib-filter select {
+  margin: 0;
+}
+.lib .lib-backup {
+  position: relative;
+  margin-left: auto;
+}
+.lib .lib-backup summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.lib .lib-backup summary::-webkit-details-marker {
+  display: none;
+}
+.lib .lib-backup summary:hover,
+.lib .lib-backup[open] summary {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+.lib .lib-backup-menu {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  z-index: 30;
+  width: 320px;
+  padding: 16px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  box-shadow: 0 14px 34px -10px hsl(var(--foreground) / 0.3);
+}
+.lib .lib-backup-menu label {
+  margin: 0 0 8px;
+}
+.lib .lib-hint {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: hsl(var(--subtle));
+}
+.lib .lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 28px 20px;
+}
+.lib .rt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lib .rt-open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lib .rt-open:disabled {
+  cursor: progress;
+}
+.lib .rt-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 10px;
+  background: hsl(var(--table));
+  outline: 1px solid hsl(var(--foreground) / 0.06);
+  outline-offset: -1px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.lib .rt-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lib .rt-open:hover:not(:disabled) .rt-cover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -18px hsl(var(--foreground) / 0.55);
+}
+.lib .rt-open:focus-visible {
+  outline: none;
+}
+.lib .rt-open:focus-visible .rt-cover {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.lib .rt-kind {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: hsl(var(--card) / 0.92);
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 700;
+}
+.lib .rt-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: hsl(var(--foreground) / 0.72);
+  color: hsl(var(--card));
+  font-size: 15px;
+  font-style: normal;
+  padding-left: 3px;
+}
+.lib .rt-title {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lib .rt-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 13px;
+  color: hsl(var(--subtle));
+}
+.lib .rt-status {
+  display: inline-flex;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border-strong));
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 700;
+}
+.lib .rt-status[data-status='review'] {
+  background: hsl(var(--mark));
+  border-color: hsl(var(--mark));
+  color: hsl(var(--foreground));
+}
+.lib .rt-status[data-status='ready'] {
+  border-color: hsl(var(--foreground));
+  color: hsl(var(--foreground));
+}
+.lib .rt-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.lib .rt-version {
+  color: hsl(var(--subtle));
+}
+.lib .rt-link {
+  margin-left: auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: hsl(var(--border-strong));
+  cursor: pointer;
+}
+.lib .rt-link:hover {
+  text-decoration-color: hsl(var(--foreground));
+}
+@media (max-width: 760px) {
+  .lib .lib-head h1 {
+    font-size: 32px;
+  }
+  .lib .lib-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .lib .lib-actions > * {
+    flex: 1;
+  }
+  .lib .lib-filter {
+    width: calc(50% - 5px);
+  }
+  .lib .lib-backup {
+    margin-left: 0;
+  }
+  .lib .lib-backup-menu {
+    left: 0;
+    right: auto;
+    width: min(320px, 86vw);
+  }
+  .lib .lib-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib .rt-cover {
+    transition: none;
+  }
+}

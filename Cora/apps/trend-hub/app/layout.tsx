@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { Noto_Sans_KR } from 'next/font/google';
 import './globals.css';
 // 화면별 컴포넌트 CSS(편집기처럼 겹치는 규칙이 많은 화면). 순서가 겹침 순서다.
+import './styles/frame.css';
 import './styles/shell.css';
 import './styles/ui.css';
 import './styles/tracking.css';
 import './styles/autopost.css';
 import './styles/studio.css';
+import './styles/results.css';
 import './styles/desk.css';
 import './styles/video-editor.css';
 import './styles/nle.css';

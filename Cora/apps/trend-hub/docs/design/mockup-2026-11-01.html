@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cora 새 디자인 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F6F2;--surface:#fff;--ink:#16171B;--ink-2:#5C5F67;--ink-3:#8A8D94;--line:#E2E2DC;--line-2:#CFCFC7;--mark:#FFE14A;--mark-soft:#FFF6C2;--red:#D6392B;--blue:#2E62F0;--ai:#6A4CF5;--table:#EBEBE5}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#d9d9d2;color:var(--ink);padding:32px;font-size:15px;line-height:1.55}
+h2.board{font-size:14px;font-weight:700;color:var(--ink-2);margin:28px 0 10px}
+.frame{background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 40px -20px rgba(0,0,0,.35);}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:760px}
+/* rail */
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:18px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em;padding:0 8px}
+.brand{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.brand i{width:26px;height:26px;border-radius:7px;background:#2f4a3f;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px}
+.brand b{font-size:14px;flex:1}.brand small{color:var(--ink-3);font-size:12px;display:block;font-weight:400}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{background:var(--paper)}
+nav a.on{color:var(--ink);font-weight:700}
+nav a.on span{background:linear-gradient(transparent 55%,var(--mark) 55%,var(--mark) 92%,transparent 92%)}
+nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.rail .sep{border-top:1px solid var(--line);margin:4px 0}
+.rail .me{margin-top:auto;font-size:13px;color:var(--ink-2);padding:0 10px}
+/* page */
+.page{padding:36px 44px}
+.head{display:flex;align-items:flex-end;gap:16px;margin-bottom:26px}
+.head h1{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.head p{color:var(--ink-2);margin-top:6px}
+.head .act{margin-left:auto;display:flex;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:700;border-radius:9px;padding:10px 16px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:22px}
+.seg{display:inline-flex;background:var(--table);border-radius:9px;padding:3px}
+.seg b{font-size:14px;font-weight:500;padding:6px 14px;border-radius:7px;color:var(--ink-2)}
+.seg b.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sel{border:1px solid var(--line-2);border-radius:9px;padding:8px 34px 8px 12px;font-size:14px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2316171B' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 20px}
+.item .cover{aspect-ratio:4/5;border-radius:10px;overflow:hidden;position:relative;background:#222 center/cover}
+.item .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.75))}
+.item .cover h4{position:absolute;left:14px;right:14px;bottom:14px;color:#fff;font-size:19px;font-weight:900;line-height:1.25;z-index:1;letter-spacing:-.02em}
+.item .cover em{font-style:normal;background:var(--mark);color:var(--ink);padding:0 3px}
+.item .kind{position:absolute;top:10px;left:10px;z-index:1;background:rgba(255,255,255,.92);font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+.item h3{font-size:15px;font-weight:700;margin-top:10px}
+.item .meta{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:13px;color:var(--ink-2)}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line-2);color:var(--ink-2)}
+.pill.review{background:var(--mark);border-color:var(--mark);color:var(--ink)}
+.pill.done{border-color:var(--ink);color:var(--ink)}
+.new{border:1.5px dashed var(--line-2);border-radius:10px;aspect-ratio:4/5;display:grid;place-items:center;color:var(--ink-2);font-weight:700;text-align:center}
+/* editor */
+.ed{display:grid;grid-template-rows:56px 1fr;min-height:760px;background:var(--paper)}
+.bar{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .back{color:var(--ink-2);font-size:14px;font-weight:500}
+.bar .title{font-weight:900;font-size:17px;letter-spacing:-.02em}
+.bar .state{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.bar .state i{width:8px;height:8px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px #e6c62a inset}
+.bar .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);border:1px solid var(--line)}
+.work{display:grid;grid-template-columns:112px 1fr 360px;min-height:0}
+.strip{background:var(--surface);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.strip .t{position:relative}
+.strip .t div{aspect-ratio:4/5;border-radius:6px;background:#2a2a2a center/cover}
+.strip .t b{position:absolute;left:-2px;top:-2px;font-size:11px;font-weight:900;background:var(--surface);border-radius:5px;padding:0 5px}
+.strip .t.on div{outline:3px solid var(--mark);outline-offset:2px}
+.strip .add{border:1.5px dashed var(--line-2);border-radius:6px;height:46px;display:grid;place-items:center;color:var(--ink-2);font-size:20px}
+.table{background:var(--table);display:grid;place-items:center;position:relative}
+.canvas{width:400px;aspect-ratio:4/5;border-radius:4px;position:relative;background:#1d1d1d center/cover;box-shadow:0 20px 40px -18px rgba(0,0,0,.45)}
+.canvas::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.8))}
+.canvas h2{position:absolute;left:28px;right:28px;bottom:48px;color:#fff;font-weight:900;font-size:34px;line-height:1.2;z-index:1;letter-spacing:-.03em}
+.canvas small{position:absolute;left:28px;bottom:22px;color:#ddd;z-index:1;font-size:12px}
+.canvas h2 em{font-style:normal;color:var(--ink);background:var(--mark);padding:0 4px}
+.table .count{position:absolute;top:16px;right:20px;font-size:13px;color:var(--ink-2)}
+.insp{background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line)}
+.tabs b{font-size:14px;font-weight:500;color:var(--ink-2);padding:14px 8px 12px;position:relative}
+.tabs b.on{color:var(--ink);font-weight:700}
+.tabs b.on::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:4px;background:var(--mark)}
+.fields{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+.f label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.f .in{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface)}
+.f .in.area{min-height:84px}
+.f .hint{font-size:12px;color:var(--ink-3);margin-top:4px;text-align:right}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai{display:flex;gap:8px;align-items:center;border:1px solid #d9d0ff;background:#f4f1ff;color:var(--ai);border-radius:9px;padding:10px 12px;font-size:14px;font-weight:700}
+/* mobile */
+.phones{display:flex;gap:28px;align-items:flex-start}
+.phone{width:390px;min-height:760px;display:flex;flex-direction:column}
+.phone .top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.phone .page{padding:22px 16px;flex:1}
+.phone .head h1{font-size:32px}
+.phone .grid{grid-template-columns:1fr 1fr;gap:18px 12px}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:8px 0 14px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink-2);text-decoration:none;font-weight:500}
+.tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tabbar a.on{color:var(--ink);font-weight:700}
+.tabbar a.on svg{background:var(--mark);border-radius:8px;padding:2px;width:26px;height:26px;margin:-2px}
+.palette{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:150px;background:#fff;border-radius:10px;overflow:hidden;font-size:12px}
+.sw div{height:56px}.sw p{padding:8px 10px}
+</style></head><body>
+
+<h2 class="board">팔레트 — 바탕은 종이, 글과 주 버튼은 잉크, 노랑은 형광펜(지금 위치·선택·검토할 것)에만</h2>
+<div class="palette">
+ <div class="sw"><div style="background:#F6F6F2;border-bottom:1px solid #e2e2dc"></div><p><b>종이</b> #F6F6F2 바탕</p></div>
+ <div class="sw"><div style="background:#fff;border-bottom:1px solid #e2e2dc"></div><p><b>면</b> #FFFFFF 패널·입력</p></div>
+ <div class="sw"><div style="background:#16171B"></div><p><b>잉크</b> #16171B 글·주 버튼</p></div>
+ <div class="sw"><div style="background:#5C5F67"></div><p><b>보조 글</b> #5C5F67</p></div>
+ <div class="sw"><div style="background:#FFE14A"></div><p><b>형광펜</b> #FFE14A 표시</p></div>
+ <div class="sw"><div style="background:#EBEBE5"></div><p><b>작업대</b> #EBEBE5 캔버스 뒤</p></div>
+ <div class="sw"><div style="background:#D6392B"></div><p><b>위험</b> #D6392B</p></div>
+ <div class="sw"><div style="background:#6A4CF5"></div><p><b>AI</b> #6A4CF5</p></div>
+</div>
+
+<h2 class="board">결과 보관함 (데스크톱) — 위 메뉴 대신 왼쪽 레일, 맨 위에 작업 브랜드</h2>
+<div class="frame app">
+ <aside class="rail">
+  <div class="logo">Cora</div>
+  <div class="brand"><i>모</i><b>모퉁이 책방<small>작업 브랜드</small></b>▾</div>
+  <nav>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>만들기</span></a>
+   <a href="#" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>결과</span></a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg><span>자동 게시</span></a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span>성과 추적</span></a>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>브랜드·계정</span></a>
+   <div class="sep"></div>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>설정</span></a>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg><span>도움말</span></a>
+  </nav>
+  <div class="me">legacy-check@test.local</div>
+ </aside>
+ <main class="page">
+  <div class="head"><div><h1>결과</h1><p>만든 카드뉴스와 영상을 다시 열어 이어서 만드세요.</p></div>
+   <div class="act"><button class="btn">새 영상</button><button class="btn primary">새 카드뉴스</button></div></div>
+  <div class="tools"><div class="seg"><b class="on">전체 4</b><b>카드뉴스 3</b><b>영상 1</b></div><span class="sel">모든 상태</span></div>
+  <div class="grid">
+   <div class="item"><div class="cover" style="background-image:url(https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600)"><span class="kind">카드뉴스 · 6장</span><h4>모퉁이 책방을 만나는 <em>첫 장면</em></h4></div><h3>모퉁이 책방을 만나는 첫 장면</h3><div class="meta"><span class="pill review">검토 필요</span>오늘 오전 6:23</div></div>
+   <div class="item"><div class="cover" style="background-image:url(https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600)"><span class="kind">카드뉴스 · 5장</span><h4>점심시간, 오늘도 짧죠</h4></div><h3>점심시간, 오늘도 짧죠</h3><div class="meta"><span class="pill">작성 중</span>어제</div></div>
+   <div class="item"><div class="cover" style="background-image:url(https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=600)"><span class="kind">영상 · 0:32</span><h4>이번 주 들어온 책 <em>11권</em></h4></div><h3>이번 주 들어온 책 11권</h3><div class="meta"><span class="pill done">✓ 검토 완료</span>10월 30일</div></div>
+   <div class="new">＋<br>새 카드뉴스</div>
+  </div>
+ </main>
+</div>
+
+<h2 class="board">카드뉴스 편집 — 전체 화면 집중 모드. 왼쪽 장 순서, 가운데 작업대, 오른쪽 속성</h2>
+<div class="frame ed">
+ <div class="bar"><span class="back">‹ 결과</span><span class="title">모퉁이 책방을 만나는 첫 장면</span><span class="state"><i></i>저장 안 됨 · 변경 1곳</span>
+  <div class="r"><span class="icon">↶</span><span class="icon">↷</span><button class="btn ghost">더보기</button><button class="btn">PNG 묶음 내보내기</button><button class="btn primary">작업 저장</button></div></div>
+ <div class="work">
+  <div class="strip">
+   <div class="t on"><b>1</b><div style="background-image:url(https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=200)"></div></div>
+   <div class="t"><b>2</b><div style="background-image:url(https://images.unsplash.com/photo-1512820790803-83ca734da794?w=200)"></div></div>
+   <div class="t"><b>3</b><div style="background-image:url(https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=200)"></div></div>
+   <div class="t"><b>4</b><div style="background-image:url(https://images.unsplash.com/photo-1524578271613-d550eacf6090?w=200)"></div></div>
+   <div class="add">＋</div>
+  </div>
+  <div class="table"><span class="count">1 / 6 · 1080×1350</span>
+   <div class="canvas" style="background-image:url(https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=900)"><h2>모퉁이 책방을 만나는 <em>첫 장면</em></h2><small>모퉁이 책방</small></div></div>
+  <div class="insp">
+   <div class="tabs"><b class="on">문구·사진</b><b>디자인</b><b>영상</b><b>게시</b><b>검토</b></div>
+   <div class="fields">
+    <div class="f"><label>카드 제목</label><div class="in">모퉁이 책방을 만나는 첫 장면</div><div class="hint">16/30자</div></div>
+    <div class="f"><label>카드 본문</label><div class="in area">책 모임을 소개하고 참여를 안내하기</div><div class="hint">19/150자</div></div>
+    <div class="row2"><div class="f"><label>강조할 단어</label><div class="in">첫 장면</div></div><div class="f"><label>문자 정렬</label><div class="in sel" style="border-radius:9px">왼쪽</div></div></div>
+    <div class="ai">✦ AI로 사진 만들기</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<h2 class="board">휴대폰 — 왼쪽 레일은 아래 탭 막대로</h2>
+<div class="phones">
+ <div class="frame phone">
+  <div class="top"><b style="font-weight:900;font-size:20px">Cora</b><div class="brand" style="margin-left:auto;padding:6px 8px"><i style="width:22px;height:22px">모</i><b style="font-size:13px">모퉁이 책방</b>▾</div></div>
+  <main class="page"><div class="head"><div><h1>결과</h1></div><div class="act"><button class="btn primary" style="padding:8px 12px">＋ 새로</button></div></div>
+   <div class="tools"><div class="seg"><b class="on">전체</b><b>카드뉴스</b><b>영상</b></div></div>
+   <div class="grid">
+    <div class="item"><div class="cover" style="background-image:url(https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=400)"><h4 style="font-size:15px">모퉁이 책방을 만나는 <em>첫 장면</em></h4></div><h3 style="font-size:14px">모퉁이 책방을 만나는…</h3><div class="meta"><span class="pill review">검토 필요</span></div></div>
+    <div class="item"><div class="cover" style="background-image:url(https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400)"><h4 style="font-size:15px">점심시간, 오늘도 짧죠</h4></div><h3 style="font-size:14px">점심시간, 오늘도 짧죠</h3><div class="meta"><span class="pill">작성 중</span></div></div>
+   </div></main>
+  <div class="tabbar">
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>만들기</a>
+   <a href="#" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>결과</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>게시</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>성과</a>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>브랜드</a>
+  </div>
+ </div>
+</div>
+</body></html>

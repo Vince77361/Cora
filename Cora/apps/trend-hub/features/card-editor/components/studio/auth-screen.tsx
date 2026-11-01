@@ -16,40 +16,31 @@ export function AuthScreen() {
   });
   return (
     <div className="studio-authPage">
-      <div className="studio-authStory">
+      <section className="studio-authStory">
         <div className="studio-wordmark">
           <Mark />
           <b>Cora</b>
-          <small>CONTENT OPERATIONS</small>
         </div>
-        <div>
-          <span className="studio-eyebrow">당신의 다음 콘텐츠 파트너</span>
+        <div className="studio-authHero">
           <h1>
             좋은 생각이
             <br />
-            콘텐츠가 되는 곳.
+            콘텐츠가 되는 곳
           </h1>
           <p>
-            브랜드의 이야기를 고르고, 다듬고, 완성하세요.
+            브랜드 자료를 넣으면 카드뉴스와 릴스 초안이 나오고,
             <br />
-            작은 팀의 콘텐츠 작업을 한곳에서.
+            내가 고치고 승인한 것만 게시돼요.
           </p>
         </div>
-        <div className="studio-authArt">
-          <img src={artwork(sample.slides[0], sample, 0).url} alt="모퉁이 책방 카드뉴스 예시" />
-          <div className="studio-authNote">
-            <span>01 — 03</span>
-            <b>소재부터 완성까지</b>
-            <p>
-              입력한 자료로 시작해
-              <br />내 손으로 마무리하는 콘텐츠.
-            </p>
-          </div>
+        <div className="studio-authArt" aria-hidden="true">
+          {sample.slides.slice(0, 3).map((slide, i) => (
+            <img key={i} src={artwork(slide, sample, i).url} alt="" />
+          ))}
         </div>
-        <small>Content Operations Run by Agents · 로컬 개발 버전</small>
-      </div>
+        <small>로컬 개발 버전</small>
+      </section>
       <div className="studio-authForm">
-        <div className="studio-pill">CORA · EARLY ACCESS</div>
         <h2>{mode === 'signup' ? '첫 콘텐츠를 시작해 볼까요?' : '작업을 이어가세요.'}</h2>
         <p>계정을 만들면 작업을 저장하고 다시 열 수 있어요.</p>
         <Form {...form}>

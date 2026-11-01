@@ -151,10 +151,10 @@ export function useStudioState({ initialView }: { initialView?: 'library' | 'set
   const navigationName =
     view === 'library'
       ? clientFilter === 'unassigned'
-        ? '브랜드 미지정 결과'
+        ? '브랜드 미지정'
         : clientFilter
           ? (clients.find(c => c.id === clientFilter)?.name ?? '')
-          : `전체 브랜드 결과 · 작업 브랜드: ${currentClient?.name ?? '미지정'}`
+          : (currentClient?.name ?? '')
       : (currentClient?.name ?? '');
   // 다른 사용자·작업을 열면 실행 취소 기록을 비운다(연속 입력 묶기 규칙은 스토어에 있다).
   const projectKey = (user?.id ?? 'signed-out') + ':' + (project?.id ?? 'new');

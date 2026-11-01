@@ -65,12 +65,6 @@
   background: hsl(var(--card));
   min-height: 40px;
 }
-.tracking-check {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 14.5px;
-}
 .tracking-btn {
   font: inherit;
   font-weight: 600;
@@ -130,60 +124,8 @@
   padding: 10px 14px;
   font-size: 14px;
 }
-.tracking-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13.5px;
-  color: hsl(var(--subtle));
-  align-items: center;
-}
-.tracking-steps span {
-  background: hsl(var(--accent));
-  border-radius: 8px;
-  padding: 3px 10px;
-  color: hsl(var(--primary-deep));
-}
-.tracking-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.tracking-table th,
-.tracking-table td {
-  text-align: left;
-  padding: 9px 10px;
-  border-bottom: 1px solid hsl(var(--accent-strong));
-  vertical-align: top;
-}
-.tracking-table th {
-  color: hsl(var(--subtle));
-  font-weight: 600;
-  font-size: 13px;
-}
-.tracking-wrap {
-  overflow-x: auto;
-}
-.tracking-num {
-  font-variant-numeric: tabular-nums;
-}
 .tracking-danger {
   color: hsl(var(--destructive));
-}
-@media (max-width: 640px) {
-  .tracking-table thead {
-    display: none;
-  }
-  .tracking-table tr {
-    display: grid;
-    gap: 2px;
-    padding: 8px 0;
-    border-bottom: 1px solid hsl(var(--accent-strong));
-  }
-  .tracking-table td {
-    border: 0;
-    padding: 2px 0;
-  }
 }
 /* 성과 추적 전용 */
 .tracking-cards {

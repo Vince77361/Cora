@@ -2,16 +2,24 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  coraSections,
-  coraSectionFor,
-  coraSectionLink,
+  railFocus,
+  railItemFor,
+  railItems,
+  railLink,
   shellFor,
+  type RailItem,
 } from '@/lib/navigation/navigation-model';
 import { CoraNavigationContext, type NavigationScope } from './navigation-context';
 import { ConsentBanner } from '@/features/auth';
 import { CoraIcon } from '@/components/ui/cora-icon';
+import { NavIcon } from '@/components/ui/nav-icon';
 import { requestLogout } from '@/lib/navigation/logout-event';
 import { useLogoutMutation, useSession } from '@/hooks/use-session';
+
+/**
+ * 앱 틀(11/1 리디자인): 넓은 화면은 왼쪽 메뉴(맨 위 작업 브랜드), 휴대폰은 위 막대 + 아래 탭 막대.
+ * 카드·영상 편집 중에는 왼쪽 메뉴를 아이콘 폭으로 접는다.
+ */
 export function LegacyShell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
     [scope, setScope] = useState<NavigationScope | null>(null),
@@ -19,7 +27,7 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setQuery(window.location.search);
   }, [path]);
-  // 로그인 상태(10/31): 로그인 전에는 메뉴를 숨기고, 계정·로그아웃은 '더보기' 한 곳에 둔다.
+  // 로그인 상태(10/31): 로그인 전에는 메뉴를 숨긴다.
   const session = useSession(),
     logoutMutation = useLogoutMutation(),
     [leaving, setLeaving] = useState(false);
@@ -44,67 +52,87 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
   }
   const shell = shellFor(path ?? '');
   if (shell === 'bare') return <div className="cora-app">{children}</div>;
-  const section = scope?.section ?? coraSectionFor(path, query);
-  const link = (id: (typeof coraSections)[number]['id']) =>
-    coraSectionLink(id, query, scope?.clientId);
-  const item = (s: (typeof coraSections)[number]) => (
+  const byPath = railItemFor(path ?? '', query);
+  // 화면이 알려 준 위치(scope)를 따르되, 자동 게시·성과 추적은 주소로 정한다.
+  const current: RailItem =
+    byPath === 'autopost' || byPath === 'tracking' ? byPath : (scope?.section ?? byPath);
+  const focus = railFocus(path ?? '', query);
+  const brandName = scope?.name || (!scope?.clientId ? '브랜드 미선택' : '브랜드 확인 중');
+  const signedIn = account !== null;
+  const item = (i: (typeof railItems)[number], short = false) => (
     <a
-      key={s.id}
-      href={link(s.id)}
-      aria-current={section === s.id ? 'page' : undefined}
+      key={i.id}
+      href={railLink(i.id, query, scope?.clientId)}
+      aria-current={current === i.id ? 'page' : undefined}
       aria-disabled={scope?.blocked || undefined}
+      title={focus && !short ? i.label : undefined}
       onClick={e => {
         if (scope?.blocked) e.preventDefault();
       }}
     >
-      {s.label}
+      <NavIcon name={i.id} />
+      <span>{short ? i.short : i.label}</span>
     </a>
+  );
+  const accountTools = account && (
+    <div className="rail-account">
+      <span className="rail-email" title={account.email}>
+        {account.email}
+      </span>
+      <button
+        type="button"
+        className="rail-logout"
+        disabled={leaving}
+        onClick={() => void logout()}
+      >
+        <NavIcon name="logout" size={18} />
+        <span>로그아웃</span>
+      </button>
+    </div>
   );
   return (
     <CoraNavigationContext.Provider value={setScope}>
-      <div className="cora-app">
-        <header className="cora-navigation">
-          <div className="identity">
-            <span className="wordmark">
-              <CoraIcon size={26} />
+      <div className="cora-app" data-rail={signedIn ? (focus ? 'focus' : 'open') : 'none'}>
+        {signedIn && (
+          <aside className="cora-rail" aria-label="Cora 메뉴">
+            <a className="rail-logo" href={railLink('content', query, scope?.clientId)}>
+              <CoraIcon size={28} />
+              <span>Cora</span>
+            </a>
+            <div className="rail-brand" aria-label="현재 브랜드" title={brandName}>
+              <i aria-hidden="true">{brandName.slice(0, 1)}</i>
               <span>
-                Cora<i>.</i>
+                <b>{brandName}</b>
+                <small>작업 브랜드</small>
               </span>
-            </span>
-            {account !== null && (
-              <span className="context" aria-label="현재 브랜드">
-                <i aria-hidden="true" />
-                {scope?.name || (!scope?.clientId ? '브랜드 미선택' : '브랜드 확인 중')}
-              </span>
-            )}
-          </div>
-          {account !== null && (
-            <nav aria-label="Cora 전체 작업">
-              {coraSections.slice(0, 3).map(item)}
-              <details>
-                <summary>더보기</summary>
-                <div className="support">
-                  {coraSections.slice(3).map(item)}
-                  {account && (
-                    <>
-                      <span className="account-email">{account.email}</span>
-                      <button
-                        type="button"
-                        className="account-logout"
-                        disabled={leaving}
-                        onClick={() => void logout()}
-                      >
-                        로그아웃
-                      </button>
-                    </>
-                  )}
-                </div>
-              </details>
+            </div>
+            <nav className="rail-main" aria-label="Cora 전체 작업">
+              {railItems.filter(i => i.group === 'main').map(i => item(i))}
             </nav>
-          )}
-        </header>
-        {path !== '/terms' && path !== '/privacy' && <ConsentBanner />}
-        {children}
+            <nav className="rail-support" aria-label="설정과 도움말">
+              {railItems.filter(i => i.group === 'support').map(i => item(i))}
+            </nav>
+            {accountTools}
+            <details className="rail-more">
+              <summary aria-label="더보기">
+                <NavIcon name="more" />
+              </summary>
+              <div className="rail-more-menu">
+                {railItems.filter(i => i.group === 'support').map(i => item(i))}
+                {accountTools}
+              </div>
+            </details>
+          </aside>
+        )}
+        <div className="cora-main">
+          {path !== '/terms' && path !== '/privacy' && <ConsentBanner />}
+          {children}
+        </div>
+        {signedIn && (
+          <nav className="cora-tabbar" aria-label="Cora 주요 메뉴">
+            {railItems.filter(i => i.group === 'main').map(i => item(i, true))}
+          </nav>
+        )}
       </div>
     </CoraNavigationContext.Provider>
   );

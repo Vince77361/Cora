@@ -64,30 +64,6 @@
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
-.vedit-cardBtn {
-  text-align: left;
-  background: var(--l-card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
-  display: grid;
-  gap: 6px;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-}
-.vedit-cardBtn:hover,
-.vedit-cardBtn:focus-visible {
-  border-color: var(--l-accent);
-  outline: none;
-}
-.vedit-cardBtn[aria-pressed='true'] {
-  border-color: var(--l-accent);
-  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
-}
-.vedit-cardBtn b {
-  font-size: 15px;
-}
 .vedit-btn {
   font: inherit;
   border: 1px solid var(--line);
@@ -156,81 +132,6 @@ label.vedit-field {
   color: var(--warn);
   font-weight: 600;
 }
-.vedit-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 16px;
-  align-items: start;
-}
-@media (max-width: 860px) {
-  .vedit-editor {
-    grid-template-columns: 1fr;
-  }
-}
-.vedit-strip {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.vedit-scene {
-  flex: 0 0 auto;
-  width: 96px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px;
-  background: hsl(var(--card));
-  display: grid;
-  gap: 3px;
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
-}
-.vedit-scene[aria-pressed='true'] {
-  border-color: var(--l-accent);
-  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
-}
-.vedit-swatch {
-  height: 54px;
-  border-radius: 5px;
-  background-size: cover;
-  background-position: center;
-}
-.vedit-badge {
-  display: inline-block;
-  font-size: 11px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: hsl(var(--accent-strong));
-  color: var(--l-accent);
-}
-.vedit-warnBadge {
-  background: hsl(var(--warning-soft));
-  color: var(--warn);
-}
-.vedit-captions {
-  display: grid;
-  gap: 6px;
-}
-.vedit-caption {
-  display: grid;
-  grid-template-columns: 70px 70px minmax(0, 1fr) auto;
-  gap: 6px;
-  align-items: center;
-}
-@media (max-width: 520px) {
-  .vedit-caption {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.vedit-notice {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: hsl(var(--accent));
-  font-size: 14px;
-}
 .vedit-error {
   padding: 8px 12px;
   border-radius: 8px;
@@ -241,12 +142,6 @@ label.vedit-field {
 .vedit-reason {
   font-size: 12px;
   color: var(--warn);
-}
-.vedit-video {
-  width: 100%;
-  max-height: 520px;
-  background: hsl(var(--black));
-  border-radius: 8px;
 }
 table.vedit-list {
   border-collapse: collapse;
@@ -261,9 +156,6 @@ table.vedit-list {
 }
 .vedit-tableWrap {
   overflow-x: auto;
-}
-.vedit-fontSample {
-  font-size: 16px;
 }
 
 /* 2026-10 테마(Apple HIG: 단색·그라데이션 없음): Cora 상단 초록 띠 아래에서 같은 바탕·카드·버튼 */
@@ -288,17 +180,6 @@ table.vedit-list {
 .vedit-panel h2 {
   font-weight: 750;
   letter-spacing: -0.03em;
-}
-.vedit-cardBtn {
-  border-radius: 14px;
-  transition:
-    box-shadow 0.2s,
-    border-color 0.2s;
-}
-.vedit-cardBtn:hover,
-.vedit-cardBtn:focus-visible {
-  border-color: hsl(var(--primary-soft));
-  box-shadow: 0 12px 32px -14px hsl(var(--primary-deep) / 0.22);
 }
 .vedit-btn {
   border-color: hsl(var(--primary-line));
@@ -368,35 +249,12 @@ table.vedit-list {
   border-color: var(--focus-ring);
   box-shadow: 0 0 0 1px var(--focus-ring);
 }
-.vedit-scene {
-  border: 0;
-  border-radius: 12px;
-  background: hsl(var(--muted));
-}
-.vedit-scene[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px hsl(var(--primary));
-  background: hsl(var(--primary) / 0.08);
-}
 .vedit-panel {
   border: 0;
-}
-.vedit-notice {
-  border: 0;
-  border-radius: 12px;
-  background: hsl(var(--orange) / 0.1);
-}
-.vedit-badge {
-  border-radius: 999px;
-  background: hsl(var(--primary) / 0.1);
-  color: hsl(var(--primary));
-  font-weight: 600;
 }
 .vedit-list th,
 .vedit-list td {
   border-color: hsl(var(--border));
-}
-.vedit-video {
-  border-radius: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
   .vedit-btn:active:not(:disabled) {
@@ -773,10 +631,6 @@ label.vedit-field {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vedit-cardBtn {
-    transition: none;
-    animation: none;
-  }
   .vedit-page summary::after {
     transition: none;
     animation: none;
