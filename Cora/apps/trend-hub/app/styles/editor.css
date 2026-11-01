@@ -1,0 +1,249 @@
+/*
+ * 카드뉴스 작업실·편집기(11/1 리디자인). studio.css 뒤에 와서 배치와 겉모습을 정한다.
+ * 편집 화면은 화면 높이를 다 쓰는 세 칸: 장 순서 | 작업대(캔버스) | 속성.
+ */
+.studio-app {
+  background: hsl(var(--background));
+}
+.studio-focused .studio-content:not(#_) {
+  max-width: 1180px;
+  padding: 32px 40px 48px;
+}
+
+/* 작업 단계(문안·디자인 편집 | 검토·승인) */
+.studio-app .studio-segment {
+  padding: 3px;
+  border-radius: 10px;
+  background: hsl(var(--table));
+}
+.studio-app .studio-segment button {
+  border-radius: 8px;
+  padding: 7px 14px;
+  color: hsl(var(--muted-foreground));
+}
+.studio-app .studio-segment button.studio-navActive {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.1);
+}
+/* 하위 메뉴: 지금 위치는 형광펜 밑줄 */
+.studio-app .studio-subnav button {
+  border-radius: 0;
+  padding: 8px 4px;
+  margin-right: 14px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+.studio-app .studio-subnav button:hover {
+  background: none;
+  color: hsl(var(--foreground));
+}
+.studio-app .studio-subnav button[aria-current='page'] {
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  box-shadow: inset 0 -4px hsl(var(--mark));
+}
+
+/* 화면 제목 */
+.studio-app h1:not(#_),
+.studio-focused .studio-pageHeading h1:not(#_) {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+/* ── 편집 화면 ── */
+.studio-focused .studio-content[data-view='edit']:not(#_) {
+  max-width: none;
+  padding: 0;
+}
+.studio-content[data-view='edit'] > .studio-studioBar {
+  margin: 0;
+  padding: 12px 24px 0;
+  background: hsl(var(--card));
+}
+.studio-content[data-view='edit'] > .studio-subnav {
+  margin: 0;
+  padding: 2px 24px 0;
+  background: hsl(var(--card));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.studio-content[data-view='edit'] .studio-editorTop {
+  margin: 0;
+  padding: 14px 24px;
+  background: hsl(var(--card));
+  border-bottom: 1px solid hsl(var(--border));
+  align-items: center;
+}
+.studio-app .studio-content[data-view='edit'] .studio-editorTop h1:not(#_) {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.studio-content[data-view='edit'] .studio-editorTop .studio-actions {
+  gap: 6px;
+}
+.studio-content[data-view='edit'] .save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio-content[data-view='edit'] .save-state.dirty::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: hsl(var(--mark));
+  box-shadow: inset 0 0 0 1.5px hsl(var(--mark-deep));
+}
+.studio-content[data-view='edit'] .studio-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: calc(100vh - 152px);
+  min-height: 600px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.studio-app .studio-content[data-view='edit'] .studio-editor:not(#_) {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: hsl(var(--table));
+}
+.studio-app .studio-content[data-view='edit'] .studio-filmstrip:not(#_) {
+  max-height: none;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 14px 24px;
+  gap: 14px;
+  background: hsl(var(--card));
+  border-right: 1px solid hsl(var(--border));
+}
+.studio-app .studio-content[data-view='edit'] .studio-canvas {
+  justify-content: center;
+  height: 100%;
+  overflow: auto;
+  padding: 20px 28px;
+  background: hsl(var(--table));
+}
+.studio-app .studio-content[data-view='edit'] .studio-artwork {
+  width: min(100%, 560px, calc((100vh - 300px) * 0.8));
+}
+.studio-app .studio-content[data-view='edit'] .studio-side {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  background: hsl(var(--card));
+  border-left: 1px solid hsl(var(--border));
+}
+/* 지금 고르는 카드: 형광펜 테두리 */
+.studio-app .studio-thumbActive img,
+.studio-app .studio-thumbActive svg {
+  outline: 3px solid hsl(var(--mark));
+  outline-offset: 2px;
+}
+
+/* 속성 패널 탭: 밑줄형, 지금 탭은 노란 밑줄 */
+.studio-app .studio-sideTabs:not(#_) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 0;
+  background: hsl(var(--card));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.studio-app .studio-sideTabs [role='tab']:not(#_) {
+  min-height: 46px;
+  padding: 12px 9px 10px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  font-weight: 500;
+}
+.studio-app .studio-sideTabs [role='tab'][data-state='active']:not(#_) {
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  box-shadow: inset 0 -4px hsl(var(--mark));
+}
+.studio-app .studio-sidePane:not(#_) {
+  margin: 0;
+  padding: 18px 18px 32px;
+}
+.studio-content[data-view='edit'] > .studio-clientBar,
+.studio-content[data-view='edit'] > details {
+  margin: 16px 24px 0;
+}
+
+@media (max-width: 1100px) {
+  .studio-content[data-view='edit'] .studio-workbench {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-editor:not(#_) {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .studio-focused .studio-content:not(#_) {
+    padding: 20px 16px 40px;
+  }
+  .studio-app h1:not(#_),
+  .studio-focused .studio-pageHeading h1:not(#_) {
+    font-size: 30px;
+  }
+  .studio-content[data-view='edit'] .studio-workbench {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-editor:not(#_) {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-filmstrip:not(#_) {
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-canvas {
+    height: auto;
+    padding: 16px;
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-artwork {
+    width: min(100%, 420px);
+  }
+  .studio-app .studio-content[data-view='edit'] .studio-side {
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+  .studio-content[data-view='edit'] > .studio-studioBar,
+  .studio-content[data-view='edit'] > .studio-subnav,
+  .studio-content[data-view='edit'] .studio-editorTop {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .studio-content[data-view='edit'] .studio-editorTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .studio-content[data-view='edit'] > .studio-clientBar,
+  .studio-content[data-view='edit'] > details {
+    margin: 16px 16px 0;
+  }
+}

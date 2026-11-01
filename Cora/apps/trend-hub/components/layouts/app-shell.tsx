@@ -56,7 +56,8 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
   // 화면이 알려 준 위치(scope)를 따르되, 자동 게시·성과 추적은 주소로 정한다.
   const current: RailItem =
     byPath === 'autopost' || byPath === 'tracking' ? byPath : (scope?.section ?? byPath);
-  const focus = railFocus(path ?? '', query);
+  // 화면이 주소를 바꾸기도 하므로(작업실) 지금 위치가 '만들기'일 때만 접는다.
+  const focus = railFocus(path ?? '', query) && current === 'content';
   const brandName = scope?.name || (!scope?.clientId ? '브랜드 미선택' : '브랜드 확인 중');
   const signedIn = account !== null;
   const item = (i: (typeof railItems)[number], short = false) => (
