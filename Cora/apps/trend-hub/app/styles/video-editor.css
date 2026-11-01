@@ -94,7 +94,7 @@
 }
 label.vedit-field {
   display: grid;
-  gap: 3px;
+  gap: 6px;
   font-size: 13px;
   color: var(--l-muted);
   min-width: 0;
@@ -635,4 +635,8 @@ label.vedit-field {
     transition: none;
     animation: none;
   }
+}
+/* 접힘 묶음 안에 세로로 쌓인 입력은 서로 붙지 않게(레퍼런스 링크·따라 하고 싶은 점·파일). */
+.vedit-panel > .vedit-field {
+  margin-top: 14px;
 }

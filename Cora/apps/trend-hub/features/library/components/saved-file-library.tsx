@@ -24,6 +24,7 @@ import {
   type FileRequest,
 } from '@/features/library/services/saved-file-library';
 import { Select } from '@/components/ui/select';
+import { buttonVariants } from '@/components/ui/button';
 export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked: boolean }) {
   const kind = scope.fileKind ?? 'video',
     label = kind === 'png' ? 'PNG' : kind === 'svg' ? 'SVG' : '영상',
@@ -311,12 +312,11 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
       }
     }
   }
-  const button =
-    'rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50';
+  const button = buttonVariants({ variant: 'outline' });
   return (
-    <details className="mt-3 rounded border border-slate-300 bg-white p-3 text-slate-900">
+    <details className="fold-sub">
       <summary>이 콘텐츠의 {label} 자료함</summary>
-      <p className="mt-2 text-slate-600">
+      <p className="fold-hint">
         {kind === 'png'
           ? '저장 카드·캡션을 서버 글꼴로 PNG ZIP으로 만들어 보관합니다. 브라우저 PNG와 모양이 다를 수 있으므로 받은 모든 카드를 확인해 주세요.'
           : kind === 'svg'
@@ -324,7 +324,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
             : '저장본을 영상으로 만들어 이 Cora 서버에 보관합니다. MP4·자막·캡션 ZIP입니다. 저장한 배경음악이 있으면 그 설정을 적용하고 없으면 무음입니다.'}{' '}
         보관과 게시 승인은 별개입니다.
       </p>
-      <div className="my-2 flex flex-wrap gap-2">
+      <div className="fold-actions">
         <button
           className={button}
           disabled={
@@ -372,15 +372,10 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
           </button>
         )}
       </div>
-      <div
-        className="my-3 flex flex-wrap items-end gap-2"
-        role="group"
-        aria-label="보관 파일 분류 조회"
-      >
-        <label>
-          폴더
+      <div className="ui-toolbar ui-toolbar-end" role="group" aria-label="보관 파일 분류 조회">
+        <label className="ui-field">
+          <span>폴더</span>
           <Select
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={folderMode}
             onChange={e => setFolderMode(e.target.value)}
@@ -391,10 +386,9 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
           </Select>
         </label>
         {folderMode === 'folder' && (
-          <label>
-            조회 폴더
+          <label className="ui-field">
+            <span>조회 폴더</span>
             <input
-              className="ml-2 rounded border bg-white p-2 text-slate-900"
               value={filterFolder}
               maxLength={80}
               disabled={busy || blocked}
@@ -402,10 +396,9 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
             />
           </label>
         )}
-        <label>
-          정확한 태그
+        <label className="ui-field">
+          <span>정확한 태그</span>
           <input
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             value={filterTag}
             maxLength={32}
             disabled={busy || blocked}
@@ -422,7 +415,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
         </button>
       </div>
       {activeClassification && (
-        <div className="my-3 rounded border border-amber-300 bg-amber-50 p-3 text-slate-900">
+        <div className="fold-note fold-note-warn">
           <p className="break-all">
             분류 저장 확인 대기: {activeClassification.filename}. 응답이 불명확할 때 저장을 반복하지
             않습니다. 확인 기록을 닫아도 이미 보낸 서버 요청을 취소하지는 않습니다.
@@ -451,28 +444,22 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
         </div>
       )}
       {editing && !blocked && (
-        <div
-          className="my-3 rounded border border-slate-300 p-3"
-          role="group"
-          aria-label="보관 파일 분류 편집"
-        >
+        <div className="fold-sub" role="group" aria-label="보관 파일 분류 편집">
           <p className="break-all">
             {editing.filename} · 보관 v{editing.projectVersion}
           </p>
-          <label className="my-2 block">
-            보관 폴더
+          <label className="ui-field ui-field-wide">
+            <span>보관 폴더</span>
             <input
-              className="ml-2 rounded border bg-white p-2 text-slate-900"
               value={folder}
               maxLength={80}
               disabled={busy || !!activeClassification}
               onChange={e => setFolder(e.target.value)}
             />
           </label>
-          <label className="my-2 block">
-            보관 태그 · 한 줄에 하나, 8개까지
+          <label className="ui-field ui-field-wide">
+            <span>보관 태그 · 한 줄에 하나, 8개까지</span>
             <textarea
-              className="mt-1 block w-full rounded border bg-white p-2 text-slate-900"
               value={tags}
               rows={3}
               disabled={busy || !!activeClassification}
@@ -499,23 +486,19 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
         </div>
       )}
       {pending && (
-        <p className="text-slate-600">
+        <p className="fold-hint">
           이 탭에서 보낸 요청의 결과를 먼저 확인해 주세요. 화면을 닫아도 서버가 처리 중일 수
           있습니다.
         </p>
       )}
       {activeDeletion && (
-        <p className="break-all text-slate-600">
+        <p className="fold-meta">
           삭제 요청 확인 대기: {activeDeletion.filename}. 통신 오류나 권한 변경을 삭제 완료로
           판단하지 않습니다.
         </p>
       )}
       {selected && !blocked && (
-        <div
-          role="group"
-          aria-label="보관 파일 삭제 확인"
-          className="my-3 rounded border border-red-300 bg-red-50 p-3 text-slate-900"
-        >
+        <div role="group" aria-label="보관 파일 삭제 확인" className="fold-note fold-note-danger">
           <p className="break-all">
             {selected.filename} · 보관 v{selected.projectVersion} ·{' '}
             {selected.bytes.toLocaleString()} 바이트
@@ -524,7 +507,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
             이 서버에 보관한 ZIP을 삭제합니다. 콘텐츠·편집 이력·보관 영수증은 남습니다. 이미 받은
             사본은 회수되지 않습니다.
           </p>
-          <label className="my-2 flex gap-2">
+          <label className="fold-actions">
             <input
               type="checkbox"
               checked={confirmed}
@@ -533,7 +516,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
             />
             선택한 보관 파일 삭제를 확인했습니다.
           </label>
-          <div className="flex flex-wrap gap-2">
+          <div className="fold-actions">
             <button
               className={button}
               type="button"
@@ -565,15 +548,15 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
           {list.items.length === 0 && <p>이 콘텐츠에 보관한 {label} 파일이 없습니다.</p>}
           <ul className="space-y-2">
             {list.items.map(file => (
-              <li key={file.id} className="rounded border border-slate-200 p-2">
+              <li key={file.id} className="fold-item">
                 <p>
                   {label} 파일 v{file.projectVersion} · 현재 콘텐츠 v{file.currentProjectVersion}
                 </p>
-                <p className="break-all text-slate-600">
+                <p className="fold-meta">
                   {file.filename} · {file.bytes.toLocaleString()} 바이트 ·{' '}
                   {new Date(file.createdAt).toLocaleString()}
                 </p>
-                <p className="text-slate-600">
+                <p className="fold-hint">
                   폴더: {file.organization?.folder || '미분류'} · 태그:{' '}
                   {file.organization?.tags.join(', ') || '없음'}
                 </p>
@@ -628,7 +611,7 @@ export function SavedFileLibrary({ scope, blocked }: { scope: FileScope; blocked
           </ul>
         </div>
       )}
-      <p className="mt-2 text-slate-600">
+      <p className="fold-hint">
         편집해도 보관한 파일은 당시 버전을 유지합니다. 현재 권한이 있어야 받을 수 있습니다. 소유계정
         보관 한도는 100개·200MB입니다. 파일 작성자 또는 현재 소유자가 확인 후 보관 파일을 삭제할 수
         있습니다. 폴더와 태그로 보관 파일을 분류할 수 있습니다. 분류와 게시 승인은 별개입니다.

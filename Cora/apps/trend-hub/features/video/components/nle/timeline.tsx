@@ -407,6 +407,8 @@ export function Timeline({
                         <b>{i + 1}</b>{' '}
                         {sc.headline ||
                           sc.layers?.find((l): l is TextLayer => l.kind === 'text')?.text ||
+                          sc.captions[0]?.text ||
+                          sc.narration.replace(/\*/g, '') ||
                           '(제목 없음)'}
                         <small>
                           {sc.seconds}초{sc.video ? ' · 영상' : ''}

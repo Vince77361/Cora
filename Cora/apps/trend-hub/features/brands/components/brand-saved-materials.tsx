@@ -11,6 +11,7 @@ import {
 } from '@/features/library';
 import { sourceOriginLabel } from '@/features/brands/services/source-preview';
 import type { MaterialAsset } from '@/features/brands/services/saved-material-assets';
+import { buttonVariants } from '@/components/ui/button';
 export function BrandSavedMaterials({
   scope,
   blocked,
@@ -124,24 +125,19 @@ export function BrandSavedMaterials({
   }
   const page = result?.key === key && !blocked ? result : null,
     detail = source?.key === key && !blocked ? source.value : null,
-    button =
-      'rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50',
+    button = buttonVariants({ variant: 'outline' }),
     kind = (i: MaterialAsset) => (i.kind === 'knowledge' ? '브랜드 사실 자료' : '주간 소재');
   return (
-    <details
-      className="my-4 rounded border border-slate-300 bg-white p-4 text-slate-900"
-      aria-label="브랜드 저장 자료"
-    >
+    <details className="fold-section" aria-label="브랜드 저장 자료">
       <summary className="cursor-pointer text-lg font-semibold">이 브랜드의 저장 자료·원문</summary>
-      <p className="my-2 text-slate-600">
+      <p className="fold-hint">
         브랜드 사실 자료와 주간 소재에 저장한 텍스트를 찾습니다. 업로드 이전 PDF·문서 파일을
         복구하거나 사실을 검증하는 기능은 아닙니다.
       </p>
-      <div className="flex flex-wrap items-end gap-2">
-        <label>
-          저장 자료 제목 검색
+      <div className="ui-toolbar ui-toolbar-end">
+        <label className="ui-field">
+          <span>저장 자료 제목 검색</span>
           <input
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             maxLength={80}
             value={search}
             disabled={blocked || busy}
@@ -177,7 +173,7 @@ export function BrandSavedMaterials({
           {page.page.items.length === 0 && <p>이 조건에 맞는 정상 저장 자료가 없습니다.</p>}
           <ul className="space-y-2">
             {page.page.items.map(item => (
-              <li key={item.kind + item.id} className="rounded border border-slate-200 p-3">
+              <li key={item.kind + item.id} className="fold-item">
                 <h3 className="font-semibold">
                   {item.title} · {kind(item)}
                 </h3>
@@ -194,7 +190,7 @@ export function BrandSavedMaterials({
                           ? '현재 제작 자료로 선택'
                           : '현재 제작 자료로 미선택'}
                     </p>
-                    <p className="text-slate-600">
+                    <p className="fold-hint">
                       {item.origin
                         ? `${item.origin.name} · ${sourceOriginLabel(item.origin.kind)} · ${new Date(item.origin.importedAt).toLocaleString()}`
                         : `저장 시각 ${new Date(item.updatedAt!).toLocaleString()}`}{' '}
@@ -206,12 +202,7 @@ export function BrandSavedMaterials({
                           : '가져오기/잘림 기록 없음'}
                     </p>
                     {item.url && (
-                      <a
-                        className="inline-block break-all text-emerald-800 underline"
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                      <a className="fold-link" href={item.url} target="_blank" rel="noreferrer">
                         출처 열기
                       </a>
                     )}
@@ -230,7 +221,7 @@ export function BrandSavedMaterials({
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
+          <div className="fold-actions">
             <button
               type="button"
               className={button}
@@ -253,10 +244,7 @@ export function BrandSavedMaterials({
         </>
       )}
       {detail && (
-        <section
-          className="mt-3 rounded border border-slate-200 p-3"
-          aria-label="확인한 저장 자료 원문"
-        >
+        <section className="fold-sub" aria-label="확인한 저장 자료 원문">
           <h3 className="font-semibold">{detail.title} · 현재 저장 원문</h3>
           <pre className="my-2 max-h-80 overflow-auto whitespace-pre-wrap break-words font-sans">
             {detail.text}
@@ -269,7 +257,7 @@ export function BrandSavedMaterials({
           >
             확인한 원문 텍스트 받기
           </button>
-          <p className="mt-2 text-slate-600">
+          <p className="fold-hint">
             선택 여부·잘림·출처 기록은 위 목록에서 확인하세요. 저장 텍스트만 받으며 원래 PDF
             파일이나 사실 확인·게시 승인 결과가 아닙니다.
           </p>

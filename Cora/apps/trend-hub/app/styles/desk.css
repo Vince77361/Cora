@@ -135,7 +135,7 @@
 }
 .desk-root .desk-warning {
   background: hsl(var(--warning-soft));
-  color: hsl(var(--primary));
+  color: hsl(var(--warning));
   border-radius: 7px;
   padding: 12px;
   font-size: 12px;

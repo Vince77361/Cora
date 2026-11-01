@@ -8,6 +8,7 @@ import {
   type BrandImageItem,
 } from '@/features/brands/services/brand-saved-images';
 import { SavedImageAssets } from './saved-image-assets';
+import { buttonVariants } from '@/components/ui/button';
 export function BrandSavedImages({ scope, blocked }: { scope: BrandImageScope; blocked: boolean }) {
   const [search, setSearch] = useState(''),
     key = JSON.stringify([scope.actorId, scope.clientId, search]),
@@ -86,23 +87,18 @@ export function BrandSavedImages({ scope, blocked }: { scope: BrandImageScope; b
     }
   }
   const page = result?.key === key && !blocked ? result : null,
-    button =
-      'rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50';
+    button = buttonVariants({ variant: 'outline' });
   return (
-    <section
-      className="my-4 rounded border border-slate-300 bg-white p-4 text-slate-900"
-      aria-label="브랜드 저장 사진 목록"
-    >
-      <h2 className="text-lg font-semibold">이 브랜드 콘텐츠의 사진·로고</h2>
-      <p className="my-2 text-slate-600">
+    <section className="fold-section" aria-label="브랜드 저장 사진 목록">
+      <h2 className="fold-title">이 브랜드 콘텐츠의 사진·로고</h2>
+      <p className="fold-hint">
         현재 저장 콘텐츠 안에 포함된 사진·이미지·숨긴 로고를 찾습니다. 업로드 이전 원본 파일이나
         브랜드 자료 전체 목록은 아닙니다.
       </p>
-      <div className="flex flex-wrap items-end gap-2">
-        <label>
-          저장 사진 콘텐츠 제목 검색
+      <div className="ui-toolbar ui-toolbar-end">
+        <label className="ui-field">
+          <span>저장 사진 콘텐츠 제목 검색</span>
           <input
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             maxLength={80}
             disabled={blocked || busy}
             value={search}
@@ -132,7 +128,7 @@ export function BrandSavedImages({ scope, blocked }: { scope: BrandImageScope; b
           {page.page.items.length === 0 && <p>이 조건에 맞는 저장 콘텐츠가 없습니다.</p>}
           <ul className="space-y-2">
             {page.page.items.map(item => (
-              <li key={item.projectId} className="rounded border border-slate-200 p-3">
+              <li key={item.projectId} className="fold-item">
                 <h3 className="font-semibold">
                   {item.title || '제목 없는 콘텐츠'} · 저장본 v{item.projectVersion}
                 </h3>
@@ -145,7 +141,7 @@ export function BrandSavedImages({ scope, blocked }: { scope: BrandImageScope; b
                         : '저장 콘텐츠 또는 사진 형식을 확인하지 못했습니다. 콘텐츠를 열어 확인해 주세요.'
                       : `서로 다른 이미지 ${item.assetCount}개 · 사용 위치 ${item.referenceCount}곳 · ${item.bytes.toLocaleString()} 바이트`}
                 </p>
-                <p className="text-slate-600">{new Date(item.updatedAt).toLocaleString()}</p>
+                <p className="fold-hint">{new Date(item.updatedAt).toLocaleString()}</p>
                 {item.status === 'available' && (
                   <button
                     className={button + ' mt-2'}
@@ -178,7 +174,7 @@ export function BrandSavedImages({ scope, blocked }: { scope: BrandImageScope; b
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
+          <div className="fold-actions">
             <button
               className={button}
               disabled={blocked || busy}

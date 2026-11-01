@@ -14,6 +14,7 @@ import './styles/make.css';
 import './styles/desk.css';
 import './styles/video-editor.css';
 import './styles/nle.css';
+import './styles/fold.css';
 import { LegacyShell } from '@/components/layouts/app-shell';
 import { QueryProvider } from '@/lib/api/query-provider';
 import { Toaster } from '@/components/ui/toaster';

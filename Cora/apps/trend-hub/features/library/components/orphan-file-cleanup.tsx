@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { buttonVariants } from '@/components/ui/button';
 import {
   requestOrphanFiles,
   type OrphanFile,
@@ -102,19 +103,15 @@ export function OrphanFileCleanup({
       }
     }
   }
-  const button =
-    'min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50';
+  const button = buttonVariants({ variant: 'outline' });
   return (
-    <section
-      className="mt-4 rounded border border-slate-300 p-4"
-      aria-label="원본과 분리된 보관 파일 정리"
-    >
+    <section className="fold-section" aria-label="원본과 분리된 보관 파일 정리">
       <h3 className="font-semibold">원본과 분리된 보관 파일 정리</h3>
-      <p className="my-2 text-slate-600">
+      <p className="fold-hint">
         원본 콘텐츠가 삭제되거나 다른 브랜드로 이동한 보관 파일입니다. 이 브랜드의 소유자만
         조회·삭제할 수 있습니다. 삭제 전까지 자료함 용량에 포함됩니다.
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="fold-actions">
         <button
           type="button"
           className={button}
@@ -139,7 +136,7 @@ export function OrphanFileCleanup({
           <p className="my-2">정리 대상 {items.length}개 · 삭제할 파일을 직접 선택하세요.</p>
           <ul className="space-y-2">
             {items.map(file => (
-              <li key={file.id} className="rounded border border-slate-200 p-3">
+              <li key={file.id} className="fold-item">
                 <p className="break-all">{file.filename}</p>
                 <p>
                   {file.fileKind === 'video' ? '영상' : file.fileKind.toUpperCase()} · 보관 v
@@ -151,7 +148,7 @@ export function OrphanFileCleanup({
                     : '원본 콘텐츠가 다른 브랜드로 이동'}{' '}
                   · {new Date(file.createdAt).toLocaleString()}
                 </p>
-                <p className="break-all text-sm text-slate-600">
+                <p className="fold-meta">
                   원본 ID {file.projectId} · 파일 ID {file.id}
                 </p>
                 <button
@@ -167,7 +164,7 @@ export function OrphanFileCleanup({
             ))}
           </ul>
           {selected && (
-            <div className="my-3 rounded border border-amber-300 bg-amber-50 p-3">
+            <div className="fold-note fold-note-warn">
               <p className="break-all">삭제할 파일: {selected.filename}</p>
               <p>
                 이 보관 파일은 복구할 수 없습니다. 원본 콘텐츠와 다른 보관 파일은 그대로 유지됩니다.
@@ -197,7 +194,7 @@ export function OrphanFileCleanup({
           )}
         </>
       )}
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="fold-hint">
         조회만으로 파일을 삭제하지 않습니다. 삭제 요청 뒤 화면을 닫아도 이미 완료된 삭제는
         되돌아가지 않습니다. 응답이 불확실하면 목록을 다시 확인하세요.
       </p>

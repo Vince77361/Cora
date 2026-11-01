@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { savedExportKey, type SavedExportScope } from '@/features/library';
 import { inspectSavedImages, downloadSavedImages, type SavedImageSource } from '@/features/library';
+import { buttonVariants } from '@/components/ui/button';
 export function SavedImageAssets({
   scope,
   blocked = false,
@@ -97,13 +98,9 @@ export function SavedImageAssets({
     }
   }
   const source = result?.key === key && !blocked ? result.source : null,
-    button =
-      'rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:cursor-not-allowed disabled:opacity-50';
+    button = buttonVariants({ variant: 'outline' });
   return (
-    <section
-      className="mt-3 rounded border border-slate-200 bg-white p-3 text-slate-900"
-      aria-label={`저장 사진·로고 v${scope.version}`}
-    >
+    <section className="fold-sub" aria-label={`저장 사진·로고 v${scope.version}`}>
       <button
         type="button"
         className={button}
@@ -112,7 +109,7 @@ export function SavedImageAssets({
       >
         {busy ? '저장 사진 확인 중…' : `저장본 v${scope.version} 사진·로고 확인`}
       </button>
-      <p className="mt-2 text-slate-600">
+      <p className="fold-hint">
         현재 콘텐츠에 저장된 사진·이미지·로고만 확인합니다. 업로드 전 원본 파일을 복구하는 기능은
         아닙니다. 숨긴 이미지 레이어도 포함됩니다.
       </p>
@@ -147,7 +144,7 @@ export function SavedImageAssets({
               >
                 확인한 v{scope.version} 사진·로고 ZIP 받기
               </button>
-              <p className="mt-1 text-slate-600">
+              <p className="fold-hint">
                 이미지 변환이나 새 보관은 하지 않습니다. 내려받은 파일의 모양과 사용 권한은 직접
                 확인해 주세요. 이미 받은 파일은 권한 해제로 회수되지 않습니다.
               </p>

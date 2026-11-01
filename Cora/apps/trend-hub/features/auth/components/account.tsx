@@ -38,7 +38,24 @@ export function AccountPanel() {
       <Collapsible open={open} onOpenChange={setOpen}>
         <h3>
           <CollapsibleTrigger className="desk-disclosure">
-            회원 탈퇴<span aria-hidden="true">{open ? '▴' : '▾'}</span>
+            회원 탈퇴
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{
+                transform: open ? 'rotate(180deg)' : undefined,
+                transition: 'transform .15s',
+              }}
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </CollapsibleTrigger>
         </h3>
         <CollapsibleContent>

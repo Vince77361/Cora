@@ -11,6 +11,7 @@ import {
   type StoredFileKind,
 } from '@/features/library';
 import { Select } from '@/components/ui/select';
+import { buttonVariants } from '@/components/ui/button';
 
 export function BrandFileLibrary({
   scope,
@@ -134,23 +135,18 @@ export function BrandFileLibrary({
       }
     }
   }
-  const button =
-    'rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 disabled:opacity-50';
+  const button = buttonVariants({ variant: 'outline' });
   return (
-    <section
-      className="my-4 rounded border border-slate-300 bg-white p-4 text-slate-900"
-      aria-label="브랜드 보관 파일 자료함"
-    >
-      <h2 className="text-lg font-semibold">이 브랜드의 보관 파일</h2>
-      <p className="my-2 text-slate-600">
+    <section className="fold-section" aria-label="브랜드 보관 파일 자료함">
+      <h2 className="fold-title">이 브랜드의 보관 파일</h2>
+      <p className="fold-hint">
         보관한 영상·SVG·PNG를 한곳에서 찾습니다. 내용 수정·분류·삭제는 해당 콘텐츠를 열어
         진행하세요. 조회와 받기는 파일을 다시 만들지 않습니다.
       </p>
-      <div className="my-3 flex flex-wrap items-end gap-2">
-        <label>
-          파일 종류
+      <div className="ui-toolbar ui-toolbar-end">
+        <label className="ui-field">
+          <span>파일 종류</span>
           <Select
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={kind}
             onChange={e => setKind(e.target.value as StoredFileKind | 'all')}
@@ -161,10 +157,9 @@ export function BrandFileLibrary({
             <option value="png">PNG</option>
           </Select>
         </label>
-        <label>
-          보관 폴더
+        <label className="ui-field">
+          <span>보관 폴더</span>
           <Select
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             disabled={busy || blocked}
             value={folderMode}
             onChange={e => setFolderMode(e.target.value)}
@@ -175,10 +170,9 @@ export function BrandFileLibrary({
           </Select>
         </label>
         {folderMode === 'folder' && (
-          <label>
-            조회 폴더
+          <label className="ui-field">
+            <span>조회 폴더</span>
             <input
-              className="ml-2 rounded border bg-white p-2 text-slate-900"
               maxLength={80}
               disabled={busy || blocked}
               value={folder}
@@ -186,20 +180,18 @@ export function BrandFileLibrary({
             />
           </label>
         )}
-        <label>
-          정확한 태그
+        <label className="ui-field">
+          <span>정확한 태그</span>
           <input
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             maxLength={32}
             disabled={busy || blocked}
             value={tag}
             onChange={e => setTag(e.target.value)}
           />
         </label>
-        <label>
-          콘텐츠 제목·파일명 검색
+        <label className="ui-field">
+          <span>콘텐츠 제목·파일명 검색</span>
           <input
-            className="ml-2 rounded border bg-white p-2 text-slate-900"
             maxLength={80}
             disabled={busy || blocked}
             value={search}
@@ -222,20 +214,20 @@ export function BrandFileLibrary({
             {list.filter} · 보관 {list.total}개 · 최근 {list.items.length}개
           </p>
           {list.total > list.items.length && (
-            <p className="text-slate-600">
+            <p className="fold-hint">
               최근 30개까지 표시합니다. 종류·폴더·태그·검색어로 범위를 좁혀 주세요.
             </p>
           )}
           {list.items.length === 0 && <p>이 조건에 맞는 보관 {label}이 없습니다.</p>}
           <ul className="my-3 space-y-2">
             {list.items.map(file => (
-              <li key={file.id} className="rounded border border-slate-200 p-3">
+              <li key={file.id} className="fold-item">
                 <h3>{titles[file.projectId] || `콘텐츠 ${file.projectId.slice(0, 8)}`}</h3>
                 <p>
                   {storedFileKind(file) === 'video' ? '영상' : storedFileKind(file).toUpperCase()} ·
                   보관 파일 v{file.projectVersion} · 현재 콘텐츠 v{file.currentProjectVersion}
                 </p>
-                <p className="break-all text-slate-600">
+                <p className="fold-meta">
                   {file.filename} · {file.bytes.toLocaleString()} 바이트 ·{' '}
                   {new Date(file.createdAt).toLocaleString()}
                 </p>
@@ -269,7 +261,7 @@ export function BrandFileLibrary({
           </ul>
         </>
       )}
-      <p className="mt-2 text-slate-600">
+      <p className="fold-hint">
         현재 선택한 브랜드·로그인 범위에서만 조회합니다. 보관 버전은 현재 편집본과 다를 수 있습니다.
         검색은 현재 콘텐츠 제목 또는 파일명에 입력한 글자가 포함된 파일을 찾습니다. PNG의 서버
         글꼴은 브라우저와 다를 수 있습니다. 업로드 원본 사진·자료는 이 보관 파일 목록에 포함되지

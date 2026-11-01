@@ -198,12 +198,8 @@ export function SavedContentExport({
       {preview?.key === key && !blocked && (
         <details className="mt-2">
           <summary>첫 PNG 확인 · 저장본 v{version}</summary>
-          <img
-            src={preview.url}
-            alt={`저장본 v${version} 첫 PNG 카드`}
-            className="mt-2 h-auto w-full max-w-xs rounded border border-slate-300"
-          />
-          <p className="text-slate-600">
+          <img src={preview.url} alt={`저장본 v${version} 첫 PNG 카드`} className="fold-img" />
+          <p className="fold-hint">
             첫 카드의 사진·글자·배치를 확인해 주세요. 전체 카드는 PNG·캡션 묶음으로 받을 수
             있습니다.
           </p>

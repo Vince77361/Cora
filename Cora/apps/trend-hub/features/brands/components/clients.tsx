@@ -15,11 +15,30 @@ import { clientSchema, type ClientValues } from '@/lib/schemas/brand';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { notify } from '@/lib/notify';
 import { Select } from '@/components/ui/select';
+import { shortDateTime } from '@/components/ui/primitives';
 import {
   BRAND_ACCENT_DEFAULT,
   BRAND_BACKGROUND_DEFAULT,
   BRAND_TEXT_DEFAULT,
 } from '@/features/brands/utils/brand-defaults';
+
+/** 수정 이력에 보이는 항목 이름(저장 이름 대신 입력란 이름). */
+const FIELD_LABELS: Record<string, string> = {
+  name: '브랜드 이름',
+  audience: '주요 고객',
+  goal: '콘텐츠 목표',
+  voice: '말투와 문장 예시',
+  visualRules: '시각 규칙',
+  pillars: '반복할 주제',
+  avoid: '피할 표현',
+  ruleEvidence: '규칙의 근거',
+  changeNote: '수정 메모',
+  font: '브랜드 글꼴',
+  background: '바탕색',
+  textColor: '글자색',
+  accent: '강조색',
+};
+const fieldLabel = (k: string) => FIELD_LABELS[k] ?? k;
 const empty: ClientInput = {
   name: '',
   audience: '',
@@ -157,7 +176,7 @@ export function ClientDesk({
                       <label>
                         브랜드 이름
                         <FormControl>
-                          <textarea {...field} aria-label="브랜드 이름" rows={1} maxLength={80} />
+                          <input {...field} aria-label="브랜드 이름" maxLength={80} />
                         </FormControl>
                       </label>
                       <FormMessage />
@@ -279,22 +298,29 @@ export function ClientDesk({
               {history.map(r => (
                 <details key={r.version}>
                   <summary>
-                    v{r.version} · {r.confirmedAt} ·{' '}
-                    {r.imported ? '기존 자료 이전' : `확인자 ${r.authorId.slice(0, 8)}`}
+                    v{r.version} · {shortDateTime(r.confirmedAt)}
+                    {r.imported ? ' · 기존 자료 이전' : ''}
                   </summary>
-                  <p>변경: {r.changedFields.join(', ') || '당시 변경 항목 기록 없음'}</p>
+                  <p>
+                    바뀐 항목:{' '}
+                    {r.changedFields.map(fieldLabel).join(', ') || '당시 변경 항목 기록 없음'}
+                  </p>
                   <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                     근거: {r.client.ruleEvidence || '미기록'}
                     <br />
                     수정 메모: {r.client.changeNote || '미기록'}
                   </p>
-                  <dl>
-                    {Object.entries(r.client).map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k}</dt>
-                        <dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{v}</dd>
-                      </div>
-                    ))}
+                  <dl className="brand-history">
+                    {Object.entries(r.client)
+                      .filter(
+                        ([k]) => k in FIELD_LABELS && k !== 'ruleEvidence' && k !== 'changeNote'
+                      )
+                      .map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{fieldLabel(k)}</dt>
+                          <dd>{String(v ?? '') || '—'}</dd>
+                        </div>
+                      ))}
                   </dl>
                   {!readOnly && (
                     <button

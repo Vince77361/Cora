@@ -1,0 +1,202 @@
+/*
+ * 눌러야 열리는 묶음(보관 파일·사진·자료, 정리, 내보내기 등)의 안쪽.
+ * 구역은 상자 안 상자 대신 위 구분선으로 나누고, 입력·선택·버튼은 한 줄 높이(40px)를 맞춘다.
+ */
+.cora-app .fold-section {
+  padding: 20px 0 4px;
+  border-top: 1px solid hsl(var(--border));
+}
+.cora-app .fold-section:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.cora-app .fold-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cora-app .fold-hint {
+  margin: 4px 0 0;
+  max-width: 72ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+.cora-app .fold-meta {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: hsl(var(--muted-foreground));
+  word-break: break-all;
+}
+.cora-app .fold-sub {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: hsl(var(--muted));
+}
+.cora-app .fold-sub > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cora-app .fold-item {
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--card));
+}
+.cora-app .fold-item h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cora-app .fold-note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.cora-app .fold-note-warn {
+  background: hsl(var(--warning-soft));
+  color: hsl(var(--warning));
+}
+.cora-app .fold-note-danger {
+  background: hsl(var(--destructive-soft));
+  color: hsl(var(--destructive));
+}
+.cora-app .fold-link {
+  color: hsl(var(--primary-deep));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+.cora-app .fold-img {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin-top: 8px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+}
+/* 조건 줄: 이름표는 위, 입력·선택·버튼은 아래 줄 끝을 맞춘다. */
+.cora-app .ui-toolbar-end {
+  align-items: flex-end;
+  margin: 14px 0 8px;
+}
+.cora-app .ui-field-wide {
+  max-width: none;
+  flex-basis: 100%;
+  margin: 10px 0;
+}
+.cora-app .ui-field > input:not([type='checkbox']):not([type='file']),
+.cora-app .ui-field > textarea,
+.cora-app .ui-field > select {
+  margin: 0;
+}
+.cora-app .ui-field > input:not([type='checkbox']):not([type='file']) {
+  height: 40px;
+  padding: 0 12px;
+  line-height: 38px;
+}
+.cora-app .ui-field > select {
+  height: 40px;
+}
+.cora-app .ui-toolbar-end > :is(button, a) {
+  min-height: 40px;
+}
+
+/* 구역 안의 한 단계 아래 구역(예: 원본과 분리된 보관 파일 정리)은 회색 바탕 묶음으로. */
+.cora-app .fold-section .fold-section {
+  margin-top: 16px;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: hsl(var(--muted));
+}
+.cora-app .fold-section .fold-section h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.cora-app .fold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+/* 복구함 기본 안내는 결과 알림(초록)이 아니라 제목처럼. */
+.cora-app .studio-recoveryPanel > p[role='status'] {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+/* 브랜드 글꼴과 색: 이름표 위·입력 아래, 색은 실제 색이 보이는 견본으로. */
+.cora-app .brand-visual {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) repeat(3, auto);
+  align-items: end;
+  gap: 12px 16px;
+  border: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: hsl(var(--muted));
+}
+.cora-app .brand-visual legend {
+  float: left;
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.cora-app .brand-visual label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+.cora-app .brand-visual input[type='color'] {
+  width: 52px;
+  height: 40px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid hsl(var(--border-strong));
+  border-radius: 10px;
+  background: hsl(var(--card));
+  cursor: pointer;
+}
+.cora-app .brand-visual input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.cora-app .brand-visual input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 7px;
+}
+/* 브랜드 규칙 수정 이력: 항목 이름 | 값 두 칸. */
+.cora-app .brand-history {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.cora-app .brand-history > div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+.cora-app .brand-history dt {
+  color: hsl(var(--muted-foreground));
+}
+.cora-app .brand-history dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 카드 편집 오른쪽 탭: 설명 문단 바로 뒤 이름표가 붙지 않게. */
+.studio-inspector :is(p, small) + label {
+  margin-top: 14px;
+}
