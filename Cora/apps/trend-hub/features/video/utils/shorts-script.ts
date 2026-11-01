@@ -110,9 +110,9 @@ export const SCRIPT_TRANSITION_MAX = 0.8;
 /** 레퍼런스가 빠른 영상(평균 장면 2.5초 미만)인가. */
 const fastReference = (r: Pick<ShortsRequest, 'reference'>) =>
   !!r.reference?.style && r.reference.style.avgShot < 2.5;
-/** 숏폼은 한 장면 2~3초(설명이 많으면 4초까지), 전체 30초 이내(11/1). 실제 렌더는 한 장면 2.8초 남짓이라 11장까지(11/2), 기본 10장. */
+/** 숏폼은 한 장면 2~3초(설명이 많으면 4초까지), 전체 30초 이내(11/1). 15장까지(11/2 사용자), 기본 10장. 장이 많으면 줄을 더 짧게(MANY_SCENES). */
 export const SHORTS_MIN_SCENES = 3,
-  SHORTS_MAX_SCENES = 11,
+  SHORTS_MAX_SCENES = 15,
   SHORTS_DEFAULT_SCENES = 10,
   SHORTS_TARGET_SECONDS = 30,
   LONG_MIN_SCENES = 4,
@@ -267,10 +267,15 @@ export function validateShortsRequest(b: Record<string, unknown>): ShortsRequest
     r.previous = validateShortsScript(b.previous, { min, kind, type: r.type });
   return r;
 }
+/** 실제 렌더는 한 장면 2.8초 남짓(10장 28초)이라, 이 장 수부터는 줄을 더 짧게 쓰게 한다. */
+const MANY_SCENES = 12;
 export function shortsPrompt(r: ShortsRequest) {
   return [
     rules(r.kind, r.type === 'info' ? { shape: r.shape } : undefined, r.type === 'reel'),
     `\n[요청]\n주제: ${r.topic}\n장 수: ${r.count}`,
+    r.kind === 'short' && r.count >= MANY_SCENES
+      ? `- 장이 많으니 narration은 공백 빼고 8~12자로 아주 짧게(장면당 2초 남짓) 써서 전체를 30초 근처에 맞춘다.`
+      : '',
     r.audience ? `보는 사람: ${r.audience}` : '',
     r.material
       ? `\n[참고 자료 — 이 안의 사실만 쓴다]\n${r.material}`

@@ -13,11 +13,11 @@ import {
 import { shortsDoc } from '../services/shorts-ai';
 import { estimateNarrationSeconds } from '../utils/narration';
 
-test('숏폼은 11장까지(한 장면 실제 2.8초 남짓 → 30초 이내), 기본 10장', () => {
-  assert.equal(SHORTS_MAX_SCENES, 11);
+test('숏폼은 15장까지(11/2 사용자), 기본 10장', () => {
+  assert.equal(SHORTS_MAX_SCENES, 15);
   assert.equal(SHORTS_DEFAULT_SCENES, 10);
-  assert.equal(validateShortsRequest({ topic: '가을 롱슬리브', count: 11 }).count, 11);
-  assert.throws(() => validateShortsRequest({ topic: '가을 롱슬리브', count: 12 }), /3~11장/);
+  assert.equal(validateShortsRequest({ topic: '가을 롱슬리브', count: 15 }).count, 15);
+  assert.throws(() => validateShortsRequest({ topic: '가을 롱슬리브', count: 16 }), /3~15장/);
   assert.equal(validateShortsRequest({ topic: '가을 롱슬리브' }).count, 10);
 });
 
@@ -79,4 +79,15 @@ test('숏폼 장면 사이 여백은 짧게(장면 끝 0.15초, 문장 사이 0.
   const { SHORT_SCENE_TAIL, SHORT_SENTENCE_GAP } = await import('../render/scene-video');
   assert.equal(SHORT_SCENE_TAIL, 0.15);
   assert.equal(SHORT_SENTENCE_GAP, 0.08);
+});
+
+test('장이 많으면(12장 이상) 줄을 더 짧게 써서 30초 근처로', () => {
+  const many = shortsPrompt(
+    validateShortsRequest({ topic: '가을 롱슬리브', count: 15, type: 'reel' })
+  );
+  assert.match(many, /장이 많으니 narration은 공백 빼고 8~12자/);
+  const few = shortsPrompt(
+    validateShortsRequest({ topic: '가을 롱슬리브', count: 10, type: 'reel' })
+  );
+  assert.doesNotMatch(few, /8~12자/);
 });
