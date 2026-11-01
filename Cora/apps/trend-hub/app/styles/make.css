@@ -43,7 +43,7 @@
     box-shadow 0.15s;
 }
 .cora-app .prep a.mk-choice:hover {
-  border-color: hsl(var(--foreground));
+  border-color: hsl(var(--primary));
   box-shadow: 0 16px 30px -22px hsl(var(--foreground) / 0.6);
 }
 .mk-art {
@@ -81,7 +81,7 @@
 .mk-card i:last-child {
   bottom: 18px;
   width: 42px;
-  background: hsl(var(--mark));
+  background: hsl(var(--primary-soft));
 }
 .mk-card:nth-child(1) {
   left: calc(50% - 128px);
@@ -145,16 +145,16 @@
   align-self: flex-start;
   margin: 0 20px;
   padding: 8px 15px;
-  border: 1px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--primary));
   border-radius: 9px;
-  color: hsl(var(--foreground));
+  color: hsl(var(--primary-deep));
   font-size: 14px;
   font-weight: 700;
 }
-/* 한 화면에 잉크 채움은 하나: 칸에 마우스를 올린 쪽만 채운다 */
+/* 한 화면에 초록 채움은 하나: 칸에 마우스를 올린 쪽만 채운다 */
 .cora-app .prep a.mk-choice:hover .mk-go,
 .cora-app .prep a.mk-choice:focus-visible .mk-go {
-  background: hsl(var(--foreground));
+  background: hsl(var(--primary));
   color: hsl(var(--card));
 }
 @media (max-width: 760px) {

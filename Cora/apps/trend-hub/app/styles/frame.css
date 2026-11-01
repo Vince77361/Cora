@@ -1,6 +1,6 @@
 /*
- * 앱 틀(11/1 리디자인). 바탕은 종이, 글과 주 버튼은 잉크, 노랑(--mark)은 형광펜처럼
- * '지금 위치·선택·검토할 것'에만 쓴다. 넓은 화면은 왼쪽 메뉴, 휴대폰은 위 막대 + 아래 탭 막대.
+ * 앱 틀(11/1 리디자인 2차): 흰 바탕, 밝은 초록(--primary)이 주 버튼과 지금 위치.
+ * 노랑(--mark)은 '검토 필요'·동의 요청에만. 넓은 화면은 왼쪽 메뉴, 휴대폰은 위 막대 + 아래 탭 막대.
  */
 .cora-app[data-rail] {
   display: grid;
@@ -114,18 +114,11 @@
 .cora-rail .rail-logout svg {
   flex: none;
 }
-/* 지금 위치: 형광펜으로 그은 글자 */
+/* 지금 위치: 옅은 초록 바탕 */
 .cora-rail nav a[aria-current='page'] {
-  color: hsl(var(--foreground));
+  background: hsl(var(--accent));
+  color: hsl(var(--primary-deep));
   font-weight: 700;
-}
-.cora-rail nav a[aria-current='page'] span {
-  background: linear-gradient(
-    transparent 52%,
-    hsl(var(--mark)) 52%,
-    hsl(var(--mark)) 94%,
-    transparent 94%
-  );
 }
 .cora-rail nav a[aria-disabled='true'] {
   opacity: 0.45;
@@ -183,7 +176,7 @@
   padding: 0;
 }
 .cora-app[data-rail='focus'] nav a[aria-current='page'] {
-  background: hsl(var(--mark));
+  background: hsl(var(--accent-strong));
 }
 
 /* ── 아래 탭 막대(휴대폰) ── */
@@ -322,11 +315,11 @@
     border-radius: 8px;
   }
   .cora-tabbar a[aria-current='page'] {
-    color: hsl(var(--foreground));
+    color: hsl(var(--primary-deep));
     font-weight: 700;
   }
   .cora-tabbar a[aria-current='page'] svg {
-    background: hsl(var(--mark));
+    background: hsl(var(--accent-strong));
   }
 }
 @media (prefers-reduced-motion: reduce) {

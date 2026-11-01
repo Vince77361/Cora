@@ -840,7 +840,7 @@
   width: min(100%, 380px);
   height: auto;
   aspect-ratio: auto;
-  box-shadow: 0 7px 18px hsl(var(--primary-deep) / 0.082);
+  box-shadow: 0 7px 18px hsl(var(--foreground) / 0.08);
   border-radius: 2px;
 }
 .studio-moveBar {
@@ -1239,7 +1239,7 @@
 /* 2026-10 테마(Apple HIG: 단색·그라데이션 없음): 상단 초록 띠(app/cora-theme.css)와 같은 바탕·카드·버튼. 구조는 그대로 두고 겉모습만 덮는다. */
 .studio-app {
   --green: hsl(var(--primary));
-  --text: hsl(var(--primary-ink));
+  --text: hsl(var(--foreground));
   --l-muted: hsl(var(--subtle));
   --l-border: hsl(var(--border));
   --paper: hsl(var(--card));
@@ -1295,7 +1295,7 @@
 }
 .studio-app .studio-artwork {
   border-radius: 6px;
-  box-shadow: 0 18px 40px -16px hsl(var(--primary-ink) / 0.45);
+  box-shadow: 0 18px 40px -16px hsl(var(--foreground) / 0.45);
 }
 .studio-app .studio-thumbActive {
   background: hsl(var(--accent-strong));
@@ -2288,5 +2288,5 @@
   height: 18px;
   margin: 2px 0 0;
   padding: 0;
-  accent-color: hsl(var(--foreground));
+  accent-color: hsl(var(--primary));
 }

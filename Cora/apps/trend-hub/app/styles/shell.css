@@ -1001,7 +1001,7 @@
   --fill: hsl(var(--foreground) / 0.05);
   --fill-2: hsl(var(--foreground) / 0.03);
   --separator: hsl(var(--border));
-  --bg: hsl(var(--secondary));
+  --bg: hsl(var(--background));
   --grouped: hsl(var(--muted));
   --r-card: 14px;
   --r-group: 10px;
@@ -1362,7 +1362,7 @@
   color: hsl(var(--foreground));
 }
 .cora-app .version-nav-bar > button[aria-pressed='true'] {
-  background: hsl(var(--foreground));
+  background: hsl(var(--primary));
   color: hsl(var(--card));
 }
 .cora-app .version-compare {
@@ -1611,7 +1611,7 @@
   font-weight: 500;
 }
 .cora-app .consent-banner a {
-  color: hsl(var(--foreground));
+  color: hsl(var(--primary-deep));
   font-weight: 700;
 }
 .cora-app .consent-banner button {
@@ -1619,7 +1619,7 @@
   padding: 6px 14px;
   border: 0;
   border-radius: 8px;
-  background: hsl(var(--foreground));
+  background: hsl(var(--primary));
   color: hsl(var(--card));
   font: inherit;
   font-weight: 700;
@@ -1630,7 +1630,7 @@
   cursor: not-allowed;
 }
 .cora-app .consent-banner input {
-  accent-color: hsl(var(--foreground));
+  accent-color: hsl(var(--primary));
 }
 .cora-app .consent-banner label {
   display: inline-flex;

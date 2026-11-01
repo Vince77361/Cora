@@ -9,7 +9,7 @@
   padding: 28px 32px 64px;
   display: grid;
   gap: 18px;
-  color: hsl(var(--primary-deep));
+  color: hsl(var(--foreground));
   font: 15px/1.7 var(--font-ui);
   word-break: keep-all;
 }
@@ -30,8 +30,8 @@
 }
 .tracking-panel {
   background: hsl(var(--card));
-  border: 0;
-  border-radius: 20px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
   padding: 22px 24px;
   display: grid;
   gap: 12px;
@@ -58,7 +58,7 @@
 .tracking-field input[type='text'],
 .tracking-field input[type='url'] {
   font: inherit;
-  color: hsl(var(--primary-deep));
+  color: hsl(var(--foreground));
   border: 1px solid hsl(var(--primary-line));
   border-radius: 9px;
   padding: 8px 10px;
@@ -70,7 +70,7 @@
   font-weight: 600;
   border: 1px solid hsl(var(--primary-line));
   background: hsl(var(--card));
-  color: hsl(var(--primary-deep));
+  color: hsl(var(--foreground));
   border-radius: 10px;
   padding: 8px 14px;
   cursor: pointer;

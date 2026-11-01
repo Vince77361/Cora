@@ -1,10 +1,10 @@
 /* features/video/components/editor.module.css에서 옮김(11/1 디자인 시스템). 색은 토큰(app/globals.css)이고, 클래스 이름은 'vedit-' 접두어를 붙인 전역 이름이다. */
 /* 영상 편집기 화면 스타일 */
 .vedit-page {
-  --ink: hsl(var(--primary-deep));
+  --ink: hsl(var(--foreground));
   --l-muted: hsl(var(--subtle));
   --line: hsl(var(--primary-line));
-  --bg: hsl(var(--accent));
+  --bg: hsl(var(--background));
   --l-card: hsl(var(--card));
   --l-accent: hsl(var(--primary));
   --warn: hsl(var(--warning));
@@ -160,7 +160,7 @@ table.vedit-list {
 
 /* 2026-10 테마(Apple HIG: 단색·그라데이션 없음): Cora 상단 초록 띠 아래에서 같은 바탕·카드·버튼 */
 .vedit-page {
-  --ink: hsl(var(--primary-ink));
+  --ink: hsl(var(--foreground));
   --l-muted: hsl(var(--subtle));
   --line: hsl(var(--accent-strong));
   background: transparent;

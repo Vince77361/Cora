@@ -9,31 +9,31 @@
  */
 @layer base {
   :root {
-    --background: 60 18% 96%; /* #F6F6F2 */
+    --background: 0 0% 100%; /* #FFFFFF */
     --card: 0 0% 100%; /* #FFFFFF */
     --foreground: 228 10% 10%; /* #16171B */
-    --foreground-2: 225 8% 20%; /* #2E3036 */
-    --muted-foreground: 224 6% 38%; /* #5C5F67 */
-    --subtle: 224 5% 44%; /* #6B6E76 */
-    --faint: 60 5% 71%; /* #B9B9B1 */
-    --input: 60 3% 53%; /* #8C8C84 */
-    --secondary: 60 13% 92%; /* #EEEEE9 */
-    --muted: 60 13% 94%; /* #F2F2EE */
-    --border: 60 9% 87%; /* #E2E2DC */
-    --border-strong: 60 8% 80%; /* #CFCFC7 */
-    --primary: 228 10% 10%; /* #16171B */
-    --primary-hover: 227 9% 19%; /* #2C2E35 */
-    --primary-deep: 228 10% 10%; /* #16171B */
-    --primary-ink: 220 11% 5%; /* #0C0D0F */
-    --accent: 60 13% 93%; /* #F0F0EB 옅은 강조 면(중립). 노랑은 --mark로만 */
-    --accent-strong: 60 9% 89%; /* #E5E5DF 선택 면(중립) */
-    --primary-line: 60 10% 85%; /* #DCDCD4 */
-    --primary-soft: 60 4% 64%; /* #A6A69E */
-    --primary-mid: 227 6% 31%; /* #4A4C53 */
+    --foreground-2: 216 10% 20%; /* #2E3238 */
+    --muted-foreground: 218 8% 39%; /* #5B616B */
+    --subtle: 214 6% 45%; /* #6B7179 */
+    --faint: 213 8% 74%; /* #B7BCC2 */
+    --input: 214 7% 58%; /* #8E949C */
+    --secondary: 200 12% 95%; /* #F1F3F4 */
+    --muted: 210 11% 96%; /* #F5F6F7 */
+    --border: 216 11% 91%; /* #E6E8EB */
+    --border-strong: 213 11% 85%; /* #D3D7DC */
+    --primary: 148 100% 26%; /* #00873F */
+    --primary-hover: 145 100% 22%; /* #00722F */
+    --primary-deep: 148 100% 21%; /* #006B32 */
+    --primary-ink: 148 100% 15%; /* #004D24 */
+    --accent: 142 44% 95%; /* #EDF8F1 */
+    --accent-strong: 142 47% 89%; /* #D5F0DF */
+    --primary-line: 144 35% 86%; /* #CFE8D9 */
+    --primary-soft: 144 44% 69%; /* #8FD3AA */
+    --primary-mid: 146 55% 40%; /* #2E9E5E */
     --mark: 50 100% 65%; /* #FFE14A */
     --mark-soft: 51 100% 88%; /* #FFF6C2 */
     --mark-deep: 50 85% 47%; /* #E0BC12 */
-    --table: 60 13% 91%; /* #EBEBE5 */
+    --table: 200 13% 95%; /* #F2F4F5 */
     --destructive: 5 68% 42%; /* #B22E22 종이·작업대 위 작은 글도 AA */
     --destructive-bright: 5 85% 59%; /* #EF4B3C */
     --destructive-soft: 7 81% 96%; /* #FDEEEC */
@@ -75,13 +75,13 @@
       overflow-x: hidden;
     }
   }
-  /* 키보드 포커스: 잉크색 2px. 흰 바탕·종이 바탕 모두 3:1 이상 */
+  /* 키보드 포커스: 초록 2px. 흰 바탕에서 3:1 이상 */
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
   ::selection {
-    background: hsl(var(--mark));
+    background: hsl(var(--accent-strong));
     color: hsl(var(--foreground));
   }
 }

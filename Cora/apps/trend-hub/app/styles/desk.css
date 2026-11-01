@@ -1,7 +1,7 @@
 /* components/ui/workbench.module.css에서 옮김(11/1 디자인 시스템). 색은 토큰(app/globals.css)이고, 클래스 이름은 'desk-' 접두어를 붙인 전역 이름이다. */
 .desk-root {
   --green: hsl(var(--primary));
-  --ink: hsl(var(--primary-deep));
+  --ink: hsl(var(--foreground));
   --l-muted: hsl(var(--subtle));
   background: hsl(var(--accent));
   color: var(--ink);
@@ -199,7 +199,7 @@
 
 /* 2026-10 테마(Apple HIG: 단색·그라데이션 없음): Cora 상단 초록 띠와 같은 바탕·카드·버튼 */
 .desk-root {
-  --ink: hsl(var(--primary-ink));
+  --ink: hsl(var(--foreground));
   --l-muted: hsl(var(--subtle));
   background: transparent;
   font-family: var(--font-ui);

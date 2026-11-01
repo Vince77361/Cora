@@ -1,4 +1,4 @@
-/* 결과 보관함(11/1 리디자인): 표지(첫 카드·영상 첫 장면)가 주인공인 격자. 노랑은 '검토 필요'에만. */
+/* 결과 보관함(11/1 리디자인): 표지(첫 카드·영상 첫 장면)가 주인공인 격자. 노랑은 '검토 필요'에만, 검토 완료는 초록. */
 .lib {
   display: flex;
   flex-direction: column;
@@ -221,8 +221,8 @@
   color: hsl(var(--foreground));
 }
 .lib .rt-status[data-status='ready'] {
-  border-color: hsl(var(--foreground));
-  color: hsl(var(--foreground));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-deep));
 }
 .lib .rt-foot {
   display: flex;

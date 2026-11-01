@@ -1,4 +1,4 @@
-// Cora 아이콘(11/1 리디자인: 잉크색 원 · 흰 C · 형광펜 노랑 점). 파비콘(app/icon.svg)·홈 화면 아이콘(app/apple-icon.png)과 같은 모양이다.
+// Cora 아이콘(11/1 리디자인 2차: 밝은 초록 원 · 흰 C · 민트 점). 파비콘(app/icon.svg)·홈 화면 아이콘(app/apple-icon.png)과 같은 모양이다.
 export function CoraIcon({ size = 28 }: { size?: number }) {
   return (
     <svg
@@ -17,7 +17,7 @@ export function CoraIcon({ size = 28 }: { size?: number }) {
         strokeWidth="10.4"
         strokeLinecap="round"
       />
-      <circle cx="64.7" cy="50" r="6.2" style={{ fill: 'hsl(var(--mark))' }} />
+      <circle cx="64.7" cy="50" r="6.2" style={{ fill: 'hsl(var(--primary-soft))' }} />
     </svg>
   );
 }

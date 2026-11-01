@@ -4,7 +4,7 @@
   --ink: hsl(var(--foreground));
   --ink2: hsl(var(--muted-foreground));
   --ink3: hsl(var(--input));
-  --bg: hsl(var(--secondary));
+  --bg: hsl(var(--background));
   --line: hsl(var(--border));
   --fill: hsl(var(--foreground) / 0.05);
   --green: hsl(var(--primary));
