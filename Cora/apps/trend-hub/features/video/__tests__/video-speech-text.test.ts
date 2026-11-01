@@ -71,7 +71,7 @@ test('일치율: 숫자 읽기를 맞춰 비교하고, 영어 이름은 빼고, 
   assert.ok(matchRatio('오늘은 라떼를 소개합니다', '오늘은 소개합니다') < 0.8);
 });
 
-test('음성에는 다듬은 글, 자막은 쓴 글 그대로, 숏폼은 문장 사이 0.14초·장면 끝 0.3초', async () => {
+test('음성에는 다듬은 글, 자막은 쓴 글 그대로, 숏폼은 짧은 문장 사이 여백', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cora-speech-'));
   try {
     const sent: string[] = [];
@@ -94,8 +94,8 @@ test('음성에는 다듬은 글, 자막은 쓴 글 그대로, 숏폼은 문장 
       r.captions.map(c => c.text),
       ['라떼는 4,500원이에요.', '3명이 왔어요.']
     );
-    assert.equal(r.captions[1].start, 1.14);
-    assert.equal(r.seconds, 2.44);
+    assert.equal(r.captions[1].start, Math.round((1 + SHORT_SENTENCE_GAP) * 100) / 100);
+    assert.equal(r.seconds, Math.round((2 + SHORT_SENTENCE_GAP + 0.3) * 100) / 100);
     const long = await timeNarration('하나. 둘.', tts, dir, 'w');
     assert.equal(long.captions[1].start, 1 + SENTENCE_GAP);
   } finally {

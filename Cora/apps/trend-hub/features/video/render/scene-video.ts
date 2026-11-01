@@ -83,8 +83,9 @@ export { FPS, MOTION_FADE_SECONDS, TRANSITION_SECONDS, SLIDE_SECONDS };
 export const SENTENCE_GAP = 0.25,
   SCENE_TAIL = 0.35;
 /** 숏폼 시간(교수님 숏츠 engine.py): 문장 사이 0.14초, 장면 끝 0.3초, 마지막 장면은 마지막 말을 읽을 시간 0.9초. */
-export const SHORT_SENTENCE_GAP = 0.14,
-  SHORT_SCENE_TAIL = 0.3,
+// 숏폼 템포는 아주 빠르게(11/1): 문장 사이·장면 끝 여백을 짧게.
+export const SHORT_SENTENCE_GAP = 0.08,
+  SHORT_SCENE_TAIL = 0.15,
   SHORT_LAST_TAIL = 0.9;
 /** 전체 음량(LUFS): 숏폼은 고조회 쇼츠 계측값·플랫폼 재생 기준인 -14(잘 된 영상의 특징 S13), 롱폼은 -16(대화 위주 영상의 여유). */
 export const loudnessTarget = (doc: { format?: string }) => (doc.format === 'short' ? -14 : -16);

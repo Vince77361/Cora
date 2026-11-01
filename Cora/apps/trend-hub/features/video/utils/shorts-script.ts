@@ -110,10 +110,11 @@ export const SCRIPT_TRANSITION_MAX = 0.8;
 /** 레퍼런스가 빠른 영상(평균 장면 2.5초 미만)인가. */
 const fastReference = (r: Pick<ShortsRequest, 'reference'>) =>
   !!r.reference?.style && r.reference.style.avgShot < 2.5;
-/** 숏폼은 한 장면 2~3초(11/1): 20장까지, 기본 12장(30초 안팎). */
+/** 숏폼은 한 장면 2~3초(설명이 많으면 4초까지), 전체 30초 이내(11/1): 15장까지, 기본 10장. */
 export const SHORTS_MIN_SCENES = 3,
-  SHORTS_MAX_SCENES = 20,
-  SHORTS_DEFAULT_SCENES = 12,
+  SHORTS_MAX_SCENES = 15,
+  SHORTS_DEFAULT_SCENES = 10,
+  SHORTS_TARGET_SECONDS = 30,
   LONG_MIN_SCENES = 4,
   LONG_MAX_SCENES = 20;
 const range = (kind: 'short' | 'long') =>
@@ -165,12 +166,13 @@ function infoRules(kind: 'short' | 'long', shape?: InfoShape) {
 /** 사진 릴스 규칙(유비 10/30): 유빈이tmi 쇼츠의 1인칭 짧은 줄 + fashion_platform·the_edit 릴스 표지(말머리 + 2~3줄 제목). */
 /** 숏폼 장면 줄(11/1 사용자 요청): 화면이 2~3초마다 바뀌도록 장면 하나에 짧은 한 줄만. 말투는 레퍼런스처럼. */
 const SHORT_LINE_RULES = [
-  '- 한 장면은 2~3초다: narration은 한 줄, 공백 빼고 10~18자. 장면마다 새 사진(정보 영상은 새 화면 요소)이 나오고, 이야기는 여러 장면에 걸쳐 이어진다.',
+  '- 템포가 아주 빨라야 한다. 한 장면은 보통 2~3초: narration은 한 줄, 공백 빼고 10~18자. 설명할 게 많을 때만 4초까지(25자 이내). 장면마다 새 사진(정보 영상은 새 화면 요소)이 나오고, 이야기는 여러 장면에 걸쳐 이어진다.',
+  '- 전체 30초 이내. 인사·소개·같은 말 반복 없이 바로 본론.',
   '- 말투: 레퍼런스(유빈이tmi·ekke·the_edit)처럼 친구에게 말하듯 짧은 반말이나 소설처럼 짧은 과거형("내 나이 고3", "그렇게 동거가 시작됐다", "이거 사러 일본까지 감"). 설명조·광고 문구("~를 경험해 보세요", "주목하세요")는 쓰지 않는다.',
 ];
-/** 소리 내어 3초가 넘게 걸리는 줄: 그 장면은 두 번째 사진(image_prompt_2)을 써서 컷이 다른 사진으로 바뀌게 한다. */
+/** 소리 내어 4초가 넘게 걸리는 줄: 사진 한 장은 4초까지라, 그 장면은 두 번째 사진(image_prompt_2)으로 컷을 바꾼다. */
 export const needsSecondShot = (narration: string) =>
-  estimateNarrationSeconds(narration.replace(/\*/g, '')) > 3;
+  estimateNarrationSeconds(narration.replace(/\*/g, '')) > 4;
 function reelRules() {
   return [
     '',

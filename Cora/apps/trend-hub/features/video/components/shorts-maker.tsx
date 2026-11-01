@@ -376,7 +376,7 @@ export function ShortsMaker({
           >
             {Array.from({ length: maxN - minN + 1 }, (_, i) => i + minN).map(n => (
               <option key={n} value={n}>
-                {long ? `${n}장` : `${n}장 · 약 ${Math.round(n * 2.5)}초`}
+                {long ? `${n}장` : `${n}장 · 약 ${n * 2}초`}
               </option>
             ))}
           </Select>

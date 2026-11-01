@@ -59,6 +59,7 @@ export async function shortsScript(
   };
 }
 
+export const SHORTS_VOICE_SPEED = 1.15;
 /** 위 고정 제목 두 줄(노랑·흰색)을 장면마다 같은 자리에 둔다. */
 function titleLayers(title: string, seconds: number): TextLayer[] {
   return titleLines(title).map((line, i) => ({
@@ -96,12 +97,17 @@ export function shortsDoc(
     if (parts[i].keywords.length) sc.keywords = parts[i].keywords;
     delete sc.tag;
     // 한 장면 2~3초(11/1): 장면 길이는 낭독 길이에 맞추고 최소 2초. 렌더 때는 실제 음성 길이로 다시 맞춘다.
-    sc.seconds = Math.max(2, Math.round((estimateNarrationSeconds(parts[i].text) + 0.5) * 10) / 10);
+    sc.seconds = Math.max(
+      2,
+      Math.round((estimateNarrationSeconds(parts[i].text) / SHORTS_VOICE_SPEED + 0.3) * 10) / 10
+    );
     sc.captions = captionsFromText(parts[i].text, sc.seconds);
     sc.layers = titleLayers(script.title, sc.seconds);
   });
   // 교수님 숏츠처럼 장면 사이는 전환 없이 바로 넘어간다(화면 변화는 장면 안의 2~3초 컷이 맡는다).
   doc.format = 'short';
+  // 템포는 아주 빠르게(11/1): 기본 목소리를 1.15배로. 편집기에서 바꿀 수 있다.
+  doc.voice = { name: 'alloy', speed: SHORTS_VOICE_SPEED };
   doc.captionStyle = 'basic';
   doc.transition = 'cut';
   doc.scenes.forEach(sc => {
