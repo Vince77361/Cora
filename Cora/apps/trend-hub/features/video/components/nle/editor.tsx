@@ -1,5 +1,6 @@
 'use client';
 // 영상 편집기: 위 막대 + 뷰어(재생) + 속성 패널 + 타임라인. 편집은 브라우저에서 바로 보이고, 서버는 저장과 MP4 만들기에만 쓴다.
+import { notify as toast } from '@/lib/notify';
 import type { SpeechIssue } from '@/features/video/render/scene-video';
 import { RatioCopy } from './ratio-copy';
 import { RenderProgressBar } from './render-progress';
@@ -252,7 +253,7 @@ export function NleEditor({
     act('save', async () => {
       await save();
       await onChanged();
-      notify('저장했습니다.');
+      toast.success('저장했습니다.');
     });
   const copyRatio = (ratio: VideoDoc['ratio']) =>
     act('ratio', async () => {
