@@ -1,0 +1,175 @@
+/* 만들기(11/1 리디자인): 카드뉴스·릴스 두 갈래를 큰 칸으로. 그림은 만들 것의 모양(카드 세 장 · 세로 화면). */
+.cora-app .prep > header h1 {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.cora-app .prep > header p {
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+.cora-app .prep .mk-choose {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.cora-app .prep .mk-choose h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.mk-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 860px;
+}
+.cora-app .prep a.mk-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.cora-app .prep a.mk-choice:hover {
+  border-color: hsl(var(--foreground));
+  box-shadow: 0 16px 30px -22px hsl(var(--foreground) / 0.6);
+}
+.mk-art {
+  position: relative;
+  display: block;
+  height: 190px;
+  background: hsl(var(--table));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.mk-card {
+  position: absolute;
+  top: 26px;
+  width: 104px;
+  height: 130px;
+  padding: 14px 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    hsl(var(--foreground-2)) 0%,
+    hsl(var(--foreground-2)) 45%,
+    hsl(var(--foreground)) 100%
+  );
+  box-shadow: 0 14px 26px -16px hsl(var(--foreground) / 0.7);
+}
+.mk-card i {
+  position: absolute;
+  left: 12px;
+  height: 7px;
+  border-radius: 2px;
+  background: hsl(var(--card));
+}
+.mk-card i:first-child {
+  bottom: 30px;
+  width: 64px;
+}
+.mk-card i:last-child {
+  bottom: 18px;
+  width: 42px;
+  background: hsl(var(--mark));
+}
+.mk-card:nth-child(1) {
+  left: calc(50% - 128px);
+  transform: rotate(-8deg);
+}
+.mk-card:nth-child(2) {
+  left: calc(50% - 52px);
+  top: 18px;
+  z-index: 1;
+}
+.mk-card:nth-child(3) {
+  left: calc(50% + 24px);
+  transform: rotate(8deg);
+}
+.mk-phone {
+  position: absolute;
+  left: calc(50% - 46px);
+  top: 18px;
+  width: 92px;
+  height: 160px;
+  border-radius: 12px;
+  border: 4px solid hsl(var(--foreground));
+  background: linear-gradient(hsl(var(--foreground-2)), hsl(var(--foreground)));
+  box-shadow: 0 14px 26px -16px hsl(var(--foreground) / 0.7);
+}
+.mk-play {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-40%, -50%);
+  border-style: solid;
+  border-width: 12px 0 12px 19px;
+  border-color: transparent transparent transparent hsl(var(--card));
+}
+.mk-sub {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 22px;
+  height: 8px;
+  border-radius: 2px;
+  background: hsl(var(--card));
+}
+.mk-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 20px;
+}
+.mk-text b {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.mk-text small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+}
+.mk-go {
+  align-self: flex-start;
+  margin: 0 20px;
+  padding: 8px 15px;
+  border: 1px solid hsl(var(--foreground));
+  border-radius: 9px;
+  color: hsl(var(--foreground));
+  font-size: 14px;
+  font-weight: 700;
+}
+/* 한 화면에 잉크 채움은 하나: 칸에 마우스를 올린 쪽만 채운다 */
+.cora-app .prep a.mk-choice:hover .mk-go,
+.cora-app .prep a.mk-choice:focus-visible .mk-go {
+  background: hsl(var(--foreground));
+  color: hsl(var(--card));
+}
+@media (max-width: 760px) {
+  .cora-app .prep > header h1 {
+    font-size: 32px;
+  }
+  .mk-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-art {
+    height: 160px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cora-app .prep a.mk-choice {
+    transition: none;
+  }
+}

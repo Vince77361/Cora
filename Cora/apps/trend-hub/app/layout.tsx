@@ -10,6 +10,7 @@ import './styles/autopost.css';
 import './styles/studio.css';
 import './styles/results.css';
 import './styles/editor.css';
+import './styles/make.css';
 import './styles/desk.css';
 import './styles/video-editor.css';
 import './styles/nle.css';
