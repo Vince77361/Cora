@@ -34,7 +34,7 @@ export function ReviewTab() {
   return (
     <>
       <section className="studio-panel">
-        <h3>제작 상태와 검토 기록</h3>
+        <h2>제작 상태와 검토 기록</h2>
         {project && <ChecklistView draft={project} version={project.version} />}
         <BrandReference
           rules={draft.brandRules}
@@ -87,7 +87,7 @@ export function ReviewTab() {
       </section>
       {!sharedFrom && (
         <section className="studio-panel">
-          <h3>다른 사람에게 이 버전 검토 요청</h3>
+          <h2>다른 사람에게 이 버전 검토 요청</h2>
           <p className="studio-hint">
             저장한 카드·캡션·브랜드 원문 자료를 지정한 Cora 계정에 공유합니다. 브랜드를 지정한
             작업은 해당 브랜드의 초대를 수락한 팀원에게만 요청할 수 있습니다. 상대는 이 저장 버전만
@@ -143,7 +143,7 @@ export function ReviewTab() {
       )}
       {project && !sharedFrom && (
         <section className="studio-panel">
-          <h3>버전 이력</h3>
+          <h2>버전 이력</h2>
           <HistoryPanel
             projectId={project.id}
             currentVersion={project.version}

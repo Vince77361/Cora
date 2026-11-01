@@ -92,7 +92,7 @@
 .studio-app input::placeholder,
 .studio-app textarea::placeholder,
 .studio-authPage input::placeholder {
-  color: hsl(var(--input));
+  color: hsl(var(--placeholder));
 }
 .studio-app h1,
 .studio-app h2,
@@ -866,7 +866,8 @@
   max-height: 720px;
   overflow: auto;
 }
-.studio-inspector .studio-panelTitle h3 {
+.studio-inspector .studio-panelTitle h3,
+.studio-inspector .studio-panelTitle h2 {
   font-size: 12px;
 }
 .studio-inspector label {
@@ -1184,7 +1185,8 @@
 .studio-panel select {
   margin-top: 8px;
 }
-.studio-panel > h3 {
+.studio-panel > h3,
+.studio-panel > h2 {
   margin-bottom: 12px;
 }
 
@@ -1729,13 +1731,19 @@
   border-radius: 0;
 }
 .studio-app .studio-inspector .studio-panelTitle h3,
+.studio-app .studio-inspector .studio-panelTitle h2,
 .studio-app .studio-inspector h3,
-.studio-app .studio-panel > h3 {
+.studio-app .studio-inspector h2,
+.studio-app .studio-panel > h3,
+.studio-app .studio-panel > h2 {
   font-weight: 600;
 }
 .studio-app .studio-inspector .studio-panelTitle h3:not(#_),
+.studio-app .studio-inspector .studio-panelTitle h2:not(#_),
 .studio-app .studio-inspector h3:not(#_),
-.studio-app .studio-panel > h3:not(#_) {
+.studio-app .studio-inspector h2:not(#_),
+.studio-app .studio-panel > h3:not(#_),
+.studio-app .studio-panel > h2:not(#_) {
   font-size: 17px;
 }
 .studio-app .studio-editorTop h1 {
@@ -1833,8 +1841,11 @@
   font-size: 16px;
 }
 .studio-app .studio-inspector .studio-panelTitle h3:not(#_),
+.studio-app .studio-inspector .studio-panelTitle h2:not(#_),
 .studio-app .studio-inspector h3:not(#_),
-.studio-app .studio-panel > h3:not(#_) {
+.studio-app .studio-inspector h2:not(#_),
+.studio-app .studio-panel > h3:not(#_),
+.studio-app .studio-panel > h2:not(#_) {
   font-weight: 600;
 }
 .studio-app .studio-fileIcon {
@@ -2194,6 +2205,7 @@
   padding-top: 8px;
 }
 .studio-app .studio-sidePane .studio-panel > h3,
+.studio-app .studio-sidePane .studio-panel > h2,
 .studio-app .studio-sidePane .studio-panel > summary {
   margin-bottom: 12px;
 }

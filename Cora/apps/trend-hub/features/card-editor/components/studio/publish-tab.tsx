@@ -62,7 +62,7 @@ export function PublishTab() {
         )}
       </section>
       <section className="studio-panel">
-        <h3>게시 후에도 이어지는 작업</h3>
+        <h2>게시 후에도 이어지는 작업</h2>
         <p className="studio-hint">
           현재는 PNG와 캡션을 내려받아 직접 게시해 주세요. 실제로 게시한 주소를 저장할 수 있어요.
         </p>
@@ -83,7 +83,7 @@ export function PublishTab() {
       </section>
       {project && draft.clientId && (
         <section className="studio-panel">
-          <h3>현재 저장본 파일</h3>
+          <h2>현재 저장본 파일</h2>
           <SavedContentExport
             actorId={user!.id}
             clientId={draft.clientId}

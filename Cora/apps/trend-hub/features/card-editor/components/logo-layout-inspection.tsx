@@ -98,7 +98,7 @@ export function LogoLayoutInspection({
   };
   return (
     <section aria-label="저장 로고 배치 확인">
-      <h4>저장본 전체 카드의 로고 배치</h4>
+      <h3 className="studio-subhead">저장본 전체 카드의 로고 배치</h3>
       <p className="studio-hint">
         추가한 로고와 다른 요소의 회전된 상자가 겹치는지, 캔버스 밖인지 확인합니다. 기본 카드
         문안·사진과 실제 픽셀·한국어 글리프는 별도로 확인해 주세요. 이미지의 빈 영역도 상자에

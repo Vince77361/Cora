@@ -76,7 +76,7 @@ export function TemplateLayoutPanel({
       </div>
       {changes.length ? (
         <>
-          <h4>당시 기준과 달라진 설정 {changes.length}개</h4>
+          <h3 className="studio-subhead">당시 기준과 달라진 설정 {changes.length}개</h3>
           <ul>
             {changes.map(c => (
               <li key={c.path}>

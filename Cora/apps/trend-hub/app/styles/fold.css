@@ -197,6 +197,15 @@
   overflow-wrap: anywhere;
 }
 /* 카드 편집 오른쪽 탭: 설명 문단 바로 뒤 이름표가 붙지 않게. */
-.studio-inspector :is(p, small) + label {
+.studio-inspector :is(p, small) + label,
+.studio-panel :is(p, small) + label {
   margin-top: 14px;
+}
+
+/* 카드 편집 오른쪽 탭의 작은 소제목(구역 제목 h2 아래). */
+.studio-app .studio-inspector h3.studio-subhead:not(#_):not(#_),
+.cora-app h3.studio-subhead {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
 }

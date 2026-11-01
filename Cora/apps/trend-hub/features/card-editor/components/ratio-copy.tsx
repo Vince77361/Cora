@@ -14,7 +14,7 @@ export function RatioCopy({
   const [target, setTarget] = useState<CardRatio>(ratio === '1:1' ? '4:5' : '1:1');
   return (
     <section className="ratio-copy">
-      <h4>다른 비율로 새 사본</h4>
+      <h3 className="studio-subhead">다른 비율로 새 사본</h3>
       <div className="ratio-copy-row">
         <label>
           사본 비율

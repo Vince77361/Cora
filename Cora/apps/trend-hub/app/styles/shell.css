@@ -997,7 +997,7 @@
 .cora-app {
   --label: hsl(var(--foreground));
   --label-2: hsl(var(--muted-foreground));
-  --label-3: hsl(var(--input));
+  --label-3: hsl(var(--subtle));
   --fill: hsl(var(--foreground) / 0.05);
   --fill-2: hsl(var(--foreground) / 0.03);
   --separator: hsl(var(--border));
@@ -1776,7 +1776,7 @@
   gap: 8px;
   margin-top: 16px;
 }
-.cora-app .ratio-copy h4 {
+.cora-app .ratio-copy h3 {
   margin: 0;
   font-size: 15px;
 }

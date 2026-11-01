@@ -333,7 +333,14 @@
   padding: 0 0 48px;
 }
 .desk-grid {
-  align-items: stretch;
+  align-items: start;
+}
+/* 한쪽만 길 때(브랜드 목록 | 긴 등록 양식): 짧은 칸을 늘려 빈 상자로 두지 않고, 스크롤해도 보이게 둔다. */
+@media (min-width: 900px) {
+  .desk-grid-list > .desk-panel:first-child {
+    position: sticky;
+    top: 24px;
+  }
 }
 /* 재검토: 작업실 안에서 좁은 가운데 칸이 되지 않게(flex 안 margin:auto 금지), 작은 글자·대비 */
 .desk-root {

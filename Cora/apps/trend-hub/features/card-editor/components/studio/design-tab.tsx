@@ -39,7 +39,7 @@ export function DesignTab() {
         onRelease={templateRelease}
       />
       <section className="studio-panel">
-        <h3>카드 디자인</h3>
+        <h2>카드 디자인</h2>
         <div className="studio-actions">
           <label>
             카드 비율

@@ -117,7 +117,7 @@ export function ClientDesk({
       </p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      <div className="desk-grid">
+      <div className="desk-grid desk-grid-list">
         <section className="desk-panel">
           <h2>관리 중인 브랜드</h2>
           <button

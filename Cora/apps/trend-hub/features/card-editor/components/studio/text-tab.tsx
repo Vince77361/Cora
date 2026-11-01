@@ -48,7 +48,7 @@ export function TextTab() {
         <section className="studio-inspector">
           <div className="studio-panelTitle">
             <span>✎</span>
-            <h3>내 이야기로 다듬기</h3>
+            <h2>내 이야기로 다듬기</h2>
           </div>
           {(draft.design?.template ?? defaultDesign.template) === 'reel' && (
             <label>
@@ -171,7 +171,7 @@ export function TextTab() {
             />
           )}
           <div className="studio-panelTitle">
-            <h3>문자와 사진 설정</h3>
+            <h2>문자와 사진 설정</h2>
           </div>
           <label>
             문자 정렬

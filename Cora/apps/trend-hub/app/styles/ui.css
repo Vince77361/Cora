@@ -73,7 +73,7 @@ select.ui-select.ui-select:disabled {
   }
   select.ui-select.ui-select option:checked {
     background: hsl(var(--accent-strong));
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-ink));
     font-weight: 600;
   }
   select.ui-select.ui-select option:disabled {

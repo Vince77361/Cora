@@ -106,7 +106,7 @@ export function DraftTextInspection({
   };
   return (
     <section aria-label="저장본 전체 글자 확인">
-      <h4>저장본 전체 카드의 추가 글자</h4>
+      <h3 className="studio-subhead">저장본 전체 카드의 추가 글자</h3>
       <p className="studio-hint">
         추가한 텍스트의 현재 브라우저 글자 영역을 상자·캔버스와 비교합니다. 기본 문안 전체 넘침,
         사진 내용·실제 가림, 글리프와 의미 품질은 별도로 확인해 주세요.

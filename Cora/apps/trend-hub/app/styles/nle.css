@@ -3,7 +3,7 @@
 .nle-root {
   --ink: hsl(var(--foreground));
   --ink2: hsl(var(--muted-foreground));
-  --ink3: hsl(var(--input));
+  --ink3: hsl(var(--subtle));
   --bg: hsl(var(--background));
   --line: hsl(var(--border));
   --fill: hsl(var(--foreground) / 0.05);
@@ -604,11 +604,6 @@
 }
 .nle-capTrack {
   height: 40px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 11px,
-    hsl(var(--foreground) / 0.025) 11px 12px
-  );
 }
 .nle-musicTrack,
 .nle-voiceTrack {
@@ -666,7 +661,7 @@
   text-overflow: ellipsis;
 }
 .nle-sceneText b {
-  color: var(--green);
+  color: hsl(var(--primary-ink));
 }
 .nle-sceneText small {
   font-size: 11px;
@@ -741,13 +736,9 @@
 .nle-capBody[aria-pressed='true'] {
   border-color: var(--sel);
 }
+/* 음성에 맞춰 시간이 정해지는 자막: 글은 고칠 수 있으니 같은 바탕, 테두리만 점선으로 구분. */
 .nle-capBlock[data-locked] .nle-capBody {
-  background: repeating-linear-gradient(
-    135deg,
-    hsl(var(--accent)) 0 6px,
-    hsl(var(--orange-soft)) 6px 12px
-  );
-  color: var(--ink2);
+  border: 1px dashed hsl(var(--warning) / 0.45);
   cursor: pointer;
 }
 .nle-capInput {

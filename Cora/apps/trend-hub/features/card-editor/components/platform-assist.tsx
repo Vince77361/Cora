@@ -52,7 +52,7 @@ export function DesignAssist({ draft, onApply }: { draft: Draft; onApply: (d: Dr
       {error && <p role="alert">{error}</p>}
       {res && (
         <div role="status">
-          <h4>적용된 변경 {res.applied.length}개</h4>
+          <h3 className="studio-subhead">적용된 변경 {res.applied.length}개</h3>
           <ul>
             {res.applied.map((a, i) => (
               <li key={i}>
@@ -61,7 +61,7 @@ export function DesignAssist({ draft, onApply }: { draft: Draft; onApply: (d: Dr
             ))}
           </ul>
           {!res.applied.length && <p>적용된 변경이 없습니다.</p>}
-          <h4>거절된 변경 {res.rejected.length}개</h4>
+          <h3 className="studio-subhead">거절된 변경 {res.rejected.length}개</h3>
           <ul>
             {res.rejected.map((r, i) => (
               <li key={i}>
@@ -150,9 +150,9 @@ export function ReferenceIdeas({ brand = '' }: { brand?: string }) {
           </p>
           {out.ideas.map((d, i) => (
             <article className="desk-row" key={i}>
-              <h4>
+              <h3 className="studio-subhead">
                 {i + 1}. {d.title}
-              </h4>
+              </h3>
               <p>{d.description}</p>
               <small>
                 무엇을 참고했고 무엇을 바꿨는지: 참고 - {d.referenced} / 변경 - {d.changed}
