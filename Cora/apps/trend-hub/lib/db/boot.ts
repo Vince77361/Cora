@@ -3,6 +3,8 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { migrationsDir, runMigrations } from './migrate';
 import { migrateLegacy, type LegacyReport } from './migrate-legacy';
+import { backupDatabase } from './database-backup';
+import { kstDay } from './auto-backup';
 
 type Env = Record<string, string | undefined>;
 // node:sqlite의 readOnly 옵션은 실행 환경(Node 22)엔 있지만 @types/node 정의에는 아직 없다.
@@ -89,9 +91,11 @@ export function bootDatabase(env: Env = process.env, file?: string): DatabaseSyn
   if (target !== ':memory:') {
     mkdirSync(path.dirname(target), { recursive: true });
     if (isLegacyDb(target)) {
+      // 옮기기 전에 백업이 반드시 있어야 한다. 없으면 지금 만든다(VACUUM INTO + 확인서). 백업이 실패하면 시작하지 않는다.
       if (!hasBackupFolder(path.dirname(target)))
-        throw new Error(
-          '옛 DB를 새 구조로 옮기기 전에 데이터 폴더에 backup-* 폴더(DB 사본 포함)가 있어야 합니다. 백업을 만든 뒤 다시 시작해 주세요.'
+        backupDatabase(
+          target,
+          path.join(path.dirname(target), 'backup-' + kstDay(Date.now()).replaceAll('-', ''))
         );
       migrateLegacyFile(target, env);
     }

@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -51,11 +58,22 @@ test('새 데이터 폴더는 번호 마이그레이션만 적용한 빈 DB로 �
   db.close();
 });
 
-test('옛 DB인데 backup-* 폴더가 없으면 건드리지 않고 시작을 멈춘다', () => {
+test('옛 DB인데 backup-* 폴더가 없으면 먼저 스스로 백업(확인서 포함)을 만든 뒤 옮긴다', () => {
   const dir = legacyFolder();
-  const before = readFileSync(path.join(dir, 'studio.sqlite'));
-  assert.throws(() => bootDatabase({ CORA_DATA_DIR: dir }), /backup-/);
-  assert.deepEqual(readFileSync(path.join(dir, 'studio.sqlite')), before);
+  const db = bootDatabase({ CORA_DATA_DIR: dir });
+  db.close();
+  const backups = readdirSync(dir).filter(n => /^backup-\d{8}$/.test(n));
+  assert.equal(backups.length, 1);
+  assert.ok(existsSync(path.join(dir, backups[0], 'studio.sqlite')));
+  assert.ok(existsSync(path.join(dir, backups[0], 'manifest.json')));
+  assert.ok(existsSync(path.join(dir, 'studio.sqlite.legacy')));
+  // 백업 사본은 옛 구조 그대로다(옮기기 전에 찍었다).
+  const snap = new DatabaseSync(path.join(dir, backups[0], 'studio.sqlite'));
+  assert.equal(
+    snap.prepare("SELECT 1 FROM sqlite_master WHERE name='schema_migrations'").get(),
+    undefined
+  );
+  snap.close();
 });
 
 test('옛 DB는 백업이 있으면 새 DB로 옮기고 옛 파일은 .legacy로 남긴다', () => {

@@ -24,7 +24,7 @@
 
 새 뼈대(`cora/yubi-match-base`)는 첫 시작에 옛 DB를 새 구조로 옮긴다. 순서를 지키면 되돌릴 수 있다.
 
-1. **디스크 백업**(Render 셸). 날짜는 그날 날짜로:
+1. **디스크 백업**: 새 버전이 처음 켜질 때 옛 DB를 옮기기 전에 스스로 `backup-YYYYMMDD/`(DB 사본 + 확인서)를 만든다. 백업이 실패하면 시작하지 않는다. 미리 손으로 만들어 두고 싶으면 Render 셸에서:
    ```bash
    mkdir /var/data/cora/backup-YYYYMMDD
    node -e "new (require('node:sqlite').DatabaseSync)('/var/data/cora/studio.sqlite').exec(\"VACUUM INTO '/var/data/cora/backup-YYYYMMDD/studio.sqlite'\")"
@@ -33,7 +33,7 @@
 2. **배포**: 새 브랜치를 푸시하거나 Render 서비스의 Branch를 바꾼다(Auto-Deploy가 Yes인지 확인). 처음 켜질 때:
    - `studio.sqlite`에 `users`는 있고 `schema_migrations`가 없으면 옛 DB로 보고 `studio.sqlite.new`로 옮긴다.
    - 외래키·렌더 폴더·토큰 복호화 검사를 통과하면 옛 파일을 `studio.sqlite.legacy`로 남기고 새 파일로 바꾼다.
-   - `backup-*` 폴더(안에 `.sqlite`)가 없거나 검사가 틀리면 **서버가 시작하지 않고** 로그에 이유를 남긴다. 옛 DB는 그대로다.
+   - 백업을 만들지 못하거나 검사가 틀리면 **서버가 시작하지 않고** 로그에 이유를 남긴다. 옛 DB는 그대로다.
 3. **확인**: `/privacy`가 200인지, 로그인되는지, 옮긴 프로젝트가 열리는지, 영상 한 건이 렌더되는지 본다.
 4. **되돌리기**: Render에서 이전 배포로 롤백한 뒤 셸에서 새 파일을 치우고 옛 파일을 되돌린다(`backup-*`에도 사본이 있다).
    ```bash
