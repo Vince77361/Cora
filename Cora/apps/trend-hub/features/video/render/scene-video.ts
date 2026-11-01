@@ -53,6 +53,11 @@ import { CRF, type ExportSettings } from '@/features/video/utils/export-settings
 /** 확대·밀기용 원본 배율. 2배는 1080×1920에서 프레임 하나가 커서 512MB 서버를 넘겼다. 1.5배도 6% 확대에는 충분히 매끄럽다. */
 const ZOOM_SRC = 1.5;
 const LEAN = ['-filter_complex_threads', '1', '-filter_threads', '1'];
+const STEREO_48K = 'aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo';
+/** 최종 소리 줄: 48kHz 스테레오로 맞추고(필요하면 크기 맞추기), AAC가 받는 형식(fltp·48kHz·스테레오)을 못 박는다. */
+export function finalAudioChain(input: string, loud: boolean, target: number) {
+  return `${input}${STEREO_48K},${loud ? `loudnorm=I=${target}:TP=-1.5:LRA=11,` : ''}aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[aout]`;
+}
 /** 값을 하나 받는 ffmpeg 전역 옵션. 옛 ffmpeg(데모 서버 5.1)는 출력 자리에 온 전역 옵션을 받지 않으므로 맨 앞으로 옮긴다. */
 const GLOBAL_OPTIONS = new Set(['-filter_complex_threads', '-filter_threads']);
 export function hoistGlobalOptions(args: string[]) {
@@ -945,8 +950,9 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
   const hasVoice = voiceParts.some(p => p.length),
     out = path.join(o.dir, o.preview ? 'preview.mp4' : 'video.mp4');
   // 소리 입력: 0=이어 붙인 음성, 1=배경음악.
+  // 이어 붙인 음성은 채널 정보가 비어 있을 수 있어 먼저 48kHz 스테레오로 맞춘다(데모 ffmpeg 5.1이 채널을 정하지 못했다, 11/2).
   const ain = ['-i', voice],
-    chains: string[] = [];
+    chains: string[] = [`[0:a]${STEREO_48K},asetpts=PTS-STARTPTS[v0]`];
   if (doc.bgm && musicFile) {
     const b = doc.bgm;
     ain.push('-ss', String(b.start), '-stream_loop', '-1', '-i', musicFile);
@@ -955,18 +961,16 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
     );
     if (b.duck && hasVoice)
       chains.push(
-        '[0:a]asplit=2[v1][v2]',
+        '[v0]asplit=2[v1][v2]',
         '[bgm][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]',
         '[v2][duck]amix=inputs=2:normalize=0:duration=first[mix]'
       );
-    else chains.push('[0:a][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
-  } else chains.push('[0:a]anull[mix]');
+    else chains.push('[v0][bgm]amix=inputs=2:normalize=0:duration=first[mix]');
+  } else chains.push('[v0]anull[mix]');
   // loudnorm은 완전한 디지털 무음을 NaN으로 만들므로, 무음 합성 음성만 있을 때는 소리 크기를 맞추지 않는다.
   // 배경음악만 있을 때(카드·글자 모션)도 맞추지 않는다: 맞추면 음악 볼륨(0~1) 설정이 모두 같은 소리 크기로 뭉개진다.
   const loud = (hasVoice && o.tts.id !== 'synthetic') || scenes.some(s => s.sfx?.length);
-  chains.push(
-    `[mix]${loud ? `loudnorm=I=${loudnessTarget(doc)}:TP=-1.5:LRA=11,` : ''}aresample=48000[aout]`
-  );
+  chains.push(finalAudioChain('[mix]', loud, loudnessTarget(doc)));
   // SRT는 자막 트랙 입력으로도 쓰이므로 최종 합치기 전에 만든다.
   let offset = 0,
     n = 0;
