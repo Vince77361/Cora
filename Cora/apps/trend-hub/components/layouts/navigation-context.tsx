@@ -6,6 +6,8 @@ export type NavigationScope = {
   name: string;
   section: CoraSection;
   blocked: boolean;
+  /** 화면이 편집 중임을 알린다(왼쪽 메뉴를 아이콘 폭으로). 알리지 않으면 주소로 정한다. */
+  focus?: boolean;
 };
 export const CoraNavigationContext = createContext<Dispatch<
   SetStateAction<NavigationScope | null>
@@ -17,5 +19,5 @@ export function useCoraNavigationScope(scope: NavigationScope) {
   useEffect(() => {
     publish?.(scope);
     return () => publish?.(null);
-  }, [publish, scope.clientId, scope.name, scope.section, scope.blocked]);
+  }, [publish, scope.clientId, scope.name, scope.section, scope.blocked, scope.focus]);
 }

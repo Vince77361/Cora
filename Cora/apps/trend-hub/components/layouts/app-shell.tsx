@@ -58,8 +58,9 @@ export function LegacyShell({ children }: { children: React.ReactNode }) {
     byPath === null || byPath === 'autopost' || byPath === 'tracking'
       ? byPath
       : (scope?.section ?? byPath);
-  // 화면이 주소를 바꾸기도 하므로(작업실) 지금 위치가 '만들기'일 때만 접는다.
-  const focus = railFocus(path ?? '', query) && current === 'content';
+  // 화면이 편집 중이라고 알리면 그대로 따르고(작업실은 /library에서도 편집한다),
+  // 알리지 않으면 주소로 정하되 지금 위치가 '만들기'일 때만 접는다.
+  const focus = scope?.focus ?? (railFocus(path ?? '', query) && current === 'content');
   const brandName = scope?.name || (!scope?.clientId ? '브랜드 미선택' : '브랜드 확인 중');
   const signedIn = account !== null;
   const item = (i: (typeof railItems)[number], short = false) => (

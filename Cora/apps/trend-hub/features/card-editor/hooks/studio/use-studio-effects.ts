@@ -206,6 +206,7 @@ export function useStudioEffects(
           ? 'brand'
           : 'content',
     blocked: busy || shortsGuard,
+    focus: view === 'edit',
   });
   useEffect(() => {
     useEditorStore.getState().setProjectKey(projectKey);
