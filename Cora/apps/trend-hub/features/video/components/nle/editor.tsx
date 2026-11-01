@@ -202,6 +202,7 @@ export function NleEditor({
       sel.kind === 'music' ||
       sel.kind === 'ai' ||
       sel.kind === 'review' ||
+      sel.kind === 'thumb' ||
       !next.scenes[sel.i]
     )
       return;
@@ -628,6 +629,15 @@ export function NleEditor({
         <button
           type="button"
           className="nle-btn"
+          aria-pressed={sel.kind === 'thumb'}
+          title="영상과 따로 쓰는 표지 사진(결과 카드·릴스 표지)"
+          onClick={() => setSel(sel.kind === 'thumb' ? { kind: 'doc' } : { kind: 'thumb' })}
+        >
+          썸네일
+        </button>
+        <button
+          type="button"
+          className="nle-btn"
           aria-pressed={sel.kind === 'review'}
           title="첫 1~2초·이음·자막·소리를 검사하고 고쳐요"
           onClick={() => setSel(sel.kind === 'review' ? { kind: 'doc' } : { kind: 'review' })}
@@ -798,6 +808,11 @@ export function NleEditor({
           <Inspector
             doc={doc}
             setDoc={editDoc}
+            videoTitle={open.meta.title}
+            thumbnailImage={async (t, width) =>
+              (await post({ action: 'thumbnail', thumbnail: t, ...(width ? { width } : {}) }))
+                .image as string
+            }
             sel={sel}
             setSel={setSel}
             audio={audio}

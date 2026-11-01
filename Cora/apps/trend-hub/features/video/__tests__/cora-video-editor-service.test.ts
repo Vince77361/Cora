@@ -370,3 +370,53 @@ test('렌더는 문서의 목소리와 속도로 내레이션을 읽는다 (F041
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('썸네일(11/2): 편집 중인 썸네일을 그려 주고, 결과 카드도 썸네일을 쓴다', async () => {
+  const f = await setup();
+  try {
+    const sharp = (await import('sharp')).default;
+    const { videoThumbnail } = await import('../services/editor-service');
+    const { doc } = (await editorAction(f.s, f.u.id, create(), f.deps)) as unknown as {
+      doc: { meta: { id: string; version: number }; doc: Record<string, unknown> };
+    };
+    const thumb = { kicker: '저장하고 봐야 하는', title: '평일 점심 / 5분 컷' };
+    const r = (await editorAction(
+      f.s,
+      f.u.id,
+      { action: 'thumbnail', id: doc.meta.id, thumbnail: thumb, width: 360 },
+      f.deps
+    )) as { image: string };
+    assert.match(r.image, /^data:image\/jpeg;base64,/);
+    const meta = await sharp(Buffer.from(r.image.split(',')[1], 'base64')).metadata();
+    assert.equal(meta.width, 360);
+    await assert.rejects(
+      () =>
+        editorAction(
+          f.s,
+          f.u.id,
+          { action: 'thumbnail', id: doc.meta.id, thumbnail: { title: '' } },
+          f.deps
+        ),
+      /썸네일 제목/
+    );
+    await editorAction(
+      f.s,
+      f.u.id,
+      {
+        action: 'save',
+        id: doc.meta.id,
+        expectedVersion: doc.meta.version,
+        doc: { ...doc.doc, thumbnail: thumb },
+      },
+      f.deps
+    );
+    const card = await videoThumbnail(f.s, f.u.id, doc.meta.id);
+    const px = await sharp(card)
+      .extract({ left: 5, top: (await sharp(card).metadata()).height! - 5, width: 1, height: 1 })
+      .raw()
+      .toBuffer();
+    assert.ok(px[0] < 40 && px[1] < 40, '썸네일의 어두운 아래(그라데이션)가 카드에 보인다');
+  } finally {
+    await f.done();
+  }
+});

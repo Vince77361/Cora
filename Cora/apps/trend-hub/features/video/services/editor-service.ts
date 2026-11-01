@@ -7,7 +7,13 @@ import { speakable } from '@/features/video/utils/speech-text';
 import { shortsScript, shortsDoc, validateShortsScript } from './shorts-ai';
 import { titleLines } from '../utils/shorts-script';
 import { reframeDoc, RATIO_LABELS } from '../utils/reframe';
-import { renderThumbnail, composedThumbnail, clipThumbnail } from './thumbnail';
+import {
+  renderThumbnail,
+  composedThumbnail,
+  clipThumbnail,
+  thumbnailImage,
+  VIDEO_THUMB_WIDTH,
+} from './thumbnail';
 import type { VideoSummary } from '@/features/card-editor/server';
 import { setRenderProgress, clearRenderProgress } from './render-progress';
 import path from 'node:path';
@@ -75,6 +81,16 @@ export async function videoThumbnail(s: CoraStore, user: string, id: string) {
   const m = editorModule(s),
     got = m.get(user, id);
   if (!got) throw new Error('영상 문서를 찾을 수 없습니다.');
+  // 썸네일이 있으면 결과 카드도 그것(영상 첫 화면이 아니라 표지).
+  if (got.doc.thumbnail) {
+    const key = id + ':thumb:' + got.meta.version,
+      hit = composedCache.get(key);
+    if (hit) return hit;
+    const out = await thumbnailImage(got.doc, VIDEO_THUMB_WIDTH);
+    if (composedCache.size > 100) composedCache.delete(composedCache.keys().next().value!);
+    composedCache.set(key, out);
+    return out;
+  }
   const renders = m.renders(user, id),
     r = renders.find(x => !x.stale) ?? null;
   if (r) {
@@ -590,6 +606,24 @@ export async function editorAction(
           clearRenderProgress(user, id);
         }
       });
+    }
+    case 'thumbnail': {
+      // 썸네일 패널 미리 보기·받기(11/2): 저장 전 썸네일도 그린다. width가 없으면 영상 원래 크기.
+      if (typeof b.id !== 'string') throw new Error('영상 문서를 찾을 수 없습니다.');
+      const got = m.get(user, b.id);
+      if (!got) throw new Error('영상 문서를 찾을 수 없습니다.');
+      const doc = validateVideoDoc({ ...got.doc, thumbnail: b.thumbnail ?? null });
+      if (!doc.thumbnail) throw new Error('썸네일 제목을 적어 주세요.');
+      const width =
+        typeof b.width === 'number' &&
+        Number.isInteger(b.width) &&
+        b.width >= 120 &&
+        b.width <= 1080
+          ? b.width
+          : undefined;
+      return {
+        image: 'data:image/jpeg;base64,' + (await thumbnailImage(doc, width)).toString('base64'),
+      };
     }
     case 'voice-sample': {
       // F041: 렌더 전에 음성을 들어 본다. 문장은 첫 내레이션 문장(또는 고정 문장)이고 최대 60자다.

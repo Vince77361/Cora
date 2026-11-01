@@ -171,6 +171,9 @@ export interface InspectorProps {
     v: NonNullable<VideoDoc['voice']>,
     text?: string
   ) => Promise<{ text: string; voice: string; audio: string }>;
+  videoTitle: string;
+  /** 썸네일 그림(JPEG data URL). width가 없으면 영상 원래 크기(받기용). */
+  thumbnailImage: (t: NonNullable<VideoDoc['thumbnail']>, width?: number) => Promise<string>;
   /** AI 검수(의견만 받는다, 하루 횟수 한도 없음). */
   aiReview: (doc: VideoDoc) => Promise<AiReviewResult & { usage: { used: number; limit: number } }>;
 }
@@ -185,6 +188,7 @@ export function Inspector(p: InspectorProps) {
   if (sel.kind === 'caption' && doc.scenes[sel.i]?.captions[sel.k])
     return <CaptionPanel key={doc.scenes[sel.i].id + ':' + sel.k} {...p} i={sel.i} k={sel.k} />;
   if (sel.kind === 'music') return <MusicPanel {...p} />;
+  if (sel.kind === 'thumb') return <ThumbPanel {...p} />;
   if (sel.kind === 'voice' && doc.scenes[sel.i])
     return <VoicePanel key={doc.scenes[sel.i].id} {...p} i={sel.i} />;
   if (sel.kind === 'ai')
@@ -1208,6 +1212,196 @@ function VoicePanel({
           }}
         />
       </section>
+    </div>
+  );
+}
+
+function ThumbPanel({
+  doc,
+  setDoc,
+  setSel,
+  onError,
+  notify,
+  videoTitle,
+  thumbnailImage,
+}: InspectorProps) {
+  const t = doc.thumbnail,
+    [preview, setPreview] = useState(''),
+    [busy, setBusy] = useState(false);
+  const set = (next: VideoDoc['thumbnail'], note: string) => {
+    const d = { ...doc };
+    if (next) d.thumbnail = next;
+    else delete d.thumbnail;
+    setDoc(d, note);
+  };
+  const put = (p: Partial<NonNullable<VideoDoc['thumbnail']>>, note: string) => {
+    const next = { ...t!, ...p };
+    for (const k of ['kicker', 'image', 'prompt'] as const) if (!next[k]) delete next[k];
+    set(next, note);
+  };
+  // 글·사진을 고칠 때마다 서버가 그린 것과 같은 미리 보기(잠깐 멈춘 뒤 한 번).
+  useEffect(() => {
+    if (!t?.title.trim()) return setPreview('');
+    let live = true;
+    const h = setTimeout(() => {
+      thumbnailImage(t, 360)
+        .then(img => live && setPreview(img))
+        .catch(e => live && onError((e as Error).message));
+    }, 450);
+    return () => {
+      live = false;
+      clearTimeout(h);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t?.title, t?.kicker, t?.image, doc.ratio, doc.font]);
+  const scenePhotos = doc.scenes
+    .map((sc, i) => ({ i, image: sc.image }))
+    .filter((x): x is { i: number; image: string } => !!x.image);
+  return (
+    <div className="nle-insp">
+      <Head
+        title="썸네일"
+        sub="영상 안에는 들어가지 않아요. 결과 카드와 릴스 표지로 써요."
+        onBack={() => setSel({ kind: 'doc' })}
+      />
+      {!t ? (
+        <section>
+          <p className="nle-note">
+            아직 썸네일이 없어요. 영상 제목으로 하나 만들어 고칠 수 있어요.
+          </p>
+          <button
+            type="button"
+            className="nle-btn"
+            onClick={() =>
+              set(
+                {
+                  title: Array.from(videoTitle || '제목')
+                    .slice(0, 60)
+                    .join(''),
+                },
+                '썸네일 만들기'
+              )
+            }
+          >
+            썸네일 만들기
+          </button>
+        </section>
+      ) : (
+        <>
+          <section>
+            <div className="nle-thumbPreview" data-ratio={doc.ratio}>
+              {preview ? (
+                <img src={preview} alt="썸네일 미리 보기" />
+              ) : (
+                <span className="nle-note">미리 보기를 만드는 중…</span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="nle-btn"
+              disabled={busy || !t.title.trim()}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const a = document.createElement('a');
+                  a.href = await thumbnailImage(t);
+                  a.download = `${(videoTitle || '영상').replace(/[\\/:*?"<>|]/g, ' ').trim()} 썸네일.jpg`;
+                  a.click();
+                } catch (e) {
+                  onError((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? '만드는 중…' : '썸네일 받기 (JPG)'}
+            </button>
+          </section>
+          <section>
+            <h3>글자</h3>
+            <F label="말머리 (작은 한 줄)" hint={<Counter value={t.kicker ?? ''} max={18} />}>
+              <input
+                aria-label="썸네일 말머리"
+                maxLength={18}
+                value={t.kicker ?? ''}
+                onChange={e => put({ kicker: e.target.value }, '썸네일 말머리')}
+              />
+            </F>
+            <F label="제목 (줄은 ' / '로 나눠요)" hint={<Counter value={t.title} max={60} />}>
+              <textarea
+                aria-label="썸네일 제목"
+                rows={3}
+                maxLength={60}
+                value={t.title}
+                onChange={e => put({ title: e.target.value }, '썸네일 제목')}
+              />
+            </F>
+          </section>
+          <section>
+            <h3>사진</h3>
+            <F label="사진 올리기">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={async e => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  try {
+                    put({ image: await resizeImage(f, 1920) }, '썸네일 사진');
+                  } catch (x) {
+                    onError((x as Error).message);
+                  }
+                }}
+              />
+            </F>
+            <AiImageMaker
+              target="video"
+              ratio={doc.ratio}
+              headline={t.title.replace(/\s*\/\s*/g, ' ')}
+              body={t.prompt ?? ''}
+              onUse={uri => {
+                put({ image: uri }, 'AI 썸네일 사진');
+                notify('썸네일에 AI 사진을 넣었어요. 저장해야 결과 카드에 보여요.');
+              }}
+            />
+            {scenePhotos.length > 0 && (
+              <>
+                <p className="nle-note">장면 사진 가져오기</p>
+                <div className="nle-thumbPick">
+                  {scenePhotos.map(x => (
+                    <button
+                      key={x.i}
+                      type="button"
+                      aria-label={`${x.i + 1}번 장면 사진을 썸네일로`}
+                      onClick={() => put({ image: x.image }, '장면 사진을 썸네일로')}
+                    >
+                      <img src={x.image} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {t.image && (
+              <button
+                type="button"
+                className="nle-btn"
+                onClick={() => put({ image: undefined }, '썸네일 사진 빼기')}
+              >
+                사진 빼기
+              </button>
+            )}
+          </section>
+          <section>
+            <button
+              type="button"
+              className={`nle-btn nle-danger`}
+              onClick={() => set(undefined, '썸네일 빼기')}
+            >
+              썸네일 빼기
+            </button>
+          </section>
+        </>
+      )}
     </div>
   );
 }

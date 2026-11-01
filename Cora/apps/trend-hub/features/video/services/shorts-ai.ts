@@ -183,7 +183,7 @@ function asBoard(doc: VideoDoc, script: ShortsScript, palette?: string[]) {
       );
   });
 }
-/** 사진 릴스 표지 글자(첫 장면): 말머리(작게) + 제목 2~3줄(크게), 왼쪽 정렬, 마지막 줄 위쪽이 화면 60% 높이. 자막(74%)과 겹치지 않는다. */
+/** 사진 릴스 표지 글자(썸네일, 예전 문서는 첫 장면): 말머리(작게) + 제목 2~3줄(크게), 왼쪽 정렬, 마지막 줄 위쪽이 화면 60% 높이. */
 export function coverLayers(
   kicker: string | undefined,
   title: string,
@@ -229,7 +229,7 @@ export function coverLayers(
     })),
   ];
 }
-/** 사진 릴스면: 판·위 고정 제목 없이 사진 꽉 채움(look 'reel'), 테두리 자막, 첫 장면에만 표지 글자, 장면 사이는 컷. */
+/** 사진 릴스면: 판·위 고정 제목 없이 사진 꽉 채움(look 'reel'), 테두리 자막, 장면 사이는 컷. 표지 글자는 영상이 아니라 썸네일에(11/2). */
 function asReel(doc: VideoDoc, script: ShortsScript) {
   if (script.type !== 'reel') return;
   doc.look = 'reel';
@@ -239,7 +239,12 @@ function asReel(doc: VideoDoc, script: ShortsScript) {
     delete sc.visual;
     delete sc.boardBg;
     delete sc.background;
-    sc.layers = i === 0 ? coverLayers(script.kicker, script.title, sc.seconds) : [];
+    sc.layers = [];
   });
+  doc.thumbnail = {
+    ...(script.kicker ? { kicker: script.kicker } : {}),
+    title: script.title,
+    ...(script.coverImagePrompt ? { prompt: script.coverImagePrompt } : {}),
+  };
 }
 export { validateShortsScript };

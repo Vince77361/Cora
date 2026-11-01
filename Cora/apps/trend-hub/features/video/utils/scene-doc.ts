@@ -179,7 +179,20 @@ export interface VideoDoc {
   pronounce?: PronounceEntry[];
   /** 자막 위치(영상 전체): 자막 가운데가 놓일 화면 비율 좌표(0.05~0.95). 없으면 자막 모양마다 정해진 자리. */
   captionPos?: { x: number; y: number };
+  thumbnail?: VideoThumbnail;
 }
+/**
+ * 썸네일(11/2): 영상과 별개인 표지 한 장. 사진 꽉 채움 + 아래 그라데이션 + 말머리·제목(' / '로 줄 나눔).
+ * 영상 안에는 들어가지 않는다. prompt는 AI로 사진을 다시 만들 때 쓰는 설명.
+ */
+export interface VideoThumbnail {
+  title: string;
+  kicker?: string;
+  image?: string;
+  prompt?: string;
+}
+export const THUMB_KICKER_MAX = 18,
+  THUMB_TITLE_MAX = 60;
 /** F041: 내레이션 목소리(OpenAI 목소리 이름)와 속도. 무료 합성 음성은 둘 다 무시한다. */
 export interface VideoVoice {
   name: (typeof OPENAI_VOICES)[number];
@@ -520,6 +533,7 @@ export function validateVideoDoc(value: unknown, minScenes?: number, captionMax 
   }
   if (v.bgm !== undefined) doc.bgm = bgm(v.bgm);
   if (v.voice !== undefined) doc.voice = voice(v.voice);
+  if (v.thumbnail !== undefined && v.thumbnail !== null) doc.thumbnail = thumbnail(v.thumbnail);
   // plain: 영상 위에 브랜드·그늘을 그리지 않는다(긴 영상 자르기 편집).
   if (v.look !== undefined && v.look !== 'classic') {
     if (v.look !== 'magazine' && v.look !== 'plain' && v.look !== 'board' && v.look !== 'reel')
@@ -645,6 +659,29 @@ export function validateLayers(value: unknown, where: string, seconds: number): 
   });
 }
 
+function thumbnail(value: unknown): VideoThumbnail {
+  const t = (value ?? {}) as Record<string, unknown>,
+    len = (x: unknown) => (typeof x === 'string' ? Array.from(x).length : -1);
+  if (typeof t.title !== 'string' || !t.title.trim() || len(t.title) > THUMB_TITLE_MAX)
+    throw new Error(`썸네일 제목은 1~${THUMB_TITLE_MAX}자입니다.`);
+  const out: VideoThumbnail = { title: t.title };
+  if (t.kicker !== undefined && t.kicker !== '') {
+    if (typeof t.kicker !== 'string' || len(t.kicker) > THUMB_KICKER_MAX)
+      throw new Error(`썸네일 말머리는 ${THUMB_KICKER_MAX}자 이내입니다.`);
+    out.kicker = t.kicker;
+  }
+  if (t.image !== undefined) {
+    if (typeof t.image !== 'string' || t.image.length > 8_000_000 || !IMAGE.test(t.image))
+      throw new Error('썸네일 사진 형식을 확인해 주세요.');
+    out.image = t.image;
+  }
+  if (t.prompt !== undefined && t.prompt !== '') {
+    if (typeof t.prompt !== 'string' || t.prompt.length > 400)
+      throw new Error('썸네일 사진 설명은 400자 이내입니다.');
+    out.prompt = t.prompt;
+  }
+  return out;
+}
 export function voice(value: unknown): VideoVoice {
   const v = value as Record<string, unknown>;
   if (!v || typeof v !== 'object' || !(OPENAI_VOICES as readonly unknown[]).includes(v.name))

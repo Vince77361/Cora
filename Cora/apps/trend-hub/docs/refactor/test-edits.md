@@ -51,3 +51,4 @@
 - features/video/__tests__/video-reel.test.ts: 11/2 영상 장면 그라데이션 없음(표지 글자가 있는 첫 장면 포함).
 - features/video/__tests__/video-viewer-timeline.test.ts: 매거진 그라데이션(id sh)을 뺀 뒤 id 겹침 막기를 필름 결 filter(id grain)로 확인.
 - features/video/__tests__/cora-video-scene-render.test.ts: 'the clip moves'를 평균 밝기 대신 픽셀 비교로(testsrc는 평균 밝기가 일정해 그늘이 빠지자 같아짐).
+- features/video/__tests__/video-reel.test.ts: 11/2 사용자(썸네일과 영상 내용은 별개)에 따라 사진 릴스 표지 글자가 첫 장면 요소가 아니라 문서 썸네일(thumbnail)에 들어간다고 바꿈.

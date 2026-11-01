@@ -41,6 +41,7 @@ export interface ShortsScript {
   /** 영상 유형(없으면 예전 사진 영상). reel은 사진 릴스(유비 10/30). */ type?: 'info' | 'reel';
   shape?: InfoShape;
   /** 사진 릴스 표지 제목 위 작은 말머리(18자). */ kicker?: string;
+  /** 사진 릴스 썸네일 전용 사진 설명(영어, 영상 장면과 별개). */ coverImagePrompt?: string;
   /** 규칙에 맞지 않아 핵심어 카드로 바꾼 장면 수. */ replaced?: number;
   /** 정보 전달 영상: AI가 고른 장면 사이 전환과 걸리는 초(유비 10/29). 없으면 바로 넘어간다. */ transition?: Transition;
   transitionSeconds?: number;
@@ -188,6 +189,8 @@ function reelRules() {
     '- title은 표지 제목: 2~3줄을 \' / \'로 나누고 줄마다 12자 이내. 패턴은 ① 숫자·목록("흔하지 않은 / 롱슬리브 11개") ② 질문("시계 12개 중 / 하나는 맘에 들걸?") ③ 반전("남들 다 아는 / 경량패딩 말고") 중 하나.',
     '- kicker는 제목 위 작은 말머리 18자 이내(예: "저장하고 봐야 하는", "현직 MD 피셜)"). 필요 없으면 빈 문자열.',
     '- 모든 장면에 image_prompt·image_prompt_2를 쓴다: 실제로 찍은 사진(제품·착용·현장·손), 글자·로고 없음, 세로 화면에서 주인공은 위쪽 2/3.',
+    '- title·kicker는 영상이 아니라 썸네일(표지)에만 들어간다. 영상 첫 장면도 다른 장면처럼 사진 + 자막이다.',
+    '- cover_image_prompt는 썸네일 전용 사진 한 장(영어): 영상 장면과 다른 컷으로 주제를 한눈에 보여 준다(인물 전신·제품 모음 등). 실제로 찍은 사진, 글자·로고 없음, 주인공은 위쪽 2/3, 아래 3분의 1은 제목이 놓이게 단순하게.',
   ];
 }
 function rules(kind: 'short' | 'long', info?: { shape?: InfoShape }, reel = false) {
@@ -224,7 +227,7 @@ function rules(kind: 'short' | 'long', info?: { shape?: InfoShape }, reel = fals
     ...(reel ? reelRules() : []),
     '',
     reel
-      ? 'JSON 모양: {"type":"reel","kicker":"말머리","title":"줄1 / 줄2 / 줄3","visual_style":"...","scenes":[{"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}'
+      ? 'JSON 모양: {"type":"reel","kicker":"말머리","title":"줄1 / 줄2 / 줄3","cover_image_prompt":"...","visual_style":"...","scenes":[{"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}'
       : info
         ? `JSON 모양: {"type":"info","shape":"why","title":"줄1 / 줄2","visual_style":"...","transition":"wipeup","transition_seconds":0.2,"scenes":[{${kind === 'long' ? '"chapter":"챕터 제목(시작 장만)",' : ''}"narration":"...","visual":{"kind":"number","value":"27.6%","label":"..."},"image_prompt":"(photo일 때만)","image_prompt_2":"(photo일 때만)"}],"facts":[{"claim":"...","in_material":true,"note":""}]}`
         : `JSON 모양: {"title":"줄1 / 줄2","visual_style":"...","scenes":[{${kind === 'long' ? '"chapter":"챕터 제목(시작 장만)",' : ''}"narration":"...","image_prompt":"...","image_prompt_2":"..."}],"facts":[{"claim":"...","in_material":true,"note":""}]}`,
@@ -397,6 +400,9 @@ export function validateShortsScript(
           type: 'reel' as const,
           ...(clean(o2.kicker, 200)
             ? { kicker: Array.from(clean(o2.kicker, 200)).slice(0, 18).join('') }
+            : {}),
+          ...(clean(o2.coverImagePrompt ?? o2.cover_image_prompt, 400)
+            ? { coverImagePrompt: clean(o2.coverImagePrompt ?? o2.cover_image_prompt, 400) }
             : {}),
         }
       : {}),

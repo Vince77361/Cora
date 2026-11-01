@@ -24,6 +24,8 @@ export type InstagramInput = {
   caption: string;
   imageUrls: string[];
   videoUrl?: string;
+  /** 릴스 표지(썸네일) 이미지 주소. 없으면 인스타가 영상 첫 화면을 쓴다. */
+  coverUrl?: string;
 };
 function publicHttps(value: string, label: string) {
   let u: URL;
@@ -58,6 +60,7 @@ export function validateInstagramInput(input: InstagramInput) {
     const u = publicHttps(input.videoUrl, '영상');
     if (!/\.(mp4|mov)$/i.test(u.pathname))
       throw new Error('릴스 영상은 MP4 또는 MOV 파일 주소여야 합니다.');
+    if (input.coverUrl !== undefined) publicHttps(input.coverUrl, '표지 이미지');
     return input;
   }
   if (!Array.isArray(input.imageUrls) || !input.imageUrls.length || input.imageUrls.length > 10)
@@ -131,6 +134,7 @@ export class InstagramAdapter {
         id = await this.container(v.igUserId, {
           media_type: 'REELS',
           video_url: v.videoUrl,
+          ...(v.coverUrl ? { cover_url: v.coverUrl } : {}),
           caption: v.caption,
         });
       else if (v.imageUrls.length === 1)

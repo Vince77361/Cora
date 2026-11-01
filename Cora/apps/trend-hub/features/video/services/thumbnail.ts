@@ -4,7 +4,9 @@ import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
-import type { VideoDoc } from '../utils/scene-doc';
+import type { VideoDoc, VideoScene } from '../utils/scene-doc';
+import { textLayerPng } from '../render/layers';
+import { coverLayers } from './shorts-ai';
 import { sceneFramePng, frameSize } from '../render/scene-frame';
 import { sceneLayers } from './layers';
 
@@ -95,4 +97,43 @@ export async function composedThumbnail(doc: VideoDoc) {
     .resize({ width: VIDEO_THUMB_WIDTH })
     .jpeg({ quality: 78 })
     .toBuffer();
+}
+
+/** 썸네일 아래 그라데이션(11/2: 영상 장면에는 없고 썸네일에만). 흰 제목이 밝은 사진 위에서도 읽힌다. */
+const thumbShade = (W: number, H: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="thumbShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#thumbShade)"/></svg>`;
+/** 썸네일 JPEG(영상 비율 원래 크기, width를 주면 그 폭으로): 사진 꽉 채움 + 아래 그라데이션 + 말머리·제목. */
+export async function thumbnailImage(doc: VideoDoc, width?: number) {
+  const t = doc.thumbnail;
+  if (!t) throw new Error('썸네일이 없습니다. 썸네일 패널에서 먼저 만들어 주세요.');
+  const { width: W, height: H } = frameSize(doc.ratio);
+  const photo = t.image
+    ? await sharp(Buffer.from(t.image.slice(t.image.indexOf(',') + 1), 'base64'))
+        .resize({ width: W, height: H, fit: 'cover' })
+        .toBuffer()
+    : null;
+  const scene: VideoScene = {
+    id: 'thumbnail',
+    headline: '',
+    body: '',
+    captions: [],
+    narration: '',
+    motion: 'none',
+    seconds: 1,
+  };
+  const parts: OverlayOptions[] = [
+    ...(photo ? [{ input: photo, top: 0, left: 0 }] : []),
+    { input: Buffer.from(thumbShade(W, H)), top: 0, left: 0 },
+  ];
+  for (const l of coverLayers(t.kicker, t.title, 1))
+    parts.push({
+      input: await textLayerPng(l, scene, doc),
+      top: Math.round(l.y * H),
+      left: Math.round(l.x * W),
+    });
+  const full = await sharp({ create: { width: W, height: H, channels: 3, background: '#1c1c1f' } })
+    .composite(parts)
+    .png()
+    .toBuffer();
+  return (width ? sharp(full).resize({ width }) : sharp(full)).jpeg({ quality: 88 }).toBuffer();
 }

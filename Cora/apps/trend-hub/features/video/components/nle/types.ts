@@ -40,6 +40,7 @@ export type Selection =
   | { kind: 'caption'; i: number; k: number }
   | { kind: 'music' }
   | { kind: 'voice'; i: number }
+  | { kind: 'thumb' }
   | { kind: 'layer'; i: number; id: string }
   | { kind: 'text'; i: number; field: 'headline' | 'body' }
   | { kind: 'ai'; preset?: { scene: number | 'all'; text: string; auto?: boolean } }

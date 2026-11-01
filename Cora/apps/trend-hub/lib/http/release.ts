@@ -79,6 +79,7 @@ const actions: Record<string, string[]> = {
     'fact-check',
     'render',
     'voice-sample',
+    'thumbnail',
     'claim-request',
     'submit-request',
     'layers',

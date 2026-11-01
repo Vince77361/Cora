@@ -38,7 +38,7 @@ import { Select } from '@/components/ui/select';
 type Created = {
   doc: {
     meta: { id: string; version: number };
-    doc: { scenes: { image?: string }[] } & Record<string, unknown>;
+    doc: { scenes: { image?: string }[]; thumbnail?: { image?: string } } & Record<string, unknown>;
   };
 };
 type Pic = 'ai' | 'upload';
@@ -134,9 +134,11 @@ export function ShortsMaker({
     secondJobs = long
       ? []
       : aiJobs.filter(x => x.sc.imagePrompt2 && needsSecondShot(x.sc.narration)),
-    aiImages = aiJobs.length + secondJobs.length,
+    // 사진 릴스는 썸네일 전용 사진을 한 장 더 만든다(11/2: 썸네일과 영상 내용은 별개).
+    thumbJob = script?.type === 'reel' ? 1 : 0,
+    aiImages = aiJobs.length + secondJobs.length + thumbJob,
     missingUpload = photoScenes.some(x => picOf(x.i) === 'upload' && !uploads[x.i]);
-  const needAgree = aiJobs.length > 0 && !!img?.enabled && !img.simulation;
+  const needAgree = aiJobs.length + thumbJob > 0 && !!img?.enabled && !img.simulation;
   async function step(label: string, f: () => Promise<void>) {
     setWork(label);
     setError('');
@@ -226,6 +228,29 @@ export function ShortsMaker({
           (doc.scenes[i] as { image?: string }).image = uploads[i];
           put++;
         }
+      let thumb = 0;
+      if (thumbJob && doc.thumbnail && img?.enabled && left > 0) {
+        setWork('썸네일 사진 만드는 중…');
+        try {
+          const r = await api<{ image: string }>('/api/cora/ai-image', {
+            target: 'video',
+            clientId: clientId || null,
+            description: (
+              script!.coverImagePrompt || script!.title.replace(/\s*\/\s*/g, ' ')
+            ).slice(0, 300),
+            style: script!.visualStyle,
+            ratio: '9:16',
+            confirm: agree,
+          });
+          doc.thumbnail.image = r.image;
+          made++;
+          thumb = 1;
+        } catch (e) {
+          setError(
+            `썸네일 사진을 만들지 못했어요: ${(e as Error).message} 편집기 썸네일 패널에서 다시 만들 수 있어요.`
+          );
+        }
+      }
       const jobs = [
         ...aiJobs.map(x => ({ ...x, second: false })),
         ...secondJobs.map(x => ({ ...x, second: true })),
@@ -261,7 +286,7 @@ export function ShortsMaker({
           id: c.doc.meta.id,
           expectedVersion: c.doc.meta.version,
           doc,
-          note: `장면 사진 ${made + put}장(AI ${made}·올림 ${put})`,
+          note: `사진 ${made + put}장(AI ${made}·올림 ${put}${thumb ? '·썸네일 1' : ''})`,
         });
       onOpen(c.doc.meta.id);
     });
@@ -681,8 +706,8 @@ export function ShortsMaker({
             <p className="vedit-muted">
               {!photoScenes.length
                 ? '사진 장면이 없어요. 모든 장면을 화면 요소로 그려서 그림 비용이 들지 않아요.'
-                : `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiImages}장${secondJobs.length ? `(긴 줄 ${secondJobs.length}장은 두 번째 사진 포함)` : ''}${img?.enabled ? '' : ' (지금은 AI 그림을 만들 수 없어요)'}`}
-              {aiJobs.length > 0 &&
+                : `사진 장면 ${photoScenes.length}장 · AI로 만들 그림 ${aiImages}장${secondJobs.length ? `(긴 줄 ${secondJobs.length}장은 두 번째 사진 포함)` : ''}${thumbJob ? ' · 썸네일 사진 1장 포함' : ''}${img?.enabled ? '' : ' (지금은 AI 그림을 만들 수 없어요)'}`}
+              {aiJobs.length + thumbJob > 0 &&
                 img &&
                 (img.enabled
                   ? img.simulation

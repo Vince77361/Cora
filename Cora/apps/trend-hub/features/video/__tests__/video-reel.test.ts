@@ -9,7 +9,7 @@ import {
   coverLines,
   VIDEO_TYPES,
 } from '../utils/shorts-script';
-import { shortsDoc } from '../services/shorts-ai';
+import { shortsDoc, coverLayers } from '../services/shorts-ai';
 import { sceneFrameSvg, captionSvg, CAPTION_PRESETS } from '../render/scene-frame';
 import { validateVideoDoc } from '../utils/scene-doc';
 
@@ -82,7 +82,7 @@ test('예시 대본(AI 꺼짐)도 사진 릴스 모양', () => {
   assert.ok(s.scenes.every(x => x.visual?.kind === 'photo'));
 });
 
-test('영상 문서: reel 모양, 테두리 자막, 첫 장면에만 말머리·제목(왼쪽 아래), 위 고정 제목 없음, 컷', () => {
+test('영상 문서: reel 모양, 테두리 자막, 표지 글자는 영상이 아니라 썸네일에(11/2), 위 고정 제목 없음, 컷', () => {
   const d = shortsDoc(validateShortsScript(aiJson, { count: 3, type: 'reel' }), {
     brand: '무드웨어',
     accent: '#205b4a',
@@ -90,18 +90,16 @@ test('영상 문서: reel 모양, 테두리 자막, 첫 장면에만 말머리·
   assert.equal(d.look, 'reel');
   assert.equal(d.captionStyle, 'outline');
   assert.equal(d.transition, 'cut');
-  const first = d.scenes[0].layers ?? [];
-  assert.deepEqual(
-    first.map(l => (l.kind === 'text' ? l.text : '')),
-    ['저장하고 봐야 하는', '흔하지 않은', '롱슬리브', '4개']
-  );
-  assert.ok(first.every(l => l.kind === 'text' && l.align === 'left' && l.y > 0.4 && l.y < 0.7));
-  assert.ok(d.scenes.slice(1).every(sc => !sc.layers?.length));
+  assert.ok(d.scenes.every(sc => !sc.layers?.length));
+  assert.deepEqual(d.thumbnail, {
+    kicker: '저장하고 봐야 하는',
+    title: '흔하지 않은 / 롱슬리브 / 4개',
+  });
   assert.ok(d.scenes.every(sc => !sc.visual && !sc.boardBg));
   assert.equal(validateVideoDoc(d).look, 'reel');
 });
 
-test('장면 그림: 사진 꽉 채움, 그라데이션 없음(11/2), 브랜드 글자 없음', () => {
+test('장면 그림: 사진 꽉 채움, 아래 그라데이션 없음(11/2), 브랜드 글자 없음', () => {
   const d = shortsDoc(validateShortsScript(aiJson, { count: 3, type: 'reel' }), {
     brand: '무드웨어',
     accent: '#205b4a',
@@ -117,9 +115,13 @@ test('장면 그림: 사진 꽉 채움, 그라데이션 없음(11/2), 브랜드 
   const over = sceneFrameSvg(sc, d, { overlay: true });
   assert.doesNotMatch(over, /id="reelShade"/);
   assert.doesNotMatch(over, /<image/);
-  // 11/2: 표지 글자가 있는 첫 장면도 영상에는 그라데이션을 그리지 않는다.
-  const cover = sceneFrameSvg({ ...d.scenes[0], image: 'x.jpg' }, d, { overlay: true });
-  assert.doesNotMatch(cover, /reelShade/);
+  assert.doesNotMatch(
+    sceneFrameSvg({ ...d.scenes[0], image: 'x.jpg' }, d, { overlay: false }),
+    /reelShade/
+  );
+  // 예전 문서(첫 장면에 표지 글자가 있는 것)도 영상에는 그라데이션을 그리지 않는다(그라데이션은 썸네일에만).
+  const legacy = { ...d.scenes[0], layers: coverLayers('말머리', '제목 / 둘째 줄', 2) };
+  assert.doesNotMatch(sceneFrameSvg(legacy, d, { overlay: true }), /reelShade/);
 });
 
 test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 높이 근처', () => {
@@ -134,7 +136,7 @@ test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 
   assert.match(svg, /fill="#ffffff"/);
 });
 
-test('사진 장면 정지 화면: 표지 장면까지 아래까지 사진색 그대로(11/2: 그라데이션 없음)', async () => {
+test('사진 장면 정지 화면: 아래까지 사진색 그대로(그라데이션은 썸네일에만, 11/2)', async () => {
   const sharp = (await import('sharp')).default;
   const { sceneFramePng } = await import('../render/scene-frame');
   const red = await sharp({
@@ -162,6 +164,6 @@ test('사진 장면 정지 화면: 표지 장면까지 아래까지 사진색 �
     bottom = await px(1900);
   assert.ok(top[0] > 200 && top[1] < 70, String(top));
   assert.ok(bottom[0] > 200 && bottom[1] < 70, String(bottom));
-  const cover = await sceneFramePng({ ...d.scenes[0], image: photo }, d);
-  assert.ok((await px(1900, cover))[0] > 200, '표지 장면도 그라데이션 없음');
+  const first = await sceneFramePng({ ...d.scenes[0], image: photo }, d);
+  assert.ok((await px(1900, first))[0] > 200, '첫 장면도 영상에서는 그라데이션 없음');
 });
