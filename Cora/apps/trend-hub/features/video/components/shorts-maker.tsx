@@ -9,6 +9,7 @@ import {
   SHORTS_MAX_SCENES,
   SHORTS_DEFAULT_SCENES,
   needsSecondShot,
+  hasEndingCall,
   SCRIPT_TRANSITIONS,
   LONG_MIN_SCENES,
   LONG_MAX_SCENES,
@@ -376,7 +377,7 @@ export function ShortsMaker({
           >
             {Array.from({ length: maxN - minN + 1 }, (_, i) => i + minN).map(n => (
               <option key={n} value={n}>
-                {long ? `${n}장` : `${n}장 · 약 ${n * 2}초`}
+                {long ? `${n}장` : `${n}장 · 약 ${n * 2}~${n * 3}초`}
               </option>
             ))}
           </Select>
@@ -444,6 +445,11 @@ export function ShortsMaker({
             ⑤ 대본 확인 · 약 {seconds}초{script.shape && ` · ${INFO_SHAPES[script.shape].label}`}
             {tooLong && <span className="vedit-danger"> · {SHORT_MAX_SECONDS}초를 넘어요</span>}
           </h3>
+          {!long && !hasEndingCall(script) && (
+            <p className="vedit-muted" role="note">
+              마지막 장면에 저장·팔로우·방문 권유가 없어요. 마지막 줄을 고치거나 다시 만들어 보세요.
+            </p>
+          )}
           {script.type === 'reel' ? (
             <div className="vedit-grid">
               <label className="vedit-field">

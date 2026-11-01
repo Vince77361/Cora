@@ -168,11 +168,16 @@ function infoRules(kind: 'short' | 'long', shape?: InfoShape) {
 const SHORT_LINE_RULES = [
   '- 템포가 아주 빨라야 한다. 한 장면은 보통 2~3초: narration은 한 줄, 공백 빼고 10~18자. 설명할 게 많을 때만 4초까지(25자 이내). 장면마다 새 사진(정보 영상은 새 화면 요소)이 나오고, 이야기는 여러 장면에 걸쳐 이어진다.',
   '- 전체 30초 이내. 인사·소개·같은 말 반복 없이 바로 본론.',
+  '- 마지막 장면은 꼭 저장·팔로우·방문 권유 한 줄(예: "저장해 두고 하나씩 꺼내 입어", "다음 편은 팔로우하고 봐"). 목록·순위는 그 앞 장면에서 끝낸다(5가지를 소개하면 5장 뒤에 마무리 1장).',
   '- 말투: 레퍼런스(유빈이tmi·ekke·the_edit)처럼 친구에게 말하듯 짧은 반말이나 소설처럼 짧은 과거형("내 나이 고3", "그렇게 동거가 시작됐다", "이거 사러 일본까지 감"). 설명조·광고 문구("~를 경험해 보세요", "주목하세요")는 쓰지 않는다.',
 ];
 /** 소리 내어 4초가 넘게 걸리는 줄: 사진 한 장은 4초까지라, 그 장면은 두 번째 사진(image_prompt_2)으로 컷을 바꾼다. */
 export const needsSecondShot = (narration: string) =>
   estimateNarrationSeconds(narration.replace(/\*/g, '')) > 4;
+const ENDING_CALL = /저장|팔로우|구독|댓글|공유|프로필|링크|방문|들러|알림/;
+/** 숏폼 마지막 장면이 저장·팔로우·방문 권유인지(아니면 화면에서 알려 준다). */
+export const hasEndingCall = (s: { scenes: { narration: string }[] }) =>
+  ENDING_CALL.test(s.scenes.at(-1)?.narration ?? '');
 function reelRules() {
   return [
     '',
