@@ -41,17 +41,6 @@ const toPng = async (svg: string, W: number, H: number, scale: number) => {
         .png()
         .toBuffer();
 };
-/** 색을 흰색 쪽으로 섞는다. 어두운 브랜드색도 빛 번짐으로 보이게 한다. */
-const tint = (hex: string, amount: number) =>
-  '#' +
-  [1, 3, 5]
-    .map(i => {
-      const c = parseInt(hex.slice(i, i + 2), 16);
-      return Math.round(c + (255 - c) * amount)
-        .toString(16)
-        .padStart(2, '0');
-    })
-    .join('');
 
 /** 첫 장면은 표지, 나머지는 본문. 본문에 미디어가 있으면 위쪽 칸(세로 화면은 52%, 그 밖은 46%)에 넣는다. */
 export function magazineLayout(scene: VideoScene, doc: VideoDoc, index: number): MagazineLayout {
@@ -94,26 +83,16 @@ function baseLayout(scene: VideoScene, doc: VideoDoc, index: number): MagazineLa
 }
 
 /**
- * 사진이 없을 때의 배경: 브랜드색을 아주 어둡게 깐 위에 브랜드색 빛 번짐 두 개, 고운 필름 결, 가장자리 어둡게.
- * 같은 브랜드라도 장면마다 빛 위치를 바꿔(index) 화면이 단조롭지 않게 한다.
+ * 사진이 없을 때의 배경: 브랜드색을 아주 어둡게 깐 단색 위에 고운 필름 결. 11/2 사용자: 빛 번짐·가장자리 그늘(그라데이션)은 뺀다.
+ * index는 필름 결 무늬만 장면마다 바꾼다.
  */
 export function moodSvg(W: number, H: number, accent: string, index: number) {
-  const base = shade(accent, 0.86),
-    glow = tint(accent, 0.15),
-    glow2 = tint(accent, 0.45);
-  const spots = [
-    [0.82, 0.12, 0.18, 0.92],
-    [0.15, 0.2, 0.85, 0.85],
-    [0.75, 0.85, 0.2, 0.1],
-  ][index % 3];
+  const base = shade(accent, 0.86);
   return `<defs>
-  <radialGradient id="g1" cx="${spots[0]}" cy="${spots[1]}" r=".75"><stop offset="0" stop-color="${glow}" stop-opacity=".9"/><stop offset=".55" stop-color="${glow}" stop-opacity=".18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="g2" cx="${spots[2]}" cy="${spots[3]}" r=".6"><stop offset="0" stop-color="${glow2}" stop-opacity=".45"/><stop offset="1" stop-color="${glow2}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
   <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${7 + index}" result="n"/><feColorMatrix in="n" type="saturate" values="0"/></filter>
  </defs>
- <rect width="${W}" height="${H}" fill="${base}"/><rect width="${W}" height="${H}" fill="url(#g1)"/><rect width="${W}" height="${H}" fill="url(#g2)"/>
- <rect width="${W}" height="${H}" filter="url(#grain)" opacity=".06"/><rect width="${W}" height="${H}" fill="url(#vig)"/>`;
+ <rect width="${W}" height="${H}" fill="${base}"/>
+ <rect width="${W}" height="${H}" filter="url(#grain)" opacity=".06"/>`;
 }
 
 /**
@@ -156,13 +135,8 @@ export function magazinePlainBackgroundSvg(scene: VideoScene, doc: VideoDoc, ind
     lay = magazineLayout(scene, doc, index);
   const accent = scene.background ?? doc.accent;
   if (lay.kind === 'cover') return svgDoc(W, H, moodSvg(W, H, accent, index));
-  // 본문인데 미디어가 없다: 검은 바탕 위 아래쪽에 은은한 브랜드색 빛만 둔다.
-  const glow = tint(accent, 0.2);
-  return svgDoc(
-    W,
-    H,
-    `<defs><radialGradient id="b" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#0b0b0d"/><rect width="${W}" height="${H}" fill="url(#b)"/>`
-  );
+  // 본문인데 미디어가 없다: 검은 바탕(11/2: 빛 번짐 그라데이션은 뺀다).
+  return svgDoc(W, H, `<rect width="${W}" height="${H}" fill="#0b0b0d"/>`);
 }
 
 /** 글자 층(투명 바탕): 표지는 아래 그늘·작은 라벨·큰 제목·워드마크, 본문은 번호·제목·회색 본문·작은 워드마크. */
@@ -200,9 +174,6 @@ export function magazineOverlaySvg(
   // 세로 화면은 아래 15%를 인스타그램 버튼이 가리므로 글자를 그 위에서 끝낸다.
   const bottom = Math.round(H * (H > W * 1.5 ? 0.8 : 0.92));
   if (lay.kind === 'cover') {
-    parts.push(`<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient>
-   <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
-   <rect y="${Math.round(H * 0.45)}" width="${W}" height="${H - Math.round(H * 0.45)}" fill="url(#sh)"/><rect width="${W}" height="${Math.round(H * 0.16)}" fill="url(#top)"/>`);
     if (wordmark) {
       const ws = Math.round(u * 0.024);
       parts.push(
@@ -303,16 +274,6 @@ export function magazineOverlaySvg(
       : lay.panel
         ? lay.panel.y + lay.panel.h
         : Math.round(H * (H > W * 1.5 ? 0.4 : 0.34));
-    // 가로 화면: 사진 칸 왼쪽 경계를 부드럽게 녹인다.
-    if (side_)
-      parts.push(
-        `<defs><linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0b0d" stop-opacity="1"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="0"/></linearGradient></defs><rect x="${lay.panel!.x - 1}" width="${Math.round(lay.panel!.w * 0.18)}" height="${H}" fill="url(#fadeX)"/>`
-      );
-    // 칸 아래 경계를 부드럽게: 사진이 검은 바탕으로 녹아들게 한다.
-    else if (lay.panel)
-      parts.push(
-        `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0d" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="1"/></linearGradient></defs><rect y="${top - Math.round(H * 0.08)}" width="${W}" height="${Math.round(H * 0.08) + 2}" fill="url(#fade)"/>`
-      );
     const ns = Math.round(u * 0.05),
       ny = top + Math.round(u * 0.06);
     // 큰 흐린 번호가 있으면 작은 동그라미 번호는 겹치니 그리지 않는다.

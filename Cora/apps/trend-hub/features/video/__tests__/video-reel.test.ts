@@ -101,7 +101,7 @@ test('영상 문서: reel 모양, 테두리 자막, 첫 장면에만 말머리·
   assert.equal(validateVideoDoc(d).look, 'reel');
 });
 
-test('장면 그림: 사진 꽉 채움, 아래 그라데이션 없음(11/2), 브랜드 글자 없음', () => {
+test('장면 그림: 사진 꽉 채움, 그라데이션 없음(11/2), 브랜드 글자 없음', () => {
   const d = shortsDoc(validateShortsScript(aiJson, { count: 3, type: 'reel' }), {
     brand: '무드웨어',
     accent: '#205b4a',
@@ -117,9 +117,9 @@ test('장면 그림: 사진 꽉 채움, 아래 그라데이션 없음(11/2), 브
   const over = sceneFrameSvg(sc, d, { overlay: true });
   assert.doesNotMatch(over, /id="reelShade"/);
   assert.doesNotMatch(over, /<image/);
-  // 표지(흰 큰 제목이 아래에 있는 첫 장면)만 제목이 읽히게 아래를 어둡게 둔다.
+  // 11/2: 표지 글자가 있는 첫 장면도 영상에는 그라데이션을 그리지 않는다.
   const cover = sceneFrameSvg({ ...d.scenes[0], image: 'x.jpg' }, d, { overlay: true });
-  assert.match(cover, /id="reelShade"/);
+  assert.doesNotMatch(cover, /reelShade/);
 });
 
 test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 높이 근처', () => {
@@ -134,7 +134,7 @@ test('테두리 자막: 상자 없이 흰 글자 + 검은 테두리, 화면 70% 
   assert.match(svg, /fill="#ffffff"/);
 });
 
-test('사진 장면 정지 화면: 보통 장면은 아래까지 사진색 그대로, 표지만 아래를 어둡게(11/2)', async () => {
+test('사진 장면 정지 화면: 표지 장면까지 아래까지 사진색 그대로(11/2: 그라데이션 없음)', async () => {
   const sharp = (await import('sharp')).default;
   const { sceneFramePng } = await import('../render/scene-frame');
   const red = await sharp({
@@ -163,5 +163,5 @@ test('사진 장면 정지 화면: 보통 장면은 아래까지 사진색 그�
   assert.ok(top[0] > 200 && top[1] < 70, String(top));
   assert.ok(bottom[0] > 200 && bottom[1] < 70, String(bottom));
   const cover = await sceneFramePng({ ...d.scenes[0], image: photo }, d);
-  assert.ok((await px(1900, cover))[0] < 90, '표지는 아래가 어둡다');
+  assert.ok((await px(1900, cover))[0] > 200, '표지 장면도 그라데이션 없음');
 });

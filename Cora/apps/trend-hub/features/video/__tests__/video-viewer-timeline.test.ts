@@ -308,9 +308,12 @@ test('장면 층: 렌더와 같은 SVG를 주고, id가 장면마다 겹치지 �
   assert.equal(cover.look, 'magazine');
   assert.deepEqual(cover.panel, { x: 0, y: 0, w: 1080, h: 1920 });
   assert.equal(cover.background, undefined);
-  assert.match(cover.overlay!, /id="s0o-sh"/);
-  assert.match(cover.overlay!, /url\(#s0o-sh\)/);
-  assert.doesNotMatch(cover.overlay!, /id="sh"/);
+  // 11/2: 매거진 그라데이션은 뺐다. id 겹침 막기는 사진 없는 표지 배경의 필름 결(filter)로 본다.
+  assert.doesNotMatch(cover.overlay!, /Gradient/);
+  const mood = sceneLayers(doc({ look: 'magazine' }), 0);
+  assert.match(mood.background!, /id="s0b-grain"/);
+  assert.match(mood.background!, /url\(#s0b-grain\)/);
+  assert.doesNotMatch(mood.background!, /id="grain"/);
   assert.equal(cover.captions.length, 2);
   assert.equal(cover.captions[0].glyphs, 8);
   const body = sceneLayers(m, 1);

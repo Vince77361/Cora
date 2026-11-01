@@ -138,7 +138,8 @@ test("'영상만' 모양은 영상 위에 브랜드·그늘을 그리지 않는�
   const plain = sceneFrameSvg(d.scenes[0], d, { overlay: true }),
     classic = sceneFrameSvg(d.scenes[0], { ...d, look: undefined }, { overlay: true });
   assert.ok(!plain.includes('url(#shade)'));
-  assert.ok(classic.includes('url(#shade)'));
+  // 11/2: 기본 디자인도 그늘(그라데이션)은 그리지 않고 브랜드 글자만 남는다.
+  assert.ok(!classic.includes('url(#shade)'));
   assert.ok(plain.length < classic.length);
 });
 

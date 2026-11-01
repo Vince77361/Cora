@@ -51,6 +51,14 @@ async function frameMean(file: string, at: number, dir: string) {
   return s.channels.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3;
 }
 
+async function frameRaw(file: string, at: number, dir: string) {
+  const out = path.join(dir, `r${at}.png`);
+  await run(ffmpegBin(), ['-y', '-ss', String(at), '-i', file, '-frames:v', '1', out], {
+    failMessage: 'frame',
+  });
+  return sharp(out).raw().toBuffer();
+}
+
 test('내레이션 문장은 하나씩 음성이 되어 장면 길이와 자막 시각을 정한다 (D98, D93)', async () => {
   const dir = await work();
   try {
@@ -198,9 +206,10 @@ test('장면은 올린 영상 클립을 제목과 자막 아래 배경으로 쓸
     const p = await probe(r.file);
     assert.equal(p.width, 540);
     assert(Math.abs(p.duration - 4) < 0.25);
-    const a = await frameMean(r.file, 0.3, dir),
-      b = await frameMean(r.file, 1.2, dir);
-    assert.notEqual(Math.round(a), Math.round(b), 'the clip moves');
+    // testsrc 무늬는 움직여도 화면 평균 밝기가 같다. 화면 픽셀이 바뀌는지로 본다.
+    const a = await frameRaw(r.file, 0.3, dir),
+      b = await frameRaw(r.file, 1.2, dir);
+    assert.ok(!a.equals(b), 'the clip moves');
     await assert.rejects(
       () => renderSceneVideo(d, { dir: path.join(dir, 'x'), tts: syntheticTts(), preview: true }),
       /영상/

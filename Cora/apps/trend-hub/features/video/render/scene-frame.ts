@@ -278,7 +278,7 @@ export function sceneFrameSvg(
     plain = doc.look === 'plain',
     reel = doc.look === 'reel';
   // 사진 릴스: 사진 꽉 채움(사진이 없으면 짙은 회색). 브랜드 글자는 없다.
-  // 아래 그라데이션은 흰 표지 제목이 있는 장면에만(11/2 사용자: 장면마다 깔리는 그라데이션은 뺀다).
+  // 11/2 사용자: 영상 장면에는 그라데이션을 그리지 않는다(기본·매거진·릴스 모두). 그라데이션은 썸네일에만.
   if (reel) {
     if (!overlay)
       parts.push(
@@ -286,25 +286,16 @@ export function sceneFrameSvg(
           ? `<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo ?? '')}" x="0" y="0" width="${W}" height="${H}"/>`
           : `<rect width="${W}" height="${H}" fill="#1c1c1f"/>`
       );
-    if (scene.layers?.some(l => l.id.startsWith('reel-title')))
-      parts.push(
-        `<defs><linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#reelShade)"/>`
-      );
   } else if (plain && (overlay || scene.image)) {
     if (!overlay)
       parts.push(
         `<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo ?? '')}" x="0" y="0" width="${W}" height="${H}"/>`
       );
   } else if (overlay) {
-    parts.push(
-      `<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`
-    );
+    // 영상 위에 얹는 층: 사진·바탕은 아래 층(영상·사진)이 그린다.
   } else if (scene.image) {
     parts.push(
       `<rect width="${W}" height="${H}" fill="#000000"/><image href="${escapeAttr(o.photo ?? '')}" x="0" y="0" width="${W}" height="${H}"/>`
-    );
-    parts.push(
-      `<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".45" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#shade)"/>`
     );
   } else parts.push(`<rect width="${W}" height="${H}" fill="${scene.background ?? doc.accent}"/>`);
   const brandSize = Math.round(u * 0.03);

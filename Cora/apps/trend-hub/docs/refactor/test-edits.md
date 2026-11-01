@@ -47,3 +47,7 @@
 - features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한이 8 → 20이 되어(11/1 사용자 요청, 한 장면 2~3초), 상한을 넘는 예를 12장/"3~8장"에서 21장/"3~20장"으로 바꿈.
 - features/video/__tests__/video-speech-text.test.ts: 숏폼 문장 사이 여백이 0.14 → 0.08초가 되어(11/1 사용자 요청, 템포 빠르게) 숫자 대신 상수로 계산하게 함.
 - features/video/__tests__/video-success-rules.test.ts: 숏폼 장 수 상한 15(11/2 사용자)에 맞춰 넘는 예를 16장/"3~15장"으로.
+- features/video/__tests__/video-long-edit.test.ts: 11/2 사용자 요청(디자인의 그라데이션 싹 빼기)으로 기본 디자인도 url(#shade)를 그리지 않는다고 바꿈.
+- features/video/__tests__/video-reel.test.ts: 11/2 영상 장면 그라데이션 없음(표지 글자가 있는 첫 장면 포함).
+- features/video/__tests__/video-viewer-timeline.test.ts: 매거진 그라데이션(id sh)을 뺀 뒤 id 겹침 막기를 필름 결 filter(id grain)로 확인.
+- features/video/__tests__/cora-video-scene-render.test.ts: 'the clip moves'를 평균 밝기 대신 픽셀 비교로(testsrc는 평균 밝기가 일정해 그늘이 빠지자 같아짐).
