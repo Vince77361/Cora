@@ -24,6 +24,7 @@ import {
   leadScene,
   trimVideoStart,
 } from '@/features/video/utils/timeline';
+import { voiceSpan } from '@/features/video/utils/voice-track';
 import { type Clock, useTime } from './clock';
 import type { Selection, SetDoc } from './types';
 
@@ -348,11 +349,12 @@ export function Timeline({
         <div
           className="nle-tlLabels"
           aria-hidden="true"
-          style={{ gridTemplateRows: `26px 64px 40px ${rows * ROW + 6}px 34px` }}
+          style={{ gridTemplateRows: `26px 64px 40px 34px ${rows * ROW + 6}px 34px` }}
         >
           <span className="nle-lRuler" />
           <span className="nle-lScene">장면</span>
           <span className="nle-lCap">자막</span>
+          <span className="nle-lVoice">음성</span>
           <span>요소</span>
           <span className="nle-lMusic">음악</span>
         </div>
@@ -562,13 +564,11 @@ export function Timeline({
                           type="button"
                           className="nle-capBody"
                           aria-pressed={isSel(i, k)}
-                          aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked ? ' 낭독에서 만들어짐' : ''}`}
+                          aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked ? ' 시간은 음성에 맞춤' : ''}`}
                           title={c.text}
                           onPointerDown={e => begin(e, locked ? 'cap-lead' : 'cap-move', i, k)}
                           {...handlers}
-                          onDoubleClick={() => {
-                            if (!locked) setEditing({ i, k, text: c.text });
-                          }}
+                          onDoubleClick={() => setEditing({ i, k, text: c.text })}
                           onClick={e => {
                             if (e.detail === 0) {
                               setSel({ kind: 'caption', i, k });
@@ -602,6 +602,47 @@ export function Timeline({
               {doc.scenes.every(sc => !sc.captions.length) && (
                 <span className="nle-trackHint">빈 곳을 두 번 눌러 자막을 넣으세요</span>
               )}
+            </div>
+            <div className={`nle-track nle-voiceTrack`} aria-label="음성 트랙">
+              {doc.scenes.map((sc, i) => {
+                const span = voiceSpan(sc),
+                  on = sel.kind === 'voice' && sel.i === i,
+                  pick = () => {
+                    setSel({ kind: 'voice', i });
+                    clock.seek(starts[i] + (span?.start ?? 0));
+                  };
+                return span ? (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    className="nle-voiceBlock"
+                    aria-pressed={on}
+                    aria-label={`${i + 1}번 장면 음성 ${span.start}~${span.end}초`}
+                    title={sc.narration || '내 목소리 녹음'}
+                    style={{
+                      left: (starts[i] + span.start) * pps,
+                      width: Math.max(4, (span.end - span.start) * pps - 2),
+                    }}
+                    onClick={pick}
+                  >
+                    {sc.voiceTake ? '● ' : '🔊 '}
+                    {sc.voice ? `${sc.voice.name} · ` : ''}
+                    {sc.narration || '내 목소리'}
+                  </button>
+                ) : (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    className="nle-addVoice"
+                    aria-pressed={on}
+                    aria-label={`${i + 1}번 장면에 음성 넣기`}
+                    style={{ left: starts[i] * pps, width: Math.max(4, sc.seconds * pps - 2) }}
+                    onClick={pick}
+                  >
+                    + 음성
+                  </button>
+                );
+              })}
             </div>
             <div
               className={`nle-track nle-layerTrack`}

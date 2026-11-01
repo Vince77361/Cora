@@ -273,6 +273,19 @@ test('렌더 전에 목소리를 골라 들어 볼 수 있고 미리 듣기는 �
     assert.equal(r.sample.voice, 'coral');
     assert.match(r.sample.audio, /^data:audio\/wav;base64,UklGR/);
     assert.deepEqual(calls[0], { text: '평일 점심은 짧죠.', voice: 'coral', speed: 0.9 });
+    // 음성 트랙(11/2): 장면 음성 패널은 그 장면 낭독 첫 문장을 보내 들어 본다(저장 전 글도).
+    const one = (await editorAction(
+      f.s,
+      f.u.id,
+      {
+        action: 'voice-sample',
+        id: doc.meta.id,
+        voice: { name: 'nova', speed: 1.2 },
+        text: '이 장면만 다른 목소리. 둘째 문장',
+      },
+      { tts: paid }
+    )) as { sample: { text: string } };
+    assert.equal(one.sample.text, '이 장면만 다른 목소리.');
     process.env.CORA_TTS_DAILY_CHARS = '12';
     try {
       await assert.rejects(

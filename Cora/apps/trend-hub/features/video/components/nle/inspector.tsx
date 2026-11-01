@@ -15,6 +15,7 @@ import type { SceneLayers } from '@/features/video/services/layers';
 import type { AiEditProposal as AiProposal } from '@/features/video/services/ai-edit';
 import { applyAiEdit } from '@/features/video/services/ai-edit';
 import { captionsFromText } from '@/features/video/utils/scene-doc';
+import { voiceSpan, followsNarration } from '@/features/video/utils/voice-track';
 import {
   countWord,
   replaceWord,
@@ -165,8 +166,10 @@ export interface InspectorProps {
   /** 장면마다 뷰어 층(템플릿 글자 자리 포함). */
   sceneLayers: (SceneLayers | null)[];
   newId: (prefix: string) => string;
+  /** text를 주면 그 글의 첫 문장을 읽는다(장면 음성 패널). */
   voiceSample: (
-    v: NonNullable<VideoDoc['voice']>
+    v: NonNullable<VideoDoc['voice']>,
+    text?: string
   ) => Promise<{ text: string; voice: string; audio: string }>;
   /** AI 검수(의견만 받는다, 하루 횟수 한도 없음). */
   aiReview: (doc: VideoDoc) => Promise<AiReviewResult & { usage: { used: number; limit: number } }>;
@@ -182,6 +185,8 @@ export function Inspector(p: InspectorProps) {
   if (sel.kind === 'caption' && doc.scenes[sel.i]?.captions[sel.k])
     return <CaptionPanel key={doc.scenes[sel.i].id + ':' + sel.k} {...p} i={sel.i} k={sel.k} />;
   if (sel.kind === 'music') return <MusicPanel {...p} />;
+  if (sel.kind === 'voice' && doc.scenes[sel.i])
+    return <VoicePanel key={doc.scenes[sel.i].id} {...p} i={sel.i} />;
   if (sel.kind === 'ai')
     return <AiPanel key={sel.preset ? `${sel.preset.scene}:${sel.preset.text}` : ''} {...p} />;
   if (sel.kind === 'review')
@@ -584,65 +589,12 @@ function ScenePanel({
               }}
             />
           </F>
-          <F
-            label="낭독 문장 (비우면 음성 없이 자막만)"
-            hint={<Counter value={sc.narration} max={200} />}
-          >
-            <textarea
-              rows={3}
-              value={sc.narration}
-              onChange={e => patch({ narration: e.target.value }, '낭독 문장')}
-            />
-          </F>
-          {(sc.narration.trim() || sc.voiceTake) && (
-            <div className="nle-row">
-              <F label="말 시작 (초 뒤)">
-                <input
-                  type="number"
-                  min={0}
-                  max={MAX_LEAD}
-                  step={0.1}
-                  value={sc.lead ?? 0}
-                  onChange={e => {
-                    const v = Number(e.target.value);
-                    if (v >= 0 && v <= MAX_LEAD) setDoc(leadScene(doc, i, v), '말 시작');
-                  }}
-                />
-              </F>
-              <F label="끝 여유 (초)">
-                <input
-                  type="number"
-                  min={0}
-                  max={MAX_HOLD}
-                  step={0.1}
-                  value={sc.hold ?? 0}
-                  onChange={e => {
-                    const v = Number(e.target.value);
-                    if (v >= 0 && v <= MAX_HOLD)
-                      setDoc(holdScene(doc, i, sc.seconds - (sc.hold ?? 0) + v), '끝 여유');
-                  }}
-                />
-              </F>
-            </div>
-          )}
-          {(sc.narration.trim() || sc.voiceTake) && (
-            <p className="nle-note">
-              낭독 장면 길이는 음성 길이로 정해져요. 타임라인에서 장면 끝을 끌면 끝 여유가, 자막
-              줄을 끌면 말 시작이 바뀌어요.
-            </p>
-          )}
-          <VoiceRecorder
-            scene={i}
-            take={sc.voiceTake}
-            disabled={!!sc.card}
-            onError={onError}
-            onTake={t => {
-              const next = { ...sc };
-              if (t) next.voiceTake = t;
-              else delete next.voiceTake;
-              replace(next, t ? '내 목소리 녹음' : '녹음 빼기');
-            }}
-          />
+          <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'voice', i })}>
+            {sc.narration.trim() || sc.voiceTake ? '음성 고치기' : '+ 음성 넣기'}
+          </button>
+          <p className="nle-note">
+            낭독 문장·목소리·빠르기는 타임라인 ‘음성’ 줄에서 고쳐요. 자막 글과 달라도 돼요.
+          </p>
           {locked ? (
             <p className="nle-note">
               낭독이 있는 장면은 MP4를 만들 때 음성 길이로 장면 길이와 자막 시간을 다시 정합니다.
@@ -1082,6 +1034,184 @@ function ScenePanel({
   );
 }
 
+function VoicePanel({
+  doc,
+  setDoc,
+  i,
+  setSel,
+  voiceSample,
+  onError,
+}: InspectorProps & { i: number }) {
+  const sc = doc.scenes[i],
+    span = voiceSpan(sc),
+    base = doc.voice ?? { name: 'alloy' as OpenAiVoice, speed: 1 },
+    v = sc.voice ?? base,
+    [sample, setSample] = useState<{ text: string; voice: string; audio: string } | null>(null),
+    [busy, setBusy] = useState(false);
+  const patch = (p: Partial<VideoScene>, note: string) =>
+    setDoc({ ...doc, scenes: doc.scenes.map((x, k) => (k === i ? { ...x, ...p } : x)) }, note);
+  const replace = (next: VideoScene, note: string) =>
+    setDoc({ ...doc, scenes: doc.scenes.map((x, k) => (k === i ? next : x)) }, note);
+  const setVoice = (next: VideoScene['voice'], note: string) => {
+    setSample(null);
+    const n = { ...sc };
+    if (next) n.voice = next;
+    else delete n.voice;
+    replace(n, note);
+  };
+  return (
+    <div className="nle-insp">
+      <Head
+        title={`음성 · 장면 ${i + 1}`}
+        sub={span ? `${span.start}초 ~ ${span.end}초` : '음성 없음'}
+        onBack={() => setSel({ kind: 'scene', i })}
+      />
+      <section>
+        <F
+          label="낭독 문장 (비우면 음성 없이 자막만)"
+          hint={<Counter value={sc.narration} max={200} />}
+        >
+          <textarea
+            rows={3}
+            value={sc.narration}
+            onChange={e => patch({ narration: e.target.value }, '낭독 문장')}
+          />
+        </F>
+        {sc.narration.trim() && !followsNarration(sc) && (
+          <>
+            <p className="nle-note">
+              자막 글이 낭독과 달라요. MP4에서는 자막 글을 그대로 두고 시간만 음성에 맞춰요.
+            </p>
+            <button
+              type="button"
+              className="nle-btn"
+              onClick={() =>
+                patch({ captions: captionsFromText(sc.narration, sc.seconds) }, '자막을 낭독대로')
+              }
+            >
+              자막을 낭독과 똑같이 맞추기
+            </button>
+          </>
+        )}
+        {span && (
+          <div className="nle-row">
+            <F label="말 시작 (초 뒤)">
+              <input
+                type="number"
+                min={0}
+                max={MAX_LEAD}
+                step={0.1}
+                value={sc.lead ?? 0}
+                onChange={e => {
+                  const n = Number(e.target.value);
+                  if (n >= 0 && n <= MAX_LEAD) setDoc(leadScene(doc, i, n), '말 시작');
+                }}
+              />
+            </F>
+            <F label="끝 여유 (초)">
+              <input
+                type="number"
+                min={0}
+                max={MAX_HOLD}
+                step={0.1}
+                value={sc.hold ?? 0}
+                onChange={e => {
+                  const n = Number(e.target.value);
+                  if (n >= 0 && n <= MAX_HOLD)
+                    setDoc(holdScene(doc, i, sc.seconds - (sc.hold ?? 0) + n), '끝 여유');
+                }}
+              />
+            </F>
+          </div>
+        )}
+      </section>
+      <section>
+        <h3>이 장면 목소리</h3>
+        <F label="목소리">
+          <Select
+            aria-label="이 장면 목소리"
+            value={sc.voice?.name ?? ''}
+            onChange={e =>
+              setVoice(
+                e.target.value
+                  ? { name: e.target.value as OpenAiVoice, speed: v.speed }
+                  : undefined,
+                '장면 목소리'
+              )
+            }
+          >
+            <option value="">
+              영상 기본 ({base.name} · {base.speed.toFixed(2)}배)
+            </option>
+            {OPENAI_VOICES.map(x => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </Select>
+        </F>
+        <F label={`말 빠르기 ${v.speed.toFixed(2)}배`}>
+          <input
+            type="range"
+            aria-label="이 장면 말 빠르기"
+            min={0.7}
+            max={1.3}
+            step={0.05}
+            value={v.speed}
+            onChange={e =>
+              setVoice({ name: v.name, speed: Number(e.target.value) }, '장면 말 빠르기')
+            }
+          />
+        </F>
+        <button
+          type="button"
+          className="nle-btn"
+          disabled={busy || !sc.narration.trim()}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              setSample(await voiceSample(v, sc.narration));
+            } catch (e) {
+              onError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? '만드는 중…' : '이 장면 미리 듣기'}
+        </button>
+        {sample && (
+          <>
+            <audio controls autoPlay src={sample.audio} aria-label="장면 목소리 미리 듣기" />
+            <p className="nle-note">
+              “{sample.text}”{sample.voice === 'synthetic' ? ' · 개발용 무음 목소리' : ''}
+            </p>
+          </>
+        )}
+        <p className="nle-note">
+          빠르기를 바꾸면 이 장면만 따로 정해져요. 미리 듣기는 첫 문장만, 오늘 쓸 수 있는 음성 글자
+          수에서 빠집니다.
+        </p>
+      </section>
+      <section>
+        <h3>내 목소리</h3>
+        <VoiceRecorder
+          scene={i}
+          take={sc.voiceTake}
+          disabled={!!sc.card}
+          onError={onError}
+          onTake={t => {
+            const next = { ...sc };
+            if (t) next.voiceTake = t;
+            else delete next.voiceTake;
+            replace(next, t ? '내 목소리 녹음' : '녹음 빼기');
+          }}
+        />
+      </section>
+    </div>
+  );
+}
+
 function CaptionPanel({
   doc,
   setDoc,
@@ -1114,13 +1244,15 @@ function CaptionPanel({
       />
       {locked ? (
         <section>
-          <p className="nle-quote">{c.text}</p>
+          <F label="문장" hint={<Counter value={c.text} max={40} />}>
+            <textarea rows={3} value={c.text} onChange={e => setText(e.target.value)} />
+          </F>
           <p className="nle-note">
-            이 장면은 낭독이 있어서, MP4를 만들 때 낭독 문장으로 자막 글과 시간을 다시 만듭니다.
-            자막을 바꾸려면 장면의 낭독 문장을 고쳐 주세요.
+            자막 글은 낭독과 달라도 그대로 나가요. 시간은 MP4를 만들 때 음성 길이에 맞춰 다시
+            정해져요.
           </p>
-          <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'scene', i })}>
-            낭독 문장 고치기
+          <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'voice', i })}>
+            낭독 문장 보기
           </button>
         </section>
       ) : (

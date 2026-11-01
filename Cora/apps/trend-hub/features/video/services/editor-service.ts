@@ -597,7 +597,9 @@ export async function editorAction(
       const v = checkVoice(b.voice),
         got = typeof b.id === 'string' ? m.get(user, b.id) : null;
       if (typeof b.id === 'string' && !got) throw new Error('영상 문서를 찾을 수 없습니다.');
-      const first = got?.doc.scenes.map(x => splitSentences(x.narration)[0]).find(Boolean) ?? '',
+      // 장면 음성 패널은 그 장면 낭독(저장 전 글)을 보낸다: 첫 문장만 읽는다.
+      const own = typeof b.text === 'string' ? splitSentences(b.text.slice(0, 400))[0] : undefined,
+        first = own ?? got?.doc.scenes.map(x => splitSentences(x.narration)[0]).find(Boolean) ?? '',
         line = (first || '안녕하세요. 이 목소리로 영상을 읽어 드릴게요.').slice(0, 60);
       if (!ttsAllowance(s, user, deps.tts.id, line.length))
         throw new Error('오늘 쓸 수 있는 음성 합성 글자 수를 넘었습니다. 내일 다시 들어 주세요.');

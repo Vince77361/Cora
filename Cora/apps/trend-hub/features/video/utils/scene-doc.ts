@@ -26,6 +26,8 @@ export interface VoiceTake {
 export const VOICE_TAKE_LICENSE = '본인 목소리 녹음';
 export interface VideoScene {
   voiceTake?: VoiceTake;
+  /** 이 장면만 다른 낭독 목소리·빠르기(음성 트랙에서 고른다). 없으면 영상 전체 목소리. */
+  voice?: VideoVoice;
   id: string;
   headline: string;
   body: string;
@@ -381,6 +383,13 @@ export function validateVideoDoc(value: unknown, minScenes?: number, captionMax 
       if (typeof s.textColor !== 'string' || !HEX.test(s.textColor))
         throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);
       scene.textColor = s.textColor;
+    }
+    if (s.voice !== undefined && s.voice !== null) {
+      try {
+        scene.voice = voice(s.voice);
+      } catch (e) {
+        throw new Error(`${n}번 장면 ${(e as Error).message}`);
+      }
     }
     if (s.voiceTake !== undefined && s.voiceTake !== null) {
       const t = s.voiceTake as Record<string, unknown>;

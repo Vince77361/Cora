@@ -39,6 +39,7 @@ export type Selection =
   | { kind: 'scene'; i: number }
   | { kind: 'caption'; i: number; k: number }
   | { kind: 'music' }
+  | { kind: 'voice'; i: number }
   | { kind: 'layer'; i: number; id: string }
   | { kind: 'text'; i: number; field: 'headline' | 'body' }
   | { kind: 'ai'; preset?: { scene: number | 'all'; text: string; auto?: boolean } }

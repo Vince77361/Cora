@@ -171,7 +171,9 @@ export function NleEditor({
           ? { kind: 'doc' }
           : x.kind === 'layer' && (!d.scenes[x.i] || layerIndex(d.scenes[x.i], x.id) < 0)
             ? { kind: 'doc' }
-            : x
+            : x.kind === 'voice' && !d.scenes[x.i]
+              ? { kind: 'doc' }
+              : x
     );
   const undo = () => {
     const r = undoEdit(history, doc);
@@ -335,6 +337,12 @@ export function NleEditor({
     } else if (sel.kind === 'layer') {
       setDoc(removeLayer(doc, sel.i, sel.id));
       setSel({ kind: 'scene', i: sel.i });
+    } else if (sel.kind === 'voice' && doc.scenes[sel.i]) {
+      // 음성 블록 지우기: 낭독·녹음·장면 목소리를 뺀다(자막과 장면은 그대로).
+      const sc = { ...doc.scenes[sel.i], narration: '' };
+      delete sc.voiceTake;
+      delete sc.voice;
+      setDoc({ ...doc, scenes: doc.scenes.map((x, k) => (k === sel.i ? sc : x)) });
     }
   };
   const duplicate = () => {
@@ -806,14 +814,16 @@ export function NleEditor({
             }
             currentScene={() =>
               sel.kind === 'scene' ||
+              sel.kind === 'voice' ||
               sel.kind === 'caption' ||
               sel.kind === 'layer' ||
               sel.kind === 'text'
                 ? sel.i
                 : locate(doc.scenes, clock.time()).index
             }
-            voiceSample={async v =>
-              (await post({ action: 'voice-sample', voice: v })).sample as {
+            voiceSample={async (v, text) =>
+              (await post({ action: 'voice-sample', voice: v, ...(text ? { text } : {}) }))
+                .sample as {
                 text: string;
                 voice: string;
                 audio: string;

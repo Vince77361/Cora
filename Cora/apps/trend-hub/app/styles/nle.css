@@ -557,7 +557,7 @@
 }
 .nle-tlLabels {
   display: grid;
-  grid-template-rows: 26px 64px 40px 34px;
+  grid-template-rows: 26px 64px 40px 34px 34px;
   border-right: 1px solid var(--line);
   font-size: 12px;
   font-weight: 600;
@@ -610,7 +610,8 @@
     hsl(var(--foreground) / 0.025) 11px 12px
   );
 }
-.nle-musicTrack {
+.nle-musicTrack,
+.nle-voiceTrack {
   height: 34px;
 }
 .nle-sceneBlock {
@@ -788,6 +789,38 @@
 }
 .nle-musicBlock[aria-pressed='true'] {
   border-color: var(--sel);
+}
+.nle-voiceBlock,
+.nle-addVoice {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nle-voiceBlock {
+  background: hsl(var(--accent-strong));
+  color: hsl(var(--primary-ink));
+}
+.nle-addVoice {
+  border: 1px dashed hsl(var(--border));
+  background: transparent;
+  color: var(--ink3);
+}
+.nle-addVoice:hover {
+  border-color: hsl(var(--border-strong));
+  color: var(--ink2);
+}
+.nle-voiceBlock[aria-pressed='true'],
+.nle-addVoice[aria-pressed='true'] {
+  border: 2px solid var(--sel);
 }
 .nle-addMusic {
   position: absolute;

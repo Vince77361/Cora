@@ -23,6 +23,7 @@ import { wavSeconds } from './tts';
 import { speakable, matchRatio, type PronounceEntry } from '@/features/video/utils/speech-text';
 import type { Transcriber } from './transcribe';
 import { phraseCaptions } from '@/features/video/utils/phrases';
+import { captionsForSpeech, sceneVoice } from '@/features/video/utils/voice-track';
 import { mkdir, writeFile, access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { run, ffmpegBin, probe } from '@/features/video/services/ffmpeg';
@@ -313,7 +314,7 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
         ...s,
         seconds,
         captions: text
-          ? captionsFromText(text, take).map(c => ({
+          ? captionsForSpeech(s, captionsFromText(text, take)).map(c => ({
               ...c,
               start: r2(c.start + lead),
               end: r2(c.end + lead),
@@ -326,8 +327,8 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
     if (s.narration.trim()) {
       const short = doc.format === 'short',
         t = await timeNarration(s.narration, o.tts, o.dir, `voice-${i}`, {
-          voice: o.voice ?? doc.voice?.name,
-          speed: o.speed ?? doc.voice?.speed,
+          voice: o.voice ?? sceneVoice(doc, s)?.name,
+          speed: o.speed ?? sceneVoice(doc, s)?.speed,
           pronounce: doc.pronounce,
           maxSeconds: lim.sceneSeconds,
           ...(short
@@ -345,7 +346,7 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
       scenes.push({
         ...s,
         seconds,
-        captions: t.captions.map(c => ({
+        captions: captionsForSpeech(s, t.captions).map(c => ({
           ...c,
           start: r2(c.start + lead),
           end: r2(c.end + lead),
