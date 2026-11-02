@@ -23,6 +23,11 @@ export interface CardSummary {
 }
 export type LibraryKind = 'all' | 'video' | 'card';
 export type LibraryItem = ({ kind: 'video' } & VideoSummary) | ({ kind: 'card' } & CardSummary);
+/** 주소의 kind(video·card)로 결과 화면 처음 탭을 고른다. 모르는 값은 전체. */
+export function libraryKindFrom(search: string): LibraryKind {
+  const k = new URLSearchParams(search).get('kind');
+  return k === 'video' || k === 'card' ? k : 'all';
+}
 export const LIBRARY_KINDS: [LibraryKind, string][] = [
   ['all', '전체'],
   ['video', '영상'],

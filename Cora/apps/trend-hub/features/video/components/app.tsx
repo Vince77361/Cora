@@ -1,5 +1,6 @@
 // /video 페이지의 영상 편집기 화면 시작점.
 'use client';
+import { videoListHref } from '@/lib/navigation/navigation-model';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { SourcePicker } from './source-picker';
 import { ShortsMaker } from './shorts-maker';
@@ -284,8 +285,8 @@ export function VideoEditorApp() {
             audio={state.audio}
             onChanged={() => load(state.doc!.meta.id)}
             onClose={() => {
-              window.history.replaceState(null, '', '/video');
-              void load();
+              // 메뉴의 결과 화면(영상 탭)으로 돌아간다. 옛 '내 영상' 표는 쓰지 않는다.
+              window.location.href = videoListHref(clientId);
             }}
           />
         )}

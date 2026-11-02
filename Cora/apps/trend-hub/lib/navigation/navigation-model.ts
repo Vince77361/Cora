@@ -122,3 +122,7 @@ export function contentChoices(clientId?: string) {
 export function shellFor(path: string): 'cora' | 'bare' {
   return path.startsWith('/creator/') ? 'bare' : 'cora';
 }
+/** 영상 목록: 메뉴의 결과 화면과 같은 곳(영상 탭). 영상 편집기 '‹ 내 영상'이 여기로 돌아간다. */
+export function videoListHref(clientId?: string | null) {
+  return '/library?' + new URLSearchParams({ kind: 'video', ...(clientId ? { clientId } : {}) });
+}

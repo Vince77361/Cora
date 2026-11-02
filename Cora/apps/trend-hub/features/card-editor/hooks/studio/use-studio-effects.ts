@@ -1,6 +1,7 @@
 import { studioDraft as draftOnly } from '@/features/card-editor/utils/studio-draft';
 import { useCoraNavigationScope } from '@/components/layouts/navigation-context';
 import { useEffect } from 'react';
+import { libraryKindFrom } from '@/features/card-editor/utils/library-items';
 import { type Project } from '@/features/card-editor/utils/model';
 import { useEditorStore } from '@/features/card-editor/store/editor-store';
 import { CHAT_DRAFT_KEY, chatSentenceDraft } from '@/features/card-editor/utils/chat-drafts';
@@ -31,6 +32,7 @@ export function useStudioEffects(
     clientsLoaded,
     setClientId,
     setClientFilter,
+    setLibraryKind,
     draft,
     dirty,
     setDraft,
@@ -76,6 +78,10 @@ export function useStudioEffects(
     useEditorStore.getState().reset();
     return () => useEditorStore.getState().reset();
   }, []);
+  // 결과 화면 처음 탭: 주소의 kind(영상 편집기 '‹ 내 영상'은 kind=video로 돌아온다).
+  useEffect(() => {
+    if (initialView === 'library') setLibraryKind(libraryKindFrom(window.location.search));
+  }, [initialView, setLibraryKind]);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(CHAT_DRAFT_KEY);
