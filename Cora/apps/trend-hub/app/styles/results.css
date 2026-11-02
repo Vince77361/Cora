@@ -250,6 +250,22 @@
 .lib .rt-link:hover {
   text-decoration-color: hsl(var(--foreground));
 }
+/* 링크가 둘 이상이면 첫 링크만 오른쪽으로 민다. 삭제는 위험 동작이라 빨간 글자, 밑줄은 올렸을 때만. */
+.lib .rt-link + .rt-link {
+  margin-left: 0;
+}
+.lib .rt-delete {
+  color: hsl(var(--destructive));
+  font-weight: 600;
+  text-decoration-color: transparent;
+}
+.lib .rt-delete:hover:not(:disabled) {
+  text-decoration-color: hsl(var(--destructive));
+}
+.lib .rt-delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 @media (max-width: 760px) {
   .lib .lib-head h1 {
     font-size: 32px;

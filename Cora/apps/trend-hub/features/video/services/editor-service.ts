@@ -611,6 +611,12 @@ export async function editorAction(
         }
       });
     }
+    case 'delete': {
+      // 결과물 지우기(11/2): 바로 목록에서 빠지고 30일 뒤 실제로 지운다.
+      if (typeof b.id !== 'string') throw new Error('영상 문서를 찾을 수 없습니다.');
+      m.remove(user, b.id);
+      return { deleted: b.id };
+    }
     case 'thumbnail': {
       // 썸네일 패널 미리 보기·받기(11/2): 저장 전 썸네일도 그린다. width가 없으면 영상 원래 크기.
       if (typeof b.id !== 'string') throw new Error('영상 문서를 찾을 수 없습니다.');

@@ -80,6 +80,7 @@ const actions: Record<string, string[]> = {
     'render',
     'voice-sample',
     'thumbnail',
+    'delete',
     'claim-request',
     'submit-request',
     'layers',

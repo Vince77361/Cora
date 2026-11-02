@@ -3,6 +3,8 @@ import { studioDraft as draftOnly } from '@/features/card-editor/utils/studio-dr
 import { blankBrief, type BrandProfile, importDraft } from '@/features/card-editor/utils/model';
 import { brandProfileKeys } from '@/features/card-editor/hooks/use-brand-profiles';
 import { projectKeys } from '@/features/card-editor/hooks/use-projects';
+import { videoLibraryKeys } from '@/features/card-editor/hooks/use-video-library';
+import { notify } from '@/lib/notify';
 import { api } from '@/features/card-editor/components/studio/shared';
 import type { StudioState } from './use-studio-state';
 import type { StudioEditActions } from './use-studio-edit-actions';
@@ -215,6 +217,47 @@ export function useStudioLibraryActions(c: StudioState & StudioEditActions & Stu
       }
     });
   }
-  return { logout, open, restore, copyWork, copyRatio, deleteWork, saveBrand, photo };
+  /** 결과 화면에서 바로 지우기(11/2): 카드뉴스·영상 모두 확인을 한 번 받고, 결과에서 바로 빠진다(30일 뒤 완전히 삭제). */
+  async function removeResult(item: {
+    kind: 'card' | 'video';
+    id: string;
+    title: string;
+    version?: number;
+  }) {
+    if (
+      !window.confirm(
+        `'${item.title}'을(를) 지울까요?\n결과에서 바로 사라지고, 30일 뒤 완전히 지워져요.`
+      )
+    )
+      return;
+    await run(async () => {
+      if (item.kind === 'card')
+        await api(`/projects/${item.id}`, 'DELETE', { version: item.version });
+      else await api('/video-editor', 'POST', { action: 'delete', id: item.id });
+      if (item.kind === 'card' && project?.id === item.id) {
+        setDraft(null);
+        setProject(null);
+        setSaved('');
+      }
+      await qc.invalidateQueries({
+        queryKey:
+          item.kind === 'card'
+            ? projectKeys.all(user?.id ?? '')
+            : videoLibraryKeys.all(user?.id ?? ''),
+      });
+      notify.success(`'${item.title}'을(를) 지웠어요.`);
+    });
+  }
+  return {
+    logout,
+    open,
+    restore,
+    copyWork,
+    copyRatio,
+    deleteWork,
+    removeResult,
+    saveBrand,
+    photo,
+  };
 }
 export type StudioLibraryActions = ReturnType<typeof useStudioLibraryActions>;

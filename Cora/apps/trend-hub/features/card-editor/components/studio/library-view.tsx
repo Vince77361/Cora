@@ -31,6 +31,7 @@ export function LibraryView() {
     openChecklist,
     open,
     restore,
+    removeResult,
   } = useStudio();
   const user = useStudioUser();
   const visible = libraryItems(
@@ -189,6 +190,8 @@ export function LibraryView() {
               <VideoLibraryRow
                 key={'v:' + it.id}
                 v={it}
+                disabled={busy}
+                onDelete={() => void removeResult({ kind: 'video', id: it.id, title: it.title })}
                 clientName={clients.find(c => c.id === it.clientId)?.name ?? '브랜드 미지정'}
               />
             ) : (
@@ -232,6 +235,22 @@ export function LibraryView() {
                         onClick={() => void openChecklist(p.id)}
                       >
                         점검표 보기
+                      </button>
+                      <button
+                        type="button"
+                        className="rt-link rt-delete"
+                        aria-label={`${p.title} 삭제`}
+                        disabled={busy}
+                        onClick={() =>
+                          void removeResult({
+                            kind: 'card',
+                            id: p.id,
+                            title: p.title,
+                            version: p.version,
+                          })
+                        }
+                      >
+                        삭제
                       </button>
                     </div>
                     {checkOpen?.id === p.id && (

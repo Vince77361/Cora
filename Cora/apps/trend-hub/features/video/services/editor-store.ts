@@ -122,11 +122,18 @@ export class VideoEditorStore {
       )
     )
       db.exec('ALTER TABLE cora_video_doc_renders ADD COLUMN export TEXT');
+    // 지운 영상(11/2): 바로 목록·열기에서 빠지고, 30일 뒤 lib/db/retention.ts가 기록과 렌더 파일을 지운다.
+    if (
+      !(db.prepare('PRAGMA table_info(cora_video_docs)').all() as { name: string }[]).some(
+        c => c.name === 'deleted_at'
+      )
+    )
+      db.exec('ALTER TABLE cora_video_docs ADD COLUMN deleted_at TEXT');
   }
   private meta(user: string, id: string) {
     const r = this.db
       .prepare(
-        'SELECT id,client_id,title,template_id,version,created,updated,handoff FROM cora_video_docs WHERE id=? AND user_id=?'
+        'SELECT id,client_id,title,template_id,version,created,updated,handoff FROM cora_video_docs WHERE id=? AND user_id=? AND deleted_at IS NULL'
       )
       .get(id, user) as
       | {
@@ -177,7 +184,9 @@ export class VideoEditorStore {
       now = new Date().toISOString(),
       body = this.text(doc);
     this.db
-      .prepare('INSERT INTO cora_video_docs VALUES (?,?,?,?,?,1,?,?,?)')
+      .prepare(
+        'INSERT INTO cora_video_docs(id,user_id,client_id,title,template_id,version,created,updated,handoff) VALUES (?,?,?,?,?,1,?,?,?)'
+      )
       .run(
         id,
         user,
@@ -219,7 +228,9 @@ export class VideoEditorStore {
   list(user: string, clientId?: string | null) {
     return (
       this.db
-        .prepare('SELECT id FROM cora_video_docs WHERE user_id=? ORDER BY updated DESC')
+        .prepare(
+          'SELECT id FROM cora_video_docs WHERE user_id=? AND deleted_at IS NULL ORDER BY updated DESC'
+        )
         .all(user) as { id: string }[]
     )
       .map(r => this.meta(user, r.id)!)
@@ -264,6 +275,13 @@ export class VideoEditorStore {
   }
   restore(user: string, id: string, target: number, expected: number) {
     return this.save(user, id, expected, this.version(user, id, target), `v${target}로 되돌림`);
+  }
+  /** 지우기: 바로 보이지 않게만 하고, 실제 기록·파일은 보관 기한(30일) 뒤 지운다. */
+  remove(user: string, id: string) {
+    this.must(user, id);
+    this.db
+      .prepare('UPDATE cora_video_docs SET deleted_at=? WHERE id=? AND user_id=?')
+      .run(new Date().toISOString(), id, user);
   }
   rename(user: string, id: string, title: string) {
     this.must(user, id);

@@ -3,7 +3,17 @@
 import React from 'react';
 import { videoStatus, type VideoSummary } from '@/features/card-editor';
 
-export function VideoLibraryRow({ v, clientName }: { v: VideoSummary; clientName: string }) {
+export function VideoLibraryRow({
+  v,
+  clientName,
+  onDelete,
+  disabled,
+}: {
+  v: VideoSummary;
+  clientName: string;
+  onDelete?: () => void;
+  disabled?: boolean;
+}) {
   const href =
     '/video?' +
     new URLSearchParams({ id: v.id, ...(v.clientId ? { clientId: v.clientId } : {}) }).toString();
@@ -45,6 +55,17 @@ export function VideoLibraryRow({ v, clientName }: { v: VideoSummary; clientName
           >
             MP4 받기
           </a>
+        )}
+        {onDelete && (
+          <button
+            type="button"
+            className="rt-link rt-delete"
+            aria-label={`${v.title} 삭제`}
+            disabled={disabled}
+            onClick={onDelete}
+          >
+            삭제
+          </button>
         )}
       </div>
     </article>

@@ -56,6 +56,30 @@ export function runRetention(
       'DELETE FROM projects WHERE deleted_at IS NOT NULL AND deleted_at < ?',
       cutoffIso
     );
+  // 지운 영상: 렌더 폴더(데이터 폴더 안만)를 지운 뒤 렌더·버전·문서 기록을 지운다.
+  if (hasTable(db, 'cora_video_docs') && hasColumn(db, 'cora_video_docs', 'deleted_at')) {
+    const ids = (
+      db
+        .prepare('SELECT id FROM cora_video_docs WHERE deleted_at IS NOT NULL AND deleted_at < ?')
+        .all(cutoffIso) as { id: string }[]
+    ).map(r => r.id);
+    const root = path.resolve(o.dataDir) + path.sep;
+    for (const id of ids) {
+      if (hasTable(db, 'cora_video_doc_renders')) {
+        for (const r of db
+          .prepare('SELECT dir FROM cora_video_doc_renders WHERE doc_id=?')
+          .all(id) as { dir: string }[]) {
+          const dir = path.resolve(r.dir);
+          if (dir.startsWith(root)) rmSync(dir, { recursive: true, force: true });
+        }
+        db.prepare('DELETE FROM cora_video_doc_renders WHERE doc_id=?').run(id);
+      }
+      if (hasTable(db, 'cora_video_doc_versions'))
+        db.prepare('DELETE FROM cora_video_doc_versions WHERE doc_id=?').run(id);
+      db.prepare('DELETE FROM cora_video_docs WHERE id=?').run(id);
+    }
+    out.videos = ids.length;
+  }
   if (hasTable(db, 'ig_accounts') && hasColumn(db, 'ig_accounts', 'deleted_at'))
     del(
       'igAccounts',
