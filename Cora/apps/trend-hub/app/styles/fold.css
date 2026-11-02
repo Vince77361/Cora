@@ -215,3 +215,134 @@
 .cora-app .studio-warnStatus[role='status']:not(:empty) {
   color: hsl(var(--warning));
 }
+
+/* 카드 편집 '문구·사진' 탭의 사진 묶음(11/2): 지금 사진 · 바꾸기/빼기 · 사진 설정 · 다른 곳에서 가져오기. */
+.studio-app .studio-photo {
+  margin: 20px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid hsl(var(--border));
+}
+.studio-app .studio-photo > h3.studio-subhead:not(#_):not(#_) {
+  margin: 0 0 10px;
+}
+.studio-app .studio-photoDrop:not(#_) {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 20px 16px;
+  border: 1.5px dashed hsl(var(--border-strong));
+  border-radius: 12px;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.studio-app .studio-photoDrop:hover,
+.studio-app .studio-photoDrop[data-over],
+.studio-app .studio-photoDrop:focus-within {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--accent));
+  color: hsl(var(--primary-deep));
+}
+.studio-app .studio-photoDropTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+.studio-app .studio-photoDropHint {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+/* 파일 입력은 칸 전체가 눌리는 자리라 화면에서는 숨긴다(키보드 포커스는 남는다). */
+.studio-app .studio-photoDrop input[type='file']:not(#_),
+.studio-app .studio-photoPick input[type='file']:not(#_) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.studio-app .studio-photoNow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.studio-app .studio-photoNow img {
+  width: 64px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--muted));
+}
+.studio-app .studio-photoNow img[data-ratio='1:1'] {
+  aspect-ratio: 1;
+}
+.studio-app .studio-photoNow img[data-ratio='9:16'] {
+  aspect-ratio: 9 / 16;
+}
+.studio-app .studio-photoNow img[data-ratio='3:4'] {
+  aspect-ratio: 3 / 4;
+}
+.studio-app .studio-photoActions {
+  display: flex;
+  gap: 8px;
+}
+.studio-app .studio-photoPick:not(#_),
+.studio-app .studio-photoRemove:not(#_) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-app .studio-photoPick:not(#_) {
+  border: 1px solid hsl(var(--border-strong));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+.studio-app .studio-photoPick:focus-within {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.studio-app .studio-photoRemove:not(#_) {
+  border: 0;
+  background: transparent;
+  color: hsl(var(--destructive));
+}
+.studio-app .studio-photoSettings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-top: 14px;
+}
+.studio-app .studio-photoSettings .studio-photoBright {
+  grid-column: 1 / -1;
+}
+.studio-app .studio-photoSources {
+  margin-top: 14px;
+  border-top: 1px solid hsl(var(--border));
+}
+.studio-app .studio-photoSources > details {
+  border-bottom: 1px solid hsl(var(--border));
+}
+.studio-app .studio-photoSources > details > summary:not(#_) {
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.studio-app .studio-photoBright input[type='range'] {
+  accent-color: hsl(var(--primary));
+}

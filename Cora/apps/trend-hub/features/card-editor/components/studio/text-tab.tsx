@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import {
   defaultDesign,
   LINE_HEIGHTS,
@@ -42,6 +43,7 @@ export function TextTab() {
   } = useStudio();
   const draft = useStudioDraft();
   const user = useStudioUser();
+  const [dragOver, setDragOver] = useState(false);
   return (
     <>
       <fieldset disabled={busy}>
@@ -80,7 +82,7 @@ export function TextTab() {
                     : null
                 );
               }}
-              rows={3}
+              rows={2}
               maxLength={80}
               value={draft.slides[selected].headline}
               onChange={e => patchSlide({ headline: e.target.value })}
@@ -129,49 +131,160 @@ export function TextTab() {
               onClose={() => setSentenceSel(null)}
             />
           )}
-          <label className="studio-upload">
-            사진 추가 또는 바꾸기
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={e => {
-                void photo(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-            <small>JPG · PNG · WebP / 최대 8MB</small>
-          </label>
-          {draft.slides[selected].image && (
-            <button className="studio-textButton" onClick={() => patchSlide({ image: undefined })}>
-              사진 빼기
-            </button>
-          )}
-          <AiImageMaker
-            target="card"
-            clientId={draft.clientId ?? null}
-            ratio={draft.design?.ratio ?? '4:5'}
-            headline={draft.slides[selected].headline}
-            body={draft.slides[selected].body}
-            disabled={busy || templateStrict}
-            onUse={uri => {
-              patchSlide({ image: uri });
-              setNotice(`${selected + 1}번 카드에 AI 사진을 넣었습니다. 저장해야 반영됩니다.`);
-            }}
-          />
-          {draft.clientId && (
-            <BrandPhotoPicker
-              clientId={draft.clientId}
-              draft={draft}
-              selected={selected}
-              disabled={busy || templateStrict}
-              onPick={uri => {
-                patchSlide({ image: uri });
-                setNotice(`${selected + 1}번 카드 사진을 바꿨습니다. 저장해야 반영됩니다.`);
-              }}
-            />
-          )}
+          {/* 사진(11/2): 지금 사진 · 바꾸기/빼기 · 사진 설정 · 다른 곳에서 가져오기를 한 묶음으로. */}
+          <section className="studio-photo" aria-label="카드 사진">
+            <h3 className="studio-subhead">사진</h3>
+            {draft.slides[selected].image ? (
+              <>
+                <div className="studio-photoNow">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={draft.slides[selected].image}
+                    alt={`${selected + 1}번 카드 사진`}
+                    data-ratio={draft.design?.ratio ?? '4:5'}
+                  />
+                  <div className="studio-photoActions">
+                    <label className="studio-photoPick">
+                      바꾸기
+                      <input
+                        type="file"
+                        aria-label="사진 바꾸기"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={e => {
+                          void photo(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="studio-photoRemove"
+                      onClick={() => patchSlide({ image: undefined })}
+                    >
+                      빼기
+                    </button>
+                  </div>
+                </div>
+                <div className="studio-photoSettings">
+                  <label>
+                    맞춤
+                    <Select
+                      aria-label="사진 맞춤"
+                      disabled={templateStrict}
+                      value={draft.slides[selected].style?.imageFit ?? 'cover'}
+                      onChange={e =>
+                        patchStyle({ imageFit: e.target.value as SlideStyle['imageFit'] })
+                      }
+                    >
+                      <option value="cover">영역 채우기(잘림)</option>
+                      <option value="contain">사진 전체 보이기</option>
+                    </Select>
+                  </label>
+                  <label>
+                    기준 위치
+                    <Select
+                      aria-label="사진 기준 위치"
+                      disabled={templateStrict}
+                      value={draft.slides[selected].style?.imagePosition ?? 'center'}
+                      onChange={e =>
+                        patchStyle({
+                          imagePosition: e.target.value as SlideStyle['imagePosition'],
+                        })
+                      }
+                    >
+                      <option value="top">위</option>
+                      <option value="center">가운데</option>
+                      <option value="bottom">아래</option>
+                    </Select>
+                  </label>
+                  <label className="studio-photoBright">
+                    밝기 {Math.round((draft.slides[selected].style?.imageBrightness ?? 1) * 100)}%
+                    <input
+                      aria-label="사진 밝기"
+                      disabled={templateStrict}
+                      type="range"
+                      min={50}
+                      max={150}
+                      step={5}
+                      value={Math.round((draft.slides[selected].style?.imageBrightness ?? 1) * 100)}
+                      onChange={e => patchStyle({ imageBrightness: Number(e.target.value) / 100 })}
+                    />
+                  </label>
+                </div>
+              </>
+            ) : (
+              <label
+                className="studio-photoDrop"
+                data-over={dragOver || undefined}
+                onDragOver={e => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={e => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  void photo(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-4.5-4.5L7 20" />
+                </svg>
+                <span className="studio-photoDropTitle">사진 올리기</span>
+                <span className="studio-photoDropHint">눌러서 고르거나 끌어 놓아요</span>
+                <span className="studio-photoDropHint">JPG·PNG·WebP · 8MB까지</span>
+                <input
+                  type="file"
+                  aria-label="사진 올리기"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={e => {
+                    void photo(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            )}
+            <div className="studio-photoSources">
+              <AiImageMaker
+                target="card"
+                clientId={draft.clientId ?? null}
+                ratio={draft.design?.ratio ?? '4:5'}
+                headline={draft.slides[selected].headline}
+                body={draft.slides[selected].body}
+                disabled={busy || templateStrict}
+                onUse={uri => {
+                  patchSlide({ image: uri });
+                  setNotice(`${selected + 1}번 카드에 AI 사진을 넣었습니다. 저장해야 반영됩니다.`);
+                }}
+              />
+              {draft.clientId && (
+                <BrandPhotoPicker
+                  clientId={draft.clientId}
+                  draft={draft}
+                  selected={selected}
+                  disabled={busy || templateStrict}
+                  onPick={uri => {
+                    patchSlide({ image: uri });
+                    setNotice(`${selected + 1}번 카드 사진을 바꿨습니다. 저장해야 반영됩니다.`);
+                  }}
+                />
+              )}
+            </div>
+          </section>
           <div className="studio-panelTitle">
-            <h2>문자와 사진 설정</h2>
+            <h2>문자 설정</h2>
           </div>
           <label>
             문자 정렬
@@ -226,53 +339,6 @@ export function TextTab() {
               ))}
             </Select>
           </label>
-          {draft.slides[selected].image && (
-            <>
-              <label>
-                사진 맞춤
-                <Select
-                  aria-label="사진 맞춤"
-                  disabled={templateStrict}
-                  value={draft.slides[selected].style?.imageFit ?? 'cover'}
-                  onChange={e => patchStyle({ imageFit: e.target.value as SlideStyle['imageFit'] })}
-                >
-                  <option value="cover">영역 채우기(잘림)</option>
-                  <option value="contain">사진 전체 보이기</option>
-                </Select>
-              </label>
-              <label>
-                사진 기준 위치
-                <Select
-                  aria-label="사진 기준 위치"
-                  disabled={templateStrict}
-                  value={draft.slides[selected].style?.imagePosition ?? 'center'}
-                  onChange={e =>
-                    patchStyle({
-                      imagePosition: e.target.value as SlideStyle['imagePosition'],
-                    })
-                  }
-                >
-                  <option value="top">위</option>
-                  <option value="center">가운데</option>
-                  <option value="bottom">아래</option>
-                </Select>
-              </label>
-              <label>
-                사진 밝기 {Math.round((draft.slides[selected].style?.imageBrightness ?? 1) * 100)}
-                %
-                <input
-                  aria-label="사진 밝기"
-                  disabled={templateStrict}
-                  type="range"
-                  min={50}
-                  max={150}
-                  step={5}
-                  value={Math.round((draft.slides[selected].style?.imageBrightness ?? 1) * 100)}
-                  onChange={e => patchStyle({ imageBrightness: Number(e.target.value) / 100 })}
-                />
-              </label>
-            </>
-          )}
           <label className="studio-colorRow">
             전체 카드 색상
             <input
