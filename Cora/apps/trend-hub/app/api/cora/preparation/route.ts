@@ -67,7 +67,10 @@ export const POST = defineRoute({
   handler: async ({ input: b, user }) => {
     assertSameActor(b.actorId as string | undefined, user);
     const s = store(),
-      deps = { generate: (owner: string, prompt: string) => generateText(owner, prompt, 'json') };
+      deps = {
+        generate: (owner: string, prompt: string) =>
+          generateText(owner, prompt, 'json', { fresh: true }),
+      };
     if (b.action === 'generate')
       return prepareBatch(
         s,

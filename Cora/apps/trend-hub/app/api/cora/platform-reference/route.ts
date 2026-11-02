@@ -17,7 +17,7 @@ export const POST = defineRoute({
       throw new ApiError('RATE_LIMITED', `하루 ${dailyGenerationLimit()}회 생성 한도입니다.`, 429);
     const r = await makeReferenceIdeas(user.id, b as never, async p => {
       store().addItem(user.id, 'run', 'AI 참고 콘텐츠 아이디어 요청', {});
-      return (await generateText(user.id, p)).text;
+      return (await generateText(user.id, p, 'text', { fresh: true })).text;
     });
     return created(r);
   },

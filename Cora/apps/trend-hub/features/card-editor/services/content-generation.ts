@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { brandRulesPrompt, type BrandRules } from '@/lib/brand/brand-rules';
-import { validateDraft, defaultDesign, type Draft } from '@/features/card-editor/utils/model';
+import {
+  validateDraft,
+  defaultDesign,
+  CARD_TEXT_LIMITS,
+  type Draft,
+} from '@/features/card-editor/utils/model';
 /** 사진 표지형(reel) 카드의 말투·길이 규칙(유비 10/30, 레퍼런스 fashion_platform·ekke·the_edit 릴스 표지). */
 export const REEL_CARD_RULES = [
   '[사진 표지형 카드 — 사진 위에 짧은 글만 얹는다]',
@@ -23,7 +28,7 @@ export async function generateCards(
     throw new Error('브랜드 규칙과 고객사 ID가 다릅니다.');
   const language = base.design?.lang === 'en' ? '영어(English)' : '한국어',
     reel = (base.design?.template ?? defaultDesign.template) === 'reel';
-  const prompt = `제공 자료로 ${language} 카드뉴스 ${base.slides.length}장을 작성하세요.${base.design?.lang === 'en' ? ' Write every headline, body and caption in English.' : ''} JSON만 출력: ${reel ? '{"slides":[{"kicker":"말머리(없으면 빈 문자열)","headline":"제목","body":"본문"}],"caption":"게시 캡션"}' : '{"slides":[{"headline":"80자 이내","body":"300자 이내"}],"caption":"게시 캡션"}'}. 첫 장은 표지, 마지막 장은 CTA. 사실을 지어내지 마세요.${reel ? '\n' + REEL_CARD_RULES : ''}${
+  const prompt = `제공 자료로 ${language} 카드뉴스 ${base.slides.length}장을 작성하세요.${base.design?.lang === 'en' ? ' Write every headline, body and caption in English.' : ''} JSON만 출력: ${reel ? '{"slides":[{"kicker":"말머리(없으면 빈 문자열)","headline":"제목","body":"본문"}],"caption":"게시 캡션"}' : `{"slides":[{"headline":"${CARD_TEXT_LIMITS.headline}자 이내","body":"${CARD_TEXT_LIMITS.body}자 이내"}],"caption":"게시 캡션"}`}. 첫 장은 표지, 마지막 장은 CTA. 사실을 지어내지 마세요.${reel ? '\n' + REEL_CARD_RULES : ''}${
     base.slides.some(x => x.locked)
       ? ` 잠긴 본문(${base.slides
           .map((x, i) => (x.locked ? i + 1 : 0))

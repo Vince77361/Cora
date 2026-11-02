@@ -26,13 +26,17 @@ export const aiCacheDirFor = (userId: string, env: Env = process.env, key = env.
       .update(userId)
       .digest('hex')
   );
+/** 사람이 누른 새 제작(다시 쓰기·다시 만들기)의 변화 폭. 0이면 같은 입력에 늘 같은 답이 나온다. */
+export const FRESH_TEMPERATURE = 1;
 export async function portableGeneration(
   userId: string,
   prompt: string,
   format: 'text' | 'json',
   system: string,
-  options: { fetch?: typeof fetch; key?: string; cacheDir?: string } = {}
+  options: { fetch?: typeof fetch; key?: string; cacheDir?: string; fresh?: boolean } = {}
 ) {
+  // fresh: 저장해 둔 답을 쓰지도 남기지도 않는다(확인 작업 캐시는 그대로).
+  const fresh = options.fresh === true;
   const key = options.key ?? process.env.DEEPSEEK_API_KEY;
   if (!key || key.length > 512 || /[\s"'`$\\]/.test(key))
     throw new Error('개인 AI 키 설정이 필요합니다. npm run review:setup-ai 안내를 따르세요.');
@@ -42,7 +46,7 @@ export async function portableGeneration(
       { role: 'system', content: system },
       { role: 'user', content: prompt },
     ],
-    temperature: 0,
+    temperature: fresh ? FRESH_TEMPERATURE : 0,
     max_tokens: 6000,
     thinking: { type: 'disabled' },
     ...(format === 'json' ? { response_format: { type: 'json_object' } } : {}),
@@ -83,7 +87,7 @@ export async function portableGeneration(
     partial: false,
   };
   try {
-    if ((await stat(cache)).size <= MAX) {
+    if (!fresh && (await stat(cache)).size <= MAX) {
       const cached = JSON.parse(await readFile(cache, 'utf8'));
       return validate(cached.text, cacheUsage);
     }
@@ -150,6 +154,7 @@ export async function portableGeneration(
       ...(providerCost ? { providerCost } : {}),
     });
   const result = validate(body.choices?.[0]?.message?.content, usage, providerCost);
+  if (fresh) return result;
   try {
     await mkdir(path.dirname(cache), { recursive: true, mode: 0o700 });
     await writeFile(cache, JSON.stringify({ text: result.text, ...receipt }), { mode: 0o600 });

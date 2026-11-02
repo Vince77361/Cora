@@ -343,7 +343,9 @@ export async function editorAction(
         record: (run, result) => recordRunUsage(s, user, run, result),
         fail: (run, e) => recordRunFailureUsage(s, user, run, e),
         generate: prompt =>
-          (deps.generate ?? ((p: string) => generateText(user, p, 'json')))(prompt),
+          (deps.generate ?? ((p: string) => generateText(user, p, 'json', { fresh: true })))(
+            prompt
+          ),
       });
       return { ...r, usage: s.generationWindow(user) };
     }
@@ -393,7 +395,9 @@ export async function editorAction(
         record: (run, out) => recordRunUsage(s, user, run, out),
         fail: (run, e) => recordRunFailureUsage(s, user, run, e),
         generate: prompt =>
-          (deps.generate ?? ((p: string) => generateText(user, p, 'json')))(prompt),
+          (deps.generate ?? ((p: string) => generateText(user, p, 'json', { fresh: true })))(
+            prompt
+          ),
       });
       return { ...r, usage: s.generationWindow(user) };
     }

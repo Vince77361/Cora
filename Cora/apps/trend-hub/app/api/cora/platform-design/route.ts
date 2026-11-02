@@ -17,7 +17,7 @@ export const POST = defineRoute({
       throw new ApiError('RATE_LIMITED', `하루 ${dailyGenerationLimit()}회 생성 한도입니다.`, 429);
     return assistDesign(b.draft, b.instruction, async p => {
       store().addItem(user.id, 'run', 'AI 디자인 수정 요청', {});
-      return (await generateText(user.id, p)).text;
+      return (await generateText(user.id, p, 'text', { fresh: true })).text;
     });
   },
 });

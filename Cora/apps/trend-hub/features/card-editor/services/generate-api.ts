@@ -39,7 +39,9 @@ async function rewriteSentence(
         field,
         sentence,
         typeof b.instructions === 'string' ? b.instructions : ''
-      )
+      ),
+      'text',
+      { fresh: true }
     );
   } catch (e) {
     recordRunFailureUsage(s, userId, run, e);
@@ -78,7 +80,9 @@ export async function generateRun(s: CoraStore, userId: string, b: Body) {
         )
       : '',
     async prompt => {
-      generation = await usageBoundCall(s, userId, run.id, generateText)(userId, prompt, 'json');
+      generation = await usageBoundCall(s, userId, run.id, generateText)(userId, prompt, 'json', {
+        fresh: true,
+      });
       return generation.text;
     }
   );

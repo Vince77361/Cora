@@ -16,14 +16,16 @@ export function textAiState(env: Record<string, string | undefined> = process.en
 export async function generateText(
   userId: string,
   prompt: string,
-  format: 'text' | 'json' = 'text'
+  format: 'text' | 'json' = 'text',
+  /** fresh: 사람이 누른 새 제작(다시 쓰기·다시 만들기). 저장한 답 대신 새로 묻는다. */
+  options: { fresh?: boolean } = {}
 ) {
   if (active.has(userId)) throw new Error('이미 생성 중입니다. 결과를 기다려 주세요.');
   active.add(userId);
   try {
     if (process.env.CORA_GATEWAY === 'offline') throw new Error(TEXT_AI_OFF);
     if (process.env.CORA_GATEWAY === 'portable')
-      return await portableGeneration(userId, prompt, format, system);
+      return await portableGeneration(userId, prompt, format, system, { fresh: options.fresh });
     if (process.env.CORA_GATEWAY && process.env.CORA_GATEWAY !== 'python')
       throw new Error('AI 실행 경로 설정을 확인해 주세요.');
     return await new Promise<{ text: string; provider: string; model: string; cost: null }>(
