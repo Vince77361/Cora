@@ -43,7 +43,8 @@ export function VideoEditorApp() {
   const [clientId, setClientId] = useState(''),
     [newMode, setNewMode] = useState<'ai' | 'edit'>('ai'),
     [state, setState] = useState<State | null>(null),
-    [view, setView] = useState<'list' | 'new' | 'edit'>('list'),
+    // 내 영상 목록은 결과 화면(영상 탭) 하나로 모았다(11/2). /video는 새 영상 만들기 또는 편집.
+    [view, setView] = useState<'new' | 'edit'>('new'),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [needsLogin, setNeedsLogin] = useState(false);
@@ -53,7 +54,7 @@ export function VideoEditorApp() {
         '/api/cora/video-editor' + (id ? `?id=${encodeURIComponent(id)}` : '')
       );
       setState(v);
-      setView(id ? 'edit' : 'list');
+      setView(id ? 'edit' : 'new');
       setError('');
     } catch (e) {
       if ((e as { status?: number }).status === 401) setNeedsLogin(true);
@@ -64,9 +65,7 @@ export function VideoEditorApp() {
     const q = new URLSearchParams(window.location.search),
       id = q.get('id') ?? undefined;
     setClientId(q.get('clientId') ?? '');
-    void load(id).then(() => {
-      if (!id && q.get('new') === '1') setView('new');
-    });
+    void load(id);
   }, [load]);
   // 메뉴의 브랜드 이름·만들기 표시를 맞춘다.
   const userId = useSession().data?.user?.id;
@@ -131,17 +130,9 @@ export function VideoEditorApp() {
             >
               카드뉴스 만들기
             </a>
-            {view !== 'list' && (
-              <button
-                className="vedit-btn"
-                onClick={() => {
-                  window.history.replaceState(null, '', '/video');
-                  void load();
-                }}
-              >
-                내 영상 목록
-              </button>
-            )}
+            <a className="vedit-btn" href={videoListHref(clientId)}>
+              내 영상 목록
+            </a>
             {view !== 'new' && (
               <button className={`vedit-btn vedit-primary`} onClick={() => setView('new')}>
                 새 영상 만들기
@@ -155,7 +146,7 @@ export function VideoEditorApp() {
           </p>
         )}
         {!state && !error && <p className="vedit-muted">불러오는 중…</p>}
-        {state && view === 'list' && state.inbox.length > 0 && (
+        {state && view === 'new' && state.inbox.length > 0 && (
           <section className="vedit-panel" aria-label="제작 요청함">
             <h2>제작 요청함에서 받기</h2>
             <p className="vedit-muted">
@@ -207,46 +198,6 @@ export function VideoEditorApp() {
                 </tbody>
               </table>
             </div>
-          </section>
-        )}
-        {state && view === 'list' && (
-          <section className="vedit-panel">
-            <h2>내 영상</h2>
-            {!state.docs.length ? (
-              <p>
-                아직 만든 영상이 없습니다.{' '}
-                <button className="vedit-btn" onClick={() => setView('new')}>
-                  새 영상 만들기
-                </button>
-              </p>
-            ) : (
-              <div className="vedit-tableWrap">
-                <table className="vedit-list">
-                  <thead>
-                    <tr>
-                      <th>제목</th>
-                      <th>저장본</th>
-                      <th>수정</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {state.docs.map(d => (
-                      <tr key={d.id}>
-                        <td>{d.title}</td>
-                        <td>v{d.version}</td>
-                        <td>{new Date(d.updatedAt).toLocaleString('ko-KR')}</td>
-                        <td>
-                          <button className="vedit-btn" onClick={() => open(d.id)}>
-                            열기
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </section>
         )}
         {state && view === 'new' && (
