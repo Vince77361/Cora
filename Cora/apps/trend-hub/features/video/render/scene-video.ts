@@ -298,6 +298,14 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
     }
   }
 
+  // 손으로 정한 자막 시간(음성 장면): 마지막 자막이 음성보다 늦게 끝나면 장면을 그만큼 늘린다(장면 상한까지).
+  const manualEnd = (s: VideoScene, seconds: number) =>
+    s.captionTiming === 'manual' && s.captions.length
+      ? r2(Math.min(lim.sceneSeconds, Math.max(seconds, ...s.captions.map(c => c.end))))
+      : seconds;
+  // 손으로 정한 자막 시간은 그대로, 장면 길이 안으로만 자른다.
+  const keepCaptions = (cs: VideoScene['captions'], seconds: number) =>
+    cs.map(c => ({ ...c, end: Math.min(c.end, seconds) })).filter(c => c.end > c.start);
   const scenes: VideoScene[] = [],
     voiceParts: { file: string; start: number }[][] = [],
     speechIssues: SpeechIssue[] = [];
@@ -306,20 +314,24 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
     if (s.voiceTake && o.musicDir) {
       const lead = r2(0.1 + (s.lead ?? 0)),
         take = s.voiceTake.seconds,
-        seconds = r2(
-          Math.min(lim.sceneSeconds, Math.max(1, lead + take + SCENE_TAIL + (s.hold ?? 0)))
+        seconds = manualEnd(
+          s,
+          r2(Math.min(lim.sceneSeconds, Math.max(1, lead + take + SCENE_TAIL + (s.hold ?? 0))))
         );
       const text = s.narration.trim() || s.captions.map(c => c.text).join(' ');
       scenes.push({
         ...s,
         seconds,
-        captions: text
-          ? captionsForSpeech(s, captionsFromText(text, take)).map(c => ({
-              ...c,
-              start: r2(c.start + lead),
-              end: r2(c.end + lead),
-            }))
-          : s.captions,
+        captions:
+          s.captionTiming === 'manual'
+            ? keepCaptions(s.captions, seconds)
+            : text
+              ? captionsForSpeech(s, captionsFromText(text, take)).map(c => ({
+                  ...c,
+                  start: r2(c.start + lead),
+                  end: r2(c.end + lead),
+                }))
+              : s.captions,
       });
       voiceParts.push([{ file: path.join(o.musicDir, s.voiceTake.file), start: lead }]);
       continue;
@@ -342,15 +354,18 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
         });
       speechIssues.push(...t.issues.map(x => ({ ...x, scene: i })));
       const lead = s.lead ?? 0,
-        seconds = r2(Math.min(lim.sceneSeconds, t.seconds + lead + (s.hold ?? 0)));
+        seconds = manualEnd(s, r2(Math.min(lim.sceneSeconds, t.seconds + lead + (s.hold ?? 0))));
       scenes.push({
         ...s,
         seconds,
-        captions: captionsForSpeech(s, t.captions).map(c => ({
-          ...c,
-          start: r2(c.start + lead),
-          end: r2(c.end + lead),
-        })),
+        captions:
+          s.captionTiming === 'manual'
+            ? keepCaptions(s.captions, seconds)
+            : captionsForSpeech(s, t.captions).map(c => ({
+                ...c,
+                start: r2(c.start + lead),
+                end: r2(c.end + lead),
+              })),
       });
       voiceParts.push(t.audio.map(a => ({ ...a, start: a.start + lead })));
     } else {
@@ -361,7 +376,10 @@ export async function renderSceneVideo(input: VideoDoc, o: RenderOptions): Promi
   // 숏폼은 낭독·녹음으로 만든 문장 자막을 한 줄 구절 자막으로 나눈다(교수님 숏츠 규칙). 직접 쓴 자막 장면은 그대로 둔다.
   if (doc.format === 'short')
     scenes.forEach((x, k) => {
-      if (doc.scenes[k].voiceTake || doc.scenes[k].narration.trim())
+      if (
+        doc.scenes[k].captionTiming !== 'manual' &&
+        (doc.scenes[k].voiceTake || doc.scenes[k].narration.trim())
+      )
         scenes[k] = { ...x, captions: phraseCaptions(x.captions, x.seconds) };
     });
 

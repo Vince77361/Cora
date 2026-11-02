@@ -24,7 +24,7 @@ import {
   leadScene,
   trimVideoStart,
 } from '@/features/video/utils/timeline';
-import { voiceSpan } from '@/features/video/utils/voice-track';
+import { voiceSpan, setVoiceLength, manualCaptions } from '@/features/video/utils/voice-track';
 import { type Clock, useTime } from './clock';
 import type { Selection, SetDoc } from './types';
 
@@ -49,11 +49,12 @@ type Drag = {
     | 'scene-resize'
     | 'scene-hold'
     | 'scene-trim'
-    | 'cap-lead'
     | 'cap-move'
     | 'cap-pick'
     | 'cap-start'
     | 'cap-end'
+    | 'voice-lead'
+    | 'voice-end'
     | 'layer-move'
     | 'layer-start'
     | 'layer-end'
@@ -180,12 +181,9 @@ export function Timeline({
     switch (d.type) {
       case 'cap-pick':
         break;
-      // 낭독 장면: 끝을 끌면 말이 끝난 뒤 머무는 시간, 자막 줄을 끌면 말 시작 시각이 바뀐다(자막은 음성에 맞춰 같이 움직인다).
+      // 낭독 장면: 끝을 끌면 말이 끝난 뒤 머무는 시간. 말 시작은 음성 블록 앞 끝에서 바꾼다.
       case 'scene-hold':
         setDoc(holdScene(d.base, d.i, sc.seconds + sec), '끝 여유');
-        break;
-      case 'cap-lead':
-        setDoc(leadScene(d.base, d.i, (sc.lead ?? 0) + sec), '말 시작');
         break;
       case 'scene-trim':
         setDoc(trimVideoStart(d.base, d.i, sec), '영상 앞 자르기');
@@ -199,15 +197,37 @@ export function Timeline({
       case 'scene-resize':
         setDoc(resizeScene(d.base, d.i, sc.seconds + sec).doc, '장면 길이');
         break;
+      // 음성 장면에서 자막을 옮기거나 늘리면 '손으로 정한 시간'으로 표시해 MP4에서도 그대로 쓴다.
       case 'cap-move':
-        setDoc(moveCaption(d.base, d.i, d.k, sc.captions[d.k].start + sec), '자막 옮기기');
+        setDoc(
+          manualCaptions(moveCaption(d.base, d.i, d.k, sc.captions[d.k].start + sec), d.i),
+          '자막 옮기기'
+        );
         break;
       case 'cap-start':
-        setDoc(resizeCaption(d.base, d.i, d.k, 'start', sc.captions[d.k].start + sec), '자막 시간');
+        setDoc(
+          manualCaptions(
+            resizeCaption(d.base, d.i, d.k, 'start', sc.captions[d.k].start + sec),
+            d.i
+          ),
+          '자막 시간'
+        );
         break;
       case 'cap-end':
-        setDoc(resizeCaption(d.base, d.i, d.k, 'end', sc.captions[d.k].end + sec), '자막 시간');
+        setDoc(
+          manualCaptions(resizeCaption(d.base, d.i, d.k, 'end', sc.captions[d.k].end + sec), d.i),
+          '자막 시간'
+        );
         break;
+      // 음성 블록: 앞 끝은 말 시작, 뒤 끝은 음성 길이(말 빠르기로 맞춤).
+      case 'voice-lead':
+        setDoc(leadScene(d.base, d.i, (sc.lead ?? 0) + sec), '말 시작');
+        break;
+      case 'voice-end': {
+        const span = voiceSpan(sc);
+        if (span) setDoc(setVoiceLength(d.base, d.i, span.end - span.start + sec), '음성 길이');
+        break;
+      }
       case 'layer-move':
       case 'layer-start':
       case 'layer-end': {
@@ -566,9 +586,9 @@ export function Timeline({
                           type="button"
                           className="nle-capBody"
                           aria-pressed={isSel(i, k)}
-                          aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked ? ' 시간은 음성에 맞춤' : ''}`}
+                          aria-label={`자막 ${c.text} ${c.start}~${c.end}초${locked && sc.captionTiming !== 'manual' ? ' 시간은 음성에 맞춤' : ''}`}
                           title={c.text}
-                          onPointerDown={e => begin(e, locked ? 'cap-lead' : 'cap-move', i, k)}
+                          onPointerDown={e => begin(e, 'cap-move', i, k)}
                           {...handlers}
                           onDoubleClick={() => setEditing({ i, k, text: c.text })}
                           onClick={e => {
@@ -581,7 +601,7 @@ export function Timeline({
                           {c.text}
                         </button>
                       )}
-                      {!ed && !locked && (
+                      {!ed && (
                         <>
                           <span
                             className={`nle-edge nle-edgeStart`}
@@ -614,23 +634,43 @@ export function Timeline({
                     clock.seek(starts[i] + (span?.start ?? 0));
                   };
                 return span ? (
-                  <button
+                  <div
                     key={sc.id}
-                    type="button"
-                    className="nle-voiceBlock"
-                    aria-pressed={on}
-                    aria-label={`${i + 1}번 장면 음성 ${span.start}~${span.end}초`}
-                    title={sc.narration || '내 목소리 녹음'}
+                    className="nle-voiceWrap"
                     style={{
                       left: (starts[i] + span.start) * pps,
                       width: Math.max(4, (span.end - span.start) * pps - 2),
                     }}
-                    onClick={pick}
                   >
-                    {sc.voiceTake ? '● ' : '🔊 '}
-                    {sc.voice ? `${sc.voice.name} · ` : ''}
-                    {sc.narration || '내 목소리'}
-                  </button>
+                    <button
+                      type="button"
+                      className="nle-voiceBlock"
+                      aria-pressed={on}
+                      aria-label={`${i + 1}번 장면 음성 ${span.start}~${span.end}초`}
+                      title={sc.narration || '내 목소리 녹음'}
+                      onClick={pick}
+                    >
+                      {sc.voiceTake ? '● ' : '🔊 '}
+                      {sc.voice ? `${sc.voice.name} ${sc.voice.speed}배 · ` : ''}
+                      {sc.narration || '내 목소리'}
+                    </button>
+                    <span
+                      className={`nle-edge nle-edgeStart`}
+                      role="presentation"
+                      title="말 시작"
+                      onPointerDown={e => begin(e, 'voice-lead', i)}
+                      {...handlers}
+                    />
+                    {!sc.voiceTake && (
+                      <span
+                        className="nle-edge"
+                        role="presentation"
+                        title="음성 길이(말 빠르기)"
+                        onPointerDown={e => begin(e, 'voice-end', i)}
+                        {...handlers}
+                      />
+                    )}
+                  </div>
                 ) : (
                   <button
                     key={sc.id}

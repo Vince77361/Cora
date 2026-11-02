@@ -15,7 +15,13 @@ import type { SceneLayers } from '@/features/video/services/layers';
 import type { AiEditProposal as AiProposal } from '@/features/video/services/ai-edit';
 import { applyAiEdit } from '@/features/video/services/ai-edit';
 import { captionsFromText } from '@/features/video/utils/scene-doc';
-import { voiceSpan, followsNarration } from '@/features/video/utils/voice-track';
+import {
+  voiceSpan,
+  followsNarration,
+  setVoiceLength,
+  manualCaptions,
+  resetCaptionsToVoice,
+} from '@/features/video/utils/voice-track';
 import {
   countWord,
   replaceWord,
@@ -1097,6 +1103,28 @@ function VoicePanel({
             </button>
           </>
         )}
+        {span && sc.narration.trim() && !sc.voiceTake && (
+          <F label={`음성 길이 (초) · 말 빠르기 ${v.speed.toFixed(2)}배`}>
+            <input
+              type="number"
+              aria-label="음성 길이 (초)"
+              min={0.5}
+              max={30}
+              step={0.1}
+              value={Math.round((span.end - span.start) * 10) / 10}
+              onChange={e => {
+                const n = Number(e.target.value);
+                if (n > 0) setDoc(setVoiceLength(doc, i, n), '음성 길이');
+              }}
+            />
+          </F>
+        )}
+        {span && sc.narration.trim() && !sc.voiceTake && (
+          <p className="nle-note">
+            길이를 바꾸면 이 장면 말 빠르기가 0.7~1.3배 안에서 맞춰져요. 타임라인 음성 블록 끝을
+            끌어도 돼요. 실제 길이는 MP4를 만들 때 음성으로 다시 정해져요.
+          </p>
+        )}
         {span && (
           <div className="nle-row">
             <F label="말 시작 (초 뒤)">
@@ -1441,13 +1469,55 @@ function CaptionPanel({
           <F label="문장" hint={<Counter value={c.text} max={40} />}>
             <textarea rows={3} value={c.text} onChange={e => setText(e.target.value)} />
           </F>
+          <div className="nle-grid2">
+            <F label="시작 (초)">
+              <input
+                type="number"
+                step={0.1}
+                min={0}
+                value={c.start}
+                onChange={e =>
+                  setDoc(
+                    manualCaptions(resizeCaption(doc, i, k, 'start', Number(e.target.value)), i),
+                    '자막 시간'
+                  )
+                }
+              />
+            </F>
+            <F label="끝 (초)">
+              <input
+                type="number"
+                step={0.1}
+                min={0}
+                value={c.end}
+                onChange={e =>
+                  setDoc(
+                    manualCaptions(resizeCaption(doc, i, k, 'end', Number(e.target.value)), i),
+                    '자막 시간'
+                  )
+                }
+              />
+            </F>
+          </div>
           <p className="nle-note">
-            자막 글은 낭독과 달라도 그대로 나가요. 시간은 MP4를 만들 때 음성 길이에 맞춰 다시
-            정해져요.
+            {sc.captionTiming === 'manual'
+              ? '자막 시간을 직접 정했어요. MP4에서도 이 시간을 그대로 써요.'
+              : '자막 글은 낭독과 달라도 그대로 나가요. 시간은 MP4를 만들 때 음성에 맞춰요. 시간을 바꾸면 그 시간을 그대로 써요.'}
           </p>
-          <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'voice', i })}>
-            낭독 문장 보기
-          </button>
+          <div className="nle-row">
+            {sc.captionTiming === 'manual' && (
+              <button
+                type="button"
+                className="nle-btn"
+                onClick={() => setDoc(resetCaptionsToVoice(doc, i), '자막을 음성에 다시 맞추기')}
+              >
+                음성에 다시 맞추기
+              </button>
+            )}
+            <button type="button" className="nle-btn" onClick={() => setSel({ kind: 'voice', i })}>
+              낭독 문장 보기
+            </button>
+          </div>
         </section>
       ) : (
         <section>

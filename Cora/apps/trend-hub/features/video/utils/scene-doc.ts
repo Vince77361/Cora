@@ -28,6 +28,8 @@ export interface VideoScene {
   voiceTake?: VoiceTake;
   /** 이 장면만 다른 낭독 목소리·빠르기(음성 트랙에서 고른다). 없으면 영상 전체 목소리. */
   voice?: VideoVoice;
+  /** 'manual': 음성 장면에서 자막 시간을 손으로 정했다. MP4에서도 음성에 맞춰 다시 나누지 않는다. */
+  captionTiming?: 'manual';
   id: string;
   headline: string;
   body: string;
@@ -396,6 +398,11 @@ export function validateVideoDoc(value: unknown, minScenes?: number, captionMax 
       if (typeof s.textColor !== 'string' || !HEX.test(s.textColor))
         throw new Error(`${n}번 장면 글자 색은 #RRGGBB 형식입니다.`);
       scene.textColor = s.textColor;
+    }
+    if (s.captionTiming !== undefined && s.captionTiming !== null) {
+      if (s.captionTiming !== 'manual')
+        throw new Error(`${n}번 장면 자막 시간 방식을 확인해 주세요.`);
+      scene.captionTiming = 'manual';
     }
     if (s.voice !== undefined && s.voice !== null) {
       try {

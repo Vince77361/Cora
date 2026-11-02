@@ -781,6 +781,16 @@
 .nle-musicBlock[aria-pressed='true'] {
   border-color: var(--sel);
 }
+.nle-voiceWrap {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+}
+.nle-voiceWrap > .nle-voiceBlock {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
 .nle-voiceBlock,
 .nle-addVoice {
   position: absolute;
